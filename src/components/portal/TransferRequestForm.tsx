@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { buildTransferLabels } from '@/lib/i18n/portal-surfaces'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface TransferRequestFormProps {
   currentUnit?: { code: string; address: string }
@@ -94,18 +95,15 @@ export function TransferRequestForm({ currentUnit, availableUnits }: TransferReq
 
       {/* Reason */}
       <div>
-        <label htmlFor="reason" className="block text-sm font-medium text-ui-muted mb-1">
-          {L.reasonLabel}
-        </label>
-        <textarea
+        <TextBox
+          label={L.reasonLabel}
           id="reason"
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          onValueChange={setReason}
           placeholder={L.reasonPlaceholder}
           rows={4}
           required
-          minLength={10}
-          className="w-full rounded-lg border border-ui-border-strong px-3 py-2 text-sm focus:border-brand-primary focus:ring-1 focus:ring-brand-primary resize-none"
+          inputProps={{ minLength: 10 }}
         />
       </div>
 

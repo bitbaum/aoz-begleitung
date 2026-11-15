@@ -19,6 +19,7 @@ import {
   type SurveySubmitError,
   type SurveySubmitState,
 } from '@/lib/actions/survey-responses'
+import { TextBox } from '@/components/ui/TextBox'
 
 export interface RenderedQuestion {
   id: string
@@ -84,13 +85,12 @@ export function SurveyForm({
 
               {question.type === 'text' ? (
                 <>
-                  <textarea
+                  <TextBox
                     name={question.name}
-                    aria-label={question.prompt}
-                    className="input min-h-[120px]"
+                    ariaLabel={question.prompt}
                     maxLength={2000}
+                    hint={labels.textHint}
                   />
-                  <p className="text-xs text-ui-muted">{labels.textHint}</p>
                 </>
               ) : (
                 <div className="space-y-2">

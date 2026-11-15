@@ -19,6 +19,7 @@ import {
 } from '@/lib/constants'
 import { formatDate } from '@/lib/utils'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 export async function generateMetadata({
   params,
@@ -158,13 +159,12 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                 </div>
 
                 <div>
-                  <label className="label">{MAINTENANCE_PAGE_LABELS.fieldResolution}</label>
-                  <textarea
+                  <TextBox
+                    label={MAINTENANCE_PAGE_LABELS.fieldResolution}
                     name="resolution"
                     rows={3}
                     defaultValue={request.resolution || ''}
                     placeholder={MAINTENANCE_PAGE_LABELS.fieldResolutionPlaceholder}
-                    className="input"
                   />
                 </div>
 

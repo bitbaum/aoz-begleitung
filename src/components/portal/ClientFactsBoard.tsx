@@ -12,6 +12,7 @@ import {
 } from '@/lib/actions/client-facts'
 import { PERMIT_TYPES } from '@/lib/validation/client-facts'
 import { renewalState } from '@/lib/client-facts/policy'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * Meine Unterlagen.
@@ -392,15 +393,7 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               name="address"
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
             />
-            <label className="block text-xs text-ui-muted" htmlFor="contact-note">
-              {labels.contactNote}
-            </label>
-            <textarea
-              id="contact-note"
-              name="note"
-              rows={2}
-              className="w-full rounded-lg border border-ui-border p-3"
-            />
+            <TextBox label={labels.contactNote} id="contact-note" name="note" rows={2} />
             {contactState.error && (
               <p className="text-xs text-status-error-text">{contactState.error}</p>
             )}

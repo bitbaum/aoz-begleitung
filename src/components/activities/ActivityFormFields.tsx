@@ -1,4 +1,5 @@
 import { DateInput } from '@/components/ui/DateInput'
+import { TextBox } from '@/components/ui/TextBox'
 import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_COST_LABELS,
@@ -31,17 +32,15 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
           />
         </label>
 
-        <label className="space-y-1.5 md:col-span-2">
-          <span className="text-sm font-medium text-ui-text">Beschreibung</span>
-          <textarea
-            name="description"
-            defaultValue={activity?.description}
-            required
-            maxLength={2000}
-            rows={5}
-            className="input min-h-32"
-          />
-        </label>
+        <TextBox
+          className="md:col-span-2"
+          label="Beschreibung"
+          name="description"
+          defaultValue={activity?.description}
+          required
+          maxLength={2000}
+          rows={5}
+        />
 
         <label className="space-y-1.5">
           <span className="text-sm font-medium text-ui-text">Kategorie</span>

@@ -17,6 +17,7 @@ import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { PageHeader } from '@/components/ui/Page'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 export const dynamic = 'force-dynamic'
 
@@ -155,13 +156,12 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
               />
             </div>
             <div>
-              <label className="label">{MAINTENANCE_PAGE_LABELS.fieldDescription}</label>
-              <textarea
+              <TextBox
+                label={MAINTENANCE_PAGE_LABELS.fieldDescription}
                 name="description"
                 required
                 rows={4}
                 placeholder={MAINTENANCE_PAGE_LABELS.fieldDescriptionPlaceholder}
-                className="input"
               />
             </div>
           </div>

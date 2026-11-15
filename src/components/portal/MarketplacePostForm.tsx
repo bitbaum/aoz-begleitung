@@ -13,6 +13,7 @@ import {
 } from '@/lib/config/marketplace'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import type { MarketplacePostKind } from '@/lib/db'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * Posting form for the marketplace.
@@ -84,16 +85,13 @@ export function MarketplacePostForm({ action }: { action: (formData: FormData) =
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="mp-description" className="label">
-              {t('marketplace.formDescription')}
-            </label>
-            <textarea
+            <TextBox
+              label={t('marketplace.formDescription')}
               id="mp-description"
               name="description"
               required
               rows={3}
               maxLength={2000}
-              className="input"
             />
           </div>
 

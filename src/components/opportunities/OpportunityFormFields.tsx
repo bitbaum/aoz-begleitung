@@ -47,6 +47,7 @@ import {
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import { OPPORTUNITY_FORM } from '@/lib/config/ai-forms'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { TextBox } from '@/components/ui/TextBox'
 
 type Props = {
   opportunity?: OpportunityRecord
@@ -149,18 +150,16 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             />
           </label>
 
-          <label className="space-y-1.5 md:col-span-2">
-            <span className="text-sm font-medium text-ui-text">{L.descriptionField}</span>
-            <textarea
-              name="description"
-              value={text('description')}
-              onChange={set('description')}
-              required
-              maxLength={2000}
-              rows={5}
-              className={`input min-h-32${touched('description')}`}
-            />
-          </label>
+          <TextBox
+            className={`md:col-span-2${touched('description')}`}
+            label={L.descriptionField}
+            name="description"
+            value={text('description')}
+            onChange={set('description')}
+            required
+            maxLength={2000}
+            rows={5}
+          />
 
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.organisation}</span>

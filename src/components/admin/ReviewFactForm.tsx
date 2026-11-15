@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react'
 
 import { reviewClientFact, type ClientFactFormState } from '@/lib/actions/client-facts'
 import { CLIENT_FACT_LABELS as L } from '@/lib/constants/labels'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * "Gesehen" or "Zurückweisen", on one entry.
@@ -31,15 +32,12 @@ export function ReviewFactForm({ id, kind }: { id: string; kind: string }) {
 
       {rejecting && (
         <div className="mb-2">
-          <label className="block text-xs text-ui-muted" htmlFor={`note-${id}`}>
-            {L.review.noteLabel}
-          </label>
-          <textarea
+          <TextBox
+            label={L.review.noteLabel}
             id={`note-${id}`}
             name="staffNote"
             rows={2}
             placeholder={L.review.notePlaceholder}
-            className="w-full rounded-lg border border-ui-border p-3"
           />
           {state.fieldErrors?.staffNote && (
             <p className="mt-1 text-xs text-status-error-text">{state.fieldErrors.staffNote[0]}</p>

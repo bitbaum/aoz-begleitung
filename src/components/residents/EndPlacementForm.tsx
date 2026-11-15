@@ -11,6 +11,7 @@ import {
 } from '@/lib/constants'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { formatDate } from '@/lib/utils'
+import { TextBox } from '@/components/ui/TextBox'
 
 export interface RecentIncident {
   id: string
@@ -177,12 +178,11 @@ export function EndPlacementForm({
       )}
 
       <div>
-        <label className="label">{PLACEMENT_ACTIONS_LABELS.endNotesLabel}</label>
-        <textarea
+        <TextBox
+          label={PLACEMENT_ACTIONS_LABELS.endNotesLabel}
           name="notes"
           rows={2}
           placeholder={PLACEMENT_ACTIONS_LABELS.endNotesPlaceholder}
-          className="input"
         />
       </div>
 

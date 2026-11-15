@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n/LocaleProvider'
 import { buildPreferencesLabels } from '@/lib/i18n/portal-surfaces'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 import type { ScaleFactorDef, EnumFactorDef } from '@/lib/config/types'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface ResidentData {
   sleepSchedule: string
@@ -449,10 +450,9 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
             </div>
 
             <div>
-              <label className="label">{P.fields.additionalPrefs}</label>
-              <textarea
+              <TextBox
+                label={P.fields.additionalPrefs}
                 name="additionalPreferences"
-                className="input"
                 rows={3}
                 placeholder={P.hints.additionalPrefsPlaceholder}
                 maxLength={1000}

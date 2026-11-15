@@ -7,6 +7,7 @@ import { PROFILE_VISIBILITY_OPTIONS } from '@/lib/privacy/profile-visibility'
 import type { ProfileVisibility } from '@/lib/db'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
+import { TextBox } from '@/components/ui/TextBox'
 
 export function ProfileForm({
   displayName,
@@ -64,17 +65,15 @@ export function ProfileForm({
         />
       </label>
 
-      <label className="block mt-4">
-        <span className="label">{L.bioLabel}</span>
-        <textarea
-          value={about}
-          onChange={(e) => setAbout(e.target.value)}
-          placeholder={L.bioPlaceholder}
-          maxLength={PROFILE_LIMITS.maxBioLength}
-          rows={3}
-          className="input"
-        />
-      </label>
+      <TextBox
+        className="mt-4"
+        label={L.bioLabel}
+        value={about}
+        onValueChange={setAbout}
+        placeholder={L.bioPlaceholder}
+        maxLength={PROFILE_LIMITS.maxBioLength}
+        rows={3}
+      />
 
       <fieldset className="mt-6">
         <legend className="label">{L.visibilityLabel}</legend>

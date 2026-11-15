@@ -34,6 +34,7 @@ import {
 import { RESIDENT_INTAKE_FORM, residentIntakeInitialValues } from '@/lib/config/ai-forms'
 import { MEDICAL_DOC_TYPE_LABELS } from '@/lib/config/placement-spots'
 import { RESIDENT_FORM_LABELS } from '@/lib/constants'
+import { TextBox } from '@/components/ui/TextBox'
 
 type FormValues = Record<string, FormFieldValue>
 
@@ -208,13 +209,12 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
             </div>
 
             <div>
-              <label className="label">Notizen zur Dokumentation</label>
-              <textarea
+              <TextBox
+                label="Notizen zur Dokumentation"
                 name="medicalDocNotes"
                 rows={2}
                 defaultValue={(defaultValues.medicalDocNotes as string) || ''}
                 placeholder="z.B. Referenznummer, ausstellende Stelle..."
-                className="input"
               />
               <p className="text-xs text-ui-muted mt-1">
                 Nur Verwaltungsnotizen, keine medizinischen Details

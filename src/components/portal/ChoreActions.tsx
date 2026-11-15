@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
 import { CHORE_LABELS } from '@/lib/config/household-tasks'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Roommate extends NamedResident {
   id: string
@@ -246,12 +247,9 @@ export function ChoreActions({
                   </fieldset>
                 )}
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.complete.notes}
-                  </label>
-                  <textarea
+                  <TextBox
+                    label={CHORE_LABELS.complete.notes}
                     name="notes"
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
                     rows={3}
                     placeholder={CHORE_LABELS.complete.notesPlaceholder}
                   />
@@ -301,12 +299,9 @@ export function ChoreActions({
                   <p className="text-xs text-ui-muted mt-1">{CHORE_LABELS.request.broadcastDesc}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.request.message}
-                  </label>
-                  <textarea
+                  <TextBox
+                    label={CHORE_LABELS.request.message}
                     name="message"
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
                     rows={2}
                     placeholder={CHORE_LABELS.request.messagePlaceholder}
                   />
@@ -324,12 +319,9 @@ export function ChoreActions({
             {activeModal === 'attention' && (
               <form onSubmit={handleAttention} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.attention.message}
-                  </label>
-                  <textarea
+                  <TextBox
+                    label={CHORE_LABELS.attention.message}
                     name="message"
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
                     rows={3}
                     placeholder={CHORE_LABELS.attention.messagePlaceholder}
                   />
@@ -348,13 +340,10 @@ export function ChoreActions({
               <form onSubmit={handleComplaint} className="space-y-4">
                 <p className="text-sm text-ui-muted">{CHORE_LABELS.complaint.note}</p>
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.complaint.description}
-                  </label>
-                  <textarea
+                  <TextBox
+                    label={CHORE_LABELS.complaint.description}
                     name="description"
                     required
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
                     rows={4}
                     placeholder={CHORE_LABELS.complaint.descriptionPlaceholder}
                   />

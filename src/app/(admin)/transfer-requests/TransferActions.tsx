@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { approveTransferRequest, denyTransferRequest } from '@/lib/actions/transfers'
 import { TRANSFER_ACTION_LABELS as L } from '@/lib/constants'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface TransferActionsProps {
   requestId: string
@@ -57,12 +58,11 @@ export function TransferActions({ requestId, residentId }: TransferActionsProps)
 
   return (
     <div className="space-y-3 pt-3 border-t border-ui-border">
-      <textarea
+      <TextBox
         value={staffNotes}
-        onChange={(e) => setStaffNotes(e.target.value)}
+        onValueChange={setStaffNotes}
         placeholder={L.notesPlaceholder}
         rows={2}
-        className="w-full rounded-lg border border-ui-border-strong px-3 py-2 text-sm focus:border-brand-primary focus:ring-1 focus:ring-brand-primary resize-none"
       />
 
       {result?.error && (

@@ -17,6 +17,7 @@
 import type { FactorDef } from '@/lib/config/types'
 import { isTextareaFactor } from '@/lib/config/factor-fields'
 import { UI_LABELS, FORM_VALIDATION_UX_LABELS, AI_FORM_LABELS } from '@/lib/constants/labels'
+import { TextBox } from '@/components/ui/TextBox'
 
 /** Marks a field the assistant wrote, so staff can see what to double-check. */
 function AiMarker({ show }: { show?: boolean }) {
@@ -72,7 +73,17 @@ export function TextField({
         </p>
       )}
       {isTextareaFactor(factor) ? (
-        <textarea {...shared} rows={4} className="input" />
+        <TextBox
+          id={shared.id}
+          name={shared.name}
+          value={shared.value}
+          onValueChange={onChange}
+          placeholder={shared.placeholder}
+          disabled={disabled}
+          required={shared.required}
+          inputProps={{ 'aria-describedby': shared['aria-describedby'] }}
+          rows={4}
+        />
       ) : (
         <input
           {...shared}

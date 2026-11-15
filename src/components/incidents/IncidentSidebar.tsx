@@ -5,6 +5,7 @@ import { SubmitButton } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
 import { INCIDENT_SIDEBAR_LABELS } from '@/lib/constants'
 import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
   incident: {
@@ -128,12 +129,11 @@ export function IncidentSidebar({ incident }: Props) {
               summaryId="incident-resolve-validation-summary"
             />
             <div>
-              <label className="label">{INCIDENT_SIDEBAR_LABELS.resolution}</label>
-              <textarea
+              <TextBox
+                label={INCIDENT_SIDEBAR_LABELS.resolution}
                 name="resolution"
                 rows={3}
                 placeholder={INCIDENT_SIDEBAR_LABELS.resolutionPlaceholder}
-                className="input"
               />
             </div>
             <SubmitButton className="btn-primary w-full min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">

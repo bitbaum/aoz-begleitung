@@ -8,6 +8,7 @@ import {
 } from '@/lib/constants'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { daysBetween } from '@/lib/utils'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface SatisfactionRatingProps {
   currentRating?: number | null
@@ -174,19 +175,17 @@ export function SatisfactionRating({ currentRating, lastCheckInDate }: Satisfact
       {/* Concerns field for low ratings */}
       {showConcernsField && rating && rating <= 2 && (
         <div className="mt-6 p-4 bg-ui-surface rounded-lg border border-status-warning/30">
-          <label
-            htmlFor="satisfaction-concerns"
-            className="block text-sm font-medium text-ui-muted mb-2"
-          >
-            {SATISFACTION_SURVEY_LABELS.commentPrompt}{' '}
-            <span className="text-ui-muted">{SATISFACTION_SURVEY_LABELS.optional}</span>
-          </label>
-          <textarea
+          <TextBox
+            label={
+              <>
+                {SATISFACTION_SURVEY_LABELS.commentPrompt}{' '}
+                <span className="text-ui-muted">{SATISFACTION_SURVEY_LABELS.optional}</span>
+              </>
+            }
             id="satisfaction-concerns"
             value={concerns}
-            onChange={(e) => setConcerns(e.target.value)}
+            onValueChange={setConcerns}
             placeholder={SATISFACTION_SURVEY_LABELS.commentPlaceholder}
-            className="w-full p-3 border border-ui-border rounded-lg text-sm resize-none focus:ring-2 focus:ring-brand-primary focus:border-brand-primary"
             rows={3}
             disabled={isSubmitting}
             maxLength={2000}

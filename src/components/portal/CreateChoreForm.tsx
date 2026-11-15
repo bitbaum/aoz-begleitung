@@ -12,6 +12,7 @@ import {
   CHORE_LABELS,
   type TaskTemplate,
 } from '@/lib/config/household-tasks'
+import { TextBox } from '@/components/ui/TextBox'
 
 export function CreateChoreForm() {
   const router = useRouter()
@@ -215,31 +216,25 @@ export function CreateChoreForm() {
 
         {/* Description */}
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.description}
-          </label>
-          <textarea
+          <TextBox
+            label={CHORE_LABELS.form.description}
             id="description"
             name="description"
             rows={2}
             placeholder={CHORE_LABELS.form.descriptionPlaceholder}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
           />
         </div>
 
         {/* Instructions */}
         <div>
-          <label htmlFor="instructions" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.instructions}
-          </label>
-          <textarea
+          <TextBox
+            label={CHORE_LABELS.form.instructions}
             id="instructions"
             name="instructions"
             rows={2}
             value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
+            onValueChange={setInstructions}
             placeholder={CHORE_LABELS.form.instructionsPlaceholder}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
           />
         </div>
 
@@ -249,14 +244,13 @@ export function CreateChoreForm() {
             {CHORE_LABELS.form.checklist}
           </label>
           <p className="text-xs text-ui-muted mb-1">{CHORE_LABELS.form.checklistHint}</p>
-          <textarea
+          <TextBox
             id="checklist"
             name="checklist"
             rows={4}
             value={checklist}
-            onChange={(e) => setChecklist(e.target.value)}
+            onValueChange={setChecklist}
             placeholder={CHORE_LABELS.form.checklistPlaceholder}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
           />
         </div>
 

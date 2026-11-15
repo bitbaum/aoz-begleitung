@@ -15,6 +15,7 @@ import {
 import { SubmitButton } from '@/components/ui'
 import { weeksBetween } from '@/lib/utils'
 import { residentName } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 export const metadata: Metadata = { title: 'Check-in' }
 
@@ -203,30 +204,27 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
           {/* Text Feedback */}
           <div className="space-y-4">
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.concernsLabel}</label>
-              <textarea
+              <TextBox
+                label={CHECKIN_FORM_LABELS.concernsLabel}
                 name="concerns"
                 rows={2}
                 placeholder={CHECKIN_FORM_LABELS.concernsPlaceholder}
-                className="input"
               />
             </div>
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.improvementsLabel}</label>
-              <textarea
+              <TextBox
+                label={CHECKIN_FORM_LABELS.improvementsLabel}
                 name="improvements"
                 rows={2}
                 placeholder={CHECKIN_FORM_LABELS.improvementsPlaceholder}
-                className="input"
               />
             </div>
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.positivesLabel}</label>
-              <textarea
+              <TextBox
+                label={CHECKIN_FORM_LABELS.positivesLabel}
                 name="positives"
                 rows={2}
                 placeholder={CHECKIN_FORM_LABELS.positivesPlaceholder}
-                className="input"
               />
             </div>
           </div>

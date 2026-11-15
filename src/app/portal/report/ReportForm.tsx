@@ -7,6 +7,7 @@ import { useT, useLocale } from '@/lib/i18n/LocaleProvider'
 import { buildReportFormLabels } from '@/lib/i18n/report-form'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { RESIDENT_REPORTS_ANCHOR } from '@/lib/reports/resident-reports'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
   roommates: (NamedResident & { id: string })[]
@@ -298,12 +299,9 @@ export function ReportForm({ roommates }: Props) {
             )}
 
             <div>
-              <label className="label">
-                {category === 'MAINTENANCE' ? R.descriptionLabel : R.conflictDescriptionLabel}
-              </label>
-              <textarea
+              <TextBox
+                label={category === 'MAINTENANCE' ? R.descriptionLabel : R.conflictDescriptionLabel}
                 name="description"
-                className="input"
                 defaultValue={defaults.description || ''}
                 rows={4}
                 placeholder={

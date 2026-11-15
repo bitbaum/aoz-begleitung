@@ -14,6 +14,7 @@ import { ConfirmEventAction } from '@/components/events/ConfirmEventAction'
 import { UI_LABELS } from '@/lib/constants'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { getCurrentUser, hasPermission, requirePermission } from '@/lib/auth'
+import { TextBox } from '@/components/ui/TextBox'
 
 export const metadata: Metadata = { title: EVENTS_ADMIN_LABELS.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -53,15 +54,12 @@ export default async function EventsAdminPage() {
               <input id="ev-title" name="title" required className="input" />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="ev-description" className="label">
-                {EVENTS_ADMIN_LABELS.formDescription}
-              </label>
-              <textarea
+              <TextBox
+                label={EVENTS_ADMIN_LABELS.formDescription}
                 id="ev-description"
                 name="description"
                 required
                 rows={2}
-                className="input"
               />
             </div>
             <div>

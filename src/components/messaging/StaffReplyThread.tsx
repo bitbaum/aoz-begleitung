@@ -10,6 +10,7 @@ import {
   mergeMessageRows,
   type MessageRow,
 } from '@/lib/messaging/thread'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * The staff side of one conversation.
@@ -127,13 +128,12 @@ export function StaffReplyThread({
         onSubmit={send}
         className="sticky bottom-0 border-t border-ui-border bg-ui-canvas pt-3 flex flex-col gap-2"
       >
-        <textarea
+        <TextBox
           value={body}
-          onChange={(event) => setBody(event.target.value)}
+          onValueChange={setBody}
           placeholder={MESSAGES_LABELS.replyPlaceholder}
           maxLength={MESSAGE_BODY_MAX_LENGTH}
           rows={3}
-          className="input"
         />
         {failed && (
           <p role="alert" className="alert-error">

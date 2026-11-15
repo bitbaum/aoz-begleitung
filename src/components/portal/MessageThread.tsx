@@ -10,6 +10,7 @@ import {
   type MessageRow,
 } from '@/lib/messaging/thread'
 import { formatDateTime } from '@/lib/utils/formatting'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * The resident's side of the conversation.
@@ -126,13 +127,12 @@ export function MessageThreadView({
         onSubmit={send}
         className="sticky bottom-0 border-t border-ui-border bg-ui-canvas pt-3 flex flex-col gap-2"
       >
-        <textarea
+        <TextBox
           value={body}
-          onChange={(event) => setBody(event.target.value)}
+          onValueChange={setBody}
           placeholder={t('messages.placeholder')}
           maxLength={MESSAGE_BODY_MAX_LENGTH}
           rows={3}
-          className="input"
         />
         {failed && (
           <p role="alert" className="alert-error">

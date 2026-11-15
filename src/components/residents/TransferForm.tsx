@@ -11,6 +11,7 @@ import {
 } from '@/lib/constants'
 import { TransferUnitSelector, type UnitCompatibilityData } from './TransferUnitSelector'
 import type { UnitWithSpots } from '@/lib/types'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface TransferFormProps {
   placementId: string
@@ -117,12 +118,11 @@ export function TransferForm({
       </div>
 
       <div>
-        <label className="label">{PLACEMENT_ACTIONS_LABELS.transferNotesLabel}</label>
-        <textarea
+        <TextBox
+          label={PLACEMENT_ACTIONS_LABELS.transferNotesLabel}
           name="notes"
           rows={2}
           placeholder={PLACEMENT_ACTIONS_LABELS.transferNotesPlaceholder}
-          className="input"
         />
       </div>
 

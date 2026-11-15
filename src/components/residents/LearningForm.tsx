@@ -14,6 +14,7 @@ import {
   type LearningRecordProblem,
 } from '@/lib/config/learning'
 import { showToast } from '@/components/ui/Toast'
+import { TextBox } from '@/components/ui/TextBox'
 
 /** The values an existing record opens the form with. */
 export interface LearningFormInitial {
@@ -318,17 +319,14 @@ export function LearningForm({
       </div>
 
       <div>
-        <label htmlFor={`${idPrefix}-notes`} className="label">
-          {copy.notes}
-        </label>
-        <textarea
+        <TextBox
+          label={copy.notes}
           id={`${idPrefix}-notes`}
           name="notes"
           rows={2}
-          className="input"
           defaultValue={initial?.notes ?? ''}
+          hint={copy.notesHint}
         />
-        <p className="text-xs text-ui-muted mt-1">{copy.notesHint}</p>
       </div>
 
       <div className="flex flex-wrap gap-2">

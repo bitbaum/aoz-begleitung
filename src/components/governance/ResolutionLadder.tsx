@@ -10,6 +10,7 @@ import {
   RESOLUTION_STAGE_BY_KEY,
   RESOLUTION_STAGE_COLORS,
 } from '@/lib/config/conflict-resolution'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface ResolutionLadderProps {
   incidentId: string
@@ -117,15 +118,12 @@ export function ResolutionLadder({
 
       {currentStage !== 'CLOSED' && (
         <div className="mt-4 border-t border-ui-border pt-4">
-          <label htmlFor={`ladder-note-${incidentId}`} className="label">
-            Notiz zum Schrittwechsel
-          </label>
-          <textarea
+          <TextBox
+            label="Notiz zum Schrittwechsel"
             id={`ladder-note-${incidentId}`}
             value={note}
-            onChange={(event) => setNote(event.target.value)}
+            onValueChange={setNote}
             rows={2}
-            className="input w-full"
             placeholder="Was ist passiert? Wird im Verlauf festgehalten."
           />
 
