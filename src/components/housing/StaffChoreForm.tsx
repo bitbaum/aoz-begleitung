@@ -9,6 +9,7 @@ import {
   TASK_TYPE_LABELS,
 } from '@/lib/config/household-tasks'
 import { unitLabel } from '@/lib/utils/unit-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface UnitOption {
   id: string
@@ -117,16 +118,14 @@ export function StaffChoreForm({ units }: { units: UnitOption[] }) {
         <input name="scheduleHuman" maxLength={100} className="input" />
       </label>
 
-      <label className="block">
-        <span className="label">{CHORE_LABELS.form.description}</span>
-        <textarea name="description" rows={3} maxLength={2000} className="input" />
-      </label>
+      <TextBox label={CHORE_LABELS.form.description} name="description" rows={3} maxLength={2000} />
 
-      <label className="block">
-        <span className="label">{CHORE_LABELS.form.checklist}</span>
-        <textarea name="checklist" rows={3} className="input" />
-        <span className="text-sm text-ui-muted">{CHORE_LABELS.form.checklistHint}</span>
-      </label>
+      <TextBox
+        label={CHORE_LABELS.form.checklist}
+        name="checklist"
+        rows={3}
+        hint={CHORE_LABELS.form.checklistHint}
+      />
 
       {error && (
         <div role="alert" className="alert-error">

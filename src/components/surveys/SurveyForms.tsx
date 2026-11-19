@@ -12,6 +12,7 @@ import { toggleInSet } from '@bitbaum/listkit'
 import { searchSurveyAudience } from '@/lib/surveys/audience-search'
 import { closeSurvey, createSurvey, sendSurvey, type SurveyFormState } from '@/lib/actions/surveys'
 import { SURVEY_LABELS as L } from '@/lib/constants/labels/surveys'
+import { TextBox } from '@/components/ui/TextBox'
 
 function FormError({ error }: { error?: string }) {
   if (!error) return null
@@ -83,16 +84,13 @@ export function NewSurveyForm({
           autoComplete="off"
         />
       </label>
-      <label className="block">
-        <span className="label">{L.intro}</span>
-        <textarea
-          name="intro"
-          maxLength={1000}
-          className="input min-h-[96px]"
-          value={intro}
-          onChange={(event) => setIntro(event.target.value)}
-        />
-      </label>
+      <TextBox
+        label={L.intro}
+        name="intro"
+        maxLength={1000}
+        value={intro}
+        onValueChange={setIntro}
+      />
       <label className="block">
         <span className="label">{L.minResponses}</span>
         <input

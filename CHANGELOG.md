@@ -8,8 +8,17 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-11-12
-last_modified_summary: Each landing language is its own page to search engines.
+last_modified_date: 2026-11-15
+last_modified_summary: Every text box is chatkit's DictationField, voice off.
+
+## 2026-11-15 — Every text box is the shared one, with voice kept off
+
+- All 50 text areas, plus the one-line staff notes in care and placements,
+  are now `@bitbaum/chatkit`'s `DictationField` through one app wrapper
+  (`src/components/ui/TextBox.tsx`): same 16px text, growing box, label and
+  hint wiring across staff screens and the resident portal; server forms
+  keep posting natively. The microphone stays off everywhere until AOZ
+  approves a speech vendor for refugee data (Offerte §5a/§5b).
 
 ## 2026-11-12 — Each landing language is its own page to search engines
 

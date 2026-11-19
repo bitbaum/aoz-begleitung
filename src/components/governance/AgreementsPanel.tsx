@@ -10,6 +10,7 @@ import {
   AGREEMENT_STATUS_COLORS,
   AGREEMENT_STATUS_LABELS,
 } from '@/lib/config/conflict-resolution'
+import { TextBox } from '@/components/ui/TextBox'
 
 export interface AgreementView {
   id: string
@@ -162,17 +163,14 @@ export function AgreementsPanel({
       ) : (
         <form onSubmit={submit} className="mt-4 space-y-4 border-t border-ui-border pt-4">
           <div>
-            <label htmlFor="agreement-terms" className="label">
-              Was wurde vereinbart?
-            </label>
-            <textarea
+            <TextBox
+              label="Was wurde vereinbart?"
               id="agreement-terms"
               value={terms}
-              onChange={(event) => setTerms(event.target.value)}
+              onValueChange={setTerms}
               required
-              minLength={15}
+              inputProps={{ minLength: 15 }}
               rows={4}
-              className="input w-full"
               placeholder="In den Worten der Beteiligten"
             />
             {/* Vague agreements are the main reason the same conflict comes back. */}

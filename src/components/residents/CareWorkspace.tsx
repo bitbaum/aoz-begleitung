@@ -24,6 +24,7 @@ import {
 import { ChevronDown } from 'lucide-react'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { SATISFACTION_EMOJIS, SATISFACTION_LABELS } from '@/lib/constants'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface CareWorkspaceProps {
   residentId: string
@@ -196,13 +197,7 @@ function AttributeForm({
               {def.label}
             </label>
             {def.kind === 'textarea' ? (
-              <textarea
-                id={fieldId}
-                name={`attr.${def.key}`}
-                rows={2}
-                className="input"
-                defaultValue={current}
-              />
+              <TextBox id={fieldId} name={`attr.${def.key}`} rows={2} defaultValue={current} />
             ) : def.kind === 'select' ? (
               <select
                 id={fieldId}
@@ -320,11 +315,13 @@ function AppointmentForm({
           <input id={`appt-where-${domain}`} name="location" className="input" />
         </div>
         <div>
-          <label htmlFor={`appt-notes-${domain}`} className="label">
-            {CARE_LABELS.appointmentNotes}
-          </label>
-          <textarea id={`appt-notes-${domain}`} name="notes" rows={2} className="input" />
-          <p className="text-xs text-ui-muted mt-1">{CARE_LABELS.appointmentNotesHint}</p>
+          <TextBox
+            label={CARE_LABELS.appointmentNotes}
+            id={`appt-notes-${domain}`}
+            name="notes"
+            rows={2}
+            hint={CARE_LABELS.appointmentNotesHint}
+          />
         </div>
         <button type="submit" className="btn-primary min-h-[44px]">
           {CARE_LABELS.save}
@@ -393,10 +390,12 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
                 />
               </div>
               <div>
-                <label htmlFor={`accept-note-${item.id}`} className="label">
-                  {CARE_LABELS.staffNoteLabel}
-                </label>
-                <input id={`accept-note-${item.id}`} name="staffNote" className="input" />
+                <TextBox
+                  label={CARE_LABELS.staffNoteLabel}
+                  id={`accept-note-${item.id}`}
+                  name="staffNote"
+                  multiline={false}
+                />
               </div>
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
                 {CARE_LABELS.accept}
@@ -412,18 +411,16 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="decision" value="DECLINE" />
               <div>
-                <label htmlFor={`decline-note-${item.id}`} className="label">
-                  {CARE_LABELS.staffNoteLabel}
-                </label>
                 {/* Required: the resident reads this sentence, and a refusal
                     with no reason is the thing this product keeps promising
                     not to do. */}
-                <input
+                <TextBox
+                  label={CARE_LABELS.staffNoteLabel}
                   id={`decline-note-${item.id}`}
                   name="staffNote"
                   required
-                  minLength={3}
-                  className="input"
+                  inputProps={{ minLength: 3 }}
+                  multiline={false}
                 />
               </div>
               <button type="submit" className="btn-danger min-h-[44px] text-sm">
@@ -477,16 +474,13 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               </fieldset>
 
               <div>
-                <label htmlFor={`checkin-concerns-${item.id}`} className="label">
-                  {CARE_LABELS.checkInConcerns}
-                </label>
-                <textarea
+                <TextBox
+                  label={CARE_LABELS.checkInConcerns}
                   id={`checkin-concerns-${item.id}`}
                   name="concerns"
                   rows={2}
-                  className="input"
+                  hint={CARE_LABELS.appointmentNotesHint}
                 />
-                <p className="text-xs text-ui-muted mt-1">{CARE_LABELS.appointmentNotesHint}</p>
               </div>
 
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
@@ -517,10 +511,12 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
                 />
               </div>
               <div>
-                <label htmlFor={`move-note-${item.id}`} className="label">
-                  {CARE_LABELS.staffNoteLabel}
-                </label>
-                <input id={`move-note-${item.id}`} name="staffNote" className="input" />
+                <TextBox
+                  label={CARE_LABELS.staffNoteLabel}
+                  id={`move-note-${item.id}`}
+                  name="staffNote"
+                  multiline={false}
+                />
               </div>
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
                 {CARE_LABELS.reschedule}

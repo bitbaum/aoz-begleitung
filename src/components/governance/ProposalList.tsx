@@ -24,6 +24,7 @@ import {
 } from '@/lib/config/decisions'
 import { RULE_CATEGORY_LABELS } from '@/lib/config/house-rules'
 import { BRAND } from '@/lib/config/brand'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Tally {
   yes: number
@@ -184,15 +185,12 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
 
           {(showVetoReason || proposal.myVote === 'BLOCK') && (
             <div className="mt-3">
-              <label htmlFor={`veto-${proposal.id}`} className="label">
-                Warum können Sie damit nicht leben?
-              </label>
-              <textarea
+              <TextBox
+                label="Warum können Sie damit nicht leben?"
                 id={`veto-${proposal.id}`}
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                onValueChange={setReason}
                 rows={2}
-                className="input w-full"
               />
               <p className="mt-1 text-xs text-ui-muted">{VOTE_CHOICE_DESCRIPTIONS.BLOCK}</p>
             </div>

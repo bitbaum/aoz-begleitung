@@ -13,6 +13,7 @@ import {
   COMPLAINT_SUBJECT_LABELS,
 } from '@/lib/constants/labels'
 import { respondToComplaint } from '@/lib/actions/complaints'
+import { TextBox } from '@/components/ui/TextBox'
 
 export const metadata: Metadata = { title: C.staffTitle }
 export const dynamic = 'force-dynamic'
@@ -86,13 +87,10 @@ export default async function ComplaintsPage() {
               ) : complaint.resident ? (
                 <form action={respondToComplaint} className="mt-4 space-y-2">
                   <input type="hidden" name="complaintId" value={complaint.id} />
-                  <label className="label" htmlFor={`response-${complaint.id}`}>
-                    {C.respondLabel}
-                  </label>
-                  <textarea
+                  <TextBox
+                    label={C.respondLabel}
                     id={`response-${complaint.id}`}
                     name="response"
-                    className="input min-h-[90px]"
                     placeholder={C.respondPlaceholder}
                     required
                   />

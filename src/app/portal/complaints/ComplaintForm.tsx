@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { COMPLAINT_SUBJECT_IDS } from '@/lib/constants/labels'
+import { TextBox } from '@/components/ui/TextBox'
 
 type Subject = (typeof COMPLAINT_SUBJECT_IDS)[number]
 
@@ -91,17 +92,14 @@ export function ComplaintForm({ labels }: { labels: ComplaintFormLabels }) {
       </div>
 
       <div>
-        <label className="label" htmlFor="complaint-body">
-          {labels.bodyLabel}
-        </label>
-        <textarea
+        <TextBox
+          label={labels.bodyLabel}
           id="complaint-body"
-          className="input min-h-[140px]"
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onValueChange={setBody}
           placeholder={labels.bodyPlaceholder}
           required
-          minLength={10}
+          inputProps={{ minLength: 10 }}
           maxLength={4000}
         />
       </div>

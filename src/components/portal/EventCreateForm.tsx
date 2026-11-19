@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useT, useLocale } from '@/lib/i18n/LocaleProvider'
 import { HOUSE_EVENT_CATEGORY_LABEL_KEYS, HOUSE_EVENT_CATEGORIES } from '@/lib/config/events'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * "Neue Veranstaltung", collapsed until asked for.
@@ -42,16 +43,13 @@ export function EventCreateForm({ action }: { action: (formData: FormData) => vo
             <input id="ev-title" name="title" required maxLength={120} className="input" />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="ev-description" className="label">
-              {t('events.formDescription')}
-            </label>
-            <textarea
+            <TextBox
+              label={t('events.formDescription')}
               id="ev-description"
               name="description"
               required
               rows={3}
               maxLength={2000}
-              className="input"
             />
           </div>
           <div>

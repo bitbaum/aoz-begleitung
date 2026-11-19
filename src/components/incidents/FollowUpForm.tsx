@@ -4,6 +4,7 @@ import { addFollowUp } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { FOLLOW_UP_PRIORITY_LABELS, FOLLOW_UP_FORM_LABELS } from '@/lib/constants'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
   incidentId: string
@@ -127,23 +128,21 @@ export function FollowUpForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="label">{FOLLOW_UP_FORM_LABELS.notesLabel}</label>
-            <textarea
+            <TextBox
+              label={FOLLOW_UP_FORM_LABELS.notesLabel}
               name="notes"
               rows={2}
               defaultValue={defaultNotes}
               placeholder={FOLLOW_UP_FORM_LABELS.notesPlaceholder}
-              className="input"
             />
           </div>
           <div>
-            <label className="label">{FOLLOW_UP_FORM_LABELS.outcomeLabel}</label>
-            <textarea
+            <TextBox
+              label={FOLLOW_UP_FORM_LABELS.outcomeLabel}
               name="outcome"
               rows={2}
               defaultValue={defaultOutcome}
               placeholder={FOLLOW_UP_FORM_LABELS.outcomePlaceholder}
-              className="input"
             />
           </div>
         </div>

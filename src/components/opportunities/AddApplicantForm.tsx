@@ -12,6 +12,7 @@
 import { useActionState } from 'react'
 import { addApplicant, type ApplicationActionState } from '@/lib/actions/opportunities'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
   opportunityId: string
@@ -44,15 +45,14 @@ export function AddApplicantForm({ opportunityId, people }: Props) {
             ))}
           </select>
         </label>
-        <label className="block w-full space-y-1.5 sm:w-auto sm:min-w-[12rem] sm:flex-1">
-          <span className="block text-xs font-medium text-ui-text">{L.applicantNote}</span>
-          <input
-            name="note"
-            maxLength={500}
-            placeholder={L.applicantNotePlaceholder}
-            className="input"
-          />
-        </label>
+        <TextBox
+          className="w-full sm:w-auto sm:min-w-[12rem] sm:flex-1"
+          label={L.applicantNote}
+          name="note"
+          maxLength={500}
+          placeholder={L.applicantNotePlaceholder}
+          multiline={false}
+        />
         <button
           type="submit"
           disabled={pending}

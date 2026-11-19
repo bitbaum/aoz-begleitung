@@ -5,6 +5,7 @@ import { requestAppointment } from '@/lib/actions/care'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { appointmentStatusLabel, careDomainLabel } from '@/lib/i18n/care-labels'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface PortalAppointmentsCardProps {
   title: string
@@ -111,10 +112,12 @@ export async function PortalAppointmentsCard({
             </div>
 
             <div>
-              <label htmlFor="request-what" className="label">
-                {t('care.requestWhat')}
-              </label>
-              <textarea id="request-what" name="residentNote" rows={2} className="input" />
+              <TextBox
+                label={t('care.requestWhat')}
+                id="request-what"
+                name="residentNote"
+                rows={2}
+              />
             </div>
 
             <button type="submit" className="btn-primary min-h-[44px] text-sm">

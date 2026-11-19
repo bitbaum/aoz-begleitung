@@ -9,6 +9,7 @@ import {
   DECISION_MODE_DESCRIPTIONS,
   PROPOSAL_TYPE_LABELS,
 } from '@/lib/config/decisions'
+import { TextBox } from '@/components/ui/TextBox'
 
 interface OpenTopic {
   id: string
@@ -186,18 +187,15 @@ export function NewProposalForm({
       </div>
 
       <div>
-        <label htmlFor="proposal-body" className="label">
-          Ihr Vorschlag
-        </label>
-        <textarea
+        <TextBox
+          label="Ihr Vorschlag"
           id="proposal-body"
           value={body}
-          onChange={(event) => setBody(event.target.value)}
+          onValueChange={setBody}
           required
-          minLength={10}
+          inputProps={{ minLength: 10 }}
           maxLength={2000}
           rows={4}
-          className="input w-full"
           placeholder="Beschreiben Sie möglichst konkret, was gelten soll — wer macht was, ab wann?"
         />
       </div>

@@ -20,6 +20,7 @@ import { SubmitButton } from '@/components/ui'
 import { PageHeader } from '@/components/ui/Page'
 import { getSeverityRadioClass, getSeverityDotClass } from '@/lib/utils'
 import { residentName } from '@/lib/utils/resident-name'
+import { TextBox } from '@/components/ui/TextBox'
 
 export const dynamic = 'force-dynamic'
 
@@ -304,14 +305,13 @@ export default async function NewIncidentPage({ searchParams }: Props) {
               />
             </div>
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldDescription}</label>
-              <textarea
+              <TextBox
+                label={INCIDENT_PAGE_LABELS.fieldDescription}
                 name="description"
                 required
                 rows={4}
                 placeholder={INCIDENT_PAGE_LABELS.fieldDescriptionPlaceholder}
                 defaultValue={selectedDescription}
-                className="input"
               />
             </div>
             <div>

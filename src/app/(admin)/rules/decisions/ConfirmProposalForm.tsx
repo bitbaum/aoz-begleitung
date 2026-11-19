@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { confirmProposal } from '@/lib/actions/governance'
+import { TextBox } from '@/components/ui/TextBox'
 
 /**
  * Staff sign-off on a house decision.
@@ -33,15 +34,12 @@ export function ConfirmProposalForm({ proposalId }: { proposalId: string }) {
 
   return (
     <div className="mt-4 border-t border-ui-border pt-4">
-      <label htmlFor={`notes-${proposalId}`} className="label">
-        Antwort an die Bewohnenden
-      </label>
-      <textarea
+      <TextBox
+        label="Antwort an die Bewohnenden"
         id={`notes-${proposalId}`}
         value={notes}
-        onChange={(event) => setNotes(event.target.value)}
+        onValueChange={setNotes}
         rows={2}
-        className="input w-full"
         placeholder="Optional bei Bestätigung, nötig bei Ablehnung"
       />
 
