@@ -6,17 +6,13 @@ name: Deploy
 # commit's own CI to go green before anything reaches the box.
 
 on:
-  workflow_dispatch: {}
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [master]
-
+  workflow_dispatch: {}
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     uses: bitbaum/loki/.github/workflows/selfhost-deploy.yml@main
     with:
       app: aoz-wohnen
-      git-ref: ${{ github.event.workflow_run.head_sha }}
+      git-ref: ${{ github.sha }}
     secrets: inherit
