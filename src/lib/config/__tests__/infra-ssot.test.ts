@@ -58,10 +58,14 @@ describe('i18n stays on the resident portal', () => {
   })
 })
 
-describe('a failed deploy is retried', () => {
-  it('tells auto-merge to reconcile deploy.yml against master', () => {
-    const yml = read('.github/workflows/auto-merge.yml')
-    expect(yml).toMatch(/deploy_workflow:\s*deploy\.yml/)
+describe('every merge deploys', () => {
+  // Retrying a failed deploy is the forge deploy reconciler's job (it compares
+  // the branch tip with the live release every 10 minutes); the repo's part is
+  // that a merge to the default branch starts a deploy, not a second CI run.
+  it('deploys on push to the default branch', () => {
+    const yml = read('.github/workflows/deploy.yml')
+    expect(yml).toMatch(/\n\s+push:\s*\n\s+branches:/)
+    expect(yml).not.toMatch(/workflow_run:/)
   })
 })
 
