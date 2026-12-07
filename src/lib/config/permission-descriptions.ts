@@ -58,6 +58,9 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'import:write': 'Daten importieren',
   'complaints:read': 'Beschwerden über die Organisation einsehen',
   'complaints:respond': 'Beschwerden über die Organisation beantworten',
+  // ── S3 housing ops ──
+  'inspections:manage': 'Inspektionen planen und Inspektor*innen erfassen',
+  'inspections:assigned': 'die eigenen zugewiesenen Inspektionen ausfüllen',
 }
 
 /**

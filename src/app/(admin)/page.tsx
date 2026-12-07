@@ -22,6 +22,7 @@ import { ActionDashboard } from '@/components/dashboard/ActionDashboard'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
 import { dayPartAt, formatWeekdayDate, type DayPart } from '@/lib/utils/local-time'
 import { getCurrentUser } from '@/lib/auth'
+import { redirect } from 'next/navigation'
 
 /** Which greeting belongs to which part of the day. */
 const GREETING_BY_DAY_PART: Record<DayPart, 'greetingMorning' | 'greetingDay' | 'greetingEvening'> =
@@ -61,6 +62,7 @@ import { waitingApplications } from '@/lib/inbox/waiting'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { ownSeat } from '@/lib/client-facts/access'
 import {
+  CONTRACTOR_ROLE,
   NARROWEST_CAPABILITIES,
   hasAllDomainReach,
   type StaffCapabilities,
@@ -71,6 +73,9 @@ export const dynamic = 'force-dynamic'
 export default async function AdminDashboard() {
   const now = new Date()
   const user = await getCurrentUser()
+  // ── S3 housing ops ── an external inspector has no Eingang; their whole
+  // product is their own visits.
+  if (user?.role === CONTRACTOR_ROLE) redirect('/inspections/mine')
 
   // Middleware guards this route, so `user` is only null in the moment between
   // session expiry and the redirect that replaces this render. It used to

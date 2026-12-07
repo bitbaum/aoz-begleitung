@@ -32,6 +32,8 @@ export const ROLE_LABELS: Record<string, string> = {
   // Runs the buildings, holds no caseload. Named for the stock, not for a
   // care domain — which is the whole reason the role exists.
   LIEGENSCHAFTEN: 'Liegenschaften',
+  // External contractors who inspect units; see role-policy.ts CONTRACTOR_ROLE.
+  INSPEKTION: 'Inspektion',
 }
 
 /**

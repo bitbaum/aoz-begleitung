@@ -72,6 +72,10 @@ const SESSION_IS_ENOUGH = new Set([
   // Resident detail renders each care/housing section behind its own
   // hasPermission() check rather than one page-level gate.
   'residents/[id]/page.tsx',
+  // One inspection: scoped per ROW, not per role — managers (inspections:manage)
+  // and the ONE inspector it is assigned to (mayOpenInspection, tested in
+  // housing-ops/__tests__/inspections.test.ts); everyone else gets a 404.
+  'inspections/[id]/page.tsx',
 ])
 
 /** Pages that administer the product. These MUST require system:configure. */

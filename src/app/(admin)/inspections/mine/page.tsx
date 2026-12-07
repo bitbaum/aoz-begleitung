@@ -1,0 +1,41 @@
+import type { Metadata } from 'next'
+import { requirePermission } from '@/lib/auth'
+import { PageHeader } from '@/components/ui/Page'
+import { InspectionList } from '@/components/inspections/InspectionList'
+import { listAssignedInspections } from '@/lib/housing-ops/queries'
+import { INSPECTION_LABELS as L } from '@/lib/constants/labels/housing-ops'
+
+export const metadata: Metadata = { title: L.mineTitle }
+export const dynamic = 'force-dynamic'
+
+/** An inspector's whole product: the visits assigned to them. */
+export default async function MyInspectionsPage() {
+  const user = await requirePermission('inspections:assigned')
+  const rows = await listAssignedInspections(user.id)
+  const open = rows.filter((row) => row.status === 'SCHEDULED')
+  const done = rows.filter((row) => row.status === 'DONE')
+
+  return (
+    <div className="max-w-2xl space-y-8">
+      <PageHeader title={L.mineTitle} description={L.mineDesc} />
+      {rows.length === 0 ? (
+        <p className="alert-info">{L.mineEmpty}</p>
+      ) : (
+        <>
+          <section aria-labelledby="mine-open" className="space-y-3">
+            <h2 id="mine-open" className="text-lg font-semibold text-ui-text">
+              {L.queueScheduled}
+            </h2>
+            <InspectionList rows={open} showInspector={false} />
+          </section>
+          <section aria-labelledby="mine-done" className="space-y-3">
+            <h2 id="mine-done" className="text-lg font-semibold text-ui-text">
+              {L.queueDone}
+            </h2>
+            <InspectionList rows={done} showInspector={false} />
+          </section>
+        </>
+      )}
+    </div>
+  )
+}

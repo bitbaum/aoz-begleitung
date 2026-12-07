@@ -375,6 +375,9 @@ export const staffRole = pgEnum('StaffRole', [
   // Runs the buildings rather than a caseload. The first role with no care
   // domain of its own besides retired ADMIN — see config/care.ts.
   'LIEGENSCHAFTEN',
+  // External inspectors (contractors): see only the inspections assigned to
+  // them. role-policy.ts keeps every other verb and every widening away.
+  'INSPEKTION',
 ])
 export const staffScope = pgEnum('StaffScope', ['OWN_DOMAIN', 'ALL_DOMAINS'])
 export const supportLevel = pgEnum('SupportLevel', ['STANDARD', 'ELEVATED', 'INTENSIVE'])
@@ -3015,3 +3018,5 @@ export * from './schema-board'
 
 // Career profile (stream S2).
 export * from './schema-career'
+
+export * from './schema-housing-ops'

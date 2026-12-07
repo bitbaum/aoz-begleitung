@@ -32,6 +32,8 @@ export const STAFF_ROUTES = [
   '/events',
   '/housing',
   '/incidents',
+  // ── S3 housing ops ── (`/inspections` also holds an inspector's own list)
+  '/inspections',
   // Where requirePermission() lands a signed-in staff member whose role
   // cannot open a page. Staff-only: an anonymous visitor has no role to
   // explain, and belongs at /login.
@@ -43,6 +45,7 @@ export const STAFF_ROUTES = [
   '/marketplace',
   '/matching',
   '/messages',
+  '/move-ins',
   '/opportunities',
   '/placements',
   '/residents',

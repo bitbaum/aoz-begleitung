@@ -157,6 +157,21 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
     quietDay: { permission: 'housing:read', href: '/housing', labelKey: 'actionOpenHousing' },
     checkInChip: false,
   },
+  // ── S3 housing ops ── External inspectors have no dashboard: `/` sends them
+  // to /inspections/mine. An empty desk, so nothing can ever render for them.
+  INSPEKTION: {
+    description: 'Inspektionen, die Ihnen zugewiesen sind.',
+    sections: [],
+    hero: [],
+    dossierTab: 'overview',
+    integrationBoard: 'overview',
+    quietDay: {
+      permission: 'inspections:assigned',
+      href: '/inspections/mine',
+      labelKey: 'actionOpenInspections',
+    },
+    checkInChip: false,
+  },
 }
 
 export function deskFor(role: StaffRole): StaffDesk {

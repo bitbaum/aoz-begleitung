@@ -846,3 +846,54 @@ export const careerProfileRelations = relations(careerProfile, ({ one }) => ({
     references: [resident.id],
   }),
 }))
+
+// ── S3 housing ops ── inspections and the move-in checklist (schema-housing-ops.ts).
+// Imported here rather than in the list at the top so this stream stays one block.
+import {
+  inspection as housingOpsInspection,
+  inspectionFinding as housingOpsInspectionFinding,
+  moveInChecklistItem as housingOpsMoveInChecklistItem,
+  housingUnit as housingOpsHousingUnit,
+  placementSpot as housingOpsPlacementSpot,
+  placement as housingOpsPlacement,
+  maintenanceRequest as housingOpsMaintenanceRequest,
+  user as housingOpsUser,
+} from './schema'
+
+export const inspectionRelations = relations(housingOpsInspection, ({ one, many }) => ({
+  housingUnit: one(housingOpsHousingUnit, {
+    fields: [housingOpsInspection.housingUnitId],
+    references: [housingOpsHousingUnit.id],
+  }),
+  spot: one(housingOpsPlacementSpot, {
+    fields: [housingOpsInspection.spotId],
+    references: [housingOpsPlacementSpot.id],
+  }),
+  sourcePlacement: one(housingOpsPlacement, {
+    fields: [housingOpsInspection.sourcePlacementId],
+    references: [housingOpsPlacement.id],
+  }),
+  inspector: one(housingOpsUser, {
+    fields: [housingOpsInspection.inspectorId],
+    references: [housingOpsUser.id],
+  }),
+  findings: many(housingOpsInspectionFinding),
+}))
+
+export const inspectionFindingRelations = relations(housingOpsInspectionFinding, ({ one }) => ({
+  inspection: one(housingOpsInspection, {
+    fields: [housingOpsInspectionFinding.inspectionId],
+    references: [housingOpsInspection.id],
+  }),
+  maintenanceRequest: one(housingOpsMaintenanceRequest, {
+    fields: [housingOpsInspectionFinding.maintenanceRequestId],
+    references: [housingOpsMaintenanceRequest.id],
+  }),
+}))
+
+export const moveInChecklistItemRelations = relations(housingOpsMoveInChecklistItem, ({ one }) => ({
+  placement: one(housingOpsPlacement, {
+    fields: [housingOpsMoveInChecklistItem.placementId],
+    references: [housingOpsPlacement.id],
+  }),
+}))

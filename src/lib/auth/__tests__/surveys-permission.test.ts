@@ -19,7 +19,7 @@ const caps = (
   isSystemAdmin: extra.isSystemAdmin ?? false,
 })
 
-const EXPECTED: Record<Exclude<StaffRole, 'ADMIN'>, boolean> = {
+const EXPECTED: Record<Exclude<StaffRole, 'ADMIN' | 'INSPEKTION'>, boolean> = {
   BETREUUNG: true,
   SOZIALARBEIT: true,
   JOBCOACH: false,
@@ -29,7 +29,7 @@ const EXPECTED: Record<Exclude<StaffRole, 'ADMIN'>, boolean> = {
 
 describe('survey permissions', () => {
   it.each(ASSIGNABLE_STAFF_ROLES.map((role) => [role]))('%s', (role) => {
-    const expected = EXPECTED[role as Exclude<StaffRole, 'ADMIN'>]
+    const expected = EXPECTED[role as Exclude<StaffRole, 'ADMIN' | 'INSPEKTION'>]
     expect({
       read: hasPermission(caps(role), 'surveys:read'),
       write: hasPermission(caps(role), 'surveys:write'),

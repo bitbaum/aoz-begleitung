@@ -332,6 +332,22 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: 'Reparaturen & Meldungen',
         permission: 'maintenance:read',
       },
+      // ── S3 housing ops ── a vacated room's inspection, periodic checks and
+      // the newcomer's checklist: the work a move sets in motion.
+      {
+        href: '/inspections',
+        icon: 'survey',
+        label: 'Inspektionen',
+        desc: 'Abnahmen & periodische Kontrollen',
+        permission: 'inspections:manage',
+      },
+      {
+        href: '/move-ins',
+        icon: 'clipboard',
+        label: 'Einzüge',
+        desc: 'Einzugs-Checklisten',
+        permission: 'placements:read',
+      },
     ],
   },
   {
@@ -381,6 +397,14 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
   // domain KPIs, so filing it under housing mislabels it for everyone else.
   { href: '/analytics', icon: 'chart', label: 'Statistiken', permission: 'dashboard:read' },
   { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:read' },
+  // ── S3 housing ops ── an external inspector's entire navigation. Held by the
+  // contractor role alone (role-policy.ts CONTRACTOR_PERMISSIONS).
+  {
+    href: '/inspections/mine',
+    icon: 'survey',
+    label: 'Meine Inspektionen',
+    permission: 'inspections:assigned',
+  },
 ]
 
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
