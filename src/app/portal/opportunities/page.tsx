@@ -21,6 +21,9 @@ import {
   type OpportunityKindId,
 } from '@/lib/config/opportunities'
 import { formatDate } from '@/lib/utils/formatting'
+import { BOARD_QUERY_MAX, boardQuery, searchOpenBoard } from '@/lib/opportunities/board-search'
+import { ListingTaskMix } from '@/components/portal/ListingTaskMix'
+import { LOCALES } from '@/lib/i18n/locales'
 import {
   openBoardEmptyState,
   residentContactHint,
@@ -34,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{ ok?: string; error?: string; kind?: string }>
+  searchParams: Promise<{ ok?: string; error?: string; kind?: string; q?: string }>
 }
 
 /** URL params the actions redirect back with, mapped to what the reader sees. */
@@ -74,7 +77,19 @@ export default async function PortalOpportunitiesPage(props: Props) {
     params.kind && kindsOpen.includes(params.kind as OpportunityKindId)
       ? (params.kind as OpportunityKindId)
       : null
-  const shown = kindFilter ? open.filter((opportunity) => opportunity.kind === kindFilter) : open
+  const ofKind = kindFilter ? open.filter((opportunity) => opportunity.kind === kindFilter) : open
+  // Typed words narrow what the chip left. One board for jobs, volunteering and
+  // more, so a person can type "Küche" without knowing which desk owns it.
+  const query = boardQuery(params.q)
+  const shown = searchOpenBoard(ofKind, query)
+  /** A chip keeps what was typed, so switching kinds does not erase a search. */
+  const boardHref = (kind: OpportunityKindId | null) => {
+    const next = new URLSearchParams()
+    if (kind) next.set('kind', kind)
+    if (query) next.set('q', query)
+    const qs = next.toString()
+    return qs ? `/portal/opportunities?${qs}` : '/portal/opportunities'
+  }
 
   const errorKey =
     params.error && params.error in ERROR_KEYS
@@ -145,7 +160,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                     {' · '}
                     {opportunityKindLabel(t, listing.kind as OpportunityKindId)}
                     {' · '}
-                    {formatDate(application.stageChangedAt)}
+                    {formatDate(application.stageChangedAt, LOCALES[locale].intlTag)}
                     {listing.machineTranslated ? ` · ${t('opportunities.machineTranslated')}` : ''}
                   </p>
 
@@ -181,7 +196,9 @@ export default async function PortalOpportunitiesPage(props: Props) {
                     {listing.startsAt ? (
                       <div>
                         <dt className="eyebrow">{t('opportunities.starts')}</dt>
-                        <dd className="text-ui-text">{formatDate(listing.startsAt)}</dd>
+                        <dd className="text-ui-text">
+                          {formatDate(listing.startsAt, LOCALES[locale].intlTag)}
+                        </dd>
                       </div>
                     ) : null}
                     {listing.schedule ? (
@@ -197,6 +214,8 @@ export default async function PortalOpportunitiesPage(props: Props) {
                       </div>
                     ) : null}
                   </dl>
+
+                  <ListingTaskMix t={t} taskMix={listing.taskMix} />
 
                   {/* Present only once the server sent it — before ACCEPTED
                       these fields are stripped from the row, not hidden here.
@@ -246,7 +265,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
             return (
               <Link
                 key={kind ?? 'all'}
-                href={kind ? `/portal/opportunities?kind=${kind}` : '/portal/opportunities'}
+                href={boardHref(kind)}
                 aria-current={active ? 'page' : undefined}
                 className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium ${
                   active
@@ -268,6 +287,46 @@ export default async function PortalOpportunitiesPage(props: Props) {
             {t('nav.activities')}
           </Link>
         </nav>
+        {open.length > 0 ? (
+          // A plain GET form: works without JavaScript, the URL is shareable,
+          // and the back button returns to the same search.
+          <form
+            method="get"
+            action="/portal/opportunities"
+            role="search"
+            className="mb-4 flex flex-wrap gap-2"
+          >
+            {kindFilter ? <input type="hidden" name="kind" value={kindFilter} /> : null}
+            <label htmlFor="board-search" className="sr-only">
+              {t('opportunities.searchLabel')}
+            </label>
+            <input
+              id="board-search"
+              type="search"
+              name="q"
+              defaultValue={query}
+              maxLength={BOARD_QUERY_MAX}
+              placeholder={t('opportunities.searchPlaceholder')}
+              className="input min-h-[44px] min-w-0 flex-1"
+            />
+            <button type="submit" className="btn-outline">
+              {t('opportunities.searchSubmit')}
+            </button>
+          </form>
+        ) : null}
+        {open.length > 0 && shown.length === 0 ? (
+          <div className="card">
+            <p className="text-sm text-ui-text">{t('opportunities.searchNoResults')}</p>
+            <Link
+              href={
+                kindFilter ? `/portal/opportunities?kind=${kindFilter}` : '/portal/opportunities'
+              }
+              className="mt-2 inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+            >
+              {t('opportunities.searchClear')}
+            </Link>
+          </div>
+        ) : null}
         {open.length === 0 ? (
           <EmptyState
             title={t(
@@ -297,6 +356,9 @@ export default async function PortalOpportunitiesPage(props: Props) {
                   <p className="text-sm text-ui-text mt-2 leading-relaxed">
                     {opportunity.description}
                   </p>
+
+                  {/* Read before "Ich habe Interesse", not after a trial. */}
+                  <ListingTaskMix t={t} taskMix={opportunity.taskMix} />
 
                   {/* Said, not implied. The reader is the person best placed to
                       judge whether a machine translation is good enough here,

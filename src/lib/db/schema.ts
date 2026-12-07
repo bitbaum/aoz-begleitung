@@ -21,6 +21,7 @@
 
 import { createId } from '@paralleldrive/cuid2'
 import { sql } from 'drizzle-orm'
+import type { TaskMix } from '../config/task-mix'
 import {
   user as sharedAuthUser,
   session as sharedAuthSession,
@@ -2353,6 +2354,13 @@ export const opportunity = pgTable(
      * @see lib/opportunities/translation.ts
      */
     translations: jsonb(),
+    /**
+     * What a shift consists of: task → rough share. Null, or a task absent from
+     * the object, means NOT KNOWN — only an explicit `NONE` says a task is not
+     * part of the work. Read it through `readTaskMix`.
+     * @see lib/config/task-mix.ts
+     */
+    taskMix: jsonb().$type<TaskMix>(),
     createdByUserId: text(),
     updatedByUserId: text(),
   },

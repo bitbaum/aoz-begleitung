@@ -51,10 +51,13 @@ Done:
   the portal.
 - Household fit notes instead of per-person problem flags; no religion or
   origin proxies in matching.
-- Resident portal offered in 6 languages: German, English and French reviewed
-  by speakers; Ukrainian, Russian and Arabic complete and marked as
-  machine-assisted. Farsi/Dari, Tigrinya, Turkish, Albanian and Somali are in
-  progress and not offered until complete.
+- Resident portal offered in 7 languages: German, English and French reviewed
+  by speakers; Ukrainian, Russian, Arabic and Turkish complete and marked as
+  machine-assisted. Farsi/Dari, Tigrinya, Albanian and Somali are in progress
+  and not offered until complete.
+- The client's board can be searched, every listing can say what a shift
+  actually consists of (with "not known" shown as not known), and a client's
+  interest is emailed to the team instead of waiting to be noticed.
 - Staff accounts are claimed through personal, single-use links; the
   invented demo world and the one-click doors were removed (2026-10-01).
 - Anonymous surveys for client groups, answered in the portal. Staff see a

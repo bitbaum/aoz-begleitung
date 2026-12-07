@@ -32,7 +32,7 @@ Measured on the production database on 2026-12-07.
 
 **What is built** is broad and deliberate: a person-centred staff side (Eingang,
 Klient\*innen, Einsatzplätze & Angebote, Wohnen, Zusammenleben), a resident portal
-in six languages, explainable compatibility matching, a conflict ladder,
+in seven languages (Turkish added 2026-12-07), explainable compatibility matching, a conflict ladder,
 versioned house rules, chores with a fairness balance, anonymous surveys,
 client-kept facts (insurance, health contacts, permit dates) and disclosed AI.
 It uses 14 of the fleet's 18 shared packages (section 7).
@@ -162,8 +162,10 @@ and nobody was told.
 ### 3.4 Klient\*in — "Something is broken" / "I want to move"
 
 *Built:* report a problem and see the answer; request a transfer, with the
-approval leading to a matching hand-off. *Missing:* the building team learning
-about a new report without opening the tool (the same notification gap).
+approval leading to a matching hand-off. A new maintenance report and a transfer
+request already send an email to the shared staff address. *Missing:* the answer
+reaching the client the same way — today they see it only when they open the
+portal.
 
 ### 3.5 Mitbewohner\*innen — living together
 
@@ -217,9 +219,9 @@ waiting to be searched.
 
 ### 3.10 Liegenschaften
 
-*Built:* units, rooms, placements, maintenance. *Pull (missing):* new
-maintenance reports reach the building team by email; the move-in checklist of
-3.5 starts from their placement.
+*Built:* units, rooms, placements, maintenance; new maintenance reports are
+emailed to the shared staff address. *Missing:* the move-in checklist of 3.5,
+started from their placement.
 
 ### 3.11 Leitung and the Auftraggeber
 
@@ -693,15 +695,15 @@ decided against (with the reason).
 
 | # | Idea | Journey | Phase | Status |
 |---|---|---|---|---|
-| B1 | Text search and facets on the client's board | 3.1 | 1 | building for 2026-12-09 |
-| B2 | Task mix on listings, "not known" allowed | 3.12 | 1 | building for 2026-12-09 |
-| B3 | Email to the coach when a client shows interest | 3.1, 3.6 | 1 | building for 2026-12-09 |
+| B1 | Text search on the client's board (facets later) | 3.1 | 1 | built 2026-12-07 (search) |
+| B2 | Task mix on listings, "not known" allowed, AI may draft it | 3.12 | 1 | built 2026-12-07 |
+| B3 | Email to the shared staff address when a client shows interest | 3.1, 3.6 | 1 | built 2026-12-07 |
 | B4 | Client brings a listing ("Ich habe etwas gefunden") | 3.1 | 1 | open |
 | B5 | Partner link: organisations post without an account | 3.8 | 1 | open |
 | B6 | Support levels; "apply directly"; "I applied to …" | 3.13 | 1 | open |
 | B7 | Trial check-in for client and host; reason when a trial ends; corrections flow back | 3.12 | 1 | open |
 | B8 | Job goals and qualifications as client-filled fields | 3.13 | 1 | open |
-| B9 | Weekly digest per staff role; maintenance reports to the building team | 3.9, 3.10 | 1 | open |
+| B9 | Weekly digest per staff role; personal (not shared-address) notifications | 3.9, 3.10 | 1 | open |
 | B10 | Expiry reminders for insurance and permit dates | 3.3 | 1 | open |
 | B11 | Move-in checklist started by a placement | 3.5 | 1 | open |
 | B12 | Directory of organisations and professionals | 3.16 | 2 | open |
@@ -713,6 +715,9 @@ decided against (with the reason).
 | B18 | Module switches; `isAozSurface()` replaced | 5.3 | 4 | open |
 | B19 | Swiss hosting, AI under a data-processing agreement, CSV exchange, aggregate export | 3.11 | 5 | open |
 | B20 | Decks generated from this document | — | 6 | open |
+| B21 | Turkish in the portal (complete, machine-assisted, awaiting a speaker's review) | 3.14 | — | built 2026-12-07 |
+| B22 | No mixed-language pages: portal text only through i18n, with a guard test | 3.14 | — | built 2026-12-07 |
+| B23 | Speaker review of Turkish, Tigrinya and Dari; finish Farsi/Dari, Tigrinya, Albanian, Somali | 3.14 | 2 | open |
 
 ---
 
@@ -726,7 +731,13 @@ decided against (with the reason).
    unreadable by analytics, and that guarantee is worth more than a sharper
    number. *(Prisons, military and housing developments are decided: in, after
    AOZ — see 5.4.)*
-5. **Who owns the task list for the task mix.** Recommendation: the domain
+5. **Contact details on the open board, for clients who search alone.** Today a
+   listing's contact and website are withheld until a coach accepts the client —
+   a deliberate rule, so organisations are not contacted by people nobody has
+   prepared. The "on my own" support level (3.13) needs "apply directly".
+   Recommendation: show contact and website on the open board only to clients
+   who chose "on my own", and keep the rule for everyone else.
+6. **Who owns the task list for the task mix.** Recommendation: the domain
    configuration holds the list; coaches can propose additions, and an
    administrator approves them, so the categories stay comparable across
    listings.

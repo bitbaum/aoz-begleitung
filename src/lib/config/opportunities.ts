@@ -271,6 +271,8 @@ export interface OpportunityRecord {
   status: OpportunityStatusId
   startsAt: Date | null
   endsAt: Date | null
+  /** JSON as stored; read through `readTaskMix`. @see config/task-mix.ts */
+  taskMix?: unknown
   createdByUserId: string | null
   updatedByUserId: string | null
 }

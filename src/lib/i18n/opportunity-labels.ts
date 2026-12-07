@@ -27,6 +27,7 @@ import type {
   ResidentContactHint,
   ResidentNextStep,
 } from '@/lib/opportunities/pipeline'
+import type { TaskMixTaskId, TaskShareId } from '@/lib/config/task-mix'
 
 const KIND_KEYS: Record<OpportunityKindId, MessageKey> = {
   VOLUNTEERING: 'opportunities.kindVolunteering',
@@ -49,6 +50,36 @@ const STAGE_KEYS: Record<ApplicationStageId, MessageKey> = {
   STARTED: 'opportunities.stageStarted',
   ENDED: 'opportunities.stageEnded',
   DECLINED: 'opportunities.stageDeclined',
+}
+
+const TASK_KEYS: Record<TaskMixTaskId, MessageKey> = {
+  COMPANIONSHIP: 'opportunities.taskMixCompanionship',
+  PERSONAL_CARE: 'opportunities.taskMixPersonalCare',
+  FOOD_SERVICE: 'opportunities.taskMixFoodService',
+  KITCHEN: 'opportunities.taskMixKitchen',
+  CLEANING: 'opportunities.taskMixCleaning',
+  CUSTOMER_CONTACT: 'opportunities.taskMixCustomerContact',
+  OFFICE: 'opportunities.taskMixOffice',
+  IT: 'opportunities.taskMixIt',
+  MANUAL_WORK: 'opportunities.taskMixManualWork',
+  OUTDOOR: 'opportunities.taskMixOutdoor',
+}
+
+const SHARE_KEYS: Record<TaskShareId, MessageKey> = {
+  MOST: 'opportunities.taskMixShareMost',
+  SOME: 'opportunities.taskMixShareSome',
+  LITTLE: 'opportunities.taskMixShareLittle',
+  NONE: 'opportunities.taskMixShareNone',
+}
+
+/** A task in the reader's language. @see lib/config/task-mix.ts */
+export function taskMixTaskLabel(t: Translator, task: TaskMixTaskId): string {
+  return t(TASK_KEYS[task])
+}
+
+/** How much of the shift a task takes, in the reader's language. */
+export function taskMixShareLabel(t: Translator, share: TaskShareId): string {
+  return t(SHARE_KEYS[share])
 }
 
 export function opportunityKindLabel(t: Translator, kind: OpportunityKindId): string {

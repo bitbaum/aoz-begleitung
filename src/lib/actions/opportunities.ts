@@ -19,6 +19,14 @@ import {
 import { OPPORTUNITIES_ADMIN_LABELS as ADMIN_LABELS } from '@/lib/constants/labels/opportunities'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
+import { notifyStaff } from '@/lib/email/service'
+import {
+  foldTaskMix,
+  TASK_MIX_TASKS,
+  taskMixFieldName,
+  type TaskMixTaskId,
+} from '@/lib/config/task-mix'
+import { opportunityInterestNotification } from '@/lib/email/templates'
 import {
   db,
   isUniqueViolation,
@@ -40,6 +48,7 @@ import {
   APPLICATION_STAGE_ACTION_LABELS,
   APPLICATION_STAGE_LABELS,
   APPLICATIONS_REVIEW_PATH,
+  isWorkKind,
   permitRequirementIsStated,
   type OpportunityStatusId,
 } from '@/lib/config/opportunities'
@@ -116,6 +125,20 @@ function nullifyBlanks<T extends Record<string, unknown>>(data: T): T {
 }
 
 /**
+ * The listing's columns: blanks as null, and the per-task form fields folded
+ * into the one `taskMix` column. A task left empty is NOT KNOWN and is simply
+ * absent — it is never stored as "not part of the work".
+ */
+function listingColumns<T extends Record<string, unknown>>(data: T) {
+  const columns: Record<string, unknown> = { ...nullifyBlanks(data) }
+  for (const task of TASK_MIX_TASKS) delete columns[taskMixFieldName(task)]
+  return {
+    ...(columns as Omit<T, `taskMix_${TaskMixTaskId}`>),
+    taskMix: foldTaskMix(data),
+  }
+}
+
+/**
  * What the form gets back when a save does not go through.
  *
  * ## The bug this exists to end
@@ -173,7 +196,7 @@ export async function createOpportunity(
     const [row] = await db
       .insert(opportunityTable)
       .values({
-        ...nullifyBlanks(data),
+        ...listingColumns(data),
         createdByUserId: user.id,
         updatedByUserId: user.id,
       })
@@ -214,7 +237,7 @@ export async function updateOpportunity(
   try {
     const [updated] = await db
       .update(opportunityTable)
-      .set({ ...nullifyBlanks(data), updatedByUserId: user.id })
+      .set({ ...listingColumns(data), updatedByUserId: user.id })
       .where(eq(opportunityTable.id, id))
       .returning({ id: opportunityTable.id })
     // Prisma's update threw when the id matched no row; keep that error path.
@@ -682,6 +705,17 @@ async function recordInterest(opportunityId: string, residentId: string): Promis
     // resident's own choice to nobody reads as a system action.
     changes: { residentId, stage: 'INTERESTED', actor: 'RESIDENT' },
   })
+
+  // Tell the desk that answers it. Not awaited: the client's tap must not wait
+  // on a mail server, and a failed email must not undo an interest that was
+  // recorded. Only a NEW row reaches here — a repeat tap returned above.
+  const mail = opportunityInterestNotification({
+    listingTitle: opportunity.title,
+    isWork: isWorkKind(opportunity.kind),
+  })
+  notifyStaff(mail.subject, mail.html).catch((error) =>
+    logger.errorWithCause('Failed to send interest notification', error, { opportunityId }),
+  )
 
   return 'ok=interest'
 }

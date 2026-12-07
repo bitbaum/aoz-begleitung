@@ -13,6 +13,7 @@ import {
 } from '@/lib/constants/labels'
 import { BRAND } from '@/lib/config/brand'
 import { getAppUrl } from '@/lib/config/app-url'
+import { INBOX_HREF } from '@/lib/config/navigation'
 import { EMAIL_COLORS } from './tokens'
 
 // -- Template data interfaces --
@@ -428,6 +429,44 @@ export function newTransferRequestNotification(data: TransferRequestData): {
       <strong>Grund:</strong> ${escapeHtml(data.reason)}
     </p>
     <p style="${STYLES.paragraph}">Bitte prüfen Sie die Anfrage im ${BRAND.productName} System.</p>
+    ${emailFooter()}
+  `
+
+  return { subject, html }
+}
+
+/**
+ * A client pressed "Ich habe Interesse" — a POINTER, never the person.
+ *
+ * Before this existed the interest landed in the Eingang and nobody was told:
+ * a client who acted on the board waited until someone happened to open the
+ * tool, and production showed staff had not opened it for weeks. The product
+ * waited to be visited; this is the first thing that visits back.
+ *
+ * Same privacy rule as `renewalReminder`: `notifyStaff` writes to one shared
+ * address, so the body names the LISTING (public — it is on the board) and the
+ * desk that answers it, never who is interested. The Eingang shows that to the
+ * people allowed to see it.
+ */
+export function opportunityInterestNotification(data: { listingTitle: string; isWork: boolean }): {
+  subject: string
+  html: string
+} {
+  const desk = data.isWork ? 'Jobcoaching' : 'Freiwilligenarbeit'
+  const subject = `[${BRAND.productName}] Neues Interesse: ${data.listingTitle}`
+  const url = `${getAppUrl()}${INBOX_HREF}`
+
+  const html = `
+    <h2 style="${STYLES.header}">Neues Interesse an einem Angebot</h2>
+    <p style="${STYLES.paragraph}">
+      Eine Person aus den ${escapeHtml(BRAND.clientTermPlural)} hat Interesse an
+      <strong>${escapeHtml(data.listingTitle)}</strong> gezeigt und wartet auf eine Antwort
+      (${desk}).
+    </p>
+    <p style="${STYLES.paragraph}">
+      Wer es ist und wie es weitergeht, steht im Eingang:<br>
+      <a href="${url}">${url}</a>
+    </p>
     ${emailFooter()}
   `
 

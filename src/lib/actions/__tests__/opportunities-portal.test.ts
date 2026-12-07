@@ -40,6 +40,10 @@ vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))
 vi.mock('@/lib/portal-auth', async () => ({ getResidentCookie: vi.fn() }))
 vi.mock('@/lib/auth', async () => ({ requirePermission: vi.fn() }))
+const mockNotifyStaff = vi.fn()
+vi.mock('@/lib/email/service', async () => ({
+  notifyStaff: (...a: unknown[]) => mockNotifyStaff(...a),
+}))
 vi.mock('@/lib/logger', async () => ({
   logger: {
     debug: vi.fn(),
@@ -97,12 +101,15 @@ beforeEach(() => {
   mockResidentFindFirst.mockResolvedValue({ id: RESIDENT.id })
   mockApplicationCreate.mockResolvedValue(undefined)
   mockApplicationDelete.mockResolvedValue(undefined)
+  mockNotifyStaff.mockResolvedValue(true)
 })
 
 describe('expressInterest', () => {
   it('attaches the resident to a published listing', async () => {
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: 3,
       applications: [{ stage: 'INTERESTED' }],
@@ -127,6 +134,8 @@ describe('expressInterest', () => {
     // like it already has someone working on it.
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: null,
       applications: [],
@@ -155,6 +164,8 @@ describe('expressInterest', () => {
   it('refuses a listing whose seats are already taken', async () => {
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: 2,
       applications: [{ stage: 'ACCEPTED' }, { stage: 'STARTED' }],
@@ -171,6 +182,8 @@ describe('expressInterest', () => {
     // listing permanently after enough people had passed through it.
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: 2,
       applications: [{ stage: 'ENDED' }, { stage: 'DECLINED' }],
@@ -184,6 +197,8 @@ describe('expressInterest', () => {
   it('treats a second tap as the success it already is', async () => {
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: null,
       applications: [],
@@ -200,6 +215,8 @@ describe('expressInterest', () => {
     // duplicate tolerance quietly hide genuine breakage too.
     mockOpportunityFindFirst.mockResolvedValue({
       id: 'opp-1',
+      title: 'Küchenhilfe',
+      kind: 'EMPLOYMENT',
       status: 'PUBLISHED',
       seats: null,
       applications: [],
@@ -218,6 +235,67 @@ describe('expressInterest', () => {
 
     expect(to).toBe('/login')
     expect(mockOpportunityFindFirst).not.toHaveBeenCalled()
+  })
+})
+
+describe('expressInterest — telling the desk', () => {
+  const LISTING = {
+    id: 'opp-1',
+    title: 'Küchenhilfe',
+    kind: 'EMPLOYMENT',
+    status: 'PUBLISHED',
+    seats: 3,
+    applications: [],
+  }
+
+  it('emails staff once when a new interest is recorded', async () => {
+    mockOpportunityFindFirst.mockResolvedValue(LISTING)
+
+    await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    expect(mockNotifyStaff).toHaveBeenCalledTimes(1)
+    const [subject, html] = mockNotifyStaff.mock.calls[0] as [string, string]
+    expect(subject).toContain('Küchenhilfe')
+    expect(html).toContain('Jobcoaching')
+  })
+
+  it('never names the client: the shared inbox cannot honour who may read what', async () => {
+    mockOpportunityFindFirst.mockResolvedValue(LISTING)
+
+    await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    const [subject, html] = mockNotifyStaff.mock.calls[0] as [string, string]
+    expect(subject + html).not.toContain(RESIDENT.code)
+    expect(subject + html).not.toContain(RESIDENT.id)
+  })
+
+  it('sends volunteering interest to the volunteering desk', async () => {
+    mockOpportunityFindFirst.mockResolvedValue({ ...LISTING, kind: 'VOLUNTEERING' })
+
+    await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    const [, html] = mockNotifyStaff.mock.calls[0] as [string, string]
+    expect(html).toContain('Freiwilligenarbeit')
+  })
+
+  it('does not email again for a repeat tap', async () => {
+    mockOpportunityFindFirst.mockResolvedValue(LISTING)
+    mockApplicationCreate.mockRejectedValue(uniqueViolation())
+
+    const to = await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    expect(to).toBe('/portal/opportunities?ok=interest')
+    expect(mockNotifyStaff).not.toHaveBeenCalled()
+  })
+
+  it('keeps the interest when the email fails', async () => {
+    mockOpportunityFindFirst.mockResolvedValue(LISTING)
+    mockNotifyStaff.mockRejectedValue(new Error('mail down'))
+
+    const to = await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    expect(to).toBe('/portal/opportunities?ok=interest')
+    expect(mockApplicationCreate).toHaveBeenCalledTimes(1)
   })
 })
 
