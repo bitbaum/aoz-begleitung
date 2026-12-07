@@ -474,6 +474,37 @@ export function opportunityInterestNotification(data: { listingTitle: string; is
 }
 
 /**
+ * A new listing waits for review: a client brought it («Ich habe etwas
+ * gefunden») or a partner posted it through its link. A title and a link —
+ * never the finder's name: the shared staff inbox is read by every role.
+ */
+export function incomingListingNotification(data: {
+  listingId: string
+  listingTitle: string
+  source: 'CLIENT' | 'PARTNER'
+  isJobDesk: boolean
+}): { subject: string; html: string } {
+  const desk = data.isJobDesk ? 'Jobcoaching' : 'Freiwilligenarbeit'
+  const from =
+    data.source === 'CLIENT'
+      ? `eine Person aus den ${escapeHtml(BRAND.clientTermPlural)}`
+      : 'eine Partnerorganisation über ihren Link'
+  const subject = `[${BRAND.productName}] Neuer Platz zur Prüfung: ${data.listingTitle}`
+  const url = `${getAppUrl()}/opportunities/${encodeURIComponent(data.listingId)}`
+  const html = `
+    <h2 style="${STYLES.header}">Neuer Platz zur Prüfung</h2>
+    <p style="${STYLES.paragraph}">
+      <strong>${escapeHtml(data.listingTitle)}</strong> wurde von ${from} gemeldet und wartet
+      als Entwurf auf die Prüfung (${desk}). Bewilligungsweg und Veröffentlichung entscheidet
+      eine Fachperson.
+    </p>
+    <p style="${STYLES.paragraph}"><a href="${url}">${url}</a></p>
+    ${emailFooter()}
+  `
+  return { subject, html }
+}
+
+/**
  * Insurances and permits running out — a POINTER, never the facts themselves.
  *
  * Who may read a client fact is decided per person by `mayReadFact`: an

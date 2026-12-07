@@ -761,3 +761,66 @@ export const claimInviteRelations = relations(claimInvite, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+// ── S1 board ── relations for the tables in schema-board.ts. One-sided on
+// purpose: the existing tables' relation blocks stay untouched, and every
+// query here starts from the board table and reaches out.
+import {
+  clientFoundListing,
+  externalApplication,
+  listingCorrection,
+  partnerLink,
+  partnerListing,
+  trialCheckIn,
+} from './schema-board'
+
+export const clientFoundListingRelations = relations(clientFoundListing, ({ one }) => ({
+  opportunity: one(opportunity, {
+    fields: [clientFoundListing.opportunityId],
+    references: [opportunity.id],
+  }),
+  resident: one(resident, {
+    fields: [clientFoundListing.residentId],
+    references: [resident.id],
+  }),
+}))
+
+export const partnerLinkRelations = relations(partnerLink, ({ many }) => ({
+  listings: many(partnerListing),
+}))
+
+export const partnerListingRelations = relations(partnerListing, ({ one }) => ({
+  link: one(partnerLink, {
+    fields: [partnerListing.partnerLinkId],
+    references: [partnerLink.id],
+  }),
+  opportunity: one(opportunity, {
+    fields: [partnerListing.opportunityId],
+    references: [opportunity.id],
+  }),
+}))
+
+export const externalApplicationRelations = relations(externalApplication, ({ one }) => ({
+  resident: one(resident, {
+    fields: [externalApplication.residentId],
+    references: [resident.id],
+  }),
+}))
+
+export const trialCheckInRelations = relations(trialCheckIn, ({ one }) => ({
+  application: one(opportunityApplication, {
+    fields: [trialCheckIn.applicationId],
+    references: [opportunityApplication.id],
+  }),
+}))
+
+export const listingCorrectionRelations = relations(listingCorrection, ({ one }) => ({
+  opportunity: one(opportunity, {
+    fields: [listingCorrection.opportunityId],
+    references: [opportunity.id],
+  }),
+  checkIn: one(trialCheckIn, {
+    fields: [listingCorrection.checkInId],
+    references: [trialCheckIn.id],
+  }),
+}))

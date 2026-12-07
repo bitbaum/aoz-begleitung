@@ -119,6 +119,11 @@ export const PUBLIC_ROUTES = [
   // The sign-in page in the other public languages (`/en/login`, `/fr/login`).
   // Spread for the same reason as the landing pages above.
   ...LOCALISED_LOGIN_ROUTES,
+  // A partner organisation's no-account link (strategy §3.8). The token in
+  // the path is the whole credential; the page and its form-assist route
+  // resolve it themselves and answer an unknown or revoked one alike.
+  '/partner',
+  '/api/partner',
   '/api/auth',
   '/api/health',
   '/api/cron',

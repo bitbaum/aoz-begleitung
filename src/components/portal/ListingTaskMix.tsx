@@ -9,9 +9,19 @@ import { readTaskMix, taskMixEntries } from '@/lib/config/task-mix'
  * card with no task list reads as "nothing unusual", which is exactly the
  * assumption that sent a client to a "Begleitung" trial that was mostly food
  * service. Tasks marked "not part of the work" are listed too, because that is
- * often the line a person decides on. @see lib/config/task-mix.ts
+ * often the line a person decides on. Three words — main task, also part of
+ * it, not part of it — and, when the listing has one, a typical day in the
+ * listing's own words. @see lib/config/task-mix.ts
  */
-export function ListingTaskMix({ t, taskMix }: { t: Translator; taskMix: unknown }) {
+export function ListingTaskMix({
+  t,
+  taskMix,
+  typicalDay,
+}: {
+  t: Translator
+  taskMix: unknown
+  typicalDay?: string | null
+}) {
   const entries = taskMixEntries(readTaskMix(taskMix))
 
   return (
@@ -23,16 +33,32 @@ export function ListingTaskMix({ t, taskMix }: { t: Translator; taskMix: unknown
         <dl className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
           {entries.map(({ task, share }) => (
             <div key={task} className="flex justify-between gap-3">
-              <dt className={share === 'NONE' ? 'text-ui-muted' : 'text-ui-text'}>
+              <dt className={share === 'NOT_INCLUDED' ? 'text-ui-muted' : 'text-ui-text'}>
                 {taskMixTaskLabel(t, task)}
               </dt>
-              <dd className={share === 'NONE' ? 'text-ui-muted' : 'font-medium text-ui-text'}>
+              <dd
+                className={
+                  share === 'NOT_INCLUDED'
+                    ? 'text-ui-muted'
+                    : share === 'MAIN'
+                      ? 'font-semibold text-ui-text'
+                      : 'text-ui-text'
+                }
+              >
                 {taskMixShareLabel(t, share)}
               </dd>
             </div>
           ))}
         </dl>
       )}
+      {typicalDay ? (
+        <div className="mt-3 border-t border-ui-border pt-2">
+          <p className="eyebrow">{t('board.typicalDay')}</p>
+          <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ui-text">
+            {typicalDay}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

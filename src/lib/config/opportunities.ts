@@ -9,7 +9,7 @@
  * @see src/lib/opportunities/pipeline.ts for the stage logic itself.
  */
 
-import { Briefcase, GraduationCap, HeartHandshake, Users } from 'lucide-react'
+import { Briefcase, GraduationCap, HeartHandshake, Users, Wrench, Sprout } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { IntegrationBoardId } from './integration-boards'
 
@@ -18,6 +18,12 @@ export const OPPORTUNITY_KINDS = [
   'COMMUNITY_SERVICE',
   'EMPLOYMENT',
   'INTERNSHIP',
+  // Added 2026-12-07 (S1 board). An apprenticeship (Lehre) is work under the
+  // law — for N it needs a permit the employer applies for. An occupation
+  // programme (Beschäftigungsprogramm, e.g. AOZ GEP) is non-profit and needs NO
+  // permit for anyone, which is exactly why it is not a work kind below.
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ] as const
 export type OpportunityKindId = (typeof OPPORTUNITY_KINDS)[number]
 
@@ -29,11 +35,26 @@ export type OpportunityKindId = (typeof OPPORTUNITY_KINDS)[number]
  * Volunteering and community service sit outside this deliberately: they are
  * unpaid by definition, which is what makes them open to everyone.
  */
-export const WORK_OPPORTUNITY_KINDS = ['EMPLOYMENT', 'INTERNSHIP'] as const
+export const WORK_OPPORTUNITY_KINDS = ['EMPLOYMENT', 'INTERNSHIP', 'APPRENTICESHIP'] as const
 export type WorkOpportunityKindId = (typeof WORK_OPPORTUNITY_KINDS)[number]
 
 export function isWorkKind(kind: string): kind is WorkOpportunityKindId {
   return (WORK_OPPORTUNITY_KINDS as readonly string[]).includes(kind)
+}
+
+/**
+ * The kinds the JOB COACH answers for — work, plus occupation programmes.
+ *
+ * Not the same list as `WORK_OPPORTUNITY_KINDS`, and the difference is the
+ * point: a Beschäftigungsprogramm such as AOZ's GEP «Berufliche Integration»
+ * needs no work permit (so it is not a work kind for the permit route), but it
+ * is professional integration with a job coach, so it is the job desk's place
+ * to answer. Derived from the work list so a new work kind lands here too.
+ */
+export const JOB_DESK_KINDS = [...WORK_OPPORTUNITY_KINDS, 'OCCUPATION_PROGRAMME'] as const
+
+export function isJobDeskKind(kind: string): boolean {
+  return (JOB_DESK_KINDS as readonly string[]).includes(kind)
 }
 
 /**
@@ -47,8 +68,8 @@ export function isWorkKind(kind: string): kind is WorkOpportunityKindId {
  * work from the Freiwilligenarbeit coordinator's.
  */
 export function boardOpportunityKinds(board: IntegrationBoardId): readonly OpportunityKindId[] {
-  if (board === 'job') return WORK_OPPORTUNITY_KINDS
-  if (board === 'volunteering') return OPPORTUNITY_KINDS.filter((kind) => !isWorkKind(kind))
+  if (board === 'job') return JOB_DESK_KINDS
+  if (board === 'volunteering') return OPPORTUNITY_KINDS.filter((kind) => !isJobDeskKind(kind))
   return OPPORTUNITY_KINDS
 }
 
@@ -104,6 +125,8 @@ export const OPPORTUNITY_KIND_LABELS: Record<OpportunityKindId, string> = {
   COMMUNITY_SERVICE: 'Gemeinnütziger Einsatz',
   EMPLOYMENT: 'Arbeitsstelle',
   INTERNSHIP: 'Praktikum',
+  APPRENTICESHIP: 'Lehrstelle',
+  OCCUPATION_PROGRAMME: 'Beschäftigungsprogramm',
 }
 
 export const OPPORTUNITY_KIND_ICONS: Record<OpportunityKindId, LucideIcon> = {
@@ -111,6 +134,8 @@ export const OPPORTUNITY_KIND_ICONS: Record<OpportunityKindId, LucideIcon> = {
   COMMUNITY_SERVICE: Users,
   EMPLOYMENT: Briefcase,
   INTERNSHIP: GraduationCap,
+  APPRENTICESHIP: Wrench,
+  OCCUPATION_PROGRAMME: Sprout,
 }
 
 export const OPPORTUNITY_STATUS_LABELS: Record<OpportunityStatusId, string> = {
@@ -273,6 +298,12 @@ export interface OpportunityRecord {
   endsAt: Date | null
   /** JSON as stored; read through `readTaskMix`. @see config/task-mix.ts */
   taskMix?: unknown
+  /** A programme id from `config/programmes.ts`, or null. */
+  programme?: string | null
+  /** Free text, «Ein typischer Tag». Machine-translated like the description. */
+  typicalDay?: string | null
+  /** Set when staff mark the place as taken; it then leaves the open board. */
+  takenAt?: Date | null
   createdByUserId: string | null
   updatedByUserId: string | null
 }

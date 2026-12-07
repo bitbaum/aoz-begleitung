@@ -33,6 +33,7 @@ const TranslationSchema = z.object({
   description: z.string().min(1).max(4000),
   requirementNote: z.string().max(1200).nullable().optional(),
   schedule: z.string().max(400).nullable().optional(),
+  typicalDay: z.string().max(1500).nullable().optional(),
 })
 
 const MAX_TRANSLATION_TOKENS = 3000
@@ -68,14 +69,15 @@ function systemPrompt(): string {
 function userPrompt(listing: TranslatableListing, locale: LocaleId): string {
   return [
     `Zielsprache: ${LOCALES[locale].endonym} (${locale}).`,
-    'Übersetze die folgenden Felder und antworte als JSON mit genau den Schlüsseln "title", "description", "requirementNote", "schedule".',
-    'Wenn "requirementNote" oder "schedule" leer ist, gib dafür null zurück.',
+    'Übersetze die folgenden Felder und antworte als JSON mit genau den Schlüsseln "title", "description", "requirementNote", "schedule", "typicalDay".',
+    'Wenn "requirementNote", "schedule" oder "typicalDay" leer ist, gib dafür null zurück.',
     '',
     JSON.stringify({
       title: listing.title,
       description: listing.description,
       requirementNote: listing.requirementNote,
       schedule: listing.schedule,
+      typicalDay: listing.typicalDay ?? null,
     }),
   ].join('\n')
 }
@@ -118,6 +120,7 @@ async function translateOne(
       description: parsed.data.description,
       requirementNote: parsed.data.requirementNote ?? null,
       schedule: parsed.data.schedule ?? null,
+      typicalDay: parsed.data.typicalDay ?? null,
       sourceHash: hash,
     },
   }

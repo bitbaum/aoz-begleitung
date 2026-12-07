@@ -81,9 +81,11 @@ function draft(overrides: Record<string, unknown> = {}) {
 }
 
 describe('which kinds count as work', () => {
-  it('treats employment and internships as work, and unpaid engagement as not', () => {
-    expect([...WORK_OPPORTUNITY_KINDS]).toEqual(['EMPLOYMENT', 'INTERNSHIP'])
-    expect(UNPAID_KINDS).toEqual(['VOLUNTEERING', 'COMMUNITY_SERVICE'])
+  it('treats employment, internships and apprenticeships as work, and the rest as not', () => {
+    expect([...WORK_OPPORTUNITY_KINDS]).toEqual(['EMPLOYMENT', 'INTERNSHIP', 'APPRENTICESHIP'])
+    // An occupation programme (Beschäftigungsprogramm, e.g. GEP) needs no
+    // permit for anyone, so it does not have to state a permit route.
+    expect(UNPAID_KINDS).toEqual(['VOLUNTEERING', 'COMMUNITY_SERVICE', 'OCCUPATION_PROGRAMME'])
   })
 
   it('covers every kind — a new one must be classified, not silently unpaid', () => {

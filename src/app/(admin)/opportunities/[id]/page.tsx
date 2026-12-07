@@ -19,6 +19,14 @@ import { mayAttachPeople, openSeats } from '@/lib/opportunities/pipeline'
 import { publishOpportunityFromDetail } from '@/lib/actions/opportunities'
 import { residentOptionLabel } from '@/lib/utils/resident-name'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { listingFeedback, listingSource } from '@/lib/data/board'
+import { PROGRAMME_LABELS, readProgramme } from '@/lib/config/programmes'
+import {
+  ListingFeedbackPanel,
+  ListingSourcePanel,
+  ListingTakenControl,
+} from '@/components/opportunities/ListingBoardPanels'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,8 +65,12 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
   const opportunity = await getOpportunityDetail(id)
   if (!opportunity) notFound()
 
-  const available =
-    canWrite && mayAttachPeople(opportunity.status) ? await residentsAvailableFor(id) : []
+  const [available, source, feedback] = await Promise.all([
+    canWrite && mayAttachPeople(opportunity.status) ? residentsAvailableFor(id) : [],
+    listingSource(id),
+    listingFeedback(id),
+  ])
+  const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
   const free = openSeats(opportunity, stages)
   // Read WITH the kind: a paid job at the NONE default is "not yet settled",
@@ -107,7 +119,22 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         <span className="numeric text-sm text-ui-muted">
           {free === null ? L.seatsUnknown : free === 0 ? L.seatsFull : `${free} ${L.seatsFree}`}
         </span>
+        {source ? (
+          <span className="chip chip-info">
+            {source.kind === 'CLIENT' ? B.chipFromClient : B.chipFromPartner}
+          </span>
+        ) : null}
       </div>
+
+      {/* Whether new people can still raise their hand. A published place
+          leaves the open board once it is taken. @see isOpenForNewPeople */}
+      {canWrite && opportunity.status === 'PUBLISHED' ? (
+        <ListingTakenControl opportunityId={id} takenAt={opportunity.takenAt} full={free === 0} />
+      ) : null}
+
+      {source ? (
+        <ListingSourcePanel opportunityId={id} kind={opportunity.kind} source={source} />
+      ) : null}
 
       <section className="card">
         <SectionHeader title={L.sectionDetails} />
@@ -124,7 +151,16 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
           />
           <Detail label={L.startsAt} value={formatDate(opportunity.startsAt)} />
           <Detail label={L.endsAt} value={formatDate(opportunity.endsAt)} />
+          <Detail label={B.programmeField} value={programme ? PROGRAMME_LABELS[programme] : null} />
         </dl>
+        {opportunity.typicalDay ? (
+          <div className="mt-5">
+            <p className="eyebrow">{B.typicalDayField}</p>
+            <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ui-text">
+              {opportunity.typicalDay}
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <section className="card">
@@ -159,6 +195,13 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
           </dl>
         </section>
       ) : null}
+
+      <ListingFeedbackPanel
+        opportunityId={id}
+        canWrite={canWrite}
+        checkIns={feedback.checkIns}
+        corrections={feedback.corrections}
+      />
 
       <section className="card">
         <SectionHeader

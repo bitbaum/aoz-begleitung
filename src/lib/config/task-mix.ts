@@ -18,12 +18,19 @@
  * ## Rules held here
  *
  * - A task that is not mentioned is NOT KNOWN — never "not part of the work".
- *   Only an explicit `NONE` says that, because "no personal care" is a promise
- *   a client may decide on, and it must never be made by default. Same rule as
- *   the work-authorisation route on a listing.
- * - Shares are rough on purpose. Nobody knows that food service is 68%; a coach
- *   or an employer does know whether it is most of the shift or a little of it.
- *   A false precision would read as a measurement.
+ *   Only an explicit `NOT_INCLUDED` says that, because "no personal care" is a
+ *   promise a client may decide on, and it must never be made by default. Same
+ *   rule as the work-authorisation route on a listing.
+ * - Three words, not shares. The first version had four rough shares (most /
+ *   some / little / none) and George, reading it as a client, found it too
+ *   rigid: nobody can say whether cleaning is "some" or "a little", and the
+ *   difference invited an argument instead of a decision. What a person decides
+ *   on is whether a task is the MAIN thing, is ALSO part of it, or is NOT part
+ *   of it at all — so that is what is stored (2026-12-07). Rows stored with the
+ *   old values are read through `LEGACY_TASK_SHARES`.
+ * - The texture of a day lives beside it as free text («Ein typischer Tag»),
+ *   because a list of tasks cannot say "mornings in the kitchen, afternoons
+ *   with residents".
  * - The task list is configuration, not code: another domain (a student-job
  *   board, a prison workshop) replaces it without touching a component.
  *
@@ -46,9 +53,20 @@ export const TASK_MIX_TASKS = [
 ] as const
 export type TaskMixTaskId = (typeof TASK_MIX_TASKS)[number]
 
-/** Ordered from most of the shift to none of it — the order the card reads in. */
-export const TASK_SHARES = ['MOST', 'SOME', 'LITTLE', 'NONE'] as const
+/** Ordered from the heart of the work to not part of it — the order the card reads in. */
+export const TASK_SHARES = ['MAIN', 'ALSO', 'NOT_INCLUDED'] as const
 export type TaskShareId = (typeof TASK_SHARES)[number]
+
+/**
+ * The four shares stored before 2026-12-07, mapped onto the three words.
+ * SOME and LITTLE both meant "it is part of it, not the main thing".
+ */
+export const LEGACY_TASK_SHARES: Readonly<Record<string, TaskShareId>> = {
+  MOST: 'MAIN',
+  SOME: 'ALSO',
+  LITTLE: 'ALSO',
+  NONE: 'NOT_INCLUDED',
+}
 
 export type TaskMix = Partial<Record<TaskMixTaskId, TaskShareId>>
 
@@ -67,10 +85,9 @@ export const TASK_MIX_TASK_LABELS: Record<TaskMixTaskId, string> = {
 }
 
 export const TASK_SHARE_LABELS: Record<TaskShareId, string> = {
-  MOST: 'Grossteil der Zeit',
-  SOME: 'Teilweise',
-  LITTLE: 'Selten',
-  NONE: 'Gar nicht',
+  MAIN: 'Hauptaufgabe',
+  ALSO: 'Auch dabei',
+  NOT_INCLUDED: 'Gehört nicht dazu',
 }
 
 /** The staff form's word for a task nobody has stated. */
@@ -108,20 +125,31 @@ export function foldTaskMix(fields: Record<string, unknown>): TaskMix | null {
   return Object.keys(mix).length > 0 ? mix : null
 }
 
-/** Read a stored value defensively — the column is JSON, not a type. */
+/** One stored share, current or legacy, as today's value — or undefined. */
+export function readTaskShare(share: unknown): TaskShareId | undefined {
+  if (typeof share !== 'string') return undefined
+  if ((TASK_SHARES as readonly string[]).includes(share)) return share as TaskShareId
+  return LEGACY_TASK_SHARES[share]
+}
+
+/**
+ * Read a stored value defensively — the column is JSON, not a type. Values
+ * stored before the three-word change are mapped (`LEGACY_TASK_SHARES`), so a
+ * listing written in November still shows what its coach said.
+ */
 export function readTaskMix(value: unknown): TaskMix | null {
   if (!value || typeof value !== 'object') return null
   return foldTaskMix(
     Object.fromEntries(
       Object.entries(value as Record<string, unknown>).map(([task, share]) => [
         `taskMix_${task}`,
-        share,
+        readTaskShare(share),
       ]),
     ),
   )
 }
 
-/** Stated tasks, most of the shift first — the order a reader needs them in. */
+/** Stated tasks, main ones first — the order a reader needs them in. */
 export function taskMixEntries(mix: TaskMix | null): { task: TaskMixTaskId; share: TaskShareId }[] {
   if (!mix) return []
   return TASK_MIX_TASKS.flatMap((task) => (mix[task] ? [{ task, share: mix[task] }] : [])).sort(
