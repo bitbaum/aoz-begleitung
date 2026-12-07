@@ -2,7 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StaffReplyThread } from '../StaffReplyThread'
 import { MessageThreadView } from '@/components/portal/MessageThread'
 
-vi.mock('@/lib/i18n/LocaleProvider', () => ({ useT: () => (key: string) => key }))
+vi.mock('@/lib/i18n/LocaleProvider', async () => {
+  const { LOCALES } =
+    await vi.importActual<typeof import('@/lib/i18n/locales')>('@/lib/i18n/locales')
+  return {
+    useT: () => (key: string) => key,
+    // The thread formats its times in the reader's language.
+    useLocale: () => LOCALES.de,
+  }
+})
 const originalScroll = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
 beforeAll(() =>
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
