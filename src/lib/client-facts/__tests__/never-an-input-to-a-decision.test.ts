@@ -54,6 +54,12 @@ const FORBIDDEN_DIRS = [
   'src/lib/surveys',
   'src/lib/config/survey-templates.ts',
   'src/lib/actions/surveys.ts',
+  // The board's permit labels (S1): they read the LISTING and the letter the
+  // reader chose. A client's own ClientPermit may prefill that choice on their
+  // own board (lib/data/board.ts → ownPermitLetter) and nothing else — never
+  // the matrix, the filters or the pipeline rules.
+  'src/lib/config/work-permits.ts',
+  'src/lib/opportunities',
 ] as const
 
 function filesUnder(dir: string): string[] {

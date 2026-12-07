@@ -89,6 +89,35 @@ const IDENTIFIER_KEYS = new Set<MessageKey>([
   'documents.permitB',
   'documents.permitC',
   'documents.permitS',
+  // S1 board (2026-12-07): the permit letters again, in the board's chooser
+  // and in the labels that name a letter ("With N: …"); proper names of
+  // programmes and offices (GEP, Brockito, SRK, SEM, AOZ); and technical
+  // identifiers a reader must type or recognise as printed (https://, JPG,
+  // jobs.ch).
+  'board.permitLetterN',
+  'board.permitLetterF',
+  'board.permitLetterB',
+  'board.permitLetterS',
+  'board.permitLetterC',
+  'board.eligNoRestriction',
+  'board.eligPermitPossible',
+  'board.eligNApprenticeship',
+  'board.eligNInternship',
+  'board.eligNVolunteering',
+  'board.eligUsuallyNotPossible',
+  'board.programmeGep',
+  'board.programmeBrockito',
+  'board.programmeZueriRollt',
+  'board.programmeVeloplus',
+  'board.programmeHandwerkstatt',
+  'board.programmePflegekurs',
+  'board.programmeIazh',
+  'board.sourceSem',
+  'board.sourceAozGep',
+  'board.foundUrlPlaceholder',
+  'board.foundErrorBadUrl',
+  'board.foundErrorPhotoType',
+  'board.elsewhereHint',
 ])
 
 /** The characters in `value` that this locale has no business containing. */

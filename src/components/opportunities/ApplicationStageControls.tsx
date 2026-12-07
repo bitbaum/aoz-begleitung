@@ -26,6 +26,8 @@ import {
 } from '@/lib/config/opportunities'
 import { availableTransitions, isTerminalStage } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { TRIAL_END_REASON_LABELS, TRIAL_END_REASONS } from '@/lib/opportunities/trial'
 
 interface Props {
   applicationId: string
@@ -54,10 +56,26 @@ export function ApplicationStageControls({ applicationId, stage, listingStatus }
             <input type="hidden" name="applicationId" value={applicationId} />
             <input type="hidden" name="stage" value={to} />
             {to === 'ENDED' ? (
-              <label className="block space-y-1.5">
-                <span className="block text-xs font-medium text-ui-text">{L.hoursOnEnd}</span>
-                <input name="hours" type="number" min={1} className="input w-32" />
-              </label>
+              <>
+                <label className="block space-y-1.5">
+                  <span className="block text-xs font-medium text-ui-text">{L.hoursOnEnd}</span>
+                  <input name="hours" type="number" min={1} className="input w-32" />
+                </label>
+                {/* Why it ended — about the place or the circumstances, never
+                    the person. Optional: an engagement that simply finished
+                    needs no reason. @see lib/opportunities/trial.ts */}
+                <label className="block space-y-1.5">
+                  <span className="block text-xs font-medium text-ui-text">{B.endReasonField}</span>
+                  <select name="endReason" defaultValue="" className="input">
+                    <option value="">{B.endReasonNone}</option>
+                    {TRIAL_END_REASONS.map((reason) => (
+                      <option key={reason} value={reason}>
+                        {TRIAL_END_REASON_LABELS[reason]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
             ) : null}
             <button
               type="submit"

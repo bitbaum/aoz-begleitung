@@ -93,15 +93,39 @@ describe('residentOpportunityBoard', () => {
     expect(open).toHaveLength(0)
   })
 
-  it('puts the places someone can still take first', async () => {
+  it('shows a place until it is taken — full or marked taken leaves the open board', async () => {
+    // George's rule (2026-12-07). A full place used to stay, marked «voll».
     ;(mockDb.opportunity.findMany as Mock).mockResolvedValue([
       listing({ id: 'full', seats: 1, applications: [{ stage: 'STARTED' }] }),
+      listing({ id: 'taken', seats: null, takenAt: new Date(), applications: [] }),
       listing({ id: 'open', seats: 2, applications: [] }),
     ])
 
-    const { open } = await residentOpportunityBoard('res-1')
+    const { open, publishedTotal } = await residentOpportunityBoard('res-1')
 
-    expect(open.map((row) => row.id)).toEqual(['open', 'full'])
+    expect(open.map((row) => row.id)).toEqual(['open'])
+    // Taken places are not on offer, so they do not count as "advertised".
+    expect(publishedTotal).toBe(1)
+  })
+
+  it('keeps a taken place for whoever is already attached to it', async () => {
+    ;(mockDb.opportunityApplication.findMany as Mock).mockResolvedValue([
+      {
+        id: 'app-1',
+        opportunityId: 'taken',
+        stage: 'STARTED',
+        opportunity: listing({ id: 'taken', takenAt: new Date() }),
+      },
+    ])
+    ;(mockDb.opportunity.findMany as Mock).mockResolvedValue([
+      listing({ id: 'taken', takenAt: new Date(), applications: [{ stage: 'STARTED' }] }),
+    ])
+
+    const { mine, open, publishedTotal } = await residentOpportunityBoard('res-1')
+
+    expect(mine.map((row) => row.opportunityId)).toEqual(['taken'])
+    expect(open).toEqual([])
+    expect(publishedTotal).toBe(1)
   })
 
   it('scopes the applications it returns to the asking resident', async () => {
@@ -171,7 +195,20 @@ describe('how to reach the organisation, and when', () => {
 
     const { open } = await residentOpportunityBoard('res-1')
 
-    expect(open[0]).not.toHaveProperty('contactEmail')
-    expect(open[0]).not.toHaveProperty('contactPhone')
+    // Stripped from the payload: present only as null.
+    expect(open[0].contactEmail ?? null).toBeNull()
+    expect(open[0].contactPhone ?? null).toBeNull()
+    expect(open[0].website ?? null).toBeNull()
+  })
+
+  it('is on the open board only for a client who chose to apply on their own', async () => {
+    ;(mockDb.opportunity.findMany as Mock).mockResolvedValue([
+      listing({ contactEmail: 'r.meier@example.org', website: 'https://example.org' }),
+    ])
+
+    const { open } = await residentOpportunityBoard('res-1', 'de', { withOpenContact: true })
+
+    expect(open[0].contactEmail).toBe('r.meier@example.org')
+    expect(open[0].website).toBe('https://example.org')
   })
 })

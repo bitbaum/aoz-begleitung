@@ -38,6 +38,8 @@ const KIND_KEYS: Record<LearningKindId, MessageKey> = {
   COMMUNITY_SERVICE: 'learning.kindCommunityService',
   EMPLOYMENT: 'learning.kindEmployment',
   INTERNSHIP: 'learning.kindInternship',
+  APPRENTICESHIP: 'opportunities.kindApprenticeship',
+  OCCUPATION_PROGRAMME: 'opportunities.kindOccupationProgramme',
 }
 
 const STATUS_KEYS: Record<LearningStatusId, MessageKey> = {

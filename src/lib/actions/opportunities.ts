@@ -12,7 +12,7 @@ import {
   parseClientAnswer,
   stageAfterClientAnswer,
   type ClientAnswerId,
-  isFull,
+  isOpenForNewPeople,
   mayAttachPeople,
   stageChangeRefusal,
 } from '@/lib/opportunities/pipeline'
@@ -28,6 +28,7 @@ import {
 } from '@/lib/config/task-mix'
 import { opportunityInterestNotification } from '@/lib/email/templates'
 import {
+  clientFoundListing,
   db,
   isUniqueViolation,
   learningRecord,
@@ -58,6 +59,19 @@ import {
 } from '@/lib/opportunities/translation'
 import { portalLocaleIds, translateListing } from '@/lib/opportunities/translate'
 import type { LocaleId } from '@/lib/i18n/locales'
+import { parseEndReason } from '@/lib/opportunities/trial'
+
+/** Delete the photo of a found notice — it is read once, not kept. */
+async function clearFoundPhoto(opportunityId: string): Promise<void> {
+  try {
+    await db
+      .update(clientFoundListing)
+      .set({ photo: null, photoMimeType: null })
+      .where(eq(clientFoundListing.opportunityId, opportunityId))
+  } catch (error) {
+    logger.errorWithCause('Failed to clear a found photo', error, { opportunityId })
+  }
+}
 
 function revalidateOpportunity(opportunityId?: string) {
   revalidatePath('/opportunities')
@@ -93,6 +107,7 @@ async function refreshTranslations(opportunityId: string): Promise<void> {
         description: true,
         requirementNote: true,
         schedule: true,
+        typicalDay: true,
         translations: true,
       },
     })
@@ -306,6 +321,10 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
     logger.errorWithCause('Failed to change opportunity status', error, { opportunityId, status })
     throw new Error('Stand konnte nicht geändert werden')
   }
+
+  // A photo a client sent of a notice has done its job once the coach decided:
+  // minimum data, so it is deleted on publish or archive.
+  if (status !== 'DRAFT') await clearFoundPhoto(opportunityId)
 
   // Only does anything when the listing is now PUBLISHED and something is
   // missing — publishing a draft is the usual case, and archiving costs
@@ -522,6 +541,9 @@ export async function changeApplicationStage(
     return toFormState(error, ADMIN_LABELS.refusals.stageChangeFailed)
   }
   const { applicationId, stage, hours } = parsed
+  // Why an engagement ended — about the place, never the person. Only kept on
+  // a move to ENDED. @see lib/opportunities/trial.ts
+  const endReason = stage === 'ENDED' ? parseEndReason(formData.get('endReason')) : null
 
   const application = await db.query.opportunityApplication.findFirst({
     where: eq(opportunityApplication.id, applicationId),
@@ -593,6 +615,7 @@ export async function changeApplicationStage(
           stageChangedAt: now,
           learningRecordId,
           supportedByUserId: application.supportedByUserId ?? user.id,
+          ...(endReason ? { endReason } : {}),
         })
         .where(eq(opportunityApplication.id, applicationId))
     })
@@ -602,7 +625,12 @@ export async function changeApplicationStage(
       entity: 'OPPORTUNITY_APPLICATION',
       entityId: applicationId,
       userId: user.id,
-      changes: { from: application.stage, to: stage, ...(hours !== null ? { hours } : {}) },
+      changes: {
+        from: application.stage,
+        to: stage,
+        ...(hours !== null ? { hours } : {}),
+        ...(endReason ? { endReason } : {}),
+      },
     })
   } catch (error) {
     logger.errorWithCause('Failed to change application stage', error, { applicationId, stage })
@@ -668,8 +696,10 @@ async function recordInterest(opportunityId: string, residentId: string): Promis
   // Neither is on the board, so arriving here means a stale page or a guessed
   // id — either way, nobody gets attached to a place that is not on offer.
   if (!opportunity || !mayAttachPeople(opportunity.status)) return 'error=unavailable'
+  // Taken (all seats held, or marked taken by staff) is off the open board,
+  // so arriving here means the last seat went while the page was open.
   if (
-    isFull(
+    !isOpenForNewPeople(
       opportunity,
       opportunity.applications.map((a) => a.stage),
     )

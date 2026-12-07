@@ -205,6 +205,8 @@ export const learningKind = pgEnum('LearningKind', [
   'COMMUNITY_SERVICE',
   'EMPLOYMENT',
   'INTERNSHIP',
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ])
 export const learningStatus = pgEnum('LearningStatus', [
   'PLANNED',
@@ -258,6 +260,8 @@ export const opportunityKind = pgEnum('OpportunityKind', [
   'COMMUNITY_SERVICE',
   'EMPLOYMENT',
   'INTERNSHIP',
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ])
 export const opportunityStatus = pgEnum('OpportunityStatus', ['DRAFT', 'PUBLISHED', 'ARCHIVED'])
 export const permitRequirement = pgEnum('PermitRequirement', [
@@ -2371,6 +2375,15 @@ export const opportunity = pgTable(
      * @see lib/config/task-mix.ts
      */
     taskMix: jsonb().$type<TaskMix>(),
+    /** A programme id (`config/programmes.ts`), e.g. 'GEP'. Null = none. */
+    programme: text(),
+    /** «Ein typischer Tag» — free text, machine-translated like the description. */
+    typicalDay: text(),
+    /**
+     * When staff marked the place as taken. A taken listing leaves the OPEN
+     * board (people attached keep it under "yours"); null = not marked.
+     */
+    takenAt: timestamp({ precision: 3, mode: 'date' }),
     createdByUserId: text(),
     updatedByUserId: text(),
   },
@@ -2427,6 +2440,11 @@ export const opportunityApplication = pgTable(
      */
     residentAnswer: text(),
     residentAnsweredAt: timestamp({ precision: 3, mode: 'date' }),
+    /**
+     * Why an engagement ENDED: 'DIFFERED_FROM_DESCRIPTION' | 'OTHER', or null.
+     * About the listing, never the person. @see lib/opportunities/trial.ts
+     */
+    endReason: text(),
   },
   (table) => [
     uniqueIndex('OpportunityApplication_learningRecordId_key').using(
@@ -2984,3 +3002,5 @@ export const surveyResponse = pgTable(
 
 // ── S5 platform ── (resident claim links, notifications)
 export * from './schema-platform'
+
+export * from './schema-board'

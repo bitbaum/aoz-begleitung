@@ -24,6 +24,8 @@ describe('learning records', () => {
       'QUALIFICATION',
       'EMPLOYMENT',
       'INTERNSHIP',
+      'APPRENTICESHIP',
+      'OCCUPATION_PROGRAMME',
     ])
     expect(boardKinds('volunteering')).toEqual(['VOLUNTEERING', 'COMMUNITY_SERVICE'])
   })

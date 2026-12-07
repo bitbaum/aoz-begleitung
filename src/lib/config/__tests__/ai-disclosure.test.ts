@@ -66,6 +66,7 @@ describe('AI disclosure', () => {
       description: /Beschreibung/,
       requirementNote: /Hinweis/,
       schedule: /Zeitangaben/,
+      typicalDay: /typischer Tag/,
     }
     const sent = [...source.matchAll(/^\s+(\w+): listing\.\w+,$/gm)].map((m) => m[1])
     expect(sent.length).toBeGreaterThan(0)

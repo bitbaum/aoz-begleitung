@@ -23,6 +23,8 @@ import { countActive, listOpportunities, opportunityStats } from '@/lib/data/opp
 import { openSeats } from '@/lib/opportunities/pipeline'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { listingSources, pendingCorrectionCount } from '@/lib/data/board'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -60,10 +62,14 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const board = resolveIntegrationBoard(firstParam(params.board), staff.role)
   const boardKinds = boardOpportunityKinds(board)
 
-  const [stats, opportunities] = await Promise.all([
+  const [stats, opportunities, corrections] = await Promise.all([
     opportunityStats(boardKinds),
     listOpportunities({ status, kind, kinds: boardKinds, query }),
+    pendingCorrectionCount(),
   ])
+  // Where each listing came from: a client's find or a partner's link waits
+  // for this desk's review, and says so on its row.
+  const sources = await listingSources(opportunities.map((o) => o.id))
 
   // The board is not a filter to reset — it is where this coach works. Clearing
   // filters must land them back on their own half, not on everybody's.
@@ -83,9 +89,22 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         title={L.pageTitle}
         description={L.pageDescription}
         actions={
-          canWrite ? <ButtonLink href="/opportunities/new">{L.newAction}</ButtonLink> : undefined
+          canWrite ? (
+            <>
+              <ButtonLink href="/opportunities/partners" variant="outline">
+                {B.partnersNav}
+              </ButtonLink>
+              <ButtonLink href="/opportunities/new">{L.newAction}</ButtonLink>
+            </>
+          ) : undefined
         }
       />
+
+      {corrections > 0 ? (
+        <p className="alert-warning" role="status">
+          {corrections} {B.correctionsPending}
+        </p>
+      ) : null}
 
       <BoardSwitcher
         label={L.boardSwitcherLabel}
@@ -224,6 +243,16 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
                           <span className="chip chip-warning">
                             {waiting} {L.awaitingAnswer}
                           </span>
+                        ) : null}
+                        {sources.get(opportunity.id) ? (
+                          <span className="chip chip-info">
+                            {sources.get(opportunity.id) === 'CLIENT'
+                              ? B.chipFromClient
+                              : B.chipFromPartner}
+                          </span>
+                        ) : null}
+                        {opportunity.takenAt ? (
+                          <span className="chip chip-neutral">{B.chipTaken}</span>
                         ) : null}
                       </div>
 

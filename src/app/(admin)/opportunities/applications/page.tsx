@@ -27,6 +27,9 @@ import {
 import type { ReviewApplicationRow } from '@/lib/data/opportunities'
 import { residentName } from '@/lib/utils/resident-name'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { recentExternalApplications } from '@/lib/data/board'
+import type { NamedResident } from '@/lib/utils/resident-name'
 
 export const metadata: Metadata = { title: L.reviewTitle }
 export const dynamic = 'force-dynamic'
@@ -174,6 +177,8 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
     opportunityId: listing?.id,
   })
   const groups = groupApplicationsForReview(applications)
+  // Applications made elsewhere are job applications: the job coach's half.
+  const external = board === 'volunteering' ? [] : await recentExternalApplications()
 
   const boardHref = (next: IntegrationBoardId) => `${APPLICATIONS_REVIEW_PATH}?board=${next}`
 
@@ -241,6 +246,36 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       ) : (
         groups.map((group) => <ReviewSection key={group.id} group={group} canWrite={canWrite} />)
       )}
+
+      {/* Applications clients made elsewhere and logged themselves («Ich habe
+          mich beworben bei …»), so the record is complete without the coach
+          typing it. Not tied to a listing, so not filtered by one. */}
+      {!listing && external.length > 0 ? (
+        <section className="card">
+          <h2 className="text-base font-semibold text-ui-text">{B.externalTitle}</h2>
+          <p className="mt-1 text-sm text-ui-muted">{B.externalHint}</p>
+          <ul className="mt-3 divide-y divide-ui-border">
+            {external.map((entry) => (
+              <li key={entry.id} className="py-2 text-sm">
+                <span className="font-medium text-ui-text">
+                  {entry.resident
+                    ? residentName(entry.resident as unknown as NamedResident)
+                    : B.sourceFinderGone}
+                </span>
+                <span className="text-ui-muted">
+                  {' · '}
+                  {entry.employer}
+                  {entry.position ? ` · ${entry.position}` : ''}
+                  {' · '}
+                  {new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(
+                    new Date(`${entry.appliedOn}T12:00:00Z`),
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </PageShell>
   )
 }

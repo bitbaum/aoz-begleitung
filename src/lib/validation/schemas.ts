@@ -83,6 +83,7 @@ import {
 } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import { TASK_MIX_FIELD_SHAPE } from '@/lib/config/task-mix'
+import { isProgramme } from '@/lib/config/programmes'
 
 // =============================================================================
 // HELPER: Derive Zod enum from config/labels with proper typing
@@ -558,6 +559,14 @@ export const OpportunityFieldsSchema = z.object({
     .nullable()
     .or(z.literal('').transform(() => null)),
   status: OpportunityStatusSchema.default('DRAFT' as OpportunityStatusId),
+  // An optional programme (config/programmes.ts); '' from an empty select is none.
+  programme: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((value) => (value ? value : null))
+    .refine((value) => value === null || isProgramme(value), { message: 'Unbekanntes Programm' }),
+  typicalDay: z.string().max(1000).optional().nullable(),
   startsAt: optionalDateSchema,
   endsAt: optionalDateSchema,
   // One optional select per task, named as the form posts them. Empty = not

@@ -7,6 +7,7 @@ import {
 } from '@/lib/config/integration-boards'
 import {
   OPPORTUNITY_KINDS,
+  JOB_DESK_KINDS,
   WORK_OPPORTUNITY_KINDS,
   boardOpportunityKinds,
 } from '@/lib/config/opportunities'
@@ -47,7 +48,10 @@ describe('the board a role works in', () => {
 
 describe('which listings land on each board', () => {
   it('sends work to the job board and everything else to volunteering', () => {
-    expect(boardOpportunityKinds('job')).toEqual(WORK_OPPORTUNITY_KINDS)
+    // Work, plus occupation programmes: a Beschäftigungsprogramm needs no
+    // permit, but it is professional integration with a job coach.
+    expect(boardOpportunityKinds('job')).toEqual(JOB_DESK_KINDS)
+    expect(JOB_DESK_KINDS).toEqual([...WORK_OPPORTUNITY_KINDS, 'OCCUPATION_PROGRAMME'])
     expect(boardOpportunityKinds('volunteering')).toEqual(['VOLUNTEERING', 'COMMUNITY_SERVICE'])
     expect(boardOpportunityKinds('overview')).toEqual(OPPORTUNITY_KINDS)
   })

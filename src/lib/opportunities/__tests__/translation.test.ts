@@ -107,7 +107,29 @@ describe('what is translated, and what must never be', () => {
       'description',
       'requirementNote',
       'schedule',
+      'typicalDay',
     ])
+  })
+
+  it('adding «Ein typischer Tag» did not invalidate translations stored before it', () => {
+    // A listing without a typical day must hash exactly as before the field
+    // existed — otherwise every stored translation would silently fall back
+    // to German the day this shipped.
+    const before = sourceHashOf(german)
+    expect(sourceHashOf({ ...german, typicalDay: null })).toBe(before)
+    expect(sourceHashOf({ ...german, typicalDay: '' })).toBe(before)
+    expect(sourceHashOf({ ...german, typicalDay: 'Morgens Küche' })).not.toBe(before)
+  })
+
+  it('shows the translated typical day, and the German one when there is none', () => {
+    const withDay = { ...german, typicalDay: 'Morgens Küche, nachmittags Service' }
+    const stored: ListingTranslations = {
+      ar: { ...arabic(sourceHashOf(withDay)).ar, typicalDay: 'صباحًا المطبخ' },
+    }
+    expect(readableListing(withDay, stored, 'ar').typicalDay).toBe('صباحًا المطبخ')
+    expect(readableListing(withDay, null, 'ar').typicalDay).toBe(
+      'Morgens Küche, nachmittags Service',
+    )
   })
 
   it('shows the translated schedule, and drops it with the rest when the German changes', () => {

@@ -56,6 +56,8 @@ export const TERMINAL_STAGES = [
 export const OPPORTUNITY_EVIDENCE_CATEGORY: Record<OpportunityKindId, LearningCategoryId> = {
   EMPLOYMENT: 'vocational',
   INTERNSHIP: 'vocational',
+  APPRENTICESHIP: 'vocational',
+  OCCUPATION_PROGRAMME: 'vocational',
   VOLUNTEERING: 'community',
   COMMUNITY_SERVICE: 'community',
 }
@@ -351,6 +353,24 @@ export function isFull(
   stages: readonly ApplicationStageId[],
 ): boolean {
   return openSeats(opportunity, stages) === 0
+}
+
+/**
+ * Whether a listing still takes NEW people — the open board's rule.
+ *
+ * George's decision (2026-12-07): a listing is shown to others until it is
+ * taken. Taken means every stated seat is held, or staff marked it taken
+ * (`takenAt`). Before this a full listing stayed on the open board marked
+ * «voll», which showed people a place they could not have. People already
+ * attached keep seeing it under their own threads — this decides only who can
+ * still raise their hand.
+ */
+export function isOpenForNewPeople(
+  opportunity: Pick<OpportunityRecord, 'seats' | 'takenAt'>,
+  stages: readonly ApplicationStageId[],
+): boolean {
+  if (opportunity.takenAt) return false
+  return !isFull(opportunity, stages)
 }
 
 export interface GeneratedEvidence {

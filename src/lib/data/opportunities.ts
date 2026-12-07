@@ -13,7 +13,13 @@ import type {
   OpportunityKindId,
   OpportunityStatusId,
 } from '@/lib/config/opportunities'
-import { isActiveStage, maySeeContact, occupiesSeat, openSeats } from '@/lib/opportunities/pipeline'
+import {
+  isActiveStage,
+  isOpenForNewPeople,
+  maySeeContact,
+  occupiesSeat,
+  openSeats,
+} from '@/lib/opportunities/pipeline'
 import {
   readableListing,
   type ListingTranslations,
@@ -345,6 +351,7 @@ function localise<T extends TranslatableListing & { translations?: unknown }>(
     description: readable.description,
     requirementNote: readable.requirementNote,
     schedule: readable.schedule,
+    typicalDay: readable.typicalDay ?? null,
     machineTranslated: readable.machineTranslated,
     original: readable.machineTranslated
       ? { title: listing.title, description: listing.description }
@@ -352,7 +359,18 @@ function localise<T extends TranslatableListing & { translations?: unknown }>(
   }
 }
 
-export async function residentOpportunityBoard(residentId: string, locale: string = 'de') {
+export async function residentOpportunityBoard(
+  residentId: string,
+  locale: string = 'de',
+  options: {
+    /**
+     * Keep the organisation's contact on OPEN listings. Only for a client who
+     * chose to search on their own (`mayApplyDirectly`); everyone else gets
+     * contact after acceptance, as before.
+     */
+    withOpenContact?: boolean
+  } = {},
+) {
   const [mine, published] = await Promise.all([
     db.query.opportunityApplication.findMany({
       where: eq(opportunityApplication.residentId, residentId),
@@ -379,7 +397,18 @@ export async function residentOpportunityBoard(residentId: string, locale: strin
 
   const attached = new Set(mine.map((application) => application.opportunityId))
 
-  const open = published
+  // George's rule (2026-12-07): a listing stays on the open board until it is
+  // TAKEN — every stated seat held, or marked taken by staff — and then leaves
+  // it. It used to stay, marked «voll», which showed people a place they could
+  // not have. Whoever is already attached keeps it above, under their threads.
+  const available = published.filter((row) =>
+    isOpenForNewPeople(
+      row,
+      row.applications.map((a) => a.stage as ApplicationStageId),
+    ),
+  )
+
+  const open = available
     .filter((opportunityRow) => !attached.has(opportunityRow.id))
     .map(({ applications, ...opportunityRow }) => ({
       ...opportunityRow,
@@ -388,19 +417,34 @@ export async function residentOpportunityBoard(residentId: string, locale: strin
         applications.map((a) => a.stage as ApplicationStageId),
       ),
     }))
-    // Places someone can still take come first; a full one stays visible rather
-    // than vanishing, so "it was here yesterday" has an answer on the page.
-    .sort((a, b) => Number(a.seatsLeft === 0) - Number(b.seatsLeft === 0))
-    // Nobody on the open board has been accepted onto anything, so nobody there
-    // gets a contact address. Same rule, applied where the stage is implicit.
+    // Nobody on the open board has been accepted onto anything, so by default
+    // nobody there gets a contact address. The exception is a client who chose
+    // to apply on their own — they asked for exactly this.
     .map(({ contactName, contactEmail, contactPhone, website, ...listing }) =>
-      localise(listing, locale),
+      localise(
+        options.withOpenContact
+          ? { ...listing, contactName, contactEmail, contactPhone, website }
+          : {
+              ...listing,
+              contactName: null,
+              contactEmail: null,
+              contactPhone: null,
+              website: null,
+            },
+        locale,
+      ),
     )
 
   // How many places are on offer at all, including the ones this client is
   // already attached to. An empty «Offene Plätze» list must not say «kein
   // Platz ausgeschrieben» when the only listing is the client's own thread.
-  return { mine: myThreads, open, publishedTotal: published.length }
+  // Taken places are not on offer, so they do not count.
+  const onOffer = new Set([...available.map((row) => row.id), ...attached])
+  return {
+    mine: myThreads,
+    open,
+    publishedTotal: published.filter((row) => onOffer.has(row.id)).length,
+  }
 }
 
 export type ResidentOpportunityBoard = Awaited<ReturnType<typeof residentOpportunityBoard>>

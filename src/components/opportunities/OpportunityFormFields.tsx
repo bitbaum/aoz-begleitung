@@ -55,15 +55,31 @@ import {
   taskMixFieldName,
 } from '@/lib/config/task-mix'
 import { OPPORTUNITY_FORM } from '@/lib/config/ai-forms'
+import { PROGRAMME_LABELS, PROGRAMMES } from '@/lib/config/programmes'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { TextBox } from '@/components/ui/TextBox'
 
 type Props = {
   opportunity?: OpportunityRecord
   /** The save action. Returns a state rather than throwing. @see lib/actions/opportunities */
-  action: (state: OpportunityFormState, formData: FormData) => Promise<OpportunityFormState>
+  action: (
+    state: OpportunityFormState & { ok?: boolean },
+    formData: FormData,
+  ) => Promise<OpportunityFormState & { ok?: boolean }>
   /** Where «Abbrechen» goes back to. */
   cancelHref: string
+  /**
+   * `partner`: an organisation posting through its link (B5). The two
+   * decisions that are staff's alone — the work-permit route and publishing —
+   * are not offered at all, the organisation is the link's own, and the AI
+   * assistant runs through the partner route instead of the staff one.
+   */
+  audience?: 'staff' | 'partner'
+  /** The form-assist endpoint; the staff route by default. */
+  aiEndpoint?: string
+  /** Fixed organisation (partner links post for themselves only). */
+  fixedOrganisation?: string
 }
 
 function dateInputValue(value?: Date | null) {
@@ -105,18 +121,30 @@ function initialValues(opportunity?: OpportunityRecord): Record<string, unknown>
   return values
 }
 
-export function OpportunityFormFields({ opportunity, action, cancelHref }: Props) {
+export function OpportunityFormFields({
+  opportunity,
+  action,
+  cancelHref,
+  audience = 'staff',
+  aiEndpoint,
+  fixedOrganisation,
+}: Props) {
+  const isStaff = audience === 'staff'
   const form = useAiForm({
     target: OPPORTUNITY_FORM.key,
     fields: OPPORTUNITY_FORM.fields,
     initialValues: initialValues(opportunity),
+    ...(aiEndpoint ? { endpoint: aiEndpoint } : {}),
   })
 
   // The `<form>` lives here rather than in the page so that a rejected save
   // returns into THIS component and leaves the store above untouched. Hoisted
   // to the page, a rejection unmounted the whole route and every value went
   // with it. @see OpportunityFormState
-  const [state, submit, pending] = useActionState<OpportunityFormState, FormData>(action, {})
+  const [state, submit, pending] = useActionState<
+    OpportunityFormState & { ok?: boolean },
+    FormData
+  >(action, {})
 
   const text = (name: string) => (form.values[name] == null ? '' : String(form.values[name]))
   const set = (name: string) => (event: { target: { value: string } }) =>
@@ -134,6 +162,11 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
       {state.error ? (
         <p className="alert-error" role="alert">
           {state.error}
+        </p>
+      ) : null}
+      {state.ok ? (
+        <p className="alert-success" role="status">
+          {B.partnerSubmitted}
         </p>
       ) : null}
 
@@ -181,8 +214,9 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             <span className="text-sm font-medium text-ui-text">{L.organisation}</span>
             <input
               name="organisation"
-              value={text('organisation')}
+              value={fixedOrganisation ?? text('organisation')}
               onChange={set('organisation')}
+              readOnly={fixedOrganisation !== undefined}
               required
               maxLength={200}
               className={`input${touched('organisation')}`}
@@ -200,6 +234,25 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
               {Object.entries(OPPORTUNITY_KIND_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* Optional. Clients ask for programmes by name («Gastrokurs»), so
+              the board can be filtered by them. @see config/programmes.ts */}
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">{B.programmeField}</span>
+            <select
+              name="programme"
+              value={text('programme')}
+              onChange={set('programme')}
+              className={`input${touched('programme')}`}
+            >
+              <option value="">{B.programmeNone}</option>
+              {PROGRAMMES.map((programme) => (
+                <option key={programme} value={programme}>
+                  {PROGRAMME_LABELS[programme]}
                 </option>
               ))}
             </select>
@@ -302,26 +355,30 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             </select>
           </label>
 
-          <label className="space-y-1.5">
-            <span className="text-sm font-medium text-ui-text">{L.permitRequirement}</span>
-            {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
-            <select
-              name="permitRequirement"
-              value={text('permitRequirement') || 'NONE'}
-              onChange={set('permitRequirement')}
-              className="input"
-            >
-              {Object.entries(PERMIT_REQUIREMENT_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            {/* The rule is enforced on the server for both publish paths. It is
+          {/* Staff only. A partner never states the route — the coach does,
+              before publishing. @see permitRequirementIsStated */}
+          {isStaff ? (
+            <label className="space-y-1.5">
+              <span className="text-sm font-medium text-ui-text">{L.permitRequirement}</span>
+              {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
+              <select
+                name="permitRequirement"
+                value={text('permitRequirement') || 'NONE'}
+                onChange={set('permitRequirement')}
+                className="input"
+              >
+                {Object.entries(PERMIT_REQUIREMENT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              {/* The rule is enforced on the server for both publish paths. It is
                 stated here too so a coach meets it while filling the form
                 rather than as a rejection after pressing Veröffentlichen. */}
-            <span className="block text-xs text-ui-muted">{L.permitRequirementWorkHint}</span>
-          </label>
+              <span className="block text-xs text-ui-muted">{L.permitRequirementWorkHint}</span>
+            </label>
+          ) : null}
 
           <label className="space-y-1.5 md:col-span-2">
             <span className="text-sm font-medium text-ui-text">{L.requirementNote}</span>
@@ -335,16 +392,20 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
           </label>
         </div>
 
-        <ul className="space-y-1 text-xs text-ui-muted">
-          {Object.entries(PERMIT_REQUIREMENT_HINTS).map(([value, hint]) => (
-            <li key={value}>
-              <span className="font-medium text-ui-text">
-                {PERMIT_REQUIREMENT_LABELS[value as keyof typeof PERMIT_REQUIREMENT_LABELS]}
-              </span>{' '}
-              — {hint}
-            </li>
-          ))}
-        </ul>
+        {isStaff ? (
+          <ul className="space-y-1 text-xs text-ui-muted">
+            {Object.entries(PERMIT_REQUIREMENT_HINTS).map(([value, hint]) => (
+              <li key={value}>
+                <span className="font-medium text-ui-text">
+                  {PERMIT_REQUIREMENT_LABELS[value as keyof typeof PERMIT_REQUIREMENT_LABELS]}
+                </span>{' '}
+                — {hint}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-ui-muted">{B.partnerPermitNote}</p>
+        )}
       </section>
 
       {/* What a shift consists of. A listing is a contract of expectations:
@@ -354,12 +415,9 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
       <section className="space-y-4 rounded-lg border border-ui-border p-4">
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
-            Was die Arbeit ausmacht
+            {B.taskMixTitle}
           </h2>
-          <p className="mt-1 text-sm text-ui-muted">
-            Ungefähr reicht. «Gar nicht» nur wählen, wenn es sicher ist — die Person verlässt sich
-            darauf.
-          </p>
+          <p className="mt-1 text-sm text-ui-muted">{B.taskMixHint}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {TASK_MIX_TASKS.map((task) => {
@@ -386,6 +444,19 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             )
           })}
         </div>
+        {/* The texture a list of tasks cannot carry: «morgens Küche,
+            nachmittags Gespräche». Machine-translated for the portal like the
+            description. */}
+        <TextBox
+          className={touched('typicalDay')}
+          label={B.typicalDayField}
+          name="typicalDay"
+          value={text('typicalDay')}
+          onChange={set('typicalDay')}
+          maxLength={1000}
+          rows={3}
+          placeholder={B.typicalDayPlaceholder}
+        />
       </section>
 
       <section className="space-y-4">
@@ -440,22 +511,24 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             />
           </label>
 
-          <label className="space-y-1.5">
-            <span className="text-sm font-medium text-ui-text">{L.statusField}</span>
-            {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
-            <select
-              name="status"
-              value={text('status') || 'DRAFT'}
-              onChange={set('status')}
-              className="input"
-            >
-              {Object.entries(OPPORTUNITY_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          {isStaff ? (
+            <label className="space-y-1.5">
+              <span className="text-sm font-medium text-ui-text">{L.statusField}</span>
+              {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
+              <select
+                name="status"
+                value={text('status') || 'DRAFT'}
+                onChange={set('status')}
+                className="input"
+              >
+                {Object.entries(OPPORTUNITY_STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
       </section>
 
