@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs'
 import { createPasswordHasher } from '@bitbaum/accountkit/auth/hash'
 import { createAuthInstance } from '@bitbaum/accountkit/auth/server'
 import { authSchema } from '@bitbaum/accountkit/auth/schema'
+import { SHARED_DB_SETUP_TIMEOUT_MS } from './helpers/shared-db'
 
 let pg: PGlite
 let importSql: string
@@ -22,7 +23,7 @@ beforeAll(async () => {
   importSql = await readFile('scripts/db/accountkit-import.sql', 'utf8')
   legacyHash = await bcrypt.hash('legacy password', 4)
   sharedHash = await createPasswordHasher(bcrypt, 4).hash(longPassword)
-})
+}, SHARED_DB_SETUP_TIMEOUT_MS)
 
 afterAll(async () => pg?.close())
 

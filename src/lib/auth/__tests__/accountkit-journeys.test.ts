@@ -5,7 +5,14 @@
  */
 import type { PGlite } from '@electric-sql/pglite'
 import { NextRequest } from 'next/server'
-import { PASSWORD, SITE, cookieOf, openSharedDb, seedAndImport } from './helpers/shared-db'
+import {
+  PASSWORD,
+  SHARED_DB_SETUP_TIMEOUT_MS,
+  SITE,
+  cookieOf,
+  openSharedDb,
+  seedAndImport,
+} from './helpers/shared-db'
 
 const holder = vi.hoisted(() => ({ db: undefined as unknown }))
 
@@ -22,7 +29,7 @@ let ip = 0
 
 beforeAll(async () => {
   pg = await openSharedDb(holder)
-})
+}, SHARED_DB_SETUP_TIMEOUT_MS)
 
 afterAll(async () => pg?.close())
 
