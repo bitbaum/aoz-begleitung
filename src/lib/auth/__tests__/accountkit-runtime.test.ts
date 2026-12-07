@@ -4,7 +4,14 @@
  * endpoints answering through AOZ's identity adapter. No production data.
  */
 import type { PGlite } from '@electric-sql/pglite'
-import { PASSWORD, SITE, cookieOf, openSharedDb, seedAndImport } from './helpers/shared-db'
+import {
+  PASSWORD,
+  SHARED_DB_SETUP_TIMEOUT_MS,
+  SITE,
+  cookieOf,
+  openSharedDb,
+  seedAndImport,
+} from './helpers/shared-db'
 
 const holder = vi.hoisted(() => ({ db: undefined as unknown }))
 
@@ -20,7 +27,7 @@ let pg: PGlite
 
 beforeAll(async () => {
   pg = await openSharedDb(holder)
-})
+}, SHARED_DB_SETUP_TIMEOUT_MS)
 
 afterAll(async () => pg?.close())
 

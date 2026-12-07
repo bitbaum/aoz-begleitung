@@ -3,7 +3,7 @@
 import { DateInput } from '@/components/ui/DateInput'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { useT, useLocale } from '@/lib/i18n/LocaleProvider'
+import { useT, useLocale, useResidentError } from '@/lib/i18n/LocaleProvider'
 import { buildReportFormLabels } from '@/lib/i18n/report-form'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { RESIDENT_REPORTS_ANCHOR } from '@/lib/reports/resident-reports'
@@ -18,6 +18,7 @@ type Category = 'MAINTENANCE' | 'INTERPERSONAL'
 export function ReportForm({ roommates }: Props) {
   const t = useT()
   const locale = useLocale()
+  const errorText = useResidentError()
   const R = useMemo(() => buildReportFormLabels(t), [t])
 
   const [category, setCategory] = useState<Category | null>(null)
@@ -82,12 +83,13 @@ export function ReportForm({ roommates }: Props) {
       const result = await response.json()
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || R.errorGeneric)
+        setError(errorText(result.error, R.errorGeneric))
+        return
       }
 
       setSubmitted(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : R.errorGeneric)
+    } catch {
+      setError(R.errorGeneric)
     } finally {
       setIsSubmitting(false)
     }

@@ -82,6 +82,7 @@ import {
   type PermitRequirementId,
 } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
+import { TASK_MIX_FIELD_SHAPE } from '@/lib/config/task-mix'
 
 // =============================================================================
 // HELPER: Derive Zod enum from config/labels with proper typing
@@ -559,6 +560,9 @@ export const OpportunityFieldsSchema = z.object({
   status: OpportunityStatusSchema.default('DRAFT' as OpportunityStatusId),
   startsAt: optionalDateSchema,
   endsAt: optionalDateSchema,
+  // One optional select per task, named as the form posts them. Empty = not
+  // known. The action folds them into the `taskMix` column. @see config/task-mix.ts
+  ...TASK_MIX_FIELD_SHAPE,
 })
 
 /**

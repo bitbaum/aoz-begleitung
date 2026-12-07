@@ -3,13 +3,14 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RuleCategory, RuleDelegation, ProposalType } from '@/lib/db'
-import { RULE_CATEGORY_LABELS } from '@/lib/config/house-rules'
-import {
-  CATEGORY_DECISION_MODE,
-  DECISION_MODE_DESCRIPTIONS,
-  PROPOSAL_TYPE_LABELS,
-} from '@/lib/config/decisions'
+import { CATEGORY_DECISION_MODE } from '@/lib/config/decisions'
 import { TextBox } from '@/components/ui/TextBox'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
+import {
+  decisionModeDescription,
+  proposalTypeLabel,
+  ruleCategoryLabel,
+} from '@/lib/i18n/governance-labels'
 
 interface OpenTopic {
   id: string
@@ -40,6 +41,8 @@ export function NewProposalForm({
   existingHouseRules: HouseRuleOption[]
 }) {
   const router = useRouter()
+  const t = useT()
+  const errorText = useResidentError()
   const [isPending, startTransition] = useTransition()
   const [isOpen, setIsOpen] = useState(false)
   const [type, setType] = useState<ProposalType>('ADD_RULE')
@@ -49,7 +52,7 @@ export function NewProposalForm({
   const [body, setBody] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const selectedTopic = openTopics.find((t) => t.id === parentOrgRuleId)
+  const selectedTopic = openTopics.find((topic) => topic.id === parentOrgRuleId)
   const selectedRule = existingHouseRules.find((r) => r.id === targetRuleId)
   const category: RuleCategory =
     type === 'ADD_RULE' ? (selectedTopic?.category ?? 'OTHER') : (selectedRule?.category ?? 'OTHER')
@@ -79,7 +82,7 @@ export function NewProposalForm({
         setIsOpen(false)
         router.refresh()
       } else {
-        setError(result.error ?? 'Vorschlag konnte nicht erstellt werden')
+        setError(errorText(result.error, t('governance.proposeFailed')))
       }
     })
   }
@@ -87,18 +90,18 @@ export function NewProposalForm({
   if (!isOpen) {
     return (
       <button type="button" onClick={() => setIsOpen(true)} className="btn-primary min-h-[44px]">
-        Etwas vorschlagen
+        {t('governance.proposeOpen')}
       </button>
     )
   }
 
   return (
     <form onSubmit={submit} className="card space-y-4">
-      <h2 className="font-semibold text-ui-text">Vorschlag ans Haus</h2>
+      <h2 className="font-semibold text-ui-text">{t('governance.proposeTitle')}</h2>
 
       <div>
         <label htmlFor="proposal-type" className="label">
-          Was möchten Sie vorschlagen?
+          {t('governance.proposeWhat')}
         </label>
         <select
           id="proposal-type"
@@ -108,7 +111,7 @@ export function NewProposalForm({
         >
           {(['ADD_RULE', 'AMEND_RULE', 'REPEAL_RULE', 'HOUSE_DECISION'] as const).map((option) => (
             <option key={option} value={option}>
-              {PROPOSAL_TYPE_LABELS[option]}
+              {proposalTypeLabel(t, option)}
             </option>
           ))}
         </select>
@@ -117,7 +120,7 @@ export function NewProposalForm({
       {type === 'ADD_RULE' && (
         <div>
           <label htmlFor="proposal-topic" className="label">
-            Zu welchem Thema?
+            {t('governance.proposeTopic')}
           </label>
           <select
             id="proposal-topic"
@@ -126,18 +129,15 @@ export function NewProposalForm({
             required
             className="input w-full"
           >
-            <option value="">Bitte wählen…</option>
+            <option value="">{t('governance.pleaseChoose')}</option>
             {openTopics.map((topic) => (
               <option key={topic.id} value={topic.id}>
-                {RULE_CATEGORY_LABELS[topic.category]} — {topic.title}
+                {ruleCategoryLabel(t, topic.category)} — {topic.title}
               </option>
             ))}
           </select>
           {openTopics.length === 0 && (
-            <p className="mt-1 text-sm text-ui-muted">
-              Zu allen offenen Themen gibt es bereits eine Hausregel. Sie können eine bestehende
-              Hausregel ändern.
-            </p>
+            <p className="mt-1 text-sm text-ui-muted">{t('governance.noOpenTopics')}</p>
           )}
         </div>
       )}
@@ -145,7 +145,7 @@ export function NewProposalForm({
       {(type === 'AMEND_RULE' || type === 'REPEAL_RULE') && (
         <div>
           <label htmlFor="proposal-target" className="label">
-            Welche Hausregel?
+            {t('governance.proposeWhichRule')}
           </label>
           <select
             id="proposal-target"
@@ -154,7 +154,7 @@ export function NewProposalForm({
             required
             className="input w-full"
           >
-            <option value="">Bitte wählen…</option>
+            <option value="">{t('governance.pleaseChoose')}</option>
             {existingHouseRules.map((rule) => (
               <option key={rule.id} value={rule.id}>
                 {rule.title}
@@ -167,12 +167,12 @@ export function NewProposalForm({
       {/* Tell people up front who decides this. Discovering after a week of
           voting that the topic was never votable destroys participation. */}
       <p className="rounded-md bg-ui-subtle p-3 text-sm text-ui-muted">
-        {DECISION_MODE_DESCRIPTIONS[CATEGORY_DECISION_MODE[category]]}
+        {decisionModeDescription(t, CATEGORY_DECISION_MODE[category])}
       </p>
 
       <div>
         <label htmlFor="proposal-title" className="label">
-          Titel
+          {t('governance.proposeTitleLabel')}
         </label>
         <input
           id="proposal-title"
@@ -182,13 +182,13 @@ export function NewProposalForm({
           minLength={3}
           maxLength={120}
           className="input w-full"
-          placeholder="z.B. Putzplan für die Küche"
+          placeholder={t('governance.proposeTitlePlaceholder')}
         />
       </div>
 
       <div>
         <TextBox
-          label="Ihr Vorschlag"
+          label={t('governance.proposeBody')}
           id="proposal-body"
           value={body}
           onValueChange={setBody}
@@ -196,7 +196,7 @@ export function NewProposalForm({
           inputProps={{ minLength: 10 }}
           maxLength={2000}
           rows={4}
-          placeholder="Beschreiben Sie möglichst konkret, was gelten soll — wer macht was, ab wann?"
+          placeholder={t('governance.proposeBodyPlaceholder')}
         />
       </div>
 
@@ -208,14 +208,14 @@ export function NewProposalForm({
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={isPending} className="btn-primary min-h-[44px]">
-          {isPending ? 'Wird eingereicht…' : 'Vorschlag einreichen'}
+          {isPending ? t('governance.proposeSubmitting') : t('governance.proposeSubmit')}
         </button>
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           className="btn-secondary min-h-[44px]"
         >
-          Abbrechen
+          {t('action.cancel')}
         </button>
       </div>
     </form>

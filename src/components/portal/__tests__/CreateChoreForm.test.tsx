@@ -2,71 +2,13 @@ import type { Mock } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { CreateChoreForm } from '../CreateChoreForm'
+import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 
 // --- Mocks ---
 
-vi.mock('@/lib/config/household-tasks', async () => ({
-  TASK_CATEGORY_LABELS: {
-    CLEANING: 'Reinigung',
-    TRASH: 'Abfall',
-  },
-  TASK_CATEGORY_ICONS: {
-    CLEANING: '🧹',
-    TRASH: '♻️',
-  },
-  TASK_TYPE_LABELS: {
-    ONE_TIME: 'Einmalig',
-    RECURRING_SCHEDULED: 'Regelmässig',
-    RECURRING_AS_NEEDED: 'Nach Bedarf',
-  },
-  TASK_TYPE_DESCRIPTIONS: {
-    ONE_TIME: 'Einmal erledigen',
-    RECURRING_SCHEDULED: 'Regelmässiger Zeitplan',
-    RECURRING_AS_NEEDED: 'Erledigen wenn nötig',
-  },
-  TASK_PRIORITY_LABELS: {
-    LOW: 'Niedrig',
-    NORMAL: 'Normal',
-    HIGH: 'Hoch',
-    URGENT: 'Dringend',
-  },
-  TASK_TEMPLATES: [
-    {
-      title: 'Badezimmer putzen',
-      category: 'CLEANING',
-      taskType: 'RECURRING_SCHEDULED',
-      instructions: 'WC, Lavabo und Dusche reinigen.',
-      estimatedMinutes: 30,
-      scheduleHuman: 'Wöchentlich',
-    },
-    {
-      title: 'Abfall rausbringen',
-      category: 'TRASH',
-      taskType: 'RECURRING_AS_NEEDED',
-      estimatedMinutes: 10,
-    },
-  ],
-  CHORE_LABELS: {
-    actions: { useTemplate: 'Vorlage verwenden' },
-    form: {
-      title: 'Titel',
-      titlePlaceholder: 'z.B. Küche aufräumen',
-      description: 'Beschreibung (optional)',
-      descriptionPlaceholder: 'Zusätzliche Details...',
-      instructions: 'Anleitung (optional)',
-      instructionsPlaceholder: 'Wie soll die Aufgabe erledigt werden...',
-      category: 'Kategorie',
-      taskType: 'Art',
-      priority: 'Priorität',
-      schedule: 'Zeitplan (optional)',
-      schedulePlaceholder: 'z.B. Jeden Montag',
-      estimatedMinutes: 'Geschätzte Dauer (Min.)',
-      submit: 'Aufgabe erstellen',
-      submitting: 'Wird erstellt...',
-    },
-    errors: { generic: 'Ein Fehler ist aufgetreten. Bitte erneut versuchen.' },
-  },
-}))
+// Labels and templates come from the real config and the German dictionary:
+// mocking them is how this form once rendered German in every language
+// without a single test noticing.
 
 const mockPush = vi.fn()
 const mockRefresh = vi.fn()
@@ -113,7 +55,7 @@ describe('CreateChoreForm', () => {
     render(<CreateChoreForm />)
     expect(screen.getByText('Vorlage verwenden')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Badezimmer putzen/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Abfall rausbringen/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ })).toBeInTheDocument()
   })
 
   it('renders category and priority selects', () => {
@@ -128,10 +70,22 @@ describe('CreateChoreForm', () => {
 
   it('fills in title and instructions when a template is applied', () => {
     render(<CreateChoreForm />)
-    fireEvent.click(screen.getByRole('button', { name: /Badezimmer putzen/i }))
+    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ }))
 
-    expect(screen.getByLabelText(/Titel/)).toHaveValue('Badezimmer putzen')
-    expect(screen.getByLabelText(/Anleitung/)).toHaveValue('WC, Lavabo und Dusche reinigen.')
+    expect(screen.getByLabelText(/Titel/)).toHaveValue('Abfall rausbringen')
+    expect(screen.getByLabelText(/Anleitung/)).toHaveValue('Der Container steht hinter dem Haus.')
+  })
+
+  it("fills in the template in the reader's language", () => {
+    render(
+      <LocaleProvider locale="tr">
+        <CreateChoreForm />
+      </LocaleProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Çöpü çıkarmak/ }))
+
+    expect(screen.getByLabelText(/Başlık/)).toHaveValue('Çöpü çıkarmak')
+    expect(screen.queryByText(/Vorlage verwenden|Aufgabe erstellen/)).not.toBeInTheDocument()
   })
 
   it('fills in estimatedMinutes when a template is applied', () => {
@@ -154,7 +108,7 @@ describe('CreateChoreForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /Badezimmer putzen/i }))
     expect(screen.getByLabelText(/Titel/)).toHaveValue('Badezimmer putzen')
 
-    fireEvent.click(screen.getByRole('button', { name: /Abfall rausbringen/i }))
+    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ }))
     expect(screen.getByLabelText(/Titel/)).toHaveValue('Abfall rausbringen')
   })
 
@@ -251,7 +205,7 @@ describe('CreateChoreForm', () => {
     fireEvent.change(screen.getByLabelText(/Titel/), { target: { value: 'Test' } })
     fireEvent.submit(screen.getByRole('button', { name: 'Aufgabe erstellen' }).closest('form')!)
 
-    expect(await screen.findByRole('button', { name: 'Wird erstellt...' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Wird erstellt …' })).toBeDisabled()
 
     await act(async () => {
       resolve!({ ok: true })

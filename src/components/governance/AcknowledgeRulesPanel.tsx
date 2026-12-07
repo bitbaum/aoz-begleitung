@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 
 interface OutstandingRule {
   id: string
@@ -21,6 +22,8 @@ interface OutstandingRule {
  */
 export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
   const router = useRouter()
+  const t = useT()
+  const errorText = useResidentError()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<string | null>(rules[0]?.id ?? null)
@@ -35,7 +38,7 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
       })
       const result = await response.json()
       if (result.success) router.refresh()
-      else setError(result.error ?? 'Bestätigung fehlgeschlagen')
+      else setError(errorText(result.error, t('governance.ackFailed')))
     })
   }
 
@@ -48,13 +51,10 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
     >
       <h2 id="ack-heading" className="font-semibold text-ui-text">
         {rules.length === 1
-          ? 'Eine Regel ist neu für Sie'
-          : `${rules.length} Regeln sind neu für Sie`}
+          ? t('governance.newRuleOne')
+          : t('governance.newRuleMany').replace('«0»', String(rules.length))}
       </h2>
-      <p className="mt-1 text-sm text-ui-muted">
-        Bitte lesen Sie sie durch und bestätigen Sie. So weiss jede und jeder im Haus, was gilt —
-        das verhindert die meisten Missverständnisse.
-      </p>
+      <p className="mt-1 text-sm text-ui-muted">{t('governance.newRuleHint')}</p>
 
       <ul className="mt-4 space-y-2">
         {rules.map((rule) => (
@@ -63,13 +63,13 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
               type="button"
               onClick={() => setExpanded(expanded === rule.id ? null : rule.id)}
               aria-expanded={expanded === rule.id}
-              className="flex min-h-[44px] w-full items-center justify-between gap-3 p-3 text-left"
+              className="flex min-h-[44px] w-full items-center justify-between gap-3 p-3 text-start"
             >
               <span className="text-sm font-medium text-ui-text">
                 {rule.title}
                 {rule.isAmendment && (
-                  <span className="ml-2 badge bg-status-info/15 text-status-info-text">
-                    Geändert
+                  <span className="ms-2 badge bg-status-info/15 text-status-info-text">
+                    {t('governance.changed')}
                   </span>
                 )}
               </span>
@@ -87,7 +87,7 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
                   disabled={isPending}
                   className="btn-secondary mt-3 min-h-[44px]"
                 >
-                  Gelesen und verstanden
+                  {t('governance.ackOne')}
                 </button>
               </div>
             )}
@@ -108,7 +108,7 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
           disabled={isPending}
           className="btn-primary mt-4 min-h-[44px]"
         >
-          {isPending ? 'Wird gespeichert…' : 'Alle gelesen und verstanden'}
+          {isPending ? t('action.saving') : t('governance.ackAll')}
         </button>
       )}
     </section>

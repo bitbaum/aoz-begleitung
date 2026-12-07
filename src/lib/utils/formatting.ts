@@ -22,19 +22,25 @@ import { SCORE_TOKENS, HARMONY_TOKENS, HEALTH_TOKENS } from '@/lib/config/ui-tok
 // DATE FORMATTING
 // =============================================================================
 
+/**
+ * The staff default. The resident portal passes the reader's own tag
+ * (`LOCALES[locale].intlTag`) as the second argument: a date is text too, and
+ * "27. Mai" inside an Arabic page is the same leak as a German label.
+ * `portal-german-leak.test.ts` fails on a portal call that leaves it out.
+ */
 const DATE_LOCALE = 'de-CH'
 
-export function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString(DATE_LOCALE)
+export function formatDate(date: Date | string, locale: string = DATE_LOCALE): string {
+  return new Date(date).toLocaleDateString(locale)
 }
 
-export function formatDateTime(date: Date | string): string {
-  return new Date(date).toLocaleString(DATE_LOCALE)
+export function formatDateTime(date: Date | string, locale: string = DATE_LOCALE): string {
+  return new Date(date).toLocaleString(locale)
 }
 
 /** Short day + short month, e.g. "27. Mai" */
-export function formatDateShort(date: Date | string): string {
-  return new Date(date).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short' })
+export function formatDateShort(date: Date | string, locale: string = DATE_LOCALE): string {
+  return new Date(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 }
 
 /** Long form, e.g. "27. Mai 2026" */

@@ -6,25 +6,7 @@ import { de } from '@/lib/i18n/dictionaries/de'
 
 // --- Mocks ---
 
-// The scale itself comes from the real module. Restating the faces here made
-// this a second definition that could agree with itself while disagreeing with
-// what ships — a mock that drifts from its subject tests nothing.
-vi.mock('@/lib/constants', async () => ({
-  ...(await vi.importActual('@/lib/constants')),
-  SATISFACTION_SURVEY_LABELS: {
-    saveFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.',
-    day: 'Tag',
-    days: 'Tagen',
-    ratings: { bad: 'Schlecht', okay: 'Okay', great: 'Super' },
-    commentPrompt: 'Möchten Sie uns mehr erzählen?',
-    optional: '(optional)',
-    commentPlaceholder: 'Was können wir verbessern?',
-    submitting: 'Wird gesendet...',
-    submit: 'Absenden',
-    submitWithoutComment: 'Ohne Kommentar absenden',
-    submitFeedback: 'Feedback absenden',
-  },
-}))
+// Every label comes from the real German dictionary; nothing here restates it.
 
 // --- Helpers ---
 
@@ -146,7 +128,7 @@ describe('SatisfactionRating', () => {
     render(<SatisfactionRating />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Sehr unzufrieden' }))
-    fireEvent.change(screen.getByPlaceholderText('Was können wir verbessern?'), {
+    fireEvent.change(screen.getByPlaceholderText(de['satisfaction.commentPlaceholder']), {
       target: { value: 'Es ist zu laut' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Absenden' }))
@@ -161,7 +143,7 @@ describe('SatisfactionRating', () => {
     render(<SatisfactionRating />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Sehr unzufrieden' }))
-    fireEvent.change(screen.getByPlaceholderText('Was können wir verbessern?'), {
+    fireEvent.change(screen.getByPlaceholderText(de['satisfaction.commentPlaceholder']), {
       target: { value: 'Es ist zu laut' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Absenden' }))
@@ -194,9 +176,7 @@ describe('SatisfactionRating', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Feedback absenden' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Speichern fehlgeschlagen. Bitte erneut versuchen.',
-      )
+      expect(screen.getByRole('alert')).toHaveTextContent(de['error.saveFailed'])
     })
     // Form stays visible
     expect(screen.getByText(de['satisfaction.title'])).toBeInTheDocument()
@@ -210,9 +190,7 @@ describe('SatisfactionRating', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Feedback absenden' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Speichern fehlgeschlagen. Bitte erneut versuchen.',
-      )
+      expect(screen.getByRole('alert')).toHaveTextContent(de['error.saveFailed'])
     })
   })
 
@@ -240,7 +218,7 @@ describe('SatisfactionRating', () => {
     render(<SatisfactionRating />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Unzufrieden' }))
-    fireEvent.change(screen.getByPlaceholderText('Was können wir verbessern?'), {
+    fireEvent.change(screen.getByPlaceholderText(de['satisfaction.commentPlaceholder']), {
       target: { value: '  Es ist sehr laut  ' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Absenden' }))
@@ -257,7 +235,7 @@ describe('SatisfactionRating', () => {
     render(<SatisfactionRating />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Sehr unzufrieden' }))
-    fireEvent.change(screen.getByPlaceholderText('Was können wir verbessern?'), {
+    fireEvent.change(screen.getByPlaceholderText(de['satisfaction.commentPlaceholder']), {
       target: { value: 'Wird ignoriert' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Ohne Kommentar absenden' }))

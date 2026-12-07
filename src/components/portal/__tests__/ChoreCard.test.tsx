@@ -23,38 +23,7 @@ vi.mock('next/link', async () => ({
   ),
 }))
 
-vi.mock('@/lib/config/household-tasks', async () => ({
-  TASK_CATEGORY_ICONS: { CLEANING: '🧹', OTHER: '📋' },
-  TASK_STATUS_COLORS: {
-    IDLE: 'bg-gray-100 text-gray-700',
-    NEEDS_ATTENTION: 'bg-yellow-100 text-yellow-700',
-    REQUESTED: 'bg-purple-100 text-purple-700',
-  },
-  TASK_STATUS_LABELS: {
-    IDLE: 'Bereit',
-    NEEDS_ATTENTION: 'Achtung',
-    REQUESTED: 'Angefragt',
-  },
-  TASK_PRIORITY_COLORS: {
-    HIGH: 'bg-status-warning/15 text-status-warning-text',
-    URGENT: 'bg-status-error/15 text-status-error-text',
-  },
-  CHORE_LABELS: {
-    card: {
-      lastCompleted: 'Zuletzt erledigt',
-      never: 'Noch nie',
-      by: 'von',
-    },
-    openTaskHint: 'Empfohlen: Aufgabe öffnen und zuerst Entscheidung treffen.',
-    openTaskAction: 'Aufgabe öffnen und Entscheidung treffen',
-    markDoneDirectly: 'Direkt als erledigt markieren',
-    done: 'Erledigt',
-  },
-}))
-
-vi.mock('@/lib/constants', async () => ({
-  UI_LABELS: { details: 'Details' },
-}))
+// Labels come from the real German dictionary — see CreateChoreForm.test.tsx.
 
 vi.mock('@/lib/utils', async () => ({
   formatDate: (date: string) => `formatted:${date}`,
@@ -124,7 +93,7 @@ describe('ChoreCard', () => {
 
   it('shows status badge for non-IDLE statuses', () => {
     renderCard({ currentStatus: 'NEEDS_ATTENTION' })
-    expect(screen.getByText('Achtung')).toBeInTheDocument()
+    expect(screen.getByText('Braucht Aufmerksamkeit')).toBeInTheDocument()
   })
 
   it('shows status badge for REQUESTED status', () => {

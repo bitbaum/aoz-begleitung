@@ -19,15 +19,34 @@ import { z } from 'zod'
 import { BRAND } from '@/lib/config/brand'
 
 /** The languages a survey text must exist in — the portal's offered set. */
-export const SURVEY_LOCALES = ['de', 'en', 'fr', 'uk', 'ru', 'ar'] as const
+export const SURVEY_LOCALES = ['de', 'en', 'fr', 'uk', 'ru', 'ar', 'tr'] as const
 export type SurveyLocale = (typeof SURVEY_LOCALES)[number]
 
-export type LocalizedText = Record<SurveyLocale, string>
+/**
+ * Languages added after surveys were already sent. A survey row stores a
+ * SNAPSHOT of its questions, so the rows written before Turkish was offered
+ * have no `tr` — requiring it here would make every one of them fail to parse
+ * and silently drop out of the portal. Those snapshots fall back to German
+ * (`localize`); the templates themselves must carry the language, which
+ * `survey-templates.test.ts` enforces.
+ */
+type LateSurveyLocale = 'tr'
+
+export type LocalizedText = Record<Exclude<SurveyLocale, LateSurveyLocale>, string> &
+  Partial<Record<LateSurveyLocale, string>>
 
 const nonEmpty = z.string().trim().min(1)
 
 export const localizedTextSchema = z
-  .object({ de: nonEmpty, en: nonEmpty, fr: nonEmpty, uk: nonEmpty, ru: nonEmpty, ar: nonEmpty })
+  .object({
+    de: nonEmpty,
+    en: nonEmpty,
+    fr: nonEmpty,
+    uk: nonEmpty,
+    ru: nonEmpty,
+    ar: nonEmpty,
+    tr: nonEmpty.optional(),
+  })
   .strict()
 
 /** Ids are machine keys inside JSON; keep them boring. */
@@ -97,10 +116,15 @@ export const surveyQuestionsSchema = z
 
 /** The text in `locale`, German when it is not one of the survey languages. */
 export function localize(text: LocalizedText, locale: string): string {
-  const raw = (SURVEY_LOCALES as readonly string[]).includes(locale)
-    ? text[locale as SurveyLocale]
-    : text.de
+  const raw = text[localeOf(text, locale)] ?? text.de
   return raw.replaceAll(ORG_TOKEN, BRAND.orgName)
+}
+
+/** The language `localize` actually renders `text` in — for `lang=` attributes. */
+export function localeOf(text: LocalizedText, locale: string): SurveyLocale {
+  return (SURVEY_LOCALES as readonly string[]).includes(locale) && text[locale as SurveyLocale]
+    ? (locale as SurveyLocale)
+    : 'de'
 }
 
 /**

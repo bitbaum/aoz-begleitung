@@ -9,14 +9,15 @@
  */
 
 import { Card } from '@/components/ui'
-import {
-  RULE_CATEGORY_ICONS,
-  RULE_CATEGORY_LABELS,
-  RULE_DELEGATION_DESCRIPTIONS,
-  RULE_DELEGATION_LABELS,
-} from '@/lib/config/house-rules'
+import { RULE_CATEGORY_ICONS } from '@/lib/config/house-rules'
 import type { RuleBook, RuleLike } from '@/lib/governance/rules'
-import { BRAND } from '@/lib/config/brand'
+import { createTranslator, DEFAULT_LOCALE, type Translator } from '@/lib/i18n'
+import {
+  delegationDescription,
+  delegationLabel,
+  orgText,
+  ruleCategoryLabel,
+} from '@/lib/i18n/governance-labels'
 
 interface RuleBookViewProps {
   ruleBook: RuleBook
@@ -26,6 +27,11 @@ interface RuleBookViewProps {
   renderRuleActions?: (rule: RuleLike) => React.ReactNode
   /** Rendered under an AOZ topic the house may still legislate on. */
   renderOpenTopicAction?: (orgRule: RuleLike) => React.ReactNode
+  /**
+   * The reader's translator. The portal passes the resident's; staff pages
+   * leave it out and get German, which is what they read.
+   */
+  t?: Translator
 }
 
 const DELEGATION_BADGE_CLASS: Record<string, string> = {
@@ -39,6 +45,7 @@ export function RuleBookView({
   outstandingRuleIds = [],
   renderRuleActions,
   renderOpenTopicAction,
+  t = createTranslator(DEFAULT_LOCALE),
 }: RuleBookViewProps) {
   const outstanding = new Set(outstandingRuleIds)
 
@@ -51,7 +58,7 @@ export function RuleBookView({
             className="mb-3 flex items-center gap-2 text-lg font-semibold text-ui-text"
           >
             <span aria-hidden="true">{RULE_CATEGORY_ICONS[section.category]}</span>
-            {RULE_CATEGORY_LABELS[section.category]}
+            {ruleCategoryLabel(t, section.category)}
           </h2>
 
           <div className="space-y-4">
@@ -64,13 +71,15 @@ export function RuleBookView({
                   </div>
                   <span
                     className={`badge shrink-0 ${DELEGATION_BADGE_CLASS[entry.orgRule.delegation]}`}
-                    title={RULE_DELEGATION_DESCRIPTIONS[entry.orgRule.delegation]}
+                    title={delegationDescription(t, entry.orgRule.delegation)}
                   >
-                    {RULE_DELEGATION_LABELS[entry.orgRule.delegation]}
+                    {delegationLabel(t, entry.orgRule.delegation)}
                   </span>
                 </div>
 
-                {outstanding.has(entry.orgRule.id) && <UnreadMarker />}
+                {outstanding.has(entry.orgRule.id) && (
+                  <UnreadMarker text={t('governance.unread')} />
+                )}
                 {renderRuleActions?.(entry.orgRule)}
 
                 {entry.unitRules.length > 0 && (
@@ -79,12 +88,12 @@ export function RuleBookView({
                       <li key={rule.id}>
                         <p className="text-sm font-medium text-ui-text">
                           {rule.title}
-                          <span className="ml-2 badge bg-brand-primary/10 text-brand-primary">
-                            Hausregel
+                          <span className="ms-2 badge bg-brand-primary/10 text-brand-primary">
+                            {t('governance.houseRule')}
                           </span>
                         </p>
                         <p className="mt-1 text-sm leading-6 text-ui-muted">{rule.body}</p>
-                        {outstanding.has(rule.id) && <UnreadMarker />}
+                        {outstanding.has(rule.id) && <UnreadMarker text={t('governance.unread')} />}
                         {renderRuleActions?.(rule)}
                       </li>
                     ))}
@@ -95,8 +104,8 @@ export function RuleBookView({
                   <div className="mt-4 rounded-md bg-ui-subtle p-3">
                     <p className="text-sm text-ui-muted">
                       {entry.orgRule.delegation === 'UNIT_DECIDES'
-                        ? 'Dieses Thema ist noch offen — das Haus kann selbst festlegen, wie es hier gilt.'
-                        : 'Das Haus kann hier eine strengere Regel beschliessen.'}
+                        ? t('governance.topicOpen')
+                        : t('governance.topicMayStrengthen')}
                     </p>
                     {renderOpenTopicAction?.(entry.orgRule)}
                   </div>
@@ -112,13 +121,10 @@ export function RuleBookView({
           {/* Surfaced rather than hidden: people are still being held to these,
               so they must remain readable even though their AOZ topic is gone. */}
           <h2 id="rules-orphaned" className="mb-3 text-lg font-semibold text-ui-text">
-            Weitere Hausregeln
+            {t('governance.orphanedTitle')}
           </h2>
           <Card>
-            <p className="mb-3 text-sm text-ui-muted">
-              Diese Hausregeln gehören zu einem {BRAND.orgName}-Thema, das nicht mehr gültig ist.
-              Die Betreuung sollte sie überprüfen.
-            </p>
+            <p className="mb-3 text-sm text-ui-muted">{orgText(t, 'governance.orphanedHint')}</p>
             <ul className="space-y-3">
               {ruleBook.orphanedUnitRules.map((rule) => (
                 <li key={rule.id}>
@@ -134,20 +140,13 @@ export function RuleBookView({
 
       {ruleBook.sections.length === 0 && (
         <Card>
-          <p className="text-sm text-ui-muted">
-            Es sind noch keine Regeln erfasst. Die Betreuung kann den {BRAND.orgName}-Regelkatalog
-            laden.
-          </p>
+          <p className="text-sm text-ui-muted">{orgText(t, 'governance.noRules')}</p>
         </Card>
       )}
     </div>
   )
 }
 
-function UnreadMarker() {
-  return (
-    <p className="mt-2 text-sm font-medium text-status-warning-text">
-      Neu für Sie — bitte lesen und bestätigen
-    </p>
-  )
+function UnreadMarker({ text }: { text: string }) {
+  return <p className="mt-2 text-sm font-medium text-status-warning-text">{text}</p>
 }

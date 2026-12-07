@@ -11,7 +11,7 @@
  * Never machine-translated on the way: staff wording is rendered as written.
  */
 
-import { SURVEY_LOCALES, localize, type LocalizedText } from './questions'
+import { localeOf, localize, type LocalizedText } from './questions'
 import { surveyTemplate } from '@/lib/config/survey-templates'
 
 export interface DisplayText {
@@ -29,8 +29,7 @@ export function textForClient(
   // Blank means staff removed it — show nothing rather than resurrect it.
   if (own === '') return null
   if (templateText && own === templateText.de.trim()) {
-    const spoken = (SURVEY_LOCALES as readonly string[]).includes(locale) ? locale : 'de'
-    return { text: localize(templateText, locale), lang: spoken }
+    return { text: localize(templateText, locale), lang: localeOf(templateText, locale) }
   }
   return { text: own, lang: 'de' }
 }

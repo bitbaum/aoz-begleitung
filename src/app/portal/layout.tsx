@@ -90,7 +90,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
         <a href="#portal-main" className="skip-link">
-          Zum Inhalt springen
+          {t('nav.skipToContent')}
         </a>
 
         <header className="chrome-bar sticky top-0 z-30 h-14">

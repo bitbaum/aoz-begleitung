@@ -12,7 +12,6 @@ import {
   portalTabItems,
   type PortalNavBadges,
 } from '@/lib/config/navigation'
-import { UI_LABELS } from '@/lib/constants/labels'
 import { isPortalPathActive, portalNavMessageKey } from '@/lib/utils/portal-nav'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { PortalNavAccordion } from './PortalSidebar'
@@ -100,7 +99,7 @@ export function PortalTabBar({
         </div>
       </div>
 
-      <nav className="tab-bar lg:hidden" aria-label={UI_LABELS.navigation}>
+      <nav className="tab-bar lg:hidden" aria-label={t('nav.mainNavigation')}>
         {tabItems.map((item) => {
           const Icon = NAV_ICONS[item.icon]
           const active = isPortalPathActive(pathname, item.href)

@@ -3,11 +3,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { LANGUAGE_LABELS, DIET_LABELS } from '@/lib/constants/labels'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildPreferencesLabels } from '@/lib/i18n/portal-surfaces'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
-import type { ScaleFactorDef, EnumFactorDef } from '@/lib/config/types'
+import type { EnumFactorDef } from '@/lib/config/types'
+import {
+  languageOptionLabel,
+  preferenceOptionLabel,
+  preferenceScaleEnds,
+} from '@/lib/i18n/resident-labels'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface ResidentData {
@@ -72,6 +76,8 @@ function RatingScale({
 
 export function PreferencesForm({ resident, languageOptions, dietOptions }: Props) {
   const t = useT()
+  const locale = useLocale()
+  const errorText = useResidentError()
   const P = buildPreferencesLabels(t)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -127,12 +133,13 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
       const result = await response.json()
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || P.errorGeneric)
+        setError(errorText(result.error, P.errorGeneric))
+        return
       }
 
       setSubmitted(true)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : P.errorGeneric)
+    } catch {
+      setError(P.errorGeneric)
     } finally {
       setIsSubmitting(false)
     }
@@ -226,7 +233,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               >
                 {(RESIDENT_FACTORS.sleepSchedule as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
-                    {(RESIDENT_FACTORS.sleepSchedule as EnumFactorDef).optionLabels[opt]}
+                    {preferenceOptionLabel(t, 'sleepSchedule', opt)}
                   </option>
                 ))}
               </select>
@@ -238,8 +245,8 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <RatingScale
                 name="noiseTolerance"
                 defaultValue={resident.noiseTolerance}
-                lowLabel={(RESIDENT_FACTORS.noiseTolerance as ScaleFactorDef).lowLabel}
-                highLabel={(RESIDENT_FACTORS.noiseTolerance as ScaleFactorDef).highLabel}
+                lowLabel={preferenceScaleEnds(t, 'noiseTolerance').low}
+                highLabel={preferenceScaleEnds(t, 'noiseTolerance').high}
               />
             </div>
 
@@ -253,8 +260,8 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <RatingScale
                 name="cleanlinessPractice"
                 defaultValue={resident.cleanlinessPractice}
-                lowLabel={(RESIDENT_FACTORS.cleanlinessPractice as ScaleFactorDef).lowLabel}
-                highLabel={(RESIDENT_FACTORS.cleanlinessPractice as ScaleFactorDef).highLabel}
+                lowLabel={preferenceScaleEnds(t, 'cleanlinessPractice').low}
+                highLabel={preferenceScaleEnds(t, 'cleanlinessPractice').high}
               />
             </div>
 
@@ -264,8 +271,8 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <RatingScale
                 name="cleanlinessExpectation"
                 defaultValue={resident.cleanlinessExpectation}
-                lowLabel={(RESIDENT_FACTORS.cleanlinessExpectation as ScaleFactorDef).lowLabel}
-                highLabel={(RESIDENT_FACTORS.cleanlinessExpectation as ScaleFactorDef).highLabel}
+                lowLabel={preferenceScaleEnds(t, 'cleanlinessExpectation').low}
+                highLabel={preferenceScaleEnds(t, 'cleanlinessExpectation').high}
               />
             </div>
 
@@ -275,8 +282,8 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <RatingScale
                 name="chaosTolerance"
                 defaultValue={resident.chaosTolerance}
-                lowLabel={(RESIDENT_FACTORS.chaosTolerance as ScaleFactorDef).lowLabel}
-                highLabel={(RESIDENT_FACTORS.chaosTolerance as ScaleFactorDef).highLabel}
+                lowLabel={preferenceScaleEnds(t, 'chaosTolerance').low}
+                highLabel={preferenceScaleEnds(t, 'chaosTolerance').high}
               />
             </div>
           </div>
@@ -299,7 +306,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               >
                 {(RESIDENT_FACTORS.socialStyle as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
-                    {(RESIDENT_FACTORS.socialStyle as EnumFactorDef).optionLabels[opt]}
+                    {preferenceOptionLabel(t, 'socialStyle', opt)}
                   </option>
                 ))}
               </select>
@@ -311,8 +318,8 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <RatingScale
                 name="privacyNeed"
                 defaultValue={resident.privacyNeed}
-                lowLabel={(RESIDENT_FACTORS.privacyNeed as ScaleFactorDef).lowLabel}
-                highLabel={(RESIDENT_FACTORS.privacyNeed as ScaleFactorDef).highLabel}
+                lowLabel={preferenceScaleEnds(t, 'privacyNeed').low}
+                highLabel={preferenceScaleEnds(t, 'privacyNeed').high}
               />
             </div>
 
@@ -335,7 +342,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                         className="sr-only peer"
                       />
                       <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm">
-                        {LANGUAGE_LABELS[code] || LANGUAGE_LABELS[lowerCode] || code}
+                        {languageOptionLabel(t, locale.id, code)}
                       </div>
                     </label>
                   )
@@ -362,7 +369,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               >
                 {(RESIDENT_FACTORS.smokingStatus as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
-                    {(RESIDENT_FACTORS.smokingStatus as EnumFactorDef).optionLabels[opt]}
+                    {preferenceOptionLabel(t, 'smokingStatus', opt)}
                   </option>
                 ))}
               </select>
@@ -418,7 +425,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                         className="sr-only peer"
                       />
                       <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm">
-                        {DIET_LABELS[opt] || DIET_LABELS[lowerOpt] || opt}
+                        {preferenceOptionLabel(t, 'dietaryNeeds', opt)}
                       </div>
                     </label>
                   )
@@ -443,7 +450,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 <option value="SIMILAR">{P.fields.similarAge}</option>
                 {(RESIDENT_FACTORS.ageRange as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
-                    {(RESIDENT_FACTORS.ageRange as EnumFactorDef).optionLabels[opt]}
+                    {preferenceOptionLabel(t, 'ageRange', opt)}
                   </option>
                 ))}
               </select>

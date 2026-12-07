@@ -18,6 +18,8 @@
 import { BRAND } from './brand'
 
 export interface ContactChannel {
+  /** Stable id — the portal translates label/sublabel by it (`lib/i18n/org-contact.ts`). */
+  id: 'conflict' | 'repair' | 'email' | 'notice'
   icon: string
   /** What this channel is FOR — residents pick by situation, not by org chart. */
   label: string
@@ -40,29 +42,35 @@ export const ORG_CONTACT = {
   maintenancePhone: '044 415 67 31',
   maintenanceEmail: 'bewirtschaftung@aoz.ch',
   maintenanceHours: 'Bürozeiten: 09:00–11:00 und 14:00–16:00 Uhr',
+  /** The two office-hour windows as data — the portal phrases them per language. */
+  officeHourWindows: ['09:00–11:00', '14:00–16:00'],
 } as const
 
 /** The display list for the help page — derived, never restated. */
 export const ORG_CONTACT_CHANNELS: readonly ContactChannel[] = [
   {
+    id: 'conflict',
     icon: '💬',
     label: 'Konfliktsituationen (Unstimmigkeiten, Ruhestörung)',
     value: 'Fachbereich Wohnen',
     sublabel: 'Telefonisch über die Betreuung — oder direkt hier im Portal melden',
   },
   {
+    id: 'repair',
     icon: '🔧',
     label: 'Schadenfall und Reparaturbedarf',
     value: ORG_CONTACT.maintenancePhone,
     sublabel: ORG_CONTACT.maintenanceHours,
   },
   {
+    id: 'email',
     icon: '📧',
     label: 'Bewirtschaftung per E-Mail',
     value: ORG_CONTACT.maintenanceEmail,
     sublabel: 'Schäden und Reparaturen während der Bürozeiten',
   },
   {
+    id: 'notice',
     icon: '📍',
     label: 'Aushang in der Wohnliegenschaft',
     value: 'Alle Kontaktdaten',

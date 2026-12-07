@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { requireResidentCookie, getPortalAuth } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
 import { EmptyState, PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
 import { EventCreateForm } from '@/components/portal/EventCreateForm'
 import { ConfirmEventAction } from '@/components/events/ConfirmEventAction'
@@ -36,7 +37,7 @@ async function submitRsvp(formData: FormData): Promise<void> {
 
 export default async function PortalEventsPage() {
   await requireResidentCookie('/login')
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
   const [auth, events] = await Promise.all([getPortalAuth(), listUnitEvents()])
 
   const upcoming = events?.upcoming ?? []
@@ -70,7 +71,9 @@ export default async function PortalEventsPage() {
         <p className="mt-1 text-sm text-ui-muted">{event.description}</p>
 
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ui-muted">
-          <span className="numeric">{formatZurichDateTime(event.startsAt)}</span>
+          <span className="numeric">
+            {formatZurichDateTime(event.startsAt, LOCALES[locale].intlTag)}
+          </span>
           {event.location ? <span>{event.location}</span> : null}
           {event.createdByName ? (
             <span>

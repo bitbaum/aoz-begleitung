@@ -4,12 +4,11 @@ import Link from 'next/link'
 import {
   TASK_CATEGORY_ICONS,
   TASK_STATUS_COLORS,
-  TASK_STATUS_LABELS,
   TASK_PRIORITY_COLORS,
-  CHORE_LABELS,
 } from '@/lib/config/household-tasks'
-import { UI_LABELS } from '@/lib/constants'
 import { formatDate } from '@/lib/utils'
+import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
+import { choreStatusLabel } from '@/lib/i18n/chore-labels'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 
 interface ChoreCardProps {
@@ -33,9 +32,11 @@ interface ChoreCardProps {
 }
 
 export function ChoreCard({ task, onQuickComplete, isCompleting }: ChoreCardProps) {
+  const t = useT()
+  const locale = useLocale()
   const icon = TASK_CATEGORY_ICONS[task.category] || '📋'
   const statusColor = TASK_STATUS_COLORS[task.currentStatus] || TASK_STATUS_COLORS.IDLE
-  const statusLabel = TASK_STATUS_LABELS[task.currentStatus] || task.currentStatus
+  const statusLabel = choreStatusLabel(t, task.currentStatus)
   const lastCompletion = task.completions[0]
   const needsDecision =
     task.currentStatus === 'NEEDS_ATTENTION' || task.currentStatus === 'REQUESTED'
@@ -60,13 +61,13 @@ export function ChoreCard({ task, onQuickComplete, isCompleting }: ChoreCardProp
             ) : null}
           </div>
           <p className="text-sm text-ui-muted mt-0.5">
-            {CHORE_LABELS.card.lastCompleted}:{' '}
+            {t('chores.lastCompleted')}:{' '}
             {lastCompletion
-              ? `${formatDate(lastCompletion.completedAt)} ${CHORE_LABELS.card.by} ${residentName(lastCompletion.completedBy)}`
-              : CHORE_LABELS.card.never}
+              ? `${formatDate(lastCompletion.completedAt, locale.intlTag)} ${t('chores.by')} ${residentName(lastCompletion.completedBy)}`
+              : t('chores.never')}
           </p>
           {needsDecision && (
-            <p className="text-xs text-status-warning-text mt-1">{CHORE_LABELS.openTaskHint}</p>
+            <p className="text-xs text-status-warning-text mt-1">{t('chores.openTaskHint')}</p>
           )}
         </div>
       </Link>
@@ -77,18 +78,18 @@ export function ChoreCard({ task, onQuickComplete, isCompleting }: ChoreCardProp
           <Link
             href={`/portal/chores/${task.id}`}
             className="min-h-[44px] px-3 py-2 bg-status-warning/10 text-status-warning-text hover:bg-status-warning/15 rounded-lg text-sm font-medium transition-colors flex items-center"
-            title={CHORE_LABELS.openTaskAction}
+            title={t('chores.openTaskAction')}
           >
-            {UI_LABELS.details}
+            {t('chores.details')}
           </Link>
         ) : (
           <button
             onClick={() => onQuickComplete(task.id)}
             disabled={isCompleting}
             className="min-h-[44px] px-3 py-2 bg-status-success/10 text-status-success-text hover:bg-status-success/15 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
-            title={CHORE_LABELS.markDoneDirectly}
+            title={t('chores.markDoneDirectly')}
           >
-            {isCompleting ? '...' : CHORE_LABELS.done}
+            {isCompleting ? '...' : t('chores.done')}
           </button>
         ))}
     </div>

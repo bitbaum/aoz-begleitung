@@ -12,6 +12,19 @@ import bcrypt from 'bcryptjs'
 export const SITE = 'https://aoz.example.test'
 export const PASSWORD = 'synthetic legacy password'
 
+/**
+ * How long `openSharedDb` may take in a `beforeAll`.
+ *
+ * It boots Postgres in WebAssembly and applies every migration, which is the
+ * heaviest setup in the suite — and it ran under vitest's default 10 s hook
+ * limit while plain tests get 30 s. On a loaded machine (the laptop is also the
+ * forge runner) it took longer than 10 s even alone, so all three accountkit
+ * files failed before a single assertion ran, and every AOZ pull request went
+ * red on them. Generous on purpose: a slow boot is not a failure; a broken
+ * migration still fails, loudly, inside the budget.
+ */
+export const SHARED_DB_SETUP_TIMEOUT_MS = 180_000
+
 export async function openSharedDb(holder: { db: unknown }): Promise<PGlite> {
   Object.assign(process.env, {
     AUTH_RUNTIME: 'accountkit',

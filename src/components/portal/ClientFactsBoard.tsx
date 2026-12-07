@@ -13,6 +13,8 @@ import {
 import { PERMIT_TYPES } from '@/lib/validation/client-facts'
 import { renewalState } from '@/lib/client-facts/policy'
 import { TextBox } from '@/components/ui/TextBox'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
+import { residentFieldErrors } from '@/lib/i18n/server-errors'
 
 /**
  * Meine Unterlagen.
@@ -131,9 +133,20 @@ function RenewalLine({ validUntil, labels }: { validUntil: string | null; labels
   )
 }
 
+/** Field errors come from zod in German; other languages get one translated line. */
 function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null
-  return <p className="mt-1 text-xs text-status-error-text">{messages[0]}</p>
+  const t = useT()
+  const locale = useLocale()
+  const shown = residentFieldErrors(t, locale.id, messages)
+  if (!shown?.length) return null
+  return <p className="mt-1 text-xs text-status-error-text">{shown[0]}</p>
+}
+
+/** The action's (German) error, in the reader's language. */
+function ActionError({ message }: { message?: string }) {
+  const errorText = useResidentError()
+  if (!message) return null
+  return <p className="text-xs text-status-error-text">{errorText(message)}</p>
 }
 
 function dateValue(iso: string | null): string {
@@ -205,9 +218,7 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
                     className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
                   />
                   <p className="text-xs text-ui-muted">{labels.validUntilHint}</p>
-                  {insuranceState.error && (
-                    <p className="text-xs text-status-error-text">{insuranceState.error}</p>
-                  )}
+                  <ActionError message={insuranceState.error} />
                   <div className="flex gap-2">
                     <button className="btn-primary" disabled={insurancePending}>
                       {labels.save}
@@ -289,9 +300,7 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
             />
             <p className="text-xs text-ui-muted">{labels.validUntilHint}</p>
-            {insuranceState.error && (
-              <p className="text-xs text-status-error-text">{insuranceState.error}</p>
-            )}
+            <ActionError message={insuranceState.error} />
             <div className="flex gap-2">
               <button className="btn-primary" disabled={insurancePending}>
                 {labels.save}
@@ -394,9 +403,7 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
             />
             <TextBox label={labels.contactNote} id="contact-note" name="note" rows={2} />
-            {contactState.error && (
-              <p className="text-xs text-status-error-text">{contactState.error}</p>
-            )}
+            <ActionError message={contactState.error} />
             <div className="flex gap-2">
               <button className="btn-primary" disabled={contactPending}>
                 {labels.save}
@@ -452,9 +459,7 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               {labels.staffNote}: {permit.staffNote}
             </p>
           )}
-          {permitState.error && (
-            <p className="text-xs text-status-error-text">{permitState.error}</p>
-          )}
+          <ActionError message={permitState.error} />
           <div className="flex items-center gap-3">
             <button className="btn-primary" disabled={permitPending}>
               {labels.save}

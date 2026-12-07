@@ -18,7 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('nav.chores') }
 }
 import { ChoreList } from '@/components/portal/ChoreList'
-import { CHORE_LABELS } from '@/lib/config/household-tasks'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { loadChoreBalances } from '@/lib/chores/summary'
@@ -27,6 +26,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function ChoresPage() {
   const residentCode = await requireResidentCookie('/portal')
+  const { t } = await getRequestTranslator()
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
@@ -46,10 +46,8 @@ export default async function ChoresPage() {
   if (!placement) {
     return (
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mb-2">
-          {CHORE_LABELS.pages.list}
-        </h1>
-        <p className="text-ui-muted">{CHORE_LABELS.errors.noPlacement}</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mb-2">{t('chores.title')}</h1>
+        <p className="text-ui-muted">{t('chores.noPlacement')}</p>
       </div>
     )
   }
@@ -88,14 +86,14 @@ export default async function ChoresPage() {
     <div>
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{CHORE_LABELS.pages.list}</h1>
-          <p className="text-ui-muted mt-1">{CHORE_LABELS.pages.listSubtitle}</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{t('chores.title')}</h1>
+          <p className="text-ui-muted mt-1">{t('chores.subtitle')}</p>
         </div>
         <Link
           href="/portal/chores/new"
           className="btn-primary min-h-[44px] px-4 flex items-center gap-2"
         >
-          + {CHORE_LABELS.actions.create}
+          + {t('chores.create')}
         </Link>
       </div>
 

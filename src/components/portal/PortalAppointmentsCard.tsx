@@ -4,6 +4,7 @@ import type { CareAppointment } from '@/lib/actions/care'
 import { requestAppointment } from '@/lib/actions/care'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
 import { appointmentStatusLabel, careDomainLabel } from '@/lib/i18n/care-labels'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -59,7 +60,7 @@ export async function PortalAppointmentsCard({
                 <span className="chip chip-neutral">{appointmentStatusLabel(t, item.status)}</span>
               </div>
               <span className="text-sm text-ui-muted">
-                {formatZurichDateTime(item.startsAt)}
+                {formatZurichDateTime(item.startsAt, LOCALES[locale].intlTag)}
                 {` · ${careDomainLabel(t, item.domain)}`}
                 {/* Null while nobody has picked the request up. Saying so is
                     better than an empty gap the resident has to interpret. */}

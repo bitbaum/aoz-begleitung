@@ -45,6 +45,15 @@ import {
   type OpportunityRecord,
 } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
+import {
+  readTaskMix,
+  TASK_MIX_TASK_LABELS,
+  TASK_MIX_TASKS,
+  TASK_SHARE_LABELS,
+  TASK_SHARE_UNKNOWN_LABEL,
+  TASK_SHARES,
+  taskMixFieldName,
+} from '@/lib/config/task-mix'
 import { OPPORTUNITY_FORM } from '@/lib/config/ai-forms'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { TextBox } from '@/components/ui/TextBox'
@@ -77,7 +86,14 @@ function numberInputValue(value?: number | null) {
  */
 function initialValues(opportunity?: OpportunityRecord): Record<string, unknown> {
   const values: Record<string, unknown> = {}
+  // The column holds one object; the form edits one select per task.
+  const savedMix = readTaskMix(opportunity?.taskMix)
   for (const field of OPPORTUNITY_FORM.fields) {
+    const task = TASK_MIX_TASKS.find((t) => taskMixFieldName(t) === field.name)
+    if (task) {
+      values[field.name] = savedMix?.[task] ?? null
+      continue
+    }
     if (!opportunity) {
       values[field.name] = null
       continue
@@ -329,6 +345,47 @@ export function OpportunityFormFields({ opportunity, action, cancelHref }: Props
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* What a shift consists of. A listing is a contract of expectations:
+          a client decides on this before a trial, and a task left on «Nicht
+          bekannt» is shown to them as not known — never as "not part of it".
+          @see lib/config/task-mix.ts */}
+      <section className="space-y-4 rounded-lg border border-ui-border p-4">
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
+            Was die Arbeit ausmacht
+          </h2>
+          <p className="mt-1 text-sm text-ui-muted">
+            Ungefähr reicht. «Gar nicht» nur wählen, wenn es sicher ist — die Person verlässt sich
+            darauf.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {TASK_MIX_TASKS.map((task) => {
+            const name = taskMixFieldName(task)
+            return (
+              <label key={task} className="space-y-1.5">
+                <span className="text-sm font-medium text-ui-text">
+                  {TASK_MIX_TASK_LABELS[task]}
+                </span>
+                <select
+                  name={name}
+                  value={text(name)}
+                  onChange={set(name)}
+                  className={`input${touched(name)}`}
+                >
+                  <option value="">{TASK_SHARE_UNKNOWN_LABEL}</option>
+                  {TASK_SHARES.map((share) => (
+                    <option key={share} value={share}>
+                      {TASK_SHARE_LABELS[share]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
+          })}
+        </div>
       </section>
 
       <section className="space-y-4">

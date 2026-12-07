@@ -35,24 +35,7 @@ vi.mock('next/navigation', async () => ({
   useRouter: () => ({ refresh: mockRefresh, push: vi.fn(), replace: vi.fn() }),
 }))
 
-vi.mock('@/lib/config/household-tasks', async () => ({
-  TASK_CATEGORY_LABELS: { CLEANING: 'Reinigung', COOKING: 'Kochen' },
-  TASK_CATEGORY_ICONS: { CLEANING: '🧹', COOKING: '🍳' },
-  CHORE_LABELS: {
-    filter: { all: 'Alle' },
-    card: { completed: 'Erledigt' },
-    empty: {
-      title: 'Noch keine Aufgaben',
-      message: 'Erstelle die erste Aufgabe für eure Wohnung.',
-    },
-    errors: { generic: 'Ein Fehler ist aufgetreten.' },
-    sections: {
-      urgentNow: 'Jetzt wichtig',
-      urgentDesc: 'Diese Aufgaben brauchen zuerst eine Entscheidung.',
-      after: 'Danach',
-    },
-  },
-}))
+// Labels come from the real German dictionary — see CreateChoreForm.test.tsx.
 
 // --- Fixtures ---
 
@@ -95,7 +78,7 @@ describe('ChoreList', () => {
   it('shows empty state when no tasks provided', () => {
     render(<ChoreList tasks={[]} balances={[]} />)
     expect(screen.getByText('Noch keine Aufgaben')).toBeInTheDocument()
-    expect(screen.getByText(/Erstelle die erste Aufgabe/)).toBeInTheDocument()
+    expect(screen.getByText(/Erstellen Sie die erste Aufgabe/)).toBeInTheDocument()
   })
 
   // ── Task rendering ────────────────────────────────────────────────────────

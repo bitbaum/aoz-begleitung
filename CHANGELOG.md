@@ -8,8 +8,29 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-11-15
-last_modified_summary: Every text box is chatkit's DictationField, voice off.
+last_modified_date: 2026-12-07
+last_modified_summary: Board search, what the work involves, interest emails, Turkish, one language per page.
+
+## 2026-12-07 — Find a place, know what the work is, and be answered
+
+- Clients can search the board of jobs, internships and volunteering by typing,
+  in their own language or by the German word on the workplace door, with
+  typos forgiven.
+- Every listing can state what a shift consists of — company and activities,
+  personal care, serving food, kitchen, cleaning and more — with a rough share
+  for each. A task nobody stated is shown as not known, never as "not part of
+  the work"; the AI that fills a listing from an advert may draft it, and the
+  coach checks it.
+- When a client presses "Ich habe Interesse", the team's address gets an email
+  naming the listing and the desk that answers it (never the person), instead
+  of the interest waiting until someone opens the tool.
+- The portal speaks Turkish, marked as machine-assisted until a speaker has
+  reviewed it.
+- Portal pages show one language: text that used to appear in German on a page
+  read in another language goes through the translations now, and a test keeps
+  it that way.
+- `docs/PRODUCT-STRATEGY.md`: the people, journeys, value chain, rebrand audit,
+  backlog and plan this work follows.
 
 ## 2026-11-15 — Every text box is the shared one, with voice kept off
 

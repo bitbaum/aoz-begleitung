@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requireResidentCookie, getPortalAuth } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
 import { EmptyState, PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
 import { MarketplacePostForm } from '@/components/portal/MarketplacePostForm'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
@@ -71,7 +72,7 @@ type Props = { searchParams: Promise<{ nature?: string }> }
 export default async function PortalMarketplacePage({ searchParams }: Props) {
   await requireResidentCookie('/login')
   const { nature: requested } = await searchParams
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
 
   const nature = (MARKETPLACE_NATURES as readonly string[]).includes(requested ?? '')
     ? (requested as MarketplaceNature)
@@ -126,7 +127,8 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
             {t('marketplace.postedBy')}: {post.postedByName}
           </span>
           <span className="numeric">
-            {t('marketplace.postedAgo')}: {formatZurichDateTime(post.createdAt)}
+            {t('marketplace.postedAgo')}:{' '}
+            {formatZurichDateTime(post.createdAt, LOCALES[locale].intlTag)}
           </span>
           {post.claimedByName ? (
             <span>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader } from '@/components/ui/Page'
 import { getRequestTranslator } from '@/lib/i18n/request'
-import { ORG_CONTACT, ORG_CONTACT_CHANNELS } from '@/lib/config/organization'
+import { contactChannels, emergencyContact } from '@/lib/i18n/org-contact'
 import type { MessageKey } from '@/lib/i18n'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +19,7 @@ const FAQ_KEYS: { q: MessageKey; a: MessageKey }[] = [
 
 export default async function PortalHelpPage() {
   const { t } = await getRequestTranslator()
+  const emergency = emergencyContact(t)
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -43,9 +44,9 @@ export default async function PortalHelpPage() {
       <div className="card mb-6">
         <h2 className="text-lg font-semibold text-ui-text mb-4">{t('help.contactTitle')}</h2>
         <div className="space-y-4">
-          {ORG_CONTACT_CHANNELS.map((c) => (
+          {contactChannels(t).map((c) => (
             <ContactItem
-              key={c.label}
+              key={c.id}
               icon={c.icon}
               label={c.label}
               value={c.value}
@@ -64,10 +65,8 @@ export default async function PortalHelpPage() {
               🚨
             </span>
             <div>
-              <p className="font-semibold text-status-error-text">{ORG_CONTACT.emergency.police}</p>
-              <p className="text-lg font-bold text-status-error-text">
-                {ORG_CONTACT.emergency.policeNumber}
-              </p>
+              <p className="font-semibold text-status-error-text">{emergency.police}</p>
+              <p className="text-lg font-bold text-status-error-text">{emergency.policeNumber}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -75,9 +74,9 @@ export default async function PortalHelpPage() {
               🆘
             </span>
             <div>
-              <p className="font-semibold text-ui-text">{ORG_CONTACT.emergency.orgLabel}</p>
-              <p className="text-lg font-bold text-ui-text">{ORG_CONTACT.emergency.orgNumber}</p>
-              <p className="text-sm text-ui-muted">{ORG_CONTACT.emergency.orgHours}</p>
+              <p className="font-semibold text-ui-text">{emergency.orgLabel}</p>
+              <p className="text-lg font-bold text-ui-text">{emergency.orgNumber}</p>
+              <p className="text-sm text-ui-muted">{emergency.orgHours}</p>
             </div>
           </div>
         </div>

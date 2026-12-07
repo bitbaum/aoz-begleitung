@@ -3,19 +3,29 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  TASK_CATEGORY_LABELS,
   TASK_CATEGORY_ICONS,
-  TASK_TYPE_LABELS,
-  TASK_TYPE_DESCRIPTIONS,
-  TASK_PRIORITY_LABELS,
   TASK_TEMPLATES,
-  CHORE_LABELS,
   type TaskTemplate,
 } from '@/lib/config/household-tasks'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
+import {
+  CHORE_CATEGORY_IDS,
+  CHORE_PRIORITY_IDS,
+  CHORE_TYPE_IDS,
+  choreCategoryLabel,
+  choreChecklistPlaceholder,
+  chorePriorityLabel,
+  choreTypeDescription,
+  choreTypeLabel,
+  translatedTemplate,
+} from '@/lib/i18n/chore-labels'
 import { TextBox } from '@/components/ui/TextBox'
 
 export function CreateChoreForm() {
   const router = useRouter()
+  const t = useT()
+  const errorText = useResidentError()
+  const templates = TASK_TEMPLATES.map((template) => translatedTemplate(t, template))
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -59,10 +69,10 @@ export function CreateChoreForm() {
         router.refresh()
       } else {
         const data = await res.json()
-        setError(data.error || CHORE_LABELS.errors.generic)
+        setError(errorText(data.error))
       }
     } catch {
-      setError(CHORE_LABELS.errors.generic)
+      setError(t('error.generic'))
     } finally {
       setSubmitting(false)
     }
@@ -72,11 +82,11 @@ export function CreateChoreForm() {
     <div>
       {/* Template picker */}
       <div className="mb-6">
-        <h3 className="font-medium text-ui-text mb-3">{CHORE_LABELS.actions.useTemplate}</h3>
+        <h3 className="font-medium text-ui-text mb-3">{t('chores.useTemplate')}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {TASK_TEMPLATES.map((template) => (
+          {templates.map((template) => (
             <button
-              key={template.title}
+              key={template.id}
               type="button"
               onClick={() => applyTemplate(template)}
               className="min-h-[44px] p-3 bg-ui-subtle hover:bg-ui-subtle rounded-lg text-start transition-colors"
@@ -99,7 +109,7 @@ export function CreateChoreForm() {
         {/* Title */}
         <div>
           <label htmlFor="title" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.title} *
+            {t('chores.formTitle')} *
           </label>
           <input
             id="title"
@@ -107,7 +117,7 @@ export function CreateChoreForm() {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder={CHORE_LABELS.form.titlePlaceholder}
+            placeholder={t('chores.formTitlePlaceholder')}
             className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
           />
         </div>
@@ -115,7 +125,7 @@ export function CreateChoreForm() {
         {/* Category */}
         <div>
           <label htmlFor="category" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.category}
+            {t('chores.formCategory')}
           </label>
           <select
             id="category"
@@ -124,35 +134,39 @@ export function CreateChoreForm() {
             onChange={(e) => setCategory(e.target.value)}
             className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
           >
-            {Object.entries(TASK_CATEGORY_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {TASK_CATEGORY_ICONS[key]} {label}
-              </option>
-            ))}
+            {CHORE_CATEGORY_IDS.map((key) => ({ key, label: choreCategoryLabel(t, key) })).map(
+              ({ key, label }) => (
+                <option key={key} value={key}>
+                  {TASK_CATEGORY_ICONS[key]} {label}
+                </option>
+              ),
+            )}
           </select>
         </div>
 
         {/* Task type */}
         <div>
           <label className="block text-sm font-medium text-ui-muted mb-2">
-            {CHORE_LABELS.form.taskType}
+            {t('chores.formType')}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {Object.entries(TASK_TYPE_LABELS).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTaskType(key)}
-                className={`min-h-[44px] p-3 rounded-lg text-start text-sm transition-colors ${
-                  taskType === key
-                    ? 'bg-brand-primary/10 text-brand-primary border-2 border-brand-primary'
-                    : 'bg-ui-subtle text-ui-muted border-2 border-transparent hover:bg-ui-subtle'
-                }`}
-              >
-                <p className="font-medium">{label}</p>
-                <p className="text-xs mt-0.5 opacity-75">{TASK_TYPE_DESCRIPTIONS[key]}</p>
-              </button>
-            ))}
+            {CHORE_TYPE_IDS.map((key) => ({ key, label: choreTypeLabel(t, key) })).map(
+              ({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setTaskType(key)}
+                  className={`min-h-[44px] p-3 rounded-lg text-start text-sm transition-colors ${
+                    taskType === key
+                      ? 'bg-brand-primary/10 text-brand-primary border-2 border-brand-primary'
+                      : 'bg-ui-subtle text-ui-muted border-2 border-transparent hover:bg-ui-subtle'
+                  }`}
+                >
+                  <p className="font-medium">{label}</p>
+                  <p className="text-xs mt-0.5 opacity-75">{choreTypeDescription(t, key)}</p>
+                </button>
+              ),
+            )}
           </div>
           <input type="hidden" name="taskType" value={taskType} />
         </div>
@@ -161,14 +175,14 @@ export function CreateChoreForm() {
         {taskType.startsWith('RECURRING') && (
           <div>
             <label htmlFor="scheduleHuman" className="block text-sm font-medium text-ui-muted mb-1">
-              {CHORE_LABELS.form.schedule}
+              {t('chores.formSchedule')}
             </label>
             <input
               id="scheduleHuman"
               name="scheduleHuman"
               value={scheduleHuman}
               onChange={(e) => setScheduleHuman(e.target.value)}
-              placeholder={CHORE_LABELS.form.schedulePlaceholder}
+              placeholder={t('chores.formSchedulePlaceholder')}
               className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
             />
           </div>
@@ -177,7 +191,7 @@ export function CreateChoreForm() {
         {/* Priority */}
         <div>
           <label htmlFor="priority" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.priority}
+            {t('chores.formPriority')}
           </label>
           <select
             id="priority"
@@ -185,11 +199,13 @@ export function CreateChoreForm() {
             defaultValue="NORMAL"
             className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
           >
-            {Object.entries(TASK_PRIORITY_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
+            {CHORE_PRIORITY_IDS.map((key) => ({ key, label: chorePriorityLabel(t, key) })).map(
+              ({ key, label }) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ),
+            )}
           </select>
         </div>
 
@@ -199,7 +215,7 @@ export function CreateChoreForm() {
             htmlFor="estimatedMinutes"
             className="block text-sm font-medium text-ui-muted mb-1"
           >
-            {CHORE_LABELS.form.estimatedMinutes}
+            {t('chores.formMinutes')}
           </label>
           <input
             id="estimatedMinutes"
@@ -217,45 +233,45 @@ export function CreateChoreForm() {
         {/* Description */}
         <div>
           <TextBox
-            label={CHORE_LABELS.form.description}
+            label={t('chores.formDescription')}
             id="description"
             name="description"
             rows={2}
-            placeholder={CHORE_LABELS.form.descriptionPlaceholder}
+            placeholder={t('chores.formDescriptionPlaceholder')}
           />
         </div>
 
         {/* Instructions */}
         <div>
           <TextBox
-            label={CHORE_LABELS.form.instructions}
+            label={t('chores.formInstructions')}
             id="instructions"
             name="instructions"
             rows={2}
             value={instructions}
             onValueChange={setInstructions}
-            placeholder={CHORE_LABELS.form.instructionsPlaceholder}
+            placeholder={t('chores.formInstructionsPlaceholder')}
           />
         </div>
 
         {/* Definition of done — one observable action per line */}
         <div>
           <label htmlFor="checklist" className="block text-sm font-medium text-ui-muted mb-1">
-            {CHORE_LABELS.form.checklist}
+            {t('chores.checklist')}
           </label>
-          <p className="text-xs text-ui-muted mb-1">{CHORE_LABELS.form.checklistHint}</p>
+          <p className="text-xs text-ui-muted mb-1">{t('chores.formChecklistHint')}</p>
           <TextBox
             id="checklist"
             name="checklist"
             rows={4}
             value={checklist}
             onValueChange={setChecklist}
-            placeholder={CHORE_LABELS.form.checklistPlaceholder}
+            placeholder={choreChecklistPlaceholder(t)}
           />
         </div>
 
         <button type="submit" disabled={submitting} className="btn-primary w-full min-h-[44px]">
-          {submitting ? CHORE_LABELS.form.submitting : CHORE_LABELS.form.submit}
+          {submitting ? t('chores.creating') : t('chores.formSubmit')}
         </button>
       </form>
     </div>

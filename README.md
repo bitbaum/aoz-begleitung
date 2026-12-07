@@ -41,9 +41,10 @@ Everything on the site is real; the only seeded people are unclaimed placeholder
   house rules with versions and acknowledgement, chores with a fairness
   balance, events, a no-money marketplace.
 
-**For residents** — a portal in six languages (German, English and French
-reviewed by speakers; Ukrainian, Russian and Arabic complete and marked as
-machine-assisted; more in progress): find and ask about a place in one tap,
+**For residents** — a portal in seven languages (German, English and French
+reviewed by speakers; Ukrainian, Russian, Arabic and Turkish complete and marked
+as machine-assisted; more in progress): search places and see what the work
+actually involves, ask about one in one tap,
 report a problem and see the answer, read the house rules, keep one's own
 insurance and permit dates.
 

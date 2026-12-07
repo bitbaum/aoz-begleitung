@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { PROFILE_LIMITS } from '@/lib/config/profile'
 import { PROFILE_VISIBILITY_OPTIONS } from '@/lib/privacy/profile-visibility'
 import type { ProfileVisibility } from '@/lib/db'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -20,6 +20,7 @@ export function ProfileForm({
 }) {
   const router = useRouter()
   const t = useT()
+  const errorText = useResidentError()
   const L = buildProfileLabels(t)
   const [name, setName] = useState(displayName)
   const [about, setAbout] = useState(bio)
@@ -40,7 +41,7 @@ export function ProfileForm({
       const body = await response.json()
       if (!body.success) {
         setStatus('error')
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       setStatus('saved')

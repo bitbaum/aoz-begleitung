@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Send } from 'lucide-react'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
 import {
   MESSAGE_BODY_MAX_LENGTH,
   isSendableBody,
@@ -28,6 +28,7 @@ export function MessageThreadView({
   initialMessages: MessageRow[]
 }) {
   const t = useT()
+  const locale = useLocale()
   const [messages, setMessages] = useState(() => mergeMessageRows(threadId, [], initialMessages))
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
@@ -113,7 +114,7 @@ export function MessageThreadView({
                   <p
                     className={`text-2xs mt-2 numeric ${mine ? 'text-ui-on-accent/75' : 'text-ui-muted'}`}
                   >
-                    {formatDateTime(message.createdAt)}
+                    {formatDateTime(message.createdAt, locale.intlTag)}
                   </p>
                 </div>
               </li>

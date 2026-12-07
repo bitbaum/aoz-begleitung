@@ -22,12 +22,25 @@ import {
   OPPORTUNITY_FORM,
 } from '@/lib/config/ai-forms'
 import { OpportunityFieldsSchema } from '@/lib/validation'
+import { TASK_MIX_TASKS, taskMixFieldName } from '@/lib/config/task-mix'
 
 const COMPONENT = join(process.cwd(), 'src/components/opportunities/OpportunityFormFields.tsx')
 const source = readFileSync(COMPONENT, 'utf8')
 
 function renderedNames(): string[] {
-  return [...source.matchAll(/\bname="([^"]+)"/g)].map((m) => m[1]).filter((n) => n !== 'id')
+  const literal = [...source.matchAll(/\bname="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((n) => n !== 'id')
+  // The task-mix selects are rendered from the config list, one per task, with
+  // `name={name}` where `name = taskMixFieldName(task)`. Counted only while the
+  // component still builds them that way — remove the loop and these vanish.
+  const generated =
+    /TASK_MIX_TASKS\.map\(/.test(source) &&
+    /const name = taskMixFieldName\(task\)/.test(source) &&
+    /name=\{name\}/.test(source)
+      ? TASK_MIX_TASKS.map(taskMixFieldName)
+      : []
+  return [...literal, ...generated]
 }
 
 describe('the assistant writes only real fields', () => {

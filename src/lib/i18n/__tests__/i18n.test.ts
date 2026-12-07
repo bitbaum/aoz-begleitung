@@ -47,7 +47,7 @@ describe('a language is only offered when it is finished', () => {
       availableLocales()
         .map((locale) => locale.id)
         .sort(),
-    ).toEqual(['ar', 'de', 'en', 'fr', 'ru', 'uk'])
+    ).toEqual(['ar', 'de', 'en', 'fr', 'ru', 'tr', 'uk'])
   })
 
   it('warns the reader about every language nobody has vouched for', () => {

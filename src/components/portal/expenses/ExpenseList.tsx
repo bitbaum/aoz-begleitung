@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
-import { expenseCategoryLabel } from '@/lib/config/expenses'
+import { expenseCategoryText } from '@/lib/i18n/resident-labels'
 import { formatRappen } from '@/lib/expenses/money'
 import { formatDateShort } from '@/lib/utils/formatting'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildExpenseLabels, type ExpenseLabels } from '@/lib/i18n/portal-surfaces'
 
 export interface ExpenseShareView {
@@ -54,6 +54,8 @@ function SplitSummary({ expense, L }: { expense: ExpenseListItem; L: ExpenseLabe
 export function ExpenseList({ expenses }: { expenses: ExpenseListItem[] }) {
   const router = useRouter()
   const t = useT()
+  const locale = useLocale()
+  const errorText = useResidentError()
   const L = buildExpenseLabels(t)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +68,7 @@ export function ExpenseList({ expenses }: { expenses: ExpenseListItem[] }) {
       const response = await fetch(`/api/portal/expenses/${id}`, { method: 'DELETE' })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       router.push('/portal/expenses?deleted=true')
@@ -99,14 +101,14 @@ export function ExpenseList({ expenses }: { expenses: ExpenseListItem[] }) {
               <div className="min-w-0">
                 <p className="font-medium text-ui-text truncate">{expense.description}</p>
                 <p className="text-sm text-ui-muted">
-                  {expenseCategoryLabel(expense.category)} · {L.paidBy} {expense.paidByName}
+                  {expenseCategoryText(t, expense.category)} · {L.paidBy} {expense.paidByName}
                   {expense.recordedByName && (
                     <span>
                       {' '}
                       ({L.recordedBy} {expense.recordedByName})
                     </span>
                   )}{' '}
-                  · {formatDateShort(expense.date)}
+                  · {formatDateShort(expense.date, locale.intlTag)}
                 </p>
                 <p className="text-xs text-ui-muted mt-0.5">
                   {L.splitAcross}: <SplitSummary expense={expense} L={L} />

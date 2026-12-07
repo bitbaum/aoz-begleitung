@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { formatRappen } from '@/lib/expenses/money'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildExpenseLabels } from '@/lib/i18n/portal-surfaces'
 
 interface SettleUpButtonProps {
@@ -19,6 +19,7 @@ interface SettleUpButtonProps {
 export function SettleUpButton({ toResidentId, toName, amountRappen }: SettleUpButtonProps) {
   const router = useRouter()
   const t = useT()
+  const errorText = useResidentError()
   const L = buildExpenseLabels(t)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +36,7 @@ export function SettleUpButton({ toResidentId, toName, amountRappen }: SettleUpB
       })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       router.push('/portal/expenses?settled=true')

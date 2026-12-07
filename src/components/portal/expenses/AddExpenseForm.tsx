@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import { EXPENSE_CATEGORIES } from '@/lib/config/expenses'
+import { expenseCategoryText } from '@/lib/i18n/resident-labels'
 import { chfToRappen } from '@/lib/expenses/money'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildExpenseLabels } from '@/lib/i18n/portal-surfaces'
 
 interface Member {
@@ -21,6 +22,7 @@ interface AddExpenseFormProps {
 export function AddExpenseForm({ myResidentId, members }: AddExpenseFormProps) {
   const router = useRouter()
   const t = useT()
+  const errorText = useResidentError()
   const L = buildExpenseLabels(t)
   const [open, setOpen] = useState(false)
   const [description, setDescription] = useState('')
@@ -62,7 +64,7 @@ export function AddExpenseForm({ myResidentId, members }: AddExpenseFormProps) {
       })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       setDescription('')
@@ -127,7 +129,7 @@ export function AddExpenseForm({ myResidentId, members }: AddExpenseFormProps) {
           >
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label}
+                {expenseCategoryText(t, c.id)}
               </option>
             ))}
           </select>
