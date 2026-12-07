@@ -20,6 +20,9 @@ export const ERROR_MESSAGES = {
 
   // ─── Account (register, email login, password reset) ───────────
   AUTH_CODE_REQUIRED: 'Code erforderlich',
+  // S5 platform: login codes are retired as a way in (2026-12).
+  AUTH_CODES_RETIRED:
+    'Die Anmeldung mit Code gibt es nicht mehr. Melden Sie sich mit E-Mail an oder bitten Sie Ihre Ansprechperson um Ihren persönlichen Link.',
   AUTH_HOUSEHOLD_NAME_REQUIRED: 'Bitte gib deiner Wohnung einen Namen',
   AUTH_HOUSEHOLD_NAME_TOO_LONG: 'Der Name ist zu lang (max. 80 Zeichen)',
   AUTH_EMAIL_INVALID: 'Gültige E-Mail-Adresse erforderlich',

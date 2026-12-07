@@ -3,16 +3,16 @@
 import { useState } from 'react'
 import { CLAIM_INVITE_LABELS } from '@/lib/constants/labels'
 
-interface ClaimLinkButtonProps {
-  userId: string
-  name: string
-}
+type ClaimLinkButtonProps = { name: string } & (
+  { userId: string; residentId?: never } | { residentId: string; userId?: never }
+)
 
 /**
- * Issues a colleague's personal, single-use claim link (14 days) and shows it
- * once so the administrator can pass it on. Issuing again revokes the old one.
+ * Issues a personal, single-use claim link (14 days) — a colleague's
+ * (`userId`) or a client's (`residentId`) — and shows it once so staff can
+ * pass it on. Issuing again revokes the old one.
  */
-export function ClaimLinkButton({ userId, name }: ClaimLinkButtonProps) {
+export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonProps) {
   const [busy, setBusy] = useState(false)
   const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -25,7 +25,7 @@ export function ClaimLinkButton({ userId, name }: ClaimLinkButtonProps) {
       const response = await fetch('/api/auth/claim-invite', {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify(residentId ? { residentId } : { userId }),
       })
       const data = (await response.json()) as {
         success: boolean

@@ -48,6 +48,8 @@ import { clientFactsForDossier } from '@/lib/client-facts/dossier'
 import { seatsForClient } from '@/lib/client-facts/access'
 import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
 import { AuditTrail } from '@/components/admin/AuditTrail'
+import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
+import { inViewerWorld } from '@/lib/simulation/world'
 import { getPlacementCheckIns } from '@/lib/actions'
 import {
   getStatusBadgeClass,
@@ -212,7 +214,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
       : Promise.resolve(null),
   ])
 
-  if (!resident) {
+  // Another world's file does not exist for this viewer. @see lib/simulation/world.ts
+  if (!resident || !inViewerWorld(staff, resident)) {
     notFound()
   }
 
@@ -403,6 +406,12 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             <Link href={`/residents/${resident.id}/edit`} className="btn-outline">
               {RESIDENT_DETAIL_LABELS.editBtn}
             </Link>
+          )}
+          {/* The only way a real client takes over this profile since login
+              codes were retired: a personal, single-use link. Not for a
+              simulated profile — nobody is behind it. */}
+          {canWriteResidents && !resident.isSimulated && (
+            <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
           )}
           {canWritePlacements && !currentPlacement && (
             <Link href={`/matching?resident=${resident.id}`} className="btn-primary">

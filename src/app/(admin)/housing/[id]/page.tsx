@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { inViewerWorld } from '@/lib/simulation/world'
 import {
   db,
   housingUnit,
@@ -131,7 +132,8 @@ export default async function HousingDetailPage({ params }: Props) {
     },
   })
 
-  if (!unit) {
+  // Another world's flat does not exist for this viewer. @see lib/simulation/world.ts
+  if (!unit || !inViewerWorld(viewer, unit)) {
     notFound()
   }
 

@@ -88,12 +88,12 @@ export async function POST(request: NextRequest) {
       email: parsed.data.email,
       password: parsed.data.password,
     }).catch(async (error: unknown) => {
-      await releaseClaimInvite(taken.id)
+      await releaseClaimInvite(taken)
       throw error
     })
     if (!result.success) {
       // e.g. the email belongs to another login — let them retry with this link.
-      await releaseClaimInvite(taken.id)
+      await releaseClaimInvite(taken)
       return NextResponse.json({ success: false, error: result.error }, { status: 400 })
     }
 

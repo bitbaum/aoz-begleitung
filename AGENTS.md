@@ -1552,8 +1552,9 @@ password-reset flow REFUSES loudly (see above). Absolute links come from
 
 ### Claim links — how staff take over their account, and why there are no one-click doors
 
-**Decided by the owner 2026-10-01: the site is totally real.** There is no
-invented data, no demo world and no nightly reset. An earlier version put
+**Decided by the owner 2026-10-01: the site is totally real.** (Revised
+2026-12: a flagged, excluded simulated world behind `/demo` — see "Codes
+retired…" below.) There is no nightly reset. An earlier version put
 one-click "quick access" buttons on `/login` that signed anyone holding the URL
 into named real staff accounts. **They are gone**: there is no
 `/api/auth/demo` route and no quick-access config module, and
@@ -1610,6 +1611,42 @@ Exactly the staff shape: the code is minted first, the human arrives later.
   who does not exist yet.
 - Sessions of deactivated users die immediately (`getCurrentUser()` re-checks
   `User.active`).
+
+### Codes retired, claim links for everyone, and the simulated world (owner decision 2026-12)
+
+This supersedes the code-as-root-identity wording above wherever they disagree.
+
+- **Nobody signs in with a code.** `KL-`/`RES-`/`AOZ-` codes are internal
+  record identifiers. The shared runtime has no code door, `/register` leads to
+  `/login`, `/api/auth/signup` and the code branch of `/api/auth/login` answer
+  410. No "Weiter mit OrangeCat", no Lightning: `aozAuthEnv`
+  (`lib/auth/shared/runtime.ts`) hides their env from this runtime. Offered:
+  Google (shared sign-in broker), email + password, sign-in link, passkeys.
+- **Claim links for clients too.** `ResidentClaimInvite` (`schema-platform.ts`)
+  has the staff link's rules (SHA-256 at rest, 14 days, single-use, newest
+  wins). Staff with `residents:write` issue it on the client's page. It is the
+  ONLY way a real person is attached to an existing profile.
+- **The simulated world is back — flagged, gated, excluded.** The old demo
+  world (above, "History") was deleted because fabricated rows outnumbered real
+  ones in the numbers. Its replacement keeps every lesson: `isSimulated` on
+  `Resident`, `HousingUnit`, `User`; seeded only by
+  `scripts/db/seed-simulation.ts` (`--yes`, idempotent, touches only simulated
+  rows; `--reset` deletes only them); excluded from every KPI exactly like a
+  placeholder (`lib/analytics/real-data.ts`); never mailed; invisible to real
+  staff and the only thing a persona sees (`lib/simulation/world.ts`).
+- **`/demo`** (404 unless `DEMO_ACCESS_CODE` is set; rate-limited) signs in as
+  one simulated persona per role (`lib/simulation/personas.ts`) through a
+  60-second ticket redeemed by AccountKit's `/sign-in/domain` — a normal
+  session, marked "Demo: … (simulierte Person)" in the chrome, back to /demo on
+  sign-out. A persona holds its role's normal permissions; the Admin persona
+  everything except the system permissions (`SIMULATED_WITHHELD`), because staff
+  accounts and settings are the real organisation's. Nothing on `/login` links
+  to `/demo`.
+- **Personal mail (B9/B10)** goes to the confirmed account address only, via
+  mail-kit `renderMail` with unsubscribe (`lib/notifications/`): each client's
+  own expiry reminders in their language, and a weekly digest per staff member
+  (Mondays, inside the existing daily cron — no new timer). `notifyStaff`
+  stays the fallback.
 
 ### Resident Portal
 

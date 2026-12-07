@@ -95,14 +95,17 @@ With `AUTH_RUNTIME=accountkit` the pages render AccountKit's components; with
 it off they are the legacy screens, so a rollback of the runtime is a rollback
 of the screens too.
 
-- `/login` is AccountKit's `SignInForm` with every method this deployment
+- `/login` is AccountKit's `SignInForm` with the methods this deployment
   offers (`src/lib/auth/methods.ts`): password, passkey, an email sign-in link
-  and recovery with mail, OrangeCat with `ORANGECAT_OAUTH_*`, the shared bitbaum
-  sign-in with `SIGNIN_*` once Morulia publishes a provider, and AOZ's personal
-  code as its `codeDoor` (a domain credential, `/sign-in/domain`). The
-  invitations' `/login?code=…` link signs in at once and leaves the address
-  bar. A sign-in lands on `from`, or on `/`, which sends staff to their
-  dashboard and residents to the portal.
+  and recovery with mail, and the shared bitbaum sign-in (Google) with
+  `SIGNIN_*` once Morulia publishes a provider. **Owner decision 2026-12:** no
+  code door (login codes are retired as a way in and stay internal record
+  identifiers), no "Weiter mit OrangeCat" and no Lightning wallet — their
+  fleet env names are hidden from this runtime (`aozAuthEnv`), so neither the
+  button nor the server provider exists. The only domain credential left
+  (`/sign-in/domain`) is a 60-second `/demo` ticket for a SIMULATED persona
+  (`src/lib/simulation/demo-credential.ts`). A sign-in lands on `from`, or on
+  `/`, which sends staff to their dashboard and residents to the portal.
 - `/forgot-password` is AccountKit's recovery form; its link, and old
   `/reset-password?token=…` links, land on `/login`, which sets the password.
 - `/konto` (staff, in the user menu) and `/portal/konto` (residents, under
@@ -110,10 +113,12 @@ of the screens too.
   factor, linked sign-ins, sign-out. Names stay on `User` and `Resident`
   (`ownProfile`). Nobody deletes their own login (`accountDeletion: false`):
   identities are provisioned and retired by AOZ, and the panel says whom to ask.
-- `/register` (claiming a code; an invitation's `?code=` fills it in) and
-  `/claim?token=…` (a claim link, checked first and greeting the colleague by
-  name) are AccountKit's `ClaimForm`, resolved by AOZ's provisioning
-  (`CLAIM_PROOF` in `src/lib/auth/shared/runtime.ts`).
+- `/claim?token=…` (a claim link — a colleague's `ClaimInvite` or a client's
+  `ResidentClaimInvite` — checked first and greeting the person by name) is
+  AccountKit's `ClaimForm`, resolved by AOZ's provisioning (`CLAIM_PROOF` in
+  `src/lib/auth/shared/runtime.ts`, links only). `/register` (claiming with a
+  code) is retired and leads to `/login`; `/api/auth/signup` and the code
+  branch of `/api/auth/login` answer 410.
 - With mail, an unconfirmed address is still refused at sign-in
   (`emailConfirmation: 'before-sign-in'`). A code sign-in is refused for anyone
   with a second factor enrolled, and a code session cannot change account

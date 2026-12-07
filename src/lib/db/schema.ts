@@ -827,6 +827,8 @@ export const housingUnit = pgTable(
     nearHealthServices: boolean().default(false).notNull(),
     nearSchools: boolean().default(false).notNull(),
     status: housingStatus().default('AVAILABLE').notNull(),
+    /** Part of the simulated world (scripts/db/seed-simulation.ts); excluded from every KPI. */
+    isSimulated: boolean().default(false).notNull(),
     notes: text(),
     nickname: text(),
     buildingCode: text(),
@@ -981,6 +983,8 @@ export const user = pgTable(
     scope: staffScope().default('OWN_DOMAIN').notNull(),
     isSystemAdmin: boolean().default(false).notNull(),
     siteAccess: siteAccess().default('ALL_UNITS').notNull(),
+    /** A demo persona of the simulated world: signs in only at /demo, never receives mail. */
+    isSimulated: boolean().default(false).notNull(),
   },
   (table) => [
     index('User_code_idx').using('btree', table.code.asc().nullsLast()),
@@ -1155,6 +1159,12 @@ export const resident = pgTable(
      * it is — the same class as demo rows entering the pilot numbers.
      */
     isPlaceholder: boolean().default(false).notNull(),
+    /**
+     * Part of the simulated world (scripts/db/seed-simulation.ts): an invented
+     * person nobody serves. Excluded from every KPI exactly like a placeholder,
+     * never mailed, and only ever touched by the simulation seed.
+     */
+    isSimulated: boolean().default(false).notNull(),
     notes: text(),
     hasMedicalDocumentation: boolean().default(false).notNull(),
     medicalDocType: medicalDocType(),
@@ -2971,3 +2981,6 @@ export const surveyResponse = pgTable(
       .onDelete('cascade'),
   ],
 )
+
+// ── S5 platform ── (resident claim links, notifications)
+export * from './schema-platform'

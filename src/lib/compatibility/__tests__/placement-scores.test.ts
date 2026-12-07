@@ -60,6 +60,7 @@ function makeResident(overrides: Partial<Resident> = {}): Resident {
     status: 'ACTIVE',
     // A fixture is a person, not a seeded placeholder.
     isPlaceholder: false,
+    isSimulated: false,
     notes: null,
     hasMedicalDocumentation: false,
     medicalDocType: null,

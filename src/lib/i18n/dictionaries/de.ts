@@ -142,6 +142,39 @@ export const de = {
   'nav.skipToContent': 'Zum Inhalt springen',
   'nav.mainNavigation': 'Hauptnavigation',
   'nav.switchToAdmin': 'Zur Verwaltung',
+  // ── S5 platform ── /demo personas, the client expiry reminder email and
+  // its unsubscribe page (formal address).
+  'demo.banner.client': 'Demo: Klient*in (simulierte Person)',
+  'demo.banner.staff': 'Demo: «0» (simulierte Person)',
+  'demo.end': 'Demo beenden',
+  'demo.title': 'Demo',
+  'demo.subtitle':
+    'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
+  'demo.code': 'Zugangscode',
+  'demo.unlock': 'Öffnen',
+  'demo.wrongCode': 'Dieser Code stimmt nicht.',
+  'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',
+  'demo.personas': 'Als wen möchten Sie sich anmelden?',
+  'demo.signInAs': 'Anmelden als «0»',
+  'demo.simulatedNote':
+    'Alle Personen und Wohnungen hier sind erfunden. Echte Klient*innen sind in der Demo nicht sichtbar.',
+  'demo.noPersonas': 'Die simulierte Organisation ist noch nicht eingerichtet.',
+  'notify.expiry.subject': 'Erinnerung aus Ihrem Portal',
+  'notify.expiry.preheader': 'Ein Datum in Ihrem Portal läuft bald ab.',
+  'notify.expiry.heading': 'Bald fällig',
+  'notify.expiry.insurance':
+    'Ihre Versicherung läuft am «0» ab. Bitte denken Sie an die Verlängerung.',
+  'notify.expiry.permit': 'Ihre Bewilligung läuft am «0» ab. Bitte denken Sie an die Verlängerung.',
+  'notify.expiry.action': 'Im Portal ansehen',
+  'notify.expiry.reason':
+    'Sie erhalten diese E-Mail, weil Sie dieses Ablaufdatum in Ihrem Portal erfasst haben.',
+  'notify.unsubscribe': 'Diese Erinnerungen abbestellen',
+  'unsubscribe.title': 'E-Mails abbestellen',
+  'unsubscribe.confirm': 'Möchten Sie diese E-Mails nicht mehr erhalten?',
+  'unsubscribe.button': 'Abbestellen',
+  'unsubscribe.done': 'Erledigt. Sie erhalten diese E-Mails nicht mehr.',
+  'unsubscribe.invalid': 'Dieser Link ist ungültig.',
+  // ── end S5 platform ──
   'help.officeHours': 'Bürozeiten: «0» und «1» Uhr',
   'help.channel.conflict.label': 'Konfliktsituationen (Unstimmigkeiten, Ruhestörung)',
   'help.channel.conflict.value': 'Fachbereich Wohnen',
