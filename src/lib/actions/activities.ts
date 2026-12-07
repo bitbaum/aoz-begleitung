@@ -28,10 +28,12 @@ function normalizeActivityData<
     website?: string | null
     phone?: string | null
     schedule?: string | null
+    town?: string | null
   },
 >(data: T) {
   return {
     ...data,
+    town: data.town ?? null,
     costNote: data.costNote ?? null,
     location: data.location ?? null,
     website: data.website ?? null,

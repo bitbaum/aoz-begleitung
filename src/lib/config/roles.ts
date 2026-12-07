@@ -172,6 +172,17 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
     },
     checkInChip: false,
   },
+  // S4: a tandem volunteer never sees the staff dashboard — the admin layout
+  // sends them to their own area. The desk exists because every role has one.
+  TANDEM: {
+    description: 'Tandem-Freiwillige*r: eigene Tandems, sonst nichts.',
+    sections: [],
+    hero: [],
+    dossierTab: 'overview',
+    integrationBoard: 'overview',
+    quietDay: { permission: 'tandem:own', href: '/freiwillig', labelKey: 'actionOpenVolunteering' },
+    checkInChip: false,
+  },
 }
 
 export function deskFor(role: StaffRole): StaffDesk {

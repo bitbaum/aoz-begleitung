@@ -560,3 +560,30 @@ export function renewalReminder(
 
   return { subject, html }
 }
+
+// -- S4 community: tandem volunteers --
+
+/**
+ * A vetted volunteer's account is ready. The claim link is their way in; the
+ * raw token travels ONLY inside `link`. Nothing about any client is in it.
+ */
+export function tandemVolunteerWelcomeEmail(data: { firstName: string; link: string }): {
+  subject: string
+  html: string
+} {
+  const subject = `Ihr Tandem-Zugang — ${BRAND.productName}`
+  const html = `
+    <h2 style="${STYLES.header}">Willkommen, ${escapeHtml(data.firstName)}</h2>
+    <p style="${STYLES.paragraph}">
+      Danke für Ihr Engagement. Ihr Zugang ist bereit: Dort sehen Sie Tandem-Vorschläge
+      und können zusagen oder ablehnen. Nichts wird geteilt, bevor beide Seiten zugesagt haben.
+    </p>
+    <p style="${STYLES.paragraph}">
+      <a href="${data.link}" style="display: inline-block; background-color: ${EMAIL_COLORS.info}; color: ${EMAIL_COLORS.onAccent}; text-decoration: none; padding: 12px 28px; border-radius: 6px; ${FONT} font-size: 14px; font-weight: 600;">
+        Zugang einrichten
+      </a>
+    </p>
+    ${emailFooter()}
+  `
+  return { subject, html }
+}

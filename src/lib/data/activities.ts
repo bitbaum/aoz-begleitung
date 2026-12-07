@@ -18,10 +18,48 @@ type ActivityWriteData = {
   status: ActivityStatus
   highlight: boolean
   userId: string
+  // S4 Freizeit
+  town: string | null
+  languages: string[]
+  discountCards: string[]
 }
 
 function mapActivity(row: ActivityRecord): ActivityRecord {
   return row
+}
+
+/** A text[] parameter. node-postgres sends a JS array as a Postgres array literal. */
+function toTextArray(values: string[]): SQL {
+  return sql`${values}::text[]`
+}
+
+/**
+ * S4: a client's suggestion. Lands as DRAFT, never highlighted, attributed to
+ * the client — staff review it on /activities like any draft.
+ */
+export async function createSuggestedActivity(data: {
+  title: string
+  description: string
+  category: ActivityCategory
+  cost: ActivityRecord['cost']
+  town: string | null
+  website: string | null
+  schedule: string | null
+  residentId: string
+}): Promise<string> {
+  const id = createCuidLikeId()
+  await db.execute(sql`
+    INSERT INTO "Activity" (
+      "id", "updatedAt", "title", "description", "category", "cost",
+      "town", "website", "schedule", "status", "highlight", "suggestedByResidentId"
+    )
+    VALUES (
+      ${id}, now(), ${data.title}, ${data.description}, ${data.category}::"ActivityCategory",
+      ${data.cost}::"ActivityCost", ${data.town}, ${data.website}, ${data.schedule},
+      'DRAFT'::"ActivityStatus", false, ${data.residentId}
+    )
+  `)
+  return id
 }
 
 function createCuidLikeId() {
@@ -111,13 +149,15 @@ export async function createActivityRecord(data: ActivityWriteData): Promise<Act
     INSERT INTO "Activity" (
       "id", "updatedAt", "title", "description", "category", "cost", "costNote",
       "location", "website", "phone", "schedule", "startsAt", "endsAt",
-      "status", "highlight", "createdByUserId", "updatedByUserId"
+      "status", "highlight", "createdByUserId", "updatedByUserId",
+      "town", "languages", "discountCards"
     )
     VALUES (
       ${createCuidLikeId()}, now(), ${data.title}, ${data.description},
       ${data.category}::"ActivityCategory", ${data.cost}::"ActivityCost", ${data.costNote},
       ${data.location}, ${data.website}, ${data.phone}, ${data.schedule}, ${data.startsAt}, ${data.endsAt},
-      ${data.status}::"ActivityStatus", ${data.highlight}, ${data.userId}, ${data.userId}
+      ${data.status}::"ActivityStatus", ${data.highlight}, ${data.userId}, ${data.userId},
+      ${data.town}, ${toTextArray(data.languages)}, ${toTextArray(data.discountCards)}
     )
     RETURNING *
   `)
@@ -146,7 +186,10 @@ export async function updateActivityRecord(
       "endsAt" = ${data.endsAt},
       "status" = ${data.status}::"ActivityStatus",
       "highlight" = ${data.highlight},
-      "updatedByUserId" = ${data.userId}
+      "updatedByUserId" = ${data.userId},
+      "town" = ${data.town},
+      "languages" = ${toTextArray(data.languages)},
+      "discountCards" = ${toTextArray(data.discountCards)}
     WHERE "id" = ${id}
     RETURNING *
   `)

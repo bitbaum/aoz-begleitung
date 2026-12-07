@@ -42,6 +42,7 @@ export type StaffRole =
   | 'FREIWILLIGENARBEIT'
   | 'LIEGENSCHAFTEN'
   | 'INSPEKTION'
+  | 'TANDEM'
 
 export const STAFF_ROLES: readonly StaffRole[] = [
   'ADMIN',
@@ -51,6 +52,7 @@ export const STAFF_ROLES: readonly StaffRole[] = [
   'FREIWILLIGENARBEIT',
   'LIEGENSCHAFTEN',
   'INSPEKTION',
+  'TANDEM',
 ] as const
 
 export function isStaffRole(value: string): value is StaffRole {
@@ -69,13 +71,28 @@ export function isStaffRole(value: string): value is StaffRole {
  */
 export const CONTRACTOR_ROLE = 'INSPEKTION' as const satisfies StaffRole
 export const CONTRACTOR_PERMISSIONS = ['inspections:assigned'] as const
+
 /**
- * The roles colleagues hold — every role but the contractor. Invariants about
- * "every staff member" (everyone reads the dashboard, administration holds
- * every verb) are about these; the contractor is deliberately outside them.
+ * The EXTERNAL roles: people who are not colleagues — the contractor who
+ * inspects units (S3) and the vetted tandem volunteer (S4). One rule covers
+ * both (`hasPermission`): an external account holds exactly its own role's
+ * verbs, whatever its row says about scope, system administration or the demo
+ * world, and nobody else — not administration, not ALL_DOMAINS — ever holds
+ * an external verb. The only place either role is special-cased.
+ */
+export const EXTERNAL_ROLES = ['INSPEKTION', 'TANDEM'] as const satisfies readonly StaffRole[]
+
+export function isExternalRole(role: StaffRole): boolean {
+  return (EXTERNAL_ROLES as readonly string[]).includes(role)
+}
+
+/**
+ * The roles colleagues hold — every role but the external ones. Invariants
+ * about "every staff member" (everyone reads the dashboard, holds a desk,
+ * administration holds every verb) are about these.
  */
 export const EMPLOYEE_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
-  (role) => role !== CONTRACTOR_ROLE,
+  (role) => !isExternalRole(role),
 )
 /** Running inspections: the queue, scheduling, inspector accounts. */
 const INSPECTIONS_MANAGE = 'inspections:manage'
@@ -88,7 +105,9 @@ const INSPECTIONS_MANAGE = 'inspections:manage'
  * and `isSystemAdmin`, which can be given to any role.
  */
 export const ASSIGNABLE_STAFF_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
-  (role) => role !== 'ADMIN' && role !== CONTRACTOR_ROLE,
+  // Neither external role is a colleague: inspector accounts come from an
+  // inspector claim link, volunteer accounts from activating a vetted volunteer.
+  (role) => role !== 'ADMIN' && !isExternalRole(role),
 )
 
 export const STAFF_SCOPES = ['OWN_DOMAIN', 'ALL_DOMAINS'] as const
@@ -294,6 +313,28 @@ const SURVEYS_WRITE = 'surveys:write'
  */
 const CAREER_READ = 'career:read'
 
+// ── S4 community ──
+//
+// The directory (B12): every role may READ it — "which dentist speaks
+// Tigrinya?" is asked at every desk. Curating it belongs to the care roles,
+// not to Liegenschaften.
+//
+// Tandem (B15): `tandem:coordinate` vets volunteers, suggests pairs and ends a
+// tandem — the volunteering coordination's job. `tandem:own` is the ONLY verb
+// a TANDEM account holds: its own tandems, the first name and what the client
+// chose to share. A TANDEM account never reaches anything else — not through
+// a role list, not through ALL_DOMAINS, not through isSystemAdmin (see
+// `hasPermission`), and `getCurrentUser()` does not even return it as staff.
+const DIRECTORY_READ = 'directory:read'
+const DIRECTORY_WRITE = 'directory:write'
+const TANDEM_COORDINATE = 'tandem:coordinate'
+const TANDEM_OWN = 'tandem:own'
+const S4_DIRECTORY_CURATORS = [DIRECTORY_READ, DIRECTORY_WRITE] as const
+
+export function isVolunteerRole(role: StaffRole): boolean {
+  return role === 'TANDEM'
+}
+
 export const ROLE_PERMISSIONS = {
   // Legacy. Equivalent to BETREUUNG; what made it special now lives in `scope`
   // and `isSystemAdmin`, which the migration set on every existing ADMIN row.
@@ -309,6 +350,8 @@ export const ROLE_PERMISSIONS = {
     SURVEYS_READ,
     SURVEYS_WRITE,
     CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
   BETREUUNG: [
     ...OPERATIONAL,
@@ -318,6 +361,7 @@ export const ROLE_PERMISSIONS = {
     SURVEYS_READ,
     SURVEYS_WRITE,
     CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   SOZIALARBEIT: [
     'dashboard:read',
@@ -345,6 +389,7 @@ export const ROLE_PERMISSIONS = {
     SURVEYS_READ,
     SURVEYS_WRITE,
     CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   JOBCOACH: [
     'dashboard:read',
@@ -372,6 +417,7 @@ export const ROLE_PERMISSIONS = {
     // Permits only, and only for clients they hold — see policy.ts.
     CLIENT_FACTS_READ,
     CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   /**
    * Runs the buildings, not a caseload.
@@ -417,6 +463,7 @@ export const ROLE_PERMISSIONS = {
     // units and maintenance work like everyone else describes their own.
     'ai:assist',
     INSPECTIONS_MANAGE,
+    DIRECTORY_READ,
   ],
   FREIWILLIGENARBEIT: [
     'dashboard:read',
@@ -439,16 +486,19 @@ export const ROLE_PERMISSIONS = {
     'ai:assist',
     CAREER_DOCUMENTS_READ,
     CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
-  // Holds only CONTRACTOR_PERMISSIONS, granted in `hasPermission` below.
-  INSPEKTION: [],
+  // An external contractor. Its verbs only. @see EXTERNAL_ROLES
+  INSPEKTION: [...CONTRACTOR_PERMISSIONS],
+  // A vetted volunteer. One verb. @see "S4 community" above.
+  TANDEM: [TANDEM_OWN],
 } as const
 
 export type StaffPermission =
   | (typeof ROLE_PERMISSIONS)[StaffRole][number]
   | (typeof SYSTEM_ADMIN_PERMISSIONS)[number]
   | (typeof COMPLAINT_PERMISSIONS)[number]
-  | (typeof CONTRACTOR_PERMISSIONS)[number]
 
 /**
  * The narrowest possible subject, derived rather than named.
@@ -497,16 +547,25 @@ export const WIDEST_CAPABILITIES: StaffCapabilities = {
 }
 
 /**
+ * Verbs only an external role holds (`inspections:assigned`, `tandem:own`).
+ * Derived from the role lists, so a new external verb cannot be forgotten.
+ */
+const EXTERNAL_PERMISSIONS: readonly string[] = EXTERNAL_ROLES.flatMap(
+  (role) => ROLE_PERMISSIONS[role] as readonly string[],
+)
+
+/**
  * Every permission the product knows: each role's verbs, plus system and
  * complaint permissions. This is what `isSystemAdmin` holds.
  */
 export const ALL_PERMISSIONS: readonly StaffPermission[] = Array.from(
   new Set<StaffPermission>([
-    ...STAFF_ROLES.flatMap((role) => ROLE_PERMISSIONS[role] as readonly StaffPermission[]),
+    ...EMPLOYEE_ROLES.flatMap((role) => ROLE_PERMISSIONS[role] as readonly StaffPermission[]),
     ...SYSTEM_ADMIN_PERMISSIONS,
     ...COMPLAINT_PERMISSIONS,
   ]),
-)
+  // An administrator is neither an inspector nor a volunteer.
+).filter((permission) => !EXTERNAL_PERMISSIONS.includes(permission))
 
 /**
  * The reach a subject actually has. System administration reaches every
@@ -557,6 +616,13 @@ export const SIMULATED_WITHHELD: readonly string[] = [...SYSTEM_ADMIN_PERMISSION
  *  - otherwise the answer is their own domain's verbs.
  */
 export function hasPermission(subject: StaffCapabilities, permission: string): boolean {
+  // External roles (inspector, volunteer) hold their own role's verbs and
+  // nothing else — checked FIRST, so neither a stored ALL_DOMAINS nor an
+  // isSystemAdmin flag on such a row can widen it. And no colleague holds an
+  // external verb, so a coordinator cannot "be" a volunteer, nor an
+  // all-domains Betreuerin an inspector. @see EXTERNAL_ROLES
+  if (isExternalRole(subject.role)) return grantsPermission(subject.role, permission)
+  if (EXTERNAL_PERMISSIONS.includes(permission)) return false
   // The expired-session stand-in gets the intersection of every role, never
   // its own role's list. Compared by identity because it is a singleton and
   // every call site passes it through unchanged (`user ?? NARROWEST`); a
@@ -567,14 +633,6 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
 
   // ── S5 platform ── A demo persona never configures the REAL organisation.
   if (subject.isSimulated && SIMULATED_WITHHELD.includes(permission)) return false
-
-  // ── S3 housing ops ── A contractor holds exactly the contractor verbs,
-  // whatever the row says about scope or system administration. Nobody else
-  // holds them: they are in no role's list and not in ALL_PERMISSIONS
-  // (pinned by housing-ops/__tests__/contractor-role.test.ts).
-  if (subject.role === CONTRACTOR_ROLE) {
-    return (CONTRACTOR_PERMISSIONS as readonly string[]).includes(permission)
-  }
 
   // Administration holds everything, including the two kinds no role holds.
   if (subject.isSystemAdmin) {
@@ -598,7 +656,7 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   // Seeing every domain means working every seat — a Betreuerin covering the
   // whole house records learning and reads a CV like the coach would.
   if (hasAllDomainReach(subject)) {
-    return STAFF_ROLES.some((role) => grantsPermission(role, permission))
+    return EMPLOYEE_ROLES.some((role) => grantsPermission(role, permission))
   }
 
   return false

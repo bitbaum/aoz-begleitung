@@ -64,7 +64,9 @@ import {
   type ActivityCategory,
   type ActivityCost,
   type ActivityStatus,
+  DISCOUNT_CARDS,
 } from '@/lib/config/activities'
+import { isCommunityLanguage } from '@/lib/config/directory'
 import {
   SPOT_TYPE_LABELS,
   SPOT_STATUS_LABELS,
@@ -488,6 +490,18 @@ export const ActivityInputSchema = z.object({
   endsAt: optionalDateSchema,
   status: ActivityStatusSchema.default('DRAFT' as ActivityStatus),
   highlight: z.coerce.boolean().default(false),
+  // S4 Freizeit
+  town: z.string().trim().max(80).optional().nullable(),
+  languages: z
+    .array(z.string())
+    .default([])
+    .transform((values) => Array.from(new Set(values.filter(isCommunityLanguage)))),
+  discountCards: z
+    .array(z.string())
+    .default([])
+    .transform((values) =>
+      Array.from(new Set(values.filter((v) => DISCOUNT_CARDS.some((card) => card.id === v)))),
+    ),
 })
 
 export const ActivityUpdateSchema = ActivityInputSchema.extend({

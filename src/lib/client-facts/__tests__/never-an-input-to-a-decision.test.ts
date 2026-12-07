@@ -60,6 +60,12 @@ const FORBIDDEN_DIRS = [
   // the matrix, the filters or the pipeline rules.
   'src/lib/config/work-permits.ts',
   'src/lib/opportunities',
+  // S4: tandem pairing suggests who meets whom — a decision about people,
+  // so a client's permit or doctor must never reach it. The directory is
+  // shared reference data; it must not learn who uses which provider from
+  // the clients' own facts.
+  'src/lib/tandem',
+  'src/lib/directory',
 ] as const
 
 function filesUnder(dir: string): string[] {

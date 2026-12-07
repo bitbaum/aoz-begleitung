@@ -1,0 +1,363 @@
+/**
+ * S4 — the people and places around a client (PRODUCT-STRATEGY §3.14–3.17).
+ *
+ * Re-exported from `schema.ts` by one line at its end, so `@/lib/db` and
+ * drizzle-kit see these tables like every other.
+ *
+ * The import below is circular on purpose and safe: `user` and `resident` are
+ * only read inside foreign-key builders, which drizzle calls lazily, never at
+ * module evaluation. Do not reference them at the top level of this file.
+ *
+ * Naming follows `schema.ts`: PascalCase tables, text ids minted app-side,
+ * TIMESTAMP(3), and every index/FK name pinned the way Prisma would have
+ * written it.
+ *
+ * What is deliberately NOT here:
+ *  - no reason column on a declined volunteer or an ended tandem. Either side
+ *    may end a tandem without giving one, and the product keeps no verdict
+ *    about a person;
+ *  - no free-text field about a client's life on a meeting. The log is two
+ *    short lines ("met, practised German") — `TandemMeeting_note_short`
+ *    enforces it in the database as well as in the form.
+ */
+
+import { createId } from '@paralleldrive/cuid2'
+import { sql } from 'drizzle-orm'
+import {
+  boolean,
+  check,
+  date,
+  foreignKey,
+  index,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
+import { resident, user } from './schema'
+
+// ── Directory (B12) ──────────────────────────────────────────────────────────
+
+/**
+ * An organisation or professional everyone deals with — a Sozialamt, a dentist,
+ * an insurer. `kind` is TEXT validated against `config/directory.ts`, not a
+ * database enum: the kinds are domain configuration, and another operator (a
+ * student residence, a prison) swaps the list without a migration.
+ *
+ * `attributes` holds per-kind facts ("takes new patients") validated per kind
+ * with zod in the same config. `staffNote` is never shown to clients.
+ */
+export const directoryEntry = pgTable(
+  'DirectoryEntry',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    kind: text().notNull(),
+    name: text().notNull(),
+    address: text(),
+    town: text(),
+    phone: text(),
+    email: text(),
+    website: text(),
+    openingHours: text(),
+    /** ISO 639-1 codes, e.g. `ti`, `ar`. */
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    attributes: jsonb()
+      .default(sql`'{}'::jsonb`)
+      .notNull(),
+    staffNote: text(),
+    /** Retired entries stay so client facts that point at them keep their history. */
+    active: boolean().default(true).notNull(),
+    createdByUserId: text(),
+    updatedByUserId: text(),
+  },
+  (table) => [
+    index('DirectoryEntry_kind_idx').using('btree', table.kind.asc().nullsLast()),
+    index('DirectoryEntry_active_idx').using('btree', table.active.asc().nullsLast()),
+    foreignKey({
+      columns: [table.createdByUserId],
+      foreignColumns: [user.id],
+      name: 'DirectoryEntry_createdByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.updatedByUserId],
+      foreignColumns: [user.id],
+      name: 'DirectoryEntry_updatedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
+// ── Tandem (B15) ─────────────────────────────────────────────────────────────
+
+/** APPLIED → VETTED → ACTIVE ⇄ PAUSED; DECLINED from APPLIED or VETTED. @see config/tandem.ts */
+export const tandemVolunteerStatus = pgEnum('TandemVolunteerStatus', [
+  'APPLIED',
+  'VETTED',
+  'ACTIVE',
+  'PAUSED',
+  'DECLINED',
+])
+
+export const tandemRequestStatus = pgEnum('TandemRequestStatus', ['OPEN', 'PAIRED', 'WITHDRAWN'])
+
+/** PROPOSED until BOTH said yes; nothing is shared before ACTIVE. */
+export const tandemStatus = pgEnum('TandemStatus', ['PROPOSED', 'ACTIVE', 'ENDED'])
+
+/** Who ended a tandem or wrote a meeting line. Never why. */
+export const tandemParty = pgEnum('TandemParty', ['CLIENT', 'VOLUNTEER', 'COORDINATOR'])
+
+/**
+ * A member of the public who offered to help one to one.
+ *
+ * Registered through the public page; sees NOTHING about anyone until the
+ * coordination has vetted them and a client has said yes to a pairing. The
+ * staff account (`userId`, role TANDEM) is created only once they are
+ * ACTIVE, through the existing claim-link mechanism.
+ */
+export const tandemVolunteer = pgTable(
+  'TandemVolunteer',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    firstName: text().notNull(),
+    lastName: text().notNull(),
+    /** Stored lower-case; one registration per address. */
+    email: text().notNull(),
+    phone: text(),
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Ids from TANDEM_OFFERS. */
+    offers: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Ids from TANDEM_AVAILABILITY. */
+    availability: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** District or town, in their words. */
+    area: text(),
+    /** A trade or sport they named, when they offered one. */
+    offerDetail: text(),
+    codeOfConductAcceptedAt: timestamp({ precision: 3, mode: 'date' }).notNull(),
+    status: tandemVolunteerStatus().default('APPLIED').notNull(),
+    introTalkOn: date({ mode: 'string' }),
+    codeOfConductSignedOn: date({ mode: 'string' }),
+    /** Ids from TANDEM_REQUIRED_CHECKS that the coordination has seen. */
+    checksDone: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    vettedByUserId: text(),
+    vettedAt: timestamp({ precision: 3, mode: 'date' }),
+    /** The TANDEM account, once ACTIVE. */
+    userId: text(),
+  },
+  (table) => [
+    uniqueIndex('TandemVolunteer_email_key').using('btree', table.email.asc().nullsLast()),
+    uniqueIndex('TandemVolunteer_userId_key').using('btree', table.userId.asc().nullsLast()),
+    index('TandemVolunteer_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.vettedByUserId],
+      foreignColumns: [user.id],
+      name: 'TandemVolunteer_vettedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: 'TandemVolunteer_userId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
+/**
+ * A client asking for a tandem, in the client's own terms. `shownName` and
+ * `note` are what the client CHOSE to let a volunteer see — the volunteer is
+ * never shown anything from the resident row itself.
+ */
+export const tandemRequest = pgTable(
+  'TandemRequest',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    residentId: text().notNull(),
+    /** The first name the volunteer will see. */
+    shownName: text().notNull(),
+    /** Ids from TANDEM_OFFERS — what they want to learn. */
+    wants: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    availability: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    area: text(),
+    /** Optional, shown to the volunteer after both said yes. */
+    note: text(),
+    status: tandemRequestStatus().default('OPEN').notNull(),
+  },
+  (table) => [
+    index('TandemRequest_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
+    index('TandemRequest_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'TandemRequest_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+)
+
+export const tandem = pgTable(
+  'Tandem',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    requestId: text().notNull(),
+    residentId: text().notNull(),
+    volunteerId: text().notNull(),
+    status: tandemStatus().default('PROPOSED').notNull(),
+    proposedByUserId: text(),
+    /** The pairing reasons shown to the coordinator when proposed — the receipt for the decision. */
+    reasons: jsonb()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+    clientAgreedAt: timestamp({ precision: 3, mode: 'date' }),
+    volunteerAgreedAt: timestamp({ precision: 3, mode: 'date' }),
+    startsOn: date({ mode: 'string' }),
+    reviewOn: date({ mode: 'string' }),
+    endedAt: timestamp({ precision: 3, mode: 'date' }),
+    endedBy: tandemParty(),
+  },
+  (table) => [
+    index('Tandem_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
+    index('Tandem_volunteerId_idx').using('btree', table.volunteerId.asc().nullsLast()),
+    index('Tandem_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.requestId],
+      foreignColumns: [tandemRequest.id],
+      name: 'Tandem_requestId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'Tandem_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.volunteerId],
+      foreignColumns: [tandemVolunteer.id],
+      name: 'Tandem_volunteerId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.proposedByUserId],
+      foreignColumns: [user.id],
+      name: 'Tandem_proposedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    check(
+      'Tandem_active_needs_both',
+      sql`"status" <> 'ACTIVE' OR ("clientAgreedAt" IS NOT NULL AND "volunteerAgreedAt" IS NOT NULL)`,
+    ),
+  ],
+)
+
+/** "Met, practised German." Two short lines, never content about the client's life. */
+export const tandemMeeting = pgTable(
+  'TandemMeeting',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    tandemId: text().notNull(),
+    metOn: date({ mode: 'string' }).notNull(),
+    note: text().notNull(),
+    loggedBy: tandemParty().notNull(),
+  },
+  (table) => [
+    index('TandemMeeting_tandemId_idx').using('btree', table.tandemId.asc().nullsLast()),
+    foreignKey({
+      columns: [table.tandemId],
+      foreignColumns: [tandem.id],
+      name: 'TandemMeeting_tandemId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    check('TandemMeeting_note_short', sql`char_length("note") <= 160`),
+  ],
+)
+
+// ── First-run tour (B14) ─────────────────────────────────────────────────────
+
+/** One row per resident who closed the portal tour. Absence = show it. */
+export const portalTourDismissal = pgTable(
+  'PortalTourDismissal',
+  {
+    residentId: text().primaryKey().notNull(),
+    dismissedAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'PortalTourDismissal_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+)

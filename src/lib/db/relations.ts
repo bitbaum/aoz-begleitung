@@ -729,6 +729,11 @@ export const clientInsuranceRelations = relations(clientInsurance, ({ one }) => 
     fields: [clientInsurance.residentId],
     references: [resident.id],
   }),
+  // S4: picked from the directory (nullable). @see schema-community.ts
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientInsurance.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
   reviewer: one(user, {
     fields: [clientInsurance.reviewedBy],
     references: [user.id],
@@ -739,6 +744,11 @@ export const clientHealthContactRelations = relations(clientHealthContact, ({ on
   resident: one(resident, {
     fields: [clientHealthContact.residentId],
     references: [resident.id],
+  }),
+  // S4: picked from the directory (nullable). @see schema-community.ts
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientHealthContact.directoryEntryId],
+    references: [s4DirectoryEntry.id],
   }),
   reviewer: one(user, {
     fields: [clientHealthContact.reviewedBy],
@@ -896,4 +906,40 @@ export const moveInChecklistItemRelations = relations(housingOpsMoveInChecklistI
     fields: [housingOpsMoveInChecklistItem.placementId],
     references: [housingOpsPlacement.id],
   }),
+}))
+
+// ── S4 community ── directory, tandem. @see schema-community.ts
+// Imported here rather than in the list above so this stream's block stays one block.
+import {
+  directoryEntry as s4DirectoryEntry,
+  tandem as s4Tandem,
+  tandemMeeting as s4TandemMeeting,
+  tandemRequest as s4TandemRequest,
+  tandemVolunteer as s4TandemVolunteer,
+} from './schema-community'
+
+export const tandemVolunteerRelations = relations(s4TandemVolunteer, ({ many, one }) => ({
+  tandems: many(s4Tandem),
+  account: one(user, { fields: [s4TandemVolunteer.userId], references: [user.id] }),
+}))
+
+export const tandemRequestRelations = relations(s4TandemRequest, ({ many, one }) => ({
+  resident: one(resident, { fields: [s4TandemRequest.residentId], references: [resident.id] }),
+  tandems: many(s4Tandem),
+}))
+
+export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
+  request: one(s4TandemRequest, {
+    fields: [s4Tandem.requestId],
+    references: [s4TandemRequest.id],
+  }),
+  volunteer: one(s4TandemVolunteer, {
+    fields: [s4Tandem.volunteerId],
+    references: [s4TandemVolunteer.id],
+  }),
+  meetings: many(s4TandemMeeting),
+}))
+
+export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemMeeting.tandemId], references: [s4Tandem.id] }),
 }))

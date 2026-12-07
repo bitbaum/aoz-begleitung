@@ -4,8 +4,10 @@ import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_COST_LABELS,
   ACTIVITY_STATUS_LABELS,
+  DISCOUNT_CARDS,
   type ActivityRecord,
 } from '@/lib/config/activities'
+import { COMMUNITY_LANGUAGES, COMMUNITY_LANGUAGE_ENDONYMS } from '@/lib/config/directory'
 
 type ActivityFormFieldsProps = {
   activity?: ActivityRecord
@@ -60,11 +62,14 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
         <label className="space-y-1.5">
           <span className="text-sm font-medium text-ui-text">Kosten</span>
           <select name="cost" defaultValue={activity?.cost ?? 'FREE'} className="input">
-            {Object.entries(ACTIVITY_COST_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
+            {Object.entries(ACTIVITY_COST_LABELS)
+              // REDUCED predates the Freizeit costs: kept for rows that have it.
+              .filter(([value]) => value !== 'REDUCED' || activity?.cost === 'REDUCED')
+              .map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
           </select>
         </label>
 
@@ -95,6 +100,17 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
             name="location"
             defaultValue={activity?.location ?? ''}
             maxLength={300}
+            className="input"
+          />
+        </label>
+
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Gemeinde / Quartier</span>
+          <input
+            name="town"
+            defaultValue={activity?.town ?? ''}
+            maxLength={80}
+            placeholder="z. B. Zürich Altstetten"
             className="input"
           />
         </label>
@@ -150,6 +166,42 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
           />
         </label>
       </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-ui-text">Sprachen des Angebots</legend>
+        <div className="flex flex-wrap gap-3">
+          {COMMUNITY_LANGUAGES.map((code) => (
+            <label key={code} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="languages[]"
+                value={code}
+                defaultChecked={activity?.languages?.includes(code) ?? false}
+                className="h-4 w-4 accent-brand-primary"
+              />
+              {COMMUNITY_LANGUAGE_ENDONYMS[code]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-ui-text">Akzeptierte Ermässigungskarten</legend>
+        <div className="flex flex-wrap gap-3">
+          {DISCOUNT_CARDS.map((card) => (
+            <label key={card.id} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="discountCards[]"
+                value={card.id}
+                defaultChecked={activity?.discountCards?.includes(card.id) ?? false}
+                className="h-4 w-4 accent-brand-primary"
+              />
+              {card.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <label className="flex items-center gap-3 rounded-md border border-ui-border bg-ui-subtle px-3 py-3">
         <input

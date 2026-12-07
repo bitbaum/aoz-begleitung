@@ -34,6 +34,8 @@ export const ROLE_LABELS: Record<string, string> = {
   LIEGENSCHAFTEN: 'Liegenschaften',
   // External contractors who inspect units; see role-policy.ts CONTRACTOR_ROLE.
   INSPEKTION: 'Inspektion',
+  // S4: a vetted volunteer — not staff. @see role-policy.ts "S4 community"
+  TANDEM: 'Tandem-Freiwillige*r',
 }
 
 /**

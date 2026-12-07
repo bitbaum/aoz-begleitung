@@ -93,8 +93,10 @@ describe('role policy smoke checks', () => {
     //
     // 30 since `surveys:read` / `surveys:write` (anonymous client surveys).
     //
-    // 31 since `career:read` (the client's career profile, under their consent).
-    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(31)
+    // 31 since `career:read` (the client's career profile, under their consent);
+    // 34 since S4: `directory:read` / `directory:write` (the shared address
+    // directory) and `tandem:coordinate` (vetting volunteers, proposing pairs).
+    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(34)
     expect(ROLE_PERMISSIONS.ADMIN).toContain('career:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('governance:confirm')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('clientFacts:read')
@@ -186,6 +188,9 @@ describe('role, scope and administration are independent', () => {
 
   test('a system permission is granted by isSystemAdmin ALONE, never by a role', () => {
     for (const permission of SYSTEM_ADMIN_PERMISSIONS) {
+      // EMPLOYEE_ROLES: neither external role (inspector, volunteer) is ever
+      // widened, not even by the flag — pinned in tandem-role.test.ts and
+      // housing-ops/__tests__/contractor-role.test.ts.
       for (const role of EMPLOYEE_ROLES) {
         // Not even with oversight over every domain.
         expect(hasPermission(caps(role, 'ALL_DOMAINS'), permission)).toBe(false)
@@ -270,7 +275,10 @@ describe('role, scope and administration are independent', () => {
   })
 
   test('ALL_PERMISSIONS is every role verb plus system and complaint permissions', () => {
-    for (const role of STAFF_ROLES) {
+    // Every WORKING role's verbs. The volunteer's one verb is not
+    // administration's to hold. @see tandem-role.test.ts
+    expect(ALL_PERMISSIONS).not.toContain('tandem:own')
+    for (const role of EMPLOYEE_ROLES) {
       for (const permission of ROLE_PERMISSIONS[role]) {
         expect(ALL_PERMISSIONS).toContain(permission)
       }
@@ -306,8 +314,11 @@ describe('role, scope and administration are independent', () => {
 
   test('a new account may not be given the retired all-in-one role', () => {
     expect(ASSIGNABLE_STAFF_ROLES).not.toContain('ADMIN')
-    // Nor the external contractor role, which Liegenschaften provisions itself.
+    // Nor the external roles (EXTERNAL_ROLES): inspectors come from a claim
+    // link, volunteers from activating a vetted volunteer.
     expect(ASSIGNABLE_STAFF_ROLES).toHaveLength(EMPLOYEE_ROLES.length - 1)
+    expect(ASSIGNABLE_STAFF_ROLES).not.toContain('TANDEM')
+    expect(ASSIGNABLE_STAFF_ROLES).not.toContain('INSPEKTION')
   })
 
   test('a team lead is a SHAPE, not a role — no LEITUNG value may be added', () => {

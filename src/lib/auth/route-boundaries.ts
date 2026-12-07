@@ -5,7 +5,11 @@
 
 // Deliberately the only import here, and deliberately a module that carries no
 // landing COPY: this file is loaded by middleware on the edge.
-import { LANDING_ROUTES, LOCALISED_LOGIN_ROUTES } from '@/lib/config/public-locales'
+import {
+  LANDING_ROUTES,
+  LOCALISED_LOGIN_ROUTES,
+  MITMACHEN_ROUTES,
+} from '@/lib/config/public-locales'
 
 // Routes that require staff authentication.
 //
@@ -53,6 +57,11 @@ export const STAFF_ROUTES = [
   '/settings',
   '/surveys',
   '/transfer-requests',
+  // S4 community: the directory and the tandem coordination (staff), and the
+  // volunteer's own area — a staff-type session, filtered to TANDEM by its page.
+  '/directory',
+  '/tandems',
+  '/freiwillig',
   '/api/messages',
   '/api/export',
   '/api/import',
@@ -71,6 +80,9 @@ export const RESIDENT_ROUTES = [
   '/portal/apartment',
   '/portal/profile',
   '/portal/surveys',
+  // S4 community
+  '/portal/directory',
+  '/portal/tandem',
   '/api/portal/transfer',
   '/api/portal/report',
   '/api/portal/preferences',
@@ -110,6 +122,8 @@ export const PUBLIC_ROUTES = [
   // Who runs the site and what it does with personal data.
   '/impressum',
   '/datenschutz',
+  // S4: the public tandem registration, in every public language.
+  ...MITMACHEN_ROUTES,
   // The landing page, in every language it comes in. `/` rewrites to the
   // German one for anonymous visitors, so it must be reachable without a
   // session — and each is also a real URL of its own.

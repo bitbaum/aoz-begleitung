@@ -61,6 +61,11 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   // ── S3 housing ops ──
   'inspections:manage': 'Inspektionen planen und Inspektor*innen erfassen',
   'inspections:assigned': 'die eigenen zugewiesenen Inspektionen ausfüllen',
+  // S4 community
+  'directory:read': 'das Adressverzeichnis ansehen',
+  'directory:write': 'das Adressverzeichnis pflegen',
+  'tandem:coordinate': 'Tandem-Freiwillige prüfen und Tandems vorschlagen',
+  'tandem:own': 'die eigenen Tandems sehen (nur Freiwillige)',
 }
 
 /**
