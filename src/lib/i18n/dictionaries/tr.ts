@@ -150,6 +150,39 @@ export const tr: Dictionary = {
   'nav.skipToContent': 'İçeriğe geç',
   'nav.mainNavigation': 'Ana gezinme',
   'nav.switchToAdmin': 'Personel alanına geç',
+  // ── S5 platform ── /demo personas, the client expiry reminder email and
+  // its unsubscribe page (formal address).
+  'demo.banner.client': 'Demo: danışan (simüle edilmiş kişi)',
+  'demo.banner.staff': 'Demo: «0» (simüle edilmiş kişi)',
+  'demo.end': 'Demoyu bitir',
+  'demo.title': 'Demo',
+  'demo.subtitle':
+    'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
+  'demo.code': 'Erişim kodu',
+  'demo.unlock': 'Aç',
+  'demo.wrongCode': 'Bu kod doğru değil.',
+  'demo.rateLimited': 'Çok fazla deneme. Lütfen biraz bekleyin.',
+  'demo.personas': 'Kim olarak giriş yapmak istiyorsunuz?',
+  'demo.signInAs': '«0» olarak giriş yap',
+  'demo.simulatedNote':
+    'Buradaki tüm kişiler ve daireler uydurmadır. Gerçek danışanlar demoda görünmez.',
+  'demo.noPersonas': 'Simüle kurum henüz kurulmadı.',
+  'notify.expiry.subject': 'Portalınızdan bir hatırlatma',
+  'notify.expiry.preheader': 'Portalınızdaki bir tarihin süresi yakında doluyor.',
+  'notify.expiry.heading': 'Yakında sona eriyor',
+  'notify.expiry.insurance':
+    'Sigortanızın süresi «0» tarihinde doluyor. Lütfen yenilemeyi unutmayın.',
+  'notify.expiry.permit': 'İzninizin süresi «0» tarihinde doluyor. Lütfen yenilemeyi unutmayın.',
+  'notify.expiry.action': 'Portalda görüntüle',
+  'notify.expiry.reason':
+    'Bu e-postayı, bu bitiş tarihini portalınıza girdiğiniz için alıyorsunuz.',
+  'notify.unsubscribe': 'Bu hatırlatmaların aboneliğinden çık',
+  'unsubscribe.title': 'E-posta aboneliğinden çık',
+  'unsubscribe.confirm': 'Bu e-postaları artık almak istemiyor musunuz?',
+  'unsubscribe.button': 'Abonelikten çık',
+  'unsubscribe.done': 'Tamam. Bu e-postaları artık almayacaksınız.',
+  'unsubscribe.invalid': 'Bu bağlantı geçerli değil.',
+  // ── end S5 platform ──
   'help.officeHours': 'Çalışma saatleri: «0» ve «1»',
   'help.channel.conflict.label': 'Anlaşmazlıklar (görüş ayrılıkları, gürültü)',
   'help.channel.conflict.value': 'Konut ekibi (Fachbereich Wohnen)',

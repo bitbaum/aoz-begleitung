@@ -141,6 +141,8 @@ export interface LoginCopy {
   useCode: string
   code: string
   codeHint: string
+  /** Where a person without an account gets one: their personal claim link (codes are retired). */
+  noAccount: string
   help: string
 }
 
@@ -160,6 +162,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: LOGIN_LABELS.useCode,
     code: LOGIN_LABELS.code,
     codeHint: LOGIN_LABELS.codeHint,
+    noAccount:
+      'Noch kein Zugang? Ihre Ansprechperson schickt Ihnen einen persönlichen Link, mit dem Sie Ihr Konto einrichten.',
     help: LOGIN_LABELS.help,
   },
   en: {
@@ -172,6 +176,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: 'Sign in with a code',
     code: 'Access code',
     codeHint: 'Use your personal access code.',
+    noAccount:
+      'No access yet? Your contact person will send you a personal link to set up your account.',
     help: `If you have trouble signing in, please contact the ${BRAND.shortName} administration.`,
   },
   fr: {
@@ -184,6 +190,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: 'Se connecter avec un code',
     code: 'Code d’accès',
     codeHint: 'Utilisez votre code d’accès personnel.',
+    noAccount:
+      'Pas encore d’accès ? Votre personne de contact vous envoie un lien personnel pour créer votre compte.',
     help: `En cas de problème, veuillez vous adresser à l’administration ${BRAND.shortName}.`,
   },
 }

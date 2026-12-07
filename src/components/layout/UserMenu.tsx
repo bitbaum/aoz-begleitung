@@ -34,8 +34,10 @@ export function UserMenu({
   async function handleLogout() {
     setIsLoggingOut(true)
     try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-      router.push('/login')
+      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      // A /demo persona is sent back to /demo; everybody else to sign-in.
+      const body = (await response?.json?.().catch(() => null)) as { next?: string } | null
+      router.push(body?.next === '/demo' ? '/demo' : '/login')
       router.refresh()
     } catch {
       setIsLoggingOut(false)

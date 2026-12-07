@@ -3,11 +3,15 @@
  * identities. Off until AUTH_RUNTIME=accountkit; the legacy handlers stay
  * authoritative until the final import and switch (docs/ACCOUNTKIT-MIGRATION.md).
  *
- * - A login code is a domain proof: it opens a session scoped to its own side.
- * - A claim link or a code gives its identity a first password through
+ * - Login codes are RETIRED as a way in (owner decision 2026-12): they remain
+ *   internal record identifiers. The only domain credential left is a /demo
+ *   ticket, which opens a session as one SIMULATED persona
+ *   (`lib/simulation/demo-credential.ts`).
+ * - A claim link (staff or client) gives its identity a first password through
  *   AccountKit's claim, and joins a second identity only on the existing
  *   account's own password.
  * - Imported bcrypt hashes keep working under their original ids.
+ * - "Weiter mit OrangeCat" and Lightning are not offered here (`aozAuthEnv`).
  */
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -19,18 +23,52 @@ import { getAppUrl } from '@/lib/config/app-url'
 import { db, resident } from '@/lib/db'
 import { releaseClaimInvite, takeClaimInvite } from '../claim-invites'
 import { SESSION_DURATION_SECONDS } from '../constants'
-import { bindSessionScope, linkIdentity, sharedUserForCode, sharedUserHoldsStaff } from './identity'
+import { demoDomainCredentials } from '@/lib/simulation/demo-credential'
+import { ensureSharedUser, linkIdentity, sharedUserHoldsStaff } from './identity'
 
 /** Whether the shared runtime answers. The legacy handlers answer otherwise. */
 export function sharedAuthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.AUTH_RUNTIME === 'accountkit'
 }
 
-/** Proofs a claim may carry: a personal claim link, or a login code. */
+/**
+ * The one proof a claim may carry: a personal claim link (a colleague's or a
+ * client's, `lib/auth/claim-invites.ts`). A login code no longer claims
+ * anything.
+ */
 export const CLAIM_PROOF = {
   link: (token: string) => `link:${token}`,
-  code: (code: string) => `code:${code}`,
 } as const
+
+/**
+ * Sign-in methods AOZ does not offer, whatever the box's env holds (owner
+ * decision 2026-12: no OrangeCat login here, no Lightning wallet). The fleet
+ * env names are shared by every app on the box, so they are hidden from THIS
+ * runtime rather than unset: the button disappears (`aozMethods`) and the
+ * server mounts no provider for them either.
+ */
+export const RETIRED_AUTH_ENV = [
+  'ORANGECAT_OAUTH_CLIENT_ID',
+  'ORANGECAT_OAUTH_CLIENT_SECRET',
+  'ORANGECAT_OAUTH_ISSUER',
+  'ACCOUNTKIT_LIGHTNING',
+] as const
+
+/** `env` with the retired methods' variables hidden. Read live, never copied. */
+export function aozAuthEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const hidden = new Set<string>(RETIRED_AUTH_ENV)
+  return new Proxy(env, {
+    get: (target, prop) =>
+      typeof prop === 'string' && hidden.has(prop) ? undefined : Reflect.get(target, prop),
+    has: (target, prop) =>
+      typeof prop === 'string' && hidden.has(prop) ? false : Reflect.has(target, prop),
+    ownKeys: (target) => Reflect.ownKeys(target).filter((key) => !hidden.has(String(key))),
+    getOwnPropertyDescriptor: (target, prop) =>
+      typeof prop === 'string' && hidden.has(prop)
+        ? undefined
+        : Reflect.getOwnPropertyDescriptor(target, prop),
+  })
+}
 
 const site = () => ({
   url: getAppUrl(),
@@ -49,47 +87,28 @@ export const provisioning: AccountProvisioning = {
     const split = credential.indexOf(':')
     const kind = credential.slice(0, split)
     const value = credential.slice(split + 1)
-    if (split < 1 || !value) return null
+    // Only a claim link. A `code:` proof (the retired /register door) names nobody.
+    if (split < 1 || !value || kind !== 'link') return null
 
-    let release: (() => Promise<void>) | undefined
-    let code = value
-    if (kind === 'link') {
-      // Taken now, so two claims of one link cannot both succeed.
-      const taken = await takeClaimInvite(value)
-      if (!taken) return null
-      code = taken.code
-      release = () => releaseClaimInvite(taken.id)
-    } else if (kind !== 'code') {
-      return null
-    }
-
-    const identity = await sharedUserForCode(code)
-    if (!identity) {
-      await release?.()
-      return null
-    }
+    // Taken now, so two claims of one link cannot both succeed.
+    const taken = await takeClaimInvite(value)
+    if (!taken) return null
+    const release = () => releaseClaimInvite(taken)
+    const sharedUserId = await ensureSharedUser(taken.side, taken.actorId).catch(async (error) => {
+      await release()
+      throw error
+    })
     return {
-      userId: identity.sharedUserId,
-      link: (target) => linkIdentity(identity.side, identity.actorId, target),
-      complete: () => clearPlaceholder(identity.side, identity.actorId),
+      userId: sharedUserId,
+      link: (target) => linkIdentity(taken.side, taken.actorId, target),
+      complete: () => clearPlaceholder(taken.side, taken.actorId),
       release,
     }
   },
 }
 
-export const domainCredentials = {
-  async verify(code: string) {
-    const identity = await sharedUserForCode(code.trim())
-    if (!identity) return null
-    return {
-      userId: identity.sharedUserId,
-      // A code opens its own side only: a resident code on a dual account
-      // must not open the staff surface, and the other way round.
-      bindSession: (sessionId: string) =>
-        bindSessionScope(sessionId, { side: identity.side, impersonatorStaffId: null }),
-    }
-  },
-}
+/** The only domain credential: a /demo ticket for a simulated persona. */
+export const domainCredentials = demoDomainCredentials
 
 /** Account mail through the fleet transport (RESEND_*), the one AOZ already sends with. */
 export const sharedAuthMailer = createAuthMailer({
@@ -103,6 +122,7 @@ export const sharedAuthMailer = createAuthMailer({
 
 export const sharedAuth = createAuthRuntime({
   site: site(),
+  env: aozAuthEnv(),
   mail: sharedAuthMailer,
   isDatabaseConfigured: (env) => sharedAuthEnabled(env) && Boolean(env.DATABASE_URL),
   getDatabase: () => db,

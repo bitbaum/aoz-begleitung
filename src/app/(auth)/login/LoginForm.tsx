@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { AuthShell, AuthSuccess } from '@/components/auth/AuthShell'
 import { LOGIN_LABELS } from '@/lib/constants/labels'
-import { BRAND } from '@/lib/config/brand'
 
 type LoginState =
   | { status: 'idle' }
@@ -24,11 +23,9 @@ type LoginMode = 'email' | 'code'
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  // Which door opens first is a brand flag. Invite links with ?code= still
-  // land on the code form so the invited person just presses Anmelden.
-  const [mode, setMode] = useState<LoginMode>(
-    searchParams.get('code') ? 'code' : BRAND.features.codeFirstLogin ? 'code' : 'email',
-  )
+  // Legacy runtime only (rollback). Email opens first; an old ?code= link
+  // still lands on the code form. The shared runtime has no code door at all.
+  const [mode, setMode] = useState<LoginMode>(searchParams.get('code') ? 'code' : 'email')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')

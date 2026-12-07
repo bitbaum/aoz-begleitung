@@ -245,7 +245,7 @@ export default async function AdminDashboard() {
     // Every queue below leaves placeholders out (nobody is serving them), so
     // the scope is needed wherever a queue of people is built.
     show('learning') || show('checkIns') || show('caseload')
-      ? loadPlaceholderScope()
+      ? loadPlaceholderScope(user)
       : EMPTY_PLACEHOLDER_SCOPE,
     show('events')
       ? db.$count(

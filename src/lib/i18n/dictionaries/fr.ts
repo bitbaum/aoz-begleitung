@@ -125,6 +125,38 @@ export const fr: Dictionary = {
   'nav.skipToContent': 'Aller au contenu',
   'nav.mainNavigation': 'Navigation principale',
   'nav.switchToAdmin': 'Vers l’espace équipe',
+  // ── S5 platform ── /demo personas, the client expiry reminder email and
+  // its unsubscribe page (formal address).
+  'demo.banner.client': 'Démo : client·e (personne simulée)',
+  'demo.banner.staff': 'Démo : «0» (personne simulée)',
+  'demo.end': 'Quitter la démo',
+  'demo.title': 'Démo',
+  'demo.subtitle':
+    'Voyez exactement ce que voit chaque rôle — dans une organisation simulée aux personnes inventées.',
+  'demo.code': 'Code d’accès',
+  'demo.unlock': 'Ouvrir',
+  'demo.wrongCode': 'Ce code n’est pas correct.',
+  'demo.rateLimited': 'Trop de tentatives. Veuillez patienter un instant.',
+  'demo.personas': 'En tant que qui souhaitez-vous vous connecter ?',
+  'demo.signInAs': 'Se connecter en tant que «0»',
+  'demo.simulatedNote':
+    'Toutes les personnes et tous les logements ici sont inventés. Les vrais clients ne sont pas visibles dans la démo.',
+  'demo.noPersonas': 'L’organisation simulée n’est pas encore en place.',
+  'notify.expiry.subject': 'Un rappel de votre portail',
+  'notify.expiry.preheader': 'Une date dans votre portail arrive bientôt à échéance.',
+  'notify.expiry.heading': 'Bientôt échu',
+  'notify.expiry.insurance': 'Votre assurance expire le «0». Pensez à la renouveler.',
+  'notify.expiry.permit': 'Votre autorisation de séjour expire le «0». Pensez à la renouveler.',
+  'notify.expiry.action': 'Voir dans le portail',
+  'notify.expiry.reason':
+    'Vous recevez cet e-mail parce que vous avez saisi cette date d’échéance dans votre portail.',
+  'notify.unsubscribe': 'Ne plus recevoir ces rappels',
+  'unsubscribe.title': 'Se désabonner des e-mails',
+  'unsubscribe.confirm': 'Vous ne souhaitez plus recevoir ces e-mails ?',
+  'unsubscribe.button': 'Se désabonner',
+  'unsubscribe.done': 'C’est fait. Vous ne recevrez plus ces e-mails.',
+  'unsubscribe.invalid': 'Ce lien n’est pas valide.',
+  // ── end S5 platform ──
   'help.officeHours': 'Heures de bureau : «0» et «1»',
   'help.channel.conflict.label': 'Conflits (désaccords, bruit)',
   'help.channel.conflict.value': 'Équipe logement (Fachbereich Wohnen)',

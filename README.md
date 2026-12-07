@@ -16,10 +16,18 @@ It is meant to sit **beside** an organisation's case-management system
 integration layer those systems do not cover, plus a portal residents use in
 their own language.
 
-**Team access:** each colleague claims their own account through a personal,
+**Team access:** nobody signs in with a code any more (codes are internal
+record numbers). Each colleague claims their own account through a personal,
 single-use link (valid 14 days) that an administrator issues under
-Einstellungen → Team → «Übernahme-Link». There is no public one-click login.
-Everything on the site is real; the only seeded people are unclaimed placeholder profiles.
+Einstellungen → Team → «Übernahme-Link»; a client claims their profile the same
+way, with a link staff issue from the client's page (needs `residents:write`).
+After that: Google (shared sign-in), email + password, a sign-in link or a
+passkey. There is no public one-click login. **Demo:** `/demo`, opened by one
+access code (`DEMO_ACCESS_CODE` on the box), signs you in as a simulated person
+in each role — Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
+Sozialarbeit, Inspektion, Tandem, Klient\*in — to see exactly what that role
+sees. Everything there is invented (`isSimulated`), kept out of every KPI and
+never shown to real staff.
 **Where AI is used and what it sends:** <https://aoz.orangecat.ch/ki-datenschutz>.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

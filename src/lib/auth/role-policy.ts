@@ -80,6 +80,8 @@ export interface StaffCapabilities {
   role: StaffRole
   scope: StaffScopeId
   isSystemAdmin: boolean
+  /** A demo persona of the simulated world (`User.isSimulated`). See SIMULATED_WITHHELD. */
+  isSimulated?: boolean
 }
 
 /**
@@ -483,6 +485,18 @@ function grantsPermission(role: StaffRole, permission: string): boolean {
   return (ROLE_PERMISSIONS[role] as readonly string[]).includes(permission)
 }
 
+// ── S5 platform ──
+/**
+ * What a demo persona (`/demo`, `User.isSimulated`) never holds, whatever its
+ * role or admin flag: the system permissions. Staff accounts, the algorithm
+ * weights and imports are the REAL organisation's configuration and are not
+ * split by world, and /demo is opened by one shared access code — so the Admin
+ * persona sees everything in the simulated world but cannot invite, deactivate
+ * or hand out claim links for real colleagues. No new permission is added for
+ * S5: issuing a client's claim link rides on `residents:write`.
+ */
+export const SIMULATED_WITHHELD: readonly string[] = [...SYSTEM_ADMIN_PERMISSIONS]
+
 /**
  * May this person do this?
  *
@@ -500,6 +514,9 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   if (subject === NARROWEST_CAPABILITIES) {
     return UNIVERSAL_PERMISSIONS.includes(permission)
   }
+
+  // ── S5 platform ── A demo persona never configures the REAL organisation.
+  if (subject.isSimulated && SIMULATED_WITHHELD.includes(permission)) return false
 
   // Administration holds everything, including the two kinds no role holds.
   if (subject.isSystemAdmin) {

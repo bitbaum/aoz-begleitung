@@ -122,6 +122,13 @@ export const PUBLIC_ROUTES = [
   '/api/auth',
   '/api/health',
   '/api/cron',
+  // ── S5 platform ── The /demo door (404 unless DEMO_ACCESS_CODE is set; its
+  // own access code and rate limit gate it) and the unsubscribe page + its
+  // one-click endpoint (a signed token, no login: RFC 8058).
+  '/demo',
+  '/api/demo',
+  '/abmelden',
+  '/api/notifications/unsubscribe',
 ]
 
 /** The landing page a stranger sees at the bare domain. */

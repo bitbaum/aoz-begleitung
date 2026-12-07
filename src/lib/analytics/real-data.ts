@@ -14,6 +14,13 @@
  * client with no labour-market contact and no German level recorded, so the
  * more of them exist, the worse the service looks.
  *
+ * SIMULATED rows (2026-12, `isSimulated` on Resident and HousingUnit) are left
+ * out by exactly the same rule: the simulated world behind /demo is invented
+ * people in invented flats, and nobody is serving them. A /demo persona's own
+ * work queues are the mirror image — they show the simulated world and leave
+ * the real one out (`loadPlaceholderScope(viewer)`); the pilot KPIs never pass
+ * a viewer and so always count the real organisation only.
+ *
  * History: until 2026-10-01 this module also excluded an invented demo world
  * (DEMO- flats, demo-prefixed residents, re-seeded nightly). Measured
  * 2026-09-03, seven of eight interpersonal incidents in 180 days were demo and
@@ -31,9 +38,11 @@
 
 import { db } from '@/lib/db'
 
-/** The placeholder residents to leave out, by id. */
+/** The placeholder (and out-of-world) residents and units to leave out, by id. */
 export interface PlaceholderScope {
   residentIds: ReadonlySet<string>
+  /** Units of the other world (simulated ones, for everybody real). */
+  housingUnitIds?: ReadonlySet<string>
 }
 
 export const EMPTY_PLACEHOLDER_SCOPE: PlaceholderScope = { residentIds: new Set() }
@@ -41,11 +50,15 @@ export const EMPTY_PLACEHOLDER_SCOPE: PlaceholderScope = { residentIds: new Set(
 /** Anything that may carry a resident — placements, learning records, check-ins. */
 export interface MaybePlaceholderRow {
   residentId?: string | null
+  /** Rows about a flat (incidents, maintenance) carry the unit instead. */
+  housingUnitId?: string | null
 }
 
 /** Keep this row in the pilot's numbers? */
 export function isRealRow(row: MaybePlaceholderRow, scope: PlaceholderScope): boolean {
-  return !(row.residentId && scope.residentIds.has(row.residentId))
+  if (row.residentId && scope.residentIds.has(row.residentId)) return false
+  if (row.housingUnitId && scope.housingUnitIds?.has(row.housingUnitId)) return false
+  return true
 }
 
 /** Filter a collection down to the rows about people actually being served. */
@@ -75,15 +88,43 @@ export function servedRows<T>(
 }
 
 /**
- * Load the placeholder ids once per analytics request.
- *
- * Selects ids and the flag only — nothing here reaches a UI.
+ * Which rows a viewer's queues (or, with no viewer, the pilot's KPIs) leave
+ * out: placeholders always, and every row of the OTHER world — simulated rows
+ * for everybody real, real rows for a /demo persona. Pure, so the rule is a
+ * test; `loadPlaceholderScope` feeds it the flags.
  */
-export async function loadPlaceholderScope(): Promise<PlaceholderScope> {
-  const residents = await db.query.resident.findMany({
-    columns: { id: true, isPlaceholder: true },
-  })
+export function scopeFromFlags(
+  residents: ReadonlyArray<{ id: string; isPlaceholder: boolean; isSimulated?: boolean | null }>,
+  units: ReadonlyArray<{ id: string; isSimulated?: boolean | null }>,
+  viewer?: { isSimulated?: boolean } | null,
+): PlaceholderScope {
+  const world = viewer?.isSimulated === true
   return {
-    residentIds: new Set(residents.filter((r) => r.isPlaceholder).map((r) => r.id)),
+    residentIds: new Set(
+      residents
+        .filter((r) => r.isPlaceholder || (r.isSimulated === true) !== world)
+        .map((r) => r.id),
+    ),
+    housingUnitIds: new Set(
+      units.filter((u) => (u.isSimulated === true) !== world).map((u) => u.id),
+    ),
   }
+}
+
+/**
+ * Load the scope once per analytics request. Without a viewer — every KPI —
+ * it is the real organisation's numbers.
+ *
+ * Selects ids and flags only — nothing here reaches a UI.
+ */
+export async function loadPlaceholderScope(
+  viewer?: { isSimulated?: boolean } | null,
+): Promise<PlaceholderScope> {
+  const [residents, units] = await Promise.all([
+    db.query.resident.findMany({
+      columns: { id: true, isPlaceholder: true, isSimulated: true },
+    }),
+    db.query.housingUnit.findMany({ columns: { id: true, isSimulated: true } }),
+  ])
+  return scopeFromFlags(residents, units, viewer)
 }

@@ -56,7 +56,6 @@ describe('brand presets', () => {
         householdMoney: false,
         householdVotes: false,
         householdPrimaryNav: false,
-        codeFirstLogin: false,
         matchingFastDefault: true,
         // Safeguarding, not preference: AOZ provisions every identity through
         // intake. @see auth/__tests__/household-aoz-gate.test.ts

@@ -291,6 +291,7 @@ async function staffIdentity(
       scope: true,
       isSystemAdmin: true,
       siteAccess: true,
+      isSimulated: true,
     },
     with: { unitAccess: { columns: { housingUnitId: true } } },
   })
@@ -306,13 +307,14 @@ async function staffIdentity(
     assignedUnitIds:
       row.siteAccess === 'ALL_UNITS' ? [] : (row.unitAccess ?? []).map((r) => r.housingUnitId),
     impersonatorId,
+    isSimulated: row.isSimulated,
   }
 }
 
 async function residentIdentity(residentId: string): Promise<AuthResident | null> {
   const row = await db.query.resident.findFirst({
     where: eq(resident.id, residentId),
-    columns: { id: true, code: true },
+    columns: { id: true, code: true, isSimulated: true },
   })
   return row ?? null
 }

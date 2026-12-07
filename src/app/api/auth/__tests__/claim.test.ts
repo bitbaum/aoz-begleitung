@@ -67,7 +67,7 @@ describe('/api/auth/claim', () => {
   })
 
   it('claims the account with the code behind the link and signs in', async () => {
-    mockTake.mockResolvedValue({ id: 'inv1', code: 'AOZ-SIMON1' })
+    mockTake.mockResolvedValue({ id: 'inv1', side: 'staff', actorId: 'u1', code: 'AOZ-SIMON1' })
     mockRegister.mockResolvedValue({ success: true, identities: { staff: { id: 'u1' } } })
     mockEstablish.mockResolvedValue({ success: true, type: 'staff', roles: ['staff'] })
     const { POST } = await import('../claim/route')
@@ -90,12 +90,12 @@ describe('/api/auth/claim', () => {
   })
 
   it('releases the link when the account step fails, so the person can retry', async () => {
-    mockTake.mockResolvedValue({ id: 'inv1', code: 'AOZ-SIMON1' })
+    mockTake.mockResolvedValue({ id: 'inv1', side: 'staff', actorId: 'u1', code: 'AOZ-SIMON1' })
     mockRegister.mockResolvedValue({ success: false, error: 'E-Mail vergeben' })
     const { POST } = await import('../claim/route')
     const res = await POST(req('/api/auth/claim', 'POST', VALID))
     expect(res.status).toBe(400)
-    expect(mockRelease).toHaveBeenCalledWith('inv1')
+    expect(mockRelease).toHaveBeenCalledWith(expect.objectContaining({ id: 'inv1', side: 'staff' }))
   })
 
   it('validates input before touching the link', async () => {

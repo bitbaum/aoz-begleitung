@@ -6,6 +6,7 @@
  * drizzle's `relationName`, pinned on both sides.
  */
 import { relations } from 'drizzle-orm/relations'
+import { residentClaimInvite } from './schema-platform'
 import {
   account,
   activity,
@@ -759,5 +760,15 @@ export const claimInviteRelations = relations(claimInvite, ({ one }) => ({
   user: one(user, {
     fields: [claimInvite.userId],
     references: [user.id],
+  }),
+}))
+
+// ── S5 platform ── resident claim links (schema-platform.ts). One-sided: the
+// resident and user relation lists stay untouched so other streams' blocks
+// merge cleanly.
+export const residentClaimInviteRelations = relations(residentClaimInvite, ({ one }) => ({
+  resident: one(resident, {
+    fields: [residentClaimInvite.residentId],
+    references: [resident.id],
   }),
 }))

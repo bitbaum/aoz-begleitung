@@ -10,6 +10,8 @@ import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
+import { DemoBanner } from '@/components/simulation/DemoBanner'
+import { createTranslator } from '@/lib/i18n'
 import { getCurrentUser } from '@/lib/auth'
 import { hasResidentSession } from '@/lib/portal-auth'
 import { deskFor } from '@/lib/config/roles'
@@ -22,6 +24,9 @@ export const metadata: Metadata = {
     default: APP_LABELS.name,
   },
 }
+
+/** Staff chrome is German; the demo banner's words live in the dictionary block. */
+const demoT = createTranslator('de')
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
@@ -46,6 +51,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <ImpersonationBanner
           viewingAsName={user.name}
           roleLabel={ROLE_LABELS[user.role] ?? user.role}
+        />
+      )}
+      {/* A /demo persona: simulated, and says so before anything else. */}
+      {user.isSimulated && (
+        <DemoBanner
+          text={demoT('demo.banner.staff').replace(
+            '«0»',
+            user.isSystemAdmin ? 'Admin' : (ROLE_LABELS[user.role] ?? user.role),
+          )}
+          endLabel={demoT('demo.end')}
         />
       )}
       <a href="#admin-main" className="skip-link">

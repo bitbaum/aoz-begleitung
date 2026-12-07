@@ -42,8 +42,6 @@ export interface BrandFeatures {
   householdVotes: boolean
   /** Pin chores / expenses / apartment on the portal tab bar. */
   householdPrimaryNav: boolean
-  /** Code-first login (printed/SMS code). Email stays available as the other door. */
-  codeFirstLogin: boolean
   /** Open matching in compact Top-3 mode. */
   matchingFastDefault: boolean
   /**
@@ -87,11 +85,6 @@ const AOZ_FEATURES: BrandFeatures = {
   householdMoney: false,
   householdVotes: false,
   householdPrimaryNav: false,
-  // Email and password open first. A code is still a valid door — every issued
-  // code keeps working and the toggle is one tap away — but leading with a
-  // form that demands a string nobody can guess makes the product look shut to
-  // anyone arriving without a piece of paper.
-  codeFirstLogin: false,
   matchingFastDefault: true,
   // See the field docs: a public identity-minting door into a database of
   // asylum seekers' records is not a feature this brand may have.
@@ -104,7 +97,6 @@ const WG_FEATURES: BrandFeatures = {
   householdMoney: true,
   householdVotes: true,
   householdPrimaryNav: true,
-  codeFirstLogin: false,
   matchingFastDefault: false,
   // A WG deployment IS one flat, and the person signing up lives in it. This
   // is what makes the product usable without an administrator to issue codes.

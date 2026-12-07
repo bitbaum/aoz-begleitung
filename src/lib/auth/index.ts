@@ -72,6 +72,8 @@ export interface AuthUser extends StaffCapabilities, SiteCapabilities {
 export interface AuthResident {
   id: string
   code: string
+  /** A simulated client (`Resident.isSimulated`): the /demo Klient*in persona. */
+  isSimulated?: boolean
 }
 
 export type LoginByCodeResult =
@@ -105,6 +107,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       scope: true,
       isSystemAdmin: true,
       siteAccess: true,
+      isSimulated: true,
     },
     // Only the ids, and only when they can matter. An ALL_UNITS viewer —
     // everyone, until somebody is deliberately narrowed — carries an empty
@@ -139,6 +142,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     // this particular session was opened, and the session is exactly what the
     // token describes. There is nowhere else it could be read from.
     impersonatorId: payload[IMPERSONATION_CLAIM] ?? null,
+    isSimulated: row.isSimulated,
   }
 }
 

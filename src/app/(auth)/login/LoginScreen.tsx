@@ -1,13 +1,11 @@
 import { Suspense } from 'react'
-import Link from 'next/link'
 import { authLabelsFor } from '@bitbaum/accountkit/auth'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { SignInForm } from '@/components/auth/AuthForms'
 import { aozMethods } from '@/lib/auth/methods'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
-import { BRAND } from '@/lib/config/brand'
 import { loginPath, type PublicLocaleId } from '@/lib/config/public-locales'
-import { LOGIN_COPY, LOGIN_LABELS } from '@/lib/constants/labels'
+import { LOGIN_COPY } from '@/lib/constants/labels'
 import { LoginForm } from './LoginForm'
 
 export type LoginSearchParams = { from?: string; error?: string; verified?: string }
@@ -21,9 +19,10 @@ function landing(from: string | undefined): string {
 
 /**
  * Sign-in, in one public language. With AUTH_RUNTIME=accountkit it is
- * AccountKit's SignInForm with every method this deployment offers and AOZ's
- * personal code as its code door (a domain credential): `/login?code=…`, the
- * link invitations send, signs in at once. It lands on `from`, or on `/`, which
+ * AccountKit's SignInForm with the methods this deployment offers (Google via
+ * the shared sign-in broker, email + password, sign-in link, passkeys). There
+ * is NO code door: login codes were retired as a way in (2026-12) and a person
+ * without an account gets a personal claim link instead. It lands on `from`, or on `/`, which
  * sends staff to their dashboard and residents to the portal (proxy.ts).
  * Without the shared runtime the legacy screen answers, in German.
  *
@@ -66,23 +65,7 @@ export function LoginScreen({
           next={landing(from)}
           signInPath={loginPath(locale)}
           initialError={Boolean(error) && verified === undefined}
-          signUpLink={
-            <Link
-              href="/register"
-              className="inline-flex items-center min-h-[44px] font-medium text-ui-text underline underline-offset-2"
-            >
-              {copy.registerLink}
-            </Link>
-          }
-          codeDoor={{
-            open: copy.useCode,
-            label: copy.code,
-            placeholder: LOGIN_LABELS.codePlaceholder,
-            hint: copy.codeHint,
-            uppercase: true,
-            param: 'code',
-            first: BRAND.features.codeFirstLogin,
-          }}
+          signUpLink={<p className="text-sm text-ui-muted">{copy.noAccount}</p>}
         />
       </div>
       <p className="mt-6 text-center text-xs text-ui-muted">{copy.help}</p>

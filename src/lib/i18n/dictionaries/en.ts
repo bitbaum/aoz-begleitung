@@ -119,6 +119,38 @@ export const en: Dictionary = {
   'nav.skipToContent': 'Skip to content',
   'nav.mainNavigation': 'Main navigation',
   'nav.switchToAdmin': 'Go to staff area',
+  // ── S5 platform ── /demo personas, the client expiry reminder email and
+  // its unsubscribe page (formal address).
+  'demo.banner.client': 'Demo: client (simulated person)',
+  'demo.banner.staff': 'Demo: «0» (simulated person)',
+  'demo.end': 'End demo',
+  'demo.title': 'Demo',
+  'demo.subtitle':
+    'See exactly what each role sees — in a simulated organisation with invented people.',
+  'demo.code': 'Access code',
+  'demo.unlock': 'Open',
+  'demo.wrongCode': 'This code is not correct.',
+  'demo.rateLimited': 'Too many attempts. Please wait a moment.',
+  'demo.personas': 'Who would you like to sign in as?',
+  'demo.signInAs': 'Sign in as «0»',
+  'demo.simulatedNote':
+    'Every person and flat here is invented. Real clients are not visible in the demo.',
+  'demo.noPersonas': 'The simulated organisation has not been set up yet.',
+  'notify.expiry.subject': 'A reminder from your portal',
+  'notify.expiry.preheader': 'A date in your portal expires soon.',
+  'notify.expiry.heading': 'Due soon',
+  'notify.expiry.insurance': 'Your insurance expires on «0». Please remember to renew it.',
+  'notify.expiry.permit': 'Your permit expires on «0». Please remember to renew it.',
+  'notify.expiry.action': 'View in the portal',
+  'notify.expiry.reason':
+    'You are receiving this email because you entered this expiry date in your portal.',
+  'notify.unsubscribe': 'Unsubscribe from these reminders',
+  'unsubscribe.title': 'Unsubscribe from emails',
+  'unsubscribe.confirm': 'Would you like to stop receiving these emails?',
+  'unsubscribe.button': 'Unsubscribe',
+  'unsubscribe.done': 'Done. You will no longer receive these emails.',
+  'unsubscribe.invalid': 'This link is not valid.',
+  // ── end S5 platform ──
   'help.officeHours': 'Office hours: «0» and «1»',
   'help.channel.conflict.label': 'Conflicts (disagreements, noise)',
   'help.channel.conflict.value': 'Housing team (Fachbereich Wohnen)',
