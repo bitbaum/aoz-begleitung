@@ -6,6 +6,8 @@ import { PageHeader } from '@/components/ui/Page'
 import { formatRelativeDate } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
 import { TransferActions } from './TransferActions'
+import { CancelTransferButton } from './CancelTransferButton'
+import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import {
   TRANSFER_REQUEST_STATUS_LABELS,
   TRANSFER_ACTION_LABELS,
@@ -171,12 +173,24 @@ function TransferRequestCard({ request }: { request: TransferRequestData }) {
       {/* An approved request whose resident never moved is unfinished work,
           not history — keep the handoff into matching visible on the card. */}
       {request.status === 'APPROVED' && (
-        <Link
-          href={`/matching?resident=${request.resident.id}`}
-          className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
-        >
-          {TRANSFER_ACTION_LABELS.approvedNextStep} →
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4">
+          {/* The move itself, closing the request as COMPLETED. */}
+          {request.currentPlacement && (
+            <Link
+              href={`/transfer-requests/complete?request=${request.id}`}
+              className="btn-primary inline-flex min-h-[44px] items-center px-4 text-sm"
+            >
+              {COMPLETE_TRANSFER_LABELS.open}
+            </Link>
+          )}
+          <Link
+            href={`/matching?resident=${request.resident.id}`}
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+          >
+            {TRANSFER_ACTION_LABELS.approvedNextStep} →
+          </Link>
+          <CancelTransferButton requestId={request.id} />
+        </div>
       )}
     </div>
   )

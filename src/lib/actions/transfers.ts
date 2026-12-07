@@ -1,8 +1,29 @@
 'use server'
 
-import { db, transferRequest } from '@/lib/db'
-import { and, desc, eq } from 'drizzle-orm'
+import {
+  db,
+  housingUnit,
+  isUniqueViolation,
+  placement,
+  placementSpot,
+  transferRequest,
+} from '@/lib/db'
+import { and, desc, eq, inArray, ne } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { z } from 'zod'
+import { idSchema } from '@/lib/validation/schemas'
+import { EndReasonSchema } from '@/lib/validation'
+import { moveResidentTx } from '@/lib/housing-ops/move'
+import { auditMoveOutInspection } from '@/lib/housing-ops/audit'
+import {
+  MOVE_PLAN_ERROR_TEXT,
+  NewUnitInputSchema,
+  CANCELLABLE_TRANSFER_STATUSES,
+  canCompleteTransferRequest,
+  newUnitRows,
+  planMoves,
+} from '@/lib/housing-ops/transfer'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
@@ -98,4 +119,266 @@ export async function approveTransferRequest(input: ReviewTransferRequestInput) 
 
 export async function denyTransferRequest(input: ReviewTransferRequestInput) {
   return reviewTransferRequest(input, 'DENIED')
+}
+
+// ── S3 housing ops ── carrying a move out, and withdrawing a request.
+//
+// Approval used to be the end of the road: a status changed, nobody moved, and
+// nothing ever wrote COMPLETED or CANCELLED. `completeTransfer` runs the move
+// itself — one person, or a household together into one unit — optionally into
+// a unit created on the way, and closes the request in the same transaction.
+
+export interface CompleteTransferState {
+  ok?: boolean
+  error?: string
+}
+
+const CompleteTransferSchema = z.object({
+  requestId: idSchema.optional(),
+  targetUnitId: idSchema.optional(),
+  transferReason: EndReasonSchema,
+  notes: z.string().trim().max(2000).optional(),
+})
+
+export async function completeTransfer(
+  _previous: CompleteTransferState,
+  formData: FormData,
+): Promise<CompleteTransferState> {
+  const user = await requireStaffAuth()
+  if (!hasPermission(user, 'placements:write')) {
+    return { error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
+  }
+  const field = (name: string) => {
+    const value = formData.get(name)
+    return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+  }
+  const parsed = CompleteTransferSchema.safeParse({
+    requestId: field('requestId'),
+    targetUnitId: field('targetUnitId'),
+    transferReason: field('transferReason') ?? 'REQUEST',
+    notes: field('notes'),
+  })
+  if (!parsed.success) return { error: 'Die Angaben sind unvollständig.' }
+  const { requestId, transferReason, notes } = parsed.data
+
+  // Movers: `move:<placementId>` = the chosen spot ('' = next free one).
+  const requested = [...formData.keys()]
+    .filter((key) => key.startsWith('move:'))
+    .map((key) => ({
+      placementId: key.slice('move:'.length),
+      targetSpotId: (formData.get(key) as string) || null,
+    }))
+    .filter((move) => idSchema.safeParse(move.placementId).success)
+
+  const newUnit =
+    field('newUnitCode') !== undefined
+      ? NewUnitInputSchema.safeParse({
+          code: field('newUnitCode'),
+          address: field('newUnitAddress'),
+          rooms: field('newUnitRooms'),
+        })
+      : null
+  if (newUnit && !newUnit.success) {
+    return { error: newUnit.error.issues[0]?.message ?? 'Neue Unterkunft: Angaben fehlen.' }
+  }
+  if (!newUnit && !parsed.data.targetUnitId) return { error: 'Bitte eine Zielunterkunft wählen.' }
+
+  if (requestId) {
+    const request = await db.query.transferRequest.findFirst({
+      where: eq(transferRequest.id, requestId),
+      columns: { status: true, currentPlacementId: true },
+    })
+    if (!request) return { error: ERROR_MESSAGES.TRANSFER_REQUEST_NOT_FOUND }
+    if (!canCompleteTransferRequest(request.status)) {
+      return { error: 'Nur eine genehmigte Anfrage kann umgesetzt werden.' }
+    }
+    // The person who asked is always among the movers.
+    if (
+      request.currentPlacementId &&
+      !requested.some((m) => m.placementId === request.currentPlacementId)
+    ) {
+      return { error: 'Die anfragende Person muss mitziehen.' }
+    }
+  }
+
+  let result: {
+    targetUnitId: string
+    createdUnitId: string | null
+    moved: {
+      residentId: string
+      placementId: string
+      fromHousingUnitId: string
+      inspectionId: string | null
+    }[]
+  }
+  try {
+    result = await db.transaction(async (tx) => {
+      let targetUnitId = parsed.data.targetUnitId ?? ''
+      let createdUnitId: string | null = null
+      if (newUnit?.success) {
+        const rows = newUnitRows(newUnit.data)
+        const [unit] = await tx
+          .insert(housingUnit)
+          .values(rows.unit)
+          .returning({ id: housingUnit.id })
+        await tx
+          .insert(placementSpot)
+          .values(rows.spots.map((spot) => ({ ...spot, housingUnitId: unit.id })))
+        targetUnitId = unit.id
+        createdUnitId = unit.id
+      }
+
+      const freeSpots = await tx.query.placementSpot.findMany({
+        where: and(
+          eq(placementSpot.housingUnitId, targetUnitId),
+          eq(placementSpot.status, 'AVAILABLE'),
+          ne(placementSpot.type, 'ROOM'),
+        ),
+        columns: { id: true },
+        orderBy: (spot, { asc }) => [asc(spot.code)],
+      })
+      const plan = planMoves(
+        requested,
+        freeSpots.map((spot) => spot.id),
+      )
+      if (!plan.ok) throw new TransferPlanError(MOVE_PLAN_ERROR_TEXT[plan.error])
+
+      const moved = []
+      for (const move of plan.moves) {
+        const current = await tx.query.placement.findFirst({
+          where: eq(placement.id, move.placementId),
+          columns: { residentId: true },
+        })
+        if (!current)
+          throw new TransferPlanError('Eine ausgewählte Platzierung gibt es nicht mehr.')
+        const done = await moveResidentTx(
+          tx,
+          {
+            currentPlacementId: move.placementId,
+            residentId: current.residentId,
+            targetHousingUnitId: targetUnitId,
+            targetSpotId: move.targetSpotId,
+            transferReason,
+            notes,
+          },
+          user.id,
+        )
+        moved.push({
+          residentId: current.residentId,
+          placementId: move.placementId,
+          fromHousingUnitId: done.fromHousingUnitId,
+          inspectionId: done.moveOutInspectionId,
+        })
+      }
+
+      if (requestId) {
+        const closed = await tx
+          .update(transferRequest)
+          .set({
+            status: 'COMPLETED',
+            targetUnitId,
+            reviewedBy: user.id,
+            reviewedAt: new Date(),
+          })
+          .where(and(eq(transferRequest.id, requestId), eq(transferRequest.status, 'APPROVED')))
+          .returning({ id: transferRequest.id })
+        if (closed.length === 0) throw new TransferPlanError('Anfrage wurde bereits bearbeitet')
+      }
+      return { targetUnitId, createdUnitId, moved }
+    })
+  } catch (error) {
+    if (error instanceof TransferPlanError) return { error: error.message }
+    if (
+      error instanceof Error &&
+      /not found|not available|cannot be transferred/.test(error.message)
+    ) {
+      return {
+        error: 'Ein Platz oder eine Platzierung hat sich inzwischen geändert. Bitte neu laden.',
+      }
+    }
+    if (isUniqueViolation(error)) return { error: ERROR_MESSAGES.UNIT_CODE_EXISTS }
+    logger.errorWithCause('Failed to complete transfer', error, { requestId })
+    return { error: ERROR_MESSAGES.TRANSFER_ERROR }
+  }
+
+  if (result.createdUnitId) {
+    await logAudit({
+      action: 'CREATE',
+      entity: 'HOUSING_UNIT',
+      entityId: result.createdUnitId,
+      userId: user.id,
+      reason: 'Beim Umzug neu erfasst',
+    })
+  }
+  for (const move of result.moved) {
+    await logAudit({
+      action: 'TRANSFER',
+      entity: 'PLACEMENT',
+      entityId: move.placementId,
+      userId: user.id,
+      changes: {
+        residentId: move.residentId,
+        fromHousingUnitId: move.fromHousingUnitId,
+        toHousingUnitId: result.targetUnitId,
+        transferReason,
+        together: result.moved.length > 1,
+      },
+      reason: notes,
+    })
+    await auditMoveOutInspection(move.inspectionId, move.placementId, user.id)
+    revalidatePath(`/residents/${move.residentId}`)
+    revalidatePath(`/housing/${move.fromHousingUnitId}`)
+  }
+  if (requestId) {
+    await logAudit({
+      action: 'UPDATE',
+      entity: 'TRANSFER_REQUEST',
+      entityId: requestId,
+      userId: user.id,
+      changes: { status: 'COMPLETED', toHousingUnitId: result.targetUnitId },
+    })
+  }
+
+  revalidatePath('/transfer-requests')
+  revalidatePath('/placements')
+  revalidatePath('/inspections')
+  revalidatePath(`/housing/${result.targetUnitId}`)
+  redirect(`/housing/${result.targetUnitId}?transferred=true`)
+}
+
+class TransferPlanError extends Error {}
+
+export async function cancelTransferRequest(
+  input: ReviewTransferRequestInput,
+): Promise<{ success: boolean; error?: string }> {
+  const user = await requireStaffAuth()
+  if (!hasPermission(user, 'placements:write')) {
+    return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
+  }
+  const updated = await db
+    .update(transferRequest)
+    .set({
+      status: 'CANCELLED',
+      staffNotes: input.staffNotes,
+      reviewedBy: user.id,
+      reviewedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(transferRequest.id, input.requestId),
+        inArray(transferRequest.status, [...CANCELLABLE_TRANSFER_STATUSES]),
+      ),
+    )
+    .returning({ id: transferRequest.id })
+  if (updated.length === 0) return { success: false, error: 'Anfrage wurde bereits bearbeitet' }
+
+  await logAudit({
+    action: 'UPDATE',
+    entity: 'TRANSFER_REQUEST',
+    entityId: input.requestId,
+    userId: user.id,
+    changes: { status: 'CANCELLED', staffNotes: input.staffNotes },
+  })
+  revalidatePath('/transfer-requests')
+  return { success: true }
 }

@@ -29,7 +29,8 @@ describe('the seat map is one mapping, not two', () => {
     // Two roles have no seat, for OPPOSITE reasons, and both must stay
     // seatless: ADMIN works every domain, LIEGENSCHAFTEN works none — the Liegenschaften lead
     // is responsible for the buildings, never for a person's care.
-    const SEATLESS: readonly string[] = ['ADMIN', 'LIEGENSCHAFTEN']
+    // INSPEKTION is an external contractor: no seat, no caseload.
+    const SEATLESS: readonly string[] = ['ADMIN', 'LIEGENSCHAFTEN', 'INSPEKTION']
 
     for (const role of STAFF_ROLES) {
       if (SEATLESS.includes(role)) {

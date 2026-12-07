@@ -752,6 +752,32 @@ export const en: Dictionary = {
   'dashboard.onboarding.browseHousingHint': 'See where you are staying.',
 
   'housing.subtitle': 'Accommodation that matches your preferences',
+  // ── S3 housing ops ── an announced inspection visit (who comes when and
+  // why, read live from the booking) and the newcomer's move-in checklist.
+  'housing.inspection.title': 'Announced visit',
+  'housing.inspection.intro': 'A visit to your flat is planned.',
+  'housing.inspection.when': 'When',
+  'housing.inspection.who': 'Who',
+  'housing.inspection.why': 'Why',
+  'housing.inspection.whoUnknown': 'A specialist working for the housing team',
+  'housing.inspection.access':
+    'Please make sure the rooms are accessible. If you have questions, please contact your support worker.',
+  'housing.inspection.kind.MOVE_OUT': 'Inspection of a room that has become free',
+  'housing.inspection.kind.MOVE_IN': 'Handover when someone moves in',
+  'housing.inspection.kind.PERIODIC_ELECTRICAL': 'Check of the electrical installations',
+  'housing.inspection.kind.PERIODIC_FIRE_SAFETY': 'Fire safety check',
+  'housing.inspection.kind.PERIODIC_GENERAL': 'Check of the condition of the flat',
+  'housing.inspection.kind.OTHER': 'Inspection of the flat',
+  'housing.moveIn.title': 'Welcome to your new home',
+  'housing.moveIn.intro': 'These steps are part of your move.',
+  'housing.moveIn.done': 'Done',
+  'housing.moveIn.open': 'Still open',
+  'housing.moveIn.go': 'Open',
+  'housing.moveIn.item.houseRules': 'Read and confirm the house rules',
+  'housing.moveIn.item.choreRota': 'See your tasks in the chore rota',
+  'housing.moveIn.item.keys': 'Receive your keys',
+  'housing.moveIn.item.welcome': 'Welcome and introduction',
+  'housing.moveIn.item.moveInInspection': 'Handover of the flat',
   'preferences.subtitle': 'This information helps us find suitable housemates',
   'decisions.title': 'House decisions',
   'decisions.noPlacement':

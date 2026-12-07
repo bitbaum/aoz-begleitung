@@ -878,6 +878,32 @@ export const de = {
   'dashboard.onboarding.browseHousingHint': 'Sehen Sie sich an, wo Sie untergebracht sind.',
 
   'housing.subtitle': 'Unterkünfte, die zu Ihren Einstellungen passen',
+  // ── S3 housing ops ── an announced inspection visit (who comes when and
+  // why, read live from the booking) and the newcomer's move-in checklist.
+  'housing.inspection.title': 'Angekündigter Besuch',
+  'housing.inspection.intro': 'In Ihrer Wohnung ist ein Besuch geplant.',
+  'housing.inspection.when': 'Wann',
+  'housing.inspection.who': 'Wer',
+  'housing.inspection.why': 'Weshalb',
+  'housing.inspection.whoUnknown': 'Eine Fachperson im Auftrag der Liegenschaften',
+  'housing.inspection.access':
+    'Bitte sorgen Sie dafür, dass die Räume zugänglich sind. Bei Fragen wenden Sie sich an Ihre Betreuung.',
+  'housing.inspection.kind.MOVE_OUT': 'Abnahme eines frei gewordenen Zimmers',
+  'housing.inspection.kind.MOVE_IN': 'Übergabe bei einem Einzug',
+  'housing.inspection.kind.PERIODIC_ELECTRICAL': 'Kontrolle der Elektroinstallationen',
+  'housing.inspection.kind.PERIODIC_FIRE_SAFETY': 'Kontrolle des Brandschutzes',
+  'housing.inspection.kind.PERIODIC_GENERAL': 'Kontrolle des Zustands der Wohnung',
+  'housing.inspection.kind.OTHER': 'Kontrolle der Wohnung',
+  'housing.moveIn.title': 'Willkommen in Ihrer neuen Wohnung',
+  'housing.moveIn.intro': 'Diese Schritte gehören zu Ihrem Einzug.',
+  'housing.moveIn.done': 'Erledigt',
+  'housing.moveIn.open': 'Noch offen',
+  'housing.moveIn.go': 'Öffnen',
+  'housing.moveIn.item.houseRules': 'Hausregeln lesen und bestätigen',
+  'housing.moveIn.item.choreRota': 'Ihre Aufgaben im Ämtliplan ansehen',
+  'housing.moveIn.item.keys': 'Schlüssel erhalten',
+  'housing.moveIn.item.welcome': 'Begrüssung und Einführung',
+  'housing.moveIn.item.moveInInspection': 'Übergabe der Wohnung',
   'preferences.subtitle': 'Diese Angaben helfen uns, passende Mitbewohner zu finden',
   'decisions.title': 'Beschlüsse im Haus',
   'decisions.noPlacement':

@@ -57,6 +57,10 @@ export type AuditEntity =
   | 'LEARNING_RECORD'
   // A house event cancelled or deleted by staff.
   | 'HOUSE_EVENT'
+  // ── S3 housing ops ── an inspection created, scheduled, submitted or
+  // cancelled, and a ticked/unticked move-in checklist item.
+  | 'INSPECTION'
+  | 'MOVE_IN_CHECKLIST'
 
 interface AuditLogEntry {
   action: AuditAction

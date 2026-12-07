@@ -35,7 +35,13 @@
  */
 
 export type StaffRole =
-  'ADMIN' | 'BETREUUNG' | 'SOZIALARBEIT' | 'JOBCOACH' | 'FREIWILLIGENARBEIT' | 'LIEGENSCHAFTEN'
+  | 'ADMIN'
+  | 'BETREUUNG'
+  | 'SOZIALARBEIT'
+  | 'JOBCOACH'
+  | 'FREIWILLIGENARBEIT'
+  | 'LIEGENSCHAFTEN'
+  | 'INSPEKTION'
 
 export const STAFF_ROLES: readonly StaffRole[] = [
   'ADMIN',
@@ -44,11 +50,35 @@ export const STAFF_ROLES: readonly StaffRole[] = [
   'JOBCOACH',
   'FREIWILLIGENARBEIT',
   'LIEGENSCHAFTEN',
+  'INSPEKTION',
 ] as const
 
 export function isStaffRole(value: string): value is StaffRole {
   return (STAFF_ROLES as readonly string[]).includes(value)
 }
+
+// ── S3 housing ops ──
+/**
+ * External inspectors (electricians, the move-out check, fire safety). They are
+ * contractors, not colleagues: they open the inspections ASSIGNED TO THEM and
+ * the address of the unit, and nothing else — no residents, no other unit, no
+ * dashboard. So the role is not on the team invite form (Liegenschaften
+ * creates them from /inspections), no scope or system flag ever widens it, and
+ * its one verb is held by nobody else — an all-domains Betreuerin must not get
+ * a "Meine Inspektionen" entry she has no inspections behind.
+ */
+export const CONTRACTOR_ROLE = 'INSPEKTION' as const satisfies StaffRole
+export const CONTRACTOR_PERMISSIONS = ['inspections:assigned'] as const
+/**
+ * The roles colleagues hold — every role but the contractor. Invariants about
+ * "every staff member" (everyone reads the dashboard, administration holds
+ * every verb) are about these; the contractor is deliberately outside them.
+ */
+export const EMPLOYEE_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
+  (role) => role !== CONTRACTOR_ROLE,
+)
+/** Running inspections: the queue, scheduling, inspector accounts. */
+const INSPECTIONS_MANAGE = 'inspections:manage'
 
 /**
  * Roles a NEW account may be given.
@@ -58,7 +88,7 @@ export function isStaffRole(value: string): value is StaffRole {
  * and `isSystemAdmin`, which can be given to any role.
  */
 export const ASSIGNABLE_STAFF_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
-  (role) => role !== 'ADMIN',
+  (role) => role !== 'ADMIN' && role !== CONTRACTOR_ROLE,
 )
 
 export const STAFF_SCOPES = ['OWN_DOMAIN', 'ALL_DOMAINS'] as const
@@ -369,6 +399,7 @@ export const ROLE_PERMISSIONS = {
     // Drafting help. About writing prose, not about clients — this role describes
     // units and maintenance work like everyone else describes their own.
     'ai:assist',
+    INSPECTIONS_MANAGE,
   ],
   FREIWILLIGENARBEIT: [
     'dashboard:read',
@@ -391,12 +422,15 @@ export const ROLE_PERMISSIONS = {
     'ai:assist',
     CAREER_DOCUMENTS_READ,
   ],
+  // Holds only CONTRACTOR_PERMISSIONS, granted in `hasPermission` below.
+  INSPEKTION: [],
 } as const
 
 export type StaffPermission =
   | (typeof ROLE_PERMISSIONS)[StaffRole][number]
   | (typeof SYSTEM_ADMIN_PERMISSIONS)[number]
   | (typeof COMPLAINT_PERMISSIONS)[number]
+  | (typeof CONTRACTOR_PERMISSIONS)[number]
 
 /**
  * The narrowest possible subject, derived rather than named.
@@ -499,6 +533,14 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   // spread copy falls back to the role, which is the older, wider behaviour.
   if (subject === NARROWEST_CAPABILITIES) {
     return UNIVERSAL_PERMISSIONS.includes(permission)
+  }
+
+  // ── S3 housing ops ── A contractor holds exactly the contractor verbs,
+  // whatever the row says about scope or system administration. Nobody else
+  // holds them: they are in no role's list and not in ALL_PERMISSIONS
+  // (pinned by housing-ops/__tests__/contractor-role.test.ts).
+  if (subject.role === CONTRACTOR_ROLE) {
+    return (CONTRACTOR_PERMISSIONS as readonly string[]).includes(permission)
   }
 
   // Administration holds everything, including the two kinds no role holds.
