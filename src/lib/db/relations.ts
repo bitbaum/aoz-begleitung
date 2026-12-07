@@ -57,6 +57,7 @@ import {
   user,
   vote,
 } from './schema'
+import { careerProfile } from './schema-career'
 
 export const residentRelations = relations(resident, ({ one, many }) => ({
   photo: one(residentPhoto),
@@ -759,5 +760,15 @@ export const claimInviteRelations = relations(claimInvite, ({ one }) => ({
   user: one(user, {
     fields: [claimInvite.userId],
     references: [user.id],
+  }),
+}))
+
+// ── S2 career ──
+// Only the profile → resident side. Readers query `careerProfile` by
+// residentId directly, so `residentRelations` stays untouched.
+export const careerProfileRelations = relations(careerProfile, ({ one }) => ({
+  resident: one(resident, {
+    fields: [careerProfile.residentId],
+    references: [resident.id],
   }),
 }))

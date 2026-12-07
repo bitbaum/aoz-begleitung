@@ -2583,6 +2583,14 @@ export const residentDocument = pgTable(
     mimeType: text().notNull(),
     sizeBytes: integer().notNull(),
     uploadedByUserId: text(),
+    /**
+     * Who put the file here. A client uploads their own CV from the portal;
+     * `uploadedByUserId` alone cannot say so, because it is also null once
+     * the staff account that uploaded a file is deleted. The client may
+     * remove what they uploaded, and their consent setting governs whether
+     * staff see it. @see lib/career/access.ts
+     */
+    uploadedByKind: residentOrStaff().default('STAFF').notNull(),
   },
   (table) => [
     index('ResidentDocument_residentId_createdAt_idx').using(
@@ -2971,3 +2979,6 @@ export const surveyResponse = pgTable(
       .onDelete('cascade'),
   ],
 )
+
+// Career profile (stream S2).
+export * from './schema-career'

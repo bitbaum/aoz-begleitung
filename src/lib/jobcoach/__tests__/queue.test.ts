@@ -6,14 +6,18 @@ import {
   buildJobQueue,
   hasLabourMarketContact,
   isAwaitingAnswer,
+  goalNotInContact,
   signalsFor,
   type JobApplicationInput,
+  type JobCareerInput,
   type JobClientInput,
 } from '../queue'
 import type { ApplicationStageId } from '@/lib/config/opportunities'
 import { INTEGRATION_PRINCIPLES } from '@/lib/config/job-integration-docs'
 
 const NOW = new Date('2026-09-02T09:00:00Z')
+/** No client in these cases has a career profile. */
+const NO_CAREERS = new Map()
 const daysAgo = (d: number) => new Date(NOW.getTime() - d * 24 * 60 * 60 * 1000)
 
 /** A thread a coach opened, or one they have since picked up. */
@@ -59,7 +63,7 @@ describe('the production case this was built from', () => {
    */
   it('a newly registered job-seeker with nothing arranged is not "nothing to do"', () => {
     const waiting = client({ createdAt: daysAgo(NO_CONTACT_GRACE_DAYS + 1) })
-    const queue = buildJobQueue([waiting], NOW)
+    const queue = buildJobQueue([waiting], NOW, NO_CAREERS)
 
     expect(queue.length).toBeGreaterThan(0)
     expect(queue[0]).toMatchObject({ residentId: 'r1', name: 'Max M' })
@@ -68,7 +72,7 @@ describe('the production case this was built from', () => {
   it('names the person, so the dashboard can too', () => {
     // The old screen did not mention the client at all. A count alone would
     // reproduce that: "1 Aufgabe" tells a coach nothing about whom.
-    const queue = buildJobQueue([client({ createdAt: daysAgo(30) })], NOW)
+    const queue = buildJobQueue([client({ createdAt: daysAgo(30) })], NOW, NO_CAREERS)
     expect(queue.every((row) => row.name === 'Max M')).toBe(true)
   })
 })
@@ -250,7 +254,7 @@ describe('the queue as a whole', () => {
       applications: [staffApp('STARTED')],
       learningRecords: [{ kind: 'COURSE', status: 'IN_PROGRESS', updatedAt: daysAgo(2) }],
     })
-    expect(buildJobQueue([c], NOW)).toEqual([])
+    expect(buildJobQueue([c], NOW, NO_CAREERS)).toEqual([])
   })
 
   it('emits one row per signal, so two problems are two pieces of work', () => {
@@ -260,7 +264,7 @@ describe('the queue as a whole', () => {
         { kind: 'COURSE', status: 'IN_PROGRESS', updatedAt: daysAgo(STALLED_RECORD_DAYS + 5) },
       ],
     })
-    const queue = buildJobQueue([c], NOW)
+    const queue = buildJobQueue([c], NOW, NO_CAREERS)
     expect(queue).toHaveLength(2)
     expect(queue.map((r) => r.signal).sort()).toEqual(
       ['NO_LABOUR_MARKET_CONTACT', 'STALLED_RECORD'].sort(),
@@ -268,7 +272,7 @@ describe('the queue as a whole', () => {
   })
 
   it('an empty caseload produces an empty queue, not an error', () => {
-    expect(buildJobQueue([], NOW)).toEqual([])
+    expect(buildJobQueue([], NOW, NO_CAREERS)).toEqual([])
   })
 
   it('puts the person waiting for a reply first, whatever order the rows arrive in', () => {
@@ -285,7 +289,7 @@ describe('the queue as a whole', () => {
     })
     const waiting = client({ residentId: 'waiting', name: 'B', applications: [unanswered()] })
 
-    expect(buildJobQueue([stalled, waiting], NOW)[0]).toMatchObject({
+    expect(buildJobQueue([stalled, waiting], NOW, NO_CAREERS)[0]).toMatchObject({
       residentId: 'waiting',
       signal: 'INTEREST_UNANSWERED',
     })
@@ -304,9 +308,10 @@ describe('every signal traces to a principle marked as acted upon', () => {
   })
 
   it('documented-only principles raise nothing, and say so', () => {
-    // Recognition, post-start support and stated job goals all matter and are
-    // NOT detectable from the data the product holds. Claiming otherwise is
-    // the failure this test exists to prevent.
+    // Recognition and post-start support matter and are NOT detectable from
+    // the data the product holds. Claiming otherwise is the failure this test
+    // exists to prevent. (Stated goals became detectable with the career
+    // profile — see "stated goals" below.)
     const documented = INTEGRATION_PRINCIPLES.filter((p) => p.status === 'documented')
     expect(documented.length).toBeGreaterThan(0)
     for (const principle of documented) {
@@ -321,5 +326,91 @@ describe('every signal traces to a principle marked as acted upon', () => {
         sources: true,
       })
     }
+  })
+})
+
+describe('stated goals (career profile)', () => {
+  /** A live thread a coach opened, at a place whose task mix says what the work is. */
+  const at = (taskMix: JobApplicationInput['taskMix']): JobApplicationInput => ({
+    ...staffApp('APPLIED'),
+    taskMix,
+  })
+  const wantsOffice: JobCareerInput = { supportLevel: 'WITH_A_COACH', goalTasks: ['OFFICE'] }
+
+  it('flags contact that, by its own statement, is about something else', () => {
+    const c = client({ applications: [at({ KITCHEN: 'MOST', CLEANING: 'SOME' })] })
+    expect(signalsFor(c, NOW, wantsOffice)).toEqual(['GOAL_NOT_IN_CONTACT'])
+  })
+
+  it('stays silent when any contact gives a goal a real share', () => {
+    const c = client({ applications: [at({ KITCHEN: 'MOST' }), at({ OFFICE: 'SOME' })] })
+    expect(goalNotInContact(c, wantsOffice)).toBe(false)
+    // LITTLE is not a real share: still flagged.
+    expect(
+      goalNotInContact(client({ applications: [at({ OFFICE: 'LITTLE' })] }), wantsOffice),
+    ).toBe(true)
+  })
+
+  it('never reads an unknown task mix as a mismatch', () => {
+    expect(goalNotInContact(client({ applications: [at(null)] }), wantsOffice)).toBe(false)
+    expect(goalNotInContact(client({ applications: [staffApp('APPLIED')] }), wantsOffice)).toBe(
+      false,
+    )
+  })
+
+  it('stays silent with a work record — we cannot know what that job was', () => {
+    const c = client({
+      applications: [at({ KITCHEN: 'MOST' })],
+      learningRecords: [{ kind: 'EMPLOYMENT', status: 'IN_PROGRESS', updatedAt: daysAgo(1) }],
+    })
+    expect(goalNotInContact(c, wantsOffice)).toBe(false)
+  })
+
+  it('needs stated goals: no profile, or goals withheld, raise nothing', () => {
+    const c = client({ applications: [at({ KITCHEN: 'MOST' })] })
+    expect(signalsFor(c, NOW)).toEqual([])
+    expect(signalsFor(c, NOW, { supportLevel: 'ON_MY_OWN', goalTasks: [] })).toEqual([])
+  })
+
+  it('an unanswered interest still takes the slot', () => {
+    const c = client({ applications: [unanswered(), at({ KITCHEN: 'MOST' })] })
+    expect(signalsFor(c, NOW, wantsOffice)).toEqual(['INTEREST_UNANSWERED'])
+  })
+})
+
+describe('sorted by the help asked for', () => {
+  const idle = (residentId: string) =>
+    client({ residentId, name: residentId, createdAt: daysAgo(NO_CONTACT_GRACE_DAYS + 1) })
+
+  it('puts clients who asked for a coach first within a signal, and labels every row', () => {
+    const careers = new Map<string, JobCareerInput>([
+      ['alone', { supportLevel: 'ON_MY_OWN', goalTasks: [] }],
+      ['check', { supportLevel: 'WITH_A_CHECK', goalTasks: [] }],
+    ])
+    const queue = buildJobQueue([idle('alone'), idle('check'), idle('none')], NOW, careers)
+    expect(queue.map((row) => [row.residentId, row.supportLevel])).toEqual([
+      ['none', 'WITH_A_COACH'],
+      ['check', 'WITH_A_CHECK'],
+      ['alone', 'ON_MY_OWN'],
+    ])
+  })
+
+  it('never lets the support level outrank the signal order', () => {
+    const careers = new Map<string, JobCareerInput>([
+      ['coach', { supportLevel: 'WITH_A_COACH', goalTasks: [] }],
+      ['alone', { supportLevel: 'ON_MY_OWN', goalTasks: [] }],
+    ])
+    const waiting = client({ residentId: 'alone', name: 'alone', applications: [unanswered()] })
+    expect(buildJobQueue([idle('coach'), waiting], NOW, careers)[0]).toMatchObject({
+      residentId: 'alone',
+      signal: 'INTEREST_UNANSWERED',
+    })
+  })
+
+  it('choosing to search alone does not remove anyone from the queue', () => {
+    const careers = new Map<string, JobCareerInput>([
+      ['alone', { supportLevel: 'ON_MY_OWN', goalTasks: [] }],
+    ])
+    expect(buildJobQueue([idle('alone')], NOW, careers)).toHaveLength(1)
   })
 })

@@ -10,6 +10,8 @@ import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 interface PhotoUploaderProps {
   resident: { id: string; code: string; displayName: string | null }
   photoVersion: string | null
+  /** The page to return to after a change — the career page keeps its reader. */
+  returnTo?: string
 }
 
 /**
@@ -46,7 +48,11 @@ async function resizeToAvatar(file: File): Promise<Blob> {
   }
 }
 
-export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
+export function PhotoUploader({
+  resident,
+  photoVersion,
+  returnTo = '/portal/profile',
+}: PhotoUploaderProps) {
   const router = useRouter()
   const t = useT()
   const errorText = useResidentError()
@@ -73,7 +79,7 @@ export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
         setError(errorText(body.error))
         return
       }
-      router.push('/portal/profile?photoUpdated=true')
+      router.push(`${returnTo}?photoUpdated=true`)
     } catch {
       setError(t('error.generic'))
     } finally {
@@ -91,7 +97,7 @@ export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
         setError(errorText(body.error))
         return
       }
-      router.push('/portal/profile?photoRemoved=true')
+      router.push(`${returnTo}?photoRemoved=true`)
     } catch {
       setError(t('error.generic'))
     } finally {

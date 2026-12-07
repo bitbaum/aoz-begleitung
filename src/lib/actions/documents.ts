@@ -14,6 +14,8 @@ import {
   isDocumentCategory,
   type DocumentCategoryId,
 } from '@/lib/config/documents'
+import { documentVisibleToStaff } from '@/lib/career/access'
+import { loadCareerConsent } from '@/lib/career/data'
 
 export type ResidentDocumentSummary = {
   id: string
@@ -24,6 +26,8 @@ export type ResidentDocumentSummary = {
   sizeBytes: number
   createdAt: Date
   uploadedByName: string | null
+  /** RESIDENT for a CV the client uploaded from the portal. */
+  uploadedByKind: 'RESIDENT' | 'STAFF'
 }
 
 /**
@@ -48,21 +52,29 @@ export async function listResidentDocuments(
       mimeType: true,
       sizeBytes: true,
       createdAt: true,
+      uploadedByKind: true,
     },
     with: { uploadedBy: { columns: { name: true } } },
     orderBy: [desc(residentDocument.createdAt)],
   })
 
-  return rows.map((row) => ({
-    id: row.id,
-    category: (isDocumentCategory(row.category) ? row.category : 'OTHER') as DocumentCategoryId,
-    title: row.title,
-    fileName: row.fileName,
-    mimeType: row.mimeType,
-    sizeBytes: row.sizeBytes,
-    createdAt: row.createdAt,
-    uploadedByName: row.uploadedBy?.name ?? null,
-  }))
+  // A CV the client uploaded is withheld when they turned sharing off.
+  // @see lib/career/access.ts
+  const consent = await loadCareerConsent(residentId)
+
+  return rows
+    .filter((row) => documentVisibleToStaff(row, consent))
+    .map((row) => ({
+      id: row.id,
+      category: (isDocumentCategory(row.category) ? row.category : 'OTHER') as DocumentCategoryId,
+      title: row.title,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      createdAt: row.createdAt,
+      uploadedByName: row.uploadedBy?.name ?? null,
+      uploadedByKind: row.uploadedByKind,
+    }))
 }
 
 export async function uploadResidentDocument(
