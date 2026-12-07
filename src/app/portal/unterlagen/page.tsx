@@ -1,7 +1,16 @@
 import type { Metadata } from 'next'
 
-import { db, clientHealthContact, clientInsurance, clientPermit, resident } from '@/lib/db'
-import { desc, eq } from 'drizzle-orm'
+import {
+  db,
+  clientHealthContact,
+  clientInsurance,
+  clientPermit,
+  directoryEntry,
+  resident,
+} from '@/lib/db'
+import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { HEALTH_CONTACT_KINDS, INSURANCE_KINDS } from '@/lib/config/directory'
+import { directoryKindLabel } from '@/lib/i18n/community-labels'
 
 import { ClientFactsBoard } from '@/components/portal/ClientFactsBoard'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -33,7 +42,7 @@ export default async function PortalDocumentsPage() {
   })
   if (!me) return null
 
-  const [insurances, contacts, permit] = await Promise.all([
+  const [insurances, contacts, permit, directoryRows] = await Promise.all([
     db.query.clientInsurance.findMany({
       where: eq(clientInsurance.residentId, me.id),
       orderBy: [desc(clientInsurance.createdAt)],
@@ -45,7 +54,29 @@ export default async function PortalDocumentsPage() {
     db.query.clientPermit.findFirst({
       where: eq(clientPermit.residentId, me.id),
     }),
+    // S4: what a client may pick instead of typing. Public fields only.
+    db.query.directoryEntry.findMany({
+      where: and(
+        eq(directoryEntry.active, true),
+        inArray(directoryEntry.kind, [...HEALTH_CONTACT_KINDS, ...INSURANCE_KINDS]),
+      ),
+      columns: { id: true, kind: true, name: true, phone: true, address: true, town: true },
+      orderBy: [asc(directoryEntry.name)],
+    }),
   ])
+  const toOption = (row: (typeof directoryRows)[number]) => ({
+    id: row.id,
+    name: row.name,
+    kindLabel: directoryKindLabel(t, row.kind),
+    phone: row.phone,
+    address: [row.address, row.town].filter(Boolean).join(', ') || null,
+  })
+  const healthOptions = directoryRows
+    .filter((row) => (HEALTH_CONTACT_KINDS as readonly string[]).includes(row.kind))
+    .map(toOption)
+  const insurerOptions = directoryRows
+    .filter((row) => (INSURANCE_KINDS as readonly string[]).includes(row.kind))
+    .map(toOption)
 
   return (
     <ClientFactsBoard
@@ -96,7 +127,12 @@ export default async function PortalDocumentsPage() {
           OTHER: t('documents.permitOther'),
           UNSPECIFIED: t('documents.permitUnspecified'),
         },
+        directoryPick: t('directory.pickLabel'),
+        directoryNone: t('directory.pickNone'),
+        directoryHint: t('directory.pickHint'),
       }}
+      healthOptions={healthOptions}
+      insurerOptions={insurerOptions}
       insurances={insurances.map((row) => ({
         id: row.id,
         insurerName: row.insurerName,

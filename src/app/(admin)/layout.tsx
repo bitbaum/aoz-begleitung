@@ -10,7 +10,8 @@ import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
+import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
@@ -28,6 +29,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const hasPortalAccess = await hasResidentSession()
 
   if (!user) {
+    // S4: a tandem volunteer is signed in but is not staff — send them to
+    // their own area rather than round the login form forever.
+    if (await getCurrentVolunteer()) redirect(TANDEM_VOLUNTEER_HOME)
     redirect('/login')
   }
 

@@ -25,6 +25,8 @@ const EXPECTED: Record<Exclude<StaffRole, 'ADMIN'>, boolean> = {
   JOBCOACH: false,
   FREIWILLIGENARBEIT: false,
   LIEGENSCHAFTEN: false,
+  // S4: a tandem volunteer holds nothing but its own tandems.
+  TANDEM: false,
 }
 
 describe('survey permissions', () => {

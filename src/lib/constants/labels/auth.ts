@@ -32,6 +32,8 @@ export const ROLE_LABELS: Record<string, string> = {
   // Runs the buildings, holds no caseload. Named for the stock, not for a
   // care domain — which is the whole reason the role exists.
   LIEGENSCHAFTEN: 'Liegenschaften',
+  // S4: a vetted volunteer — not staff. @see role-policy.ts "S4 community"
+  TANDEM: 'Tandem-Freiwillige*r',
 }
 
 /**

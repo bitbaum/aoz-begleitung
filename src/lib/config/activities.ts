@@ -1,4 +1,4 @@
-import { Activity, BookOpen, HeartHandshake, Languages, Palette, Users } from 'lucide-react'
+import { Activity, BookOpen, HeartHandshake, Languages, Laptop, Palette, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export const ACTIVITY_CATEGORY_VALUES = [
@@ -8,8 +8,20 @@ export const ACTIVITY_CATEGORY_VALUES = [
   'COMMUNITY',
   'FAMILY',
   'SUPPORT',
+  'DIGITAL',
 ] as const
-export const ACTIVITY_COST_VALUES = ['FREE', 'REDUCED', 'PAID'] as const
+/**
+ * S4 Freizeit: FREE / UNDER_10 / DISCOUNT_CARD / PAID are the ones staff pick.
+ * REDUCED predates them and stays valid for existing rows (enum values are
+ * only ever added).
+ */
+export const ACTIVITY_COST_VALUES = [
+  'FREE',
+  'UNDER_10',
+  'DISCOUNT_CARD',
+  'PAID',
+  'REDUCED',
+] as const
 export const ACTIVITY_STATUS_VALUES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORY_VALUES)[number]
@@ -35,7 +47,21 @@ export type ActivityRecord = {
   highlight: boolean
   createdByUserId: string | null
   updatedByUserId: string | null
+  town: string | null
+  languages: string[]
+  discountCards: string[]
+  suggestedByResidentId: string | null
 }
+
+/**
+ * Discount cards an offer may accept. Proper names — not translated.
+ * Domain configuration: another city lists its own.
+ */
+export const DISCOUNT_CARDS = [
+  { id: 'KULTURLEGI', name: 'KulturLegi' },
+  { id: 'ZUERICH_PASS', name: 'Zürich Pass' },
+] as const
+export type DiscountCardId = (typeof DISCOUNT_CARDS)[number]['id']
 
 export const ACTIVITY_CATEGORY_LABELS: Record<ActivityCategory, string> = {
   SPORT: 'Sport',
@@ -44,6 +70,7 @@ export const ACTIVITY_CATEGORY_LABELS: Record<ActivityCategory, string> = {
   COMMUNITY: 'Gemeinschaft',
   FAMILY: 'Familie',
   SUPPORT: 'Unterstützung',
+  DIGITAL: 'Digitale Kompetenzen',
 }
 
 export const ACTIVITY_CATEGORY_ICONS: Record<ActivityCategory, LucideIcon> = {
@@ -53,18 +80,23 @@ export const ACTIVITY_CATEGORY_ICONS: Record<ActivityCategory, LucideIcon> = {
   COMMUNITY: Users,
   FAMILY: HeartHandshake,
   SUPPORT: BookOpen,
+  DIGITAL: Laptop,
 }
 
 export const ACTIVITY_COST_LABELS: Record<ActivityCost, string> = {
   FREE: 'Kostenlos',
-  REDUCED: 'Vergünstigt',
+  UNDER_10: 'Unter CHF 10',
+  DISCOUNT_CARD: 'Mit Ermässigungskarte',
   PAID: 'Kostenpflichtig',
+  REDUCED: 'Vergünstigt',
 }
 
 export const ACTIVITY_COST_BADGES: Record<ActivityCost, string> = {
   FREE: 'badge-active',
-  REDUCED: 'badge-pending',
+  UNDER_10: 'badge-active',
+  DISCOUNT_CARD: 'badge-pending',
   PAID: 'badge-info',
+  REDUCED: 'badge-pending',
 }
 
 export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {

@@ -57,6 +57,12 @@ export type AuditEntity =
   | 'LEARNING_RECORD'
   // A house event cancelled or deleted by staff.
   | 'HOUSE_EVENT'
+  // S4 community: the directory, and the tandem lifecycle (registration,
+  // vetting, proposals, consent, ending). Never a reason for ending.
+  | 'DIRECTORY_ENTRY'
+  | 'TANDEM_VOLUNTEER'
+  | 'TANDEM_REQUEST'
+  | 'TANDEM'
 
 interface AuditLogEntry {
   action: AuditAction

@@ -13,7 +13,7 @@ import {
   rolesWithPermission,
   isSystemAdminPermission,
 } from '../permission-descriptions'
-import { ROLE_PERMISSIONS, STAFF_ROLES } from '@/lib/auth/role-policy'
+import { ROLE_PERMISSIONS, WORK_ROLES } from '@/lib/auth/role-policy'
 
 const ALL_PERMISSIONS = Object.values(ROLE_PERMISSIONS)
   .flatMap((list) => [...(list as readonly string[])])
@@ -45,7 +45,8 @@ describe('permission descriptions', () => {
     expect(isSystemAdminPermission('users:manage')).toBe(true)
     expect(isSystemAdminPermission('residents:read')).toBe(false)
     // Every role can read the dashboard, so every role must appear here.
-    expect(rolesWithPermission('dashboard:read').sort()).toEqual([...STAFF_ROLES].sort())
+    // Every WORKING role — a TANDEM volunteer has no dashboard.
+    expect(rolesWithPermission('dashboard:read').sort()).toEqual([...WORK_ROLES].sort())
   })
 
   it('every permission is reachable by SOMEBODY — a role, or an administrator', () => {

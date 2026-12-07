@@ -35,7 +35,13 @@
  */
 
 export type StaffRole =
-  'ADMIN' | 'BETREUUNG' | 'SOZIALARBEIT' | 'JOBCOACH' | 'FREIWILLIGENARBEIT' | 'LIEGENSCHAFTEN'
+  | 'ADMIN'
+  | 'BETREUUNG'
+  | 'SOZIALARBEIT'
+  | 'JOBCOACH'
+  | 'FREIWILLIGENARBEIT'
+  | 'LIEGENSCHAFTEN'
+  | 'TANDEM'
 
 export const STAFF_ROLES: readonly StaffRole[] = [
   'ADMIN',
@@ -44,6 +50,7 @@ export const STAFF_ROLES: readonly StaffRole[] = [
   'JOBCOACH',
   'FREIWILLIGENARBEIT',
   'LIEGENSCHAFTEN',
+  'TANDEM',
 ] as const
 
 export function isStaffRole(value: string): value is StaffRole {
@@ -58,7 +65,9 @@ export function isStaffRole(value: string): value is StaffRole {
  * and `isSystemAdmin`, which can be given to any role.
  */
 export const ASSIGNABLE_STAFF_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
-  (role) => role !== 'ADMIN',
+  // TANDEM is not a colleague: volunteer accounts are only ever created by
+  // activating a vetted volunteer (lib/tandem), never from the staff form.
+  (role) => role !== 'ADMIN' && role !== 'TANDEM',
 )
 
 export const STAFF_SCOPES = ['OWN_DOMAIN', 'ALL_DOMAINS'] as const
@@ -251,6 +260,31 @@ const GOVERNANCE_CONFIRM = 'governance:confirm'
 const SURVEYS_READ = 'surveys:read'
 const SURVEYS_WRITE = 'surveys:write'
 
+// ── S4 community ──
+//
+// The directory (B12): every role may READ it — "which dentist speaks
+// Tigrinya?" is asked at every desk. Curating it belongs to the care roles,
+// not to Liegenschaften.
+//
+// Tandem (B15): `tandem:coordinate` vets volunteers, suggests pairs and ends a
+// tandem — the volunteering coordination's job. `tandem:own` is the ONLY verb
+// a TANDEM account holds: its own tandems, the first name and what the client
+// chose to share. A TANDEM account never reaches anything else — not through
+// a role list, not through ALL_DOMAINS, not through isSystemAdmin (see
+// `hasPermission`), and `getCurrentUser()` does not even return it as staff.
+const DIRECTORY_READ = 'directory:read'
+const DIRECTORY_WRITE = 'directory:write'
+const TANDEM_COORDINATE = 'tandem:coordinate'
+const TANDEM_OWN = 'tandem:own'
+const S4_DIRECTORY_CURATORS = [DIRECTORY_READ, DIRECTORY_WRITE] as const
+
+export function isVolunteerRole(role: StaffRole): boolean {
+  return role === 'TANDEM'
+}
+
+/** Verbs only a volunteer holds — never part of what administration holds. */
+const VOLUNTEER_PERMISSIONS: readonly string[] = [TANDEM_OWN]
+
 export const ROLE_PERMISSIONS = {
   // Legacy. Equivalent to BETREUUNG; what made it special now lives in `scope`
   // and `isSystemAdmin`, which the migration set on every existing ADMIN row.
@@ -265,6 +299,8 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
   BETREUUNG: [
     ...OPERATIONAL,
@@ -273,6 +309,7 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    ...S4_DIRECTORY_CURATORS,
   ],
   SOZIALARBEIT: [
     'dashboard:read',
@@ -299,6 +336,7 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    ...S4_DIRECTORY_CURATORS,
   ],
   JOBCOACH: [
     'dashboard:read',
@@ -325,6 +363,7 @@ export const ROLE_PERMISSIONS = {
     CAREER_DOCUMENTS_WRITE,
     // Permits only, and only for clients they hold — see policy.ts.
     CLIENT_FACTS_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   /**
    * Runs the buildings, not a caseload.
@@ -369,6 +408,7 @@ export const ROLE_PERMISSIONS = {
     // Drafting help. About writing prose, not about clients — this role describes
     // units and maintenance work like everyone else describes their own.
     'ai:assist',
+    DIRECTORY_READ,
   ],
   FREIWILLIGENARBEIT: [
     'dashboard:read',
@@ -390,7 +430,11 @@ export const ROLE_PERMISSIONS = {
     // before placing someone, but the CV is the job coach's working document.
     'ai:assist',
     CAREER_DOCUMENTS_READ,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
+  // A vetted volunteer. One verb. @see "S4 community" above.
+  TANDEM: [TANDEM_OWN],
 } as const
 
 export type StaffPermission =
@@ -454,7 +498,15 @@ export const ALL_PERMISSIONS: readonly StaffPermission[] = Array.from(
     ...SYSTEM_ADMIN_PERMISSIONS,
     ...COMPLAINT_PERMISSIONS,
   ]),
-)
+  // S4: an administrator is not a volunteer — `tandem:own` is not theirs.
+).filter((permission) => !VOLUNTEER_PERMISSIONS.includes(permission))
+
+/**
+ * S4: the roles of people who WORK here — every role except the volunteer.
+ * Invariants about "every staff role" (a dashboard, a seat, dashboard:read)
+ * are about these; a TANDEM account is deliberately outside all of them.
+ */
+export const WORK_ROLES: readonly StaffRole[] = STAFF_ROLES.filter((role) => !isVolunteerRole(role))
 
 /**
  * The reach a subject actually has. System administration reaches every
@@ -493,6 +545,12 @@ function grantsPermission(role: StaffRole, permission: string): boolean {
  *  - otherwise the answer is their own domain's verbs.
  */
 export function hasPermission(subject: StaffCapabilities, permission: string): boolean {
+  // S4: a volunteer holds its own role's verbs and nothing else — checked
+  // FIRST, so neither a stored ALL_DOMAINS nor an isSystemAdmin flag on a
+  // TANDEM row can widen it. And no staff role holds `tandem:own`, so a
+  // coordinator cannot "be" a volunteer either.
+  if (isVolunteerRole(subject.role)) return grantsPermission(subject.role, permission)
+  if (permission === TANDEM_OWN) return false
   // The expired-session stand-in gets the intersection of every role, never
   // its own role's list. Compared by identity because it is a singleton and
   // every call site passes it through unchanged (`user ?? NARROWEST`); a

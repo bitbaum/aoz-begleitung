@@ -99,6 +99,17 @@ export function loginPath(locale: PublicLocaleId): string {
 export const LOCALISED_LOGIN_ROUTES: string[] = PREFIXED_LOCALE_IDS.map(loginPath)
 
 /**
+ * S4: where the public tandem registration lives — `/mitmachen` in German,
+ * `/<lang>/mitmachen` otherwise. Same shape as the landing page, same reason
+ * the middleware reads it from here.
+ */
+export function mitmachenPath(locale: PublicLocaleId): string {
+  return locale === PUBLIC_DEFAULT_LOCALE ? '/mitmachen' : `/${locale}/mitmachen`
+}
+
+export const MITMACHEN_ROUTES: string[] = PUBLIC_LOCALE_IDS.map(mitmachenPath)
+
+/**
  * Which public language a URL is in, read from its first segment.
  *
  * For chrome that wraps pages it does not own (the public layout, the account

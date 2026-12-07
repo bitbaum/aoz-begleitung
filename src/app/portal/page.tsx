@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import {
   db,
+  portalTourDismissal,
   resident as residentTable,
   placement,
   maintenanceRequest,
@@ -45,6 +46,7 @@ import Link from 'next/link'
 import { listPendingSurveys } from '@/lib/surveys/invitations'
 import { surveyTextsForClient } from '@/lib/surveys/display'
 import { PortalSurveyCard } from '@/components/portal/PortalSurveyCard'
+import { PortalTour } from '@/components/portal/PortalTour'
 
 export const dynamic = 'force-dynamic'
 
@@ -196,6 +198,11 @@ export default async function ResidentPortal() {
     listMyMarketplacePosts(),
     listPendingSurveys(resident.id),
   ])
+  // S4 first-run tour (B14): shown until this resident closes it.
+  const tourDismissed = await db.query.portalTourDismissal.findFirst({
+    where: eq(portalTourDismissal.residentId, resident.id),
+    columns: { residentId: true },
+  })
 
   return (
     <div>
@@ -211,6 +218,8 @@ export default async function ResidentPortal() {
           <ResidentAvatar resident={resident} photoVersion={resident.photo?.updatedAt} />
         </Link>
       </div>
+
+      {!tourDismissed ? <PortalTour t={t} /> : null}
 
       {/* An open anonymous survey — first, because it closes. Gone once answered. */}
       <PortalSurveyCard

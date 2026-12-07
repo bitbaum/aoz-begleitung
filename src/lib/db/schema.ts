@@ -60,6 +60,8 @@ import {
   check,
   pgEnum,
 } from 'drizzle-orm/pg-core'
+// S4: read only inside lazy foreign-key builders. @see schema-community.ts
+import { directoryEntry } from './schema-community'
 
 // Prisma's `Bytes` -> Postgres bytea. drizzle-orm has no built-in bytea type.
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -75,8 +77,18 @@ export const activityCategory = pgEnum('ActivityCategory', [
   'COMMUNITY',
   'FAMILY',
   'SUPPORT',
+  // S4: computer and phone courses — the "digital skills" entry point (B14).
+  'DIGITAL',
 ])
-export const activityCost = pgEnum('ActivityCost', ['FREE', 'REDUCED', 'PAID'])
+// S4: UNDER_10 and DISCOUNT_CARD are the Freizeit filters (B13). REDUCED stays
+// for rows written before them; enum values are only ever added.
+export const activityCost = pgEnum('ActivityCost', [
+  'FREE',
+  'REDUCED',
+  'PAID',
+  'UNDER_10',
+  'DISCOUNT_CARD',
+])
 export const activityStatus = pgEnum('ActivityStatus', ['DRAFT', 'PUBLISHED', 'ARCHIVED'])
 export const ageRange = pgEnum('AgeRange', ['YOUNG_ADULT', 'ADULT', 'MIDDLE_AGED', 'SENIOR'])
 export const agreementStatus = pgEnum('AgreementStatus', [
@@ -371,6 +383,9 @@ export const staffRole = pgEnum('StaffRole', [
   // Runs the buildings rather than a caseload. The first role with no care
   // domain of its own besides retired ADMIN — see config/care.ts.
   'LIEGENSCHAFTEN',
+  // S4: a vetted tandem volunteer — neither staff nor client. Sees only their
+  // own tandems. @see role-policy.ts "S4 community"
+  'TANDEM',
 ])
 export const staffScope = pgEnum('StaffScope', ['OWN_DOMAIN', 'ALL_DOMAINS'])
 export const supportLevel = pgEnum('SupportLevel', ['STANDARD', 'ELEVATED', 'INTENSIVE'])
@@ -1210,8 +1225,29 @@ export const activity = pgTable(
     highlight: boolean().default(false).notNull(),
     createdByUserId: text(),
     updatedByUserId: text(),
+    // S4 Freizeit (B13). `website` is the link.
+    town: text(),
+    /** ISO 639-1 codes the offer is held in. Empty = not stated. */
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Ids from DISCOUNT_CARDS in config/activities.ts, e.g. KULTURLEGI. */
+    discountCards: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Set when a client suggested it; it lands as DRAFT for staff approval. */
+    suggestedByResidentId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.suggestedByResidentId],
+      foreignColumns: [resident.id],
+      name: 'Activity_suggestedByResidentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('Activity_endsAt_idx').using('btree', table.endsAt.asc().nullsLast()),
     index('Activity_status_category_idx').using(
       'btree',
@@ -2707,8 +2743,17 @@ export const clientInsurance = pgTable(
     reviewedBy: text(),
     reviewedAt: timestamp({ precision: 3, mode: 'date' }),
     staffNote: text(),
+    /** S4: picked from the directory. `insurerName` stays (expand, then contract). */
+    directoryEntryId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientInsurance_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('ClientInsurance_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
     index('ClientInsurance_status_idx').using('btree', table.status.asc().nullsLast()),
     index('ClientInsurance_validUntil_idx').using('btree', table.validUntil.asc().nullsLast()),
@@ -2755,8 +2800,17 @@ export const clientHealthContact = pgTable(
     reviewedBy: text(),
     reviewedAt: timestamp({ precision: 3, mode: 'date' }),
     staffNote: text(),
+    /** S4: picked from the directory. The free-text columns stay (expand, then contract). */
+    directoryEntryId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientHealthContact_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('ClientHealthContact_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
     index('ClientHealthContact_status_idx').using('btree', table.status.asc().nullsLast()),
     foreignKey({
@@ -2971,3 +3025,6 @@ export const surveyResponse = pgTable(
       .onDelete('cascade'),
   ],
 )
+
+// S4 community — directory, tandem, portal tour. @see schema-community.ts
+export * from './schema-community'

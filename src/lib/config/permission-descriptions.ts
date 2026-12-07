@@ -57,6 +57,11 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'import:write': 'Daten importieren',
   'complaints:read': 'Beschwerden über die Organisation einsehen',
   'complaints:respond': 'Beschwerden über die Organisation beantworten',
+  // S4 community
+  'directory:read': 'das Adressverzeichnis ansehen',
+  'directory:write': 'das Adressverzeichnis pflegen',
+  'tandem:coordinate': 'Tandem-Freiwillige prüfen und Tandems vorschlagen',
+  'tandem:own': 'die eigenen Tandems sehen (nur Freiwillige)',
 }
 
 /**
