@@ -91,7 +91,10 @@ describe('role policy smoke checks', () => {
     // quietly handed it to LIEGENSCHAFTEN the day that role was added.
     //
     // 30 since `surveys:read` / `surveys:write` (anonymous client surveys).
-    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(30)
+    //
+    // 31 since `career:read` (the client's career profile, under their consent).
+    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(31)
+    expect(ROLE_PERMISSIONS.ADMIN).toContain('career:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('governance:confirm')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('clientFacts:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('messages:read')

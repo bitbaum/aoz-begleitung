@@ -7,6 +7,8 @@ import { hasPermission, isStaffRole } from '@/lib/auth/role-policy'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { safeDownloadName } from '@/lib/config/documents'
+import { documentVisibleToStaff } from '@/lib/career/access'
+import { loadCareerConsent } from '@/lib/career/data'
 
 /**
  * Download one career document.
@@ -72,11 +74,17 @@ export async function GET(
         eq(residentDocument.id, params.documentId),
         eq(residentDocument.residentId, params.id),
       ),
-      columns: { fileName: true, mimeType: true },
+      columns: { fileName: true, mimeType: true, category: true, uploadedByKind: true },
       with: { blob: { columns: { data: true } } },
     })
 
     if (!document?.blob) return notFound
+
+    // A CV the client uploaded is theirs to withhold: with sharing off, staff
+    // get the same 404 as for a file that does not exist.
+    if (staff && !documentVisibleToStaff(document, await loadCareerConsent(params.id))) {
+      return notFound
+    }
 
     const asciiName = safeDownloadName(document.fileName)
     const encodedName = encodeURIComponent(document.fileName)

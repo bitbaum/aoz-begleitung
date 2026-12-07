@@ -31,6 +31,7 @@ const GREETING_BY_DAY_PART: Record<DayPart, 'greetingMorning' | 'greetingDay' | 
     evening: 'greetingEvening',
   }
 import { buildJobQueue, isAwaitingAnswer } from '@/lib/jobcoach/queue'
+import { careersForCaseload } from '@/lib/career/caseload'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { buildVolunteeringQueue } from '@/lib/volunteering/queue'
 import { staffInbox } from '@/lib/messaging/queries'
@@ -332,7 +333,9 @@ export default async function AdminDashboard() {
                   },
                   // Which desk answers the request: a Jobcoach answers work
                   // listings, Freiwilligenarbeit the rest.
-                  with: { opportunity: { columns: { kind: true } } },
+                  // `taskMix` lets the queue compare a place with the goals the
+                  // client stated. @see lib/jobcoach/queue.ts goalNotInContact
+                  with: { opportunity: { columns: { kind: true, taskMix: true } } },
                 },
               },
             },
@@ -424,18 +427,27 @@ export default async function AdminDashboard() {
       name: residentName(resident),
       createdAt: resident.createdAt,
       learningRecords: resident.learningRecords,
-      applications: resident.opportunityApplications.filter(
-        (application) =>
-          !isAwaitingAnswer(application) || seatKinds.includes(application.opportunity.kind),
-      ),
+      applications: resident.opportunityApplications
+        .filter(
+          (application) =>
+            !isAwaitingAnswer(application) || seatKinds.includes(application.opportunity.kind),
+        )
+        .map((application) => ({ ...application, taskMix: application.opportunity.taskMix })),
     }),
   )
+  // The help each client asked for, and — only where they shared their
+  // profile — the goals they stated. @see lib/career/caseload.ts
+  const caseloadCareers =
+    caseloadQueue === 'job'
+      ? await careersForCaseload(caseloadClients.map((client) => client.residentId))
+      : new Map()
 
   // One caseload, the signals of whichever domain the viewer works. The Freiwilligenarbeit coordinator's
   // questions are not the Jobcoach's — "has anyone answered them, and is anyone doing
   // anything with other people" rather than "have they reached the labour
   // market" — so the rows differ even though the fetch is identical.
-  const jobQueue = caseloadQueue === 'job' ? buildJobQueue(caseloadClients, now) : []
+  const jobQueue =
+    caseloadQueue === 'job' ? buildJobQueue(caseloadClients, now, caseloadCareers) : []
   const volunteeringQueue =
     caseloadQueue === 'volunteering' ? buildVolunteeringQueue(caseloadClients, now) : []
 

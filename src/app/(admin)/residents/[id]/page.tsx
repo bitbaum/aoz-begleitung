@@ -47,6 +47,7 @@ import { getEntityAuditLog } from '@/lib/audit'
 import { clientFactsForDossier } from '@/lib/client-facts/dossier'
 import { seatsForClient } from '@/lib/client-facts/access'
 import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
+import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
 import { inViewerWorld } from '@/lib/simulation/world'
@@ -106,6 +107,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const canWriteIncidents = staff ? hasPermission(staff, 'incidents:write') : false
   const canWriteLearning = staff ? hasPermission(staff, 'learning:write') : false
   const canReadDocuments = staff ? hasPermission(staff, 'documents:read') : false
+  const canReadCareer = staff ? hasPermission(staff, 'career:read') : false
   const canWriteDocuments = staff ? hasPermission(staff, 'documents:write') : false
   const canReadOpportunities = staff ? hasPermission(staff, 'opportunities:read') : false
   // «Platz vorschlagen» — the same verb as «Person zuordnen» on a listing.
@@ -541,6 +543,10 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 records={resident.learningRecords}
                 canWrite={canWriteLearning}
               />
+
+              {/* What the client wrote about their own goals and work, under
+                  their consent. Checks its own access. @see lib/career/access.ts */}
+              {staff && canReadCareer && <CareerPanel residentId={resident.id} viewer={staff} />}
             </>
           )}
 

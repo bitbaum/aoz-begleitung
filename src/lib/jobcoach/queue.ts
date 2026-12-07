@@ -1,6 +1,12 @@
 import type { ApplicationStageId } from '@/lib/config/opportunities'
 import type { LearningKindId } from '@/lib/config/learning'
 import {
+  DEFAULT_CAREER_SUPPORT_LEVEL,
+  supportLevelRank,
+  type CareerSupportLevelId,
+} from '@/lib/config/career'
+import type { TaskMixTaskId } from '@/lib/config/task-mix'
+import {
   awaitsAnswer,
   buildCareQueue,
   daysBetween,
@@ -30,7 +36,7 @@ import {
  * real work outstanding, and the queue cannot see it" — because the queue was
  * defined in another domain's vocabulary.
  *
- * ## Why these four signals and not others
+ * ## Why these five signals and not others
  *
  * Each maps to a principle in `config/job-integration-docs.ts` marked
  * `status: 'signal'`. Nothing here is a hunch:
@@ -48,11 +54,28 @@ import {
  *  - STALLED_RECORD — an IN_PROGRESS record nobody has touched. Not a
  *    judgement about the person; a record that has stopped moving is a record
  *    nobody is working.
+ *  - GOAL_NOT_IN_CONTACT — stated goals. The client named the kinds of work
+ *    they want (career profile, shared with the team), and every place they
+ *    are in contact with says, in its own task mix, that the work is mostly
+ *    something else. Both halves are written facts in the SAME vocabulary
+ *    (`TASK_MIX_TASKS`), so this compares two statements rather than
+ *    guessing: a listing whose task mix is unknown, or a work record (which
+ *    has none), makes the signal stay silent. Unknown is never "no match".
  *
  * Principles marked `documented` deliberately raise nothing: qualification
- * recognition, post-start support and stated job goals all matter, and the
- * product cannot currently detect them. Inventing a signal from data that does
- * not exist would be worse than the gap.
+ * recognition and post-start support matter, and the product cannot detect
+ * them. (Education entries now say whether a degree is recognised; turning
+ * that into a signal needs a rule for WHEN recognition should have started,
+ * which is a decision for the coaches, not a threshold to invent here.)
+ * Inventing a signal from data that does not exist would be worse than the gap.
+ *
+ * ## Sorted by the help asked for
+ *
+ * Within each signal, clients who asked for a coach come first, then those
+ * who asked for a check, then those searching on their own
+ * (`CAREER_SUPPORT_LEVELS`). Nobody leaves the queue for choosing to search
+ * alone — the row is still work — but coaching time goes where it is asked for.
+ * Each row carries the level, so the desk can say it.
  *
  * Pure. No Prisma, no dates read from the clock — `now` is passed in, so the
  * same input always produces the same queue.
@@ -63,6 +86,7 @@ export const JOB_SIGNAL_IDS = [
   'NO_LABOUR_MARKET_CONTACT',
   'COURSE_WITHOUT_WORK',
   'STALLED_RECORD',
+  'GOAL_NOT_IN_CONTACT',
 ] as const
 
 export type JobSignalId = (typeof JOB_SIGNAL_IDS)[number]
@@ -117,7 +141,33 @@ export type JobClientInput = CareClientInput
  * fields, which is why adding `opportunityId` to the shared row silently left
  * the job side without it — the compiler had nothing to check it against.
  */
-export type JobQueueItem = CareQueueItem<JobSignalId>
+export type JobQueueItem = CareQueueItem<JobSignalId> & {
+  /** What help the client asked for — the desk shows it beside the name. */
+  supportLevel: CareerSupportLevelId
+}
+
+/**
+ * What the career profile contributes. `goalTasks` must be EMPTY when the
+ * client has not shared their profile with the team: a goal they withheld is
+ * not evidence the queue may act on. The support level is always present —
+ * it is the client's instruction to their coaches. @see lib/career/access.ts
+ */
+export interface JobCareerInput {
+  supportLevel: CareerSupportLevelId
+  goalTasks: readonly TaskMixTaskId[]
+}
+
+/** A client with no career profile: today's model, no stated goals. */
+export const NO_CAREER_PROFILE: JobCareerInput = {
+  supportLevel: DEFAULT_CAREER_SUPPORT_LEVEL,
+  goalTasks: [],
+}
+
+/** Career facts by resident id. A missing entry means "no profile". */
+export type JobCareerByResident = ReadonlyMap<string, JobCareerInput>
+
+/** Shares that say a task is a real part of the work. */
+const GOAL_SHARES = ['MOST', 'SOME'] as const
 
 function hasLiveApplication(client: JobClientInput): boolean {
   return client.applications.some((a) => LIVE_STAGES.includes(a.stage) && !isAwaitingAnswer(a))
@@ -125,6 +175,31 @@ function hasLiveApplication(client: JobClientInput): boolean {
 
 function hasWorkRecord(client: JobClientInput): boolean {
   return client.learningRecords.some((r) => WORK_KINDS.includes(r.kind) && r.status !== 'EXPIRED')
+}
+
+/**
+ * The client stated goals, and every contact they have is — by its own
+ * statement — about something else.
+ *
+ * Silent unless EVERY live application has a known task mix and none gives a
+ * stated goal a real share. A work record has no task mix at all, so a client
+ * with one is never flagged: we cannot know what that job was.
+ */
+export function goalNotInContact(client: JobClientInput, career: JobCareerInput): boolean {
+  if (career.goalTasks.length === 0) return false
+  if (hasWorkRecord(client)) return false
+  const live = client.applications.filter(
+    (a) => LIVE_STAGES.includes(a.stage) && !isAwaitingAnswer(a),
+  )
+  if (live.length === 0) return false
+  return live.every((application) => {
+    const mix = application.taskMix
+    if (!mix) return false
+    return !career.goalTasks.some((task) => {
+      const share = mix[task]
+      return share !== undefined && (GOAL_SHARES as readonly string[]).includes(share)
+    })
+  })
 }
 
 /** Any labour-market contact at all: a live application or a work record. */
@@ -144,12 +219,20 @@ export function hasLabourMarketContact(client: JobClientInput): boolean {
  * "Find this person something" is the wrong next move when they have already
  * found it themselves and are waiting to hear back.
  */
-export function signalsFor(client: JobClientInput, now: Date): JobSignalId[] {
+export function signalsFor(
+  client: JobClientInput,
+  now: Date,
+  career: JobCareerInput = NO_CAREER_PROFILE,
+): JobSignalId[] {
   const signals: JobSignalId[] = []
   const contact = hasLabourMarketContact(client)
 
   if (awaitsAnswer(client)) {
     signals.push('INTEREST_UNANSWERED')
+  } else if (contact && goalNotInContact(client, career)) {
+    // Still one contact-related row: there IS contact, it is pointed away
+    // from what the person said they want.
+    signals.push('GOAL_NOT_IN_CONTACT')
   } else if (!contact && daysBetween(client.createdAt, now) >= NO_CONTACT_GRACE_DAYS) {
     signals.push('NO_LABOUR_MARKET_CONTACT')
   } else if (!contact) {
@@ -174,6 +257,21 @@ export function signalsFor(client: JobClientInput, now: Date): JobSignalId[] {
  * The Jobcoach's queue. The shape and the sort live in `lib/care/queue.ts`; what is
  * job-coaching-specific is only which signals fire, above.
  */
-export function buildJobQueue(clients: JobClientInput[], now: Date): JobQueueItem[] {
-  return buildCareQueue(clients, (client) => signalsFor(client, now), JOB_SIGNAL_IDS)
+export function buildJobQueue(
+  clients: JobClientInput[],
+  now: Date,
+  careers: JobCareerByResident,
+): JobQueueItem[] {
+  const careerOf = (residentId: string) => careers.get(residentId) ?? NO_CAREER_PROFILE
+  const rows = buildCareQueue(
+    clients,
+    (client) => signalsFor(client, now, careerOf(client.residentId)),
+    JOB_SIGNAL_IDS,
+  ).map((row) => ({ ...row, supportLevel: careerOf(row.residentId).supportLevel }))
+  // Signal order first (it decides the hero), then the help asked for.
+  return rows.sort(
+    (a, b) =>
+      JOB_SIGNAL_IDS.indexOf(a.signal) - JOB_SIGNAL_IDS.indexOf(b.signal) ||
+      supportLevelRank(a.supportLevel) - supportLevelRank(b.supportLevel),
+  )
 }

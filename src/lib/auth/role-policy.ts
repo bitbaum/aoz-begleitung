@@ -253,6 +253,17 @@ const GOVERNANCE_CONFIRM = 'governance:confirm'
 const SURVEYS_READ = 'surveys:read'
 const SURVEYS_WRITE = 'surveys:write'
 
+// ── S2 career ──
+/**
+ * Reading a client's career profile: goals, languages, experience and the
+ * support level they chose. The integration roles, Betreuung and Sozialarbeit
+ * hold it; Liegenschaften does not — running a building is no reason to read
+ * someone's career. The client's own consent setting still decides whether
+ * the profile is shown (`lib/career/access.ts`); this only says who may ask.
+ * Their CV FILES and generating a CV stay on `documents:read`.
+ */
+const CAREER_READ = 'career:read'
+
 export const ROLE_PERMISSIONS = {
   // Legacy. Equivalent to BETREUUNG; what made it special now lives in `scope`
   // and `isSystemAdmin`, which the migration set on every existing ADMIN row.
@@ -267,6 +278,7 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
   ],
   BETREUUNG: [
     ...OPERATIONAL,
@@ -275,6 +287,7 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
   ],
   SOZIALARBEIT: [
     'dashboard:read',
@@ -301,6 +314,7 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
   ],
   JOBCOACH: [
     'dashboard:read',
@@ -327,6 +341,7 @@ export const ROLE_PERMISSIONS = {
     CAREER_DOCUMENTS_WRITE,
     // Permits only, and only for clients they hold — see policy.ts.
     CLIENT_FACTS_READ,
+    CAREER_READ,
   ],
   /**
    * Runs the buildings, not a caseload.
@@ -392,6 +407,7 @@ export const ROLE_PERMISSIONS = {
     // before placing someone, but the CV is the job coach's working document.
     'ai:assist',
     CAREER_DOCUMENTS_READ,
+    CAREER_READ,
   ],
 } as const
 

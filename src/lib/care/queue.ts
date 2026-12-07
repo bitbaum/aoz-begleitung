@@ -1,5 +1,6 @@
 import type { ApplicationStageId } from '@/lib/config/opportunities'
 import type { LearningKindId, LearningStatusId } from '@/lib/config/learning'
+import type { TaskMix } from '@/lib/config/task-mix'
 
 /**
  * What a specialist has waiting — the shape, shared by every care domain.
@@ -46,6 +47,12 @@ export interface CareApplicationInput {
   createdBy: 'RESIDENT' | 'STAFF'
   /** null = nobody on the staff side has picked it up. */
   supportedByUserId: string | null
+  /**
+   * What a shift at the listing consists of, as the listing states it. Absent
+   * or null = not known — and unknown is never read as "does not match". Only
+   * the job queue's stated-goal signal reads it. @see config/task-mix.ts
+   */
+  taskMix?: TaskMix | null
 }
 
 export interface CareClientInput {

@@ -84,6 +84,15 @@ export const AI_SURFACES: readonly AiSurface[] = [
     neverSent:
       'Angaben zu Klient*innen und der Bewilligungsweg eines Platzes. Der Platz wartet als Entwurf auf die Freigabe durch eine Fachperson.',
   },
+  {
+    source: 'src/app/api/portal/profile/career/extract/route.ts',
+    name: 'Laufbahnprofil aus dem eigenen Lebenslauf vorschlagen',
+    usedBy:
+      'Klient*innen im Portal, nur auf Knopfdruck — die Vorschläge werden erst nach Bestätigung und Speichern übernommen',
+    sent: 'Der Text des Lebenslaufs, den die Person einfügt oder hochgeladen hat.',
+    neverSent:
+      'E-Mail-Adressen und Telefonnummern (werden vorher entfernt), der Klient*innen-Code und alle übrigen Angaben aus dem Dossier.',
+  },
 ]
 
 export const AI_DISCLOSURE_COPY = {
@@ -103,7 +112,7 @@ export const AI_DISCLOSURE_COPY = {
   notTitle: 'Wo keine KI vorkommt',
   not: [
     'Die Zuteilung von Zimmern und Wohnungen: Der Passungswert ist eine offengelegte Formel, keine KI.',
-    'Das Portal der Klient*innen selbst: Klient*innen sprechen nie mit einer KI. Meldet eine Person selbst einen Platz, liest eine KI nur den eingefügten Text und Link, um einen Entwurf vorzubereiten — das steht auf dem Formular, und eine Fachperson prüft den Entwurf.',
+    'Im Portal der Klient*innen spricht niemand mit einer KI. Es gibt genau zwei KI-Hilfen, beide nur auf Wunsch der Person: Meldet sie selbst einen Platz, liest eine KI nur den eingefügten Text und Link, um einen Entwurf vorzubereiten — das steht auf dem Formular, und eine Fachperson prüft den Entwurf. Und wer will, lässt sich aus dem eigenen Lebenslauf Einträge für das Laufbahnprofil vorschlagen; übernommen wird erst nach Bestätigung und Speichern.',
     'Entscheidungen: Die KI schlägt vor, ein Mensch prüft und entscheidet. Jede von der KI ausgefüllte Angabe ist markiert und lässt sich rückgängig machen.',
   ],
   contractTitle: 'Vor dem Regelbetrieb',
@@ -111,5 +120,5 @@ export const AI_DISCLOSURE_COPY = {
     'Bevor eine Organisation das Produkt im Regelbetrieb einsetzt, wird die KI entweder abgeschaltet oder durch ein Modell mit Hosting in der Schweiz bzw. einen Anbieter mit Auftragsbearbeitungsvertrag ersetzt (keine Speicherung, kein Training) — nach Freigabe durch deren Datenschutzstelle.',
   englishTitle: 'In English',
   english:
-    'AI appears in these places: a form assistant and a question assistant for staff, the same form assistant for partner organisations posting a place through their own link, a draft made from the text and link a resident pastes when reporting a place they found (the form says so; staff check every draft, and photos are never sent), and machine translation of job and volunteering listings. Today it runs on free test access at Groq (USA), with OpenRouter (USA) as a fallback: no contract, no data-processing agreement and no commitment on storage or training. The data in this product is real, so what is sent is about real people. Placement is a published formula, not AI; residents never talk to an AI inside the product; a person reviews every suggestion. Before an organisation uses the product in regular operation, AI is either switched off or replaced by a Swiss-hosted model or a provider under a data-processing agreement. The feedback window on the public pages is a separate service and is described in the privacy statement.',
+    'AI appears in these places: a form assistant and a question assistant for staff, the same form assistant for partner organisations posting a place through their own link, a draft made from the text and link a resident pastes when reporting a place they found (the form says so; staff check every draft, and photos are never sent), machine translation of job and volunteering listings, and — only when a client presses the button — suggestions for their career profile from their own CV, which they confirm before anything is saved. Today it runs on free test access at Groq (USA), with OpenRouter (USA) as a fallback: no contract, no data-processing agreement and no commitment on storage or training. The data in this product is real, so what is sent is about real people. Placement is a published formula, not AI; apart from those two resident-initiated helpers, residents never talk to an AI inside the product; a person reviews every suggestion. Before an organisation uses the product in regular operation, AI is either switched off or replaced by a Swiss-hosted model or a provider under a data-processing agreement. The feedback window on the public pages is a separate service and is described in the privacy statement.',
 } as const

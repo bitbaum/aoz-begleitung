@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
@@ -7,6 +9,7 @@ import { ProfileForm } from '@/components/portal/ProfileForm'
 import { PhotoUploader } from '@/components/portal/PhotoUploader'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
+import { careerTranslator } from '@/lib/i18n/career-labels'
 import { getCareTeam, listUpcomingResidentAppointments } from '@/lib/actions/care'
 import { CareTeamCard } from '@/components/residents/CareTeamCard'
 import { PortalAppointmentsCard } from '@/components/portal/PortalAppointmentsCard'
@@ -23,6 +26,7 @@ export default async function PortalProfilePage() {
   const residentCode = await requireResidentCookie('/login')
   const { t } = await getRequestTranslator()
   const L = buildProfileLabels(t)
+  const C = careerTranslator(t)
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
@@ -72,6 +76,19 @@ export default async function PortalProfilePage() {
           photoVersion={resident.photo?.updatedAt?.toISOString() ?? null}
         />
       </div>
+
+      {/* The career profile and CV live on their own page: long, and about
+          work rather than about the household. */}
+      <Link
+        href="/portal/profile/career"
+        className="card mb-6 flex items-center justify-between gap-4 hover:border-ui-border-strong"
+      >
+        <span className="min-w-0">
+          <span className="block text-lg font-semibold text-ui-text">{C('title')}</span>
+          <span className="block text-sm text-ui-muted">{C('linkHint')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-ui-muted rtl:rotate-180" aria-hidden />
+      </Link>
 
       <div className="mb-6">
         <CareTeamCard

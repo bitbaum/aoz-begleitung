@@ -51,6 +51,7 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'surveys:read': 'Ergebnisse anonymer Umfragen zusammengefasst einsehen',
   'surveys:write': 'Anonyme Umfragen erstellen, an Klient*innen senden und schliessen',
   'documents:read': 'Lebenslauf, Zeugnisse und Referenzen einsehen',
+  'career:read': 'Laufbahnprofil ansehen (Ziele, Sprachen, Erfahrung), wenn die Person es freigibt',
   'documents:write': 'Lebenslauf, Zeugnisse und Referenzen hinzufügen und entfernen',
   'users:manage': 'Benutzer*innen und Einstellungen verwalten',
   'system:configure': 'Systemeinstellungen ändern',
