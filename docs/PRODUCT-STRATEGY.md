@@ -2,7 +2,7 @@
 
 created_date: 2026-12-07
 last_modified_date: 2026-12-07
-last_modified_summary: First version. Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
+last_modified_summary: Added five client journeys (honest listings with task mix and trial check-ins, chosen support level, learning the portal, free things to do, a shared directory of organisations and professionals), the market decision (every institution of shared living after AOZ), and the plan phases for them. First version: Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
 
 Related: [Roadmap](ROADMAP.md) · [Pitch](AOZ-PITCH.md) · [Offerte](AOZ-OFFERTE.md) · [Integration research framework](INTEGRATION-RESEARCH-FRAMEWORK.md) · [Workflow readiness matrix](WORKFLOW-READINESS-MATRIX.md)
 
@@ -228,6 +228,201 @@ first answer, documented steps) against a manual baseline. *Missing:* the
 aggregate-only export for the city or canton, aligned with the Integrationsagenda
 indicators — already on the roadmap for 2027.
 
+**3.12–3.17 widen the client's side.** They come from a real placement and from
+asking what would make everyday life easier for clients and staff at the same
+time.
+
+### 3.12 Klient\*in — "The placement was not what I was told"
+
+*What happened (anonymised).* A client was sent to a trial in an elder-care home
+as *Begleitung*: company for residents — talking, reading, walks — and was told
+explicitly that there would be no food service, no bed-making and no personal
+care. The name badge on the first day said *Begleitung und Pflege*, and the
+colleagues on site put food service at about 70% of the shift. After the second
+day the client and the site manager ended the trial together and on good terms:
+more training would have cost the home time for someone who was going to leave.
+The coach read it as giving up too early; the client read it as having been sent
+somewhere that was described wrongly. **There was no record to settle it**,
+because the description of the job had only ever been a sentence in a
+conversation.
+
+*First principle:* a listing is a contract of expectations. If what the work
+consists of is not data, nobody can check it before the trial, correct it after
+the trial, or learn from it for the next person.
+
+*Should:*
+
+1. **Task mix as data.** Every work and volunteering listing states what a
+   typical shift consists of: named tasks with rough shares (for example food
+   service, personal care, cleaning, company and activities, office work). The
+   task list comes from the domain's configuration, so a student-job board and a
+   prison workshop use their own. The employer or the coach fills it in; AI may
+   draft it from the advert but marks it as a draft. **"Not known" is allowed and
+   is shown as not known**, never as a reassuring default, by the same rule that
+   already applies to the work-authorisation route.
+2. **The client sees the task mix before saying yes**, in their own language.
+3. **A trial check-in after the first one or two days** goes to the client and
+   to the host, with three questions: did the work match the description, task
+   by task? Do you want to continue? Is anything in the listing wrong? It is
+   about the **listing**, never a rating of the person.
+4. **Ending a trial is a valid outcome.** It is recorded with a reason —
+   *differed from the description* or *other* — and never as the client's
+   failure (the product's "no verdicts about people" rule).
+5. **Corrections flow back.** When a check-in says the listing was wrong, the
+   coach confirms the correction and the next person reads the true description.
+
+*Benefits:* the client can decide on facts; the coach learns what each workplace
+really is, which is professional knowledge nobody has written down today; the
+employer spends fewer training hours on trials that were never going to fit.
+*Measure:* the share of trials ended because the work differed from the
+description, and corrections per organisation.
+
+| Step | Status |
+|---|---|
+| Free-text description and German level on a listing | **Built** |
+| Task mix with shares, "not known" allowed | **Missing** |
+| Trial check-in for client and host | **Missing** |
+| Reason recorded when a trial ends | **Missing** |
+
+### 3.13 Klient\*in — "Let me choose how much help I need"
+
+The people one programme serves differ enormously: some are learning to read,
+some are experienced professionals. A single coaching model for all of them
+spends the coach's hours on people who could search on their own, and leaves
+fewer hours for the people who cannot. A professional placed in a programme
+built for people starting with little schooling is a mismatch the product
+should make visible rather than hide.
+
+*Should:* each client chooses a **support level** and can change it at any time:
+
+- **On my own** — sees every published listing, applies directly (a listing that
+  has a website or contact shows "apply directly"), and records it in one tap
+  ("I applied to …"), including applications made elsewhere (jobs.ch, an
+  employer's own site). The coach's record stays complete without the coach
+  doing the work.
+- **With a check** — searches alone; the coach looks at the application before
+  it goes out.
+- **With a coach** — the coach proposes places (today's model).
+
+It is not a ranking: the client picks it, and it says what help they want, not
+what they are worth. The coach's desk sorts by it, so coaching time goes where
+it is asked for. Stated job goals and qualifications (the "documented, cannot
+detect yet" principles in `lib/jobcoach/queue.ts`) become fields the client
+fills in, so a coach sees "office or IT, has a degree" before proposing a
+kitchen.
+
+*Benefit to AOZ's budget:* coaching hours are the most expensive thing in this
+journey. Every client who can and wants to search alone frees those hours for
+the people who need them. *Measure:* coaching hours per started placement, by
+support level.
+
+### 3.14 Klient\*in — "Teach me to use it"
+
+A portal only helps people who can use it.
+
+- A **first-run tour** in the person's language, built from icons and short
+  sentences, with text read aloud where reading is hard. (Voice *input* stays
+  off wherever the operator has decided that client data must not go through
+  speech recognition.)
+- **Digital-skills courses** as listings of the learning kind, so taking one
+  becomes part of the person's learning record like a language course.
+- **Peer helpers:** a client who is confident with the portal helps others
+  learn it. That is itself a volunteering place with a record, so the most able
+  clients become a resource instead of an exception.
+
+*Measure:* the share of clients who used the portal on their own in a month.
+
+### 3.15 Klient\*in — "What can I do in Zurich for free or cheaply?"
+
+A **Freizeit** catalogue: free and cheap events, museums on free days, sport,
+language cafés, places that accept discount cards such as KulturLegi. The
+`Activity` table and event replies already exist (no activities have been entered
+yet). Supply comes through the same three doors as listings — staff, client-found
+and partner — plus curated links to the city's own calendars, never scraping.
+Filters: cost (free / under CHF 10 / with a discount card), distance from home
+(geo-kit), and language. *Why it matters to the operator:* participation and
+language practice outside the house, and fewer conflicts from having nothing to
+do. *Measure:* replies and attendance per month.
+
+### 3.16 Everyone — "The people and organisations we all deal with"
+
+*Today:* each client's doctor, dentist and insurer are typed in by hand for that
+client (`ClientHealthContact`, `ClientInsurance.insurerName`), and each listing
+names its organisation as free text. The same dentist is typed forty times and
+spelled five ways, and nobody can see that the organisation sends forty people to
+that practice.
+
+*Should:* one **directory** per deployment of the organisations and
+professionals everyone deals with:
+
+- city and canton offices (social services, migration office, RAV);
+- partner organisations and employers;
+- doctors, dentists, therapists, pharmacies;
+- insurers, interpreters, schools and courses.
+
+Each entry has a kind, contact details, opening hours, the languages spoken and
+facts such as "takes new patients". Staff maintain it. A client adding their own
+dentist or insurer picks from it, or adds a new entry that staff confirm (the
+review flow that client facts already use). A listing points at a directory
+organisation, so an employer's history — listings, trials, corrections —
+accumulates in one place.
+
+- *Client:* finds a dentist who speaks Tigrinya and takes new patients.
+- *Staff:* nobody retypes a phone number, and a wrong number is fixed once for
+  everyone.
+- *Operator:* knows which providers it relies on and how much, which is the
+  basis for **better terms**: group arrangements, one named contact, interpreter
+  agreements. Those numbers come from the operator's own records (referrals and
+  placements it made). Client-kept facts stay unreadable by analytics, as the
+  product already guarantees; see open decision 2.
+- *Modular:* the directory's kinds come from the domain configuration. A student
+  residence lists the campus health service; a prison lists legal aid.
+
+*Data (directory):* one `DirectoryEntry` table (kind, name, contact, languages, and
+attributes validated per kind). The client-fact tables and listings gain an
+optional reference to it. The existing free-text columns stay until every row is
+linked, then go in a later release: add first, remove later.
+
+### 3.17 Freiwillige\*r — "I want to help someone, one to one" (tandem)
+
+People in the city who want to help — with German practice, a CV, a first
+computer course, finding their way around Zurich — today reach a client through a
+coordinator's phone and spreadsheet, if at all.
+
+*Should:*
+
+1. **Register** through a public page of the operator's: name, languages, what
+   they can offer (conversation, homework, CV and applications, computer skills,
+   a trade, sport), when they are available and where.
+2. **Get vetted** by the volunteering coordination: an introductory conversation,
+   a signed code of conduct, and the background checks the operator requires
+   (for example a special criminal-record extract for work with minors). Until
+   then the volunteer sees nothing about anyone.
+3. **Get paired.** A client who asked for a tandem and a vetted volunteer are
+   suggested to the coordinator by the same kind of explainable matching the
+   housing side uses: languages in common, what one wants to learn and the other
+   can teach, availability, distance. Each suggestion shows why. The coordinator
+   decides, and both people say yes before anything is shared.
+4. **Meet.** The pair has a thread in the product (threadkit) so nobody has to
+   hand out a private number on day one; a start date and a first review date;
+   a two-line meeting log ("met, practised German") — never content about the
+   client's life.
+5. **Review and end freely.** After the first weeks both are asked how it is
+   going. Either side can end a tandem at any time without giving a reason.
+
+*Safeguarding is the design, not an add-on:* volunteers are a third kind of
+account — neither staff nor client — and can see only their own tandems and only
+what the client chose to share. A volunteer never sees the dossier, permit or
+housing details.
+
+*Benefits:* the client gains language, a network and skills; the volunteer gets
+meaningful, well-organised work; the coordinator manages many tandems instead of
+arranging each by phone; the operator multiplies its reach with civil-society
+hours; the public gets integration that costs little. *Measure:* active
+tandems, tandems still running after three months, and what clients say they
+learned. *Modular:* the same module serves a student mentoring programme or a
+prison visitor scheme.
+
 ---
 
 ## 4. The value chain — from one person to the taxpayer
@@ -242,7 +437,9 @@ hypotheses and remain so.
 | **Jobcoach / Freiwilligenkoordination** | Listings arrive from clients and partners already structured; interest arrives by email, not by chance | Listings per month by source (staff / client / partner); median hours from interest to first answer |
 | **Betreuung** | Routine renewals handled by the client with a reminder; the digest replaces searching | Messages per client per month on routine admin; sampled minutes spent searching |
 | **Liegenschaften / households** | Matching and the conflict ladder prevent escalations; move-ins start with rules and chores in place | Incidents per 100 resident-months; conflict-related moves |
-| **Operator (tight budget)** | The same staff time covers more people well; the pilot numbers are evidence in the next tender | Staff time per client on documentation; tender-ready indicators |
+| **Klient\*in, self-directed** | Chooses the level of help; applies alone where able; decides on a true description of the work | Share of clients on each support level; trials ended because the work differed from the description |
+| **Einsatzorganisation / employer** | Fewer trials that were never going to fit; listings kept accurate by the people who did the work | Trial continuation rate per organisation |
+| **Operator (tight budget)** | Coaching hours go to the people who ask for them; the same staff time covers more people well; the directory gives a basis for better terms with providers; the pilot numbers are evidence in the next tender | Coaching hours per started placement; staff time per client on documentation; tender-ready indicators |
 | **Auftraggeber / taxpayer** | Earlier, more stable entry into work reduces the period of social assistance; calmer houses cost less in moves, security and mediation | Labour-market entry over time against the Integrationsagenda target; moves and security incidents |
 
 **How the money flows (to be verified before it goes on a slide).** The
@@ -344,14 +541,22 @@ again under open decisions.
 
 ### 5.4 Where it could travel
 
+**Decided 2026-12-07:** AOZ comes first. After it, every institution where people
+live together and could use what this product does is a target: other asylum
+operators, student housing, housing developments and cooperatives, the
+military, prisons and others. That is the reason modularity and a single source
+of truth are not optional here: each new market must be a configuration, not a
+fork. The "careful" column is design guidance for doing it well, not a reason to
+stay out.
+
 | Domain | Fits | Modules off | Careful |
 |---|---|---|---|
 | **Other asylum operators** (Caritas, ORS, other cantons) | Everything | none | Each its own deployment and data-processing agreement |
 | **Student housing** | Matching, rules, chores, conflicts, events, marketplace, money, surveys | permits, integration coaching, client facts | Students sign up themselves (`selfServeHousehold`) |
 | **Housing cooperatives / civilian housing** | Rules with votes, chores, events, marketplace, maintenance, conflicts | permits, integration, matching (often) | The WG register is the closest today |
 | **Social housing, shelters, assisted living** | Nearly everything | permits | Safeguarding rules carry over |
-| **Military quarters** | Rules, chores, maintenance, events, conflicts | votes, marketplace, permits, integration | Command structure ≠ consent; check fit before selling |
-| **Prisons** | Maintenance, rules, conflict documentation | votes, marketplace, self-service | **Decide before pursuing.** The product's principles — no verdicts about people, the client's own data under the client's control — are in tension with custody. Do not build surveillance features to make a sale. |
+| **Military quarters** | Rules, chores, maintenance, events, conflicts, directory | votes, marketplace, permits, integration | Rules come from command, not from votes; the register and modules express that |
+| **Prisons** | Maintenance, rules, conflict documentation, learning and work (task mix, trial check-ins), directory (legal aid, health) | votes, marketplace, self-service sign-up | Build it as preparation for release — work, learning, contacts — not as surveillance. "No verdicts about people" and the person's own data under their control still hold. |
 
 ---
 
@@ -410,10 +615,31 @@ verified locally first.
   subject line.
 - Partner link: per-organisation, no account, revocable, approval before
   publishing.
+- Support levels (3.13): "apply directly" on listings that have a contact, and
+  one-tap "I applied to …" logging, including applications made elsewhere.
+  Job goals and qualifications as client-filled fields.
+- Honest listings (3.12): task mix with shares and "not known"; trial check-in
+  for client and host; a reason recorded when a trial ends; corrections flow
+  back into the listing.
 - **Done when:** listings-by-source and time-to-first-answer show on `/analytics`,
-  and one real client-found listing has gone from client to published.
+  one real client-found listing has gone from client to published, and one
+  trial check-in has corrected a listing.
 
-### Phase 2 — Register and operator preset
+### Phase 2 — Directory and everyday life
+
+- The directory (3.16): `DirectoryEntry`, kinds from the domain configuration,
+  links from listings and client facts, free text kept until every row is linked.
+- Freizeit (3.15) on the existing `Activity` table, with cost and distance
+  filters (geo-kit).
+- Learning the portal (3.14): first-run tour, digital-skills listings, peer
+  helpers as a volunteering place.
+- Tandem (3.17): volunteer registration, vetting by the coordination, explainable
+  pairing, a thread per pair, reviews; volunteers as a third kind of account.
+- **Done when:** a client can pick their dentist from the directory, a free
+  activity found by a client appears for others after approval, and one vetted
+  volunteer has been paired through the product.
+
+### Phase 3 — Register and operator preset
 
 - `config/operators/<id>.ts`; `brand.ts` as loader; `organization.ts` contacts
   and the AI prompt wording into the preset.
@@ -423,7 +649,7 @@ verified locally first.
 - **Done when:** a preset for a fictional operator builds and renders with zero
   occurrences of "AOZ" or "Klient" outside its own preset file.
 
-### Phase 3 — Modules
+### Phase 4 — Modules
 
 - `modules` in the preset; `isAozSurface()` replaced by module checks; routes,
   navigation and reads gated.
@@ -431,17 +657,62 @@ verified locally first.
 - **Done when:** the student-housing preset builds, its navigation has no
   permit or integration entry, and its tests pass.
 
-### Phase 4 — Ready for a second operator
+### Phase 5 — Ready for a second operator
 
 Already on the roadmap for 2027: hosting in Switzerland, AI under a
 data-processing agreement, CSV exchange with case-management systems, aggregate
 indicators for the Auftraggeber. Plus geo-kit for travel and reporting.
 
-### Phase 5 — The presentation kit
+### Phase 6 — The presentation kit
 
 Generated from this document, not written beside it: an operator deck (sections
 1–4, 5.4), an investor deck (4, 5, 8), and a short client-facing explainer in the
 portal languages.
+
+### For the AOZ meeting on 2026-12-09
+
+What can be shown working on the live site, in order of how directly it answers
+"why would a client and a coach open this?":
+
+1. **Search on the client's board** — jobs, volunteering and activities in one
+   place, found by typing (3.1).
+2. **The task mix** on a listing, with "not known" shown as not known — the
+   placement story in 3.12, told as the fix rather than the complaint.
+3. **The coach is told** by email when a client taps "Interesse" (3.1, 3.6).
+4. **A board that is not empty:** real, current listings entered through the
+   existing AI-assisted form (paste an advert, check, publish), each with its
+   source. Real listings, not invented ones: the site holds real data only.
+5. This document, as the plan behind it: the journeys (3), the value chain (4)
+   and where it can travel (5.4).
+
+### Backlog — every idea in one list
+
+The list that keeps ideas from being lost. A new idea gets a row here before it
+gets a branch; a row leaves only when it ships (into `CHANGELOG.md`) or is
+decided against (with the reason).
+
+| # | Idea | Journey | Phase | Status |
+|---|---|---|---|---|
+| B1 | Text search and facets on the client's board | 3.1 | 1 | building for 2026-12-09 |
+| B2 | Task mix on listings, "not known" allowed | 3.12 | 1 | building for 2026-12-09 |
+| B3 | Email to the coach when a client shows interest | 3.1, 3.6 | 1 | building for 2026-12-09 |
+| B4 | Client brings a listing ("Ich habe etwas gefunden") | 3.1 | 1 | open |
+| B5 | Partner link: organisations post without an account | 3.8 | 1 | open |
+| B6 | Support levels; "apply directly"; "I applied to …" | 3.13 | 1 | open |
+| B7 | Trial check-in for client and host; reason when a trial ends; corrections flow back | 3.12 | 1 | open |
+| B8 | Job goals and qualifications as client-filled fields | 3.13 | 1 | open |
+| B9 | Weekly digest per staff role; maintenance reports to the building team | 3.9, 3.10 | 1 | open |
+| B10 | Expiry reminders for insurance and permit dates | 3.3 | 1 | open |
+| B11 | Move-in checklist started by a placement | 3.5 | 1 | open |
+| B12 | Directory of organisations and professionals | 3.16 | 2 | open |
+| B13 | Freizeit catalogue (free and cheap things to do) | 3.15 | 2 | open |
+| B14 | First-run tour, digital-skills listings, peer helpers | 3.14 | 2 | open |
+| B15 | Tandem: volunteer registration, vetting, pairing | 3.17 | 2 | open |
+| B16 | Travel distance from home to a listing (geo-kit) | 3.1, 3.15 | 2 | open |
+| B17 | Operator preset file, register via i18n, fictional-preset ratchet | 5.3 | 3 | open |
+| B18 | Module switches; `isAozSurface()` replaced | 5.3 | 4 | open |
+| B19 | Swiss hosting, AI under a data-processing agreement, CSV exchange, aggregate export | 3.11 | 5 | open |
+| B20 | Decks generated from this document | — | 6 | open |
 
 ---
 
@@ -449,9 +720,16 @@ portal languages.
 
 1. **Client-found listings: visible to other clients?** Recommendation: yes,
    once a coach has approved it, and never with the finder's name.
-2. **Prisons and military:** in or out of the market list? Recommendation: out
-   until there is a concrete operator, and then only if the principles in 5.4
-   hold.
+2. **Where the directory's "better terms" numbers come from.** Recommendation:
+   only from the operator's own records (referrals and placements it made),
+   never by counting client-kept facts — the product guarantees those are
+   unreadable by analytics, and that guarantee is worth more than a sharper
+   number. *(Prisons, military and housing developments are decided: in, after
+   AOZ — see 5.4.)*
+5. **Who owns the task list for the task mix.** Recommendation: the domain
+   configuration holds the list; coaches can propose additions, and an
+   administrator approves them, so the categories stay comparable across
+   listings.
 3. **When to show the product to a second operator.** It is shown under a
    neutral brand only, and only after AOZ has had the first look.
 4. **The roadmap line on multi-operator installations** — replace it with the
