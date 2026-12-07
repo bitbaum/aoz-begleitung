@@ -17,7 +17,18 @@ async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export async function sendEmail(to: string[], subject: string, html: string): Promise<boolean> {
+/** Optional parts of a message: the plain-text twin and extra headers (List-Unsubscribe). */
+export interface SendExtras {
+  text?: string
+  headers?: Record<string, string>
+}
+
+export async function sendEmail(
+  to: string[],
+  subject: string,
+  html: string,
+  extras: SendExtras = {},
+): Promise<boolean> {
   if (!EMAIL_CONFIG.enabled) {
     logger.info('Email skipped (mail not configured)', { subject })
     return false
@@ -27,7 +38,7 @@ export async function sendEmail(to: string[], subject: string, html: string): Pr
     await sleep(RETRY_DELAYS_MS[attempt])
 
     // sendMail never throws — inspect result.sent.
-    const result = await sendMail({ to, subject, html, from: EMAIL_CONFIG.from })
+    const result = await sendMail({ to, subject, html, from: EMAIL_CONFIG.from, ...extras })
     if (result.sent) return true
 
     if (!result.retryable || attempt === RETRY_DELAYS_MS.length - 1) {
