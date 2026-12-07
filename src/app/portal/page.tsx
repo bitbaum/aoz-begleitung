@@ -20,7 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('nav.overview') }
 }
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { PORTAL_LABELS } from '@/lib/constants/labels'
 import { SatisfactionRating } from '@/components/portal/SatisfactionRating'
 import { PortalHousingCard, PortalOnboardingCard } from '@/components/portal/PortalHousingCard'
 import { PortalQuickActions } from '@/components/portal/PortalQuickActions'

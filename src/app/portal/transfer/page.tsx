@@ -12,9 +12,10 @@ import { TransferRequestForm } from '@/components/portal/TransferRequestForm'
 import { buildTransferLabels } from '@/lib/i18n/portal-surfaces'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { PageHeader } from '@/components/ui/Page'
-import { TRANSFER_REQUEST_STATUS_LABELS } from '@/lib/constants/labels/residents'
 import { formatDate } from '@/lib/utils'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
+import { transferStatusLabel } from '@/lib/i18n/resident-labels'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TransferPage() {
   const residentCode = await requireResidentCookie('/portal')
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
@@ -112,13 +113,13 @@ export default async function TransferPage() {
                 <div>
                   <p className="eyebrow">{L.decisionTitle}</p>
                   <h2 className="text-lg font-semibold text-ui-text mt-1">
-                    {TRANSFER_REQUEST_STATUS_LABELS[decidedRequest.status]}
+                    {transferStatusLabel(t, decidedRequest.status)}
                   </h2>
                 </div>
                 <span
                   className={decidedRequest.status === 'DENIED' ? 'chip-error' : 'chip-success'}
                 >
-                  {TRANSFER_REQUEST_STATUS_LABELS[decidedRequest.status]}
+                  {transferStatusLabel(t, decidedRequest.status)}
                 </span>
               </div>
 
@@ -135,7 +136,7 @@ export default async function TransferPage() {
 
               {decidedRequest.reviewedAt && (
                 <p className="text-xs text-ui-muted mt-3">
-                  {L.decidedOn} {formatDate(decidedRequest.reviewedAt)}
+                  {L.decidedOn} {formatDate(decidedRequest.reviewedAt, LOCALES[locale].intlTag)}
                 </p>
               )}
             </div>

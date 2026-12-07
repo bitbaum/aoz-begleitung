@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRightLeft, ChevronDown, LogOut, User } from 'lucide-react'
-import { UI_LABELS } from '@/lib/constants/labels'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { NAV_ICONS, portalAccountItems } from '@/lib/config/navigation'
 import { BRAND } from '@/lib/config/brand'
@@ -91,7 +90,7 @@ function AccountMenu({ hasStaffAccess, label }: { hasStaffAccess?: boolean; labe
               className="w-full px-4 py-3 text-start text-sm text-brand-primary hover:bg-brand-primary/10 flex items-center gap-2 min-h-[44px]"
             >
               <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
-              {UI_LABELS.switchToAdmin}
+              {t('nav.switchToAdmin')}
             </Link>
           )}
 

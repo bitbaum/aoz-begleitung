@@ -1,6 +1,6 @@
 'use client'
 
-import { CHORE_LABELS } from '@/lib/config/household-tasks'
+import { useT } from '@/lib/i18n/LocaleProvider'
 import { residentName } from '@/lib/utils/resident-name'
 
 /**
@@ -33,6 +33,7 @@ interface ChoreBalanceSummaryProps {
 }
 
 export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanceSummaryProps) {
+  const t = useT()
   const totalMinutes = balances.reduce((sum, b) => sum + b.doneMinutes, 0)
 
   // Bars are scaled to the largest imbalance so a near-even month reads as
@@ -43,14 +44,14 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
   return (
     <div className="card">
       <div className="mb-1">
-        <h3 className="font-semibold text-ui-text">{CHORE_LABELS.balance.title}</h3>
-        <p className="eyebrow mt-0.5">{CHORE_LABELS.balance.subtitle}</p>
+        <h3 className="font-semibold text-ui-text">{t('chores.balanceTitle')}</h3>
+        <p className="eyebrow mt-0.5">{t('chores.balanceSubtitle')}</p>
       </div>
 
-      <p className="text-xs text-ui-muted mt-3 mb-4">{CHORE_LABELS.balance.explainer}</p>
+      <p className="text-xs text-ui-muted mt-3 mb-4">{t('chores.balanceExplainer')}</p>
 
       {totalMinutes === 0 ? (
-        <p className="text-sm text-ui-muted">{CHORE_LABELS.balance.empty}</p>
+        <p className="text-sm text-ui-muted">{t('chores.balanceEmpty')}</p>
       ) : (
         <>
           <div className="space-y-4">
@@ -66,7 +67,7 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
                     <span className="text-sm font-medium text-ui-text truncate">
                       {residentName(entry)}
                       {entry.residentId === currentResidentId && (
-                        <span className="eyebrow ms-2">Sie</span>
+                        <span className="eyebrow ms-2">{t('chores.balanceYou')}</span>
                       )}
                     </span>
                     <span
@@ -79,7 +80,7 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
                       }`}
                     >
                       {ahead ? '+' : ''}
-                      {rounded} {CHORE_LABELS.balance.minutes}
+                      {rounded} {t('chores.minutes')}
                     </span>
                   </div>
 
@@ -95,9 +96,9 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
                   </div>
 
                   <p className="text-xs text-ui-muted mt-1 numeric">
-                    {CHORE_LABELS.balance.done} {Math.round(entry.doneMinutes)} ·{' '}
-                    {CHORE_LABELS.balance.share} {Math.round(entry.shareMinutes)}{' '}
-                    {CHORE_LABELS.balance.minutes}
+                    {t('chores.balanceDone')} {Math.round(entry.doneMinutes)} ·{' '}
+                    {t('chores.balanceShare')} {Math.round(entry.shareMinutes)}{' '}
+                    {t('chores.minutes')}
                   </p>
                 </div>
               )
@@ -105,7 +106,7 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
           </div>
 
           <p className="text-xs text-ui-muted mt-5 pt-4 border-t border-ui-border">
-            {CHORE_LABELS.balance.netHint} {CHORE_LABELS.balance.settleHint}
+            {t('chores.balanceNetHint')} {t('chores.balanceSettleHint')}
           </p>
         </>
       )}

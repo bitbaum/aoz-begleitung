@@ -107,6 +107,8 @@ export const REQUEST_STATUS_LABELS: Record<string, string> = {
  * "sauber" means, only on whether the floor got wiped.
  */
 export interface TaskTemplate {
+  /** Stable id — the portal translates a template by it (`lib/i18n/chore-labels.ts`). */
+  id: TaskTemplateId
   title: string
   category: string
   taskType: string
@@ -116,8 +118,12 @@ export interface TaskTemplate {
   scheduleHuman?: string
 }
 
+export type TaskTemplateId =
+  'bathroom' | 'kitchen' | 'toiletPaper' | 'trash' | 'floor' | 'recycling'
+
 export const TASK_TEMPLATES: TaskTemplate[] = [
   {
+    id: 'bathroom',
     title: 'Badezimmer putzen',
     category: 'CLEANING',
     taskType: 'RECURRING_SCHEDULED',
@@ -132,6 +138,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     scheduleHuman: 'Wöchentlich',
   },
   {
+    id: 'kitchen',
     title: 'Küche aufräumen',
     category: 'CLEANING',
     taskType: 'RECURRING_AS_NEEDED',
@@ -144,6 +151,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     estimatedMinutes: 20,
   },
   {
+    id: 'toiletPaper',
     title: 'Toilettenpapier kaufen',
     category: 'SHOPPING',
     taskType: 'RECURRING_AS_NEEDED',
@@ -151,6 +159,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     estimatedMinutes: 15,
   },
   {
+    id: 'trash',
     title: 'Abfall rausbringen',
     category: 'TRASH',
     taskType: 'RECURRING_AS_NEEDED',
@@ -159,6 +168,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     estimatedMinutes: 10,
   },
   {
+    id: 'floor',
     title: 'Boden wischen',
     category: 'CLEANING',
     taskType: 'RECURRING_SCHEDULED',
@@ -167,6 +177,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     scheduleHuman: 'Wöchentlich',
   },
   {
+    id: 'recycling',
     title: 'Recycling sortieren',
     category: 'TRASH',
     taskType: 'RECURRING_AS_NEEDED',

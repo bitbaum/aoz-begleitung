@@ -23,9 +23,12 @@ import { createTranslator } from '@/lib/i18n'
  * dead dashboard components — the same sweep, one file further down.
  */
 
-vi.mock('@/lib/i18n/LocaleProvider', () => ({
-  useT: () => createTranslator('de'),
-}))
+vi.mock('@/lib/i18n/LocaleProvider', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/i18n/LocaleProvider')>(
+    '@/lib/i18n/LocaleProvider',
+  )
+  return { ...actual, useT: () => createTranslator('de') }
+})
 
 vi.mock('@/lib/i18n/request', () => ({
   getRequestTranslator: async () => ({ t: createTranslator('de'), locale: 'de' }),

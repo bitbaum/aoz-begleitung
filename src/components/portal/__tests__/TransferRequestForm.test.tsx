@@ -23,9 +23,17 @@ const TRANSFER_COPY: Record<string, string> = {
   'error.generic': 'Ein Fehler ist aufgetreten. Bitte erneut versuchen.',
 }
 
-vi.mock('@/lib/i18n/LocaleProvider', async () => ({
-  useT: () => (key: string) => TRANSFER_COPY[key] ?? key,
-}))
+vi.mock('@/lib/i18n/LocaleProvider', async () => {
+  const { residentErrorText } = await vi.importActual<typeof import('@/lib/i18n/server-errors')>(
+    '@/lib/i18n/server-errors',
+  )
+  const t = (key: string) => TRANSFER_COPY[key] ?? key
+  return {
+    useT: () => t,
+    useResidentError: () => (message?: string | null, fallback?: string) =>
+      residentErrorText(t as never, 'de', message, fallback),
+  }
+})
 
 // --- Helpers ---
 

@@ -53,6 +53,7 @@ export default async function PortalMessagesPage() {
         title={t('messages.title')}
         description={t('messages.subtitle')}
         backHref="/portal"
+        backLabel={t('action.back')}
       />
       <MessageThreadView threadId={thread.id} initialMessages={messages} />
     </div>

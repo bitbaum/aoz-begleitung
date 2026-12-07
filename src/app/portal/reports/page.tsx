@@ -75,6 +75,7 @@ export default async function PortalReportsPage() {
         title={t('reports.title')}
         description={t('reports.subtitle')}
         backHref="/portal"
+        backLabel={t('action.back')}
         actions={
           <Link href="/portal/report" className="btn-secondary">
             {t('dashboard.newReport')}

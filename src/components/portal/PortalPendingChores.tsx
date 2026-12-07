@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { CHORE_LABELS } from '@/lib/config/household-tasks'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { buildDashboardReportLabels, buildPendingChoresLabels } from '@/lib/i18n/portal-surfaces'
 
@@ -44,7 +43,7 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
               <p className="font-medium text-ui-text text-sm">{task.title}</p>
               <p className="text-sm text-ui-muted">
                 {task.currentStatus === 'NEEDS_ATTENTION'
-                  ? CHORE_LABELS.statNeedsAttention
+                  ? t('chores.status.NEEDS_ATTENTION')
                   : pending.requestOpen}
               </p>
             </div>

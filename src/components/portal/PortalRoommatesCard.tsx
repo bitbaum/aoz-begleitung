@@ -1,5 +1,5 @@
-import { SOCIAL_STYLE_LABELS, getLabel } from '@/lib/constants'
-import { getScoreBgClass, getScoreLabel } from '@/lib/utils'
+import { getScoreBgClass, getScoreLevel } from '@/lib/utils'
+import { scoreLevelLabel, socialStyleLabel } from '@/lib/i18n/resident-labels'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
 import { residentName } from '@/lib/utils/resident-name'
@@ -51,12 +51,14 @@ export async function PortalRoommatesCard({
                 <p className="font-medium text-ui-text truncate">{residentName(roommate)}</p>
                 {roommate.socialStyle && (
                   <p className="text-sm text-ui-muted">
-                    {getLabel(SOCIAL_STYLE_LABELS, roommate.socialStyle)}
+                    {socialStyleLabel(t, roommate.socialStyle)}
                   </p>
                 )}
               </div>
               {score !== null && (
-                <span className={`badge ${getScoreBgClass(score)}`}>{getScoreLabel(score)}</span>
+                <span className={`badge ${getScoreBgClass(score)}`}>
+                  {scoreLevelLabel(t, getScoreLevel(score))}
+                </span>
               )}
             </div>
           )

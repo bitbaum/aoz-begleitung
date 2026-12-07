@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo } from 'react'
 import { createTranslator, type MessageKey } from '@/lib/i18n'
 import { DEFAULT_LOCALE, LOCALES, type Locale, type LocaleId } from '@/lib/i18n/locales'
+import { residentErrorText } from '@/lib/i18n/server-errors'
 
 /**
  * Carries the reader's language to client components.
@@ -68,4 +69,15 @@ export function useT(): (key: MessageKey) => string {
 export function useLocale(): Locale {
   const context = useContext(LocaleContext)
   return context?.locale ?? LOCALES[DEFAULT_LOCALE]
+}
+
+/**
+ * Turn a server's (German) error into the reader's language.
+ *
+ * @see residentErrorText — why the mapping happens on the reading side.
+ */
+export function useResidentError(): (serverMessage?: string | null, fallback?: string) => string {
+  const t = useT()
+  const locale = useLocale()
+  return (serverMessage, fallback) => residentErrorText(t, locale.id, serverMessage, fallback)
 }

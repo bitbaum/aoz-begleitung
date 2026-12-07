@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
 import { formatDate } from '@/lib/utils'
 import { ApartmentNameEditor } from './ApartmentNameEditor'
 
@@ -36,7 +37,7 @@ export async function PortalHousingCard({
   housingUnit,
   roommatesCount,
 }: PortalHousingCardProps) {
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
 
   return (
     <div className="card mb-6">
@@ -59,7 +60,10 @@ export async function PortalHousingCard({
           about this person and the people they live with; shown to the
           resident it reads as a verdict on their household. */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
-        <InfoBox label={t('dashboard.moveIn')} value={formatDate(placement.startDate)} />
+        <InfoBox
+          label={t('dashboard.moveIn')}
+          value={formatDate(placement.startDate, LOCALES[locale].intlTag)}
+        />
         <InfoBox label={t('dashboard.rooms')} value={`${housingUnit?.totalRooms || 0}`} />
         <InfoBox label={t('dashboard.roommatesCount')} value={`${roommatesCount}`} />
       </div>

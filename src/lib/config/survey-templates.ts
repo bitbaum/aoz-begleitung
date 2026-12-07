@@ -11,7 +11,7 @@
  * question for question. Wording is kept at B1 — short sentences, everyday
  * words — because many respondents read it in their second or third language.
  * Like the original, and like the whole portal, it addresses the respondent
- * formally (Sie / vous / Ви / Вы) — AOZ's register with its clients, gated by
+ * formally (Sie / vous / Ви / Вы / siz) — AOZ's register with its clients, gated by
  * `src/lib/i18n/__tests__/formal-register.test.ts`.
  *
  * What a template must never ask: anything a client fact holds (insurance,
@@ -20,7 +20,7 @@
  * how someone feels and what help they need — never what is wrong with them —
  * and the answers are anonymous aggregates that no decision can read.
  *
- * Translations (en, fr, uk, ru, ar) were written without a native reviewer,
+ * Translations (en, fr, uk, ru, ar, tr) were written without a native reviewer,
  * like the unvouched portal dictionaries — see `LOCALES[*].reviewed`.
  */
 
@@ -39,11 +39,27 @@ type Step = { id: string; label: LocalizedText }
 const FREQUENCY: Step[] = [
   {
     id: 'never',
-    label: { de: 'Nie', en: 'Never', fr: 'Jamais', uk: 'Ніколи', ru: 'Никогда', ar: 'أبداً' },
+    label: {
+      de: 'Nie',
+      en: 'Never',
+      fr: 'Jamais',
+      uk: 'Ніколи',
+      ru: 'Никогда',
+      ar: 'أبداً',
+      tr: 'Hiç',
+    },
   },
   {
     id: 'rarely',
-    label: { de: 'Selten', en: 'Rarely', fr: 'Rarement', uk: 'Рідко', ru: 'Редко', ar: 'نادراً' },
+    label: {
+      de: 'Selten',
+      en: 'Rarely',
+      fr: 'Rarement',
+      uk: 'Рідко',
+      ru: 'Редко',
+      ar: 'نادراً',
+      tr: 'Nadiren',
+    },
   },
   {
     id: 'sometimes',
@@ -54,11 +70,20 @@ const FREQUENCY: Step[] = [
       uk: 'Іноді',
       ru: 'Иногда',
       ar: 'أحياناً',
+      tr: 'Bazen',
     },
   },
   {
     id: 'often',
-    label: { de: 'Oft', en: 'Often', fr: 'Souvent', uk: 'Часто', ru: 'Часто', ar: 'كثيراً' },
+    label: {
+      de: 'Oft',
+      en: 'Often',
+      fr: 'Souvent',
+      uk: 'Часто',
+      ru: 'Часто',
+      ar: 'كثيراً',
+      tr: 'Sık sık',
+    },
   },
   {
     id: 'very_often',
@@ -69,6 +94,7 @@ const FREQUENCY: Step[] = [
       uk: 'Дуже часто',
       ru: 'Очень часто',
       ar: 'كثيراً جداً',
+      tr: 'Çok sık',
     },
   },
 ]
@@ -83,6 +109,7 @@ const SAFETY: Step[] = [
       uk: 'Зовсім небезпечно',
       ru: 'Совсем небезопасно',
       ar: 'غير آمن أبداً',
+      tr: 'Hiç güvende değil',
     },
   },
   {
@@ -94,6 +121,7 @@ const SAFETY: Step[] = [
       uk: 'Скоріше небезпечно',
       ru: 'Скорее небезопасно',
       ar: 'غير آمن إلى حد ما',
+      tr: 'Pek güvende değil',
     },
   },
   {
@@ -105,6 +133,7 @@ const SAFETY: Step[] = [
       uk: 'Посередньо',
       ru: 'Средне',
       ar: 'بين بين',
+      tr: 'Ne iyi ne kötü',
     },
   },
   {
@@ -116,6 +145,7 @@ const SAFETY: Step[] = [
       uk: 'Скоріше безпечно',
       ru: 'Скорее безопасно',
       ar: 'آمن إلى حد ما',
+      tr: 'Oldukça güvende',
     },
   },
   {
@@ -127,6 +157,7 @@ const SAFETY: Step[] = [
       uk: 'Дуже безпечно',
       ru: 'Очень безопасно',
       ar: 'آمن جداً',
+      tr: 'Çok güvende',
     },
   },
 ]
@@ -137,10 +168,11 @@ function badToGood(de: [string, string, string, string, string], en: typeof de):
   const uk = ['Дуже погано', 'Скоріше погано', 'Посередньо', 'Скоріше добре', 'Дуже добре']
   const ru = ['Очень плохо', 'Скорее плохо', 'Средне', 'Скорее хорошо', 'Очень хорошо']
   const ar = ['سيء جداً', 'سيء إلى حد ما', 'بين بين', 'جيد إلى حد ما', 'جيد جداً']
+  const tr = ['Çok kötü', 'Oldukça kötü', 'Ne iyi ne kötü', 'Oldukça iyi', 'Çok iyi']
   const ids = ['very_bad', 'rather_bad', 'in_between', 'rather_good', 'very_good']
   return ids.map((id, i) => ({
     id,
-    label: { de: de[i], en: en[i], fr: fr[i], uk: uk[i], ru: ru[i], ar: ar[i] },
+    label: { de: de[i], en: en[i], fr: fr[i], uk: uk[i], ru: ru[i], ar: ar[i], tr: tr[i] },
   }))
 }
 
@@ -171,6 +203,7 @@ const SATISFACTION: Step[] = [
       uk: 'Зовсім ні',
       ru: 'Совсем нет',
       ar: 'لا أبداً',
+      tr: 'Hiç memnun değilim',
     },
   },
   {
@@ -182,6 +215,7 @@ const SATISFACTION: Step[] = [
       uk: 'Скоріше ні',
       ru: 'Скорее нет',
       ar: 'لا إلى حد ما',
+      tr: 'Pek memnun değilim',
     },
   },
   {
@@ -193,6 +227,7 @@ const SATISFACTION: Step[] = [
       uk: 'Посередньо',
       ru: 'Средне',
       ar: 'بين بين',
+      tr: 'Ne iyi ne kötü',
     },
   },
   {
@@ -204,6 +239,7 @@ const SATISFACTION: Step[] = [
       uk: 'Скоріше так',
       ru: 'Скорее да',
       ar: 'نعم إلى حد ما',
+      tr: 'Oldukça memnunum',
     },
   },
   {
@@ -215,6 +251,7 @@ const SATISFACTION: Step[] = [
       uk: 'Повністю так',
       ru: 'Полностью да',
       ar: 'نعم تماماً',
+      tr: 'Çok memnunum',
     },
   },
 ]
@@ -226,6 +263,7 @@ const OTHER: LocalizedText = {
   uk: 'Інше',
   ru: 'Другое',
   ar: 'شيء آخر',
+  tr: 'Başka bir şey',
 }
 
 const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
@@ -237,6 +275,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
     uk: 'Життя у квартирі',
     ru: 'Жизнь в квартире',
     ar: 'الحياة في الشقة',
+    tr: 'Dairede yaşam',
   },
   intro: {
     de: 'Wir möchten wissen, wie es Ihnen in Ihrer Wohnung geht. Die Umfrage dauert etwa 10 Minuten. Sie können jede Frage auslassen.',
@@ -245,6 +284,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
     uk: 'Ми хочемо знати, як Вам живеться у Вашій квартирі. Опитування триває приблизно 10 хвилин. Ви можете пропустити будь-яке питання.',
     ru: 'Мы хотим знать, как Вам живётся в Вашей квартире. Опрос занимает около 10 минут. Вы можете пропустить любой вопрос.',
     ar: 'نريد أن نعرف كيف حالك في شقتك. يستغرق الاستبيان حوالي 10 دقائق. يمكنك تخطي أي سؤال.',
+    tr: 'Dairenizde nasıl olduğunuzu öğrenmek istiyoruz. Anket yaklaşık 10 dakika sürer. İstediğiniz soruyu atlayabilirsiniz.',
   },
   questions: [
     {
@@ -257,23 +297,56 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Скільки Вам років?',
         ru: 'Сколько Вам лет?',
         ar: 'كم عمرك؟',
+        tr: 'Kaç yaşındasınız?',
       },
       options: [
         {
           id: 'age_18_25',
-          label: { de: '18–25', en: '18–25', fr: '18–25', uk: '18–25', ru: '18–25', ar: '18–25' },
+          label: {
+            de: '18–25',
+            en: '18–25',
+            fr: '18–25',
+            uk: '18–25',
+            ru: '18–25',
+            ar: '18–25',
+            tr: '18–25',
+          },
         },
         {
           id: 'age_26_35',
-          label: { de: '26–35', en: '26–35', fr: '26–35', uk: '26–35', ru: '26–35', ar: '26–35' },
+          label: {
+            de: '26–35',
+            en: '26–35',
+            fr: '26–35',
+            uk: '26–35',
+            ru: '26–35',
+            ar: '26–35',
+            tr: '26–35',
+          },
         },
         {
           id: 'age_36_50',
-          label: { de: '36–50', en: '36–50', fr: '36–50', uk: '36–50', ru: '36–50', ar: '36–50' },
+          label: {
+            de: '36–50',
+            en: '36–50',
+            fr: '36–50',
+            uk: '36–50',
+            ru: '36–50',
+            ar: '36–50',
+            tr: '36–50',
+          },
         },
         {
           id: 'age_51_65',
-          label: { de: '51–65', en: '51–65', fr: '51–65', uk: '51–65', ru: '51–65', ar: '51–65' },
+          label: {
+            de: '51–65',
+            en: '51–65',
+            fr: '51–65',
+            uk: '51–65',
+            ru: '51–65',
+            ar: '51–65',
+            tr: '51–65',
+          },
         },
         {
           id: 'age_over_65',
@@ -284,6 +357,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Понад 65',
             ru: 'Старше 65',
             ar: 'أكثر من 65',
+            tr: '65’ten fazla',
           },
         },
       ],
@@ -298,6 +372,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Ви живете самі чи з іншими людьми?',
         ru: 'Вы живёте одни или с другими людьми?',
         ar: 'هل تعيش وحدك أم مع أشخاص آخرين؟',
+        tr: 'Yalnız mı yaşıyorsunuz, başka kişilerle mi?',
       },
       options: [
         {
@@ -309,6 +384,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Сам / сама',
             ru: 'Один / одна',
             ar: 'وحدي',
+            tr: 'Yalnız',
           },
         },
         {
@@ -320,6 +396,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'З моєю сім’єю',
             ru: 'С моей семьёй',
             ar: 'مع عائلتي',
+            tr: 'Ailemle',
           },
         },
         {
@@ -331,6 +408,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'З іншими людьми (не сім’я)',
             ru: 'С другими людьми (не семья)',
             ar: 'مع أشخاص آخرين (ليسوا من العائلة)',
+            tr: 'Başka kişilerle (aile değil)',
           },
         },
       ],
@@ -345,6 +423,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як довго Ви вже живете в цій квартирі?',
         ru: 'Как давно Вы живёте в этой квартире?',
         ar: 'منذ متى تسكن في هذه الشقة؟',
+        tr: 'Ne zamandır bu dairede yaşıyorsunuz?',
       },
       options: [
         {
@@ -356,6 +435,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Менше 6 місяців',
             ru: 'Меньше 6 месяцев',
             ar: 'أقل من 6 أشهر',
+            tr: '6 aydan az',
           },
         },
         {
@@ -367,6 +447,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Від 6 до 12 місяців',
             ru: 'От 6 до 12 месяцев',
             ar: 'من 6 إلى 12 شهراً',
+            tr: '6 ile 12 ay arası',
           },
         },
         {
@@ -378,6 +459,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Від 1 до 2 років',
             ru: 'От 1 до 2 лет',
             ar: 'من سنة إلى سنتين',
+            tr: '1 ile 2 yıl arası',
           },
         },
         {
@@ -389,6 +471,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Понад 2 роки',
             ru: 'Больше 2 лет',
             ar: 'أكثر من سنتين',
+            tr: '2 yıldan fazla',
           },
         },
       ],
@@ -403,6 +486,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як Ви почуваєтеся у своїй квартирі?',
         ru: 'Как Вы себя чувствуете в своей квартире?',
         ar: 'كيف تشعر في شقتك؟',
+        tr: 'Dairenizde kendinizi ne kadar rahat hissediyorsunuz?',
       },
       steps: WELLBEING,
     },
@@ -416,6 +500,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як часто Вам заважає шум у квартирі або в будинку?',
         ru: 'Как часто Вам мешает шум в квартире или в доме?',
         ar: 'كم مرة يزعجك الضجيج في الشقة أو في المبنى؟',
+        tr: 'Dairedeki veya binadaki gürültü sizi ne sıklıkla rahatsız ediyor?',
       },
       steps: FREQUENCY,
     },
@@ -429,6 +514,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Наскільки безпечно Ви почуваєтеся в районі?',
         ru: 'Насколько безопасно Вы чувствуете себя в районе?',
         ar: 'ما مدى شعورك بالأمان في الحي؟',
+        tr: 'Mahallede kendinizi ne kadar güvende hissediyorsunuz?',
       },
       steps: SAFETY,
     },
@@ -442,6 +528,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Наскільки безпечно Ви почуваєтеся у квартирі?',
         ru: 'Насколько безопасно Вы чувствуете себя в квартире?',
         ar: 'ما مدى شعورك بالأمان في الشقة؟',
+        tr: 'Dairede kendinizi ne kadar güvende hissediyorsunuz?',
       },
       steps: SAFETY,
     },
@@ -455,6 +542,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Чого Вам не вистачає у квартирі? (можна вибрати кілька)',
         ru: 'Чего Вам не хватает в квартире? (можно выбрать несколько)',
         ar: 'ما الذي ينقصك في الشقة؟ (يمكنك اختيار أكثر من إجابة)',
+        tr: 'Dairede neyin eksikliğini hissediyorsunuz? (birden fazla cevap seçebilirsiniz)',
       },
       options: [
         {
@@ -466,6 +554,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Меблі',
             ru: 'Мебель',
             ar: 'أثاث',
+            tr: 'Mobilya',
           },
         },
         {
@@ -477,6 +566,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Кухонна техніка або посуд',
             ru: 'Кухонная техника или посуда',
             ar: 'أجهزة مطبخ أو أواني',
+            tr: 'Mutfak aletleri veya tabak çanak',
           },
         },
         {
@@ -488,6 +578,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Пральна машина',
             ru: 'Стиральная машина',
             ar: 'غسالة ملابس',
+            tr: 'Çamaşır makinesi',
           },
         },
         {
@@ -499,6 +590,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Інтернет / Wi-Fi',
             ru: 'Интернет / Wi-Fi',
             ar: 'إنترنت / واي فاي',
+            tr: 'İnternet / Wi-Fi',
           },
         },
         {
@@ -510,6 +602,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Тиша та приватність',
             ru: 'Тишина и личное пространство',
             ar: 'الهدوء والخصوصية',
+            tr: 'Sessizlik ve mahremiyet',
           },
         },
         {
@@ -521,6 +614,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Місце',
             ru: 'Место',
             ar: 'مساحة',
+            tr: 'Yer',
           },
         },
         {
@@ -532,6 +626,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Нічого не бракує',
             ru: 'Ничего не нужно',
             ar: 'لا ينقصني شيء',
+            tr: 'Hiçbir şey eksik değil',
           },
         },
       ],
@@ -547,6 +642,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Чи можете Ви добре готувати у квартирі?',
         ru: 'Можете ли Вы хорошо готовить в квартире?',
         ar: 'هل يمكنك الطبخ بشكل جيد في الشقة؟',
+        tr: 'Dairede rahatça yemek pişirebiliyor musunuz?',
       },
       options: [
         {
@@ -558,6 +654,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Так, добре',
             ru: 'Да, хорошо',
             ar: 'نعم، جيداً',
+            tr: 'Evet, rahatça',
           },
         },
         {
@@ -569,11 +666,12 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Так, але це складно',
             ru: 'Да, но это трудно',
             ar: 'نعم، لكن ذلك صعب',
+            tr: 'Evet, ama zor',
           },
         },
         {
           id: 'no',
-          label: { de: 'Nein', en: 'No', fr: 'Non', uk: 'Ні', ru: 'Нет', ar: 'لا' },
+          label: { de: 'Nein', en: 'No', fr: 'Non', uk: 'Ні', ru: 'Нет', ar: 'لا', tr: 'Hayır' },
         },
       ],
     },
@@ -587,6 +685,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як часто у Вас бувають проблеми в повсякденному житті (наприклад, з листами, зустрічами або покупками)?',
         ru: 'Как часто у Вас бывают проблемы в повседневной жизни (например, с письмами, встречами или покупками)?',
         ar: 'كم مرة تواجه مشاكل في الحياة اليومية (مثلاً مع الرسائل أو المواعيد أو التسوق)؟',
+        tr: 'Günlük hayatta ne sıklıkla sorun yaşıyorsunuz (örneğin mektuplar, randevular veya alışverişle ilgili)?',
       },
       steps: FREQUENCY,
     },
@@ -600,6 +699,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Які Ваші найбільші проблеми в повсякденному житті?',
         ru: 'Какие у Вас самые большие проблемы в повседневной жизни?',
         ar: 'ما هي أكبر مشاكلك في الحياة اليومية؟',
+        tr: 'Günlük hayattaki en büyük sorunlarınız nelerdir?',
       },
     },
     {
@@ -612,6 +712,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як часто Вам не вистачає грошей до кінця місяця?',
         ru: 'Как часто Вам не хватает денег до конца месяца?',
         ar: 'كم مرة لا يكفيك المال حتى نهاية الشهر؟',
+        tr: 'Paranız ne sıklıkla ay sonuna kadar yetmiyor?',
       },
       steps: FREQUENCY,
     },
@@ -625,6 +726,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Що б Вам допомогло з грошима?',
         ru: 'Что помогло бы Вам с деньгами?',
         ar: 'ما الذي قد يساعدك في موضوع المال؟',
+        tr: 'Para konusunda size ne yardımcı olurdu?',
       },
     },
     {
@@ -637,6 +739,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як часто Ви спілкуєтеся з іншими людьми (друзі, сім’я, сусіди)?',
         ru: 'Как часто Вы общаетесь с другими людьми (друзья, семья, соседи)?',
         ar: 'كم مرة تتواصل مع أشخاص آخرين (أصدقاء، عائلة، جيران)؟',
+        tr: 'Başka insanlarla (arkadaşlar, aile, komşular) ne sıklıkla görüşüyorsunuz?',
       },
       options: [
         {
@@ -648,6 +751,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Щодня',
             ru: 'Каждый день',
             ar: 'كل يوم',
+            tr: 'Her gün',
           },
         },
         {
@@ -659,6 +763,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Кілька разів на тиждень',
             ru: 'Несколько раз в неделю',
             ar: 'عدة مرات في الأسبوع',
+            tr: 'Haftada birkaç kez',
           },
         },
         {
@@ -670,6 +775,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Раз на тиждень',
             ru: 'Раз в неделю',
             ar: 'مرة في الأسبوع',
+            tr: 'Haftada bir kez',
           },
         },
         {
@@ -681,11 +787,20 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Рідше',
             ru: 'Реже',
             ar: 'أقل من ذلك',
+            tr: 'Daha seyrek',
           },
         },
         {
           id: 'never',
-          label: { de: 'Nie', en: 'Never', fr: 'Jamais', uk: 'Ніколи', ru: 'Никогда', ar: 'أبداً' },
+          label: {
+            de: 'Nie',
+            en: 'Never',
+            fr: 'Jamais',
+            uk: 'Ніколи',
+            ru: 'Никогда',
+            ar: 'أبداً',
+            tr: 'Hiç',
+          },
         },
       ],
     },
@@ -699,6 +814,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як часто Ви почуваєтеся самотньо?',
         ru: 'Как часто Вы чувствуете себя одиноко?',
         ar: 'كم مرة تشعر بالوحدة؟',
+        tr: 'Kendinizi ne sıklıkla yalnız hissediyorsunuz?',
       },
       steps: FREQUENCY,
     },
@@ -712,6 +828,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Як Ваше здоров’я?',
         ru: 'Как Ваше здоровье?',
         ar: 'كيف حالتك الصحية؟',
+        tr: 'Sağlığınız nasıl?',
       },
       steps: HEALTH,
     },
@@ -725,6 +842,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Чи потрібна Вам допомога щодо здоров’я? (можна вибрати кілька)',
         ru: 'Нужна ли Вам помощь со здоровьем? (можно выбрать несколько)',
         ar: 'هل تحتاج إلى مساعدة بخصوص صحتك؟ (يمكنك اختيار أكثر من إجابة)',
+        tr: 'Sağlığınız için yardıma ihtiyacınız var mı? (birden fazla cevap seçebilirsiniz)',
       },
       options: [
         {
@@ -736,6 +854,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога лікаря',
             ru: 'Помощь врача',
             ar: 'مساعدة من طبيب',
+            tr: 'Doktor yardımı',
           },
         },
         {
@@ -747,6 +866,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Психологічна допомога',
             ru: 'Психологическая помощь',
             ar: 'مساعدة نفسية',
+            tr: 'Psikolojik destek',
           },
         },
         {
@@ -758,6 +878,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Стоматолог',
             ru: 'Стоматолог',
             ar: 'طبيب أسنان',
+            tr: 'Diş hekimi',
           },
         },
         {
@@ -769,6 +890,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога знайти лікаря',
             ru: 'Помощь в поиске врача',
             ar: 'مساعدة في إيجاد طبيب',
+            tr: 'Doktor bulmak için yardım',
           },
         },
         {
@@ -780,6 +902,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Мені не потрібна допомога',
             ru: 'Мне не нужна помощь',
             ar: 'لا أحتاج إلى مساعدة',
+            tr: 'Yardıma ihtiyacım yok',
           },
         },
       ],
@@ -795,6 +918,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Чи задоволені Ви допомогою від {org}?',
         ru: 'Довольны ли Вы помощью от {org}?',
         ar: 'هل أنت راضٍ عن المساعدة من {org}؟',
+        tr: '{org} tarafından verilen yardımdan ne kadar memnunsunuz?',
       },
       steps: SATISFACTION,
     },
@@ -808,6 +932,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Яка допомога від {org} Вам підходить? (можна вибрати кілька)',
         ru: 'Какая помощь от {org} Вам подходит? (можно выбрать несколько)',
         ar: 'ما هي المساعدة من {org} التي تفيدك؟ (يمكنك اختيار أكثر من إجابة)',
+        tr: '{org} tarafından verilen hangi yardım sizin için iyi? (birden fazla cevap seçebilirsiniz)',
       },
       options: [
         {
@@ -819,6 +944,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога з листами та формулярами',
             ru: 'Помощь с письмами и анкетами',
             ar: 'مساعدة في الرسائل والاستمارات',
+            tr: 'Mektup ve formlarda yardım',
           },
         },
         {
@@ -830,6 +956,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога з грошима',
             ru: 'Помощь с деньгами',
             ar: 'مساعدة في المال',
+            tr: 'Para konusunda yardım',
           },
         },
         {
@@ -841,6 +968,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога з проблемами у квартирі',
             ru: 'Помощь с проблемами в квартире',
             ar: 'مساعدة في مشاكل الشقة',
+            tr: 'Dairedeki sorunlarda yardım',
           },
         },
         {
@@ -852,6 +980,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога зі здоров’ям',
             ru: 'Помощь со здоровьем',
             ar: 'مساعدة في الصحة',
+            tr: 'Sağlık konusunda yardım',
           },
         },
         {
@@ -863,6 +992,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога з роботою та навчанням',
             ru: 'Помощь с работой и обучением',
             ar: 'مساعدة في العمل والتدريب',
+            tr: 'İş ve meslek eğitiminde yardım',
           },
         },
         {
@@ -874,6 +1004,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Допомога з курсом німецької та школою',
             ru: 'Помощь с курсом немецкого и школой',
             ar: 'مساعدة في دورة اللغة الألمانية والمدرسة',
+            tr: 'Almanca kursu ve okul konusunda yardım',
           },
         },
         {
@@ -885,6 +1016,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
             uk: 'Розмови та консультації',
             ru: 'Беседы и консультации',
             ar: 'محادثات واستشارات',
+            tr: 'Görüşmeler ve danışmanlık',
           },
         },
       ],
@@ -900,6 +1032,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Якої допомоги від {org} Вам не вистачає?',
         ru: 'Какой помощи от {org} Вам не хватает?',
         ar: 'ما المساعدة التي تنقصك من {org}؟',
+        tr: '{org} tarafından verilen hangi yardımın eksikliğini hissediyorsunuz?',
       },
     },
     {
@@ -912,6 +1045,7 @@ const LEBEN_IN_DER_WOHNUNG: SurveyTemplate = {
         uk: 'Чи хочете Ви нам ще щось сказати?',
         ru: 'Хотите ли Вы нам ещё что-то сказать?',
         ar: 'هل تريد أن تخبرنا بشيء آخر؟',
+        tr: 'Bize söylemek istediğiniz başka bir şey var mı?',
       },
     },
   ],

@@ -12,19 +12,22 @@ import type {
 } from '@/lib/db'
 import {
   DECISION_MODE_IS_VOTED,
-  DECISION_MODE_LABELS,
   PROPOSAL_STATUS_COLORS,
-  PROPOSAL_STATUS_LABELS,
-  PROPOSAL_TYPE_LABELS,
-  THRESHOLD_DESCRIPTIONS,
-  THRESHOLD_LABELS,
   VOTE_CHOICE_COLORS,
-  VOTE_CHOICE_DESCRIPTIONS,
-  VOTE_CHOICE_LABELS,
 } from '@/lib/config/decisions'
-import { RULE_CATEGORY_LABELS } from '@/lib/config/house-rules'
-import { BRAND } from '@/lib/config/brand'
 import { TextBox } from '@/components/ui/TextBox'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
+import {
+  decisionModeLabel,
+  orgText,
+  proposalStatusLabel,
+  proposalTypeLabel,
+  ruleCategoryLabel,
+  thresholdDescription,
+  thresholdLabel,
+  voteDescription,
+  voteLabel,
+} from '@/lib/i18n/governance-labels'
 
 interface Tally {
   yes: number
@@ -58,10 +61,11 @@ export interface ProposalView {
 const VOTE_ORDER: VoteChoice[] = ['YES', 'NO', 'ABSTAIN', 'BLOCK']
 
 export function ProposalList({ proposals }: { proposals: ProposalView[] }) {
+  const t = useT()
   if (proposals.length === 0) {
     return (
       <p className="rounded-md bg-ui-subtle p-4 text-sm text-ui-muted">
-        Zurzeit steht nichts zur Abstimmung. Sie können jederzeit selbst etwas vorschlagen.
+        {t('governance.nothingToVote')}
       </p>
     )
   }
@@ -79,6 +83,15 @@ export function ProposalList({ proposals }: { proposals: ProposalView[] }) {
 
 function ProposalCard({ proposal }: { proposal: ProposalView }) {
   const router = useRouter()
+  const t = useT()
+  const locale = useLocale()
+  const errorText = useResidentError()
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale.intlTag, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    })
   const [isPending, startTransition] = useTransition()
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -90,7 +103,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
     // A veto has to say why — an unexplained one cannot be mediated, only resented.
     if (choice === 'BLOCK' && reason.trim().length < 5) {
       setShowVetoReason(true)
-      setError('Bitte schreiben Sie in einem Satz, warum Sie damit nicht leben können.')
+      setError(t('governance.vetoReasonRequired'))
       return
     }
 
@@ -110,7 +123,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
         setShowVetoReason(false)
         router.refresh()
       } else {
-        setError(result.error ?? 'Stimme konnte nicht gespeichert werden')
+        setError(errorText(result.error, t('governance.voteFailed')))
       }
     })
   }
@@ -120,12 +133,12 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-normal text-ui-muted">
-            {PROPOSAL_TYPE_LABELS[proposal.type]} · {RULE_CATEGORY_LABELS[proposal.category]}
+            {proposalTypeLabel(t, proposal.type)} · {ruleCategoryLabel(t, proposal.category)}
           </p>
           <h2 className="mt-1 font-semibold text-ui-text">{proposal.title}</h2>
         </div>
         <span className={`badge shrink-0 ${PROPOSAL_STATUS_COLORS[proposal.status]}`}>
-          {PROPOSAL_STATUS_LABELS[proposal.status]}
+          {proposalStatusLabel(t, proposal.status)}
         </span>
       </div>
 
@@ -133,34 +146,38 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
 
       {proposal.parentRuleTitle && (
         <p className="mt-3 text-sm text-ui-muted">
-          Zum {BRAND.orgName}-Thema:{' '}
+          {orgText(t, 'governance.parentTopic')}{' '}
           <span className="font-medium text-ui-text">{proposal.parentRuleTitle}</span>
         </p>
       )}
 
       <p className="mt-3 text-sm text-ui-muted">
-        {DECISION_MODE_LABELS[proposal.decisionMode]}
+        {decisionModeLabel(t, proposal.decisionMode)}
         {DECISION_MODE_IS_VOTED[proposal.decisionMode] && (
           <>
             {' · '}
-            {THRESHOLD_LABELS[proposal.threshold]}
-            <span className="block text-xs">{THRESHOLD_DESCRIPTIONS[proposal.threshold]}</span>
+            {thresholdLabel(t, proposal.threshold)}
+            <span className="block text-xs">{thresholdDescription(t, proposal.threshold)}</span>
           </>
         )}
       </p>
 
       {proposal.status === 'DISCUSSION' && proposal.discussionEndsAt && (
         <p className="mt-3 rounded-md bg-status-info/10 p-3 text-sm text-status-info-text">
-          Noch in der Diskussion. Die Abstimmung startet am {formatDate(proposal.discussionEndsAt)}.
+          {t('governance.discussionUntil').replace('«0»', formatDate(proposal.discussionEndsAt))}
         </p>
       )}
 
       {isVoting && (
         <div className="mt-4 border-t border-ui-border pt-4">
           <p className="text-sm text-ui-muted">
-            Abstimmung läuft
-            {proposal.votingEndsAt ? ` bis ${formatDate(proposal.votingEndsAt)}` : ''} ·{' '}
-            {proposal.tally.castVotes} von {proposal.tally.eligibleVoterCount} haben abgestimmt
+            {proposal.votingEndsAt
+              ? t('governance.votingUntil').replace('«0»', formatDate(proposal.votingEndsAt))
+              : t('governance.proposalStatus.VOTING')}{' '}
+            ·{' '}
+            {t('governance.votesCast')
+              .replace('«0»', String(proposal.tally.castVotes))
+              .replace('«1»', String(proposal.tally.eligibleVoterCount))}
           </p>
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -171,14 +188,14 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
                 onClick={() => castVote(choice)}
                 disabled={isPending}
                 aria-pressed={proposal.myVote === choice}
-                title={VOTE_CHOICE_DESCRIPTIONS[choice]}
+                title={voteDescription(t, choice)}
                 className={`min-h-[44px] rounded-md border px-4 text-sm font-medium transition ${
                   proposal.myVote === choice
                     ? `border-transparent ${VOTE_CHOICE_COLORS[choice]}`
                     : 'border-ui-border text-ui-text hover:border-brand-primary'
                 }`}
               >
-                {VOTE_CHOICE_LABELS[choice]}
+                {voteLabel(t, choice)}
               </button>
             ))}
           </div>
@@ -186,20 +203,20 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
           {(showVetoReason || proposal.myVote === 'BLOCK') && (
             <div className="mt-3">
               <TextBox
-                label="Warum können Sie damit nicht leben?"
+                label={t('governance.vetoQuestion')}
                 id={`veto-${proposal.id}`}
                 value={reason}
                 onValueChange={setReason}
                 rows={2}
               />
-              <p className="mt-1 text-xs text-ui-muted">{VOTE_CHOICE_DESCRIPTIONS.BLOCK}</p>
+              <p className="mt-1 text-xs text-ui-muted">{voteDescription(t, 'BLOCK')}</p>
             </div>
           )}
 
           {proposal.myVote && (
             <p className="mt-3 text-sm text-ui-muted">
-              Ihre Stimme: <strong>{VOTE_CHOICE_LABELS[proposal.myVote]}</strong>. Sie können sie
-              ändern, solange die Abstimmung läuft.
+              {t('governance.yourVote')} <strong>{voteLabel(t, proposal.myVote)}</strong>.{' '}
+              {t('governance.yourVoteHint')}
             </p>
           )}
         </div>
@@ -214,7 +231,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
 
       {proposal.staffNotes && (
         <p className="mt-2 rounded-md border border-ui-border p-3 text-sm text-ui-muted">
-          <span className="font-medium text-ui-text">Antwort der Betreuung: </span>
+          <span className="font-medium text-ui-text">{t('governance.staffAnswer')} </span>
           {proposal.staffNotes}
         </p>
       )}
@@ -226,12 +243,4 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
       )}
     </article>
   )
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('de-CH', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
 }

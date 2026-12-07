@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
-import { CHORE_LABELS } from '@/lib/config/household-tasks'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -29,6 +29,8 @@ export function ChoreActions({
   estimatedMinutes,
 }: ChoreActionsProps) {
   const router = useRouter()
+  const t = useT()
+  const errorText = useResidentError()
   const [activeModal, setActiveModal] = useState<ActiveModal>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -79,10 +81,10 @@ export function ChoreActions({
         router.refresh()
       } else {
         const data = await res.json()
-        setError(data.error || CHORE_LABELS.errors.generic)
+        setError(errorText(data.error))
       }
     } catch {
-      setError(CHORE_LABELS.errors.generic)
+      setError(t('error.generic'))
     } finally {
       setSubmitting(false)
     }
@@ -101,7 +103,7 @@ export function ChoreActions({
         // either overclaim or log nothing at all, and both corrupt the record.
         completedItems: form.getAll('completedItems').map(String),
       }),
-      CHORE_LABELS.success.completed,
+      t('chores.okCompleted'),
       e,
     )
 
@@ -112,7 +114,7 @@ export function ChoreActions({
         requestedResidentId: form.get('requestedResidentId') || undefined,
         message: form.get('message') || undefined,
       }),
-      CHORE_LABELS.success.requested,
+      t('chores.okRequested'),
       e,
     )
 
@@ -122,7 +124,7 @@ export function ChoreActions({
       (form) => ({
         message: form.get('message') || undefined,
       }),
-      CHORE_LABELS.success.flagged,
+      t('chores.okFlagged'),
       e,
     )
 
@@ -132,7 +134,7 @@ export function ChoreActions({
       (form) => ({
         description: form.get('description'),
       }),
-      CHORE_LABELS.success.complained,
+      t('chores.okComplained'),
       e,
     )
 
@@ -160,7 +162,7 @@ export function ChoreActions({
           }}
           className="min-h-[44px] px-4 py-3 bg-status-success/10 text-status-success-text hover:bg-status-success/15 rounded-lg text-sm font-medium transition-colors"
         >
-          ✓ {CHORE_LABELS.actions.complete}
+          ✓ {t('chores.markDone')}
         </button>
         <button
           onClick={() => {
@@ -170,7 +172,7 @@ export function ChoreActions({
           }}
           className="min-h-[44px] px-4 py-3 bg-brand-secondary/10 text-brand-secondary hover:bg-brand-secondary/15 rounded-lg text-sm font-medium transition-colors"
         >
-          📩 {CHORE_LABELS.actions.request}
+          📩 {t('chores.ask')}
         </button>
         <button
           onClick={() => {
@@ -180,7 +182,7 @@ export function ChoreActions({
           }}
           className="min-h-[44px] px-4 py-3 bg-status-warning/10 text-status-warning-text hover:bg-status-warning/15 rounded-lg text-sm font-medium transition-colors"
         >
-          ⚠️ {CHORE_LABELS.actions.attention}
+          ⚠️ {t('chores.flag')}
         </button>
         <button
           onClick={() => {
@@ -190,7 +192,7 @@ export function ChoreActions({
           }}
           className="min-h-[44px] px-4 py-3 bg-status-error/8 text-status-error-text hover:bg-status-error/12 rounded-lg text-sm font-medium transition-colors"
         >
-          🚨 {CHORE_LABELS.actions.complaint}
+          🚨 {t('chores.reportProblem')}
         </button>
       </div>
 
@@ -207,12 +209,12 @@ export function ChoreActions({
           >
             <div className="flex items-center justify-between mb-4">
               <h3 id="chore-modal-title" className="font-semibold text-ui-text">
-                {activeModal === 'complete' && CHORE_LABELS.complete.title}
-                {activeModal === 'request' && CHORE_LABELS.request.title}
-                {activeModal === 'attention' && CHORE_LABELS.attention.title}
-                {activeModal === 'complaint' && CHORE_LABELS.complaint.title}
+                {activeModal === 'complete' && t('chores.completeTitle')}
+                {activeModal === 'request' && t('chores.askTitle')}
+                {activeModal === 'attention' && t('chores.flagTitle')}
+                {activeModal === 'complaint' && t('chores.problemTitle')}
               </h3>
-              <button onClick={closeModal} className="btn-icon" aria-label="Schliessen">
+              <button onClick={closeModal} className="btn-icon" aria-label={t('action.close')}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -222,10 +224,10 @@ export function ChoreActions({
                 {checklist.length > 0 && (
                   <fieldset>
                     <legend className="block text-sm font-medium text-ui-muted mb-1">
-                      {CHORE_LABELS.complete.checklistTitle}
+                      {t('chores.completeChecklistTitle')}
                     </legend>
                     <p className="text-xs text-ui-muted mb-2">
-                      {CHORE_LABELS.complete.checklistHint}
+                      {t('chores.completeChecklistHint')}
                     </p>
                     <div className="space-y-1">
                       {checklist.map((item) => (
@@ -248,15 +250,15 @@ export function ChoreActions({
                 )}
                 <div>
                   <TextBox
-                    label={CHORE_LABELS.complete.notes}
+                    label={t('chores.completeNotes')}
                     name="notes"
                     rows={3}
-                    placeholder={CHORE_LABELS.complete.notesPlaceholder}
+                    placeholder={t('chores.completeChecklistTitle')}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.complete.duration}
+                    {t('chores.completeDuration')}
                   </label>
                   <input
                     name="durationMinutes"
@@ -267,14 +269,14 @@ export function ChoreActions({
                     placeholder={estimatedMinutes ? String(estimatedMinutes) : undefined}
                     className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
                   />
-                  <p className="text-xs text-ui-muted mt-1">{CHORE_LABELS.complete.durationHint}</p>
+                  <p className="text-xs text-ui-muted mt-1">{t('chores.completeDurationHint')}</p>
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="btn-primary w-full min-h-[44px]"
                 >
-                  {submitting ? CHORE_LABELS.actions.completing : CHORE_LABELS.actions.complete}
+                  {submitting ? t('action.saving') : t('chores.markDone')}
                 </button>
               </form>
             )}
@@ -283,27 +285,27 @@ export function ChoreActions({
               <form onSubmit={handleRequest} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {CHORE_LABELS.request.selectRoommate}
+                    {t('chores.askWho')}
                   </label>
                   <select
                     name="requestedResidentId"
                     className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
                   >
-                    <option value="">{CHORE_LABELS.request.broadcast}</option>
+                    <option value="">{t('chores.askEveryone')}</option>
                     {roommates.map((r) => (
                       <option key={r.id} value={r.id}>
                         {residentName(r)}
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-ui-muted mt-1">{CHORE_LABELS.request.broadcastDesc}</p>
+                  <p className="text-xs text-ui-muted mt-1">{t('chores.askEveryoneHint')}</p>
                 </div>
                 <div>
                   <TextBox
-                    label={CHORE_LABELS.request.message}
+                    label={t('chores.messageOptional')}
                     name="message"
                     rows={2}
-                    placeholder={CHORE_LABELS.request.messagePlaceholder}
+                    placeholder={t('chores.askPlaceholder')}
                   />
                 </div>
                 <button
@@ -311,7 +313,7 @@ export function ChoreActions({
                   disabled={submitting}
                   className="btn-primary w-full min-h-[44px]"
                 >
-                  {submitting ? CHORE_LABELS.request.submitting : CHORE_LABELS.request.submit}
+                  {submitting ? t('chores.sending') : t('chores.askSubmit')}
                 </button>
               </form>
             )}
@@ -320,10 +322,10 @@ export function ChoreActions({
               <form onSubmit={handleAttention} className="space-y-4">
                 <div>
                   <TextBox
-                    label={CHORE_LABELS.attention.message}
+                    label={t('chores.messageOptional')}
                     name="message"
                     rows={3}
-                    placeholder={CHORE_LABELS.attention.messagePlaceholder}
+                    placeholder={t('chores.flagPlaceholder')}
                   />
                 </div>
                 <button
@@ -331,21 +333,21 @@ export function ChoreActions({
                   disabled={submitting}
                   className="btn-primary w-full min-h-[44px]"
                 >
-                  {submitting ? CHORE_LABELS.attention.submitting : CHORE_LABELS.attention.submit}
+                  {submitting ? t('chores.flagging') : t('chores.flagSubmit')}
                 </button>
               </form>
             )}
 
             {activeModal === 'complaint' && (
               <form onSubmit={handleComplaint} className="space-y-4">
-                <p className="text-sm text-ui-muted">{CHORE_LABELS.complaint.note}</p>
+                <p className="text-sm text-ui-muted">{t('chores.problemNote')}</p>
                 <div>
                   <TextBox
-                    label={CHORE_LABELS.complaint.description}
+                    label={t('chores.problemDescription')}
                     name="description"
                     required
                     rows={4}
-                    placeholder={CHORE_LABELS.complaint.descriptionPlaceholder}
+                    placeholder={t('chores.problemPlaceholder')}
                   />
                 </div>
                 <button
@@ -353,7 +355,7 @@ export function ChoreActions({
                   disabled={submitting}
                   className="btn-primary w-full min-h-[44px]"
                 >
-                  {submitting ? CHORE_LABELS.complaint.submitting : CHORE_LABELS.complaint.submit}
+                  {submitting ? t('chores.reporting') : t('chores.reportProblem')}
                 </button>
               </form>
             )}

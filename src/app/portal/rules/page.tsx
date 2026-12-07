@@ -8,7 +8,7 @@ import { getOutstandingRules, getRuleBook } from '@/lib/governance/queries'
 import { AcknowledgeRulesPanel } from '@/components/governance/AcknowledgeRulesPanel'
 import { RuleBookView } from '@/components/governance/RuleBookView'
 import { BRAND } from '@/lib/config/brand'
-import { ORG_ENFORCEMENT } from '@/lib/config/organization'
+import { enforcementText } from '@/lib/i18n/org-contact'
 import { getRequestTranslator } from '@/lib/i18n/request'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,6 +38,7 @@ export default async function PortalRulesPage() {
     )
   }
 
+  const enforcement = enforcementText(t)
   const [ruleBook, outstanding] = await Promise.all([
     getRuleBook(placement.housingUnitId),
     getOutstandingRules(resident.id, placement.housingUnitId),
@@ -71,14 +72,18 @@ export default async function PortalRulesPage() {
         />
       )}
 
-      <RuleBookView ruleBook={ruleBook} outstandingRuleIds={outstanding.map((o) => o.rule.id)} />
+      <RuleBookView
+        ruleBook={ruleBook}
+        outstandingRuleIds={outstanding.map((o) => o.rule.id)}
+        t={t}
+      />
 
       {/* Consequences belong WITH the rule book: a sanction nobody was told
           about is not a consequence, it is a surprise. SSOT: config/organization.ts */}
       <section className="card">
-        <h2 className="text-base font-semibold text-ui-text">{ORG_ENFORCEMENT.title}</h2>
+        <h2 className="text-base font-semibold text-ui-text">{enforcement.title}</h2>
         <div className="mt-3 space-y-3">
-          {ORG_ENFORCEMENT.paragraphs.map((paragraph) => (
+          {enforcement.paragraphs.map((paragraph) => (
             <p key={paragraph} className="text-sm leading-6 text-ui-muted">
               {paragraph}
             </p>
@@ -88,7 +93,7 @@ export default async function PortalRulesPage() {
           href="/portal/help"
           className="mt-4 inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
         >
-          Kontakte und Notfall-Nummern →
+          {t('rules.toHelp')} →
         </Link>
       </section>
     </div>

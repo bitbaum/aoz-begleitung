@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildTransferLabels } from '@/lib/i18n/portal-surfaces'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -13,6 +13,7 @@ interface TransferRequestFormProps {
 
 export function TransferRequestForm({ currentUnit, availableUnits }: TransferRequestFormProps) {
   const t = useT()
+  const errorText = useResidentError()
   const L = buildTransferLabels(t)
   const [reason, setReason] = useState('')
   const [targetUnitId, setTargetUnitId] = useState('')
@@ -38,7 +39,7 @@ export function TransferRequestForm({ currentUnit, availableUnits }: TransferReq
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.error || t('error.generic'))
+        setError(errorText(data.error))
         return
       }
 

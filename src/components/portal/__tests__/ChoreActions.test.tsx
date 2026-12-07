@@ -5,61 +5,7 @@ import { ChoreActions } from '../ChoreActions'
 
 // --- Mocks ---
 
-vi.mock('@/lib/config/household-tasks', async () => ({
-  CHORE_LABELS: {
-    actions: {
-      complete: 'Erledigt!',
-      completing: 'Wird gespeichert...',
-      request: 'Anfragen',
-      attention: 'Aufmerksamkeit',
-      complaint: 'Problem melden',
-    },
-    complete: {
-      title: 'Aufgabe erledigt',
-      notes: 'Notizen (optional)',
-      notesPlaceholder: 'Was haben Sie gemacht?',
-      duration: 'Dauer in Minuten (optional)',
-    },
-    request: {
-      title: 'Hilfe anfragen',
-      selectRoommate: 'Mitbewohner auswählen',
-      broadcast: 'Alle fragen',
-      broadcastDesc: 'Anfrage an alle Mitbewohner senden',
-      message: 'Nachricht (optional)',
-      messagePlaceholder: 'z.B. Könnten Sie das heute machen?',
-      submit: 'Anfrage senden',
-      submitting: 'Wird gesendet...',
-    },
-    attention: {
-      title: 'Aufmerksamkeit nötig',
-      message: 'Nachricht (optional)',
-      messagePlaceholder: 'z.B. Das Bad ist schmutzig...',
-      submit: 'Markieren',
-      submitting: 'Wird markiert...',
-    },
-    complaint: {
-      title: 'Problem mit Aufgabe melden',
-      description: 'Beschreibe das Problem',
-      descriptionPlaceholder: 'z.B. Mitbewohner macht nie sauber...',
-      submit: 'Problem melden',
-      submitting: 'Wird gemeldet...',
-      note: 'Ihre Meldung wird an die Hausverwaltung weitergeleitet.',
-    },
-    success: {
-      completed: 'Aufgabe als erledigt markiert!',
-      requested: 'Anfrage gesendet!',
-      flagged: 'Aufmerksamkeit markiert!',
-      complained: 'Problem wurde gemeldet.',
-    },
-    errors: {
-      generic: 'Ein Fehler ist aufgetreten. Bitte erneut versuchen.',
-    },
-  },
-}))
-
-vi.mock('@/lib/constants/labels', async () => ({
-  UI_LABELS: { close: 'Schliessen' },
-}))
+// Labels come from the real German dictionary — see CreateChoreForm.test.tsx.
 
 const mockPush = vi.fn()
 const mockRefresh = vi.fn()
@@ -270,9 +216,12 @@ describe('ChoreActions', () => {
     render(<ChoreActions taskId={TASK_ID} roommates={[]} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Problem melden/i }))
-    fireEvent.change(screen.getByPlaceholderText('z.B. Mitbewohner macht nie sauber...'), {
-      target: { value: 'Niemand putzt das Bad' },
-    })
+    fireEvent.change(
+      screen.getByPlaceholderText('z.B. Diese Aufgabe bleibt seit Wochen liegen …'),
+      {
+        target: { value: 'Niemand putzt das Bad' },
+      },
+    )
     fireEvent.submit(
       screen.getByRole('button', { name: 'Problem melden', hidden: true }).closest('form')!,
     )

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil } from 'lucide-react'
 import { PROFILE_LIMITS } from '@/lib/config/profile'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildApartmentLabels } from '@/lib/i18n/portal-surfaces'
 
 /**
@@ -28,6 +28,7 @@ import { buildApartmentLabels } from '@/lib/i18n/portal-surfaces'
 export function ApartmentNameEditor({ nickname }: { nickname: string | null }) {
   const router = useRouter()
   const t = useT()
+  const errorText = useResidentError()
   const L = buildApartmentLabels(t)
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(nickname ?? '')
@@ -46,7 +47,7 @@ export function ApartmentNameEditor({ nickname }: { nickname: string | null }) {
       })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       setEditing(false)

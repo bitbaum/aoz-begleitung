@@ -4,6 +4,7 @@ import { getPortalAuth } from '@/lib/portal-auth'
 import { getUnitExpenseData } from '@/lib/expenses/data'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
 import { buildExpenseLabels } from '@/lib/i18n/portal-surfaces'
 import { AddExpenseForm } from '@/components/portal/expenses/AddExpenseForm'
 import { ExpenseList } from '@/components/portal/expenses/ExpenseList'
@@ -25,7 +26,7 @@ export default async function PortalExpensesPage() {
   const auth = await getPortalAuth()
   if (!auth) redirect('/login')
 
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
   const L = buildExpenseLabels(t)
 
   const data = await getUnitExpenseData(auth.placement.housingUnitId)
@@ -172,7 +173,9 @@ export default async function PortalExpensesPage() {
                 </span>
                 <span className="flex items-center gap-3 shrink-0">
                   <span className="numeric text-ui-text">{formatRappen(s.amountRappen)}</span>
-                  <span className="text-ui-muted">{formatDateShort(s.createdAt)}</span>
+                  <span className="text-ui-muted">
+                    {formatDateShort(s.createdAt, LOCALES[locale].intlTag)}
+                  </span>
                 </span>
               </li>
             ))}

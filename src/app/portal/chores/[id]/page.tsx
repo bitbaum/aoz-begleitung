@@ -13,16 +13,19 @@ import Link from 'next/link'
 import { ChoreActions } from '@/components/portal/ChoreActions'
 import {
   TASK_CATEGORY_ICONS,
-  TASK_CATEGORY_LABELS,
-  TASK_TYPE_LABELS,
-  TASK_STATUS_LABELS,
   TASK_STATUS_COLORS,
-  TASK_PRIORITY_LABELS,
   TASK_PRIORITY_COLORS,
-  REQUEST_STATUS_LABELS,
-  CHORE_LABELS,
 } from '@/lib/config/household-tasks'
 import { formatDate } from '@/lib/utils'
+import { getRequestTranslator } from '@/lib/i18n/request'
+import { LOCALES } from '@/lib/i18n/locales'
+import {
+  choreCategoryLabel,
+  chorePriorityLabel,
+  choreRequestStatusLabel,
+  choreStatusLabel,
+  choreTypeLabel,
+} from '@/lib/i18n/chore-labels'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
@@ -37,6 +40,8 @@ interface PageProps {
 export default async function ChoreDetailPage({ params }: PageProps) {
   const { id } = await params
   const residentCode = await requireResidentCookie('/portal')
+  const { t, locale } = await getRequestTranslator()
+  const dateTag = LOCALES[locale].intlTag
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
@@ -113,11 +118,11 @@ export default async function ChoreDetailPage({ params }: PageProps) {
   const isMyTurn = turnResidentId === resident.id
 
   const icon = TASK_CATEGORY_ICONS[task.category] || '📋'
-  const categoryLabel = TASK_CATEGORY_LABELS[task.category] || task.category
-  const typeLabel = TASK_TYPE_LABELS[task.taskType] || task.taskType
-  const statusLabel = TASK_STATUS_LABELS[task.currentStatus] || task.currentStatus
+  const categoryLabel = choreCategoryLabel(t, task.category)
+  const typeLabel = choreTypeLabel(t, task.taskType)
+  const statusLabel = choreStatusLabel(t, task.currentStatus)
   const statusColor = TASK_STATUS_COLORS[task.currentStatus] || TASK_STATUS_COLORS.IDLE
-  const priorityLabel = TASK_PRIORITY_LABELS[task.priority] || task.priority
+  const priorityLabel = chorePriorityLabel(t, task.priority)
   const priorityColor = TASK_PRIORITY_COLORS[task.priority] || TASK_PRIORITY_COLORS.NORMAL
 
   const activeFlags = task.attentionFlags.filter((f) => !f.isResolved)
@@ -131,7 +136,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         href="/portal/chores"
         className="inline-flex items-center min-h-[44px] px-1 -ms-1 mb-2 text-sm text-brand-primary hover:underline"
       >
-        ← {CHORE_LABELS.pages.list}
+        ← {t('chores.title')}
       </Link>
 
       {/* Header */}
@@ -153,16 +158,14 @@ export default async function ChoreDetailPage({ params }: PageProps) {
 
         {task.description && (
           <div className="mb-3">
-            <h3 className="text-sm font-medium text-ui-muted">{CHORE_LABELS.detail.description}</h3>
+            <h3 className="text-sm font-medium text-ui-muted">{t('chores.description')}</h3>
             <p className="text-sm text-ui-muted mt-1">{task.description}</p>
           </div>
         )}
 
         {task.instructions && (
           <div className="mb-3">
-            <h3 className="text-sm font-medium text-ui-muted">
-              {CHORE_LABELS.detail.instructions}
-            </h3>
+            <h3 className="text-sm font-medium text-ui-muted">{t('chores.instructions')}</h3>
             <p className="text-sm text-ui-muted mt-1 whitespace-pre-line">{task.instructions}</p>
           </div>
         )}
@@ -171,9 +174,9 @@ export default async function ChoreDetailPage({ params }: PageProps) {
             what counts" is the actual finding in most chore disputes and
             hiding it makes the gap invisible. */}
         <div className="mb-3">
-          <h3 className="text-sm font-medium text-ui-muted">{CHORE_LABELS.detail.checklist}</h3>
+          <h3 className="text-sm font-medium text-ui-muted">{t('chores.checklist')}</h3>
           {checklist.length === 0 ? (
-            <p className="text-sm text-ui-muted mt-1">{CHORE_LABELS.detail.noChecklist}</p>
+            <p className="text-sm text-ui-muted mt-1">{t('chores.noChecklist')}</p>
           ) : (
             <>
               <ul className="mt-2 space-y-1">
@@ -186,7 +189,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-ui-muted mt-2">{CHORE_LABELS.detail.checklistHint}</p>
+              <p className="text-xs text-ui-muted mt-2">{t('chores.checklistAgreedHint')}</p>
             </>
           )}
         </div>
@@ -194,12 +197,12 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap gap-4 text-sm text-ui-muted">
           {task.scheduleHuman && (
             <span>
-              📅 {CHORE_LABELS.detail.schedule}: {task.scheduleHuman}
+              📅 {t('chores.schedule')}: {task.scheduleHuman}
             </span>
           )}
           {task.estimatedMinutes && (
             <span>
-              ⏱️ ~{task.estimatedMinutes} {CHORE_LABELS.detail.minutes}
+              ⏱️ ~{task.estimatedMinutes} {t('chores.minutes')}
             </span>
           )}
           {task.createdByResident && <span>👤 {residentName(task.createdByResident)}</span>}
@@ -213,16 +216,14 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         <div className="card mb-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">
-                {isMyTurn ? CHORE_LABELS.detail.turnYou : CHORE_LABELS.detail.turn}
-              </p>
+              <p className="eyebrow">{isMyTurn ? t('chores.turnYou') : t('chores.turn')}</p>
               <p className="font-medium text-ui-text mt-1">{residentName(turnResident)}</p>
             </div>
             {!task.isCompleted && !isMyTurn && (
-              <span className="chip-neutral">{CHORE_LABELS.detail.turnSwap}</span>
+              <span className="chip-neutral">{t('chores.turnSwap')}</span>
             )}
           </div>
-          <p className="text-xs text-ui-muted mt-2">{CHORE_LABELS.detail.turnHint}</p>
+          <p className="text-xs text-ui-muted mt-2">{t('chores.turnHint')}</p>
         </div>
       )}
 
@@ -240,9 +241,9 @@ export default async function ChoreDetailPage({ params }: PageProps) {
 
       {/* Completion history */}
       <div className="card mb-6">
-        <h2 className="font-semibold text-ui-text mb-3">{CHORE_LABELS.detail.history}</h2>
+        <h2 className="font-semibold text-ui-text mb-3">{t('chores.history')}</h2>
         {task.completions.length === 0 ? (
-          <p className="text-sm text-ui-muted">{CHORE_LABELS.detail.noHistory}</p>
+          <p className="text-sm text-ui-muted">{t('chores.noHistory')}</p>
         ) : (
           <div className="space-y-3">
             {task.completions.map((c) => (
@@ -267,10 +268,10 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                   {c.notes && <p className="text-sm text-ui-muted mt-0.5">{c.notes}</p>}
                 </div>
                 <div className="text-end">
-                  <p className="text-sm text-ui-muted">{formatDate(c.completedAt)}</p>
+                  <p className="text-sm text-ui-muted">{formatDate(c.completedAt, dateTag)}</p>
                   {c.durationMinutes && (
                     <p className="text-sm text-ui-muted">
-                      {c.durationMinutes} {CHORE_LABELS.detail.minutes}
+                      {c.durationMinutes} {t('chores.minutes')}
                     </p>
                   )}
                 </div>
@@ -283,7 +284,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
       {/* Active requests */}
       {activeRequests.length > 0 && (
         <div className="card mb-6">
-          <h2 className="font-semibold text-ui-text mb-3">{CHORE_LABELS.detail.activeRequests}</h2>
+          <h2 className="font-semibold text-ui-text mb-3">{t('chores.activeRequests')}</h2>
           <div className="space-y-3">
             {activeRequests.map((r) => (
               <div key={r.id} className="p-3 bg-brand-primary/8 rounded-lg">
@@ -292,10 +293,10 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                     {residentName(r.requestedBy)} →{' '}
                     {r.requestedResident
                       ? residentName(r.requestedResident)
-                      : CHORE_LABELS.request.broadcast}
+                      : t('chores.askEveryone')}
                   </p>
                   <span className="chip bg-brand-primary/10 text-brand-primary">
-                    {REQUEST_STATUS_LABELS[r.status]}
+                    {choreRequestStatusLabel(t, r.status)}
                   </span>
                 </div>
                 {r.message && <p className="text-sm text-ui-muted mt-1">{r.message}</p>}
@@ -308,13 +309,13 @@ export default async function ChoreDetailPage({ params }: PageProps) {
       {/* Attention flags */}
       {activeFlags.length > 0 && (
         <div className="card mb-6">
-          <h2 className="font-semibold text-ui-text mb-3">{CHORE_LABELS.detail.attentionFlags}</h2>
+          <h2 className="font-semibold text-ui-text mb-3">{t('chores.attentionFlags')}</h2>
           <div className="space-y-3">
             {activeFlags.map((f) => (
               <div key={f.id} className="p-3 bg-status-warning/10 rounded-lg">
                 <p className="text-sm font-medium text-ui-text">⚠️ {residentName(f.flaggedBy)}</p>
                 {f.message && <p className="text-sm text-ui-muted mt-1">{f.message}</p>}
-                <p className="text-sm text-ui-muted mt-1">{formatDate(f.createdAt)}</p>
+                <p className="text-sm text-ui-muted mt-1">{formatDate(f.createdAt, dateTag)}</p>
               </div>
             ))}
           </div>

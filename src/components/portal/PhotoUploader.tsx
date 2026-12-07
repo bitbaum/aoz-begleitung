@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PHOTO_LIMITS } from '@/lib/config/profile'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 
 interface PhotoUploaderProps {
@@ -49,6 +49,7 @@ async function resizeToAvatar(file: File): Promise<Blob> {
 export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
   const router = useRouter()
   const t = useT()
+  const errorText = useResidentError()
   const L = buildProfileLabels(t)
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -69,7 +70,7 @@ export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
       const response = await fetch('/api/portal/profile/photo', { method: 'POST', body: formData })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       router.push('/portal/profile?photoUpdated=true')
@@ -87,7 +88,7 @@ export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {
       const response = await fetch('/api/portal/profile/photo', { method: 'DELETE' })
       const body = await response.json()
       if (!body.success) {
-        setError(body.error || t('error.generic'))
+        setError(errorText(body.error))
         return
       }
       router.push('/portal/profile?photoRemoved=true')
