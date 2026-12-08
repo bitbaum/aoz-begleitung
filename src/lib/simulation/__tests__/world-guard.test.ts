@@ -45,7 +45,11 @@ export function protectedTables(): string[] {
   for (const [exportName, value] of Object.entries(schema)) {
     if (!isTable(value)) continue
     const columns = Object.keys(getTableColumns(value))
-    if (ALWAYS_PROTECTED.includes(exportName) || columns.some((c) => LINK_COLUMNS.includes(c))) {
+    if (
+      ALWAYS_PROTECTED.includes(exportName) ||
+      (columns.includes('isSimulated') && exportName !== 'user') ||
+      columns.some((c) => LINK_COLUMNS.includes(c))
+    ) {
       names.push(exportName)
     }
     void getTableName

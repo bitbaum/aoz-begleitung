@@ -229,6 +229,8 @@ export default async function ResidentPortal() {
         </Link>
       </div>
 
+      <PortalQuickActions pendingChoresCount={pendingChores.length} />
+
       {!tourDismissed ? <PortalTour t={t} /> : null}
 
       {/* An open anonymous survey — first, because it closes. Gone once answered. */}
@@ -297,8 +299,6 @@ export default async function ResidentPortal() {
       ) : (
         <PortalOnboardingCard preferencesCompleted={resident.preferencesCompletedAt !== null} />
       )}
-
-      <PortalQuickActions pendingChoresCount={pendingChores.length} />
 
       <div className="mb-6">
         <CareTeamCard

@@ -1,3 +1,4 @@
+import { ClientProposalBadge } from '@/components/opportunities/ApplicantPipeline'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
@@ -69,6 +70,7 @@ function ReviewRow({
         <span className={`badge ${APPLICATION_STAGE_BADGES[row.stage]}`}>
           {APPLICATION_STAGE_LABELS[row.stage]}
         </span>
+        <ClientProposalBadge application={row} />
         {row.learningRecord ? <span className="chip chip-success">{L.evidenceCreated}</span> : null}
       </div>
 
@@ -168,7 +170,7 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
   const board = resolveViewerIntegrationBoard(firstParam(params.board), staff)
   const kinds = boardOpportunityKinds(board)
 
-  const listings = await listingsForReview(kinds)
+  const listings = await listingsForReview(kinds, staff)
   // A listing from another board (an old link, a switched board) is ignored
   // rather than shown empty, which would read as "nobody applied".
   const listingParam = firstParam(params.listing)

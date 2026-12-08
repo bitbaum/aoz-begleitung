@@ -954,8 +954,8 @@ export const de = {
   // The quiet-day half of the "Jetzt" card. It replaced 'dashboard.nextDesc'
   // ("Nächste Aufgabe"), which was shown above a link to the preferences form
   // whenever nothing was open — announcing a task that did not exist.
-  'dashboard.nothingDue': 'Nichts offen',
-  'dashboard.nothingDueDesc': 'Im Moment ist keine Aufgabe für Sie offen.',
+  'dashboard.nothingDue': 'Keine Haushaltsaufgabe offen',
+  'dashboard.nothingDueDesc': 'Im Haushalt ist im Moment nichts für Sie offen.',
   'dashboard.quickReport': 'Melden',
   'dashboard.quickLearning': 'Kurse',
   'dashboard.now': 'Jetzt',

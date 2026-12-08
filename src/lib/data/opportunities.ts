@@ -2,11 +2,9 @@
  * Opportunity queries. I/O only — the pipeline rules live in
  * `lib/opportunities/pipeline.ts` so they can be tested without a database.
  *
- * Two worlds: listings are SHARED real reference data (a /demo persona reads
- * the real board), but every APPLICATION belongs to its resident's world. So
- * applicant rows, seat counts and stats only ever count the viewer's world —
- * a persona's invented applicant never takes a real client's seat, and a real
- * coach never sees one. @see lib/simulation/world.ts
+ * Listings and applications are separated by the viewer's world. Simulated
+ * offers never enter a real board, queue, seat count or client payload.
+ * The flag is independent of publication status and of the creating account.
  */
 
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
@@ -14,7 +12,13 @@ import { searchText } from '@/lib/search/text-search'
 import { and, asc, desc, eq, inArray, isNull, notInArray, or, type SQL } from 'drizzle-orm'
 import { db, directoryEntry, opportunity, opportunityApplication, resident } from '@/lib/db'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
-import { residentIdInWorld, residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
+import {
+  opportunityWorldFilter,
+  opportunityIdInWorld,
+  residentIdInWorld,
+  residentWorldFilter,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 import type {
   ApplicationStageId,
   OpportunityKindId,
@@ -112,7 +116,7 @@ function listWhere(filters: OpportunityListFilters): SQL | undefined {
  */
 export async function listOpportunities(filters: OpportunityListFilters, viewer: WorldViewer) {
   const listings = await db.query.opportunity.findMany({
-    where: listWhere(filters),
+    where: and(listWhere(filters), opportunityWorldFilter(viewer)),
     with: {
       // `createdBy` and `supportedByUserId` ride along so the board can mark
       // the listings somebody is waiting on without a query per row.
@@ -142,7 +146,7 @@ export async function listOpportunities(filters: OpportunityListFilters, viewer:
 
 export async function getOpportunityDetail(id: string, viewer: WorldViewer) {
   const row = await db.query.opportunity.findFirst({
-    where: eq(opportunity.id, id),
+    where: and(eq(opportunity.id, id), opportunityWorldFilter(viewer)),
     with: {
       applications: {
         where: residentIdInWorld(viewer, opportunityApplication.residentId),
@@ -190,7 +194,10 @@ export async function opportunityStats(viewer: WorldViewer, kinds?: readonly Opp
   // The tiles must describe the list underneath them. Once the board opens on
   // the coach's own half, unscoped totals would report the Freiwilligenarbeit coordinator's waiting people
   // above the Jobcoach's listings — a number that is true of nothing on the screen.
-  const scoped = kinds && kinds.length > 0 ? inArray(opportunity.kind, [...kinds]) : undefined
+  const scoped = and(
+    opportunityWorldFilter(viewer),
+    kinds && kinds.length > 0 ? inArray(opportunity.kind, [...kinds]) : undefined,
+  )
 
   const listingsIn = (extra?: SQL) => and(scoped, extra)
 
@@ -282,7 +289,12 @@ export async function listApplicationsForReview(filters: {
         db
           .select({ id: opportunity.id })
           .from(opportunity)
-          .where(inArray(opportunity.kind, [...filters.kinds])),
+          .where(
+            and(
+              inArray(opportunity.kind, [...filters.kinds]),
+              opportunityWorldFilter(filters.viewer),
+            ),
+          ),
       ),
       filters.opportunityId
         ? eq(opportunityApplication.opportunityId, filters.opportunityId)
@@ -305,6 +317,7 @@ export async function listApplicationsForReview(filters: {
 export async function proposableOpportunitiesFor(
   residentId: string,
   kinds: readonly OpportunityKindId[],
+  viewer: WorldViewer,
 ) {
   if (kinds.length === 0) return []
   const attached = await db.query.opportunityApplication.findMany({
@@ -315,6 +328,7 @@ export async function proposableOpportunitiesFor(
   return db.query.opportunity.findMany({
     where: and(
       eq(opportunity.status, 'PUBLISHED'),
+      opportunityWorldFilter(viewer),
       inArray(opportunity.kind, [...kinds]),
       ...(attachedIds.length ? [notInArray(opportunity.id, attachedIds)] : []),
     ),
@@ -324,10 +338,10 @@ export async function proposableOpportunitiesFor(
 }
 
 /** The listings a review can be narrowed to — id and title, nothing else. */
-export async function listingsForReview(kinds: readonly OpportunityKindId[]) {
+export async function listingsForReview(kinds: readonly OpportunityKindId[], viewer: WorldViewer) {
   if (kinds.length === 0) return []
   return db.query.opportunity.findMany({
-    where: inArray(opportunity.kind, [...kinds]),
+    where: and(inArray(opportunity.kind, [...kinds]), opportunityWorldFilter(viewer)),
     columns: { id: true, title: true, status: true },
     orderBy: [asc(opportunity.title)],
   })
@@ -335,18 +349,25 @@ export async function listingsForReview(kinds: readonly OpportunityKindId[]) {
 
 export type ReviewApplicationRow = Awaited<ReturnType<typeof listApplicationsForReview>>[number]
 
-export async function getApplication(id: string) {
+export async function getApplication(id: string, viewer: WorldViewer = {}) {
   const row = await db.query.opportunityApplication.findFirst({
-    where: eq(opportunityApplication.id, id),
+    where: and(
+      eq(opportunityApplication.id, id),
+      residentIdInWorld(viewer, opportunityApplication.residentId),
+      opportunityIdInWorld(viewer, opportunityApplication.opportunityId),
+    ),
     with: { ...APPLICATION_INCLUDE, opportunity: true },
   })
   return row ?? null
 }
 
 /** Everything a resident is currently attached to — used by their dossier. */
-export async function listApplicationsForResident(residentId: string) {
+export async function listApplicationsForResident(residentId: string, viewer: WorldViewer = {}) {
   return db.query.opportunityApplication.findMany({
-    where: eq(opportunityApplication.residentId, residentId),
+    where: and(
+      eq(opportunityApplication.residentId, residentId),
+      opportunityIdInWorld(viewer, opportunityApplication.opportunityId),
+    ),
     with: { opportunity: true },
     orderBy: [desc(opportunityApplication.stageChangedAt)],
   })
@@ -418,12 +439,15 @@ export async function residentOpportunityBoard(
   const world: WorldViewer = { isSimulated: self?.isSimulated === true }
   const [mine, published] = await Promise.all([
     db.query.opportunityApplication.findMany({
-      where: eq(opportunityApplication.residentId, residentId),
+      where: and(
+        eq(opportunityApplication.residentId, residentId),
+        opportunityIdInWorld(world, opportunityApplication.opportunityId),
+      ),
       with: { opportunity: true },
       orderBy: [desc(opportunityApplication.stageChangedAt)],
     }),
     db.query.opportunity.findMany({
-      where: eq(opportunity.status, 'PUBLISHED'),
+      where: and(eq(opportunity.status, 'PUBLISHED'), opportunityWorldFilter(world)),
       with: {
         applications: {
           where: residentIdInWorld(world, opportunityApplication.residentId),

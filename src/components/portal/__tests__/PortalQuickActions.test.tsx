@@ -86,7 +86,7 @@ describe('with nothing open', () => {
     await renderCard(0)
 
     expect(screen.queryByText('Nächste Aufgabe')).not.toBeInTheDocument()
-    expect(screen.getByText('Nichts offen')).toBeInTheDocument()
+    expect(screen.getByText('Keine Haushaltsaufgabe offen')).toBeInTheDocument()
   })
 
   it('does not make the settings form the primary action', async () => {
@@ -102,16 +102,18 @@ describe('with nothing open', () => {
     ).toHaveLength(1)
   })
 
-  it('offers the same three side actions as a busy day', async () => {
+  it('offers the same five side actions as a busy day', async () => {
     // The primary used to swallow one of them by pointing at the same href,
     // so the quiet dashboard silently had one button fewer than the busy one.
     await renderCard(0)
     const quiet = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-    screen.getByText('Nichts offen')
+    screen.getByText('Keine Haushaltsaufgabe offen')
 
     expect(quiet).toEqual([
       '/portal/chores',
+      '/portal/messages',
       '/portal/report',
+      '/portal/opportunities',
       '/portal/learning',
       '/portal/preferences',
     ])

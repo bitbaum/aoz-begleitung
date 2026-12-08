@@ -2,7 +2,7 @@
  * Board queries for the S1 tables. I/O only — the rules live in
  * `lib/opportunities/*` and `lib/config/work-permits.ts`.
  *
- * Two worlds: listings and partner links are SHARED real reference data, but
+ * Two worlds: listings are explicitly world-scoped. Partner links are real-only;
  * a client's find, an external application, a trial check-in (through its
  * application) and the correction a check-in raised belong to the client's
  * world. Staff reads filter by the viewer; reads with no viewer (the partner
@@ -17,6 +17,7 @@ import {
   externalApplication,
   listingCorrection,
   opportunityApplication,
+  resident,
   partnerLink,
   partnerListing,
   trialCheckIn,
@@ -25,14 +26,24 @@ import { permitLetterFromClientPermit, type ClientPermitLetter } from '@/lib/con
 import { isActiveStage, isOpenForNewPeople } from '@/lib/opportunities/pipeline'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import type { ApplicationStageId } from '@/lib/config/opportunities'
-import { residentIdInWorld, viewerWorld, type WorldViewer } from '@/lib/simulation/world'
+import {
+  opportunityIdInWorld,
+  residentIdInWorld,
+  viewerWorld,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 
 /** Applications whose client is in the viewer's world (subquery). */
 function applicationsInWorld(viewer: WorldViewer | undefined) {
   return db
     .select({ id: opportunityApplication.id })
     .from(opportunityApplication)
-    .where(residentIdInWorld(viewer, opportunityApplication.residentId))
+    .where(
+      and(
+        residentIdInWorld(viewer, opportunityApplication.residentId),
+        opportunityIdInWorld(viewer, opportunityApplication.opportunityId),
+      ),
+    )
 }
 
 /**
@@ -66,8 +77,16 @@ export async function ownPermitLetter(residentId: string): Promise<ClientPermitL
 
 /** What a client brought, for their own «Ihre Meldungen» list: title and stand only. */
 export async function foundListingsBy(residentId: string) {
+  const self = await db.query.resident.findFirst({
+    where: eq(resident.id, residentId),
+    columns: { isSimulated: true },
+  })
+  if (!self) return []
   const rows = await db.query.clientFoundListing.findMany({
-    where: eq(clientFoundListing.residentId, residentId),
+    where: and(
+      eq(clientFoundListing.residentId, residentId),
+      opportunityIdInWorld(self, clientFoundListing.opportunityId),
+    ),
     columns: { id: true, createdAt: true },
     with: { opportunity: { columns: { id: true, title: true, status: true } } },
     orderBy: [desc(clientFoundListing.createdAt)],

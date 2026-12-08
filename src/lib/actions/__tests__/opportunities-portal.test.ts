@@ -98,7 +98,8 @@ const RESIDENT = { id: 'res-1', code: 'RES-AAA111' }
 beforeEach(() => {
   vi.clearAllMocks()
   mockCookie.mockResolvedValue(RESIDENT.code)
-  mockResidentFindFirst.mockResolvedValue({ id: RESIDENT.id })
+  mockResidentFindFirst.mockResolvedValue({ id: RESIDENT.id, isSimulated: false })
+  mockOpportunityFindFirst.mockResolvedValue({ id: 'opp-1', isSimulated: false })
   mockApplicationCreate.mockResolvedValue(undefined)
   mockApplicationDelete.mockResolvedValue(undefined)
   mockNotifyStaff.mockResolvedValue(true)
@@ -309,6 +310,21 @@ describe('expressInterest — telling the desk', () => {
 })
 
 describe('withdrawInterest', () => {
+  it('refuses a legacy own interest linked to another world', async () => {
+    mockApplicationFindFirst.mockResolvedValue({
+      id: 'app-1',
+      residentId: RESIDENT.id,
+      opportunityId: 'opp-1',
+      createdBy: 'RESIDENT',
+      stage: 'INTERESTED',
+    })
+    mockOpportunityFindFirst.mockResolvedValue({ id: 'opp-1', isSimulated: true })
+    expect(await outcomeOf(() => withdrawInterest(form({ applicationId: 'app-1' })))).toBe(
+      '/portal/opportunities?error=unavailable',
+    )
+    expect(mockApplicationDelete).not.toHaveBeenCalled()
+  })
+
   it('removes an untouched interest the resident registered themselves', async () => {
     mockApplicationFindFirst.mockResolvedValue({
       id: 'app-1',

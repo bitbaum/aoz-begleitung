@@ -16,7 +16,11 @@ import {
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { residentName } from '@/lib/utils/resident-name'
 import { daysSince } from '@/lib/opportunities/review'
-import { proposalState, type ProposalState } from '@/lib/opportunities/pipeline'
+import {
+  proposalState,
+  type ProposalState,
+  type ClientThreadState,
+} from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import type { ApplicationRow } from '@/lib/data/opportunities'
 import { ApplicationStageControls } from './ApplicationStageControls'
@@ -25,6 +29,14 @@ const PROPOSAL_CHIPS: Record<ProposalState, { className: string; label: string }
   PENDING: { className: 'chip chip-info', label: L.proposalPending },
   ACCEPTED: { className: 'chip chip-success', label: L.proposalAccepted },
   DECLINED: { className: 'chip chip-neutral', label: L.proposalDeclined },
+}
+
+/** The same client decision in the listing and the staff review queue. */
+export function ClientProposalBadge({ application }: { application: ClientThreadState }) {
+  const state = proposalState(application)
+  return state ? (
+    <span className={PROPOSAL_CHIPS[state].className}>{PROPOSAL_CHIPS[state].label}</span>
+  ) : null
 }
 
 function formatDate(value: Date): string {
@@ -70,14 +82,7 @@ export function ApplicantPipeline({
             {application.learningRecord ? (
               <span className="chip chip-success">{L.evidenceCreated}</span>
             ) : null}
-            {(() => {
-              const proposal = proposalState(application)
-              return proposal ? (
-                <span className={PROPOSAL_CHIPS[proposal].className}>
-                  {PROPOSAL_CHIPS[proposal].label}
-                </span>
-              ) : null
-            })()}
+            <ClientProposalBadge application={application} />
             {isAwaitingAnswer(application) ? (
               <span className="chip chip-warning">
                 {L.awaitingAnswer} {L.awaitingSince(daysSince(application.createdAt))}

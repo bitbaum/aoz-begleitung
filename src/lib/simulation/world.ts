@@ -21,13 +21,13 @@
  *
  * Rows of the newer tables carry no flag of their own: they belong to the
  * world of the resident, unit or volunteer they hang off. The shared address
- * directory and the open board's listings are REAL reference data in both
- * worlds — a persona may read them but never write them (see
+ * directory is REAL reference data in both
+ * worlds — a persona may read it but never write it (see
  * `assertRealWorldWriter`).
  */
 import { eq, inArray, sql, type SQL } from 'drizzle-orm'
 import { QueryBuilder, type PgColumn } from 'drizzle-orm/pg-core'
-import { db, housingUnit, resident, tandemVolunteer, user } from '@/lib/db'
+import { db, housingUnit, opportunity, resident, tandemVolunteer, user } from '@/lib/db'
 
 // A standalone builder: these helpers only CONSTRUCT fragments and must not
 // touch the lazy db client (tests and `next build` run without DATABASE_URL).
@@ -102,6 +102,33 @@ export function unitIdInWorld(
   )
 }
 
+/** Listings and applicants must belong to the same world. */
+export function opportunityWorldFilter(viewer: WorldViewer | null | undefined): SQL {
+  return eq(opportunity.isSimulated, viewerWorld(viewer))
+}
+
+export function opportunityIdInWorld(
+  viewer: WorldViewer | null | undefined,
+  opportunityIdColumn: PgColumn,
+): SQL {
+  return inArray(
+    opportunityIdColumn,
+    qb.select({ id: opportunity.id }).from(opportunity).where(opportunityWorldFilter(viewer)),
+  )
+}
+
+/** Unknown or opposite-world listing ids do not confer access. */
+export async function opportunityInWorld(
+  viewer: WorldViewer | null | undefined,
+  opportunityId: string,
+): Promise<boolean> {
+  const row = await db.query.opportunity.findFirst({
+    where: eq(opportunity.id, opportunityId),
+    columns: { isSimulated: true },
+  })
+  return row !== undefined && inViewerWorld(viewer, row)
+}
+
 /**
  * For a row whose resident link is OPTIONAL (an incident may name nobody):
  * no resident, or a resident of the viewer's world. Pair it with the unit
@@ -174,10 +201,14 @@ export async function assertInWorld(
   refs: {
     residentIds?: readonly (string | null | undefined)[]
     housingUnitIds?: readonly (string | null | undefined)[]
+    opportunityIds?: readonly (string | null | undefined)[]
   },
 ): Promise<void> {
   for (const id of refs.residentIds ?? []) {
     if (id && !(await residentInWorld(viewer, id))) throw new WorldMismatchError()
+  }
+  for (const id of refs.opportunityIds ?? []) {
+    if (id && !(await opportunityInWorld(viewer, id))) throw new WorldMismatchError()
   }
   for (const id of refs.housingUnitIds ?? []) {
     if (id && !(await unitInWorld(viewer, id))) throw new WorldMismatchError()
@@ -185,7 +216,7 @@ export async function assertInWorld(
 }
 
 /**
- * Shared REAL reference data (the address directory, board listings, partner
+ * Shared REAL reference data (the address directory, partner
  * links, activities) is read in both worlds and written only by real staff:
  * /demo is opened by one shared access code, so a persona must not be able to
  * change what real clients and colleagues rely on.
