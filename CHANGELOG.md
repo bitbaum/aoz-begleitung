@@ -9,7 +9,39 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-08
-last_modified_summary: Claim links instead of codes, board, career profile, digest, housing operations, community, demo.
+last_modified_summary: One filter bar for every list, CVs in every script, German sign-in emails, fixes from dogfooding.
+
+## 2026-12-08 (second) — One way to filter, CVs in every script, and what dogfooding found
+
+- Every list that can be narrowed — places on the board, the marketplace,
+  Freizeit, the address directory, and on the team side clients, flats,
+  placements, incidents, repairs, listings, learning, activities and the audit
+  log — now has the same filter bar: a search box where there is text to
+  search, buttons for the common choices, the rest folded under "More filters"
+  on a phone, the active filters listed with a way to remove each one, "clear
+  all", and how many results there are. It works without JavaScript, and old
+  links still open the same filtered list.
+- The CV made from a client's profile now prints Arabic (right to left),
+  Cyrillic, Greek, Ge'ez (Tigrinya) and Turkish letters correctly. Only scripts
+  that still cannot be printed get a note suggesting the Word version.
+- Sign-in, email confirmation and password emails are now entirely in German;
+  before, a German heading sat over an English text.
+- The sign-in page no longer throws an error in the browser on every load, and
+  the site has a proper icon in the browser tab.
+- On the board, each place says one thing about permits instead of two almost
+  identical badges; a task list where everything is "also part of it" is said
+  in one sentence; and there is one "I found something" button instead of two.
+- The portal home starts with what needs the reader now — next steps, replies,
+  appointments — and the list of all areas is folded away. Reports show two
+  lines and their status on its own line; the expenses balance reads as a
+  normal sentence with the amount in the reader's own format.
+- Found while using the product ourselves and fixed in this release: invented
+  demo people appearing in a scheduled email to real staff, the intake form
+  forcing staff to make up facts they did not have, and a move that was started
+  but not finished leaving a person without a flat in any list.
+- Decided: no travel distance to listings — the town filter is enough. All
+  machine-assisted languages are treated the same: marked as such in the
+  language picker and reviewed whenever a speaker is available.
 
 ## 2026-12-08 — Links instead of codes, a fuller board, a career profile, and the people around a client
 
