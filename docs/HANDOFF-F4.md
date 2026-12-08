@@ -1,62 +1,45 @@
-# Handoff — F4 portal stream (work in progress)
+# Handoff — F4 portal stream
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: First WIP state — navigation by life area started, nothing else built yet.
+last_modified_summary: Step 1 (navigation by life area) done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
 covers only this stream. Public repo: roles, never names.
 
-## State: WORK IN PROGRESS — tests are red on purpose until step 1 is finished
+## Done
 
-The WIP commit contains part of step 1 (uncommitted work of an agent that was
-cut off), untested: tsc and tests not run.
+### Step 1 — navigation by life area
 
-- `src/lib/config/navigation.ts`, portal section rewritten by life area. Group
-  order and contents:
-  - living = Zuhause: apartment first (tab 2, "Zuhause"), roommates, chores,
-    expenses (flag), rules, housing (onlyUnplaced), transfer.
-  - health = Gesundheit & Recht (new): `/portal/unterlagen`, directory.
-  - integration = Arbeit & Lernen: opportunities (tab 3), learning, career.
-  - community = Freizeit & Leute: `/portal/agenda` (new page, not yet
-    built), marketplace, tandem, decisions (flag).
-  - concerns = Anliegen: report (tab 4, with hint), reports, complaints (with
-    hint).
-  - team = Mein Team (new): `/portal/team` (new page, not yet built),
-    messages.
-  - account.
-- Also in `navigation.ts`:
-  - Removed (unused): `aozTab`, `primary`, `AOZ_PRIMARY_HREFS`,
-    `portalPrimaryItems`.
-  - One tab set for every brand: Übersicht, Zuhause, Einsatzplätze, Melden,
-    plus Mehr.
-  - New fields `hint` and `tabShowsGroup`; new helper `portalGroupOf()`.
-  - `PORTAL_NAV_HIDDEN_ROUTES` = `/portal/events`, `/portal/activities`.
+- `src/lib/config/navigation.ts`: portal nav grouped by life area —
+  living (Zuhause), health (Gesundheit & Recht), integration (Arbeit &
+  Lernen), community (Freizeit & Leute), concerns (Anliegen), team (Mein
+  Team), account. One tab set for every brand: Übersicht, Zuhause (group
+  tab, `tabShowsGroup`), Einsatzplätze, Melden, plus Mehr. `hint` lines on
+  «Etwas melden» / «Beschwerde an AOZ». `portalGroupOf()` gives a path's
+  life area (for «Wer hilft», step 2).
 - `src/lib/utils/portal-nav.ts`: `portalTabMessageKey`, `isPortalTabActive`,
-  `portalNavHintKey`.
-- `PortalTabBar.tsx` and `PortalSidebar.tsx` render the group label on the
-  tab and the one-line hint in the sidebar.
-- All 11 dictionaries, block `// F4 portal`:
-  - renamed: Meine Wohnung, Mitbewohner*innen, Haushaltsaufgaben, Gemeinsame
-    Ausgaben, Hausregeln, Umzug beantragen, Etwas melden, Beschwerde an AOZ;
-  - new: `nav.agenda`, `nav.team` («Meine Ansprechpersonen»), `navGroup.*`,
-    `navHint.report`, `navHint.complaints`.
-
-Known red until the next step:
-- `portal-nav-reachable`: the `/portal/agenda` and `/portal/team` pages do
-  not exist yet, and the old tab assertions need updating.
-- The portal-nav tests are not yet updated to the new groups.
-- `/portal/apartment` and `/portal/roommates` are still redirects.
+  `portalNavHintKey`; `PortalTabBar.tsx` / `PortalSidebar.tsx` render them.
+- `/portal/apartment` is a real page (name editor, address, rooms, rules
+  summary via `PortalHousingCard`; next announced visit; who lives here →
+  profiles; household links). `/portal/roommates` lists housemates → their
+  profile (`components/portal/PortalHousemateList.tsx`, shared by both).
+- `/portal/team`: care team (`CareTeamCard`), appointments, «Nachricht
+  schreiben» → messages.
+- `/portal/agenda`: one page, one FilterBar with a `where` facet (Alle / Im
+  Haus / In Zürich) plus the activity filters; house events and activities
+  are still two sections (`components/portal/agenda/HouseEvents.tsx`,
+  `CityActivities.tsx`, moved from the old pages). `/portal/events` and
+  `/portal/activities` redirect there via `agendaHref()` in
+  `src/lib/config/agenda.ts` (filters kept; `__tests__/agenda.test.ts`).
+  Links from learning, opportunities and the overview card point at the
+  agenda; actions revalidate `/portal/agenda`.
+- Tests updated: portal-nav-reachable (sidebar order), PortalTabBar,
+  PortalSidebar.
 
 ## Next steps, in order
 
-1. Finish navigation:
-   - Build `/portal/agenda` and `/portal/team`.
-   - Turn `/portal/apartment` and `/portal/roommates` into real pages.
-   - Make `/portal/events` and `/portal/activities` redirect to the agenda
-     with the right facet.
-   - Update the portal-nav tests; run tsc and the nav tests.
 2. «Wer hilft» per life area: one config mapping groups to CareAssignment
    roles (living→HOUSING plus the unit's LIEGENSCHAFTEN via StaffUnit;
    health→HOUSING plus SOCIAL; integration→JOB plus VOLUNTEERING;
@@ -73,7 +56,7 @@ Known red until the next step:
    - Add it to `FACT_TABLES` in
      `src/lib/client-facts/__tests__/never-an-input-to-a-decision.test.ts`.
    - Never store case details.
-4. Agenda: HouseEvent (in my house) and published Activity (in Zurich) in one
+4. Agenda: the page, `where` facet and redirects exist (step 1). Left: HouseEvent (in my house) and published Activity (in Zurich) in one
    chronological list. Use a FilterBar facet «Im Haus / In Zürich / Alle»
    plus the existing activity filters. RSVP for house events; «Ich komme /
    Interesse» for activities.

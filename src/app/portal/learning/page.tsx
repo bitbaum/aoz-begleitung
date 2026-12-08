@@ -152,7 +152,7 @@ export default async function PortalLearningPage() {
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <Link
-            href="/portal/activities?category=DIGITAL"
+            href="/portal/agenda?where=city&category=DIGITAL"
             className="btn-outline min-h-[44px] inline-flex items-center"
           >
             {t('learning.digitalCourses')}
@@ -175,7 +175,7 @@ export default async function PortalLearningPage() {
         <div className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-lg font-semibold text-ui-text">{t('learning.offers')}</h2>
           <Link
-            href="/portal/activities"
+            href="/portal/agenda?where=city"
             className="text-sm text-brand-primary hover:underline min-h-[44px] inline-flex items-center"
           >
             {t('nav.activities')}
@@ -186,7 +186,7 @@ export default async function PortalLearningPage() {
             title={t('learning.offersEmpty')}
             action={
               <Link
-                href="/portal/activities"
+                href="/portal/agenda?where=city"
                 className="btn-outline min-h-[44px] inline-flex items-center"
               >
                 {t('nav.activities')}

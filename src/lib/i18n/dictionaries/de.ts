@@ -1957,6 +1957,19 @@ export const de = {
   'navGroup.team': 'Mein Team',
   'navHint.report': 'Etwas ist kaputt oder es gibt Ärger mit Mitbewohnenden.',
   'navHint.complaints': 'Sie sind mit AOZ oder einem Entscheid nicht einverstanden.',
+  'roommates.intro': 'Tippen Sie auf einen Namen, um das Profil zu sehen.',
+  'roommates.empty': 'Im Moment wohnt niemand sonst mit Ihnen.',
+  'apartment.residents': 'Wer hier wohnt',
+  'apartment.you': 'Sie',
+  'apartment.household': 'Haushalt',
+  'team.intro': 'Diese Personen begleiten Sie. Sie erreichen sie über Nachrichten.',
+  'team.write': 'Nachricht schreiben',
+  'agenda.title': 'Agenda',
+  'agenda.subtitle': 'Was in Ihrem Haus und in Zürich los ist.',
+  'agenda.where': 'Wo',
+  'agenda.whereAll': 'Alle',
+  'agenda.whereHouse': 'Im Haus',
+  'agenda.whereCity': 'In Zürich',
 } as const
 
 /** The key set every dictionary is measured against. */

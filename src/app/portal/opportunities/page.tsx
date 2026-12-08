@@ -488,7 +488,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
             to know the two are stored apart. Not a filter: another page. */}
         <p className="mb-4 text-sm">
           <Link
-            href="/portal/activities"
+            href="/portal/agenda?where=city"
             className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
           >
             {t('nav.activities')}

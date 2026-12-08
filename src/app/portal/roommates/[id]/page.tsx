@@ -70,8 +70,8 @@ export default async function RoommatePage({ params }: { params: Promise<{ id: s
     <div className="space-y-6">
       <PageHeader
         title={residentName(person)}
-        backHref="/portal/chores"
-        backLabel={t('nav.chores')}
+        backHref="/portal/roommates"
+        backLabel={t('nav.roommates')}
       />
 
       <div className="card flex items-start gap-4">

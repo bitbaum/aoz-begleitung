@@ -52,7 +52,7 @@ export async function PortalActivitiesCard({ activities }: PortalActivitiesCardP
       )}
 
       <Link
-        href="/portal/activities"
+        href="/portal/agenda?where=city"
         className="mt-4 block w-full text-center btn btn-outline text-sm"
       >
         {t('activities.dashboardCta')}

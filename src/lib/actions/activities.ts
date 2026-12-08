@@ -15,7 +15,7 @@ import {
   updateActivityRecord,
 } from '@/lib/data/activities'
 
-const ACTIVITY_PATHS = ['/activities', '/portal', '/portal/activities']
+const ACTIVITY_PATHS = ['/activities', '/portal', '/portal/agenda']
 
 function revalidateActivityPaths(activityId?: string) {
   ACTIVITY_PATHS.forEach((path) => revalidatePath(path))
