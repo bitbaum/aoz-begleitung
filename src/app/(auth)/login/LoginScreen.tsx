@@ -59,13 +59,18 @@ export function LoginScreen({
             {copy.emailVerifyFailed}
           </div>
         )}
+        {/* AccountKit renders `<p>{labels.noAccount} {signUpLink}</p>`. AOZ has no
+            sign-up page (a person gets a claim link), so its sentence goes in as
+            `noAccount` and the slot stays empty: passing a <p> here nested it in
+            AccountKit's <p>, which is invalid HTML and threw React hydration
+            error #418 on every load (2026-12-08). */}
         <SignInForm
-          labels={authLabelsFor(locale)}
+          labels={{ ...authLabelsFor(locale), noAccount: copy.noAccount }}
           methods={aozMethods()}
           next={landing(from)}
           signInPath={loginPath(locale)}
           initialError={Boolean(error) && verified === undefined}
-          signUpLink={<p className="text-sm text-ui-muted">{copy.noAccount}</p>}
+          signUpLink={null}
         />
       </div>
       <p className="mt-6 text-center text-xs text-ui-muted">{copy.help}</p>
