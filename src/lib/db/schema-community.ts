@@ -346,6 +346,66 @@ export const tandemMeeting = pgTable(
   ],
 )
 
+/**
+ * The pair's own conversation: the client (resident) and the volunteer (their
+ * TANDEM account, `authorUserId`). The coordination may READ it for
+ * safeguarding and never writes in it. @see lib/tandem/thread.ts
+ *
+ * Its own table, not `Message`: a `MessageThread` is the ONE resident ↔ team
+ * thread per resident (`MessageThread_residentId_key`), and every one of them
+ * is listed in the staff inbox — a tandem's words there would be read by the
+ * whole team. The columns mirror `Message`, so `lib/messaging/thread.ts` (read
+ * state, own/unread, ThreadKit merge) applies unchanged.
+ */
+export const tandemMessage = pgTable(
+  'TandemMessage',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    tandemId: text().notNull(),
+    authorResidentId: text(),
+    authorUserId: text(),
+    body: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** When the OTHER member opened the thread. A coordinator's read never sets it. */
+    readAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    index('TandemMessage_tandemId_createdAt_idx').using(
+      'btree',
+      table.tandemId.asc().nullsLast(),
+      table.createdAt.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.tandemId],
+      foreignColumns: [tandem.id],
+      name: 'TandemMessage_tandemId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.authorResidentId],
+      foreignColumns: [resident.id],
+      name: 'TandemMessage_authorResidentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.authorUserId],
+      foreignColumns: [user.id],
+      name: 'TandemMessage_authorUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    check(
+      'TandemMessage_one_author',
+      sql`("authorResidentId" IS NOT NULL) <> ("authorUserId" IS NOT NULL)`,
+    ),
+    check('TandemMessage_body_length', sql`char_length("body") <= 4000`),
+  ],
+)
+
 // ── First-run tour (B14) ─────────────────────────────────────────────────────
 
 /** One row per resident who closed the portal tour. Absence = show it. */

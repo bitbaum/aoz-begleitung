@@ -920,6 +920,7 @@ import {
   directoryEntry as s4DirectoryEntry,
   tandem as s4Tandem,
   tandemMeeting as s4TandemMeeting,
+  tandemMessage as s4TandemMessage,
   tandemRequest as s4TandemRequest,
   tandemVolunteer as s4TandemVolunteer,
 } from './schema-community'
@@ -944,10 +945,15 @@ export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
     references: [s4TandemVolunteer.id],
   }),
   meetings: many(s4TandemMeeting),
+  messages: many(s4TandemMessage),
 }))
 
 export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({
   tandem: one(s4Tandem, { fields: [s4TandemMeeting.tandemId], references: [s4Tandem.id] }),
+}))
+
+export const tandemMessageRelations = relations(s4TandemMessage, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemMessage.tandemId], references: [s4Tandem.id] }),
 }))
 
 // ── S6 marketplace ── photos and reports (schema-marketplace.ts). drizzle merges
