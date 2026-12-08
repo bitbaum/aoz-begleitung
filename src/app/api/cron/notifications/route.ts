@@ -39,6 +39,7 @@ import { advanceDueProposals, expireStaleAgreements } from '@/lib/governance/lif
 import { syncOrgRules } from '@/lib/governance/sync-org-rules'
 import { AGREEMENT_CONFIG } from '@/lib/config/conflict-resolution'
 import { sendWeeklyDigests } from '@/lib/notifications/digest'
+import { sendFreizeitDigests } from '@/lib/notifications/freizeit-digest'
 import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
 import { isDigestDay } from '@/lib/notifications/lists'
 import { overdueCheckIns, overdueIncidentFollowUps } from '@/lib/notifications/staff-alerts'
@@ -86,6 +87,7 @@ export async function GET(request: Request) {
     renewals: 0,
     personalReminders: {} as Record<string, number>,
     digests: {} as Record<string, number>,
+    freizeit: {} as Record<string, number>,
     chores: null as Awaited<ReturnType<typeof runChoreDay>> | null,
     errors: [] as string[],
   }
@@ -149,6 +151,15 @@ export async function GET(request: Request) {
     } catch (personalError) {
       logger.errorWithCause('Personal notifications failed', personalError)
       results.errors.push('personal-notifications')
+    }
+
+    // 2c'. The clients' weekly Freizeit mail (F4), isolated the same way.
+    try {
+      const now = new Date()
+      if (isDigestDay(now)) results.freizeit = await sendFreizeitDigests(now)
+    } catch (freizeitError) {
+      logger.errorWithCause('Freizeit digest failed', freizeitError)
+      results.errors.push('freizeit')
     }
 
     // 2d. Standing household tasks: rounds missed / handed on / created for

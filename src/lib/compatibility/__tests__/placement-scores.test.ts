@@ -37,6 +37,7 @@ function makeResident(overrides: Partial<Resident> = {}): Resident {
     guestTolerance: 3,
     socialStyle: 'MODERATE',
     languages: ['German'],
+    interests: [],
     conflictStyle: 'COOPERATIVE',
     smokingStatus: 'NON_SMOKER',
     dietaryNeeds: [],

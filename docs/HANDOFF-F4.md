@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–6 done.
+last_modified_summary: Steps 1–7 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -131,18 +131,29 @@ covers only this stream. Public repo: roles, never names.
 - Not done (optional): sources as DirectoryEntry rows. No per-source
   auto-publish setting: there are no adapters to publish from.
 
+### Step 7 — Matching and weekly Freizeit mail
+
+- Pure engine `src/lib/match/engine.ts`: weighted factors, unknown drops out
+  of numerator and denominator (never a minus), a reason key per factor at
+  value ≥ 0.7, candidates without a reason are not suggested. No DB/Next
+  imports (pinned in `match/__tests__/engine.test.ts`).
+- Adapter `src/lib/match/activities.ts`: interest (Resident.interests vs
+  category), language (profile languages vs offer languages), cost, soon
+  (≤ 7 days), house (house events). `lib/agenda/suggest.ts`
+  `suggestForClient()` maps activities + house events and ranks them.
+- `Resident.interests text[]` (ticked by the client in «Was machen Sie
+  gerne?» on the agenda, `lib/actions/interests.ts`; only to suggest TO them).
+- Agenda: «Für Sie passend, weil …» (`components/portal/agenda/ForYou.tsx`),
+  top 3, only on the unfiltered agenda.
+- Weekly mail `src/lib/notifications/freizeit-digest.ts`: list `freizeit` in
+  `NOTIFICATION_LISTS`, `isDigestDay` + `reminderLocale`, isolated block in
+  `api/cron/notifications/route.ts`; max 5, never empty, real placed clients
+  only (no simulated/placeholder), once per ISO week via `deliverPersonal`.
+  Tests: `notifications/__tests__/freizeit-digest.test.ts`.
+- Fixtures for `Resident` gained `interests: []` (compatibility tests).
+
 ## Next steps, in order
 
-7. Matching and weekly digest:
-   - a pure engine in `src/lib/match/` (weighted factors, unknown never
-     penalised, reasons on every result; no DB or Next imports);
-   - an activity/event adapter;
-   - a resident `interests text[]` field;
-   - «Für Sie passend, weil …»;
-   - a weekly e-mail via `deliverPersonal` with a new `freizeit` list in
-     `NOTIFICATION_LISTS`, on `isDigestDay` and `reminderLocale`, in the
-     existing cron route;
-   - max 5 items, never empty, never to simulated people.
 8. Staff can recommend an activity to a resident: an `ActivityRecommendation`
    table, shown as «Empfohlen von <Name>».
 9. The «AI where it pays» section in `docs/PRODUCT-STRATEGY.md`, plus
@@ -154,10 +165,10 @@ Schema changes MADE so far (no migration generated):
   activityId, status GOING|INTERESTED (check constraint), unique per pair.
 - User: `bio`, `languages text[]` (default empty), `reachability` (step 5).
 - CareerProfile: `shareWithHousemates boolean default false` (step 5).
+- Resident: `interests text[] not null default '{}'` (step 7).
 
 Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
-- Resident: `interests text[]`
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
 - New table: `ActivityRecommendation` (step 8). A per-source auto-publish
   setting only once a source has a feed and an adapter.

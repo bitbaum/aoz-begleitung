@@ -22,6 +22,8 @@ import { AGENDA_PATH, AGENDA_WHERE, type AgendaWhere } from '@/lib/config/agenda
 import { HouseEventCard, HouseEventCreate } from '@/components/portal/agenda/HouseEvents'
 import { ActivityCard, ActivitySuggest } from '@/components/portal/agenda/CityActivities'
 import { FreizeitDiscover } from '@/components/portal/agenda/FreizeitDiscover'
+import { ForYou } from '@/components/portal/agenda/ForYou'
+import { suggestForClient } from '@/lib/agenda/suggest'
 import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,7 +66,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
   const intlTag = LOCALES[locale].intlTag
   const me = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
-    columns: { id: true, isSimulated: true },
+    columns: { id: true, isSimulated: true, interests: true, languages: true },
   })
 
   // `where` and the category narrow the query; parse them before towns are known.
@@ -165,6 +167,18 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
       : Promise.resolve(null),
   ])
   const placed = events !== null
+  // «Für Sie passend»: only on the whole agenda, from everything published —
+  // a filter narrows the list, not what fits the person. Rules, not AI.
+  const suggestions =
+    me && !where
+      ? suggestForClient(
+          { interests: me.interests, languages: me.languages ?? [] },
+          published,
+          events?.upcoming ?? [],
+          now,
+          3,
+        )
+      : []
   const { dated, ongoing } = agendaTimeline(events?.upcoming ?? [], activities, now)
   const past = events?.past ?? []
   const viewerId = me?.id ?? null
@@ -186,6 +200,10 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
         view={filterView}
         result={`${labels.results}: ${dated.length + ongoing.length}`}
       />
+
+      {me && !where ? (
+        <ForYou t={t} intlTag={intlTag} suggestions={suggestions} interests={me.interests} />
+      ) : null}
 
       {showHouse ? <HouseEventCreate placed={placed} t={t} /> : null}
 

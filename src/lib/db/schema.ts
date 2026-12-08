@@ -1184,6 +1184,16 @@ export const resident = pgTable(
     guestTolerance: integer(),
     socialStyle: socialStyle(),
     languages: text().array(),
+    /**
+     * F4: what the client likes to do in free time — ActivityCategory values
+     * they ticked themselves on the agenda. Used only to suggest activities
+     * TO them («Für Sie passend, weil …»), never by staff to select people.
+     * Empty = not said, which the matcher treats as unknown, never as a minus.
+     */
+    interests: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
     conflictStyle: conflictStyle(),
     smokingStatus: smokingStatus(),
     dietaryNeeds: text().array(),

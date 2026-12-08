@@ -14,6 +14,8 @@ export const NOTIFICATION_LISTS = {
   tandem: 'tandem',
   /** A client's own turn on a household task: due today, and once when overdue. */
   chores: 'chores',
+  /** F4: weekly, to a client: up to five free-time offers that fit, with reasons. */
+  freizeit: 'freizeit',
 } as const
 
 export type NotificationList = (typeof NOTIFICATION_LISTS)[keyof typeof NOTIFICATION_LISTS]
