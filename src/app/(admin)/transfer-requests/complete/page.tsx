@@ -183,6 +183,7 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
       housingUnitId: link.housingUnitId,
       unitCode: link.unitCode,
       kindLabel: LINK.kinds[link.kind] ?? link.kind,
+      hasLeft: link.hasLeft,
     })),
     labels: { livesElsewhere: LINK.livesElsewhere, notHoused: LINK.notHoused },
   })

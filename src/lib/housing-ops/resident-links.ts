@@ -82,6 +82,8 @@ export interface ResidentLinkView {
   linkId: string
   kind: ResidentLinkKindId
   other: { id: string; name: string }
+  /** The other person has left (EXITED): still shown, never offered to move along. */
+  hasLeft: boolean
   /** The other person's ACTIVE placement, if any. */
   placementId: string | null
   housingUnitId: string | null
@@ -114,7 +116,7 @@ export async function linksOf(
   const [people, active] = await Promise.all([
     db.query.resident.findMany({
       where: inArray(resident.id, otherIds),
-      columns: RESIDENT_NAME_SELECT,
+      columns: { ...RESIDENT_NAME_SELECT, status: true },
     }),
     db.query.placement.findMany({
       where: and(inArray(placement.residentId, otherIds), eq(placement.status, 'ACTIVE')),
@@ -134,6 +136,7 @@ export async function linksOf(
         linkId: row.id,
         kind: row.kind as ResidentLinkKindId,
         other: { id: otherId, name: residentName(personById.get(otherId)!) },
+        hasLeft: personById.get(otherId)!.status === 'EXITED',
         placementId: live?.id ?? null,
         housingUnitId: live?.housingUnitId ?? null,
         unitCode: (live?.housingUnit as { code: string } | undefined)?.code ?? null,
@@ -146,7 +149,8 @@ export async function linkedHomesOf(
   viewer: WorldViewer,
   residentId: string,
 ): Promise<LinkedHome[]> {
-  const links = await linksOf(viewer, residentId)
+  // Someone who has left lives nowhere the matcher could put this person.
+  const links = (await linksOf(viewer, residentId)).filter((link) => !link.hasLeft)
   if (links.length === 0) return []
   const approved = await db
     .select({ residentId: transferRequest.residentId, targetUnitId: transferRequest.targetUnitId })

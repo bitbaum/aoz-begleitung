@@ -180,6 +180,35 @@ describe('movers in the transfer form', () => {
     )
   })
 
+  it('never offers a linked person who has left as a co-mover', () => {
+    const offered = offeredMovers({
+      mover,
+      flatmates: [],
+      linked: [
+        {
+          residentId: 'lou',
+          name: 'Lou',
+          placementId: null,
+          housingUnitId: null,
+          unitCode: null,
+          kindLabel: 'Familienmitglied',
+          hasLeft: true,
+        },
+        {
+          residentId: 'kim',
+          name: 'Kim',
+          placementId: null,
+          housingUnitId: null,
+          unitCode: null,
+          kindLabel: 'Familienmitglied',
+          hasLeft: false,
+        },
+      ],
+      labels,
+    })
+    expect(offered.map((m) => m.key)).toEqual(['move:pA', 'place:kim'])
+  })
+
   it('offers a stranded mover as `place:` with their linked people unticked', () => {
     const offered = offeredMovers({
       mover: {

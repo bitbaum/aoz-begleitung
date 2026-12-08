@@ -184,15 +184,17 @@ export interface MoverCandidate {
  * flatmates, then the people linked to them (lebt/zieht zusammen mit) wherever
  * they live. A linked person in the SAME flat is pre-ticked — they are the
  * household that moves together; a linked person elsewhere is offered, not
- * assumed. Everyone appears once.
+ * assumed. A linked person who has left (EXITED) is not offered: there is
+ * nobody to move. Everyone appears once.
  */
 export function offeredMovers(input: {
   mover: MoverCandidate
   flatmates: readonly MoverCandidate[]
-  linked: readonly (MoverCandidate & { kindLabel: string })[]
+  linked: readonly (MoverCandidate & { kindLabel: string; hasLeft?: boolean })[]
   labels: { livesElsewhere: (unitCode: string) => string; notHoused: string }
 }): OfferedMover[] {
-  const { mover, flatmates, linked, labels } = input
+  const { mover, flatmates, labels } = input
+  const linked = input.linked.filter((link) => !link.hasLeft)
   const keyOf = (c: MoverCandidate) =>
     c.placementId ? moverKey('move', c.placementId) : moverKey('place', c.residentId)
   const linkedById = new Map(linked.map((l) => [l.residentId, l]))
