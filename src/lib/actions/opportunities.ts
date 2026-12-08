@@ -63,7 +63,8 @@ import { parseEndReason } from '@/lib/opportunities/trial'
 import { directoryEntryExists } from '@/lib/data/opportunities'
 import {
   assertInWorld,
-  assertRealWorldWriter,
+  opportunityWorldFilter,
+  opportunityInWorld,
   residentIdInWorld,
   residentInWorld,
   viewerWorld,
@@ -71,11 +72,9 @@ import {
 } from '@/lib/simulation/world'
 
 /**
- * Two worlds. A listing is SHARED REAL reference data: only real staff create,
- * edit, publish or archive one (`assertRealWorldWriter`). An application is a
- * person's and lives in its resident's world: staff writes on one check the
- * resident is in the viewer's world (`assertInWorld`), so a /demo persona can
- * put simulated clients forward on the real board but never touch a real one.
+ * Offers and applications belong to one world. The server assigns a new
+ * listing's world from the authenticated staff row; request data cannot
+ * select it. Every mutation checks both the applicant and listing.
  */
 
 /** The directory link must name an entry that exists (the schema checks its shape). */
@@ -229,7 +228,6 @@ export async function createOpportunity(
 
   let data
   try {
-    assertRealWorldWriter(user)
     data = validateFormData(OpportunityInputSchema, formData)
   } catch (error) {
     return toFormState(error, 'Einsatzplatz konnte nicht erstellt werden')
@@ -243,6 +241,7 @@ export async function createOpportunity(
       .insert(opportunityTable)
       .values({
         ...listingColumns(data),
+        isSimulated: viewerWorld(user),
         createdByUserId: user.id,
         updatedByUserId: user.id,
       })
@@ -274,8 +273,8 @@ export async function updateOpportunity(
 
   let parsed
   try {
-    assertRealWorldWriter(user)
     parsed = validateFormData(OpportunityUpdateSchema, formData)
+    await assertInWorld(user, { opportunityIds: [parsed.id] })
   } catch (error) {
     return toFormState(error, 'Einsatzplatz konnte nicht aktualisiert werden')
   }
@@ -287,7 +286,7 @@ export async function updateOpportunity(
     const [updated] = await db
       .update(opportunityTable)
       .set({ ...listingColumns(data), updatedByUserId: user.id })
-      .where(eq(opportunityTable.id, id))
+      .where(and(eq(opportunityTable.id, id), opportunityWorldFilter(user)))
       .returning({ id: opportunityTable.id })
     // Prisma's update threw when the id matched no row; keep that error path.
     if (!updated) throw new Error('Einsatzplatz nicht gefunden')
@@ -315,7 +314,7 @@ export async function updateOpportunity(
 
 async function setStatus(opportunityId: string, status: OpportunityStatusId): Promise<void> {
   const user = await requirePermission('opportunities:write')
-  assertRealWorldWriter(user)
+  await assertInWorld(user, { opportunityIds: [opportunityId] })
 
   // The same rule the form enforces, applied to the button that skips the
   // form. Publishing from a list view never runs OpportunityInputSchema, so
@@ -324,7 +323,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
   // the gate would exist and be trivially walked around.
   if (status === 'PUBLISHED') {
     const existing = await db.query.opportunity.findFirst({
-      where: eq(opportunityTable.id, opportunityId),
+      where: and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(user)),
       columns: { kind: true, permitRequirement: true },
     })
     if (!existing) throw new Error('Einsatzplatz nicht gefunden')
@@ -340,7 +339,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
     const [updated] = await db
       .update(opportunityTable)
       .set({ status, updatedByUserId: user.id })
-      .where(eq(opportunityTable.id, opportunityId))
+      .where(and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(user)))
       .returning({ id: opportunityTable.id })
     // Prisma's update threw when the id matched no row; keep that error path.
     if (!updated) throw new Error('Einsatzplatz nicht gefunden')
@@ -460,13 +459,16 @@ export async function addApplicant(
   let data
   try {
     data = validateFormData(ApplicationCreateSchema, formData)
-    await assertInWorld(user, { residentIds: [data.residentId] })
+    await assertInWorld(user, {
+      residentIds: [data.residentId],
+      opportunityIds: [data.opportunityId],
+    })
   } catch (error) {
     return toFormState(error, ADMIN_LABELS.refusals.attachFailed)
   }
 
   const listing = await db.query.opportunity.findFirst({
-    where: eq(opportunityTable.id, data.opportunityId),
+    where: and(eq(opportunityTable.id, data.opportunityId), opportunityWorldFilter(user)),
     columns: { status: true },
   })
   if (!listing) return { error: ADMIN_LABELS.refusals.listingNotFound }
@@ -529,9 +531,13 @@ export async function claimApplication(formData: FormData): Promise<void> {
   }
   const target = await db.query.opportunityApplication.findFirst({
     where: eq(opportunityApplication.id, applicationId),
-    columns: { residentId: true },
+    columns: { residentId: true, opportunityId: true },
   })
-  if (!target || !(await residentInWorld(user, target.residentId))) {
+  if (
+    !target ||
+    !(await residentInWorld(user, target.residentId)) ||
+    !(await opportunityInWorld(user, target.opportunityId))
+  ) {
     throw new WorldMismatchError()
   }
 
@@ -594,7 +600,10 @@ export async function changeApplicationStage(
   })
   if (!application) return { error: ADMIN_LABELS.refusals.applicationNotFound }
   // Another world's thread does not exist for this viewer.
-  if (!(await residentInWorld(user, application.residentId))) {
+  if (
+    !(await residentInWorld(user, application.residentId)) ||
+    !(await opportunityInWorld(user, application.opportunityId))
+  ) {
     return { error: ADMIN_LABELS.refusals.applicationNotFound }
   }
 
@@ -742,7 +751,7 @@ async function recordInterest(opportunityId: string, residentId: string): Promis
   })
   const world = { isSimulated: self?.isSimulated === true }
   const opportunity = await db.query.opportunity.findFirst({
-    where: eq(opportunityTable.id, opportunityId),
+    where: and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(world)),
     with: {
       applications: {
         where: residentIdInWorld(world, opportunityApplication.residentId),
@@ -844,6 +853,12 @@ async function removeInterest(applicationId: string, residentId: string): Promis
   // Same answer for "not yours" as for "does not exist": a distinguishable
   // response would confirm that some other resident holds this application.
   if (!application || application.residentId !== residentId) return 'error=unavailable'
+  const self = await db.query.resident.findFirst({
+    where: eq(residentTable.id, residentId),
+    columns: { isSimulated: true },
+  })
+  if (!self || !(await opportunityInWorld(self, application.opportunityId)))
+    return 'error=unavailable'
   if (application.createdBy !== 'RESIDENT' || application.stage !== 'INTERESTED') {
     return 'error=locked'
   }
@@ -895,6 +910,12 @@ async function recordClientAnswer(
   })
 
   if (!application || application.residentId !== residentId) return 'error=unavailable'
+  const self = await db.query.resident.findFirst({
+    where: eq(residentTable.id, residentId),
+    columns: { isSimulated: true },
+  })
+  if (!self || !(await opportunityInWorld(self, application.opportunityId)))
+    return 'error=unavailable'
   if (!clientAnswerPending(application)) return 'error=locked'
 
   const now = new Date()

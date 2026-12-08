@@ -101,6 +101,35 @@ export default async function DemoPage({ searchParams }: Props) {
           </div>
         )}
         <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
+        <details className="card text-sm text-ui-text">
+          <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">
+            Gemeinsam vorführen und selbst ausprobieren
+          </summary>
+          <ol className="list-decimal ps-5 space-y-2 mt-2">
+            <li>
+              Beginnen Sie als Klient*in: Öffnen Sie Einsatzplätze und beantworten Sie den
+              Vorschlag.
+            </li>
+            <li>
+              Wählen Sie danach Jobcoach oder Freiwilligenarbeit und verfolgen Sie die Anfrage
+              weiter.
+            </li>
+            <li>
+              Für Wohnen: Melden Sie als Klient*in einen Schaden und bearbeiten Sie ihn als
+              Liegenschaften.
+            </li>
+            <li>
+              Für Sozialarbeit: Fragen Sie als Klient*in ein Gespräch an und antworten Sie im
+              zuständigen Bereich.
+            </li>
+          </ol>
+          <p className="mt-3 text-ui-muted">
+            Für die Vorführung können Sie mehrere Browserprofile verwenden. Mitarbeitende öffnen die
+            Demo auf ihrem eigenen Gerät. Ein Browserprofil hält jeweils eine Rolle. Alle teilen
+            dieselben simulierten Daten: Änderungen können auch für andere sichtbar sein. Verwenden
+            Sie hier keine echten Personendaten.
+          </p>
+        </details>
         {personas.length === 0 ? (
           <p className="alert-info">{t('demo.noPersonas')}</p>
         ) : (

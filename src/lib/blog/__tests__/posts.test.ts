@@ -34,6 +34,11 @@ describe('blog posts', () => {
     }
   })
 
+  it('marks the German adoption article and preserves English engineering posts', () => {
+    expect(getPostBySlug('begleitung-gemeinsam-erproben')?.lang).toBe('de')
+    expect(getPostBySlug('cohabitation-os')?.lang).toBe('en')
+  })
+
   it('keeps slugs unique', () => {
     // The slug drops the date prefix, so two posts published on different days
     // under the same name would collide on one URL and silently hide one.

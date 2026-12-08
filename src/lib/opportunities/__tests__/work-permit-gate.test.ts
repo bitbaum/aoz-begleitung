@@ -183,7 +183,10 @@ describe('publishing through the button that skips the form', () => {
 
     await publishOpportunity('opp-1')
 
-    expect(mockOpportunityUpdate).toHaveBeenCalledWith(expect.anything(), { id: 'opp-1' })
+    expect(mockOpportunityUpdate).toHaveBeenCalledWith(expect.anything(), {
+      id: 'opp-1',
+      isSimulated: false,
+    })
   })
 
   it('leaves unpaid listings publishable', async () => {

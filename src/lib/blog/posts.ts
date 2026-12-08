@@ -27,17 +27,11 @@ import { readCollection, type CollectionEntry } from 'bip-kit/node'
 
 const BLOG_DIR = join(process.cwd(), 'docs', 'blog')
 
-/**
- * The engineering blog is written in English, inside a site whose <html> is
- * German. Without saying so, screen readers read every post with German
- * pronunciation (found 2026-11-12). The post page marks its article with this.
- * A post in another language needs this to become per-post.
- */
-export const BLOG_LANG = 'en'
-
 export interface BlogPost {
   /** URL segment: the filename stem with the date prefix removed. */
   slug: string
+  /** Language of this article; existing engineering posts default to English. */
+  lang: 'de' | 'en'
   title: string
   /** ISO date, taken from the filename — the structural source. */
   date: string
@@ -61,7 +55,12 @@ function toPost(entry: CollectionEntry): BlogPost {
   if (entry.meta.title || entry.title === entry.file.replace(/\.md$/, '')) {
     throw new Error(`Blog post "${entry.file}" has no "# Title" heading.`)
   }
+  const lang = entry.meta.lang ?? 'en'
+  if (lang !== 'de' && lang !== 'en') {
+    throw new Error(`Blog post "${entry.file}" has an unsupported language.`)
+  }
   return {
+    lang,
     slug: entry.slug,
     title: entry.title,
     date: entry.date,

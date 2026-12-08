@@ -1,0 +1,1 @@
+ALTER TABLE "Opportunity" ADD COLUMN "isSimulated" boolean DEFAULT false NOT NULL;

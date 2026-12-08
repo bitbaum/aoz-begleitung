@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   const answer = await callShared(request, '/sign-in/domain', {
     credential: `${DEMO_CREDENTIAL_PREFIX}${signTicket(persona.key)}`,
   })
+  if (answer.status === 429) return to('/demo?error=rate')
   if (answer.status !== 200) return to('/demo?error=persona')
 
   const response = to(persona.side === 'resident' ? '/portal' : '/')

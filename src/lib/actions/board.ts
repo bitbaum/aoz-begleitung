@@ -10,13 +10,9 @@
  * touch only listings that link brought. Staff actions need
  * `opportunities:write`.
  *
- * Two worlds: listings and partner links are SHARED REAL reference data —
- * only real staff change them (`assertRealWorldWriter`), and a simulated
- * client's find is refused, since it would put an invented listing in front
- * of the real desk. Applications, check-ins and corrections belong to their
- * client's world: seats are counted per world, a partner (a real
- * organisation) only answers for real placements, and staff decide only
- * corrections of their own world. @see lib/simulation/world.ts
+ * Offers and applications stay in their own world. Simulated client finds
+ * create simulated drafts and never notify the real team. Partner links
+ * remain real-only and cannot edit simulated listings.
  *
  * Module-private constants only: a 'use server' file may export nothing but
  * async functions (a non-function export passes tsc and fails the build).
@@ -76,6 +72,9 @@ import { parsePermitLetter } from '@/lib/config/work-permits'
 import { getAppUrl } from '@/lib/config/app-url'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import {
+  assertInWorld,
+  opportunityWorldFilter,
+  opportunityInWorld,
   assertRealWorldWriter,
   residentIdInWorld,
   residentInWorld,
@@ -202,7 +201,11 @@ async function saveFind(residentId: string, formData: FormData): Promise<string>
   // Disclosed on the form and on /ki-datenschutz. Text and link only — a
   // photo is never sent to a model. @see lib/opportunities/extract.ts
   const { values, aiDrafted } = await extractListingValues(extractionInstruction({ url, text }))
-  const columns = draftListingColumns(values, { sourceUrl: url || null, sourceText: text || null })
+  const world = await worldOfResident(residentId)
+  const columns = {
+    ...draftListingColumns(values, { sourceUrl: url || null, sourceText: text || null }),
+    isSimulated: viewerWorld(world),
+  }
 
   let created: { id: string; title: string; kind: string }
   try {
@@ -236,16 +239,14 @@ async function saveFind(residentId: string, formData: FormData): Promise<string>
     // A resident did this; named in the payload, as with self-service interest.
     changes: { source: 'CLIENT', residentId, aiDrafted, status: 'DRAFT' },
   })
-  notifyIncoming(created, 'CLIENT')
+  if (!viewerWorld(world)) notifyIncoming(created, 'CLIENT')
   return `${BOARD_PATH}?ok=found`
 }
 
 export async function submitFoundListing(formData: FormData): Promise<void> {
   const acting = await actingResident()
   if (!acting) redirect('/login')
-  // A find becomes a listing on the shared REAL board; a /demo client's
-  // invented find must not reach the real desk.
-  if (acting.isSimulated) redirect(`${FOUND_PATH}?error=failed`)
+  // The listing inherits the authenticated client's world in saveFind.
   const target = await saveFind(acting.id, formData)
   revalidateBoard()
   redirect(target)
@@ -267,7 +268,7 @@ async function recordAppliedOnBoard(residentId: string, opportunityId: string): 
   // Seats are held per world: only this client's world counts towards full.
   const world = await worldOfResident(residentId)
   const listing = await db.query.opportunity.findFirst({
-    where: eq(opportunityTable.id, opportunityId),
+    where: and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(world)),
     with: {
       applications: {
         where: residentIdInWorld(world, opportunityApplication.residentId),
@@ -461,6 +462,12 @@ export async function submitClientCheckIn(formData: FormData): Promise<void> {
   if (!application || application.residentId !== residentId) {
     redirect(`${BOARD_PATH}?error=unavailable`)
   }
+  const self = await db.query.resident.findFirst({
+    where: eq(residentTable.id, residentId),
+    columns: { isSimulated: true },
+  })
+  if (!self || !(await opportunityInWorld(self, application.opportunityId)))
+    redirect(`${BOARD_PATH}?error=unavailable`)
   if (!answer) redirect(`${BOARD_PATH}/check-in/${applicationId}?error=incomplete`)
   if (!trialCheckInDue(application, false)) redirect(`${BOARD_PATH}?error=locked`)
 
@@ -571,11 +578,11 @@ export async function submitHostCheckIn(token: string, formData: FormData): Prom
 /** Mark a place as taken (it leaves the open board), or open it again. */
 export async function setListingTaken(opportunityId: string, taken: boolean): Promise<void> {
   const user = await requirePermission('opportunities:write')
-  assertRealWorldWriter(user)
+  await assertInWorld(user, { opportunityIds: [opportunityId] })
   await db
     .update(opportunityTable)
     .set({ takenAt: taken ? new Date() : null, updatedByUserId: user.id })
-    .where(eq(opportunityTable.id, opportunityId))
+    .where(and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(user)))
   await logAudit({
     action: 'UPDATE',
     entity: 'OPPORTUNITY',
