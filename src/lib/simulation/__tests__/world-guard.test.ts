@@ -178,7 +178,7 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/import/residents/route.ts':
     'system:configure only; SIMULATED_WITHHELD denies it to every persona, imports are real',
   'src/app/api/cron/notifications/route.ts':
-    'no viewer: a cron secret, and the notification builders skip simulated subjects',
+    'no viewer (cron secret); its staff-alert queries live in lib/notifications/staff-alerts.ts, pinned real-world by staff-alerts-world.test.ts',
   'src/app/api/partner/[token]/form-assist/route.ts': 'a partner organisation’s own draft only',
   'src/app/(admin)/konto/page.tsx': 'the signed-in account only',
   'src/app/(admin)/settings/page.tsx':

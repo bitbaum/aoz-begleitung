@@ -56,10 +56,13 @@ export function ResidentFormFields({
   })
   const [showDetails, setShowDetails] = useState(isEdit)
 
+  // Every fact offers "Noch nicht bekannt": a person nobody has met yet must
+  // not be described by a guess, and a default would be submitted as one.
   const bind = (factorId: string) => ({
     value: form.values[factorId] as FormFieldValue,
     onChange: (next: FormFieldValue) => form.setValue(factorId, next),
     aiTouched: form.isAiTouched(factorId),
+    allowUnknown: true,
   })
 
   function renderSection(section: (typeof sections)[number], essentialOnly: boolean) {
@@ -120,7 +123,8 @@ export function ResidentFormFields({
     <>
       <AiFormBar form={form} />
       <p className="text-sm text-ui-muted">
-        Die ersten Felder reichen für eine Platzierung. Weitere Angaben verbessern das Matching.
+        Nur ein Name ist nötig. Was Sie noch nicht wissen, bleibt «Noch nicht bekannt» — das
+        Matching zählt es weder für noch gegen die Person.
       </p>
       {sections.map((section) => renderSection(section, true))}
       <MedicalDocumentationSection defaultValues={defaultValues} />

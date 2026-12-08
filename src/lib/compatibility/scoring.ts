@@ -6,6 +6,13 @@
  *
  * v2.0: Research-justified weight adjustments + new factors
  * See algorithm-docs.ts for evidence mapping.
+ *
+ * v2.1 — UNKNOWN IS UNKNOWN. Every intake fact may be "noch nicht bekannt"
+ * (null): an intake for a person nobody has met must not force a guess. A
+ * factor where either side is unknown is neither a penalty nor a reward: it
+ * is left out of the weighted average, shown as "unbekannt", and counted in
+ * `known`/`total` so the fit display can say how much it rests on. A risk
+ * fires only on facts that are known.
  */
 
 import type {
@@ -16,7 +23,7 @@ import type {
   FactorResult,
   ConflictStyle,
 } from './types'
-import { scoreCleanlinessPair } from './cleanliness'
+import { knownCleanliness, scoreCleanlinessPair } from './cleanliness'
 import {
   LIFESTYLE_SCALES,
   SOCIAL_SCALES,
@@ -26,6 +33,40 @@ import {
 } from '@/lib/config/scoring-scales'
 
 const DEFAULT_WEIGHTS: CompatibilityWeights = OVERALL_DIMENSION_WEIGHTS
+
+/** The note an unknown factor carries in every explanation. */
+export const UNKNOWN_FACTOR_NOTE = 'unbekannt'
+
+type Maybe<T> = T | null | undefined
+
+/** Both sides known, or null. */
+function both<T>(a: Maybe<T>, b: Maybe<T>): [T, T] | null {
+  return a === null || a === undefined || b === null || b === undefined ? null : [a, b]
+}
+
+/** A language list is known when someone recorded at least one language. */
+function knownLanguages(langs: Maybe<readonly string[]>): string[] | null {
+  return langs && langs.length > 0 ? [...langs] : null
+}
+
+function unknownFactor(name: string, weight: number): FactorResult {
+  return { name, score: 0, weight, unknown: true, note: UNKNOWN_FACTOR_NOTE }
+}
+
+/** Closer 1–5 values = better; unknown when either side is. */
+function scaleFactor(
+  name: string,
+  weight: number,
+  a: Maybe<number>,
+  b: Maybe<number>,
+  perPoint: number,
+  noteFrom: (diff: number) => string | undefined = () => undefined,
+): FactorResult {
+  const pair = both(a, b)
+  if (!pair) return unknownFactor(name, weight)
+  const diff = Math.abs(pair[0] - pair[1])
+  return { name, score: 100 - diff * perPoint, weight, note: noteFrom(diff) }
+}
 
 /**
  * Calculate overall compatibility between two residents
@@ -40,20 +81,29 @@ export function calculateCompatibility(
   const practical = calculatePracticalCompatibility(resident1, resident2)
   const risk = calculateRiskFactors(resident1, resident2)
 
-  // Weighted average (risk is inverted - lower risk = higher compatibility)
-  const overall = Math.round(
-    (lifestyle.score * weights.lifestyle +
-      social.score * weights.social +
-      practical.score * weights.practical +
-      (100 - risk.score) * weights.risk) /
-      (weights.lifestyle + weights.social + weights.practical + weights.risk),
-  )
+  // Weighted average over the dimensions that rest on at least one known fact
+  // (risk is inverted - lower risk = higher compatibility). With nothing
+  // known there is no score: a number would be a verdict about nobody.
+  const parts: Array<[number, number]> = []
+  if (lifestyle.score !== null) parts.push([lifestyle.score, weights.lifestyle])
+  if (social.score !== null) parts.push([social.score, weights.social])
+  if (practical.score !== null) parts.push([practical.score, weights.practical])
+  const overall =
+    parts.length === 0
+      ? null
+      : Math.round(
+          (parts.reduce((sum, [score, w]) => sum + score * w, 0) +
+            (100 - risk.score) * weights.risk) /
+            (parts.reduce((sum, [, w]) => sum + w, 0) + weights.risk),
+        )
 
+  const factors = [...lifestyle.factors, ...social.factors, ...practical.factors]
   const { strengths, concerns, recommendations, predictions } = generateInsights(
     resident1,
     resident2,
     { lifestyle, social, practical, risk },
   )
+  const unknownFactors = factors.filter((f) => f.unknown).map((f) => f.name)
 
   return {
     overall,
@@ -61,6 +111,9 @@ export function calculateCompatibility(
     social: social.score,
     practical: practical.score,
     risk: risk.score,
+    known: factors.length - unknownFactors.length,
+    total: factors.length,
+    unknownFactors,
     strengths,
     concerns,
     recommendations,
@@ -78,49 +131,57 @@ function calculateLifestyleCompatibility(
   const factors: FactorResult[] = []
 
   // Sleep schedule compatibility
-  const sleepScore = calculateSleepCompatibility(r1.sleepSchedule, r2.sleepSchedule)
-  factors.push({
-    name: 'sleep_schedule',
-    score: sleepScore,
-    weight: DIMENSION_WEIGHTS.lifestyle.sleepSchedule,
-    note: sleepScore < 50 ? 'Unterschiedliche Schlafzeiten' : undefined,
-  })
+  const sleep = both(r1.sleepSchedule, r2.sleepSchedule)
+  if (sleep) {
+    const sleepScore = calculateSleepCompatibility(sleep[0], sleep[1])
+    factors.push({
+      name: 'sleep_schedule',
+      score: sleepScore,
+      weight: DIMENSION_WEIGHTS.lifestyle.sleepSchedule,
+      note: sleepScore < 50 ? 'Unterschiedliche Schlafzeiten' : undefined,
+    })
+  } else factors.push(unknownFactor('sleep_schedule', DIMENSION_WEIGHTS.lifestyle.sleepSchedule))
 
   // Noise tolerance (closer values = better)
-  const noiseDiff = Math.abs(r1.noiseTolerance - r2.noiseTolerance)
-  const noiseScore = 100 - noiseDiff * LIFESTYLE_SCALES.noiseTolerance
-  factors.push({
-    name: 'noise_tolerance',
-    score: noiseScore,
-    weight: DIMENSION_WEIGHTS.lifestyle.noiseTolerance,
-    note: noiseDiff > 2 ? 'Unterschiedliche Lärmtoleranz' : undefined,
-  })
+  factors.push(
+    scaleFactor(
+      'noise_tolerance',
+      DIMENSION_WEIGHTS.lifestyle.noiseTolerance,
+      r1.noiseTolerance,
+      r2.noiseTolerance,
+      LIFESTYLE_SCALES.noiseTolerance,
+      (diff) => (diff > 2 ? 'Unterschiedliche Lärmtoleranz' : undefined),
+    ),
+  )
 
   // Cleanliness — directional, not an absolute difference. What matters is
   // whether each person's expectation of the other is met, softened by how much
   // disorder they can live with. See lib/compatibility/cleanliness.ts.
-  const cleanliness = scoreCleanlinessPair(r1, r2)
-  factors.push({
-    name: 'cleanliness',
-    score: cleanliness.score,
-    weight: DIMENSION_WEIGHTS.lifestyle.cleanliness,
-    note: cleanliness.note,
-  })
+  const c1 = knownCleanliness(r1)
+  const c2 = knownCleanliness(r2)
+  if (c1 && c2) {
+    const cleanliness = scoreCleanlinessPair(c1, c2)
+    factors.push({
+      name: 'cleanliness',
+      score: cleanliness.score,
+      weight: DIMENSION_WEIGHTS.lifestyle.cleanliness,
+      note: cleanliness.note,
+    })
+  } else factors.push(unknownFactor('cleanliness', DIMENSION_WEIGHTS.lifestyle.cleanliness))
 
   // Guest tolerance (closer values = better)
-  const guestDiff = Math.abs(r1.guestTolerance - r2.guestTolerance)
-  const guestScore = 100 - guestDiff * LIFESTYLE_SCALES.guestTolerance
-  factors.push({
-    name: 'guest_tolerance',
-    score: guestScore,
-    weight: DIMENSION_WEIGHTS.lifestyle.guestTolerance,
-    note: guestDiff > 2 ? 'Unterschiedliche Besuchertoleranz' : undefined,
-  })
+  factors.push(
+    scaleFactor(
+      'guest_tolerance',
+      DIMENSION_WEIGHTS.lifestyle.guestTolerance,
+      r1.guestTolerance,
+      r2.guestTolerance,
+      LIFESTYLE_SCALES.guestTolerance,
+      (diff) => (diff > 2 ? 'Unterschiedliche Besuchertoleranz' : undefined),
+    ),
+  )
 
-  return {
-    score: weightedAverage(factors),
-    factors,
-  }
+  return { score: weightedAverage(factors), factors }
 }
 
 /**
@@ -130,50 +191,59 @@ function calculateSocialCompatibility(r1: ResidentProfile, r2: ResidentProfile):
   const factors: FactorResult[] = []
 
   // Social style compatibility
-  const socialStyleScore = calculateSocialStyleCompatibility(r1.socialStyle, r2.socialStyle)
-  factors.push({
-    name: 'social_style',
-    score: socialStyleScore,
-    weight: DIMENSION_WEIGHTS.social.socialStyle,
-  })
+  const style = both(r1.socialStyle, r2.socialStyle)
+  factors.push(
+    style
+      ? {
+          name: 'social_style',
+          score: calculateSocialStyleCompatibility(style[0], style[1]),
+          weight: DIMENSION_WEIGHTS.social.socialStyle,
+        }
+      : unknownFactor('social_style', DIMENSION_WEIGHTS.social.socialStyle),
+  )
 
   // Language overlap (enhanced with lingua franca support)
-  const sharedLanguages = r1.languages.filter((l) => r2.languages.includes(l))
-  const languageScore = calculateLanguageScore(r1.languages, r2.languages, sharedLanguages)
-  factors.push({
-    name: 'language',
-    score: languageScore,
-    weight: DIMENSION_WEIGHTS.social.language,
-    note:
-      languageScore < 50
-        ? 'Kommunikation könnte schwierig sein'
-        : languageScore === 100
-          ? `Gemeinsame Sprache: ${sharedLanguages.join(', ')}`
-          : undefined,
-  })
+  const langs = both(knownLanguages(r1.languages), knownLanguages(r2.languages))
+  if (langs) {
+    const sharedLanguages = langs[0].filter((l) => langs[1].includes(l))
+    const languageScore = calculateLanguageScore(langs[0], langs[1], sharedLanguages)
+    factors.push({
+      name: 'language',
+      score: languageScore,
+      weight: DIMENSION_WEIGHTS.social.language,
+      note:
+        languageScore < 50
+          ? 'Kommunikation könnte schwierig sein'
+          : languageScore === 100
+            ? `Gemeinsame Sprache: ${sharedLanguages.join(', ')}`
+            : undefined,
+    })
+  } else factors.push(unknownFactor('language', DIMENSION_WEIGHTS.social.language))
 
   // Privacy needs compatibility
-  const privacyDiff = Math.abs(r1.privacyNeed - r2.privacyNeed)
-  const privacyScore = 100 - privacyDiff * SOCIAL_SCALES.privacyNeed
-  factors.push({
-    name: 'privacy_needs',
-    score: privacyScore,
-    weight: DIMENSION_WEIGHTS.social.privacyNeed,
-  })
+  factors.push(
+    scaleFactor(
+      'privacy_needs',
+      DIMENSION_WEIGHTS.social.privacyNeed,
+      r1.privacyNeed,
+      r2.privacyNeed,
+      SOCIAL_SCALES.privacyNeed,
+    ),
+  )
 
   // Conflict resolution style compatibility
-  const conflictScore = calculateConflictStyleCompatibility(r1.conflictStyle, r2.conflictStyle)
-  factors.push({
-    name: 'conflict_style',
-    score: conflictScore,
-    weight: DIMENSION_WEIGHTS.social.conflictStyle,
-    note: conflictScore < 60 ? 'Unvereinbare Konfliktlösungsstile' : undefined,
-  })
+  const conflict = both(r1.conflictStyle, r2.conflictStyle)
+  if (conflict) {
+    const conflictScore = calculateConflictStyleCompatibility(conflict[0], conflict[1])
+    factors.push({
+      name: 'conflict_style',
+      score: conflictScore,
+      weight: DIMENSION_WEIGHTS.social.conflictStyle,
+      note: conflictScore < 60 ? 'Unvereinbare Konfliktlösungsstile' : undefined,
+    })
+  } else factors.push(unknownFactor('conflict_style', DIMENSION_WEIGHTS.social.conflictStyle))
 
-  return {
-    score: weightedAverage(factors),
-    factors,
-  }
+  return { score: weightedAverage(factors), factors }
 }
 
 /**
@@ -186,87 +256,107 @@ function calculatePracticalCompatibility(
   const factors: FactorResult[] = []
 
   // Smoking compatibility
-  const smokingScore = calculateSmokingCompatibility(r1.smokingStatus, r2.smokingStatus)
-  factors.push({
-    name: 'smoking',
-    score: smokingScore,
-    weight: DIMENSION_WEIGHTS.practical.smoking,
-    note: smokingScore < 50 ? 'Raucher/Nichtraucher Konflikt möglich' : undefined,
-  })
+  const smoking = both(r1.smokingStatus, r2.smokingStatus)
+  if (smoking) {
+    const smokingScore = calculateSmokingCompatibility(smoking[0], smoking[1])
+    factors.push({
+      name: 'smoking',
+      score: smokingScore,
+      weight: DIMENSION_WEIGHTS.practical.smoking,
+      note: smokingScore < 50 ? 'Raucher/Nichtraucher Konflikt möglich' : undefined,
+    })
+  } else factors.push(unknownFactor('smoking', DIMENSION_WEIGHTS.practical.smoking))
 
   // Shared space preferences
   const sharedSpaceScore = calculateSharedSpaceCompatibility(r1, r2)
-  factors.push({
-    name: 'shared_spaces',
-    score: sharedSpaceScore,
-    weight: DIMENSION_WEIGHTS.practical.sharedSpaces,
-  })
+  factors.push(
+    sharedSpaceScore === null
+      ? unknownFactor('shared_spaces', DIMENSION_WEIGHTS.practical.sharedSpaces)
+      : {
+          name: 'shared_spaces',
+          score: sharedSpaceScore,
+          weight: DIMENSION_WEIGHTS.practical.sharedSpaces,
+        },
+  )
 
   // Pet tolerance
-  const petScore = r1.petTolerance === r2.petTolerance ? 100 : 60
-  factors.push({
-    name: 'pets',
-    score: petScore,
-    weight: DIMENSION_WEIGHTS.practical.pets,
-  })
+  const pets = both(r1.petTolerance, r2.petTolerance)
+  factors.push(
+    pets
+      ? {
+          name: 'pets',
+          score: pets[0] === pets[1] ? 100 : 60,
+          weight: DIMENSION_WEIGHTS.practical.pets,
+        }
+      : unknownFactor('pets', DIMENSION_WEIGHTS.practical.pets),
+  )
 
   // Chores contribution compatibility (similar levels = less conflict)
-  const choresDiff = Math.abs(r1.choresContribution - r2.choresContribution)
-  const choresScore = 100 - choresDiff * PRACTICAL_SCALES.choresContribution
-  factors.push({
-    name: 'chores',
-    score: choresScore,
-    weight: DIMENSION_WEIGHTS.practical.chores,
-    note: choresDiff >= 2 ? 'Unterschiedliche Beiträge zu Haushaltsaufgaben' : undefined,
-  })
+  factors.push(
+    scaleFactor(
+      'chores',
+      DIMENSION_WEIGHTS.practical.chores,
+      r1.choresContribution,
+      r2.choresContribution,
+      PRACTICAL_SCALES.choresContribution,
+      (diff) => (diff >= 2 ? 'Unterschiedliche Beiträge zu Haushaltsaufgaben' : undefined),
+    ),
+  )
 
-  return {
-    score: weightedAverage(factors),
-    factors,
-  }
+  return { score: weightedAverage(factors), factors }
+}
+
+/** |a − b| when both are known, else null. */
+function gap(a: Maybe<number>, b: Maybe<number>): number | null {
+  const pair = both(a, b)
+  return pair ? Math.abs(pair[0] - pair[1]) : null
+}
+
+/** Exactly one side is `x` and the other `y` (both known by construction). */
+function oneEach<T>(a: Maybe<T>, b: Maybe<T>, x: T, y: T): boolean {
+  return (a === x && b === y) || (a === y && b === x)
 }
 
 /**
- * Risk factors: things that could cause conflict
+ * Risk factors: things that could cause conflict. Only KNOWN facts raise a
+ * risk: an unknown smoking status is not a smoker.
  */
-function calculateRiskFactors(r1: ResidentProfile, r2: ResidentProfile): DimensionResult {
+function calculateRiskFactors(
+  r1: ResidentProfile,
+  r2: ResidentProfile,
+): DimensionResult & { score: number } {
   const factors: FactorResult[] = []
   let totalRisk = 0
 
   // Age gap risk (very different ages can create friction)
-  const ageGapRisk = calculateAgeGapRisk(r1.ageRange, r2.ageRange)
+  const ages = both(r1.ageRange, r2.ageRange)
+  const ageGapRisk = ages ? calculateAgeGapRisk(ages[0], ages[1]) : 0
   if (ageGapRisk > 0) {
     factors.push({ name: 'age_gap', score: ageGapRisk, weight: 1 })
     totalRisk += ageGapRisk * 0.15
   }
 
   // No shared language is a significant risk
-  const sharedLanguages = r1.languages.filter((l) => r2.languages.includes(l))
-  if (sharedLanguages.length === 0) {
+  const langs = both(knownLanguages(r1.languages), knownLanguages(r2.languages))
+  if (langs && !langs[0].some((l) => langs[1].includes(l))) {
     factors.push({ name: 'communication_barrier', score: 40, weight: 1 })
     totalRisk += 40 * 0.25
   }
 
   // Smoking mismatch risk
-  if (
-    (r1.smokingStatus === 'INDOOR_SMOKER' && r2.smokingStatus === 'NON_SMOKER') ||
-    (r2.smokingStatus === 'INDOOR_SMOKER' && r1.smokingStatus === 'NON_SMOKER')
-  ) {
+  if (oneEach(r1.smokingStatus, r2.smokingStatus, 'INDOOR_SMOKER', 'NON_SMOKER')) {
     factors.push({ name: 'smoking_conflict', score: 50, weight: 1 })
     totalRisk += 50 * 0.2
   }
 
   // Sleep schedule conflict risk
-  if (
-    (r1.sleepSchedule === 'EARLY_BIRD' && r2.sleepSchedule === 'NIGHT_OWL') ||
-    (r2.sleepSchedule === 'EARLY_BIRD' && r1.sleepSchedule === 'NIGHT_OWL')
-  ) {
+  if (oneEach(r1.sleepSchedule, r2.sleepSchedule, 'EARLY_BIRD', 'NIGHT_OWL')) {
     factors.push({ name: 'sleep_conflict', score: 35, weight: 1 })
     totalRisk += 35 * 0.2
   }
 
   // Extreme cleanliness difference
-  if (Math.abs(r1.cleanlinessPractice - r2.cleanlinessPractice) >= 3) {
+  if ((gap(r1.cleanlinessPractice, r2.cleanlinessPractice) ?? 0) >= 3) {
     factors.push({ name: 'cleanliness_conflict', score: 30, weight: 1 })
     totalRisk += 30 * 0.2
   }
@@ -278,11 +368,11 @@ function calculateRiskFactors(r1: ResidentProfile, r2: ResidentProfile): Dimensi
   }
 
   // Night disturbances risk (affects roommates)
-  if (r1.hasNightDisturbances || r2.hasNightDisturbances) {
+  if (r1.hasNightDisturbances === true || r2.hasNightDisturbances === true) {
     // Risk is higher if one has disturbances and other needs quiet
     const disturbanceRisk =
-      (r1.hasNightDisturbances && r2.needsQuietEnvironment) ||
-      (r2.hasNightDisturbances && r1.needsQuietEnvironment)
+      (r1.hasNightDisturbances === true && r2.needsQuietEnvironment === true) ||
+      (r2.hasNightDisturbances === true && r1.needsQuietEnvironment === true)
         ? 60
         : 25
     factors.push({ name: 'night_disturbance', score: disturbanceRisk, weight: 1 })
@@ -290,9 +380,11 @@ function calculateRiskFactors(r1: ResidentProfile, r2: ResidentProfile): Dimensi
   }
 
   // Sleep equipment noise risk
+  const lowNoise = (n: Maybe<number>) => n !== null && n !== undefined && n <= 2
+  const highNoise = (n: Maybe<number>) => n !== null && n !== undefined && n >= 4
   if (
-    (r1.hasSleepEquipment || r2.hasSleepEquipment) &&
-    (r1.noiseTolerance <= 2 || r2.noiseTolerance <= 2)
+    (r1.hasSleepEquipment === true || r2.hasSleepEquipment === true) &&
+    (lowNoise(r1.noiseTolerance) || lowNoise(r2.noiseTolerance))
   ) {
     factors.push({ name: 'equipment_noise', score: 30, weight: 1 })
     totalRisk += 30 * 0.1
@@ -300,42 +392,38 @@ function calculateRiskFactors(r1: ResidentProfile, r2: ResidentProfile): Dimensi
 
   // Quiet environment needs conflict with noisy roommate
   if (
-    (r1.needsQuietEnvironment && r2.noiseTolerance >= 4) ||
-    (r2.needsQuietEnvironment && r1.noiseTolerance >= 4)
+    (r1.needsQuietEnvironment === true && highNoise(r2.noiseTolerance)) ||
+    (r2.needsQuietEnvironment === true && highNoise(r1.noiseTolerance))
   ) {
     factors.push({ name: 'quiet_vs_noisy', score: 40, weight: 1 })
     totalRisk += 40 * 0.15
   }
 
   // Chores contribution gap risk (potential for resentment)
-  const choresDiff = Math.abs(r1.choresContribution - r2.choresContribution)
-  if (choresDiff >= 3) {
+  if ((gap(r1.choresContribution, r2.choresContribution) ?? 0) >= 3) {
     factors.push({ name: 'chores_imbalance', score: 35, weight: 1 })
     totalRisk += 35 * 0.15
   }
 
   // Recycling knowledge gap (can cause friction)
   const recyclingOrder = ['NONE', 'BASIC', 'GOOD']
-  const recyclingGap = Math.abs(
-    recyclingOrder.indexOf(r1.recyclingKnowledge) - recyclingOrder.indexOf(r2.recyclingKnowledge),
-  )
-  if (recyclingGap >= 2) {
+  const recycling = both(r1.recyclingKnowledge, r2.recyclingKnowledge)
+  if (
+    recycling &&
+    Math.abs(recyclingOrder.indexOf(recycling[0]) - recyclingOrder.indexOf(recycling[1])) >= 2
+  ) {
     factors.push({ name: 'recycling_gap', score: 25, weight: 1 })
     totalRisk += 25 * 0.1
   }
 
   // Guest tolerance mismatch risk
-  const guestDiff = Math.abs(r1.guestTolerance - r2.guestTolerance)
-  if (guestDiff >= 3) {
+  if ((gap(r1.guestTolerance, r2.guestTolerance) ?? 0) >= 3) {
     factors.push({ name: 'guest_conflict', score: 30, weight: 1 })
     totalRisk += 30 * 0.15
   }
 
   // Conflict style mismatch risk (avoidant + direct = worst combo)
-  if (
-    (r1.conflictStyle === 'AVOIDANT' && r2.conflictStyle === 'DIRECT') ||
-    (r2.conflictStyle === 'AVOIDANT' && r1.conflictStyle === 'DIRECT')
-  ) {
+  if (oneEach(r1.conflictStyle, r2.conflictStyle, 'AVOIDANT', 'DIRECT')) {
     factors.push({ name: 'conflict_style_mismatch', score: 25, weight: 1 })
     totalRisk += 25 * 0.1
   }
@@ -389,14 +477,18 @@ function calculateSmokingCompatibility(s1: string, s2: string): number {
   return 70
 }
 
-function calculateSharedSpaceCompatibility(r1: ResidentProfile, r2: ResidentProfile): number {
+function calculateSharedSpaceCompatibility(
+  r1: ResidentProfile,
+  r2: ResidentProfile,
+): number | null {
+  const bath = both(r1.sharedBathroom, r2.sharedBathroom)
+  const kitchen = both(r1.sharedKitchen, r2.sharedKitchen)
+  if (!bath && !kitchen) return null
   let score = 100
 
-  // Both need to accept shared spaces
-  if (!r1.sharedBathroom && r2.sharedBathroom) score -= 20
-  if (!r2.sharedBathroom && r1.sharedBathroom) score -= 20
-  if (!r1.sharedKitchen && r2.sharedKitchen) score -= 15
-  if (!r2.sharedKitchen && r1.sharedKitchen) score -= 15
+  // Both need to accept shared spaces (only where both answers are known)
+  if (bath && bath[0] !== bath[1]) score -= 20
+  if (kitchen && kitchen[0] !== kitchen[1]) score -= 15
 
   return Math.max(0, score)
 }
@@ -474,9 +566,12 @@ function calculateLanguageScore(
   return 25
 }
 
-function weightedAverage(factors: FactorResult[]): number {
-  const totalWeight = factors.reduce((sum, f) => sum + f.weight, 0)
-  const weightedSum = factors.reduce((sum, f) => sum + f.score * f.weight, 0)
+/** Weighted average over KNOWN factors; null when none is known. */
+function weightedAverage(factors: FactorResult[]): number | null {
+  const known = factors.filter((f) => !f.unknown)
+  const totalWeight = known.reduce((sum, f) => sum + f.weight, 0)
+  if (known.length === 0 || totalWeight === 0) return null
+  const weightedSum = known.reduce((sum, f) => sum + f.score * f.weight, 0)
   return Math.round(weightedSum / totalWeight)
 }
 
@@ -490,7 +585,7 @@ function generateInsights(
     lifestyle: DimensionResult
     social: DimensionResult
     practical: DimensionResult
-    risk: DimensionResult
+    risk: DimensionResult & { score: number }
   },
 ): { strengths: string[]; concerns: string[]; recommendations: string[]; predictions: string[] } {
   const strengths: string[] = []
@@ -498,21 +593,25 @@ function generateInsights(
   const recommendations: string[] = []
 
   // Analyze lifestyle
-  if (dimensions.lifestyle.score >= 80) {
+  if ((dimensions.lifestyle.score ?? 0) >= 80) {
     strengths.push('Ähnlicher Lebensstil und Tagesrhythmus')
   }
 
   // Analyze social
-  const sharedLanguages = r1.languages.filter((l) => r2.languages.includes(l))
-  if (sharedLanguages.length > 0) {
-    strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
-  } else {
-    concerns.push('Keine gemeinsame Sprache - Kommunikation schwierig')
-    recommendations.push('Bildmaterial für Hausregeln bereitstellen')
+  // Only when both languages are known: an unrecorded language is no barrier.
+  const langs = both(knownLanguages(r1.languages), knownLanguages(r2.languages))
+  if (langs) {
+    const sharedLanguages = langs[0].filter((l) => langs[1].includes(l))
+    if (sharedLanguages.length > 0) {
+      strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
+    } else {
+      concerns.push('Keine gemeinsame Sprache - Kommunikation schwierig')
+      recommendations.push('Bildmaterial für Hausregeln bereitstellen')
+    }
   }
 
   // Analyze practical
-  if (dimensions.practical.score < 50) {
+  if (dimensions.practical.score !== null && dimensions.practical.score < 50) {
     const smokingFactor = dimensions.practical.factors.find((f) => f.name === 'smoking')
     if (smokingFactor && smokingFactor.score < 50) {
       concerns.push('Raucher/Nichtraucher Konfliktpotential')
@@ -526,32 +625,26 @@ function generateInsights(
   }
 
   // Sleep schedule
-  if (
-    (r1.sleepSchedule === 'EARLY_BIRD' && r2.sleepSchedule === 'NIGHT_OWL') ||
-    (r1.sleepSchedule === 'NIGHT_OWL' && r2.sleepSchedule === 'EARLY_BIRD')
-  ) {
+  if (oneEach(r1.sleepSchedule, r2.sleepSchedule, 'EARLY_BIRD', 'NIGHT_OWL')) {
     concerns.push('Sehr unterschiedliche Schlafzeiten')
     recommendations.push('Räume möglichst weit voneinander platzieren')
   }
 
   // Positive factors
-  if (r1.socialStyle === r2.socialStyle) {
+  if (both(r1.socialStyle, r2.socialStyle) && r1.socialStyle === r2.socialStyle) {
     strengths.push('Ähnliche soziale Bedürfnisse')
   }
 
   // Conflict style insights
-  if (r1.conflictStyle === r2.conflictStyle) {
+  if (both(r1.conflictStyle, r2.conflictStyle) && r1.conflictStyle === r2.conflictStyle) {
     strengths.push('Ähnlicher Konfliktlösungsstil')
-  } else if (
-    (r1.conflictStyle === 'AVOIDANT' && r2.conflictStyle === 'DIRECT') ||
-    (r2.conflictStyle === 'AVOIDANT' && r1.conflictStyle === 'DIRECT')
-  ) {
+  } else if (oneEach(r1.conflictStyle, r2.conflictStyle, 'AVOIDANT', 'DIRECT')) {
     concerns.push('Gegensätzliche Konfliktlösungsstile (vermeidend/direkt)')
     recommendations.push('Mediation bei Konflikten frühzeitig anbieten')
   }
 
   // Guest tolerance insights
-  const guestDiff = Math.abs(r1.guestTolerance - r2.guestTolerance)
+  const guestDiff = gap(r1.guestTolerance, r2.guestTolerance) ?? 0
   if (guestDiff >= 3) {
     concerns.push('Sehr unterschiedliche Besuchertoleranz')
     recommendations.push('Klare Besucherregeln vereinbaren')
@@ -564,14 +657,14 @@ function generateInsights(
   }
 
   if (
-    (r1.hasNightDisturbances && r2.needsQuietEnvironment) ||
-    (r2.hasNightDisturbances && r1.needsQuietEnvironment)
+    (r1.hasNightDisturbances === true && r2.needsQuietEnvironment === true) ||
+    (r2.hasNightDisturbances === true && r1.needsQuietEnvironment === true)
   ) {
     concerns.push('Nächtliche Unruhe trifft auf Ruhebedürfnis')
     recommendations.push('Nicht im selben Zimmer platzieren')
   }
 
-  if (r1.needsQuietEnvironment && r2.needsQuietEnvironment) {
+  if (r1.needsQuietEnvironment === true && r2.needsQuietEnvironment === true) {
     strengths.push('Beide bevorzugen ruhige Umgebung')
   }
 
@@ -580,11 +673,11 @@ function generateInsights(
   }
 
   // Chores insights
-  const choresDiff = Math.abs(r1.choresContribution - r2.choresContribution)
+  const choresDiff = gap(r1.choresContribution, r2.choresContribution) ?? 0
   if (choresDiff >= 3) {
     concerns.push('Grosse Unterschiede bei Haushaltsaufgaben')
     recommendations.push('Klare Aufgabenverteilung schriftlich festhalten')
-  } else if (r1.choresContribution >= 4 && r2.choresContribution >= 4) {
+  } else if ((r1.choresContribution ?? 0) >= 4 && (r2.choresContribution ?? 0) >= 4) {
     strengths.push('Beide engagiert bei Haushaltsaufgaben')
   }
 
@@ -592,10 +685,7 @@ function generateInsights(
   if (r1.recyclingKnowledge === 'NONE' || r2.recyclingKnowledge === 'NONE') {
     recommendations.push('Recycling-Schulung für Personen ohne Erfahrung einplanen')
   }
-  if (
-    (r1.recyclingKnowledge === 'GOOD' && r2.recyclingKnowledge === 'NONE') ||
-    (r2.recyclingKnowledge === 'GOOD' && r1.recyclingKnowledge === 'NONE')
-  ) {
+  if (oneEach(r1.recyclingKnowledge, r2.recyclingKnowledge, 'GOOD', 'NONE')) {
     concerns.push('Recycling-Kenntnisse sehr unterschiedlich')
   }
 
@@ -603,7 +693,7 @@ function generateInsights(
   const predictions: string[] = []
 
   // Cleanliness conflict prediction
-  const cleanDiff = Math.abs(r1.cleanlinessPractice - r2.cleanlinessPractice)
+  const cleanDiff = gap(r1.cleanlinessPractice, r2.cleanlinessPractice) ?? 0
   if (cleanDiff >= 3) {
     predictions.push('Hohe Wahrscheinlichkeit Sauberkeitskonflikt in Wochen 2-4')
   } else if (cleanDiff >= 2) {
@@ -611,16 +701,13 @@ function generateInsights(
   }
 
   // Noise conflict prediction
-  const noiseDiff = Math.abs(r1.noiseTolerance - r2.noiseTolerance)
+  const noiseDiff = gap(r1.noiseTolerance, r2.noiseTolerance) ?? 0
   if (noiseDiff >= 3) {
     predictions.push('Hohe Wahrscheinlichkeit Lärmkonflikt in Wochen 1-3')
   }
 
   // Sleep schedule conflict prediction
-  if (
-    (r1.sleepSchedule === 'EARLY_BIRD' && r2.sleepSchedule === 'NIGHT_OWL') ||
-    (r1.sleepSchedule === 'NIGHT_OWL' && r2.sleepSchedule === 'EARLY_BIRD')
-  ) {
+  if (oneEach(r1.sleepSchedule, r2.sleepSchedule, 'EARLY_BIRD', 'NIGHT_OWL')) {
     predictions.push('Hohe Wahrscheinlichkeit Schlafstörungs-Beschwerden in Wochen 2-4')
   }
 

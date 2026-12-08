@@ -26,7 +26,7 @@ export interface ResidentListItem {
    * select it and still compile.
    */
   isPlaceholder: boolean
-  ageRange: string
+  ageRange: string | null
   gender: string
   status: string
   languages: string[]

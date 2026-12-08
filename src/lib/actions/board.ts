@@ -245,7 +245,8 @@ export async function submitFoundListing(formData: FormData): Promise<void> {
   if (!acting) redirect('/login')
   // A find becomes a listing on the shared REAL board; a /demo client's
   // invented find must not reach the real desk.
-  if (acting.isSimulated) redirect(`${FOUND_PATH}?error=failed`)
+  // It says so: a generic error would read as a broken form.
+  if (acting.isSimulated) redirect(`${FOUND_PATH}?error=demo`)
   const target = await saveFind(acting.id, formData)
   revalidateBoard()
   redirect(target)

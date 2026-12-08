@@ -21,6 +21,7 @@ import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
 import { assertInWorld, inViewerWorld, viewerWorld } from '@/lib/simulation/world'
+import { insertResidentLink } from '@/lib/housing-ops/resident-links'
 
 // Two worlds: a resident created by a /demo persona is simulated, and every
 // change to an existing resident is refused across worlds — another world's
@@ -62,6 +63,21 @@ export async function createResident(formData: FormData): Promise<void> {
     }
     logger.errorWithCause('Failed to create resident', error, { code })
     throw new Error(ERROR_MESSAGES.RESIDENT_CREATE_ERROR)
+  }
+
+  // «Zieht zusammen mit» at intake: optional, and never a reason to lose the
+  // person just created — a refused link is logged and can be set on the page.
+  const movesWith = formData.get('movesWithResidentId')
+  if (typeof movesWith === 'string' && movesWith.trim() !== '') {
+    const link = await insertResidentLink(user, {
+      a: resident.id,
+      b: movesWith.trim(),
+      kind: formData.get('movesWithKind') || 'PARTNER',
+      createdById: user.id,
+    })
+    if (!link.ok)
+      logger.warn('Intake link not recorded', { residentId: resident.id, reason: link.error })
+    else revalidatePath(`/residents/${movesWith.trim()}`)
   }
 
   revalidatePath('/residents')

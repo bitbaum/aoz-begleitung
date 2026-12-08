@@ -151,6 +151,21 @@ export const fr: Dictionary = {
   'notify.expiry.reason':
     'Vous recevez cet e-mail parce que vous avez saisi cette date d’échéance dans votre portail.',
   'notify.unsubscribe': 'Ne plus recevoir ces rappels',
+  'notify.inspection.subject': 'Une visite de votre logement est prévue',
+  'notify.inspection.preheader': 'Qui vient, quand et pourquoi.',
+  'notify.inspection.action': 'Voir dans le portail',
+  'notify.inspection.reason':
+    'Vous recevez cet e-mail parce qu’une visite de votre logement a été prévue.',
+  'notify.inspection.unsubscribe': 'Ne plus recevoir ces annonces de visite',
+  'notify.tandem.subject': 'Nouveau message dans votre tandem',
+  'notify.tandem.preheader': 'Un message vous attend dans le portail.',
+  'notify.tandem.heading': 'Nouveau message',
+  'notify.tandem.body':
+    'Votre partenaire de tandem vous a écrit. Lisez le message dans le portail.',
+  'notify.tandem.action': 'Lire le message',
+  'notify.tandem.reason':
+    'Vous recevez cet e-mail parce que vous avez un tandem. Au maximum un par jour.',
+  'notify.tandem.unsubscribe': 'Ne plus recevoir ces notifications',
   'unsubscribe.title': 'Se désabonner des e-mails',
   'unsubscribe.confirm': 'Vous ne souhaitez plus recevoir ces e-mails ?',
   'unsubscribe.button': 'Se désabonner',
@@ -1362,6 +1377,10 @@ export const fr: Dictionary = {
   'tandem.errorAlreadyOpen': 'Vous avez déjà une demande ouverte.',
   'tandem.errorNoteEmpty': 'Veuillez noter brièvement ce que vous avez fait.',
   'tandem.errorNoteLong': 'Deux lignes courtes au maximum.',
+  'tandem.threadTitle': 'Messages',
+  'tandem.threadHint':
+    'Ici, vous n’écrivez qu’à deux. Pour votre sécurité, la coordination des tandems peut lire les messages.',
+  'tandem.threadEmpty': 'Pas encore de messages. Écrivez un premier bonjour.',
   'tandem.offerConversation': 'Conversation / pratiquer l’allemand',
   'tandem.offerHomework': 'Devoirs',
   'tandem.offerCv': 'CV et candidatures',
@@ -1693,6 +1712,8 @@ export const fr: Dictionary = {
   'board.foundErrorBadUrl': 'Le lien ne semble pas correct. Il commence par https://',
   'board.foundErrorTooLong': 'Le texte est trop long. Veuillez le raccourcir.',
   'board.foundErrorPhotoTooLarge': 'La photo est trop grande. Elle peut faire 6 Mo au maximum.',
+  'board.foundErrorDemo':
+    'Ceci est la démo : votre trouvaille n’est pas enregistrée et n’arrive chez personne. Dans le vrai portail, elle va à l’équipe responsable.',
   'board.foundErrorPhotoType': 'Veuillez envoyer la photo en JPG, PNG ou WebP.',
   'board.foundErrorBusy': 'Vous venez de signaler plusieurs places. Veuillez réessayer plus tard.',
   'board.okFound': 'Merci ! Votre équipe vérifie la place.',

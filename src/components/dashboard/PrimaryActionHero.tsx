@@ -14,6 +14,7 @@ import { VOLUNTEERING_SIGNAL_COPY } from '@/lib/config/volunteering-signals'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'
 import { INCIDENT_TYPE_LABELS_SHORT, DASHBOARD_LABELS, UI_LABELS } from '@/lib/constants/labels'
 import { residentName } from '@/lib/utils/resident-name'
+import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import type {
   CriticalIncident,
   OverdueCheckIn,
@@ -21,6 +22,7 @@ import type {
   ProblemUnit,
   ProposalAwaitingStaff,
   PendingTransferRequest,
+  UnfinishedMove,
 } from './types'
 
 // =============================================================================
@@ -66,6 +68,8 @@ export interface HeroData {
   expiringFacts?: { name: string; label: string }[]
   pendingApprovals?: { name: string; summary: string }[]
   pendingTransfers?: PendingTransferRequest[]
+  /** Moved out, never moved in — same section, same desk as the transfers. */
+  unfinishedMoves?: UnfinishedMove[]
   openMaintenance?: { id: string; title: string; unitCode: string }[]
   viewer: StaffCapabilities
 }
@@ -279,17 +283,27 @@ const HERO_BUILDERS: Record<HeroSource, HeroBuilder> = {
           count: pendingApprovals.length,
         },
 
-  transferRequests: ({ pendingTransfers = [] }) =>
-    pendingTransfers.length === 0
-      ? null
-      : {
+  // A waiting request first (a person asked); else a move left half-done.
+  transferRequests: ({ pendingTransfers = [], unfinishedMoves = [] }) =>
+    pendingTransfers.length > 0
+      ? {
           type: 'place',
           title: DASHBOARD_LABELS.heroTransfersTitle(pendingTransfers.length),
           description: `${residentName({ code: pendingTransfers[0].residentCode, displayName: pendingTransfers[0].residentDisplayName })} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
           href: '/transfer-requests',
           buttonText: DASHBOARD_LABELS.heroReview,
           count: pendingTransfers.length,
-        },
+        }
+      : unfinishedMoves.length > 0
+        ? {
+            type: 'place',
+            title: UNFINISHED_MOVE_LABELS.heroTitle(unfinishedMoves.length),
+            description: `${unfinishedMoves[0].name} ${UNFINISHED_MOVE_LABELS.heroDesc}`,
+            href: `/transfer-requests/complete?resident=${unfinishedMoves[0].residentId}`,
+            buttonText: UNFINISHED_MOVE_LABELS.finish,
+            count: unfinishedMoves.length,
+          }
+        : null,
 
   maintenance: ({ openMaintenance = [] }) =>
     openMaintenance.length === 0

@@ -31,61 +31,73 @@ export type {
   ConflictStyle,
 }
 
+/**
+ * A resident as the matcher sees them. Every fact may be `null` — "noch nicht
+ * bekannt" — and the matcher treats null as UNKNOWN: neither penalty nor
+ * reward. @see lib/compatibility/scoring.ts
+ */
 export interface ResidentProfile {
   id: string
   code: string
 
   // Demographics
-  ageRange: AgeRange
-  gender: Gender
-  familyStatus: FamilyStatus
+  ageRange: AgeRange | null
+  gender: Gender | null
+  familyStatus: FamilyStatus | null
 
   // Lifestyle
-  sleepSchedule: SleepSchedule
-  noiseTolerance: number // 1-5
-  guestTolerance: number // 1-5
+  sleepSchedule: SleepSchedule | null
+  noiseTolerance: number | null // 1-5
+  guestTolerance: number | null // 1-5
   // Three separate cleanliness dimensions — see lib/compatibility/cleanliness.ts
-  cleanlinessPractice: number // 1-5: what this person keeps themselves
-  cleanlinessExpectation: number // 1-5: what they expect from others
-  chaosTolerance: number // 1-5: how much mess they can live with
+  cleanlinessPractice: number | null // 1-5: what this person keeps themselves
+  cleanlinessExpectation: number | null // 1-5: what they expect from others
+  chaosTolerance: number | null // 1-5: how much mess they can live with
 
   // Social
-  socialStyle: SocialStyle
+  socialStyle: SocialStyle | null
+  /** Empty = not recorded (unknown), never "speaks nothing". */
   languages: string[]
-  conflictStyle: ConflictStyle
+  conflictStyle: ConflictStyle | null
 
   // Practical
-  smokingStatus: SmokingStatus
+  smokingStatus: SmokingStatus | null
   dietaryNeeds: string[]
-  mobilityNeeds: MobilityNeed
-  medicalEquipment: boolean
+  mobilityNeeds: MobilityNeed | null
+  medicalEquipment: boolean | null
 
   // Preferences
-  petTolerance: boolean
-  sharedBathroom: boolean
-  sharedKitchen: boolean
-  privacyNeed: number // 1-5
+  petTolerance: boolean | null
+  sharedBathroom: boolean | null
+  sharedKitchen: boolean | null
+  privacyNeed: number | null // 1-5
 
   // Household
-  choresContribution: number // 1-5
-  recyclingKnowledge: RecyclingKnowledge
+  choresContribution: number | null // 1-5
+  recyclingKnowledge: RecyclingKnowledge | null
 
   // Health/Support needs (functional, not diagnostic)
-  roomSharingStatus: RoomSharingStatus
-  hasNightDisturbances: boolean
-  needsQuietEnvironment: boolean
-  hasSleepEquipment: boolean
+  roomSharingStatus: RoomSharingStatus | null
+  hasNightDisturbances: boolean | null
+  needsQuietEnvironment: boolean | null
+  hasSleepEquipment: boolean | null
   supportLevel: SupportLevel
 }
 
 // Types imported from @/lib/db above (SSOT: src/lib/db/schema.ts)
 
 export interface CompatibilityScore {
-  overall: number // 0-100
-  lifestyle: number
-  social: number
-  practical: number
-  risk: number // Lower is better
+  /** 0-100, or null when not one compared fact is known for both people. */
+  overall: number | null
+  lifestyle: number | null
+  social: number | null
+  practical: number | null
+  risk: number // Lower is better; only known facts raise it
+  /** How many of the compared factors were known for BOTH people. */
+  known: number
+  total: number
+  /** Names of the factors left out because one side is "noch nicht bekannt". */
+  unknownFactors: string[]
 
   strengths: string[]
   concerns: string[]
@@ -101,7 +113,8 @@ export interface CompatibilityWeights {
 }
 
 export interface DimensionResult {
-  score: number
+  /** null when no factor of this dimension is known for both people. */
+  score: number | null
   factors: FactorResult[]
 }
 
@@ -110,6 +123,8 @@ export interface FactorResult {
   score: number
   weight: number
   note?: string
+  /** One side is "noch nicht bekannt": excluded from every average. */
+  unknown?: boolean
 }
 
 /**
@@ -156,6 +171,11 @@ export interface ApartmentCompatibility {
   conflicts: ApartmentConflict[]
   strengths: string[]
   warnings: string[]
+  /** Comparisons where both the person and the flat were known. */
+  knownFactors: number
+  totalFactors: number
+  /** Labels of the comparisons left out as "unbekannt". */
+  unknownFactors: string[]
 }
 
 export interface ApartmentConflict {

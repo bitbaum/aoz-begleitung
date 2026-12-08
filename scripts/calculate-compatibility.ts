@@ -4,8 +4,8 @@
  */
 
 import { eq } from 'drizzle-orm'
-import { db, housingUnit, placement, compatibilityAssessment } from '../src/lib/db'
-import { calculateCompatibility } from '../src/lib/compatibility'
+import { db, housingUnit, placement } from '../src/lib/db'
+import { calculateCompatibility, saveBidirectionalAssessment } from '../src/lib/compatibility'
 import { toResidentProfile } from '../src/lib/compatibility/convert'
 
 async function calculateCompatibilityForUnit(unitCode?: string) {
@@ -44,41 +44,9 @@ async function calculateCompatibilityForUnit(unitCode?: string) {
 
         console.log(`  ${r1.code} <-> ${r2.code}: ${score.overall}%`)
 
-        const scores = {
-          overallScore: score.overall,
-          lifestyleScore: score.lifestyle,
-          socialScore: score.social,
-          practicalScore: score.practical,
-          riskScore: score.risk,
-          strengths: score.strengths || [],
-          concerns: score.concerns || [],
-        }
-
-        // Create/update assessment for r1 -> r2
-        await db
-          .insert(compatibilityAssessment)
-          .values({
-            residentId: r1.id,
-            comparedWithId: r2.id,
-            ...scores,
-          })
-          .onConflictDoUpdate({
-            target: [compatibilityAssessment.residentId, compatibilityAssessment.comparedWithId],
-            set: scores,
-          })
-
-        // Create/update reverse assessment for r2 -> r1
-        await db
-          .insert(compatibilityAssessment)
-          .values({
-            residentId: r2.id,
-            comparedWithId: r1.id,
-            ...scores,
-          })
-          .onConflictDoUpdate({
-            target: [compatibilityAssessment.residentId, compatibilityAssessment.comparedWithId],
-            set: scores,
-          })
+        // One writer for assessments: it skips a pair whose facts are not
+        // known yet (no honest number to store).
+        await saveBidirectionalAssessment(db, r1.id, r2.id, score)
       }
     }
   }

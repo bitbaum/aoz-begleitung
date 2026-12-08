@@ -59,6 +59,7 @@ import { placeableBeds } from '@/lib/config/capacity'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { waitingApplications } from '@/lib/inbox/waiting'
+import { listUnfinishedMoves } from '@/lib/housing-ops/queries'
 import {
   residentIdInWorld,
   residentWorldFilter,
@@ -100,6 +101,12 @@ export default async function AdminDashboard() {
   // Which care seat this person works. Derived from the role — the bijection is
   // already SSOT in config/care.ts and must never be restated as a literal.
   const viewerSeat = STAFF_ROLE_CARE_DOMAIN[viewer.role]
+
+  // «Umzug nicht abgeschlossen» rides with the transfer queue: the same
+  // desk (Liegenschaften) finishes the move. Started here, awaited below.
+  const unfinishedMovesQuery = show('transferRequests')
+    ? listUnfinishedMoves(user ?? {})
+    : Promise.resolve([])
 
   // Fetch only what this role's dashboard renders (config/dashboard.ts is
   // the SSOT for that mapping) — a Jobcoach's dashboard runs the learning
@@ -682,6 +689,13 @@ export default async function AdminDashboard() {
     daysSinceCreated: daysSinceCeil(t.createdAt, now),
   }))
 
+  const unfinishedMoves = (await unfinishedMovesQuery).map((row) => ({
+    residentId: row.residentId,
+    name: row.name,
+    unitCode: row.fromUnit?.code ?? null,
+    daysSince: row.since ? daysSinceCeil(row.since, now) : null,
+  }))
+
   const proposalsAwaitingStaff = proposalsRaw.map((p) => ({
     id: p.id,
     title: p.title,
@@ -715,6 +729,7 @@ export default async function AdminDashboard() {
       criticalIncidents={criticalIncidents}
       problemUnits={problemUnits}
       pendingTransfers={pendingTransfers}
+      unfinishedMoves={unfinishedMoves}
       proposalsAwaitingStaff={proposalsAwaitingStaff}
       conflictFreeDays={conflictFreeDays}
       openMaintenanceCount={openMaintenanceCount}

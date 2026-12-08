@@ -7,7 +7,11 @@ import { formatRelativeDate } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
 import { TransferActions } from './TransferActions'
 import { CancelTransferButton } from './CancelTransferButton'
-import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
+import {
+  COMPLETE_TRANSFER_LABELS,
+  UNFINISHED_MOVE_LABELS,
+} from '@/lib/constants/labels/housing-ops'
+import { listUnfinishedMoves } from '@/lib/housing-ops/queries'
 import {
   TRANSFER_REQUEST_STATUS_LABELS,
   TRANSFER_ACTION_LABELS,
@@ -24,13 +28,14 @@ interface Props {
 }
 
 export default async function TransferRequestsPage({ searchParams }: Props) {
-  await requirePermission('placements:write')
+  const viewer = await requirePermission('placements:write')
   const params = await searchParams
   const statusFilter = params.status || 'PENDING'
 
-  const [requests, allRequests] = await Promise.all([
+  const [requests, allRequests, unfinishedMoves] = await Promise.all([
     getTransferRequests(statusFilter === 'ALL' ? undefined : statusFilter),
     getTransferRequests(),
+    listUnfinishedMoves(viewer),
   ])
   const counts = {
     all: allRequests.length,
@@ -44,6 +49,47 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
       <div className="mb-6">
         <PageHeader title={PAGE_TITLES.transferRequests} />
       </div>
+
+      {/* Moved out, never moved in: finished here, before any new request. */}
+      {unfinishedMoves.length > 0 && (
+        <section aria-labelledby="unfinished-moves" className="card mb-6 space-y-3">
+          <div>
+            <h2 id="unfinished-moves" className="text-lg font-semibold text-ui-text">
+              {UNFINISHED_MOVE_LABELS.title}{' '}
+              <span className="numeric text-ui-muted">{unfinishedMoves.length}</span>
+            </h2>
+            <p className="text-sm text-ui-muted">{UNFINISHED_MOVE_LABELS.desc}</p>
+          </div>
+          <ul className="divide-y divide-ui-border">
+            {unfinishedMoves.map((move) => (
+              <li
+                key={move.residentId}
+                className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <Link
+                    href={`/residents/${move.residentId}`}
+                    className="font-medium text-ui-text hover:underline"
+                  >
+                    {move.name}
+                  </Link>
+                  <p className="text-sm text-ui-muted">
+                    {move.fromUnit && `${UNFINISHED_MOVE_LABELS.from} ${move.fromUnit.code}`}
+                    {move.fromUnit && move.since && ' · '}
+                    {move.since && formatRelativeDate(move.since)}
+                  </p>
+                </div>
+                <Link
+                  href={`/transfer-requests/complete?resident=${move.residentId}`}
+                  className="btn-primary min-h-[44px] w-full sm:w-auto"
+                >
+                  {UNFINISHED_MOVE_LABELS.finish}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Status Tabs */}
       <div className="mb-6">

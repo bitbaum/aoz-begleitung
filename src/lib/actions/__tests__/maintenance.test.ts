@@ -40,12 +40,15 @@ const mockUpdateWhere = vi.fn()
 const mockCount = vi.fn()
 const mockFindMany = vi.fn()
 
+const mockSpotsOfUnit = vi.fn().mockResolvedValue(undefined)
+
 // Two worlds: the by-id world checks read the db, which these tests mock per
 // table. The world rule itself is tested in lib/simulation; here every id is
 // in the acting user's world.
 vi.mock('@/lib/simulation/world', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
   assertInWorld: vi.fn().mockResolvedValue(undefined),
+  assertSpotsOfUnit: (...a: unknown[]) => mockSpotsOfUnit(...a),
   residentInWorld: vi.fn().mockResolvedValue(true),
   unitInWorld: vi.fn().mockResolvedValue(true),
 }))
@@ -566,5 +569,23 @@ describe('auth guard', () => {
     })
 
     expect(mockRequirePermission).toHaveBeenCalledWith(permission)
+  })
+})
+
+describe('createMaintenanceRequest — the named spot must belong to the asserted unit', () => {
+  it('checks the spotId against the unit it is created for', async () => {
+    mockInsertReturning.mockResolvedValue([{ id: 'x-1', housingUnitId: 'clxxxxxxxxxxxxxxxxx0001' }])
+    const fd = makeCreateFormData({ spotId: 'clxxxxxxxxxxxxxxxxxspot1' })
+    await createMaintenanceRequest(fd).catch(() => undefined)
+    expect(mockSpotsOfUnit).toHaveBeenCalledWith('clxxxxxxxxxxxxxxxxx0001', [
+      'clxxxxxxxxxxxxxxxxxspot1',
+    ])
+  })
+
+  it('a spot of another unit (or another world) is refused before anything is written', async () => {
+    mockSpotsOfUnit.mockRejectedValueOnce(new Error('Nicht gefunden.'))
+    const fd = makeCreateFormData({ spotId: 'clxxxxxxxxxxxxxxxxxspot9' })
+    await expect(createMaintenanceRequest(fd)).rejects.toThrow('Nicht gefunden.')
+    expect(mockInsertReturning).not.toHaveBeenCalled()
   })
 })

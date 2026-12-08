@@ -27,6 +27,7 @@ import type { UnitMetrics } from '@/lib/analytics/unit-metrics'
 type RiskLevel = UnitMetrics['riskLevel']
 
 export const RANKING_FACTOR_IDS = [
+  'movesTogether',
   'blockingIssue',
   'blockingConflicts',
   'roomBlocking',
@@ -56,7 +57,22 @@ export const UNIT_RISK_PENALTY: Record<RiskLevel, number> = {
   CRITICAL: 200,
 }
 
+/**
+ * The pull of «zieht zusammen mit»: larger than every penalty together can
+ * plausibly reach, so the flat where a linked person lives (or is about to
+ * live) is FIRST. It is a fact staff recorded, not a fit — a couple is not
+ * split because another flat scores 100%.
+ */
+export const MOVES_TOGETHER_PULL = 1_000_000
+
 export interface RankingInput {
+  /**
+   * Names of linked people (lebt / zieht zusammen mit) who live or will live
+   * in this unit. Empty or absent = no pull; every other term is unchanged.
+   */
+  movesTogetherWith?: readonly string[]
+  /** That unit has no free bed right now: still first, and the card says so. */
+  movesTogetherUnitFull?: boolean
   /** A hard unit-level exclusion (wheelchair access, ground floor, smoking). */
   hasBlockingIssue: boolean
   blockingConflicts: number
@@ -86,6 +102,9 @@ export interface RankingFactor {
   riskLevel?: RiskLevel
   /** Only on `fit` — whether the number is a room score or an apartment score. */
   fitIsRoom?: boolean
+  /** Only on `movesTogether` — who lives there, and whether a bed is free. */
+  names?: readonly string[]
+  unitFull?: boolean
 }
 
 /**
@@ -95,7 +114,15 @@ export interface RankingFactor {
 export function rankingFactors(input: RankingInput): RankingFactor[] {
   const riskPenalty = input.riskLevel ? UNIT_RISK_PENALTY[input.riskLevel] : 0
 
+  const together = input.movesTogetherWith ?? []
   const factors: RankingFactor[] = [
+    {
+      id: 'movesTogether',
+      impact: together.length > 0 ? -MOVES_TOGETHER_PULL : 0,
+      detail: together.length,
+      names: together,
+      unitFull: input.movesTogetherUnitFull === true,
+    },
     { id: 'blockingIssue', impact: input.hasBlockingIssue ? 1000 : 0, detail: 1 },
     {
       id: 'blockingConflicts',

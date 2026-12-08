@@ -5,7 +5,7 @@ import { completeTransfer, type CompleteTransferState } from '@/lib/actions/tran
 import { TextBox } from '@/components/ui/TextBox'
 import { COMPLETE_TRANSFER_LABELS as L } from '@/lib/constants/labels/housing-ops'
 import { END_REASON_LABELS } from '@/lib/constants'
-import { MAX_INLINE_ROOMS } from '@/lib/housing-ops/transfer'
+import { MAX_INLINE_ROOMS, type OfferedMover } from '@/lib/housing-ops/transfer'
 
 export interface TransferUnitOption {
   id: string
@@ -14,20 +14,19 @@ export interface TransferUnitOption {
   freeSpots: { id: string; label: string }[]
 }
 
-export interface TransferMover {
-  placementId: string
-  name: string
-  /** The person who asked: always moves, cannot be unticked. */
-  fixed: boolean
-}
+/** Who is offered — built by `offeredMovers` (lib/housing-ops/transfer). */
+export type TransferMover = OfferedMover
 
 export function CompleteTransferForm({
   requestId,
+  unfinishedMove = false,
   movers,
   units,
   defaultUnitId,
 }: {
   requestId: string | null
+  /** Finishing a move left half-done: there is no current placement to end. */
+  unfinishedMove?: boolean
   movers: TransferMover[]
   units: TransferUnitOption[]
   defaultUnitId: string | null
@@ -37,17 +36,17 @@ export function CompleteTransferForm({
     {},
   )
   const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(movers.filter((m) => m.fixed).map((m) => m.placementId)),
+    () => new Set(movers.filter((m) => m.fixed || m.preselected).map((m) => m.key)),
   )
   const [mode, setMode] = useState<'existing' | 'new'>(units.length > 0 ? 'existing' : 'new')
   const [unitId, setUnitId] = useState<string>(defaultUnitId ?? '')
   const unit = units.find((u) => u.id === unitId)
 
-  const toggle = (placementId: string, on: boolean) =>
+  const toggle = (key: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev)
-      if (on) next.add(placementId)
-      else next.delete(placementId)
+      if (on) next.add(key)
+      else next.delete(key)
       return next
     })
 
@@ -59,26 +58,24 @@ export function CompleteTransferForm({
         <legend className="font-semibold text-ui-text">{L.movers}</legend>
         <p className="text-sm text-ui-muted">{L.moversHint}</p>
         {movers.map((mover) => {
-          const on = selected.has(mover.placementId)
+          const on = selected.has(mover.key)
           return (
-            <div key={mover.placementId} className="space-y-2">
+            <div key={mover.key} className="space-y-2">
               <label className="flex min-h-[44px] items-center gap-3 text-ui-text">
                 <input
                   type="checkbox"
                   className="h-5 w-5"
                   checked={on}
                   disabled={mover.fixed}
-                  onChange={(e) => toggle(mover.placementId, e.target.checked)}
+                  onChange={(e) => toggle(mover.key, e.target.checked)}
                 />
-                {mover.name}
+                <span>
+                  {mover.name}
+                  {mover.note && <span className="text-sm text-ui-muted"> · {mover.note}</span>}
+                </span>
               </label>
               {on && mode === 'existing' && unit && (
-                <select
-                  name={`move:${mover.placementId}`}
-                  className="input"
-                  defaultValue=""
-                  aria-label={mover.name}
-                >
+                <select name={mover.key} className="input" defaultValue="" aria-label={mover.name}>
                   <option value="">{L.spotAuto}</option>
                   {unit.freeSpots.map((spot) => (
                     <option key={spot.id} value={spot.id}>
@@ -88,7 +85,7 @@ export function CompleteTransferForm({
                 </select>
               )}
               {on && !(mode === 'existing' && unit) && (
-                <input type="hidden" name={`move:${mover.placementId}`} value="" />
+                <input type="hidden" name={mover.key} value="" />
               )}
             </div>
           )
@@ -178,7 +175,7 @@ export function CompleteTransferForm({
       </fieldset>
 
       <div className="card space-y-4 p-4">
-        <div>
+        <div hidden={unfinishedMove}>
           <label htmlFor="transfer-reason" className="label">
             {L.reason}
           </label>

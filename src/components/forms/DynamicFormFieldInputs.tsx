@@ -16,6 +16,7 @@
 
 import type { FactorDef } from '@/lib/config/types'
 import { isTextareaFactor } from '@/lib/config/factor-fields'
+import { UNKNOWN_FACTOR_LABEL } from '@/lib/config/resident-factors'
 import { UI_LABELS, FORM_VALIDATION_UX_LABELS, AI_FORM_LABELS } from '@/lib/constants/labels'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -35,6 +36,11 @@ function AiMarker({ show }: { show?: boolean }) {
 interface FieldChrome {
   disabled?: boolean
   aiTouched?: boolean
+  /**
+   * Offer "Noch nicht bekannt" as an explicit answer that submits blank
+   * (stored as null). Resident intake facts: a person nobody has met yet.
+   */
+  allowUnknown?: boolean
 }
 
 export function TextField({
@@ -104,6 +110,7 @@ export function EnumField({
   value,
   disabled,
   aiTouched,
+  allowUnknown,
   onChange,
 }: FieldChrome & {
   factor: FactorDef & { type: 'enum' }
@@ -132,7 +139,9 @@ export function EnumField({
         required={factor.required}
         aria-describedby={factor.description ? `${factor.id}-desc` : undefined}
       >
-        <option value="">{UI_LABELS.selectPlaceholder}</option>
+        <option value="">
+          {allowUnknown ? UNKNOWN_FACTOR_LABEL : UI_LABELS.selectPlaceholder}
+        </option>
         {factor.options.map((opt) => (
           <option key={opt} value={opt}>
             {factor.optionLabels[opt]}
@@ -148,6 +157,7 @@ export function ScaleField({
   value,
   disabled,
   aiTouched,
+  allowUnknown,
   onChange,
 }: FieldChrome & {
   factor: FactorDef & { type: 'scale' }
@@ -225,6 +235,22 @@ export function ScaleField({
             </label>
           )
         })}
+        {allowUnknown && (
+          <label className="flex-[2] cursor-pointer">
+            <input
+              type="radio"
+              name={factor.id}
+              value=""
+              checked={value === null || value === undefined || (value as unknown) === ''}
+              onChange={() => onChange('')}
+              className="sr-only peer"
+              disabled={disabled}
+            />
+            <div className="py-3 px-2 text-center text-sm rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors">
+              {UNKNOWN_FACTOR_LABEL}
+            </div>
+          </label>
+        )}
       </div>
       {(factor.lowLabel || factor.highLabel) && (
         <div className="flex justify-between text-xs text-ui-muted mt-1" aria-hidden="true">
@@ -241,12 +267,36 @@ export function BooleanField({
   value,
   disabled,
   aiTouched,
+  allowUnknown,
   onChange,
 }: FieldChrome & {
   factor: FactorDef & { type: 'boolean' }
-  value?: boolean
-  onChange: (next: boolean) => void
+  value?: boolean | null
+  onChange: (next: boolean | null) => void
 }) {
+  // A checkbox has no "unknown": unticked would record a "no" nobody said.
+  if (allowUnknown) {
+    return (
+      <label className="flex flex-col gap-1 text-sm text-ui-muted">
+        <span>
+          {factor.label}
+          {factor.description && <span className="text-xs"> ({factor.description})</span>}
+          <AiMarker show={aiTouched} />
+        </span>
+        <select
+          name={factor.id}
+          value={value === true ? 'true' : value === false ? 'false' : ''}
+          onChange={(e) => onChange(e.target.value === '' ? null : e.target.value === 'true')}
+          className="input"
+          disabled={disabled}
+        >
+          <option value="">{UNKNOWN_FACTOR_LABEL}</option>
+          <option value="true">{factor.trueLabel ?? 'Ja'}</option>
+          <option value="false">{factor.falseLabel ?? 'Nein'}</option>
+        </select>
+      </label>
+    )
+  }
   return (
     <label className="flex items-center gap-2 cursor-pointer">
       <input

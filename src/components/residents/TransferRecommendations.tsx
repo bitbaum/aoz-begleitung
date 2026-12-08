@@ -23,7 +23,7 @@ interface ResidentInUnit {
   code: string
   displayName: string | null
   /** Pairwise compatibility score with the person being transferred */
-  compatibilityScore: number
+  compatibilityScore: number | null
   /** Key factors explaining the compatibility */
   keyFactors: string[]
 }
@@ -173,10 +173,18 @@ export function TransferRecommendations({
                             .map((resident, i) => (
                               <span
                                 key={resident.id}
-                                className={`text-xs px-1.5 py-0.5 rounded ${getScoreBgClass(resident.compatibilityScore)}`}
-                                title={`${resident.compatibilityScore}% kompatibel`}
+                                className={`text-xs px-1.5 py-0.5 rounded ${resident.compatibilityScore === null ? 'bg-ui-subtle' : getScoreBgClass(resident.compatibilityScore)}`}
+                                title={
+                                  resident.compatibilityScore === null
+                                    ? 'Noch nicht bekannt — zu wenige Angaben'
+                                    : `${resident.compatibilityScore}% kompatibel`
+                                }
                               >
-                                {residentName(resident)} ({resident.compatibilityScore}%)
+                                {residentName(resident)} (
+                                {resident.compatibilityScore === null
+                                  ? '?'
+                                  : `${resident.compatibilityScore}%`}
+                                )
                               </span>
                             ))}
                           {unit.residents.length > 3 && (
@@ -246,11 +254,12 @@ export function TransferRecommendations({
                         </p>
                         <div className="space-y-2">
                           {unit.residents.map((resident) => {
-                            const residentLevel = getScoreLevel(resident.compatibilityScore)
+                            const score = resident.compatibilityScore
+                            const residentLevel = score === null ? null : getScoreLevel(score)
                             return (
                               <div
                                 key={resident.id}
-                                className={`p-2 rounded ${SCORE_TOKENS[residentLevel].soft}`}
+                                className={`p-2 rounded ${residentLevel ? SCORE_TOKENS[residentLevel].soft : 'bg-ui-subtle'}`}
                               >
                                 <div className="flex items-center justify-between">
                                   <Link
@@ -261,9 +270,9 @@ export function TransferRecommendations({
                                     {residentName(resident)}
                                   </Link>
                                   <span
-                                    className={`text-sm font-bold ${getScoreColorClass(resident.compatibilityScore)}`}
+                                    className={`text-sm font-bold ${score === null ? 'text-ui-muted' : getScoreColorClass(score)}`}
                                   >
-                                    {resident.compatibilityScore}%
+                                    {score === null ? 'Noch nicht bekannt' : `${score}%`}
                                   </span>
                                 </div>
                                 {resident.keyFactors.length > 0 && (

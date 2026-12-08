@@ -48,7 +48,7 @@ export interface ClientBoardItem {
   displayName: string | null
   /** Required, like `displayName`. See ResidentsList for the reasoning. */
   isPlaceholder: boolean
-  ageRange: string
+  ageRange: string | null
   gender: string
   status: string
   supportLevel: string

@@ -15,7 +15,7 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES, QUERY_LIMITS } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
-import { assertInWorld, unitIdInWorld } from '@/lib/simulation/world'
+import { assertInWorld, assertSpotsOfUnit, unitIdInWorld } from '@/lib/simulation/world'
 
 /**
  * These used to check `requireStaffAuth()` — signed in, nothing more — while
@@ -35,6 +35,7 @@ export async function createMaintenanceRequest(formData: FormData): Promise<void
     housingUnitIds: [data.housingUnitId],
     residentIds: [data.reportedById],
   })
+  await assertSpotsOfUnit(data.housingUnitId, [data.spotId])
 
   try {
     const [request] = await db

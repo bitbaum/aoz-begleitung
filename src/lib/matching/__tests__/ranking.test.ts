@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   rankingFactors,
   rankingScore,
+  MOVES_TOGETHER_PULL,
   UNIT_RISK_PENALTY,
   type RankingInput,
 } from '@/lib/matching/ranking'
@@ -164,6 +165,58 @@ describe('the explanation', () => {
     for (const input of generateInputs(50)) {
       const summed = rankingFactors(input).reduce((total, factor) => total + factor.impact, 0)
       expect(summed).toBe(rankingScore(input))
+    }
+  })
+})
+
+describe('«zieht zusammen mit» — the linked person’s flat ranks first', () => {
+  const inputs = generateInputs(200)
+
+  it('puts the linked unit above every other, however bad its other terms', () => {
+    const worst: RankingInput = {
+      ...inputs[0],
+      hasBlockingIssue: true,
+      blockingConflicts: 3,
+      roomBlocking: true,
+      highConflicts: 4,
+      riskLevel: 'CRITICAL',
+      unitConcerns: 5,
+      roommateConcerns: 12,
+      unscorableRoom: true,
+      fitScore: 0,
+      sharedLanguages: 0,
+      isEmptyUnit: false,
+      movesTogetherWith: ['Alex'],
+    }
+    const best = Math.min(...inputs.map(rankingScore))
+    expect(rankingScore(worst)).toBeLessThan(best)
+  })
+
+  it('names the person, first among the reasons', () => {
+    const factors = rankingFactors({ ...inputs[1], movesTogetherWith: ['Alex'] })
+    expect(factors[0]).toMatchObject({
+      id: 'movesTogether',
+      impact: -MOVES_TOGETHER_PULL,
+      names: ['Alex'],
+      unitFull: false,
+    })
+  })
+
+  it('keeps the reason on a full unit', () => {
+    const factors = rankingFactors({
+      ...inputs[2],
+      movesTogetherWith: ['Alex'],
+      movesTogetherUnitFull: true,
+    })
+    expect(factors[0]).toMatchObject({ id: 'movesTogether', unitFull: true })
+  })
+
+  it('adds exactly the pull and leaves every other term’s arithmetic unchanged', () => {
+    for (const input of inputs) {
+      expect(rankingScore({ ...input, movesTogetherWith: ['Alex'] })).toBe(
+        originalSortScore(input) - MOVES_TOGETHER_PULL,
+      )
+      expect(rankingScore({ ...input, movesTogetherWith: [] })).toBe(originalSortScore(input))
     }
   })
 })

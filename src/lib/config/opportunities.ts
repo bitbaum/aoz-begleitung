@@ -274,6 +274,25 @@ export const APPLICATION_STAGE_BADGES: Record<ApplicationStageId, string> = {
   DECLINED: 'badge-ended',
 }
 
+/**
+ * What STAFF see as a thread's stage. A place staff proposed that the client
+ * has not answered is stored as INTERESTED, but nobody said they were
+ * interested: it reads «Vorgeschlagen» until the client answers. Derived by
+ * `staffStage` in lib/opportunities/pipeline.ts — the same rule
+ * (`clientAnswerPending`) the portal uses for PROPOSED_TO_YOU.
+ */
+export type StaffStageId = ApplicationStageId | 'PROPOSED'
+
+export const STAFF_STAGE_LABELS: Record<StaffStageId, string> = {
+  ...APPLICATION_STAGE_LABELS,
+  PROPOSED: 'Vorgeschlagen',
+}
+
+export const STAFF_STAGE_BADGES: Record<StaffStageId, string> = {
+  ...APPLICATION_STAGE_BADGES,
+  PROPOSED: 'badge-pending',
+}
+
 export interface OpportunityRecord {
   id: string
   createdAt: Date

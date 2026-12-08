@@ -15,12 +15,17 @@
  *    existing daily 08:00 UTC timer on the box (loki install-app-crons.sh,
  *    row `aoz-wohnen|4008|*-*-* 08:00:00|/api/cron/notifications`). Shared
  *    staff mail (`notifyStaff`) above stays the fallback.
+ *
+ * Every count that reaches a real inbox is REAL-world only: the queries live
+ * in `lib/notifications/staff-alerts.ts` (pinned by its world test), and the
+ * renewal/expiry/digest builders read with no viewer, which means real.
+ * This route itself queries no person-linked table.
  */
 import { BRAND } from '@/lib/config/brand'
 
 import { NextResponse } from 'next/server'
-import { db, incident, placement, satisfactionCheckIn } from '@/lib/db'
-import { and, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm'
+import { db } from '@/lib/db'
+import { sql } from 'drizzle-orm'
 import {
   notifyStaff,
   incidentFollowUpReminder,
@@ -30,14 +35,13 @@ import {
 import { expiringFacts, isMilestoneDay } from '@/lib/client-facts/renewals'
 import { logger } from '@/lib/logger'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { getCheckInInterval } from '@/lib/config/checkin-intervals'
-import { daysBetween } from '@/lib/utils'
 import { advanceDueProposals, expireStaleAgreements } from '@/lib/governance/lifecycle'
 import { syncOrgRules } from '@/lib/governance/sync-org-rules'
 import { AGREEMENT_CONFIG } from '@/lib/config/conflict-resolution'
 import { sendWeeklyDigests } from '@/lib/notifications/digest'
 import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
 import { isDigestDay } from '@/lib/notifications/lists'
+import { overdueCheckIns, overdueIncidentFollowUps } from '@/lib/notifications/staff-alerts'
 
 // Route timeout for this cron run. Default is 10s; raise so the
 // batched query + email send don't get killed mid-flight at scale.
@@ -85,18 +89,8 @@ export async function GET(request: Request) {
   }
 
   try {
-    // 1. Overdue incident follow-ups
-    const overdueIncidents = await db.query.incident.findMany({
-      where: and(
-        isNull(incident.resolvedAt),
-        lt(incident.nextFollowUpDate, new Date()),
-        inArray(incident.severity, ['MEDIUM', 'HIGH', 'CRITICAL']),
-      ),
-      with: {
-        housingUnit: { columns: { code: true } },
-      },
-      limit: 50,
-    })
+    // 1. Overdue incident follow-ups — real world only (staff-alerts.ts).
+    const overdueIncidents = await overdueIncidentFollowUps(new Date())
 
     if (overdueIncidents.length > 0) {
       const template = incidentFollowUpReminder(
@@ -112,35 +106,8 @@ export async function GET(request: Request) {
       if (sent) results.incidents = overdueIncidents.length
     }
 
-    // 2. Overdue resident check-ins.
-    // Cap to a sane batch so a runaway dataset can't blow the function
-    // timeout. The cron runs daily so we'd catch any backlog the next day.
-    const activePlacements = await db.query.placement.findMany({
-      where: eq(placement.status, 'ACTIVE'),
-      with: {
-        resident: { columns: { code: true, supportLevel: true, isPlaceholder: true } },
-        checkIns: { orderBy: [desc(satisfactionCheckIn.createdAt)], limit: 1 },
-      },
-      limit: 1000,
-    })
-
-    const overdueResidents = activePlacements
-      // A placeholder has nobody behind it to check in with — same rule as
-      // the dashboard queue. @see lib/analytics/real-data.ts servedRows
-      .filter((p) => !p.resident.isPlaceholder)
-      .map((p) => {
-        const lastCheckIn = p.checkIns[0]?.createdAt || p.startDate
-        const daysSince = daysBetween(lastCheckIn)
-        const threshold = getCheckInInterval(p.resident.supportLevel)
-        return {
-          code: p.resident.code,
-          supportLevel: p.resident.supportLevel,
-          lastCheckInDate: lastCheckIn,
-          daysSinceLastCheckIn: daysSince,
-          isOverdue: daysSince > threshold,
-        }
-      })
-      .filter((r) => r.isOverdue)
+    // 2. Overdue resident check-ins — real, served residents only.
+    const overdueResidents = await overdueCheckIns()
 
     if (overdueResidents.length > 0) {
       const template = checkInReminder(overdueResidents)

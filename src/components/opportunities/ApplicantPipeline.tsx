@@ -9,14 +9,14 @@
 
 import Link from 'next/link'
 import {
-  APPLICATION_STAGE_BADGES,
-  APPLICATION_STAGE_LABELS,
+  STAFF_STAGE_BADGES,
+  STAFF_STAGE_LABELS,
   type OpportunityStatusId,
 } from '@/lib/config/opportunities'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { residentName } from '@/lib/utils/resident-name'
 import { daysSince } from '@/lib/opportunities/review'
-import { proposalState, type ProposalState } from '@/lib/opportunities/pipeline'
+import { proposalState, staffStage, type ProposalState } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import type { ApplicationRow } from '@/lib/data/opportunities'
 import { ApplicationStageControls } from './ApplicationStageControls'
@@ -64,8 +64,8 @@ export function ApplicantPipeline({
             >
               {residentName(application.resident)}
             </Link>
-            <span className={`badge ${APPLICATION_STAGE_BADGES[application.stage]}`}>
-              {APPLICATION_STAGE_LABELS[application.stage]}
+            <span className={`badge ${STAFF_STAGE_BADGES[staffStage(application)]}`}>
+              {STAFF_STAGE_LABELS[staffStage(application)]}
             </span>
             {application.learningRecord ? (
               <span className="chip chip-success">{L.evidenceCreated}</span>

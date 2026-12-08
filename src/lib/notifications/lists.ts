@@ -8,6 +8,10 @@ export const NOTIFICATION_LISTS = {
   digest: 'digest',
   /** A client's own insurance and permit dates, in their language. */
   expiry: 'expiry',
+  /** A resident's notice of an inspection visit booked in their flat (S3). */
+  inspection: 'inspection',
+  /** A new message in one's tandem pair thread — at most one mail a day per tandem. */
+  tandem: 'tandem',
 } as const
 
 export type NotificationList = (typeof NOTIFICATION_LISTS)[keyof typeof NOTIFICATION_LISTS]

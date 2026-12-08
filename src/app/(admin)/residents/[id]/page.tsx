@@ -50,7 +50,11 @@ import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
 import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
-import { inViewerWorld } from '@/lib/simulation/world'
+import { inViewerWorld, residentWorldFilter } from '@/lib/simulation/world'
+import { linksOf } from '@/lib/housing-ops/resident-links'
+import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
+import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
+import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
 import { getPlacementCheckIns } from '@/lib/actions'
 import {
   getStatusBadgeClass,
@@ -60,7 +64,7 @@ import {
   weeksBetween,
 } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { RESIDENT_NAME_SELECT, residentInitials, residentName } from '@/lib/utils/resident-name'
 import { getCurrentUser, hasPermission } from '@/lib/auth'
 import {
   getCareTeam,
@@ -223,6 +227,25 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
 
   const currentPlacement = resident.placements.find((p) => p.status === 'ACTIVE')
   const pastPlacements = resident.placements.filter((p) => p.status !== 'ACTIVE')
+  // Moved out and never moved in: the place button finishes the move instead.
+  const unfinishedMove = isUnfinishedMove(resident.status, resident.placements)
+
+  // «Lebt / zieht zusammen mit» — both pages show the link; same world only.
+  const [residentLinks, linkOptions] = await Promise.all([
+    staff ? linksOf(staff, resident.id) : Promise.resolve([]),
+    staff && canWriteResidents
+      ? db.query.resident.findMany({
+          where: and(
+            ne(residentTable.id, resident.id),
+            ne(residentTable.status, 'EXITED'),
+            residentWorldFilter(staff),
+          ),
+          columns: RESIDENT_NAME_SELECT,
+          orderBy: [asc(residentTable.displayName), asc(residentTable.code)],
+        })
+      : Promise.resolve([]),
+  ])
+  const linkedIds = new Set(residentLinks.map((link) => link.other.id))
 
   // The check-in prefetch that used to live here fed only the always-on
   // satisfaction widget. With capture moved into closing an appointment, it
@@ -263,12 +286,19 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           const pairwise = calculateCompatibility(residentProfile, profile)
           // Extract key factors from the pairwise assessment
           const keyFactors: string[] = []
-          if (pairwise.lifestyle >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleSimilar)
-          else if (pairwise.lifestyle < 40)
+          // An unknown dimension (null) says nothing either way.
+          const { lifestyle, social, practical } = pairwise
+          if (lifestyle !== null && lifestyle >= 70)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleSimilar)
+          else if (lifestyle !== null && lifestyle < 40)
             keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleDifferent)
-          if (pairwise.social >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.socialGood)
-          else if (pairwise.social < 40) keyFactors.push(RESIDENT_DETAIL_LABELS.socialDifferent)
-          if (pairwise.practical >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.practicalCompat)
+          if (social !== null && social >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.socialGood)
+          else if (social !== null && social < 40)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.socialDifferent)
+          if (practical !== null && practical >= 70)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.practicalCompat)
+          if (pairwise.known < pairwise.total)
+            keyFactors.push(`${pairwise.known} von ${pairwise.total} Faktoren bekannt`)
           // Add strengths if any
           if (pairwise.strengths.length > 0) {
             keyFactors.push(...pairwise.strengths.slice(0, 2))
@@ -278,7 +308,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             id: otherResident.id,
             code: otherResident.code,
             displayName: otherResident.displayName,
-            compatibilityScore: Math.round(pairwise.overall),
+            compatibilityScore: pairwise.overall === null ? null : Math.round(pairwise.overall),
             keyFactors: keyFactors.slice(0, 3), // Limit to 3 factors
           }
         },
@@ -342,6 +372,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         const compat = calculateCompatibility(residentProfile, otherProfile)
         return { resident: other, score: compat.overall }
       })
+      // Nobody is ranked on facts nobody knows: unscored pairs are left out.
+      .filter((c): c is typeof c & { score: number } => c.score !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, 3)
   }
@@ -415,7 +447,15 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           {canWriteResidents && !resident.isSimulated && (
             <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
           )}
-          {canWritePlacements && !currentPlacement && (
+          {canWritePlacements && !currentPlacement && unfinishedMove && (
+            <Link
+              href={`/transfer-requests/complete?resident=${resident.id}`}
+              className="btn-primary"
+            >
+              {UNFINISHED_MOVE_LABELS.finish}
+            </Link>
+          )}
+          {canWritePlacements && !currentPlacement && !unfinishedMove && (
             <Link href={`/matching?resident=${resident.id}`} className="btn-primary">
               {RESIDENT_DETAIL_LABELS.placeBtn}
             </Link>
@@ -478,6 +518,21 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 )}
               </div>
 
+              <ResidentLinksCard
+                residentId={resident.id}
+                links={residentLinks.map((link) => ({
+                  linkId: link.linkId,
+                  kind: link.kind,
+                  otherId: link.other.id,
+                  otherName: link.other.name,
+                  unitCode: link.unitCode,
+                }))}
+                options={linkOptions
+                  .filter((option) => !linkedIds.has(option.id))
+                  .map((option) => ({ id: option.id, name: residentName(option) }))}
+                canWrite={canWriteResidents}
+              />
+
               <CareTeamCard
                 residentId={resident.id}
                 seats={careSeats}
@@ -490,7 +545,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
 
               <CareWorkspace
                 residentId={resident.id}
-                interpreterNeed={resident.interpreterNeed}
+                interpreterNeed={resident.interpreterNeed ?? 'NONE'}
                 attributes={careAttributes}
                 appointments={careAppointments}
                 writableDomains={staff ? writableCareDomains(staff) : []}

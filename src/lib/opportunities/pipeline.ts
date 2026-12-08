@@ -22,6 +22,7 @@ import type {
   OpportunityRecord,
   OpportunityStatusId,
   StageTransitionTargetId,
+  StaffStageId,
 } from '@/lib/config/opportunities'
 import type { LearningCategoryId } from '@/lib/config/learning'
 
@@ -223,6 +224,16 @@ export function clientAnswerPending(application: ClientThreadState): boolean {
     application.stage === 'INTERESTED' &&
     parseClientAnswer(application.residentAnswer) === null
   )
+}
+
+/**
+ * The stage staff are shown: «Vorgeschlagen» (PROPOSED) while a staff proposal
+ * waits for the client's answer — one rule with the portal's PROPOSED_TO_YOU
+ * (`clientAnswerPending`) — else the stored stage. Dogfooding 2026-12-08: the
+ * staff card said «Interessiert» for a place the client had never answered.
+ */
+export function staffStage(application: ClientThreadState): StaffStageId {
+  return clientAnswerPending(application) ? 'PROPOSED' : application.stage
 }
 
 /**
