@@ -1789,6 +1789,16 @@ export const de = {
   'events.cancelConfirmTitle': 'Veranstaltung absagen?',
   'events.cancelConfirm': 'Wer zugesagt hat, sieht die Veranstaltung danach als «Abgesagt».',
   'events.keep': 'Nicht absagen',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Bitte füllen Sie dieses Feld aus.',
+  'validation.choose': 'Bitte wählen Sie etwas aus der Liste.',
+  'validation.check': 'Bitte kreuzen Sie dieses Feld an, um weiterzumachen.',
+  'validation.email': 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+  'validation.format': 'Bitte prüfen Sie, was Sie in dieses Feld geschrieben haben.',
+  'validation.tooShort': 'Bitte schreiben Sie mindestens «0» Zeichen.',
+  'validation.tooLong': 'Bitte schreiben Sie höchstens «0» Zeichen.',
+  'validation.min': 'Der Wert muss mindestens «0» sein.',
+  'validation.max': 'Der Wert darf höchstens «0» sein.',
 } as const
 
 /** The key set every dictionary is measured against. */

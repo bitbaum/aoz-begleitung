@@ -1740,4 +1740,14 @@ export const fr: Dictionary = {
   'events.cancelConfirmTitle': 'Annuler cet événement ?',
   'events.cancelConfirm': 'Les personnes inscrites verront ensuite l’événement comme annulé.',
   'events.keep': 'Ne pas annuler',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Veuillez remplir ce champ.',
+  'validation.choose': 'Veuillez choisir un élément dans la liste.',
+  'validation.check': 'Veuillez cocher cette case pour continuer.',
+  'validation.email': 'Veuillez saisir une adresse e-mail valide.',
+  'validation.format': 'Veuillez vérifier ce que vous avez saisi dans ce champ.',
+  'validation.tooShort': 'Veuillez écrire au moins «0» caractères.',
+  'validation.tooLong': 'Veuillez écrire au plus «0» caractères.',
+  'validation.min': 'La valeur doit être d’au moins «0».',
+  'validation.max': 'La valeur doit être d’au plus «0».',
 }

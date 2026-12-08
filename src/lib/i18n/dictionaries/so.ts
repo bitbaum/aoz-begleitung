@@ -79,4 +79,14 @@ export const so: Dictionary = {
   'language.machineNotice': 'Tarjumaaddan weli laguma hubin qof afkaas ku hadla.',
 
   'safety.emergency': 'Xaalad degdeg ah: wac 112 ama la xidhiidh maamulka guriga',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Fadlan buuxi goobtan.',
+  'validation.choose': 'Fadlan ka dooro liiska.',
+  'validation.check': 'Fadlan calaamadee sanduuqan si aad u sii wadato.',
+  'validation.email': 'Fadlan geli ciwaan iimayl sax ah.',
+  'validation.format': 'Fadlan hubi waxa aad ku qortay goobtan.',
+  'validation.tooShort': 'Fadlan qor ugu yaraan «0» xaraf.',
+  'validation.tooLong': 'Fadlan qor ugu badnaan «0» xaraf.',
+  'validation.min': 'Qiimuhu waa inuu ahaadaa ugu yaraan «0».',
+  'validation.max': 'Qiimuhu waa inuusan ka badnaan «0».',
 }

@@ -1712,4 +1712,14 @@ export const en: Dictionary = {
   'events.cancelConfirmTitle': 'Cancel this event?',
   'events.cancelConfirm': 'Everyone who said they are coming will see the event as cancelled.',
   'events.keep': 'Keep it',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Please fill in this field.',
+  'validation.choose': 'Please choose an item from the list.',
+  'validation.check': 'Please tick this box to continue.',
+  'validation.email': 'Please enter a valid email address.',
+  'validation.format': 'Please check what you entered in this field.',
+  'validation.tooShort': 'Please write at least «0» characters.',
+  'validation.tooLong': 'Please write at most «0» characters.',
+  'validation.min': 'The value must be at least «0».',
+  'validation.max': 'The value must be at most «0».',
 }

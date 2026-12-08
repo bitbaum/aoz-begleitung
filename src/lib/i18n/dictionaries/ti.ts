@@ -172,4 +172,14 @@ export const ti: Dictionary = {
   'events.categorySocial': 'ሕብረተሰባዊ',
   'events.categoryCulture': 'ባህሊ',
   'events.categorySupport': 'ደገፍ',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'በጃኹም ነዚ ቦታ ምልኡ።',
+  'validation.choose': 'በጃኹም ካብቲ ዝርዝር ሓደ ምረጹ።',
+  'validation.check': 'ንምቕጻል በጃኹም ነዚ ሳጹን ምልክት ግበሩ።',
+  'validation.email': 'በጃኹም ቅኑዕ ናይ ኢመይል ኣድራሻ ኣእትዉ።',
+  'validation.format': 'በጃኹም ኣብዚ ቦታ ዝጸሓፍኩምዎ ኣረጋግጹ።',
+  'validation.tooShort': 'በጃኹም እንተወሓደ «0» ፊደላት ጽሓፉ።',
+  'validation.tooLong': 'በጃኹም እንተበዝሔ «0» ፊደላት ጽሓፉ።',
+  'validation.min': 'እቲ ዋጋ እንተወሓደ «0» ክኸውን ኣለዎ።',
+  'validation.max': 'እቲ ዋጋ ካብ «0» ክበዝሕ የብሉን።',
 }

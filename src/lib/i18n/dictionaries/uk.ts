@@ -1720,4 +1720,14 @@ export const uk: Dictionary = {
   'events.cancelConfirmTitle': 'Скасувати подію?',
   'events.cancelConfirm': 'Ті, хто погодився прийти, побачать подію як скасовану.',
   'events.keep': 'Не скасовувати',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Будь ласка, заповніть це поле.',
+  'validation.choose': 'Будь ласка, виберіть варіант зі списку.',
+  'validation.check': 'Будь ласка, позначте це поле, щоб продовжити.',
+  'validation.email': 'Будь ласка, введіть правильну адресу електронної пошти.',
+  'validation.format': 'Будь ласка, перевірте, що ви написали в цьому полі.',
+  'validation.tooShort': 'Будь ласка, напишіть щонайменше «0» символів.',
+  'validation.tooLong': 'Будь ласка, напишіть не більше «0» символів.',
+  'validation.min': 'Значення має бути щонайменше «0».',
+  'validation.max': 'Значення має бути не більше «0».',
 }

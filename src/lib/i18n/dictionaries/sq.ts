@@ -76,4 +76,14 @@ export const sq: Dictionary = {
   'language.machineNotice': 'Ky përkthim nuk është kontrolluar ende nga një folës amtar.',
 
   'safety.emergency': 'Në raste urgjence: telefono 112 ose kontakto administratën e banesës',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Ju lutemi plotësoni këtë fushë.',
+  'validation.choose': 'Ju lutemi zgjidhni një element nga lista.',
+  'validation.check': 'Ju lutemi shënoni këtë kuti për të vazhduar.',
+  'validation.email': 'Ju lutemi shkruani një adresë email të vlefshme.',
+  'validation.format': 'Ju lutemi kontrolloni çfarë keni shkruar në këtë fushë.',
+  'validation.tooShort': 'Ju lutemi shkruani të paktën «0» shkronja.',
+  'validation.tooLong': 'Ju lutemi shkruani më së shumti «0» shkronja.',
+  'validation.min': 'Vlera duhet të jetë të paktën «0».',
+  'validation.max': 'Vlera nuk duhet të jetë më shumë se «0».',
 }

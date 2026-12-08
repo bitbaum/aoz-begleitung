@@ -1757,4 +1757,14 @@ export const tr: Dictionary = {
   'events.cancelConfirm':
     'Katılacağını bildirenler etkinliği daha sonra «İptal edildi» olarak görür.',
   'events.keep': 'İptal etme',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Lütfen bu alanı doldurun.',
+  'validation.choose': 'Lütfen listeden bir seçim yapın.',
+  'validation.check': 'Devam etmek için lütfen bu kutuyu işaretleyin.',
+  'validation.email': 'Lütfen geçerli bir e-posta adresi girin.',
+  'validation.format': 'Lütfen bu alana yazdıklarınızı kontrol edin.',
+  'validation.tooShort': 'Lütfen en az «0» karakter yazın.',
+  'validation.tooLong': 'Lütfen en fazla «0» karakter yazın.',
+  'validation.min': 'Değer en az «0» olmalıdır.',
+  'validation.max': 'Değer en fazla «0» olabilir.',
 }

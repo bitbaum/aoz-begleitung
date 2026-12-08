@@ -1674,4 +1674,14 @@ export const ar: Dictionary = {
   'events.cancelConfirmTitle': 'إلغاء هذه الفعالية؟',
   'events.cancelConfirm': 'سيرى كل من أكّد حضوره أن الفعالية أُلغيت.',
   'events.keep': 'لا تُلغِ',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'يرجى ملء هذا الحقل.',
+  'validation.choose': 'يرجى اختيار عنصر من القائمة.',
+  'validation.check': 'يرجى تحديد هذا المربع للمتابعة.',
+  'validation.email': 'يرجى إدخال عنوان بريد إلكتروني صالح.',
+  'validation.format': 'يرجى التحقق مما كتبته في هذا الحقل.',
+  'validation.tooShort': 'يرجى كتابة «0» أحرف على الأقل.',
+  'validation.tooLong': 'يرجى كتابة «0» حرفًا على الأكثر.',
+  'validation.min': 'يجب أن تكون القيمة «0» على الأقل.',
+  'validation.max': 'يجب ألا تتجاوز القيمة «0».',
 }

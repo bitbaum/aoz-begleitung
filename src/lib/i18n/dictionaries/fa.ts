@@ -176,4 +176,14 @@ export const fa: Dictionary = {
   'events.categorySocial': 'دورهمی',
   'events.categoryCulture': 'فرهنگی',
   'events.categorySupport': 'حمایتی',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'لطفاً این قسمت را پر کنید.',
+  'validation.choose': 'لطفاً یک مورد از فهرست انتخاب کنید.',
+  'validation.check': 'لطفاً برای ادامه این گزینه را علامت بزنید.',
+  'validation.email': 'لطفاً یک نشانی ایمیل معتبر وارد کنید.',
+  'validation.format': 'لطفاً آنچه را در این قسمت نوشته‌اید بررسی کنید.',
+  'validation.tooShort': 'لطفاً دست‌کم «0» نویسه بنویسید.',
+  'validation.tooLong': 'لطفاً حداکثر «0» نویسه بنویسید.',
+  'validation.min': 'مقدار باید دست‌کم «0» باشد.',
+  'validation.max': 'مقدار نباید بیشتر از «0» باشد.',
 }

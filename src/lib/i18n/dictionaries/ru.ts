@@ -1732,4 +1732,14 @@ export const ru: Dictionary = {
   'events.cancelConfirmTitle': 'Отменить мероприятие?',
   'events.cancelConfirm': 'Те, кто согласился прийти, увидят мероприятие как отменённое.',
   'events.keep': 'Не отменять',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Пожалуйста, заполните это поле.',
+  'validation.choose': 'Пожалуйста, выберите вариант из списка.',
+  'validation.check': 'Пожалуйста, отметьте это поле, чтобы продолжить.',
+  'validation.email': 'Пожалуйста, введите правильный адрес электронной почты.',
+  'validation.format': 'Пожалуйста, проверьте, что вы написали в этом поле.',
+  'validation.tooShort': 'Пожалуйста, напишите не меньше «0» символов.',
+  'validation.tooLong': 'Пожалуйста, напишите не больше «0» символов.',
+  'validation.min': 'Значение должно быть не меньше «0».',
+  'validation.max': 'Значение должно быть не больше «0».',
 }
