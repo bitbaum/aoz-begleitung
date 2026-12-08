@@ -9,7 +9,7 @@ import {
   View,
   renderToBuffer,
 } from '@react-pdf/renderer'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { textDirection, type CvModel, type CvSection } from './cv-model'
 import { PRINT_COLORS } from './print-tokens'
 
@@ -62,11 +62,17 @@ registerFonts()
  * RTL (Arabic). react-pdf runs the Unicode bidi algorithm inside the line;
  * `direction` sets the paragraph level and the default alignment.
  */
-function P({ style, children }: { style?: object; children: ReactNode }) {
+function P({
+  style,
+  children,
+}: {
+  style?: ComponentProps<typeof Text>['style']
+  children: ReactNode
+}) {
   const text = typeof children === 'string' ? children : ''
   const rtl = textDirection(text) === 'rtl'
   return (
-    <Text style={rtl ? [style ?? {}, { direction: 'rtl', textAlign: 'right' }] : style}>
+    <Text style={rtl ? [...[style ?? []].flat(), { direction: 'rtl', textAlign: 'right' }] : style}>
       {children}
     </Text>
   )
