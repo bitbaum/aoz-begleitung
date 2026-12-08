@@ -43,6 +43,10 @@ last_modified_summary: Claim links instead of codes, board, career profile, dige
   filters for free and cheap things to do, a short tour on first use, and
   tandems with vetted volunteers, where both sides say yes before anything is
   shared.
+- The marketplace lets residents sell their own things (whole francs, at most
+  500; services are never paid), swap, add up to three photos, choose who sees
+  a post (their flat, their building or everyone), search and filter, and
+  report a post to staff. Posts expire after 30 days unless renewed.
 - A demo at `/demo`, behind an access code, shows the product as each role sees
   it, with invented people in invented flats. Invented data is marked as such,
   never appears to the real team and is never counted.

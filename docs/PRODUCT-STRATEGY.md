@@ -722,6 +722,7 @@ decided against (with the reason).
 | B25 | `/demo`: one invented person per role, opened by one access code (`DEMO_ACCESS_CODE`) | 5.4 | — | built 2026-12-08 |
 | B26 | Simulated world: invented flats, people and staff flagged `isSimulated`, excluded from every real list, count and mail, and the only world a demo persona sees | 5.4 | — | built 2026-12-08 |
 | B27 | Housing operations: transfers that finish, inspections with external inspectors, automatic move-out inspections | 3.5 | — | built 2026-12-08 |
+| B28 | Marketplace: sell own goods (max. CHF 500, never services), swap, photos, reach, search, reports, expiry | 3.15 | — | built 2026-12-08 |
 
 **Decisions recorded 2026-12-08 (the owner's):**
 

@@ -2596,7 +2596,11 @@ export const marketplacePost = pgTable(
     // the database too, so no code path can write a paid service.
     check(
       'MarketplacePost_price_only_on_sale',
-      sql`"priceChf" IS NULL OR ("kind" = 'SELL' AND "priceChf" BETWEEN 0 AND 500)`,
+      // `"kind"::text`, not `"kind" = 'SELL'`: SELL is added to the enum in the
+      // same migration, and the box applies every pending migration in ONE
+      // transaction — Postgres refuses to use a new enum value before commit
+      // ("unsafe use of new value"). Comparing as text never casts to the enum.
+      sql`"priceChf" IS NULL OR ("kind"::text = 'SELL' AND "priceChf" BETWEEN 0 AND 500)`,
     ),
     index('MarketplacePost_housingUnitId_status_idx').using(
       'btree',

@@ -77,6 +77,7 @@ Done:
   external inspectors, a move-in checklist.
 - Address directory, Freizeit filters, first-run tour and tandems with vetted
   volunteers.
+- Marketplace: sell (own goods only, capped), swap, photos, reach, reports.
 - `/demo` with one invented person per role behind an access code; invented
   data is flagged and never shown to real staff or counted.
 - AI use disclosed at `/ki-datenschutz` and wherever staff meet it.
