@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { db, housingUnit, placement, placementSpot } from '@/lib/db'
-import { eq, asc } from 'drizzle-orm'
+import { and, eq, asc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 
@@ -11,6 +11,7 @@ import { SpotActions } from '@/components/spots/SpotActions'
 import { HOUSING_SPOTS_LABELS } from '@/lib/constants'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
+import { unitWorldFilter } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,12 +27,13 @@ interface Props {
 }
 
 export default async function SpotManagementPage({ params, searchParams }: Props) {
-  await requirePermission('housing:write')
+  const viewer = await requirePermission('housing:write')
   const { id } = await params
   const { new: isNewUnit } = await searchParams
 
+  // A unit of the other world answers 404, like an unknown id.
   const unit = await db.query.housingUnit.findFirst({
-    where: eq(housingUnit.id, id),
+    where: and(eq(housingUnit.id, id), unitWorldFilter(viewer)),
     with: {
       spots: {
         with: {

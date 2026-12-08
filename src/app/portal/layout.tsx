@@ -5,6 +5,7 @@ import { getRequestTranslator } from '@/lib/i18n/request'
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { PortalUrlFeedback } from '@/components/portal/PortalUrlFeedback'
 import { PortalNav } from '@/components/portal/PortalNav'
+import { DemoBanner } from '@/components/simulation/DemoBanner'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
 import { BRAND } from '@/lib/config/brand'
@@ -50,7 +51,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const resident = residentCode
     ? await db.query.resident.findFirst({
         where: eq(residentTable.code, residentCode),
-        columns: { id: true },
+        columns: { id: true, isSimulated: true },
       })
     : null
   const [messageUnreadCount, proposalCount, activePlacement] = resident
@@ -89,6 +90,9 @@ export default async function PortalLayout({ children }: { children: React.React
     >
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
+        {resident?.isSimulated && (
+          <DemoBanner text={t('demo.banner.client')} endLabel={t('demo.end')} />
+        )}
         <a href="#portal-main" className="skip-link">
           {t('nav.skipToContent')}
         </a>

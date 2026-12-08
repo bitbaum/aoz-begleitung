@@ -1,0 +1,223 @@
+/**
+ * S4 simulation module: tandem volunteers, tandem requests and tandems in every
+ * state, for SIMULATED residents only — plus the TANDEM demo persona's own
+ * volunteer row and running tandem, so /freiwillig shows something.
+ *
+ * Directory entries and activities stay REAL and are never simulated: a client
+ * could otherwise call an invented dentist or travel to an invented course.
+ * The invented volunteers get no login account (no `userId`) — only the
+ * persona's volunteer is linked, to the persona's simulated User.
+ *
+ * Idempotent: every id is deterministic (`sim-tandem-…`), every volunteer is
+ * `isSimulated = true` on the reserved `.invalid` domain, and every insert is
+ * `onConflictDoNothing`, so a second run changes nothing and never trips the
+ * `TandemVolunteer_email_key` unique index.
+ *
+ * Row building is pure and tested in src/lib/tandem/__tests__/simulation.test.ts;
+ * this file only writes.
+ */
+import { eq, inArray, or } from 'drizzle-orm'
+import {
+  portalTourDismissal,
+  resident,
+  tandem,
+  tandemMeeting,
+  tandemRequest,
+  tandemVolunteer,
+} from '@/lib/db'
+import { DEMO_PERSONAS } from '@/lib/simulation/personas'
+import {
+  buildPersonaTandem,
+  buildSimulatedRequests,
+  buildSimulatedTandems,
+  buildSimulatedVolunteers,
+  PERSONA_VOLUNTEER_EMAIL,
+  seededRng,
+  sequentialIds,
+} from '@/lib/tandem/simulation'
+import { simId, type SimulationContext, type SimulationDb } from './context'
+import { simulatedParents, type ResetStep } from './reset'
+
+export const COMMUNITY_SEED = 4
+export const SIMULATED_VOLUNTEER_COUNT = 8
+
+/** Deterministic ids, one sequence per kind. */
+export const communityIds = {
+  volunteer: () => sequentialIds(simId('tandem-vol')),
+  request: () => sequentialIds(simId('tandem-req')),
+  tandem: () => sequentialIds(simId('tandem')),
+  meeting: (tandemId: string) => simId('tandem-meet', tandemId),
+  persona: {
+    volunteer: simId('tandem-vol', 'persona'),
+    request: simId('tandem-req', 'persona'),
+    tandem: simId('tandem', 'persona'),
+    meeting: simId('tandem-meet', 'persona'),
+  },
+}
+
+export interface CommunityPlanInput {
+  residentIds: readonly string[]
+  /** The resident the TANDEM persona is paired with (the client persona when there is one). */
+  personaResidentId: string | null
+  personaResidentName: string | null
+  /** The TANDEM persona's User id, when that persona was seeded. */
+  tandemPersonaUserId: string | null
+  now: Date
+  seed?: number
+  volunteers?: number
+}
+
+/** Every row the module writes — pure, so two builds can be compared in a test. */
+export function planCommunity(input: CommunityPlanInput) {
+  const rng = seededRng(input.seed ?? COMMUNITY_SEED)
+  const persona = DEMO_PERSONAS.find((p) => p.key === 'tandem')
+  const personaTandem =
+    input.tandemPersonaUserId && input.personaResidentId && persona
+      ? buildPersonaTandem({
+          userId: input.tandemPersonaUserId,
+          name: persona.name,
+          residentId: input.personaResidentId,
+          shownName: (input.personaResidentName ?? 'Selam').split(/\s+/)[0],
+          now: input.now,
+          ids: communityIds.persona,
+        })
+      : null
+
+  const volunteers = buildSimulatedVolunteers(
+    input.volunteers ?? SIMULATED_VOLUNTEER_COUNT,
+    rng,
+    communityIds.volunteer(),
+    input.now,
+  )
+  // One request per resident at most: the persona's client already has one.
+  const pool = input.residentIds
+    .filter((id) => id !== personaTandem?.request.residentId)
+    .map((id) => ({ id }))
+  const requests = buildSimulatedRequests(pool, rng, communityIds.request())
+  const built = buildSimulatedTandems(requests, volunteers, rng, communityIds.tandem(), input.now)
+  const meetings = built.meetings.map((m) => ({ ...m, id: communityIds.meeting(m.tandemId) }))
+
+  return {
+    volunteers: [
+      ...volunteers.map((v) => ({ ...v, userId: null as string | null })),
+      ...(personaTandem ? [personaTandem.volunteer] : []),
+    ].map((v) => ({ ...v, isSimulated: true as const })),
+    requests: [...built.requests, ...(personaTandem ? [personaTandem.request] : [])],
+    tandems: [...built.tandems, ...(personaTandem ? [personaTandem.tandem] : [])],
+    meetings: [...meetings, ...(personaTandem ? [personaTandem.meeting] : [])],
+  }
+}
+
+/** Ids and emails of every simulated volunteer, for the seed's collision check. */
+export function plannedVolunteerKeys(count = SIMULATED_VOLUNTEER_COUNT) {
+  const now = new Date(0)
+  const keys = buildSimulatedVolunteers(
+    count,
+    seededRng(COMMUNITY_SEED),
+    communityIds.volunteer(),
+    now,
+  ).map((v) => ({ id: v.id, email: v.email }))
+  return [...keys, { id: communityIds.persona.volunteer, email: PERSONA_VOLUNTEER_EMAIL }]
+}
+
+export async function simulateCommunity(
+  ctx: SimulationContext,
+  options: { seed?: number; volunteers?: number } = {},
+): Promise<{ volunteers: number; requests: number; tandems: number }> {
+  const { db, now } = ctx
+  const coordinator = ctx.staffByPersona.get('freiwilligenarbeit') ?? null
+  const personaResidentId = ctx.clientPersonaResidentId ?? ctx.residentIds[0] ?? null
+  const [personaResident] = personaResidentId
+    ? await db
+        .select({ displayName: resident.displayName })
+        .from(resident)
+        .where(eq(resident.id, personaResidentId))
+    : []
+
+  const plan = planCommunity({
+    residentIds: ctx.residentIds,
+    personaResidentId,
+    personaResidentName: personaResident?.displayName ?? null,
+    tandemPersonaUserId: ctx.staffByPersona.get('tandem') ?? null,
+    now,
+    ...options,
+  })
+
+  if (plan.volunteers.length) {
+    await db
+      .insert(tandemVolunteer)
+      .values(
+        plan.volunteers.map((v) => ({
+          ...v,
+          vettedByUserId: v.checksDone.length ? coordinator : null,
+          vettedAt: v.checksDone.length ? now : null,
+        })),
+      )
+      .onConflictDoNothing()
+  }
+  if (plan.requests.length) {
+    await db.insert(tandemRequest).values(plan.requests).onConflictDoNothing()
+  }
+  if (plan.tandems.length) {
+    await db
+      .insert(tandem)
+      .values(plan.tandems.map((t) => ({ ...t, proposedByUserId: coordinator })))
+      .onConflictDoNothing()
+  }
+  if (plan.meetings.length) {
+    await db.insert(tandemMeeting).values(plan.meetings).onConflictDoNothing()
+  }
+
+  return {
+    volunteers: plan.volunteers.length,
+    requests: plan.requests.length,
+    tandems: plan.tandems.length,
+  }
+}
+
+/**
+ * `--reset` for S4, children first. Tandems and requests cascade from the
+ * resident, but a simulated VOLUNTEER would survive its persona user
+ * (`TandemVolunteer.userId` is `set null`), so volunteers go explicitly.
+ */
+export function communityResetSteps(db: SimulationDb): ResetStep[] {
+  const sim = simulatedParents(db)
+  const simVolunteers = db
+    .select({ id: tandemVolunteer.id })
+    .from(tandemVolunteer)
+    .where(eq(tandemVolunteer.isSimulated, true))
+  const simTandems = db
+    .select({ id: tandem.id })
+    .from(tandem)
+    .where(
+      or(inArray(tandem.residentId, sim.residents), inArray(tandem.volunteerId, simVolunteers)),
+    )
+  return [
+    {
+      label: 'tandem meetings',
+      query: db.delete(tandemMeeting).where(inArray(tandemMeeting.tandemId, simTandems)),
+    },
+    {
+      label: 'tandems',
+      query: db
+        .delete(tandem)
+        .where(
+          or(inArray(tandem.residentId, sim.residents), inArray(tandem.volunteerId, simVolunteers)),
+        ),
+    },
+    {
+      label: 'tandem requests',
+      query: db.delete(tandemRequest).where(inArray(tandemRequest.residentId, sim.residents)),
+    },
+    {
+      label: 'tandem volunteers',
+      query: db.delete(tandemVolunteer).where(eq(tandemVolunteer.isSimulated, true)),
+    },
+    {
+      label: 'portal tour dismissals',
+      query: db
+        .delete(portalTourDismissal)
+        .where(inArray(portalTourDismissal.residentId, sim.residents)),
+    },
+  ]
+}

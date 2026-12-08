@@ -20,6 +20,16 @@ const mockUpdateWhere = vi.fn()
 const mockDeleteWhere = vi.fn()
 const mockCount = vi.fn()
 
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
+
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {
@@ -273,7 +283,13 @@ describe('updateSpot', () => {
 
     await updateSpot(makeUpdateSpotFormData())
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(eq(placementSpot.id, 'clxxxxxxxxxxxxxxxxx0010'))
+    // Only a spot OF the named (world-checked) unit is changed.
+    expect(mockUpdateWhere).toHaveBeenCalledWith(
+      and(
+        eq(placementSpot.id, 'clxxxxxxxxxxxxxxxxx0010'),
+        eq(placementSpot.housingUnitId, 'clxxxxxxxxxxxxxxxxx0001'),
+      ),
+    )
     expect(mockUpdateReturning).toHaveBeenCalledWith(
       expect.objectContaining({
         code: 'R101-B1-updated',
@@ -354,13 +370,19 @@ describe('deleteSpot', () => {
     // Child spots deleted first
     expect(mockDeleteWhere).toHaveBeenNthCalledWith(
       1,
-      eq(placementSpot.parentSpotId, 'clxxxxxxxxxxxxxxxxx0010'),
+      and(
+        eq(placementSpot.parentSpotId, 'clxxxxxxxxxxxxxxxxx0010'),
+        eq(placementSpot.housingUnitId, 'clxxxxxxxxxxxxxxxxx0001'),
+      ),
     )
 
     // Then the spot itself
     expect(mockDeleteWhere).toHaveBeenNthCalledWith(
       2,
-      eq(placementSpot.id, 'clxxxxxxxxxxxxxxxxx0010'),
+      and(
+        eq(placementSpot.id, 'clxxxxxxxxxxxxxxxxx0010'),
+        eq(placementSpot.housingUnitId, 'clxxxxxxxxxxxxxxxxx0001'),
+      ),
     )
   })
 

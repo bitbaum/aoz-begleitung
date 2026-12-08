@@ -28,12 +28,18 @@ import type {
   ResidentNextStep,
 } from '@/lib/opportunities/pipeline'
 import type { TaskMixTaskId, TaskShareId } from '@/lib/config/task-mix'
+import type { ProgrammeId } from '@/lib/config/programmes'
+import type { ClientPermitLetter, EligibilityLabelId } from '@/lib/config/work-permits'
+import type { TrialContinueAnswer, TrialMatchAnswer } from '@/lib/opportunities/trial'
+import type { FoundInputProblem } from '@/lib/opportunities/found'
 
 const KIND_KEYS: Record<OpportunityKindId, MessageKey> = {
   VOLUNTEERING: 'opportunities.kindVolunteering',
   COMMUNITY_SERVICE: 'opportunities.kindCommunity',
   EMPLOYMENT: 'opportunities.kindEmployment',
   INTERNSHIP: 'opportunities.kindInternship',
+  APPRENTICESHIP: 'opportunities.kindApprenticeship',
+  OCCUPATION_PROGRAMME: 'opportunities.kindOccupationProgramme',
 }
 
 const PERMIT_KEYS: Record<PermitRequirementId, MessageKey> = {
@@ -66,10 +72,9 @@ const TASK_KEYS: Record<TaskMixTaskId, MessageKey> = {
 }
 
 const SHARE_KEYS: Record<TaskShareId, MessageKey> = {
-  MOST: 'opportunities.taskMixShareMost',
-  SOME: 'opportunities.taskMixShareSome',
-  LITTLE: 'opportunities.taskMixShareLittle',
-  NONE: 'opportunities.taskMixShareNone',
+  MAIN: 'opportunities.taskMixShareMain',
+  ALSO: 'opportunities.taskMixShareAlso',
+  NOT_INCLUDED: 'opportunities.taskMixShareNotIncluded',
 }
 
 /** A task in the reader's language. @see lib/config/task-mix.ts */
@@ -147,4 +152,95 @@ const OPEN_EMPTY_KEYS: Record<OpenBoardEmpty, MessageKey> = {
 
 export function openBoardEmptyKey(state: OpenBoardEmpty): MessageKey {
   return OPEN_EMPTY_KEYS[state]
+}
+
+/* ── S1 board ── programmes, permit letters, eligibility labels, check-in. */
+
+const PROGRAMME_KEYS: Record<ProgrammeId, MessageKey> = {
+  GEP: 'board.programmeGep',
+  POTENZIALABKLAERUNG: 'board.programmePotenzial',
+  GASTROKURS: 'board.programmeGastro',
+  BROCKITO: 'board.programmeBrockito',
+  ZUERI_ROLLT: 'board.programmeZueriRollt',
+  VELOPLUS_ACADEMY: 'board.programmeVeloplus',
+  HANDWERKSTATT: 'board.programmeHandwerkstatt',
+  PFLEGEKURS_SRK: 'board.programmePflegekurs',
+  REINIGUNGSKURS: 'board.programmeReinigung',
+  IAZH: 'board.programmeIazh',
+  OTHER: 'board.programmeOther',
+}
+
+export function programmeLabel(t: Translator, programme: ProgrammeId): string {
+  return t(PROGRAMME_KEYS[programme])
+}
+
+const PERMIT_LETTER_KEYS: Record<ClientPermitLetter, MessageKey> = {
+  N: 'board.permitLetterN',
+  F: 'board.permitLetterF',
+  B: 'board.permitLetterB',
+  S: 'board.permitLetterS',
+  C: 'board.permitLetterC',
+  UNSURE: 'board.permitLetterUnsure',
+}
+
+export function permitLetterLabel(t: Translator, letter: ClientPermitLetter): string {
+  return t(PERMIT_LETTER_KEYS[letter])
+}
+
+/**
+ * The sentence each eligibility label reads as. Hand-translated per locale,
+ * never machine-translated — it is about work permits, the same rule as the
+ * permit sentence on a listing. Always rendered with `board.checkFirst`.
+ */
+const ELIGIBILITY_KEYS: Record<EligibilityLabelId, MessageKey> = {
+  NO_RESTRICTION: 'board.eligNoRestriction',
+  NOTIFICATION: 'board.eligNotification',
+  LISTING_SAYS_PERMIT: 'board.eligListingSaysPermit',
+  PERMIT_POSSIBLE: 'board.eligPermitPossible',
+  N_APPRENTICESHIP: 'board.eligNApprenticeship',
+  N_INTERNSHIP: 'board.eligNInternship',
+  N_VOLUNTEERING: 'board.eligNVolunteering',
+  NO_PERMIT: 'board.eligNoPermit',
+  USUALLY_NOT_POSSIBLE: 'board.eligUsuallyNotPossible',
+  CHECK_FIRST: 'board.eligCheckFirst',
+}
+
+export function eligibilityKey(label: EligibilityLabelId): MessageKey {
+  return ELIGIBILITY_KEYS[label]
+}
+
+export function eligibilityText(t: Translator, label: EligibilityLabelId): string {
+  return t(ELIGIBILITY_KEYS[label])
+}
+
+const MATCH_KEYS: Record<TrialMatchAnswer, MessageKey> = {
+  YES: 'board.checkInMatchYes',
+  PARTLY: 'board.checkInMatchPartly',
+  NO: 'board.checkInMatchNo',
+}
+
+export function trialMatchLabel(t: Translator, answer: TrialMatchAnswer): string {
+  return t(MATCH_KEYS[answer])
+}
+
+const CONTINUE_KEYS: Record<TrialContinueAnswer, MessageKey> = {
+  YES: 'board.checkInContinueYes',
+  NO: 'board.checkInContinueNo',
+  UNSURE: 'board.checkInContinueUnsure',
+}
+
+export function trialContinueLabel(t: Translator, answer: TrialContinueAnswer): string {
+  return t(CONTINUE_KEYS[answer])
+}
+
+const FOUND_PROBLEM_KEYS: Record<FoundInputProblem, MessageKey> = {
+  EMPTY: 'board.foundErrorEmpty',
+  BAD_URL: 'board.foundErrorBadUrl',
+  TOO_LONG: 'board.foundErrorTooLong',
+  PHOTO_TOO_LARGE: 'board.foundErrorPhotoTooLarge',
+  PHOTO_TYPE: 'board.foundErrorPhotoType',
+}
+
+export function foundProblemKey(problem: FoundInputProblem): MessageKey {
+  return FOUND_PROBLEM_KEYS[problem]
 }

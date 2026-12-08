@@ -60,6 +60,8 @@ import {
   check,
   pgEnum,
 } from 'drizzle-orm/pg-core'
+// S4: read only inside lazy foreign-key builders. @see schema-community.ts
+import { directoryEntry } from './schema-community'
 
 // Prisma's `Bytes` -> Postgres bytea. drizzle-orm has no built-in bytea type.
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -75,8 +77,18 @@ export const activityCategory = pgEnum('ActivityCategory', [
   'COMMUNITY',
   'FAMILY',
   'SUPPORT',
+  // S4: computer and phone courses — the "digital skills" entry point (B14).
+  'DIGITAL',
 ])
-export const activityCost = pgEnum('ActivityCost', ['FREE', 'REDUCED', 'PAID'])
+// S4: UNDER_10 and DISCOUNT_CARD are the Freizeit filters (B13). REDUCED stays
+// for rows written before them; enum values are only ever added.
+export const activityCost = pgEnum('ActivityCost', [
+  'FREE',
+  'REDUCED',
+  'PAID',
+  'UNDER_10',
+  'DISCOUNT_CARD',
+])
 export const activityStatus = pgEnum('ActivityStatus', ['DRAFT', 'PUBLISHED', 'ARCHIVED'])
 export const ageRange = pgEnum('AgeRange', ['YOUNG_ADULT', 'ADULT', 'MIDDLE_AGED', 'SENIOR'])
 export const agreementStatus = pgEnum('AgreementStatus', [
@@ -205,6 +217,8 @@ export const learningKind = pgEnum('LearningKind', [
   'COMMUNITY_SERVICE',
   'EMPLOYMENT',
   'INTERNSHIP',
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ])
 export const learningStatus = pgEnum('LearningStatus', [
   'PLANNED',
@@ -249,7 +263,13 @@ export const marketplacePostKind = pgEnum('MarketplacePostKind', [
   'WANTED',
   'OFFER_HELP',
   'NEED_HELP',
+  // Goods only. SELL may carry a whole-franc price; SWAP names what the poster
+  // would like in return. @see lib/config/marketplace.ts for the money rule.
+  'SELL',
+  'SWAP',
 ])
+/** Who may see a post: the poster's flat, their building, or everyone. */
+export const marketplaceReach = pgEnum('MarketplaceReach', ['UNIT', 'BUILDING', 'ORGANISATION'])
 export const marketplacePostStatus = pgEnum('MarketplacePostStatus', ['OPEN', 'CLAIMED', 'CLOSED'])
 export const medicalDocType = pgEnum('MedicalDocType', ['PRIVATE_ROOM', 'STUDIO', 'BOTH'])
 export const mobilityNeed = pgEnum('MobilityNeed', ['NONE', 'GROUND_FLOOR', 'WHEELCHAIR'])
@@ -258,6 +278,8 @@ export const opportunityKind = pgEnum('OpportunityKind', [
   'COMMUNITY_SERVICE',
   'EMPLOYMENT',
   'INTERNSHIP',
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ])
 export const opportunityStatus = pgEnum('OpportunityStatus', ['DRAFT', 'PUBLISHED', 'ARCHIVED'])
 export const permitRequirement = pgEnum('PermitRequirement', [
@@ -371,6 +393,12 @@ export const staffRole = pgEnum('StaffRole', [
   // Runs the buildings rather than a caseload. The first role with no care
   // domain of its own besides retired ADMIN — see config/care.ts.
   'LIEGENSCHAFTEN',
+  // External inspectors (contractors): see only the inspections assigned to
+  // them. role-policy.ts keeps every other verb and every widening away.
+  'INSPEKTION',
+  // S4: a vetted tandem volunteer — neither staff nor client. Sees only their
+  // own tandems. @see role-policy.ts "S4 community"
+  'TANDEM',
 ])
 export const staffScope = pgEnum('StaffScope', ['OWN_DOMAIN', 'ALL_DOMAINS'])
 export const supportLevel = pgEnum('SupportLevel', ['STANDARD', 'ELEVATED', 'INTENSIVE'])
@@ -827,6 +855,8 @@ export const housingUnit = pgTable(
     nearHealthServices: boolean().default(false).notNull(),
     nearSchools: boolean().default(false).notNull(),
     status: housingStatus().default('AVAILABLE').notNull(),
+    /** Part of the simulated world (scripts/db/seed-simulation.ts); excluded from every KPI. */
+    isSimulated: boolean().default(false).notNull(),
     notes: text(),
     nickname: text(),
     buildingCode: text(),
@@ -981,6 +1011,8 @@ export const user = pgTable(
     scope: staffScope().default('OWN_DOMAIN').notNull(),
     isSystemAdmin: boolean().default(false).notNull(),
     siteAccess: siteAccess().default('ALL_UNITS').notNull(),
+    /** A demo persona of the simulated world: signs in only at /demo, never receives mail. */
+    isSimulated: boolean().default(false).notNull(),
   },
   (table) => [
     index('User_code_idx').using('btree', table.code.asc().nullsLast()),
@@ -1155,6 +1187,12 @@ export const resident = pgTable(
      * it is — the same class as demo rows entering the pilot numbers.
      */
     isPlaceholder: boolean().default(false).notNull(),
+    /**
+     * Part of the simulated world (scripts/db/seed-simulation.ts): an invented
+     * person nobody serves. Excluded from every KPI exactly like a placeholder,
+     * never mailed, and only ever touched by the simulation seed.
+     */
+    isSimulated: boolean().default(false).notNull(),
     notes: text(),
     hasMedicalDocumentation: boolean().default(false).notNull(),
     medicalDocType: medicalDocType(),
@@ -1210,8 +1248,29 @@ export const activity = pgTable(
     highlight: boolean().default(false).notNull(),
     createdByUserId: text(),
     updatedByUserId: text(),
+    // S4 Freizeit (B13). `website` is the link.
+    town: text(),
+    /** ISO 639-1 codes the offer is held in. Empty = not stated. */
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Ids from DISCOUNT_CARDS in config/activities.ts, e.g. KULTURLEGI. */
+    discountCards: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Set when a client suggested it; it lands as DRAFT for staff approval. */
+    suggestedByResidentId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.suggestedByResidentId],
+      foreignColumns: [resident.id],
+      name: 'Activity_suggestedByResidentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('Activity_endsAt_idx').using('btree', table.endsAt.asc().nullsLast()),
     index('Activity_status_category_idx').using(
       'btree',
@@ -2361,6 +2420,21 @@ export const opportunity = pgTable(
      * @see lib/config/task-mix.ts
      */
     taskMix: jsonb().$type<TaskMix>(),
+    /** A programme id (`config/programmes.ts`), e.g. 'GEP'. Null = none. */
+    programme: text(),
+    /** «Ein typischer Tag» — free text, machine-translated like the description. */
+    typicalDay: text(),
+    /**
+     * When staff marked the place as taken. A taken listing leaves the OPEN
+     * board (people attached keep it under "yours"); null = not marked.
+     */
+    takenAt: timestamp({ precision: 3, mode: 'date' }),
+    /**
+     * The organisation's entry in the shared address directory, when staff
+     * picked one. Optional and informational: `organisation` stays the free
+     * text every reader sees. Deleting the entry only unlinks the listing.
+     */
+    directoryEntryId: text(),
     createdByUserId: text(),
     updatedByUserId: text(),
   },
@@ -2382,6 +2456,13 @@ export const opportunity = pgTable(
       columns: [table.updatedByUserId],
       foreignColumns: [user.id],
       name: 'Opportunity_updatedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'Opportunity_directoryEntryId_fkey',
     })
       .onUpdate('cascade')
       .onDelete('set null'),
@@ -2417,6 +2498,11 @@ export const opportunityApplication = pgTable(
      */
     residentAnswer: text(),
     residentAnsweredAt: timestamp({ precision: 3, mode: 'date' }),
+    /**
+     * Why an engagement ENDED: 'DIFFERED_FROM_DESCRIPTION' | 'OTHER', or null.
+     * About the listing, never the person. @see lib/opportunities/trial.ts
+     */
+    endReason: text(),
   },
   (table) => [
     uniqueIndex('OpportunityApplication_learningRecordId_key').using(
@@ -2493,8 +2579,29 @@ export const marketplacePost = pgTable(
     hiddenReason: text(),
     contactNote: text(),
     claimedAt: timestamp({ precision: 3, mode: 'date' }),
+    /** Whole Swiss francs, SELL only (CHECK below). NULL on a sale = price on request. */
+    priceChf: integer(),
+    /** SWAP only: what the poster would like in return. */
+    swapWish: text(),
+    reach: marketplaceReach().default('ORGANISATION').notNull(),
+    /** The claimer's own contact note, shown to the poster once they claim. */
+    claimContactNote: text(),
+    /** An OPEN post stops showing to others after this; the poster can renew it. */
+    expiresAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`(CURRENT_TIMESTAMP + interval '30 days')`)
+      .notNull(),
   },
   (table) => [
+    // Services never carry a price, and no sale exceeds the cap — enforced in
+    // the database too, so no code path can write a paid service.
+    check(
+      'MarketplacePost_price_only_on_sale',
+      // `"kind"::text`, not `"kind" = 'SELL'`: SELL is added to the enum in the
+      // same migration, and the box applies every pending migration in ONE
+      // transaction — Postgres refuses to use a new enum value before commit
+      // ("unsafe use of new value"). Comparing as text never casts to the enum.
+      sql`"priceChf" IS NULL OR ("kind"::text = 'SELL' AND "priceChf" BETWEEN 0 AND 500)`,
+    ),
     index('MarketplacePost_housingUnitId_status_idx').using(
       'btree',
       table.housingUnitId.asc().nullsLast(),
@@ -2537,6 +2644,12 @@ export const complaint = pgTable(
       .$onUpdateFn(() => new Date())
       .notNull(),
     residentId: text(),
+    /**
+     * Filed by a simulated (/demo) client. Stored on the row because an
+     * anonymous complaint names nobody, so its world could not be derived.
+     * @see lib/simulation/world.ts
+     */
+    isSimulated: boolean().default(false).notNull(),
     subject: complaintSubject().notNull(),
     body: text().notNull(),
     status: complaintStatus().default('OPEN').notNull(),
@@ -2583,6 +2696,14 @@ export const residentDocument = pgTable(
     mimeType: text().notNull(),
     sizeBytes: integer().notNull(),
     uploadedByUserId: text(),
+    /**
+     * Who put the file here. A client uploads their own CV from the portal;
+     * `uploadedByUserId` alone cannot say so, because it is also null once
+     * the staff account that uploaded a file is deleted. The client may
+     * remove what they uploaded, and their consent setting governs whether
+     * staff see it. @see lib/career/access.ts
+     */
+    uploadedByKind: residentOrStaff().default('STAFF').notNull(),
   },
   (table) => [
     index('ResidentDocument_residentId_createdAt_idx').using(
@@ -2707,8 +2828,17 @@ export const clientInsurance = pgTable(
     reviewedBy: text(),
     reviewedAt: timestamp({ precision: 3, mode: 'date' }),
     staffNote: text(),
+    /** S4: picked from the directory. `insurerName` stays (expand, then contract). */
+    directoryEntryId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientInsurance_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('ClientInsurance_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
     index('ClientInsurance_status_idx').using('btree', table.status.asc().nullsLast()),
     index('ClientInsurance_validUntil_idx').using('btree', table.validUntil.asc().nullsLast()),
@@ -2755,8 +2885,17 @@ export const clientHealthContact = pgTable(
     reviewedBy: text(),
     reviewedAt: timestamp({ precision: 3, mode: 'date' }),
     staffNote: text(),
+    /** S4: picked from the directory. The free-text columns stay (expand, then contract). */
+    directoryEntryId: text(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientHealthContact_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
     index('ClientHealthContact_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
     index('ClientHealthContact_status_idx').using('btree', table.status.asc().nullsLast()),
     foreignKey({
@@ -2971,3 +3110,19 @@ export const surveyResponse = pgTable(
       .onDelete('cascade'),
   ],
 )
+
+// ── S5 platform ── (resident claim links, notifications)
+export * from './schema-platform'
+
+export * from './schema-board'
+
+// Career profile (stream S2).
+export * from './schema-career'
+
+export * from './schema-housing-ops'
+
+// S4 community — directory, tandem, portal tour. @see schema-community.ts
+export * from './schema-community'
+
+// ── S6 marketplace ── (photos, reports)
+export * from './schema-marketplace'

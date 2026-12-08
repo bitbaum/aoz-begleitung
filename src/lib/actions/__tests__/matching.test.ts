@@ -17,6 +17,16 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 // MOCKS
 // =============================================================================
 
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
+
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {
@@ -251,6 +261,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'OCCUPIED',
         placements: [],
       })
@@ -268,6 +279,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [{ id: 'pl-existing', status: 'ACTIVE' }],
       })
@@ -285,6 +297,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -301,6 +314,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -328,6 +342,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -350,6 +365,7 @@ describe('placeResident', () => {
     const tx = setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -413,6 +429,7 @@ describe('placeResident', () => {
     const tx = setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -477,6 +494,7 @@ describe('placeResident', () => {
     const tx = setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })
@@ -513,6 +531,7 @@ describe('placeResident', () => {
     setupTransaction((tx) => {
       tx.placementSpot.findUnique.mockResolvedValue({
         id: 'spot-1',
+        housingUnitId: 'hu-1',
         status: 'AVAILABLE',
         placements: [],
       })

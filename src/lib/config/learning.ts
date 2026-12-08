@@ -24,6 +24,8 @@ export const LEARNING_KINDS = [
   // OpportunityKind must be a LearningKind. Pinned by opportunity-kinds.test.ts.
   'EMPLOYMENT',
   'INTERNSHIP',
+  'APPRENTICESHIP',
+  'OCCUPATION_PROGRAMME',
 ] as const
 export type LearningKindId = (typeof LEARNING_KINDS)[number]
 
@@ -111,7 +113,15 @@ export function boardKinds(board: IntegrationBoardId): readonly LearningKindId[]
       // The job coach's board now holds the two kinds their work is actually
       // about. It previously showed only language tests, courses and
       // qualifications — the preparation, never the placement.
-      return ['LANGUAGE_TEST', 'COURSE', 'QUALIFICATION', 'EMPLOYMENT', 'INTERNSHIP']
+      return [
+        'LANGUAGE_TEST',
+        'COURSE',
+        'QUALIFICATION',
+        'EMPLOYMENT',
+        'INTERNSHIP',
+        'APPRENTICESHIP',
+        'OCCUPATION_PROGRAMME',
+      ]
     case 'volunteering':
       return ['VOLUNTEERING', 'COMMUNITY_SERVICE']
     case 'overview':
@@ -129,6 +139,8 @@ export const LEARNING_KIND_LABELS: Record<LearningKindId, string> = {
   COMMUNITY_SERVICE: 'Gemeinnützige Arbeit',
   EMPLOYMENT: 'Arbeitsstelle',
   INTERNSHIP: 'Praktikum',
+  APPRENTICESHIP: 'Lehrstelle',
+  OCCUPATION_PROGRAMME: 'Beschäftigungsprogramm',
 }
 
 export const LEARNING_STATUS_LABELS: Record<LearningStatusId, string> = {

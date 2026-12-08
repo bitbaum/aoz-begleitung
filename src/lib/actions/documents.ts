@@ -14,6 +14,9 @@ import {
   isDocumentCategory,
   type DocumentCategoryId,
 } from '@/lib/config/documents'
+import { documentVisibleToStaff } from '@/lib/career/access'
+import { loadCareerConsent } from '@/lib/career/data'
+import { inViewerWorld, residentInWorld } from '@/lib/simulation/world'
 
 export type ResidentDocumentSummary = {
   id: string
@@ -24,6 +27,8 @@ export type ResidentDocumentSummary = {
   sizeBytes: number
   createdAt: Date
   uploadedByName: string | null
+  /** RESIDENT for a CV the client uploaded from the portal. */
+  uploadedByKind: 'RESIDENT' | 'STAFF'
 }
 
 /**
@@ -36,7 +41,9 @@ export type ResidentDocumentSummary = {
 export async function listResidentDocuments(
   residentId: string,
 ): Promise<ResidentDocumentSummary[]> {
-  await requirePermission('documents:read')
+  const viewer = await requirePermission('documents:read')
+  // Another world's client has no documents for this viewer.
+  if (!(await residentInWorld(viewer, residentId))) return []
 
   const rows = await db.query.residentDocument.findMany({
     where: eq(residentDocument.residentId, residentId),
@@ -48,21 +55,29 @@ export async function listResidentDocuments(
       mimeType: true,
       sizeBytes: true,
       createdAt: true,
+      uploadedByKind: true,
     },
     with: { uploadedBy: { columns: { name: true } } },
     orderBy: [desc(residentDocument.createdAt)],
   })
 
-  return rows.map((row) => ({
-    id: row.id,
-    category: (isDocumentCategory(row.category) ? row.category : 'OTHER') as DocumentCategoryId,
-    title: row.title,
-    fileName: row.fileName,
-    mimeType: row.mimeType,
-    sizeBytes: row.sizeBytes,
-    createdAt: row.createdAt,
-    uploadedByName: row.uploadedBy?.name ?? null,
-  }))
+  // A CV the client uploaded is withheld when they turned sharing off.
+  // @see lib/career/access.ts
+  const consent = await loadCareerConsent(residentId)
+
+  return rows
+    .filter((row) => documentVisibleToStaff(row, consent))
+    .map((row) => ({
+      id: row.id,
+      category: (isDocumentCategory(row.category) ? row.category : 'OTHER') as DocumentCategoryId,
+      title: row.title,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      createdAt: row.createdAt,
+      uploadedByName: row.uploadedBy?.name ?? null,
+      uploadedByKind: row.uploadedByKind,
+    }))
 }
 
 export async function uploadResidentDocument(
@@ -92,9 +107,11 @@ export async function uploadResidentDocument(
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.id, residentId),
-    columns: { id: true },
+    columns: { id: true, isSimulated: true },
   })
-  if (!resident) return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
+  if (!resident || !inViewerWorld(user, resident)) {
+    return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
+  }
 
   const title = String(formData.get('title') || '').trim() || file.name
 
@@ -152,7 +169,9 @@ export async function deleteResidentDocument(
     where: eq(residentDocument.id, id),
     columns: { id: true, residentId: true, fileName: true, category: true },
   })
-  if (!document) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  if (!document || !(await residentInWorld(user, document.residentId))) {
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  }
 
   try {
     // The blob cascades. Deleting the metadata row and orphaning bytes would

@@ -176,6 +176,7 @@ export type DashboardCtaLabelKey =
   | 'actionOpenJobBoard'
   | 'actionOpenVolunteering'
   | 'actionOpenHousing'
+  | 'actionOpenInspections'
 
 /**
  * The generic ladder, used only when the desk's own quiet-day button is not

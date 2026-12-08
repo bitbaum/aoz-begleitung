@@ -16,6 +16,12 @@ import { and, asc, eq, gte, or } from 'drizzle-orm'
 import { getCurrentUser } from '@/lib/auth'
 import { getPortalAuth } from '@/lib/portal-auth'
 import {
+  inViewerWorld,
+  residentIdInWorld,
+  residentInWorld,
+  userWorldFilter,
+} from '@/lib/simulation/world'
+import {
   hasPermission,
   isStaffRole,
   type StaffCapabilities,
@@ -83,12 +89,25 @@ export type CareAttributeValue = {
  * Used to power the "Meine Klient*innen" filter on the client board.
  */
 export async function getMyResidentIds(staffId: string): Promise<string[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
   const assignments = await db.query.careAssignment.findMany({
-    where: eq(careAssignment.staffId, staffId),
+    where: and(
+      eq(careAssignment.staffId, staffId),
+      residentIdInWorld(viewer, careAssignment.residentId),
+    ),
     columns: { residentId: true },
   })
   return assignments.map((a) => a.residentId)
+}
+
+/**
+ * Two worlds: every care row hangs off a resident and belongs to their world.
+ * A staff viewer reads and writes only clients of their own world; the client
+ * themselves (portal) only ever reaches their own rows.
+ */
+async function staffSeesResident(residentId: string): Promise<boolean> {
+  const staff = await getCurrentUser()
+  return !staff || (await residentInWorld(staff, residentId))
 }
 
 function canWriteAnyCare(user: StaffCapabilities): boolean {
@@ -117,10 +136,13 @@ function revalidateResident(residentId: string) {
 
 export async function getCareTeam(residentId: string): Promise<CareSeat[]> {
   await requireStaffOrSelf(residentId)
-  const assignments = await db.query.careAssignment.findMany({
-    where: eq(careAssignment.residentId, residentId),
-    with: { staff: { columns: { id: true, name: true } } },
-  })
+  const visible = await staffSeesResident(residentId)
+  const assignments = visible
+    ? await db.query.careAssignment.findMany({
+        where: eq(careAssignment.residentId, residentId),
+        with: { staff: { columns: { id: true, name: true } } },
+      })
+    : []
   const byRole = new Map(assignments.map((row) => [row.role, row]))
 
   return CARE_ROLES.map((role) => {
@@ -143,16 +165,19 @@ export async function getCareTeam(residentId: string): Promise<CareSeat[]> {
  * real question — see `canStaffWorkDomain` in config/care.ts.
  */
 export async function listAssignableStaff(): Promise<AssignableStaff[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
   return db.query.user.findMany({
-    where: eq(userTable.active, true),
+    // Colleagues of the viewer's world: a /demo persona staffs simulated
+    // clients with persona accounts, never with a real colleague.
+    where: and(eq(userTable.active, true), userWorldFilter(viewer)),
     columns: { id: true, name: true, role: true, scope: true },
     orderBy: [asc(userTable.name)],
   })
 }
 
 export async function listCareAttributes(residentId: string): Promise<CareAttributeValue[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
+  if (!(await residentInWorld(viewer, residentId))) return []
   const rows = await db.query.careAttribute.findMany({
     where: eq(careAttribute.residentId, residentId),
   })
@@ -164,7 +189,8 @@ export async function listCareAttributes(residentId: string): Promise<CareAttrib
 }
 
 export async function listResidentAppointments(residentId: string): Promise<CareAppointment[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
+  if (!(await residentInWorld(viewer, residentId))) return []
   const rows = await db.query.appointment.findMany({
     where: eq(appointmentTable.residentId, residentId),
     with: { staff: { columns: { id: true, name: true } } },
@@ -190,6 +216,7 @@ export async function listUpcomingResidentAppointments(
   now = new Date(),
 ): Promise<CareAppointment[]> {
   await requireStaffOrSelf(residentId)
+  if (!(await staffSeesResident(residentId))) return []
   const answeredSince = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
 
   const rows = await db.query.appointment.findMany({
@@ -252,7 +279,7 @@ export async function saveCareSeat(
   const residentId = String(formData.get('residentId') || '')
   const role = parseDomain(formData.get('role'))
   const staffId = String(formData.get('staffId') || '').trim()
-  if (!residentId || !role) {
+  if (!residentId || !role || !(await residentInWorld(user, residentId))) {
     return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
   if (!canWriteCareDomain(user, role)) {
@@ -266,9 +293,12 @@ export async function saveCareSeat(
   } else {
     const staff = await db.query.user.findFirst({
       where: and(eq(userTable.id, staffId), eq(userTable.active, true)),
-      columns: { id: true, role: true, scope: true },
+      columns: { id: true, role: true, scope: true, isSimulated: true },
     })
-    if (!staff) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+    // The colleague named must be of the same world as the client.
+    if (!staff || !inViewerWorld(user, staff)) {
+      return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+    }
 
     // Who is being NAMED, not who is editing. The check above answers "may you
     // change this seat"; this one answers "could that person hold it". Without
@@ -300,7 +330,7 @@ export async function saveCareAttributes(
 
   const residentId = String(formData.get('residentId') || '')
   const domain = parseDomain(formData.get('domain'))
-  if (!residentId || !domain) {
+  if (!residentId || !domain || !(await residentInWorld(user, residentId))) {
     return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
   if (!canWriteCareDomain(user, domain)) {
@@ -350,6 +380,9 @@ export async function createAppointment(
   if (!residentId || !domain || title.length < 2 || !startsAt) {
     return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
+  if (!(await residentInWorld(user, residentId))) {
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  }
   if (!canWriteCareDomain(user, domain)) {
     return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
   }
@@ -389,7 +422,9 @@ export async function setAppointmentStatus(
     columns: { residentId: true, domain: true },
     with: { checkIn: { columns: { id: true } } },
   })
-  if (!appointment) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  if (!appointment || !(await residentInWorld(user, appointment.residentId))) {
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  }
   if (!canWriteCareDomain(user, appointment.domain)) {
     return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
   }
@@ -557,7 +592,11 @@ export async function respondToAppointmentRequest(
     where: eq(appointmentTable.id, id),
     columns: { residentId: true, domain: true, status: true },
   })
-  if (!appointment || appointment.status !== 'REQUESTED') {
+  if (
+    !appointment ||
+    appointment.status !== 'REQUESTED' ||
+    !(await residentInWorld(user, appointment.residentId))
+  ) {
     return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
   if (!canWriteCareDomain(user, appointment.domain)) {
@@ -626,7 +665,9 @@ export async function rescheduleAppointment(
     where: eq(appointmentTable.id, id),
     columns: { residentId: true, domain: true, status: true },
   })
-  if (!appointment) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  if (!appointment || !(await residentInWorld(user, appointment.residentId))) {
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  }
   if (!canWriteCareDomain(user, appointment.domain)) {
     return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
   }

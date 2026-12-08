@@ -18,6 +18,16 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
 const mockTransaction = vi.fn()
 
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
+
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {
@@ -214,7 +224,11 @@ describe('createPlacement', () => {
     setupTransaction((tx) => {
       tx.query.resident.findFirst.mockResolvedValue({ id: 'res-1', code: 'RES-001' })
       tx.query.placement.findFirst.mockResolvedValue(null)
-      tx.query.placementSpot.findFirst.mockResolvedValue({ id: 'spot-1', status: 'OCCUPIED' })
+      tx.query.placementSpot.findFirst.mockResolvedValue({
+        id: 'spot-1',
+        housingUnitId: 'hu-1',
+        status: 'OCCUPIED',
+      })
     })
 
     const result = await createPlacement(baseInput)
@@ -229,7 +243,11 @@ describe('createPlacement', () => {
     setupTransaction((tx) => {
       tx.query.resident.findFirst.mockResolvedValue({ id: 'res-1', code: 'RES-001' })
       tx.query.placement.findFirst.mockResolvedValue(null)
-      tx.query.placementSpot.findFirst.mockResolvedValue({ id: 'spot-1', status: 'AVAILABLE' })
+      tx.query.placementSpot.findFirst.mockResolvedValue({
+        id: 'spot-1',
+        housingUnitId: 'hu-1',
+        status: 'AVAILABLE',
+      })
       tx.query.placement.findMany.mockResolvedValue([]) // no existing placements in unit
       tx.insertReturning.mockResolvedValue([newPlacement])
       tx.query.housingUnit.findFirst.mockResolvedValue({
@@ -257,7 +275,11 @@ describe('createPlacement', () => {
     const tx = setupTransaction((tx) => {
       tx.query.resident.findFirst.mockResolvedValue({ id: 'res-1', code: 'RES-001' })
       tx.query.placement.findFirst.mockResolvedValue(null)
-      tx.query.placementSpot.findFirst.mockResolvedValue({ id: 'spot-1', status: 'AVAILABLE' })
+      tx.query.placementSpot.findFirst.mockResolvedValue({
+        id: 'spot-1',
+        housingUnitId: 'hu-1',
+        status: 'AVAILABLE',
+      })
       tx.query.placement.findMany.mockResolvedValue([])
       tx.insertReturning.mockResolvedValue([newPlacement])
       // No remaining available spots

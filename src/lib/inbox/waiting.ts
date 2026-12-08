@@ -1,4 +1,5 @@
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
+import { residentIdInWorld, residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 /**
  * Who is waiting for a staff answer — the one definition the Eingang page and
  * the navigation badge both read.
@@ -69,10 +70,18 @@ export interface WaitingApplication {
 
 /**
  * The WHERE both the list and the badge count use: awaiting an answer, on a
- * listing this viewer answers.
+ * listing this viewer answers, from a client of the viewer's world (real
+ * colleagues never see a /demo request, personas never a real one).
  */
-export function waitingApplicationsWhere(kinds: readonly OpportunityKindId[]) {
-  return and(awaitingAnswerFilter(), inArray(opportunity.kind, [...kinds]))
+export function waitingApplicationsWhere(
+  kinds: readonly OpportunityKindId[],
+  viewer?: WorldViewer | null,
+) {
+  return and(
+    awaitingAnswerFilter(),
+    inArray(opportunity.kind, [...kinds]),
+    residentIdInWorld(viewer, opportunityApplication.residentId),
+  )
 }
 
 /**
@@ -105,7 +114,7 @@ export async function waitingApplications(
     .from(opportunityApplication)
     .innerJoin(opportunity, eq(opportunity.id, opportunityApplication.opportunityId))
     .innerJoin(resident, eq(resident.id, opportunityApplication.residentId))
-    .where(waitingApplicationsWhere(kinds))
+    .where(waitingApplicationsWhere(kinds, viewer))
     .orderBy(asc(opportunityApplication.createdAt))
 
   return rows.map(({ code, displayName, ...row }) => ({
@@ -129,7 +138,7 @@ async function waitingApplicationCount(viewer: StaffCapabilities): Promise<numbe
     .select({ n: sql<number>`count(*)::int` })
     .from(opportunityApplication)
     .innerJoin(opportunity, eq(opportunity.id, opportunityApplication.opportunityId))
-    .where(waitingApplicationsWhere(kinds))
+    .where(waitingApplicationsWhere(kinds, viewer))
   return row?.n ?? 0
 }
 
@@ -150,6 +159,7 @@ async function waitingThreadCount(viewer: WaitingViewer): Promise<number> {
         isNotNull(message.authorResidentId),
         isNull(message.readAt),
         residentScopeFilter(viewer) ?? undefined,
+        residentWorldFilter(viewer),
       ),
     )
   return Number(row?.n ?? 0)
@@ -160,17 +170,25 @@ async function pendingTransferCount(viewer: StaffCapabilities): Promise<number> 
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(transferRequest)
-    .where(eq(transferRequest.status, 'PENDING'))
+    .where(
+      and(
+        eq(transferRequest.status, 'PENDING'),
+        residentIdInWorld(viewer, transferRequest.residentId),
+      ),
+    )
   return row?.n ?? 0
 }
 
 async function pendingFactCount(viewer: WaitingViewer): Promise<number> {
   if (!sectionVisible(viewer, 'approvals')) return 0
-  const items = await pendingFactQueue({
-    userId: viewer.id,
-    scope: viewer.scope,
-    ownDomain: ownSeat(viewer.role),
-  })
+  const items = await pendingFactQueue(
+    {
+      userId: viewer.id,
+      scope: viewer.scope,
+      ownDomain: ownSeat(viewer.role),
+    },
+    viewer,
+  )
   return items.length
 }
 

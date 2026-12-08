@@ -16,7 +16,7 @@ import { loginWithEmail } from '@/lib/auth/account'
 import { establishSessions } from '@/lib/auth/sessions'
 import { logger } from '@/lib/logger'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
-import { sharedCodeLogin, sharedEmailLogin } from '@/lib/auth/shared/bridge'
+import { sharedEmailLogin } from '@/lib/auth/shared/bridge'
 import {
   checkRateLimit,
   clearLoginAttempts,
@@ -87,7 +87,15 @@ export async function POST(request: NextRequest) {
 
     const trimmedCode = code.trim().toUpperCase()
 
-    if (sharedAuthEnabled()) return sharedCodeLogin(request, trimmedCode)
+    // Codes are retired as a way in (2026-12); with the shared runtime the only
+    // way to a profile is a personal claim link. The legacy branch below stays
+    // for a runtime rollback only.
+    if (sharedAuthEnabled()) {
+      return NextResponse.json(
+        { success: false, error: ERROR_MESSAGES.AUTH_CODES_RETIRED },
+        { status: 410 },
+      )
+    }
 
     const result = await loginByCode(trimmedCode, clientIp)
 

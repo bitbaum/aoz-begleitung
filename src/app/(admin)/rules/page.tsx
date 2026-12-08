@@ -15,9 +15,14 @@ export default async function RulesPage() {
   // Reading the rule book is housing:read — the same gate its nav entry uses,
   // so the menu and the page finally agree. Confirming a proposal is a
   // different permission, checked in the actions.
-  await requirePermission('housing:read')
+  const user = await requirePermission('housing:read')
 
-  const [orgRules, awaitingStaff] = await Promise.all([getOrgRules(), getProposalsAwaitingStaff()])
+  // AOZ-wide rules are shared reference text in both worlds; the proposals
+  // waiting on staff belong to units, so only the viewer's world counts.
+  const [orgRules, awaitingStaff] = await Promise.all([
+    getOrgRules(),
+    getProposalsAwaitingStaff(user),
+  ])
 
   const activeOrgRules = orgRules.filter((r) => r.status === 'ACTIVE')
   // An AOZ rule is only a floor if it leaves something for the house to decide;

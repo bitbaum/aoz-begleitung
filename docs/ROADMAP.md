@@ -3,8 +3,8 @@
 Related: [Changelog](../CHANGELOG.md) · [Blog](blog/README.md) · [Integration research framework](./INTEGRATION-RESEARCH-FRAMEWORK.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-11-12
-last_modified_summary: Done list matches what shipped (no demo instance; surveys shipped with their real minimum). Earlier: Impressum and privacy statement moved from Next to done. Earlier: Rewritten for the person-centred product and the people who fund and run this work. Investor framing removed; pilot targets are stated as hypotheses the pilot tests; language status corrected (6 offered, 3 speaker-reviewed).
+last_modified_date: 2026-12-08
+last_modified_summary: Done list: codes retired, board, career, digest, housing operations, community, demo with a simulated world (2026-12-08). Earlier: Done list matches what shipped (no demo instance; surveys shipped with their real minimum). Earlier: Impressum and privacy statement moved from Next to done. Earlier: Rewritten for the person-centred product and the people who fund and run this work. Investor framing removed; pilot targets are stated as hypotheses the pilot tests; language status corrected (6 offered, 3 speaker-reviewed).
 
 ## What this is for
 
@@ -58,11 +58,28 @@ Done:
 - The client's board can be searched, every listing can say what a shift
   actually consists of (with "not known" shown as not known), and a client's
   interest is emailed to the team instead of waiting to be noticed.
-- Staff accounts are claimed through personal, single-use links; the
-  invented demo world and the one-click doors were removed (2026-10-01).
+- Staff accounts are claimed through personal, single-use links; the old
+  invented demo world and the one-click doors were removed (2026-10-01) and
+  replaced by the flagged simulated world behind `/demo` (2026-12-08).
 - Anonymous surveys for client groups, answered in the portal. Staff see a
   result only once a minimum number of people have answered (5 by default,
   never fewer than 3); free-text answers are shown as written.
+- Nobody signs in with a code any more: team members and clients set their
+  password through a single-use claim link (2026-12-08).
+- Board: clients report places they found, partner organisations post through
+  their own link, clients who search alone apply directly, and both sides of a
+  trial say how it went. Each listing shows what usually applies with the
+  reader's permit — always with "check with your team first".
+- Career profile in the portal (goals, languages, experience, CV upload, a
+  generated CV), shown to the team only with the client's consent.
+- Weekly digest and expiry reminders to each person's own address.
+- Housing operations: transfers that finish in one step, inspections with
+  external inspectors, a move-in checklist.
+- Address directory, Freizeit filters, first-run tour and tandems with vetted
+  volunteers.
+- Marketplace: sell (own goods only, capped), swap, photos, reach, reports.
+- `/demo` with one invented person per role behind an access code; invented
+  data is flagged and never shown to real staff or counted.
 - AI use disclosed at `/ki-datenschutz` and wherever staff meet it.
 - Impressum (`/impressum`) and privacy statement (`/datenschutz`), with the
   list of subprocessors.

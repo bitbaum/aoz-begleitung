@@ -57,6 +57,16 @@ export type AuditEntity =
   | 'LEARNING_RECORD'
   // A house event cancelled or deleted by staff.
   | 'HOUSE_EVENT'
+  // ── S3 housing ops ── an inspection created, scheduled, submitted or
+  // cancelled, and a ticked/unticked move-in checklist item.
+  | 'INSPECTION'
+  | 'MOVE_IN_CHECKLIST'
+  // S4 community: the directory, and the tandem lifecycle (registration,
+  // vetting, proposals, consent, ending). Never a reason for ending.
+  | 'DIRECTORY_ENTRY'
+  | 'TANDEM_VOLUNTEER'
+  | 'TANDEM_REQUEST'
+  | 'TANDEM'
 
 interface AuditLogEntry {
   action: AuditAction

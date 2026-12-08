@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { transferPlacement } from '@/lib/actions'
+import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import { SubmitButton } from '@/components/ui'
 import { SPOT_TYPE_LABELS, SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import {
@@ -64,6 +66,14 @@ export function TransferForm({
       </div>
       <input type="hidden" name="currentPlacementId" value={placementId} />
       <input type="hidden" name="residentId" value={residentId} />
+
+      {/* Moving with flatmates, or into a unit not yet in the system. */}
+      <Link
+        href={`/transfer-requests/complete?placement=${placementId}`}
+        className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+      >
+        {COMPLETE_TRANSFER_LABELS.fromPlacement} →
+      </Link>
 
       {eligibleUnits.length === 0 && (
         <div className="p-3 bg-status-warning/10 border border-status-warning/25 rounded text-sm text-status-warning-text">

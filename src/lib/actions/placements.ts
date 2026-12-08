@@ -20,6 +20,13 @@ import { calculateAverageScores } from '@/lib/compatibility/placement-scores'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { moveResidentTx, openMoveOutInspectionTx } from '@/lib/housing-ops/move'
+import { auditMoveOutInspection } from '@/lib/housing-ops/audit'
+import { assertInWorld, residentIdInWorld } from '@/lib/simulation/world'
+
+// Two worlds: every write names its resident and unit and checks both are of
+// the acting user's world first (`assertInWorld` throws otherwise), so a /demo
+// persona never moves a real person and real staff never touch a simulated one.
 
 interface CreatePlacementInput {
   residentId: string
@@ -36,6 +43,7 @@ export async function createPlacement(
   const { residentId, housingUnitId, spotId, startDate, notes } = input
 
   try {
+    await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [housingUnitId] })
     const placement = await db.transaction(async (tx) => {
       // 1. Validate resident exists
       const resident = await tx.query.resident.findFirst({
@@ -57,7 +65,8 @@ export async function createPlacement(
       const spot = await tx.query.placementSpot.findFirst({
         where: eq(placementSpot.id, spotId),
       })
-      if (!spot) {
+      // A spot of another unit (and so possibly of another world) is not this unit's spot.
+      if (!spot || spot.housingUnitId !== housingUnitId) {
         throw new Error(ERROR_MESSAGES.SPOT_NOT_FOUND)
       }
       if (spot.status !== 'AVAILABLE') {
@@ -171,11 +180,16 @@ export async function endPlacement(formData: FormData): Promise<void> {
     wasPredictable,
     relatedIncidentId,
   } = validateFormData(EndPlacementSchema, formData)
+  await assertInWorld(user, { residentIds: [residentId] })
 
+  let moveOutInspectionId: string | null = null
   try {
     await db.transaction(async (tx) => {
       const currentPlacement = await tx.query.placement.findFirst({
-        where: eq(placementTable.id, placementId),
+        where: and(
+          eq(placementTable.id, placementId),
+          residentIdInWorld(user, placementTable.residentId),
+        ),
         with: { spot: true },
       })
 
@@ -217,6 +231,17 @@ export async function endPlacement(formData: FormData): Promise<void> {
           .where(eq(placementSpot.id, currentPlacement.spotId))
       }
 
+      // The vacated room is inspected before anyone else gets it.
+      moveOutInspectionId = await openMoveOutInspectionTx(
+        tx,
+        {
+          id: currentPlacement.id,
+          housingUnitId: currentPlacement.housingUnitId,
+          spotId: currentPlacement.spotId,
+        },
+        user.id,
+      )
+
       // Update resident status back to ACTIVE (unplaced)
       await tx
         .update(residentTable)
@@ -245,6 +270,7 @@ export async function endPlacement(formData: FormData): Promise<void> {
       changes: { residentId, endReason },
       reason: notes || undefined,
     })
+    await auditMoveOutInspection(moveOutInspectionId, placementId, user.id)
   } catch (error) {
     // Re-throw known validation errors from transaction
     if (
@@ -272,129 +298,28 @@ export async function transferPlacement(formData: FormData): Promise<void> {
     transferReason,
     notes,
   } = validateFormData(TransferPlacementSchema, formData)
+  // moveResidentTx checks the placement is this resident's and the spot this unit's.
+  await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [targetHousingUnitId] })
 
   let fromHousingUnitId: string
   try {
-    fromHousingUnitId = await db.transaction(async (tx) => {
-      // 1. Get current placement to access spot
-      const currentPlacement = await tx.query.placement.findFirst({
-        where: eq(placementTable.id, currentPlacementId),
-        with: { spot: true },
-      })
-
-      if (!currentPlacement) {
-        throw new Error('Current placement not found')
-      }
-      if (currentPlacement.status !== 'ACTIVE') {
-        throw new Error('Only active placements can be transferred')
-      }
-
-      // 2. Validate target spot is available
-      const targetSpot = await tx.query.placementSpot.findFirst({
-        where: eq(placementSpot.id, targetSpotId),
-      })
-      if (!targetSpot || targetSpot.status !== 'AVAILABLE') {
-        throw new Error('Target spot is not available')
-      }
-
-      // 3. End current placement with TRANSFERRED status
-      await tx
-        .update(placementTable)
-        .set({
-          status: 'TRANSFERRED',
-          endDate: new Date(),
-          endReason: transferReason,
-          outcomeNotes: notes || undefined,
-        })
-        .where(eq(placementTable.id, currentPlacementId))
-
-      // 4. Free up the old spot
-      if (currentPlacement.spotId) {
-        await tx
-          .update(placementSpot)
-          .set({ status: 'AVAILABLE' })
-          .where(eq(placementSpot.id, currentPlacement.spotId))
-      }
-
-      // 5. Calculate compatibility scores with existing residents at target
-      const resident = await tx.query.resident.findFirst({
-        where: eq(residentTable.id, residentId),
-      })
-      if (!resident) throw new Error('Resident not found')
-
-      const targetResidents = await tx.query.placement.findMany({
-        where: and(
-          eq(placementTable.housingUnitId, targetHousingUnitId),
-          eq(placementTable.status, 'ACTIVE'),
-        ),
-        with: { resident: true },
-      })
-
-      const { compatibilityScore, lifestyleScore, socialScore, practicalScore, riskScore } =
-        calculateAverageScores(resident, targetResidents)
-
-      // 6. Create bidirectional CompatibilityAssessment records for target unit
-      if (targetResidents.length > 0) {
-        const residentProfile = toResidentProfile(resident)
-
-        for (const existingPlacement of targetResidents) {
-          // (`db.query`'s relation typing collapses to an untyped fallback for
-          // this schema; at runtime `.resident` is one Resident row.)
-          const otherProfile = toResidentProfile(existingPlacement.resident as unknown as Resident)
-          const score = calculateCompatibility(residentProfile, otherProfile)
-          await saveBidirectionalAssessment(tx, residentId, existingPlacement.residentId, score)
-        }
-      }
-
-      // 7. Create new placement at target with calculated scores
-      await tx.insert(placementTable).values({
-        residentId,
-        housingUnitId: targetHousingUnitId,
-        spotId: targetSpotId,
-        startDate: new Date(),
-        status: 'ACTIVE',
-        compatibilityScore,
-        lifestyleScore,
-        socialScore,
-        practicalScore,
-        riskScore,
-        placementNotes: `Verlegt von ${currentPlacement.housingUnitId}. ${notes || ''}`.trim(),
-      })
-
-      // 8. Mark new spot as occupied
-      await tx
-        .update(placementSpot)
-        .set({ status: 'OCCUPIED' })
-        .where(eq(placementSpot.id, targetSpotId))
-
-      // 9. Update housing unit statuses
-      const oldUnit = await tx.query.housingUnit.findFirst({
-        where: eq(housingUnit.id, currentPlacement.housingUnitId),
-      })
-      if (oldUnit?.status === 'FULL') {
-        await tx
-          .update(housingUnit)
-          .set({ status: 'AVAILABLE' })
-          .where(eq(housingUnit.id, currentPlacement.housingUnitId))
-      }
-
-      const newUnit = await tx.query.housingUnit.findFirst({
-        where: eq(housingUnit.id, targetHousingUnitId),
-        with: {
-          spots: {
-            where: and(eq(placementSpot.status, 'AVAILABLE'), ne(placementSpot.type, 'ROOM')),
-          },
+    // The move itself is shared with the transfer-request flow. @see housing-ops/move.ts
+    const moved = await db.transaction((tx) =>
+      moveResidentTx(
+        tx,
+        {
+          currentPlacementId,
+          residentId,
+          targetHousingUnitId,
+          targetSpotId,
+          transferReason,
+          notes,
         },
-      })
-      if (newUnit && newUnit.spots.length === 0) {
-        await tx
-          .update(housingUnit)
-          .set({ status: 'FULL' })
-          .where(eq(housingUnit.id, targetHousingUnitId))
-      }
-
-      return currentPlacement.housingUnitId
-    })
+        user.id,
+      ),
+    )
+    fromHousingUnitId = moved.fromHousingUnitId
+    await auditMoveOutInspection(moved.moveOutInspectionId, currentPlacementId, user.id)
 
     await logAudit({
       action: 'TRANSFER',

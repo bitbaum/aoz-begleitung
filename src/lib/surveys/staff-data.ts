@@ -6,13 +6,19 @@
  * client table, no client id. `anonymity-boundary.test.ts` fails if it starts
  * to. Results are loaded as `answers` only (no id, no date) and summarised
  * before they leave this module.
+ *
+ * Two worlds: a survey belongs to its AUTHOR's world. Its audience is
+ * resolved in that world (`surveys/audience.ts`), so its responses are of that
+ * world too — and a viewer only ever lists, opens and reads the results of
+ * surveys of their own world. No client identity is needed for that.
  */
 
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { db, survey, surveyResponse } from '@/lib/db'
 import { invitationCounts } from './counts'
 import { surveyQuestionsSchema, type SurveyQuestion } from './questions'
 import { summarizeSurvey, type SurveyResults } from './results'
+import { userIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 
 export type SurveyStatusId = 'DRAFT' | 'OPEN' | 'CLOSED'
 
@@ -27,7 +33,7 @@ export interface SurveyListRow {
   answered: number
 }
 
-export async function listSurveys(): Promise<SurveyListRow[]> {
+export async function listSurveys(viewer: WorldViewer): Promise<SurveyListRow[]> {
   const rows = await db
     .select({
       id: survey.id,
@@ -38,6 +44,7 @@ export async function listSurveys(): Promise<SurveyListRow[]> {
       closedAt: survey.closedAt,
     })
     .from(survey)
+    .where(userIdInWorld(viewer, survey.createdByUserId))
     .orderBy(desc(survey.createdAt))
   const counts = await invitationCounts(rows.map((row) => row.id))
   return rows.map((row) => ({ ...row, ...(counts.get(row.id) ?? { invited: 0, answered: 0 }) }))
@@ -58,8 +65,13 @@ export interface SurveyDetail {
   answered: number
 }
 
-export async function getSurveyDetail(id: string): Promise<SurveyDetail | null> {
-  const row = await db.query.survey.findFirst({ where: eq(survey.id, id) })
+export async function getSurveyDetail(
+  id: string,
+  viewer: WorldViewer,
+): Promise<SurveyDetail | null> {
+  const row = await db.query.survey.findFirst({
+    where: and(eq(survey.id, id), userIdInWorld(viewer, survey.createdByUserId)),
+  })
   if (!row) return null
   const questions = surveyQuestionsSchema.safeParse(row.questions)
   const counts = (await invitationCounts([row.id])).get(row.id) ?? { invited: 0, answered: 0 }
@@ -96,6 +108,6 @@ export async function getSurveyResults(detail: SurveyDetail): Promise<SurveyResu
 }
 
 /** Open surveys with their counts — for a small dashboard or list summary. */
-export async function listOpenSurveys(): Promise<SurveyListRow[]> {
-  return (await listSurveys()).filter((row) => row.status === 'OPEN')
+export async function listOpenSurveys(viewer: WorldViewer): Promise<SurveyListRow[]> {
+  return (await listSurveys(viewer)).filter((row) => row.status === 'OPEN')
 }

@@ -332,6 +332,22 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: 'Reparaturen & Meldungen',
         permission: 'maintenance:read',
       },
+      // ── S3 housing ops ── a vacated room's inspection, periodic checks and
+      // the newcomer's checklist: the work a move sets in motion.
+      {
+        href: '/inspections',
+        icon: 'survey',
+        label: 'Inspektionen',
+        desc: 'Abnahmen & periodische Kontrollen',
+        permission: 'inspections:manage',
+      },
+      {
+        href: '/move-ins',
+        icon: 'clipboard',
+        label: 'Einzüge',
+        desc: 'Einzugs-Checklisten',
+        permission: 'placements:read',
+      },
     ],
   },
   {
@@ -381,6 +397,34 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
   // domain KPIs, so filing it under housing mislabels it for everyone else.
   { href: '/analytics', icon: 'chart', label: 'Statistiken', permission: 'dashboard:read' },
   { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:read' },
+  // ── S3 housing ops ── an external inspector's entire navigation. Held by the
+  // contractor role alone (role-policy.ts CONTRACTOR_PERMISSIONS).
+  {
+    href: '/inspections/mine',
+    icon: 'survey',
+    label: 'Meine Inspektionen',
+    permission: 'inspections:assigned',
+  },
+  // ── S4 community ── the people and places around a client.
+  {
+    label: 'Netzwerk',
+    items: [
+      {
+        href: '/directory',
+        icon: 'building',
+        label: 'Adressverzeichnis',
+        desc: 'Ämter, Praxen, Versicherungen, Partner',
+        permission: 'directory:read',
+      },
+      {
+        href: '/tandems',
+        icon: 'volunteer',
+        label: 'Tandems',
+        desc: 'Freiwillige prüfen, Paare vorschlagen',
+        permission: 'tandem:coordinate',
+      },
+    ],
+  },
 ]
 
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
@@ -499,6 +543,11 @@ export interface PortalNavItem {
     | 'marketplace'
     | 'events'
     | 'documents'
+    // S4 community
+    | 'directory'
+    | 'tandem'
+    // S2 career
+    | 'career'
   icon: keyof typeof NAV_ICONS
   primary?: boolean
   tab?: 1 | 2 | 3 | 4
@@ -655,6 +704,12 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     group: 'integration',
   },
   { href: '/portal/activities', labelKey: 'activities', icon: 'heart', group: 'integration' },
+  // S2 career: goals, languages, the help they want, their CV.
+  { href: '/portal/profile/career', labelKey: 'career', icon: 'learning', group: 'integration' },
+  // S4 community: one-to-one help from a volunteer, and the addresses everyone
+  // needs (offices, doctors who take new patients, in which languages).
+  { href: '/portal/tandem', labelKey: 'tandem', icon: 'volunteer', group: 'integration' },
+  { href: '/portal/directory', labelKey: 'directory', icon: 'building', group: 'account' },
   // Mein Konto — me and this app.
   { href: '/portal/profile', labelKey: 'profile', icon: 'settings', group: 'account' },
   // The facts you used to have to ask your Betreuerin for. Filed under the

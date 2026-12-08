@@ -1,19 +1,32 @@
 /**
  * Opportunity queries. I/O only — the pipeline rules live in
  * `lib/opportunities/pipeline.ts` so they can be tested without a database.
+ *
+ * Two worlds: listings are SHARED real reference data (a /demo persona reads
+ * the real board), but every APPLICATION belongs to its resident's world. So
+ * applicant rows, seat counts and stats only ever count the viewer's world —
+ * a persona's invented applicant never takes a real client's seat, and a real
+ * coach never sees one. @see lib/simulation/world.ts
  */
 
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { searchText } from '@/lib/search/text-search'
-import { and, asc, desc, eq, inArray, isNull, notInArray, type SQL } from 'drizzle-orm'
-import { db, opportunity, opportunityApplication, resident } from '@/lib/db'
+import { and, asc, desc, eq, inArray, isNull, notInArray, or, type SQL } from 'drizzle-orm'
+import { db, directoryEntry, opportunity, opportunityApplication, resident } from '@/lib/db'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import { residentIdInWorld, residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import type {
   ApplicationStageId,
   OpportunityKindId,
   OpportunityStatusId,
 } from '@/lib/config/opportunities'
-import { isActiveStage, maySeeContact, occupiesSeat, openSeats } from '@/lib/opportunities/pipeline'
+import {
+  isActiveStage,
+  isOpenForNewPeople,
+  maySeeContact,
+  occupiesSeat,
+  openSeats,
+} from '@/lib/opportunities/pipeline'
 import {
   readableListing,
   type ListingTranslations,
@@ -97,13 +110,14 @@ function listWhere(filters: OpportunityListFilters): SQL | undefined {
  * Listings with the stages of everyone attached, so a caller can compute open
  * seats without a second query per row.
  */
-export async function listOpportunities(filters: OpportunityListFilters) {
+export async function listOpportunities(filters: OpportunityListFilters, viewer: WorldViewer) {
   const listings = await db.query.opportunity.findMany({
     where: listWhere(filters),
     with: {
       // `createdBy` and `supportedByUserId` ride along so the board can mark
       // the listings somebody is waiting on without a query per row.
       applications: {
+        where: residentIdInWorld(viewer, opportunityApplication.residentId),
         columns: {
           id: true,
           // Selected even though every row here belongs to the listing being
@@ -126,17 +140,43 @@ export async function listOpportunities(filters: OpportunityListFilters) {
   ])
 }
 
-export async function getOpportunityDetail(id: string) {
+export async function getOpportunityDetail(id: string, viewer: WorldViewer) {
   const row = await db.query.opportunity.findFirst({
     where: eq(opportunity.id, id),
     with: {
       applications: {
+        where: residentIdInWorld(viewer, opportunityApplication.residentId),
         with: APPLICATION_INCLUDE,
         orderBy: [desc(opportunityApplication.stageChangedAt)],
       },
+      directoryEntry: { columns: { id: true, name: true, town: true } },
     },
   })
   return row ?? null
+}
+
+/**
+ * The directory entries a listing may be linked to, by name: the active ones,
+ * plus the one it already points at even if archived since — otherwise
+ * opening the edit form would silently unlink it on the next save.
+ */
+export async function directoryEntryOptions(currentId?: string | null) {
+  return db.query.directoryEntry.findMany({
+    where: currentId
+      ? or(eq(directoryEntry.active, true), eq(directoryEntry.id, currentId))
+      : eq(directoryEntry.active, true),
+    columns: { id: true, name: true, town: true },
+    orderBy: [asc(directoryEntry.name)],
+  })
+}
+
+/** Whether a directory entry with this id exists (the save's half of validation). */
+export async function directoryEntryExists(id: string): Promise<boolean> {
+  const row = await db.query.directoryEntry.findFirst({
+    where: eq(directoryEntry.id, id),
+    columns: { id: true },
+  })
+  return row !== undefined
 }
 
 /**
@@ -146,7 +186,7 @@ export async function getOpportunityDetail(id: string) {
  * "how many places exist" is not the question a coach opens this page with —
  * "who is mid-flight and who is waiting on me" is.
  */
-export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
+export async function opportunityStats(viewer: WorldViewer, kinds?: readonly OpportunityKindId[]) {
   // The tiles must describe the list underneath them. Once the board opens on
   // the coach's own half, unscoped totals would report the Freiwilligenarbeit coordinator's waiting people
   // above the Jobcoach's listings — a number that is true of nothing on the screen.
@@ -159,6 +199,7 @@ export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
   const applicationsOn = (extra: SQL | undefined): SQL | undefined =>
     and(
       extra,
+      residentIdInWorld(viewer, opportunityApplication.residentId),
       inArray(
         opportunityApplication.opportunityId,
         db.select({ id: opportunity.id }).from(opportunity).where(scoped),
@@ -192,7 +233,7 @@ export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
  * offering them again would produce a constraint error at the one moment a
  * coach is trying to record something real.
  */
-export async function residentsAvailableFor(opportunityId: string) {
+export async function residentsAvailableFor(opportunityId: string, viewer: WorldViewer) {
   const attached = await db.query.opportunityApplication.findMany({
     where: eq(opportunityApplication.opportunityId, opportunityId),
     columns: { residentId: true },
@@ -208,6 +249,7 @@ export async function residentsAvailableFor(opportunityId: string) {
       // not put forward exactly the people most ready for a job. Housing is one
       // part of a person's situation, not a gate on the others.
       inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+      residentWorldFilter(viewer),
       // `notInArray` with an empty list is invalid SQL; with nobody attached
       // there is nothing to exclude.
       ...(attachedIds.length ? [notInArray(resident.id, attachedIds)] : []),
@@ -229,6 +271,7 @@ export async function residentsAvailableFor(opportunityId: string) {
 export async function listApplicationsForReview(filters: {
   kinds: readonly OpportunityKindId[]
   opportunityId?: string
+  viewer: WorldViewer
 }) {
   // An empty kinds list would compile to invalid SQL, and means "nothing".
   if (filters.kinds.length === 0) return []
@@ -244,6 +287,7 @@ export async function listApplicationsForReview(filters: {
       filters.opportunityId
         ? eq(opportunityApplication.opportunityId, filters.opportunityId)
         : undefined,
+      residentIdInWorld(filters.viewer, opportunityApplication.residentId),
     ),
     with: {
       ...APPLICATION_INCLUDE,
@@ -345,6 +389,7 @@ function localise<T extends TranslatableListing & { translations?: unknown }>(
     description: readable.description,
     requirementNote: readable.requirementNote,
     schedule: readable.schedule,
+    typicalDay: readable.typicalDay ?? null,
     machineTranslated: readable.machineTranslated,
     original: readable.machineTranslated
       ? { title: listing.title, description: listing.description }
@@ -352,7 +397,25 @@ function localise<T extends TranslatableListing & { translations?: unknown }>(
   }
 }
 
-export async function residentOpportunityBoard(residentId: string, locale: string = 'de') {
+export async function residentOpportunityBoard(
+  residentId: string,
+  locale: string = 'de',
+  options: {
+    /**
+     * Keep the organisation's contact on OPEN listings. Only for a client who
+     * chose to search on their own (`mayApplyDirectly`); everyone else gets
+     * contact after acceptance, as before.
+     */
+    withOpenContact?: boolean
+  } = {},
+) {
+  // Seats are counted in this client's own world: a simulated client's
+  // applications never fill a seat on the real board, nor the reverse.
+  const self = await db.query.resident.findFirst({
+    where: eq(resident.id, residentId),
+    columns: { isSimulated: true },
+  })
+  const world: WorldViewer = { isSimulated: self?.isSimulated === true }
   const [mine, published] = await Promise.all([
     db.query.opportunityApplication.findMany({
       where: eq(opportunityApplication.residentId, residentId),
@@ -361,7 +424,12 @@ export async function residentOpportunityBoard(residentId: string, locale: strin
     }),
     db.query.opportunity.findMany({
       where: eq(opportunity.status, 'PUBLISHED'),
-      with: { applications: { columns: { stage: true } } },
+      with: {
+        applications: {
+          where: residentIdInWorld(world, opportunityApplication.residentId),
+          columns: { stage: true },
+        },
+      },
       orderBy: [asc(opportunity.startsAt), desc(opportunity.updatedAt)],
     }),
   ])
@@ -379,7 +447,18 @@ export async function residentOpportunityBoard(residentId: string, locale: strin
 
   const attached = new Set(mine.map((application) => application.opportunityId))
 
-  const open = published
+  // George's rule (2026-12-07): a listing stays on the open board until it is
+  // TAKEN — every stated seat held, or marked taken by staff — and then leaves
+  // it. It used to stay, marked «voll», which showed people a place they could
+  // not have. Whoever is already attached keeps it above, under their threads.
+  const available = published.filter((row) =>
+    isOpenForNewPeople(
+      row,
+      row.applications.map((a) => a.stage as ApplicationStageId),
+    ),
+  )
+
+  const open = available
     .filter((opportunityRow) => !attached.has(opportunityRow.id))
     .map(({ applications, ...opportunityRow }) => ({
       ...opportunityRow,
@@ -388,19 +467,34 @@ export async function residentOpportunityBoard(residentId: string, locale: strin
         applications.map((a) => a.stage as ApplicationStageId),
       ),
     }))
-    // Places someone can still take come first; a full one stays visible rather
-    // than vanishing, so "it was here yesterday" has an answer on the page.
-    .sort((a, b) => Number(a.seatsLeft === 0) - Number(b.seatsLeft === 0))
-    // Nobody on the open board has been accepted onto anything, so nobody there
-    // gets a contact address. Same rule, applied where the stage is implicit.
+    // Nobody on the open board has been accepted onto anything, so by default
+    // nobody there gets a contact address. The exception is a client who chose
+    // to apply on their own — they asked for exactly this.
     .map(({ contactName, contactEmail, contactPhone, website, ...listing }) =>
-      localise(listing, locale),
+      localise(
+        options.withOpenContact
+          ? { ...listing, contactName, contactEmail, contactPhone, website }
+          : {
+              ...listing,
+              contactName: null,
+              contactEmail: null,
+              contactPhone: null,
+              website: null,
+            },
+        locale,
+      ),
     )
 
   // How many places are on offer at all, including the ones this client is
   // already attached to. An empty «Offene Plätze» list must not say «kein
   // Platz ausgeschrieben» when the only listing is the client's own thread.
-  return { mine: myThreads, open, publishedTotal: published.length }
+  // Taken places are not on offer, so they do not count.
+  const onOffer = new Set([...available.map((row) => row.id), ...attached])
+  return {
+    mine: myThreads,
+    open,
+    publishedTotal: published.filter((row) => onOffer.has(row.id)).length,
+  }
 }
 
 export type ResidentOpportunityBoard = Awaited<ReturnType<typeof residentOpportunityBoard>>

@@ -25,6 +25,7 @@ import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
+import { unitIdInWorld } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,7 +62,11 @@ export default async function IncidentsListPage({ searchParams }: Props) {
   const canWriteIncidents = hasPermission(viewer, 'incidents:write')
   const canExport = hasPermission(viewer, 'export:read')
 
+  // Every incident belongs to a flat; only the viewer's world's flats count,
+  // in the list and in every counter.
+  const inWorld = unitIdInWorld(viewer, incidentTable.housingUnitId)
   const conditions = [
+    inWorld,
     ...(categoryFilter !== 'all'
       ? [eq(incidentTable.category, categoryFilter as IncidentCategory)]
       : []),
@@ -71,7 +76,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
 
   const [incidentRows, categoryGroups, openCategoryGroups, criticalOpenCount] = await Promise.all([
     db.query.incident.findMany({
-      where: conditions.length > 0 ? and(...conditions) : undefined,
+      where: and(...conditions),
       columns: {
         id: true,
         type: true,
@@ -114,17 +119,18 @@ export default async function IncidentsListPage({ searchParams }: Props) {
     db
       .select({ category: incidentTable.category, count: count() })
       .from(incidentTable)
+      .where(inWorld)
       .groupBy(incidentTable.category),
     // Open (resolvedAt = null) counts per category
     db
       .select({ category: incidentTable.category, count: count() })
       .from(incidentTable)
-      .where(isNull(incidentTable.resolvedAt))
+      .where(and(inWorld, isNull(incidentTable.resolvedAt)))
       .groupBy(incidentTable.category),
     // Count of critical, still-open incidents
     db.$count(
       incidentTable,
-      and(eq(incidentTable.severity, 'CRITICAL'), isNull(incidentTable.resolvedAt)),
+      and(inWorld, eq(incidentTable.severity, 'CRITICAL'), isNull(incidentTable.resolvedAt)),
     ),
   ])
 

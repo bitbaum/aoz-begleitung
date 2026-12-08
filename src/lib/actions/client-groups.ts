@@ -12,7 +12,7 @@
  */
 
 import { revalidatePath } from 'next/cache'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { requirePermission } from '@/lib/auth'
 import { logAudit } from '@/lib/audit'
@@ -22,6 +22,7 @@ import { idSchema } from '@/lib/validation/schemas'
 import { clientFilterStateSchema, savableClientFilters } from '@/lib/config/client-filters'
 import { CLIENT_GROUP_LABELS } from '@/lib/constants/labels/residents'
 import { mayManageClientGroup } from '@/lib/client-groups/resolve'
+import { userIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 
 const E = CLIENT_GROUP_LABELS.errors
 
@@ -104,13 +105,14 @@ export async function createClientGroup(
 
 /** Load a group and check the viewer may change it; the refusal is returned. */
 async function manageableGroup(
-  viewer: { id: string; isSystemAdmin: boolean },
+  viewer: { id: string; isSystemAdmin: boolean } & WorldViewer,
   rawId: string,
 ): Promise<{ id: string; name: string } | { error: string }> {
   const id = idSchema.safeParse(rawId)
   if (!id.success) return { error: E.notFound }
   const group = await db.query.clientGroup.findFirst({
-    where: eq(clientGroup.id, id.data),
+    // A saved group belongs to its author's world; another world's is not found.
+    where: and(eq(clientGroup.id, id.data), userIdInWorld(viewer, clientGroup.createdByUserId)),
     columns: { id: true, name: true, createdByUserId: true },
   })
   if (!group) return { error: E.notFound }

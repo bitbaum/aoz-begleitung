@@ -64,7 +64,9 @@ import {
   type ActivityCategory,
   type ActivityCost,
   type ActivityStatus,
+  DISCOUNT_CARDS,
 } from '@/lib/config/activities'
+import { isCommunityLanguage } from '@/lib/config/directory'
 import {
   SPOT_TYPE_LABELS,
   SPOT_STATUS_LABELS,
@@ -83,6 +85,7 @@ import {
 } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import { TASK_MIX_FIELD_SHAPE } from '@/lib/config/task-mix'
+import { isProgramme } from '@/lib/config/programmes'
 
 // =============================================================================
 // HELPER: Derive Zod enum from config/labels with proper typing
@@ -487,6 +490,18 @@ export const ActivityInputSchema = z.object({
   endsAt: optionalDateSchema,
   status: ActivityStatusSchema.default('DRAFT' as ActivityStatus),
   highlight: z.coerce.boolean().default(false),
+  // S4 Freizeit
+  town: z.string().trim().max(80).optional().nullable(),
+  languages: z
+    .array(z.string())
+    .default([])
+    .transform((values) => Array.from(new Set(values.filter(isCommunityLanguage)))),
+  discountCards: z
+    .array(z.string())
+    .default([])
+    .transform((values) =>
+      Array.from(new Set(values.filter((v) => DISCOUNT_CARDS.some((card) => card.id === v)))),
+    ),
 })
 
 export const ActivityUpdateSchema = ActivityInputSchema.extend({
@@ -558,8 +573,28 @@ export const OpportunityFieldsSchema = z.object({
     .nullable()
     .or(z.literal('').transform(() => null)),
   status: OpportunityStatusSchema.default('DRAFT' as OpportunityStatusId),
+  // An optional programme (config/programmes.ts); '' from an empty select is none.
+  programme: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((value) => (value ? value : null))
+    .refine((value) => value === null || isProgramme(value), { message: 'Unbekanntes Programm' }),
+  typicalDay: z.string().max(1000).optional().nullable(),
   startsAt: optionalDateSchema,
   endsAt: optionalDateSchema,
+  // Optional link to the organisation's directory entry; '' from the «none»
+  // option is none. The shape is checked here; that the entry EXISTS is
+  // checked by the action against the database. `organisation` stays the
+  // required free text either way.
+  directoryEntryId: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((value) => (value && value.trim() !== '' ? value.trim() : null))
+    .refine((value) => value === null || idSchema.safeParse(value).success, {
+      message: 'Unbekannter Verzeichniseintrag',
+    }),
   // One optional select per task, named as the form posts them. Empty = not
   // known. The action folds them into the `taskMix` column. @see config/task-mix.ts
   ...TASK_MIX_FIELD_SHAPE,

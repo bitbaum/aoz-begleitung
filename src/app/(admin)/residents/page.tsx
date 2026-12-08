@@ -26,6 +26,7 @@ import Link from 'next/link'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { residentScopeFilter } from '@/lib/auth/site-access'
+import { residentWorldFilter, userIdInWorld } from '@/lib/simulation/world'
 import {
   NARROWEST_CAPABILITIES,
   hasPermission,
@@ -116,7 +117,13 @@ export default async function ResidentsListPage({ searchParams }: Props) {
   // fallback describes a care role only, and inventing a site restriction for
   // an expiring session would hide people for a reason that has nothing to do
   // with sites.
-  const siteFilter = currentUser ? residentScopeFilter(currentUser) : null
+  //
+  // The viewer's WORLD rides along: a real colleague never lists an invented
+  // client, a /demo persona never lists a real one. @see lib/simulation/world.ts
+  const siteFilter = and(
+    currentUser ? (residentScopeFilter(currentUser) ?? undefined) : undefined,
+    residentWorldFilter(currentUser),
+  )
 
   // Whether "Meine Klient*innen" means anything for this viewer decides the
   // Zuständig default — asked before the list query, because it shapes it.
@@ -221,6 +228,8 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         createdByUserId: clientGroup.createdByUserId,
       })
       .from(clientGroup)
+      // A saved group belongs to its author's world (same rule as its actions).
+      .where(userIdInWorld(currentUser, clientGroup.createdByUserId))
       .orderBy(asc(clientGroup.name)),
   ])
 

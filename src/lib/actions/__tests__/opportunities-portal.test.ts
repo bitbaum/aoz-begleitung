@@ -259,6 +259,15 @@ describe('expressInterest — telling the desk', () => {
     expect(html).toContain('Jobcoaching')
   })
 
+  it('never mails the real team for a /demo client', async () => {
+    mockResidentFindFirst.mockResolvedValue({ id: RESIDENT.id, isSimulated: true })
+    mockOpportunityFindFirst.mockResolvedValue(LISTING)
+
+    await outcomeOf(() => expressInterest(form({ opportunityId: 'opp-1' })))
+
+    expect(mockNotifyStaff).not.toHaveBeenCalled()
+  })
+
   it('never names the client: the shared inbox cannot honour who may read what', async () => {
     mockOpportunityFindFirst.mockResolvedValue(LISTING)
 

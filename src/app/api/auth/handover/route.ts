@@ -6,6 +6,7 @@ import { hasPermission } from '@/lib/auth/role-policy'
 import { sendEmail } from '@/lib/email/service'
 import { EMAIL_CONFIG } from '@/lib/email/config'
 import { staffInviteEmail } from '@/lib/email/templates'
+import { claimPath, issueClaimInvite } from '@/lib/auth/claim-invites'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { HANDOVER_LABELS } from '@/lib/constants/labels/handover'
 import { logAudit } from '@/lib/audit'
@@ -149,11 +150,15 @@ export async function POST(request: NextRequest) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001'
+  // On the account runtime nobody signs in by code: the mail carries the
+  // colleague's single-use claim link instead (@see lib/auth/claim-invites.ts).
+  const claim = sharedAuthEnabled() ? await issueClaimInvite(target.id, currentUser.id) : null
   const { subject, html } = staffInviteEmail({
     recipientEmail: email,
     staffCode: target.code,
     invitedByName: currentUser.name,
     appUrl,
+    claimUrl: claim?.ok ? `${appUrl}${claimPath(claim.token)}` : undefined,
   })
 
   // AWAITED, unlike /api/auth/invite's fire-and-forget. There the user record

@@ -3,7 +3,12 @@ import { join } from 'path'
 
 import { describe, expect, it } from 'vitest'
 
-import { excludesPlaceholders, isRealRow, type PlaceholderScope } from '@/lib/analytics/real-data'
+import {
+  excludesPlaceholders,
+  isRealRow,
+  scopeFromFlags,
+  type PlaceholderScope,
+} from '@/lib/analytics/real-data'
 
 import { parseApartmentsConfig } from '../../../../scripts/db/real/load'
 
@@ -62,7 +67,14 @@ describe('loadPlaceholderScope collects them', () => {
   })
 
   it('puts placeholders in the excluded set', () => {
-    expect(source).toMatch(/filter\(\(\w+\) => \w+\.isPlaceholder\)/)
+    const scope = scopeFromFlags(
+      [
+        { id: 'placeholder-1', isPlaceholder: true, isSimulated: false },
+        { id: 'emil', isPlaceholder: false, isSimulated: false },
+      ],
+      [],
+    )
+    expect([...scope.residentIds]).toEqual(['placeholder-1'])
   })
 
   it('does not rely on a code prefix for them', () => {

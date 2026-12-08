@@ -1,8 +1,8 @@
 # Product strategy — people, journeys, value, and an architecture that travels
 
 created_date: 2026-12-07
-last_modified_date: 2026-12-07
-last_modified_summary: Added five client journeys (honest listings with task mix and trial check-ins, chosen support level, learning the portal, free things to do, a shared directory of organisations and professionals), the market decision (every institution of shared living after AOZ), and the plan phases for them. First version: Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
+last_modified_date: 2026-12-08
+last_modified_summary: 2026-12-08 — backlog marked with what shipped (B4–B15, B24–B27), deferrals with reasons (B16–B20, B23), and the owner's decisions (markets, found jobs, task mix, codes retired, demo, simulated world). Earlier: Added five client journeys (honest listings with task mix and trial check-ins, chosen support level, learning the portal, free things to do, a shared directory of organisations and professionals), the market decision (every institution of shared living after AOZ), and the plan phases for them. First version: Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
 
 Related: [Roadmap](ROADMAP.md) · [Pitch](AOZ-PITCH.md) · [Offerte](AOZ-OFFERTE.md) · [Integration research framework](INTEGRATION-RESEARCH-FRAMEWORK.md) · [Workflow readiness matrix](WORKFLOW-READINESS-MATRIX.md)
 
@@ -698,40 +698,66 @@ decided against (with the reason).
 | B1 | Text search on the client's board (facets later) | 3.1 | 1 | built 2026-12-07 (search) |
 | B2 | Task mix on listings, "not known" allowed, AI may draft it | 3.12 | 1 | built 2026-12-07 |
 | B3 | Email to the shared staff address when a client shows interest | 3.1, 3.6 | 1 | built 2026-12-07 |
-| B4 | Client brings a listing ("Ich habe etwas gefunden") | 3.1 | 1 | open |
-| B5 | Partner link: organisations post without an account | 3.8 | 1 | open |
-| B6 | Support levels; "apply directly"; "I applied to …" | 3.13 | 1 | open |
-| B7 | Trial check-in for client and host; reason when a trial ends; corrections flow back | 3.12 | 1 | open |
-| B8 | Job goals and qualifications as client-filled fields | 3.13 | 1 | open |
-| B9 | Weekly digest per staff role; personal (not shared-address) notifications | 3.9, 3.10 | 1 | open |
-| B10 | Expiry reminders for insurance and permit dates | 3.3 | 1 | open |
-| B11 | Move-in checklist started by a placement | 3.5 | 1 | open |
-| B12 | Directory of organisations and professionals | 3.16 | 2 | open |
-| B13 | Freizeit catalogue (free and cheap things to do) | 3.15 | 2 | open |
-| B14 | First-run tour, digital-skills listings, peer helpers | 3.14 | 2 | open |
-| B15 | Tandem: volunteer registration, vetting, pairing | 3.17 | 2 | open |
-| B16 | Travel distance from home to a listing (geo-kit) | 3.1, 3.15 | 2 | open |
-| B17 | Operator preset file, register via i18n, fictional-preset ratchet | 5.3 | 3 | open |
-| B18 | Module switches; `isAozSurface()` replaced | 5.3 | 4 | open |
-| B19 | Swiss hosting, AI under a data-processing agreement, CSV exchange, aggregate export | 3.11 | 5 | open |
-| B20 | Decks generated from this document | — | 6 | open |
+| B4 | Client brings a listing ("Ich habe etwas gefunden") | 3.1 | 1 | built 2026-12-08 (link, text or photo → AI-drafted draft a coach reviews; the finder is never shown) |
+| B5 | Partner link: organisations post without an account | 3.8 | 1 | built 2026-12-08 (hashed, revocable link; status and interest counts; host check-in) |
+| B6 | Support levels; "apply directly"; "I applied to …" | 3.13 | 1 | built 2026-12-08 (the client chooses in the career profile; "on my own" sees contact and applies directly; applications made elsewhere recorded) |
+| B7 | Trial check-in for client and host; reason when a trial ends; corrections flow back | 3.12 | 1 | built 2026-12-08 (client and host check-in, end reason, corrections the coach confirms) |
+| B8 | Job goals and qualifications as client-filled fields | 3.13 | 1 | built 2026-12-08 (career profile: goals, languages, experience, CV upload, generated CV in PDF and Word; consent decides what staff see) |
+| B9 | Weekly digest per staff role; personal (not shared-address) notifications | 3.9, 3.10 | 1 | built 2026-12-08 (weekly digest to the person's own address: counts and links only, incl. client-found listings, partner drafts and open inspections) |
+| B10 | Expiry reminders for insurance and permit dates | 3.3 | 1 | built 2026-12-08 (client reminders in their language on milestone days) |
+| B11 | Move-in checklist started by a placement | 3.5 | 1 | built 2026-12-08 (started by every new placement; staff tick, the newcomer sees their part) |
+| B12 | Directory of organisations and professionals | 3.16 | 2 | built 2026-12-08 (staff and portal; clients pick their doctor or insurer from it; listings may link to an entry) |
+| B13 | Freizeit catalogue (free and cheap things to do) | 3.15 | 2 | built 2026-12-08 (town, languages, discount cards, under-10 cost; clients suggest activities) |
+| B14 | First-run tour, digital-skills listings, peer helpers | 3.14 | 2 | built 2026-12-08 (first-run tour, DIGITAL activities; peer helpers run as a volunteering listing, no feature) |
+| B15 | Tandem: volunteer registration, vetting, pairing | 3.17 | 2 | built 2026-12-08 (public registration, vetting, explainable pairing, both say yes first) |
+| B16 | Travel distance from home to a listing (geo-kit) | 3.1, 3.15 | 2 | deferred — needs a geocoder and a privacy decision about storing where a client lives |
+| B17 | Operator preset file, register via i18n, fictional-preset ratchet | 5.3 | 3 | deferred — no second operator yet; AOZ comes first (see 9.3) |
+| B18 | Module switches; `isAozSurface()` replaced | 5.3 | 4 | deferred — follows B17 |
+| B19 | Swiss hosting, AI under a data-processing agreement, CSV exchange, aggregate export | 3.11 | 5 | deferred — needs an operator contract and budget; AI stays on free test access until then (privacy statement says so) |
+| B20 | Decks generated from this document | — | 6 | deferred — this document changes too often to freeze into decks yet |
 | B21 | Turkish in the portal (complete, machine-assisted, awaiting a speaker's review) | 3.14 | — | built 2026-12-07 |
 | B22 | No mixed-language pages: portal text only through i18n, with a guard test | 3.14 | — | built 2026-12-07 |
-| B23 | Speaker review of Turkish, Tigrinya and Dari; finish Farsi/Dari, Tigrinya, Albanian, Somali | 3.14 | 2 | open |
+| B23 | Speaker review of Turkish, Tigrinya and Dari; finish Farsi/Dari, Tigrinya, Albanian, Somali | 3.14 | 2 | deferred — needs native speakers; Turkish shipped machine-assisted and is marked as such |
+| B24 | Login codes retired: team and clients get single-use claim links; a code is an internal record number only | 3.9 | — | built 2026-12-08 |
+| B25 | `/demo`: one invented person per role, opened by one access code (`DEMO_ACCESS_CODE`) | 5.4 | — | built 2026-12-08 |
+| B26 | Simulated world: invented flats, people and staff flagged `isSimulated`, excluded from every real list, count and mail, and the only world a demo persona sees | 5.4 | — | built 2026-12-08 |
+| B27 | Housing operations: transfers that finish, inspections with external inspectors, automatic move-out inspections | 3.5 | — | built 2026-12-08 |
+| B28 | Marketplace: sell own goods (max. CHF 500, never services), swap, photos, reach, search, reports, expiry | 3.15 | — | built 2026-12-08 |
+
+**Decisions recorded 2026-12-08 (the owner's):**
+
+- **Markets.** After AOZ, every institution of shared living — including
+  prisons and the military (see 5.4). AOZ comes first.
+- **Found jobs stay visible until taken.** A listing a client found is shown on
+  the open board once a coach has approved it, without the finder's name, and
+  leaves the board when it is marked taken or its seats are full.
+- **The task mix is a guide, not a rule.** Three words (main, also part of it,
+  not part of it), "not known" allowed; it never blocks anyone from a listing.
+- **Codes are retired.** Nobody signs in with a code; team members and clients
+  set their password through a single-use claim link.
+- **Demo with personas behind an access code.** One shared code opens `/demo`;
+  without it the page does not exist.
+- **The simulated world is flagged and excluded.** Invented rows never appear to
+  real staff, in numbers or in mail, and a persona never sees or changes a real
+  row. The address directory, listings and activities stay real and are
+  read-only for personas.
 
 ---
 
 ## 9. Open decisions
 
-1. **Client-found listings: visible to other clients?** Recommendation: yes,
-   once a coach has approved it, and never with the finder's name.
+1. ~~**Client-found listings: visible to other clients?**~~ Decided 2026-12-08:
+   yes, once a coach has approved it, never with the finder's name, and only
+   until the place is taken.
 2. **Where the directory's "better terms" numbers come from.** Recommendation:
    only from the operator's own records (referrals and placements it made),
    never by counting client-kept facts — the product guarantees those are
    unreadable by analytics, and that guarantee is worth more than a sharper
    number. *(Prisons, military and housing developments are decided: in, after
    AOZ — see 5.4.)*
-5. **Contact details on the open board, for clients who search alone.** Today a
+5. ~~**Contact details on the open board, for clients who search alone.**~~
+   Built 2026-12-08 as recommended: only clients who chose "on my own" see
+   contact and website and may apply directly. Today a
    listing's contact and website are withheld until a coach accepts the client —
    a deliberate rule, so organisations are not contacted by people nobody has
    prepared. The "on my own" support level (3.13) needs "apply directly".

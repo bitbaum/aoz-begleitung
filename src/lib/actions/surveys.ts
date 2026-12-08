@@ -25,6 +25,12 @@ import { idSchema } from '@/lib/validation/schemas'
 import { SURVEY_MIN_RESPONSES, surveyTemplate } from '@/lib/config/survey-templates'
 import { SURVEY_LABELS } from '@/lib/constants/labels/surveys'
 import { resolveSurveyAudience, type SurveyAudience } from '@/lib/surveys/audience'
+import { userIdInWorld } from '@/lib/simulation/world'
+
+// Two worlds: a survey belongs to its author's world (`createdByUserId`).
+// Sending and closing only reach surveys of the viewer's world, and the
+// audience is resolved in that world (`surveys/audience.ts`), so a /demo
+// persona never invites a real client and a real survey never a simulated one.
 
 const E = SURVEY_LABELS.errors
 
@@ -142,7 +148,7 @@ export async function sendSurvey(
   const id = idSchema.safeParse(text(formData, 'id'))
   if (!id.success) return { error: E.notFound }
   const row = await db.query.survey.findFirst({
-    where: eq(survey.id, id.data),
+    where: and(eq(survey.id, id.data), userIdInWorld(viewer, survey.createdByUserId)),
     columns: { id: true, status: true },
   })
   if (!row) return { error: E.notFound }
@@ -216,7 +222,13 @@ export async function closeSurvey(
     closed = await db
       .update(survey)
       .set({ status: 'CLOSED', closedAt: new Date() })
-      .where(and(eq(survey.id, id.data), eq(survey.status, 'OPEN')))
+      .where(
+        and(
+          eq(survey.id, id.data),
+          eq(survey.status, 'OPEN'),
+          userIdInWorld(viewer, survey.createdByUserId),
+        ),
+      )
       .returning({ id: survey.id })
   } catch (error) {
     logger.errorWithCause('survey close failed', error, { surveyId: id.data })
@@ -224,7 +236,7 @@ export async function closeSurvey(
   }
   if (closed.length === 0) {
     const exists = await db.query.survey.findFirst({
-      where: eq(survey.id, id.data),
+      where: and(eq(survey.id, id.data), userIdInWorld(viewer, survey.createdByUserId)),
       columns: { id: true },
     })
     return { error: exists ? E.notOpen : E.notFound }

@@ -9,6 +9,7 @@ import {
   SHARED_DB_SETUP_TIMEOUT_MS,
   SITE,
   cookieOf,
+  insertClaimLink,
   openSharedDb,
   seedAndImport,
 } from './helpers/shared-db'
@@ -56,20 +57,14 @@ async function runtime() {
   return { auth, post, cookieOf, who, identity }
 }
 
-test('a login code opens only its own side of a dual account; a password opens both', async () => {
+test('a login code opens nothing; a password opens both sides', async () => {
   const { post, cookieOf, who } = await runtime()
-  const staffCode = await post('/sign-in/domain', { credential: 'AOZ-SYNTHETIC1' })
-  expect(staffCode.status).toBe(200)
-  const staffOnly = await who(cookieOf(staffCode))
-  expect(staffOnly?.staff?.id).toBe('staff-dual')
-  expect(staffOnly?.resident).toBeNull()
-
-  const residentCode = await post('/sign-in/domain', { credential: 'RES-SYNTHETIC1' })
-  const residentOnly = await who(cookieOf(residentCode))
-  expect(residentOnly?.resident?.code).toBe('RES-SYNTHETIC1')
-  expect(residentOnly?.staff).toBeNull()
-
-  expect((await post('/sign-in/domain', { credential: 'AOZ-UNKNOWN' })).status).toBe(401)
+  // Codes are record identifiers since 2026-12, never a way in.
+  for (const credential of ['AOZ-SYNTHETIC1', 'RES-SYNTHETIC1', 'AOZ-UNKNOWN']) {
+    const refused = await post('/sign-in/domain', { credential })
+    expect(refused.status).toBe(401)
+    expect(cookieOf(refused)).toBe('')
+  }
 
   const password = await post('/sign-in/email', { email: 'dual@example.test', password: PASSWORD })
   expect(password.status).toBe(200)
@@ -77,6 +72,39 @@ test('a login code opens only its own side of a dual account; a password opens b
   expect(both?.staff?.id).toBe('staff-dual')
   expect(both?.resident?.id).toBe('resident-dual')
   expect(both?.staff?.email).toBe('dual@example.test')
+})
+
+test('a /demo ticket opens only its SIMULATED persona, on its own side', async () => {
+  process.env.DEMO_ACCESS_CODE = 'synthetic-demo-code'
+  try {
+    const { post, cookieOf, who } = await runtime()
+    const { personaCode, personaByKey } = await import('@/lib/simulation/personas')
+    const { signTicket, DEMO_CREDENTIAL_PREFIX } = await import('@/lib/simulation/demo-ticket')
+    const jobcoach = personaByKey('jobcoach')!
+    await pg.query(
+      `INSERT INTO "User" (id, "updatedAt", name, code, role, active, "isSimulated")
+       VALUES ('persona-jobcoach', now(), 'Synthetic persona', $1, 'JOBCOACH', true, true)`,
+      [personaCode(jobcoach)],
+    )
+    const ticket = (key: string) => `${DEMO_CREDENTIAL_PREFIX}${signTicket(key)}`
+
+    const signedIn = await post('/sign-in/domain', { credential: ticket('jobcoach') })
+    expect(signedIn.status).toBe(200)
+    const persona = await who(cookieOf(signedIn))
+    expect(persona?.staff?.id).toBe('persona-jobcoach')
+    expect(persona?.staff?.isSimulated).toBe(true)
+    expect(persona?.resident).toBeNull()
+
+    // A persona whose row is a REAL person (not simulated) is no door.
+    await pg.exec(`UPDATE "User" SET "isSimulated" = false WHERE id = 'persona-jobcoach'`)
+    expect((await post('/sign-in/domain', { credential: ticket('jobcoach') })).status).toBe(401)
+    // A forged ticket is no door either.
+    expect((await post('/sign-in/domain', { credential: `${ticket('jobcoach')}x` })).status).toBe(
+      401,
+    )
+  } finally {
+    delete process.env.DEMO_ACCESS_CODE
+  }
 })
 
 test('authorization is reread on every request: deactivation, site reach and revocation', async () => {
@@ -97,32 +125,40 @@ test('authorization is reread on every request: deactivation, site reach and rev
   expect((await pg.query('SELECT * FROM "AccountSessionScope"')).rows).toEqual([])
 })
 
-test('a code-only resident claims a first password and stops being a placeholder', async () => {
+test('a client claims their profile through a claim link and stops being a placeholder', async () => {
   const { post, cookieOf, who } = await runtime()
-  const claimed = await post('/provision/claim', {
+  // The retired door: a code claims nothing.
+  const byCode = await post('/provision/claim', {
     credential: 'code:RES-SYNTHETIC2',
-    email: 'New.Person@example.test',
+    email: 'new.person@example.test',
     password: 'synthetic first password',
   })
+  expect(byCode.status).not.toBe(200)
+
+  await insertClaimLink(pg, 'resident', 'resident-code', 'synthetic-client-link')
+  const claim = () =>
+    post('/provision/claim', {
+      credential: 'link:synthetic-client-link',
+      email: 'New.Person@example.test',
+      password: 'synthetic first password',
+    })
+  const claimed = await claim()
   expect(claimed.status).toBe(200)
   expect((await who(cookieOf(claimed)))?.resident?.id).toBe('resident-code')
   const resident = await pg.query<{ isPlaceholder: boolean }>(
     `SELECT "isPlaceholder" FROM "Resident" WHERE id = 'resident-code'`,
   )
   expect(resident.rows[0].isPlaceholder).toBe(false)
-  const again = await post('/provision/claim', {
-    credential: 'code:RES-SYNTHETIC2',
-    email: 'new.person@example.test',
-    password: 'synthetic first password',
-  })
-  expect(again.status).toBe(409)
+  // Single-use.
+  expect((await claim()).status).toBe(401)
 })
 
 test('a second identity joins an account only on that account’s legacy password', async () => {
   const { post, cookieOf, who } = await runtime()
+  await insertClaimLink(pg, 'staff', 'staff-code', 'synthetic-staff-link')
   const claim = (password: string) =>
     post('/provision/claim', {
-      credential: 'code:AOZ-SYNTHETIC2',
+      credential: 'link:synthetic-staff-link',
       email: 'password@example.test',
       password,
     })

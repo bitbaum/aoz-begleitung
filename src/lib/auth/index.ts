@@ -25,6 +25,7 @@ import {
   canRoleAccess,
   hasPermission,
   effectiveScope,
+  isVolunteerRole,
   type StaffCapabilities,
   type StaffPermission,
   type StaffRole,
@@ -72,6 +73,8 @@ export interface AuthUser extends StaffCapabilities, SiteCapabilities {
 export interface AuthResident {
   id: string
   code: string
+  /** A simulated client (`Resident.isSimulated`): the /demo Klient*in persona. */
+  isSimulated?: boolean
 }
 
 export type LoginByCodeResult =
@@ -84,6 +87,21 @@ export type LoginByCodeResult =
  * Returns null if not logged in or session invalid
  */
 export async function getCurrentUser(): Promise<AuthUser | null> {
+  // S4: a tandem volunteer signs in through the staff machinery but is NOT
+  // staff. Filtering here, once, means every staff page, action and API
+  // route that asks "who is signed in?" gets `null` for a volunteer — none of
+  // them has to remember. Their own area asks `getCurrentVolunteer()`.
+  const session = await readStaffSession()
+  return session && isVolunteerRole(session.role) ? null : session
+}
+
+/** S4: the signed-in tandem volunteer, or null. Only `/freiwillig` asks this. */
+export async function getCurrentVolunteer(): Promise<AuthUser | null> {
+  const session = await readStaffSession()
+  return session && isVolunteerRole(session.role) ? session : null
+}
+
+async function readStaffSession(): Promise<AuthUser | null> {
   // One reader for both runtimes: with the shared runtime on, the staff
   // identity comes from the shared session and the rows, never the JWT.
   if (sharedAuthEnabled()) return (await getSharedIdentities()).staff
@@ -105,6 +123,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       scope: true,
       isSystemAdmin: true,
       siteAccess: true,
+      isSimulated: true,
     },
     // Only the ids, and only when they can matter. An ALL_UNITS viewer —
     // everyone, until somebody is deliberately narrowed — carries an empty
@@ -139,6 +158,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     // this particular session was opened, and the session is exactly what the
     // token describes. There is nowhere else it could be read from.
     impersonatorId: payload[IMPERSONATION_CLAIM] ?? null,
+    isSimulated: row.isSimulated,
   }
 }
 

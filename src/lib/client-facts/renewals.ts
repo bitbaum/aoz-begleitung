@@ -28,6 +28,7 @@
 import { and, isNotNull, lte } from 'drizzle-orm'
 
 import { clientInsurance, clientPermit, db } from '@/lib/db'
+import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 
 import { daysUntil, RENEWAL_NOTICE_DAYS, type ClientFactKind } from './policy'
@@ -52,18 +53,32 @@ export interface ExpiringFact {
  * the two dated kinds can appear here, which is why `kind` is narrowed rather
  * than reusing `ClientFactKind` whole — a future dated fact has to opt in
  * deliberately instead of arriving here by accident.
+ *
+ * Only the viewer's world. No viewer (the cron, the digest) means the real
+ * world: an invented client's permit never mails a real colleague.
  */
-export async function expiringFacts(now: Date): Promise<ExpiringFact[]> {
+export async function expiringFacts(
+  now: Date,
+  viewer?: WorldViewer | null,
+): Promise<ExpiringFact[]> {
   const horizon = new Date(now.getTime() + RENEWAL_NOTICE_DAYS * 24 * 60 * 60 * 1000)
 
   const [insurances, permits] = await Promise.all([
     db.query.clientInsurance.findMany({
-      where: and(isNotNull(clientInsurance.validUntil), lte(clientInsurance.validUntil, horizon)),
+      where: and(
+        isNotNull(clientInsurance.validUntil),
+        lte(clientInsurance.validUntil, horizon),
+        residentIdInWorld(viewer, clientInsurance.residentId),
+      ),
       columns: { id: true, insurerName: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
     }),
     db.query.clientPermit.findMany({
-      where: and(isNotNull(clientPermit.validUntil), lte(clientPermit.validUntil, horizon)),
+      where: and(
+        isNotNull(clientPermit.validUntil),
+        lte(clientPermit.validUntil, horizon),
+        residentIdInWorld(viewer, clientPermit.residentId),
+      ),
       columns: { id: true, type: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
     }),

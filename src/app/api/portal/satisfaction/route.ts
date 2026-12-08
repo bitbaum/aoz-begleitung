@@ -114,9 +114,11 @@ export async function POST(request: NextRequest) {
         overallSatisfaction: rating,
         concerns,
       })
-      notifyStaff(email.subject, email.html).catch(() => {
-        // Silently ignore — incident already created in DB
-      })
+      // A simulated (/demo) client never mails the real team.
+      if (!resident.isSimulated)
+        notifyStaff(email.subject, email.html).catch(() => {
+          // Silently ignore — incident already created in DB
+        })
     }
 
     return NextResponse.json({ success: true, rating })

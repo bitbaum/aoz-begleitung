@@ -447,6 +447,7 @@ describe('the hero and the header cannot disagree', () => {
     name: 'Max M',
     signal: 'NO_LABOUR_MARKET_CONTACT' as const,
     opportunityId: null,
+    supportLevel: 'WITH_A_COACH' as const,
   }
 
   it('does not report all-clear while the job queue has work', () => {

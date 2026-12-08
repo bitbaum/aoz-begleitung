@@ -15,6 +15,7 @@ import { and, asc, eq, gte, inArray, ne } from 'drizzle-orm'
 import { db, incident, placement, resident } from '@/lib/db'
 import { zurichMonthKey, getZurichParts } from '@/lib/utils'
 import { excludesPlaceholders, loadPlaceholderScope } from './real-data'
+import type { WorldViewer } from '@/lib/simulation/world'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -94,9 +95,15 @@ function getMonthEnd(year: number, month: number): Date {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Calculate all mission KPIs over the specified number of months.
+ * Calculate all mission KPIs over the specified number of months, for the
+ * viewer's world: real staff get the real organisation, a /demo persona the
+ * simulated one (`loadPlaceholderScope(viewer)` drops the other world's
+ * residents and flats).
  */
-export async function calculateMissionKPIs(months: number = 6): Promise<MissionKPIs> {
+export async function calculateMissionKPIs(
+  months: number,
+  viewer: WorldViewer | null | undefined,
+): Promise<MissionKPIs> {
   const now = new Date()
   const startDate = new Date(now.getFullYear(), now.getMonth() - months + 1, 1)
 
@@ -106,7 +113,7 @@ export async function calculateMissionKPIs(months: number = 6): Promise<MissionK
   // unclaimed placeholder profile is nobody being served. @see ./real-data.ts
   const [placeholderScope, rawIncidents, rawEndedPlacements, rawResidents, rawPlacements] =
     await Promise.all([
-      loadPlaceholderScope(),
+      loadPlaceholderScope(viewer),
 
       // Interpersonal incidents in range
       db.query.incident.findMany({
@@ -138,8 +145,9 @@ export async function calculateMissionKPIs(months: number = 6): Promise<MissionK
       }),
     ])
 
-  // Incidents are linked to a flat here, not to a person: nothing to exclude.
-  const incidents = rawIncidents
+  // Incidents are linked to a flat, not a person: the scope drops the other
+  // world's flats (before 2026-12 this counted simulated incidents as real).
+  const incidents = excludesPlaceholders(rawIncidents, placeholderScope)
   const endedPlacements = excludesPlaceholders(rawEndedPlacements, placeholderScope)
   const placements = excludesPlaceholders(rawPlacements, placeholderScope)
   // Resident rows carry their own id rather than a residentId.

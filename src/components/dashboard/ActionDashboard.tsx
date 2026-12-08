@@ -15,6 +15,7 @@ import { VOLUNTEERING_SIGNAL_IDS, type VolunteeringQueueItem } from '@/lib/volun
 import { VOLUNTEERING_SIGNAL_COPY } from '@/lib/config/volunteering-signals'
 import { JOB_SIGNAL_IDS, type JobQueueItem } from '@/lib/jobcoach/queue'
 import { JOB_SIGNAL_COPY } from '@/lib/config/job-integration-docs'
+import { CAREER_SUPPORT_LEVEL_STAFF_TEXT } from '@/lib/config/career'
 import {
   INCIDENT_TYPE_LABELS_SHORT,
   DASHBOARD_LABELS,
@@ -545,8 +546,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
         items={tile.rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.name,
           // The signal is already the tile's title, so the sublabel carries
-          // the move rather than repeating it.
-          sublabel: tile.copy.action,
+          // the move rather than repeating it — led, on job rows, by the help
+          // the client asked for (they are sorted by it).
+          sublabel:
+            'supportLevel' in row
+              ? `${CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel]} · ${tile.copy.action}`
+              : tile.copy.action,
           href: rowHref(row),
         }))}
         allHref={tile.allHref}

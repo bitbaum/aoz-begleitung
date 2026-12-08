@@ -11,6 +11,16 @@ import { transferRequest } from '@/lib/db'
 import { logAudit } from '@/lib/audit'
 import { getTransferRequests, approveTransferRequest, denyTransferRequest } from '../transfers'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { PgDialect } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
+import { residentIdInWorld } from '@/lib/simulation/world'
+
+// The world fragment carries a subquery, which `toEqual` cannot compare by
+// structure; render where-clauses to SQL text + params instead. The mocked
+// staff user is real, so every query must be scoped to real residents.
+const dialect = new PgDialect()
+const render = (where: unknown) => dialect.sqlToQuery(where as SQL)
+const realWorld = residentIdInWorld(null, transferRequest.residentId)
 
 // =============================================================================
 // MOCKS
@@ -20,6 +30,16 @@ const mockTransferFindMany = vi.fn()
 const mockTransferFindFirst = vi.fn()
 // Receives (setPayload, whereExpr) and resolves the updated-row array
 const mockTransferUpdate = vi.fn()
+
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
 
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
@@ -98,7 +118,9 @@ describe('getTransferRequests', () => {
     const result = await getTransferRequests()
 
     expect(result).toEqual(mockRequests)
-    expect(mockTransferFindMany).toHaveBeenCalledWith({
+    const query = mockTransferFindMany.mock.calls[0][0]
+    expect(render(query.where)).toEqual(render(and(realWorld, undefined)))
+    expect({ ...query, where: undefined }).toEqual({
       where: undefined,
       with: {
         // displayName comes along so the staff queue can show a name rather
@@ -121,10 +143,8 @@ describe('getTransferRequests', () => {
 
     await getTransferRequests('PENDING')
 
-    expect(mockTransferFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: eq(transferRequest.status, 'PENDING'),
-      }),
+    expect(render(mockTransferFindMany.mock.calls[0][0].where)).toEqual(
+      render(and(realWorld, eq(transferRequest.status, 'PENDING'))),
     )
   })
 
@@ -151,14 +171,21 @@ describe('approveTransferRequest', () => {
 
     expect(result).toEqual({ success: true })
 
-    expect(mockTransferUpdate).toHaveBeenCalledWith(
-      {
-        status: 'APPROVED',
-        staffNotes: 'Genehmigt',
-        reviewedBy: 'staff-1',
-        reviewedAt: expect.any(Date),
-      },
-      and(eq(transferRequest.id, 'clxxxxxxxxxxxxxxxxx0001'), eq(transferRequest.status, 'PENDING')),
+    const [set, where] = mockTransferUpdate.mock.calls[0]
+    expect(set).toEqual({
+      status: 'APPROVED',
+      staffNotes: 'Genehmigt',
+      reviewedBy: 'staff-1',
+      reviewedAt: expect.any(Date),
+    })
+    expect(render(where)).toEqual(
+      render(
+        and(
+          eq(transferRequest.id, 'clxxxxxxxxxxxxxxxxx0001'),
+          eq(transferRequest.status, 'PENDING'),
+          realWorld,
+        ),
+      ),
     )
   })
 
@@ -221,14 +248,21 @@ describe('denyTransferRequest', () => {
 
     expect(result).toEqual({ success: true })
 
-    expect(mockTransferUpdate).toHaveBeenCalledWith(
-      {
-        status: 'DENIED',
-        staffNotes: 'Kein Platz verfügbar',
-        reviewedBy: 'staff-1',
-        reviewedAt: expect.any(Date),
-      },
-      and(eq(transferRequest.id, 'clxxxxxxxxxxxxxxxxx0002'), eq(transferRequest.status, 'PENDING')),
+    const [set, where] = mockTransferUpdate.mock.calls[0]
+    expect(set).toEqual({
+      status: 'DENIED',
+      staffNotes: 'Kein Platz verfügbar',
+      reviewedBy: 'staff-1',
+      reviewedAt: expect.any(Date),
+    })
+    expect(render(where)).toEqual(
+      render(
+        and(
+          eq(transferRequest.id, 'clxxxxxxxxxxxxxxxxx0002'),
+          eq(transferRequest.status, 'PENDING'),
+          realWorld,
+        ),
+      ),
     )
   })
 

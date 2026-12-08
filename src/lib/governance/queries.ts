@@ -5,6 +5,10 @@
  * same rule book and the same electorate. "Who lives here" is defined once,
  * here — if staff and residents ever disagreed on that, every vote count would
  * be disputable.
+ *
+ * Reads keyed by a unit or resident id trust their caller to have checked that
+ * id's world (the portal reads its own flat; staff pages check the unit first).
+ * Reads that span units take the viewer and keep to their world.
  */
 
 import { db, houseRule, placement, proposal, ruleAcknowledgement } from '@/lib/db'
@@ -13,6 +17,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-o
 import { buildRuleBook, type RuleBook, type RuleLike } from './rules'
 import { outstandingForResident, unitCoverage, type OutstandingRule } from './acknowledgement'
 import { tallyVotes, type TallyResult } from './voting'
+import { unitIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 
 /** Fields every governance consumer needs — keeps selects consistent. */
 const RULE_SELECT = {
@@ -165,18 +170,22 @@ export async function getUnitProposals(housingUnitId: string, statuses?: Proposa
   })
 }
 
-export async function getProposal(proposalId: string) {
+/** One proposal, or null when unknown or in the other world. */
+export async function getProposal(viewer: WorldViewer | null | undefined, proposalId: string) {
   const row = await db.query.proposal.findFirst({
-    where: eq(proposal.id, proposalId),
+    where: and(eq(proposal.id, proposalId), unitIdInWorld(viewer, proposal.housingUnitId)),
     with: PROPOSAL_INCLUDE,
   })
   return row ?? null
 }
 
-/** Proposals waiting on a staff decision, across all units. */
-export async function getProposalsAwaitingStaff() {
+/** Proposals waiting on a staff decision, across the viewer's world's units. */
+export async function getProposalsAwaitingStaff(viewer: WorldViewer | null | undefined) {
   return db.query.proposal.findMany({
-    where: eq(proposal.status, 'NEEDS_STAFF_CONFIRMATION'),
+    where: and(
+      eq(proposal.status, 'NEEDS_STAFF_CONFIRMATION'),
+      unitIdInWorld(viewer, proposal.housingUnitId),
+    ),
     with: PROPOSAL_INCLUDE,
     orderBy: [asc(proposal.decidedAt)],
   })

@@ -54,6 +54,18 @@ const FORBIDDEN_DIRS = [
   'src/lib/surveys',
   'src/lib/config/survey-templates.ts',
   'src/lib/actions/surveys.ts',
+  // The board's permit labels (S1): they read the LISTING and the letter the
+  // reader chose. A client's own ClientPermit may prefill that choice on their
+  // own board (lib/data/board.ts → ownPermitLetter) and nothing else — never
+  // the matrix, the filters or the pipeline rules.
+  'src/lib/config/work-permits.ts',
+  'src/lib/opportunities',
+  // S4: tandem pairing suggests who meets whom — a decision about people,
+  // so a client's permit or doctor must never reach it. The directory is
+  // shared reference data; it must not learn who uses which provider from
+  // the clients' own facts.
+  'src/lib/tandem',
+  'src/lib/directory',
 ] as const
 
 function filesUnder(dir: string): string[] {

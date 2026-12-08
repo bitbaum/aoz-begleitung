@@ -12,6 +12,7 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { idSchema } from '@/lib/validation/schemas'
+import { assertInWorld, residentIdInWorld, residentWorldFilter } from '@/lib/simulation/world'
 import {
   boardKinds,
   CEFR_LEVELS,
@@ -155,6 +156,7 @@ export async function createLearningRecordForResident(
   const residentParsed = idSchema.safeParse(formData.get('residentId'))
   if (!residentParsed.success) return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
   const residentId = residentParsed.data
+  await assertInWorld(user, { residentIds: [residentId] })
 
   const parsed = parseRecord(formData)
   if (!parsed.ok) return refused(parsed.problem)
@@ -197,6 +199,7 @@ export async function updateLearningRecord(formData: FormData): Promise<Learning
   const id = parseRecordId(formData)
   const existing = id ? await loadOwnership(id) : null
   if (!id || !existing) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  await assertInWorld(user, { residentIds: [existing.residentId] })
 
   const actor: LearningRecordActor = { kind: 'staff', mayWriteLearning: true }
   if (!mayChangeLearningRecord(actor, existing)) {
@@ -235,6 +238,7 @@ export async function deleteLearningRecord(formData: FormData): Promise<Learning
   const id = parseRecordId(formData)
   const existing = id ? await loadOwnership(id) : null
   if (!id || !existing) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  await assertInWorld(user, { residentIds: [existing.residentId] })
 
   try {
     await db.delete(learningRecord).where(eq(learningRecord.id, id))
@@ -348,13 +352,14 @@ function missingGermanTestFilter() {
 }
 
 export async function listLearningQueue(kind?: LearningKind) {
-  await requirePermission('learning:read')
+  const viewer = await requirePermission('learning:read')
 
   const [records, missingGerman] = await Promise.all([
     db.query.learningRecord.findMany({
       where: and(
         inArray(learningRecord.status, ['PLANNED', 'IN_PROGRESS']),
         ...(kind ? [eq(learningRecord.kind, kind)] : []),
+        residentIdInWorld(viewer, learningRecord.residentId),
       ),
       with: {
         resident: { columns: { id: true, code: true, displayName: true, languages: true } },
@@ -368,6 +373,7 @@ export async function listLearningQueue(kind?: LearningKind) {
           where: and(
             inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
             missingGermanTestFilter(),
+            residentWorldFilter(viewer),
           ),
           columns: { id: true, code: true, displayName: true, languages: true },
           orderBy: [asc(resident.code)],
@@ -416,6 +422,7 @@ export async function listLearningBoard(filters: LearningBoardFilters) {
       ? [eq(learningRecord.category, filters.category)]
       : []),
     ...(filters.mineOnly ? [inArray(learningRecord.residentId, myResidentIds)] : []),
+    residentIdInWorld(user, learningRecord.residentId),
   )
 
   const [loaded, missingGerman, total, statusGroups, sourceGroups] = await Promise.all([
@@ -451,6 +458,7 @@ export async function listLearningBoard(filters: LearningBoardFilters) {
           where: and(
             inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
             missingGermanTestFilter(),
+            residentWorldFilter(user),
             ...(residentWhere ? [residentWhere] : []),
           ),
           columns: {

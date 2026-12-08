@@ -15,6 +15,7 @@ import { getRequestTranslator } from '@/lib/i18n/request'
 import { listActivities } from '@/lib/data/activities'
 import { isAchievementRecord, mayChangeLearningRecord } from '@/lib/config/learning'
 import { activityCostLabel } from '@/lib/i18n/activity-labels'
+import { replayPortalTour } from '@/lib/actions/community-portal'
 import {
   learningActionCopy,
   learningAttributionForClient,
@@ -36,7 +37,7 @@ type PortalLearningRecord = LearningRecord & { recordedByUser?: { role: string }
 export default async function PortalLearningPage() {
   await requireResidentCookie('/portal')
   const { t, locale } = await getRequestTranslator()
-  const [resident, languageOffers] = await Promise.all([
+  const [resident, languageOffers, digitalOffers] = await Promise.all([
     listResidentLearningEvidence(),
     listActivities({
       publishedOnly: true,
@@ -44,6 +45,8 @@ export default async function PortalLearningPage() {
       activeOn: new Date(),
       take: 8,
     }),
+    // S4 (B14): computer and phone courses — the digital-skills entry point.
+    listActivities({ publishedOnly: true, category: 'DIGITAL', activeOn: new Date(), take: 4 }),
   ])
   if (!resident) redirect('/portal')
 
@@ -124,6 +127,48 @@ export default async function PortalLearningPage() {
         ) : (
           <ul className="space-y-3">{fromYou.map(item)}</ul>
         )}
+      </section>
+
+      {/* S4 (B14): digital skills — courses, a way to replay the portal tour,
+          and the pointer to peer helpers (a volunteering listing, no engine). */}
+      <section className="card mb-8" aria-labelledby="digital-skills">
+        <h2 id="digital-skills" className="text-lg font-semibold text-ui-text">
+          {t('learning.digitalTitle')}
+        </h2>
+        <p className="text-sm text-ui-muted mt-1">{t('learning.digitalIntro')}</p>
+        {digitalOffers.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {digitalOffers.map((offer) => (
+              <li key={offer.id} className="text-sm">
+                <span className="font-medium text-ui-text">{offer.title}</span>
+                <span className="text-ui-muted">
+                  {' · '}
+                  {activityCostLabel(t, offer.cost)}
+                  {offer.schedule ? ` · ${offer.schedule}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/portal/activities?category=DIGITAL"
+            className="btn-outline min-h-[44px] inline-flex items-center"
+          >
+            {t('learning.digitalCourses')}
+          </Link>
+          <form action={replayPortalTour}>
+            <button type="submit" className="btn-ghost min-h-[44px]">
+              {t('learning.digitalTour')}
+            </button>
+          </form>
+          <Link
+            href="/portal/opportunities"
+            className="btn-ghost min-h-[44px] inline-flex items-center"
+          >
+            {t('learning.digitalPeerHelper')}
+          </Link>
+        </div>
       </section>
 
       <section className="mb-8">

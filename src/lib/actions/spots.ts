@@ -16,6 +16,11 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { assertInWorld } from '@/lib/simulation/world'
+
+// Two worlds: a spot belongs to its unit's world. Every write checks the unit
+// is of the acting user's world, and updates/deletes only match spots OF that
+// unit — so the asserted unit is the one actually changed.
 
 // Simple schema for delete operation
 const DeleteSpotSchema = z.object({
@@ -24,8 +29,9 @@ const DeleteSpotSchema = z.object({
 })
 
 export async function createSpot(formData: FormData): Promise<void> {
-  await requirePermission('housing:write')
+  const user = await requirePermission('housing:write')
   const data = validateFormData(SpotInputSchema, formData)
+  await assertInWorld(user, { housingUnitIds: [data.housingUnitId] })
 
   try {
     await db.insert(placementSpot).values({
@@ -54,9 +60,10 @@ export async function createSpot(formData: FormData): Promise<void> {
 }
 
 export async function updateSpot(formData: FormData): Promise<void> {
-  await requirePermission('housing:write')
+  const user = await requirePermission('housing:write')
   const data = validateFormData(SpotUpdateSchema, formData)
   const { id, housingUnitId, ...updateData } = data
+  await assertInWorld(user, { housingUnitIds: [housingUnitId] })
 
   try {
     const [updated] = await db
@@ -65,7 +72,7 @@ export async function updateSpot(formData: FormData): Promise<void> {
         ...updateData,
         parentSpotId: updateData.parentSpotId || null,
       })
-      .where(eq(placementSpot.id, id))
+      .where(and(eq(placementSpot.id, id), eq(placementSpot.housingUnitId, housingUnitId)))
       .returning({ id: placementSpot.id })
 
     // Updating a missing row used to throw (P2025); keep that error path.
@@ -83,8 +90,9 @@ export async function updateSpot(formData: FormData): Promise<void> {
 }
 
 export async function deleteSpot(formData: FormData): Promise<void> {
-  await requirePermission('housing:write')
+  const user = await requirePermission('housing:write')
   const { id, housingUnitId } = validateFormData(DeleteSpotSchema, formData)
+  await assertInWorld(user, { housingUnitIds: [housingUnitId] })
 
   try {
     // Check if spot has active placements
@@ -98,11 +106,15 @@ export async function deleteSpot(formData: FormData): Promise<void> {
     }
 
     // Delete child spots first if this is a container
-    await db.delete(placementSpot).where(eq(placementSpot.parentSpotId, id))
+    await db
+      .delete(placementSpot)
+      .where(
+        and(eq(placementSpot.parentSpotId, id), eq(placementSpot.housingUnitId, housingUnitId)),
+      )
 
     const deleted = await db
       .delete(placementSpot)
-      .where(eq(placementSpot.id, id))
+      .where(and(eq(placementSpot.id, id), eq(placementSpot.housingUnitId, housingUnitId)))
       .returning({ id: placementSpot.id })
 
     // Deleting a missing row used to throw (P2025); keep that error path.
@@ -123,8 +135,9 @@ export async function deleteSpot(formData: FormData): Promise<void> {
 }
 
 export async function createMultipleSpots(formData: FormData): Promise<void> {
-  await requirePermission('housing:write')
+  const user = await requirePermission('housing:write')
   const data = validateFormData(MultipleSpotInputSchema, formData)
+  await assertInWorld(user, { housingUnitIds: [data.housingUnitId] })
 
   try {
     // Create the room (container)

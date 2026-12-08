@@ -32,6 +32,7 @@ vi.mock('@/lib/db', async () => ({
 import { GET } from '../../export/residents/route'
 import { resident } from '@/lib/db'
 import { desc } from 'drizzle-orm'
+import { residentWorldFilter } from '@/lib/simulation/world'
 
 describe('GET /api/export/residents', () => {
   beforeEach(() => {
@@ -140,7 +141,9 @@ describe('GET /api/export/residents', () => {
 
     await GET()
 
+    // Newest first, and only the viewer's world (a real user: real residents).
     expect(mockResidentFindMany).toHaveBeenCalledWith({
+      where: residentWorldFilter({ isSimulated: false }),
       orderBy: [desc(resident.createdAt)],
     })
   })

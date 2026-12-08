@@ -35,7 +35,8 @@ export default async function SurveyDetailPage({ params }: Props) {
   const { id } = await params
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) notFound()
-  const survey = await getSurveyDetail(parsedId.data)
+  // Another world's survey does not exist for this viewer.
+  const survey = await getSurveyDetail(parsedId.data, viewer)
   if (!survey) notFound()
 
   const [results, audience] = await Promise.all([

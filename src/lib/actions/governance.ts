@@ -6,6 +6,11 @@
  * Thin HTTP/auth layer over the pure logic in lib/governance — these functions
  * do I/O and permission checks; every rule about *what may happen* lives in the
  * domain module and is unit-tested there.
+ *
+ * Two worlds: AOZ-wide rules are shared reference text, written by real staff
+ * only (`assertRealWorldWriter`). House rules, proposals, incidents and
+ * agreements belong to their unit's world; every write checks that world
+ * against the acting user's, so a /demo persona never changes a real house.
  */
 
 import { revalidatePath } from 'next/cache'
@@ -18,11 +23,17 @@ import {
   incidentFollowUp,
   proposal,
 } from '@/lib/db'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import {
+  assertInWorld,
+  assertRealWorldWriter,
+  unitIdInWorld,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 import {
   advanceStageSchema,
   createAgreementSchema,
@@ -47,6 +58,11 @@ import { AGREEMENT_CONFIG } from '@/lib/config/conflict-resolution'
 
 type ActionResult<T = undefined> = { success: true; data?: T } | { success: false; error: string }
 
+/** `where` fragment: incidents of the viewer's world (incidents belong to a unit). */
+function incidentInWorld(viewer: WorldViewer, incidentId: string) {
+  return and(eq(incident.id, incidentId), unitIdInWorld(viewer, incident.housingUnitId))
+}
+
 // =============================================================================
 // AOZ RULES
 // =============================================================================
@@ -56,6 +72,7 @@ export async function syncOrgRuleCatalog(): Promise<
   ActionResult<{ created: number; amended: number }>
 > {
   const user = await requirePermission('governance:confirm')
+  assertRealWorldWriter(user)
   try {
     const result = await syncOrgRules(db)
 
@@ -81,6 +98,7 @@ export async function syncOrgRuleCatalog(): Promise<
 
 export async function createOrgRule(input: OrgRuleInput): Promise<ActionResult<{ id: string }>> {
   const user = await requirePermission('governance:confirm')
+  assertRealWorldWriter(user)
   const parsed = orgRuleSchema.safeParse(input)
   if (!parsed.success) {
     return {
@@ -118,6 +136,7 @@ export async function createOrgRule(input: OrgRuleInput): Promise<ActionResult<{
  */
 export async function updateOrgRule(input: UpdateOrgRuleInput): Promise<ActionResult> {
   const user = await requirePermission('governance:confirm')
+  assertRealWorldWriter(user)
   const parsed = updateOrgRuleSchema.safeParse(input)
   if (!parsed.success) {
     return {
@@ -169,6 +188,15 @@ export async function updateOrgRule(input: UpdateOrgRuleInput): Promise<ActionRe
 
 export async function archiveRule(ruleId: string): Promise<ActionResult> {
   const user = await requirePermission('governance:confirm')
+  // An AOZ rule is shared reference text (real staff only); a house rule
+  // belongs to its unit's world.
+  const target = await db.query.houseRule.findFirst({
+    where: eq(houseRule.id, ruleId),
+    columns: { scope: true, housingUnitId: true },
+  })
+  if (!target) return { success: false, error: ERROR_MESSAGES.RULE_NOT_FOUND }
+  if (target.scope === 'ORG') assertRealWorldWriter(user)
+  else await assertInWorld(user, { housingUnitIds: [target.housingUnitId] })
   try {
     const [archived] = await db
       .update(houseRule)
@@ -203,6 +231,8 @@ export async function createUnitRuleAsStaff(
       error: parsed.error.issues[0]?.message ?? ERROR_MESSAGES.INVALID_INPUT,
     }
   }
+
+  await assertInWorld(user, { housingUnitIds: [parsed.data.housingUnitId] })
 
   try {
     const parent = await db.query.houseRule.findFirst({
@@ -259,6 +289,11 @@ export async function closeProposalVoting(
   proposalId: string,
 ): Promise<ActionResult<{ status: string }>> {
   const user = await requirePermission('governance:confirm')
+  const target = await db.query.proposal.findFirst({
+    where: and(eq(proposal.id, proposalId), unitIdInWorld(user, proposal.housingUnitId)),
+    columns: { id: true },
+  })
+  if (!target) return { success: false, error: ERROR_MESSAGES.PROPOSAL_NOT_FOUND }
 
   try {
     const status = await closeProposal(proposalId)
@@ -306,6 +341,7 @@ export async function confirmProposal(input: StaffConfirmProposalInput): Promise
         and(
           eq(proposal.id, parsed.data.proposalId),
           eq(proposal.status, 'NEEDS_STAFF_CONFIRMATION'),
+          unitIdInWorld(user, proposal.housingUnitId),
         ),
       )
       .returning({ id: proposal.id })
@@ -358,7 +394,7 @@ export async function advanceResolutionStage(input: AdvanceStageInput): Promise<
         stageEnteredAt: new Date(),
         ...(parsed.data.stage === 'CLOSED' ? { resolvedAt: new Date() } : {}),
       })
-      .where(eq(incident.id, parsed.data.incidentId))
+      .where(incidentInWorld(user, parsed.data.incidentId))
       .returning({ id: incident.id })
     // Prisma threw on a missing incident; keep that outcome for a bad id.
     if (!moved) return { success: false, error: ERROR_MESSAGES.RESOLUTION_STAGE_ERROR }
@@ -403,6 +439,14 @@ export async function createAgreement(
       error: parsed.error.issues[0]?.message ?? ERROR_MESSAGES.INVALID_INPUT,
     }
   }
+
+  // The incident and every party must be of the acting user's world.
+  const target = await db.query.incident.findFirst({
+    where: incidentInWorld(user, parsed.data.incidentId),
+    columns: { id: true },
+  })
+  if (!target) return { success: false, error: ERROR_MESSAGES.AGREEMENT_SAVE_ERROR }
+  await assertInWorld(user, { residentIds: parsed.data.residentIds })
 
   try {
     // Agreement and its parties land together or not at all — the nested
@@ -468,7 +512,19 @@ export async function reviewAgreement(input: ReviewAgreementInput): Promise<Acti
         outcomeNotes: parsed.data.outcomeNotes,
         reviewedAt: new Date(),
       })
-      .where(eq(conflictAgreement.id, parsed.data.agreementId))
+      .where(
+        and(
+          eq(conflictAgreement.id, parsed.data.agreementId),
+          // An agreement belongs to its incident's (and so its unit's) world.
+          inArray(
+            conflictAgreement.incidentId,
+            db
+              .select({ id: incident.id })
+              .from(incident)
+              .where(unitIdInWorld(user, incident.housingUnitId)),
+          ),
+        ),
+      )
       .returning({ id: conflictAgreement.id, incidentId: conflictAgreement.incidentId })
     // Prisma threw on a missing agreement; keep that outcome for a bad id.
     if (!agreement) return { success: false, error: ERROR_MESSAGES.AGREEMENT_SAVE_ERROR }

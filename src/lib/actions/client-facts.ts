@@ -9,6 +9,7 @@ import { db, clientHealthContact, clientInsurance, clientPermit } from '@/lib/db
 import { logger } from '@/lib/logger'
 import { getPortalResident } from '@/lib/portal-auth'
 import { seatsForClient, staffViewerFor } from '@/lib/client-facts/access'
+import { residentInWorld } from '@/lib/simulation/world'
 import {
   healthContactInputSchema,
   insuranceInputSchema,
@@ -16,6 +17,28 @@ import {
   reviewInputSchema,
 } from '@/lib/validation/client-facts'
 import { CLIENT_FACT_LABELS as L } from '@/lib/constants/labels'
+import { directoryEntry } from '@/lib/db'
+import { DIRECTORY_KIND_LABELS, isDirectoryKind } from '@/lib/config/directory'
+import {
+  clientFactFromEntry,
+  entryFitsFact,
+  type ClientFactKindForDirectory,
+} from '@/lib/directory/entries'
+
+/**
+ * S4: a fact picked from the directory. Returns the canonical values to store
+ * (so the free-text columns stay filled while both exist), `null` for "typed
+ * by hand" (staff review as before), or `'invalid'` for an id that does not
+ * name an active entry of a fitting kind.
+ */
+async function directoryPick(formData: FormData, fact: ClientFactKindForDirectory) {
+  const id = formData.get('directoryEntryId')?.toString()
+  if (!id) return null
+  const entry = await db.query.directoryEntry.findFirst({ where: eq(directoryEntry.id, id) })
+  if (!entry || !entryFitsFact(entry, fact)) return 'invalid' as const
+  const profession = isDirectoryKind(entry.kind) ? DIRECTORY_KIND_LABELS[entry.kind] : entry.kind
+  return { id: entry.id, values: clientFactFromEntry(entry, profession) }
+}
 
 /**
  * Saving a client's own admin facts.
@@ -78,7 +101,14 @@ export async function saveInsurance(
     return failure(L.errors.checkFields, parsed.error.flatten().fieldErrors)
   }
 
-  const { id, ...values } = parsed.data
+  const pick = await directoryPick(formData, 'INSURANCE')
+  if (pick === 'invalid') return failure(L.errors.checkFields)
+  const { id, ...typed } = parsed.data
+  const values = {
+    ...typed,
+    ...(pick ? { insurerName: pick.values.insurerName } : {}),
+    directoryEntryId: pick?.id ?? null,
+  }
   try {
     if (id) {
       const owned = await db.query.clientInsurance.findFirst({
@@ -127,7 +157,21 @@ export async function saveHealthContact(
     return failure(L.errors.checkFields, parsed.error.flatten().fieldErrors)
   }
 
-  const { id, ...values } = parsed.data
+  const pick = await directoryPick(formData, 'HEALTH_CONTACT')
+  if (pick === 'invalid') return failure(L.errors.checkFields)
+  const { id, ...typed } = parsed.data
+  const values = {
+    ...typed,
+    ...(pick
+      ? {
+          name: pick.values.name,
+          profession: typed.profession || pick.values.profession,
+          phone: pick.values.phone,
+          address: pick.values.address,
+        }
+      : {}),
+    directoryEntryId: pick?.id ?? null,
+  }
   try {
     if (id) {
       const owned = await db.query.clientHealthContact.findFirst({
@@ -265,7 +309,8 @@ export async function reviewClientFact(
       .where(eq(table.id, id))
       .limit(1)
     const residentId = row[0]?.residentId
-    if (!residentId) return failure(L.errors.gone)
+    // Another world's client is "gone" for this viewer.
+    if (!residentId || !(await residentInWorld(viewer, residentId))) return failure(L.errors.gone)
 
     const seats = await seatsForClient(viewer.userId, residentId)
     if (!mayReviewFact(kind, { scope: viewer.scope, seatsForClient: seats })) {

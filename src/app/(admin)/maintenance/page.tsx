@@ -4,6 +4,7 @@ import { eq, and, inArray, notInArray, asc, desc, count, type SQL } from 'drizzl
 import Link from 'next/link'
 import { updateMaintenanceStatus, assignMaintenanceRequest } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
+import { unitIdInWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Wartungsanfragen' }
 import {
@@ -51,17 +52,27 @@ interface Props {
  * that is a deliberate change to ROLE_PERMISSIONS, not an unguarded page.
  */
 export default async function MaintenancePage({ searchParams }: Props) {
-  await requirePermission('maintenance:read')
+  const viewer = await requirePermission('maintenance:read')
   const params = await searchParams
   const statusFilter = params.status || 'active'
 
+  // Every ticket belongs to a flat; the board and its counters keep to the
+  // viewer's world's flats.
+  const inWorld = unitIdInWorld(viewer, maintenanceRequest.housingUnitId)
+
   // Build where clause based on status filter
-  let whereClause: SQL | undefined
+  let statusClause: SQL | undefined
   if (statusFilter === 'active') {
-    whereClause = inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD'])
+    statusClause = inArray(maintenanceRequest.status, [
+      'OPEN',
+      'ASSIGNED',
+      'IN_PROGRESS',
+      'ON_HOLD',
+    ])
   } else if (statusFilter !== 'all') {
-    whereClause = eq(maintenanceRequest.status, statusFilter as MaintenanceStatus)
+    statusClause = eq(maintenanceRequest.status, statusFilter as MaintenanceStatus)
   }
+  const whereClause = and(inWorld, statusClause)
 
   const [requests, statusGroups, urgentActiveCount] = await Promise.all([
     db.query.maintenanceRequest.findMany({
@@ -97,11 +108,13 @@ export default async function MaintenancePage({ searchParams }: Props) {
     db
       .select({ status: maintenanceRequest.status, count: count() })
       .from(maintenanceRequest)
+      .where(inWorld)
       .groupBy(maintenanceRequest.status),
     // Urgent + still-active requests (separate query — combines priority + status NOT IN)
     db.$count(
       maintenanceRequest,
       and(
+        inWorld,
         eq(maintenanceRequest.priority, 'URGENT'),
         notInArray(maintenanceRequest.status, ['COMPLETED', 'CANCELLED']),
       ),

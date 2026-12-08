@@ -7,6 +7,7 @@ import { getDateDaysAgo } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
 import { placeableBeds } from '@/lib/config/capacity'
 import { unitScopeFilter } from '@/lib/auth/site-access'
+import { unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Unterkünfte' }
 import {
@@ -38,7 +39,8 @@ export default async function HousingListPage({ searchParams }: Props) {
   // Null for an ALL_UNITS viewer — everyone, until somebody is deliberately
   // narrowed — so the spread adds nothing and this issues exactly the query it
   // issued before the site axis existed.
-  const unitFilter = unitScopeFilter(viewer)
+  // The viewer's world rides along (real stock vs the simulated one). @see lib/simulation/world.ts
+  const unitFilter = and(unitScopeFilter(viewer) ?? undefined, unitWorldFilter(viewer))
 
   const [scopedUnitRows, allUnitRows] = await Promise.all([
     db.query.housingUnit.findMany({

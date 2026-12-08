@@ -10,6 +10,7 @@ import {
   SHARED_DB_SETUP_TIMEOUT_MS,
   SITE,
   cookieOf,
+  insertClaimLink,
   openSharedDb,
   seedAndImport,
 } from './helpers/shared-db'
@@ -71,7 +72,7 @@ async function withMail() {
   return sent
 }
 
-test('the login screen signs in by password (both roles) and by code (its role only)', async () => {
+test('the login screen signs in by password (both roles) and never by code', async () => {
   const { POST } = await import('@/app/api/auth/login/route')
   const byPassword = await POST(
     request('/api/auth/login', { email: 'dual@example.test', password: PASSWORD }),
@@ -89,29 +90,39 @@ test('the login screen signs in by password (both roles) and by code (its role o
   expect(wrong.status).toBe(401)
   expect(cookieOf(wrong)).toBe('')
 
+  // Login codes are retired (2026-12): the door answers 410 and opens nothing.
   const byCode = await POST(request('/api/auth/login', { code: 'res-synthetic1' }))
-  const body = await byCode.json()
-  expect(body).toEqual({ success: true, type: 'resident', code: 'RES-SYNTHETIC1' })
-  const scoped = await signedInAs(cookieOf(byCode))
-  expect(scoped?.staff).toBeNull()
-
-  expect((await POST(request('/api/auth/login', { code: 'AOZ-NOBODY' }))).status).toBe(401)
+  expect(byCode.status).toBe(410)
+  expect(cookieOf(byCode)).toBe('')
 })
 
-test('the register screen gives a code its first password and links a second on proof', async () => {
-  const { POST } = await import('@/app/api/auth/signup/route')
-  const first = await POST(
+test('a profile is claimed only by its claim link, and a second joins on proof', async () => {
+  const signup = (await import('@/app/api/auth/signup/route')).POST
+  const { POST } = await import('@/app/api/auth/claim/route')
+  // The retired door: claiming with a code answers 410.
+  const byCode = await signup(
     request('/api/auth/signup', {
       code: 'RES-SYNTHETIC2',
       email: 'resident@example.test',
       password: 'synthetic resident password',
     }),
   )
+  expect(byCode.status).toBe(410)
+
+  await insertClaimLink(pg, 'resident', 'resident-code', 'client-link')
+  const first = await POST(
+    request('/api/auth/claim', {
+      token: 'client-link',
+      email: 'resident@example.test',
+      password: 'synthetic resident password',
+    }),
+  )
   expect(await first.json()).toEqual({ success: true, type: 'resident', roles: ['resident'] })
 
+  await insertClaimLink(pg, 'staff', 'staff-code', 'staff-link')
   const mismatch = await POST(
-    request('/api/auth/signup', {
-      code: 'AOZ-SYNTHETIC2',
+    request('/api/auth/claim', {
+      token: 'staff-link',
       email: 'resident@example.test',
       password: 'not that password',
     }),
@@ -120,17 +131,18 @@ test('the register screen gives a code its first password and links a second on 
   expect((await mismatch.json()).error).toMatch(/Passwort dieses Kontos/)
 
   const linked = await POST(
-    request('/api/auth/signup', {
-      code: 'AOZ-SYNTHETIC2',
+    request('/api/auth/claim', {
+      token: 'staff-link',
       email: 'resident@example.test',
       password: 'synthetic resident password',
     }),
   )
   expect((await linked.json()).roles).toEqual(['staff', 'resident'])
 
+  await insertClaimLink(pg, 'resident', 'resident-password', 'password-link')
   const invited = await POST(
-    request('/api/auth/signup', {
-      code: 'RES-SYNTHETIC3',
+    request('/api/auth/claim', {
+      token: 'password-link',
       email: 'invited@example.test',
       password: 'synthetic password',
     }),
@@ -159,16 +171,17 @@ test('a claim link works once, and an expired one answers 410 as the screen expe
 
 test('with mail: confirm before signing in, resend from the refusal, and recover a password', async () => {
   const sent = await withMail()
-  const signup = (await import('@/app/api/auth/signup/route')).POST
   const login = (await import('@/app/api/auth/login/route')).POST
   const resend = (await import('@/app/api/auth/resend-verification/route')).POST
   const verify = (await import('@/app/api/auth/verify-email/route')).GET
   const forgot = (await import('@/app/api/auth/forgot-password/route')).POST
   const reset = (await import('@/app/api/auth/reset-password/route')).POST
 
-  const claimed = await signup(
-    request('/api/auth/signup', {
-      code: 'RES-SYNTHETIC2',
+  const claim = (await import('@/app/api/auth/claim/route')).POST
+  await insertClaimLink(pg, 'resident', 'resident-code', 'mailbox-link')
+  const claimed = await claim(
+    request('/api/auth/claim', {
+      token: 'mailbox-link',
       email: 'mailbox@example.test',
       password: 'synthetic mailbox password',
     }),
@@ -224,7 +237,7 @@ test('with mail: confirm before signing in, resend from the refusal, and recover
   expect(old.status).toBe(401)
 })
 
-test('an invited colleague’s address is attached unverified, and their code claims it', async () => {
+test('an invited colleague’s address is attached unverified, and their claim link claims it', async () => {
   await withMail()
   const { attachInvitedEmail } = await import('@/lib/auth/shared/identity')
   await pg.exec(`INSERT INTO "User" (id, "updatedAt", name, code, active) VALUES
@@ -239,10 +252,11 @@ test('an invited colleague’s address is attached unverified, and their code cl
   expect(mapped.rows).toEqual([
     { sharedUserId: 'aoz-staff:staff-new', email: 'new@example.test', email_verified: false },
   ])
-  const { POST } = await import('@/app/api/auth/signup/route')
+  const { POST } = await import('@/app/api/auth/claim/route')
+  await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
   const claimed = await POST(
-    request('/api/auth/signup', {
-      code: 'AOZ-SYNTHETIC9',
+    request('/api/auth/claim', {
+      token: 'new-colleague-link',
       email: 'new@example.test',
       password: 'synthetic first password',
     }),

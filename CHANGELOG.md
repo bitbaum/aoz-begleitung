@@ -8,8 +8,48 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-07
-last_modified_summary: Board search, what the work involves, interest emails, Turkish, one language per page.
+last_modified_date: 2026-12-08
+last_modified_summary: Claim links instead of codes, board, career profile, digest, housing operations, community, demo.
+
+## 2026-12-08 — Links instead of codes, a fuller board, a career profile, and the people around a client
+
+- Nobody signs in with a code any more. Team members and clients get a personal
+  link that works once; with it they set their own password. The code stays an
+  internal record number.
+- Clients can report a place they found themselves — a link, a text or a photo
+  of a notice. A coach checks it before anyone else sees it, and the finder's
+  name is never shown. Places leave the board once they are taken.
+- Partner organisations can post a place through their own link, without an
+  account, and see how many people are interested.
+- Each listing says what usually applies with the reader's permit, and always
+  adds "check with your team first", with links to the official pages. New kinds:
+  apprenticeships and occupation programmes.
+- Clients choose how much help they want with applying. Those who search on
+  their own see the contact and apply directly, and can note applications they
+  made elsewhere.
+- After a trial day, the client and the host each say how it went; anything
+  that was wrong about the listing goes back to the coach to correct.
+- A career profile in the portal: goals, languages, experience and education,
+  a CV upload, and a CV made from the profile as PDF or Word. The team sees it
+  only if the client agrees; the help they asked for is always visible.
+- Everyone gets a weekly overview by email — numbers and links only, never a
+  name — and clients are reminded in their language before an insurance or
+  permit runs out.
+- Transfers can be carried out to the end in one step. Inspections — including
+  one that opens itself when someone moves out — are scheduled with external
+  inspectors, who see only their own visits. New residents get a move-in
+  checklist.
+- A shared address directory (offices, doctors, insurers, partners), better
+  filters for free and cheap things to do, a short tour on first use, and
+  tandems with vetted volunteers, where both sides say yes before anything is
+  shared.
+- The marketplace lets residents sell their own things (whole francs, at most
+  500; services are never paid), swap, add up to three photos, choose who sees
+  a post (their flat, their building or everyone), search and filter, and
+  report a post to staff. Posts expire after 30 days unless renewed.
+- A demo at `/demo`, behind an access code, shows the product as each role sees
+  it, with invented people in invented flats. Invented data is marked as such,
+  never appears to the real team and is never counted.
 
 ## 2026-12-07 — Find a place, know what the work is, and be answered
 

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { db, householdTask, taskCompletion, housingUnit, placement } from '@/lib/db'
-import { eq, inArray, asc } from 'drizzle-orm'
+import { and, eq, inArray, asc } from 'drizzle-orm'
 import Link from 'next/link'
 import { StatCard } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
+import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Haushaltsaufgaben' }
 import { CHORE_LABELS } from '@/lib/config/household-tasks'
@@ -14,18 +15,25 @@ const C = CHORE_LABELS.admin
 export const dynamic = 'force-dynamic'
 
 export default async function AdminChoresPage() {
-  await requirePermission('housing:read')
-  // Overall stats
+  const user = await requirePermission('housing:read')
+  // Overall stats — only the viewer's world's flats count.
+  const taskInWorld = unitIdInWorld(user, householdTask.housingUnitId)
   const [totalTasks, activeTasks, attentionTasks, totalCompletions] = await Promise.all([
-    db.$count(householdTask),
-    db.$count(householdTask, eq(householdTask.isCompleted, false)),
-    db.$count(householdTask, eq(householdTask.currentStatus, 'NEEDS_ATTENTION')),
-    db.$count(taskCompletion),
+    db.$count(householdTask, taskInWorld),
+    db.$count(householdTask, and(taskInWorld, eq(householdTask.isCompleted, false))),
+    db.$count(householdTask, and(taskInWorld, eq(householdTask.currentStatus, 'NEEDS_ATTENTION'))),
+    db.$count(
+      taskCompletion,
+      inArray(
+        taskCompletion.taskId,
+        db.select({ id: householdTask.id }).from(householdTask).where(taskInWorld),
+      ),
+    ),
   ])
 
   // Per-unit summary
   const units = await db.query.housingUnit.findMany({
-    where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+    where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(user)),
     columns: {
       id: true,
       code: true,

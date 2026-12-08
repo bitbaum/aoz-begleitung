@@ -51,12 +51,21 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'surveys:read': 'Ergebnisse anonymer Umfragen zusammengefasst einsehen',
   'surveys:write': 'Anonyme Umfragen erstellen, an Klient*innen senden und schliessen',
   'documents:read': 'Lebenslauf, Zeugnisse und Referenzen einsehen',
+  'career:read': 'Laufbahnprofil ansehen (Ziele, Sprachen, Erfahrung), wenn die Person es freigibt',
   'documents:write': 'Lebenslauf, Zeugnisse und Referenzen hinzufügen und entfernen',
   'users:manage': 'Benutzer*innen und Einstellungen verwalten',
   'system:configure': 'Systemeinstellungen ändern',
   'import:write': 'Daten importieren',
   'complaints:read': 'Beschwerden über die Organisation einsehen',
   'complaints:respond': 'Beschwerden über die Organisation beantworten',
+  // ── S3 housing ops ──
+  'inspections:manage': 'Inspektionen planen und Inspektor*innen erfassen',
+  'inspections:assigned': 'die eigenen zugewiesenen Inspektionen ausfüllen',
+  // S4 community
+  'directory:read': 'das Adressverzeichnis ansehen',
+  'directory:write': 'das Adressverzeichnis pflegen',
+  'tandem:coordinate': 'Tandem-Freiwillige prüfen und Tandems vorschlagen',
+  'tandem:own': 'die eigenen Tandems sehen (nur Freiwillige)',
 }
 
 /**

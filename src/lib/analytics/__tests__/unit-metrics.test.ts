@@ -13,6 +13,17 @@ import {
   calculateAllUnitMetrics,
   getSimilarPlacementSuccessRate,
 } from '../unit-metrics'
+import { residentIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
+import { PgDialect } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
+
+// The world fragment carries a subquery, which `toEqual` cannot compare by
+// structure; render both sides to SQL text + params instead.
+const dialect = new PgDialect()
+const render = (where: SQL | undefined) => (where ? dialect.sqlToQuery(where) : undefined)
+function placementWhere(): SQL | undefined {
+  return (mockDb.placement.findMany as Mock).mock.calls[0][0].where
+}
 
 // =============================================================================
 // MOCKS
@@ -129,7 +140,9 @@ describe('calculateUnitMetrics', () => {
   it('throws when unit is not found', async () => {
     ;(mockDb.housingUnit.findUnique as Mock).mockResolvedValue(null)
 
-    await expect(calculateUnitMetrics('nonexistent')).rejects.toThrow('Unit nonexistent not found')
+    await expect(calculateUnitMetrics('nonexistent', null)).rejects.toThrow(
+      'Unit nonexistent not found',
+    )
   })
 
   // ---------------------------------------------------------------------------
@@ -139,7 +152,7 @@ describe('calculateUnitMetrics', () => {
   it('returns correct metrics for an empty unit with no data', async () => {
     setupDefaultMocks()
 
-    const result = await calculateUnitMetrics('unit-1')
+    const result = await calculateUnitMetrics('unit-1', null)
 
     expect(result).toEqual({
       unitId: 'unit-1',
@@ -172,7 +185,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // 3 incidents / 6 months = 0.5
       expect(result.conflictRate).toBe(0.5)
@@ -185,7 +198,7 @@ describe('calculateUnitMetrics', () => {
       )
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.conflictRate).toBe(1.2)
     })
@@ -205,7 +218,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.recentConflicts).toBe(2)
     })
@@ -214,7 +227,7 @@ describe('calculateUnitMetrics', () => {
       const incidents = [makeIncident('2025-03-01'), makeIncident('2025-02-01')]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.recentConflicts).toBe(0)
     })
@@ -231,7 +244,7 @@ describe('calculateUnitMetrics', () => {
       .mockResolvedValueOnce(42) // totalConflicts
       .mockResolvedValue(0) // incident-free months loop
 
-    const result = await calculateUnitMetrics('unit-1')
+    const result = await calculateUnitMetrics('unit-1', null)
 
     expect(result.totalConflicts).toBe(42)
   })
@@ -256,7 +269,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // (92 + 30) / 2 = 61
       expect(result.avgPlacementDuration).toBe(61)
@@ -269,7 +282,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.avgPlacementDuration).toBe(0)
     })
@@ -289,7 +302,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // (9 + 14) / 2 = 11.5 -> 12
       expect(result.avgPlacementDuration).toBe(12)
@@ -306,7 +319,7 @@ describe('calculateUnitMetrics', () => {
         placements: [makePlacement({ endDate: null })],
       })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.successRate).toBe(100)
     })
@@ -326,7 +339,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // 1/2 = 50%
       expect(result.successRate).toBe(50)
@@ -342,7 +355,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.successRate).toBe(0)
     })
@@ -362,7 +375,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.successRate).toBe(100)
     })
@@ -378,7 +391,7 @@ describe('calculateUnitMetrics', () => {
         placements: [makePlacement({ endDate: null })],
       })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.turnoverRate).toBe(0)
     })
@@ -403,7 +416,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // 2 turnover / 3 total = 66.666... -> 67
       expect(result.turnoverRate).toBe(67)
@@ -419,7 +432,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.turnoverRate).toBe(0)
     })
@@ -434,7 +447,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.turnoverRate).toBe(100)
     })
@@ -449,7 +462,7 @@ describe('calculateUnitMetrics', () => {
       setupDefaultMocks({ totalBeds: 4 })
       ;(mockDb.placement.count as Mock).mockResolvedValue(3)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.currentOccupancy).toBe(3)
       expect(result.occupancyRate).toBe(75) // 3/4 * 100
@@ -459,7 +472,7 @@ describe('calculateUnitMetrics', () => {
       setupDefaultMocks({ totalBeds: 2 })
       ;(mockDb.placement.count as Mock).mockResolvedValue(2)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.occupancyRate).toBe(100)
     })
@@ -468,7 +481,7 @@ describe('calculateUnitMetrics', () => {
       setupDefaultMocks({ totalBeds: 4 })
       ;(mockDb.placement.count as Mock).mockResolvedValue(0)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.currentOccupancy).toBe(0)
       expect(result.occupancyRate).toBe(0)
@@ -485,7 +498,7 @@ describe('calculateUnitMetrics', () => {
         placements: [makePlacement({ checkIns: [] })],
       })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.avgSatisfaction).toBeNull()
     })
@@ -503,7 +516,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // (4 + 5 + 3) / 3 = 4.0
       expect(result.avgSatisfaction).toBe(4)
@@ -522,7 +535,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // (3 + 4 + 5) / 3 = 4.0
       expect(result.avgSatisfaction).toBe(4)
@@ -541,7 +554,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // (3 + 3 + 4) / 3 = 3.333... -> 3.3
       expect(result.avgSatisfaction).toBe(3.3)
@@ -558,7 +571,7 @@ describe('calculateUnitMetrics', () => {
       // totalConflicts = 0, then 12 months of 0 incidents
       ;(mockDb.incident.count as Mock).mockResolvedValue(0)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBe(12)
     })
@@ -571,7 +584,7 @@ describe('calculateUnitMetrics', () => {
         makeIncident('2025-07-10'), // July 2025: current month has an incident
       ])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
       expect(result.incidentFreeMonths).toBe(0)
     })
 
@@ -580,7 +593,7 @@ describe('calculateUnitMetrics', () => {
       ;(mockDb.incident.findMany as Mock).mockResolvedValueOnce([
         makeIncident('2025-04-15'), // April: incident, break after counting 3 free
       ])
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
       expect(result.incidentFreeMonths).toBe(3) // July, June, May
     })
 
@@ -590,7 +603,7 @@ describe('calculateUnitMetrics', () => {
         makeIncident('2025-06-15'), // June: incident -> only July counted
         makeIncident('2025-05-10'), // (May also has incidents but we already broke)
       ])
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
       expect(result.incidentFreeMonths).toBe(1)
     })
   })
@@ -607,7 +620,7 @@ describe('calculateUnitMetrics', () => {
       )
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.riskLevel).toBe('CRITICAL')
     })
@@ -619,7 +632,7 @@ describe('calculateUnitMetrics', () => {
       )
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.riskLevel).toBe('HIGH')
     })
@@ -634,7 +647,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.conflictRate).toBe(0.5)
       expect(result.recentConflicts).toBe(3)
@@ -648,7 +661,7 @@ describe('calculateUnitMetrics', () => {
       )
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.riskLevel).toBe('MEDIUM')
     })
@@ -658,7 +671,7 @@ describe('calculateUnitMetrics', () => {
       const incidents = [makeIncident('2025-07-10'), makeIncident('2025-07-12')]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.conflictRate).toBe(0.3)
       expect(result.recentConflicts).toBe(2)
@@ -670,7 +683,7 @@ describe('calculateUnitMetrics', () => {
       const incidents = [makeIncident('2025-04-01')]
       setupDefaultMocks({ incidents })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.conflictRate).toBe(0.2)
       expect(result.recentConflicts).toBe(0)
@@ -688,7 +701,7 @@ describe('calculateUnitMetrics', () => {
       // totalConflicts = 0, all 12 months free
       ;(mockDb.incident.count as Mock).mockResolvedValue(0)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBeGreaterThanOrEqual(6)
       expect(result.label).toBe('Sehr stabil')
@@ -708,7 +721,7 @@ describe('calculateUnitMetrics', () => {
         makeIncident('2025-04-15'), // April incident -> 3 free months (Jul, Jun, May)
       ])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBe(3)
       expect(result.label).toBe('Stabil')
@@ -735,7 +748,7 @@ describe('calculateUnitMetrics', () => {
         makeIncident('2025-07-10'), // current month -> incidentFreeMonths=0
       ])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBeLessThan(3)
       expect(result.recentConflicts).toBe(1)
@@ -762,7 +775,7 @@ describe('calculateUnitMetrics', () => {
         makeIncident('2025-07-10'), // current month -> incidentFreeMonths=0
       ])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.recentConflicts).toBe(3)
       expect(result.label).toBe('Kritisch')
@@ -784,7 +797,7 @@ describe('calculateUnitMetrics', () => {
       ;(mockDb.incident.count as Mock).mockResolvedValueOnce(20) // totalConflicts
       ;(mockDb.incident.findMany as Mock).mockResolvedValueOnce([makeIncident('2025-07-10')])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBe(0)
       expect(result.conflictRate).toBeGreaterThan(1)
@@ -800,7 +813,7 @@ describe('calculateUnitMetrics', () => {
       ;(mockDb.incident.count as Mock).mockResolvedValueOnce(1) // totalConflicts
       ;(mockDb.incident.findMany as Mock).mockResolvedValueOnce([makeIncident('2025-07-10')])
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       expect(result.incidentFreeMonths).toBe(0)
       expect(result.conflictRate).toBeLessThanOrEqual(1)
@@ -818,7 +831,7 @@ describe('calculateUnitMetrics', () => {
       setupDefaultMocks({ totalBeds: 3 })
       ;(mockDb.placement.count as Mock).mockResolvedValue(1)
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // 1/3 * 100 = 33.33... -> 33
       expect(result.occupancyRate).toBe(33)
@@ -832,7 +845,7 @@ describe('calculateUnitMetrics', () => {
       ]
       setupDefaultMocks({ placements })
 
-      const result = await calculateUnitMetrics('unit-1')
+      const result = await calculateUnitMetrics('unit-1', null)
 
       // 1/3 = 33.33... -> 33
       expect(result.turnoverRate).toBe(33)
@@ -879,7 +892,7 @@ describe('calculateUnitMetrics', () => {
     ])
     ;(mockDb.placement.count as Mock).mockResolvedValue(1) // 1 active
 
-    const result = await calculateUnitMetrics('unit-1')
+    const result = await calculateUnitMetrics('unit-1', null)
 
     expect(result.conflictRate).toBe(0.3) // 2/6 = 0.333 -> 0.3
     expect(result.recentConflicts).toBe(1)
@@ -904,7 +917,7 @@ describe('calculateAllUnitMetrics', () => {
   it('returns empty array when no units match', async () => {
     ;(mockDb.housingUnit.findMany as Mock).mockResolvedValue([])
 
-    const result = await calculateAllUnitMetrics()
+    const result = await calculateAllUnitMetrics(null)
 
     expect(result).toEqual([])
   })
@@ -922,7 +935,7 @@ describe('calculateAllUnitMetrics', () => {
     ;(mockDb.incident.count as Mock).mockResolvedValue(0)
     ;(mockDb.placement.count as Mock).mockResolvedValue(0)
 
-    const result = await calculateAllUnitMetrics()
+    const result = await calculateAllUnitMetrics(null)
 
     expect(result).toHaveLength(2)
     expect(result[0].unitId).toBe('unit-a')
@@ -932,12 +945,12 @@ describe('calculateAllUnitMetrics', () => {
   it('queries units with status AVAILABLE or FULL', async () => {
     ;(mockDb.housingUnit.findMany as Mock).mockResolvedValue([])
 
-    await calculateAllUnitMetrics()
+    await calculateAllUnitMetrics(null)
 
     // Compared against the REAL drizzle expression — same column, operator
     // and values, without asserting on the SQL tree's internals by hand.
     expect(mockDb.housingUnit.findMany).toHaveBeenCalledWith({
-      where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+      where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(null)),
       columns: { id: true },
     })
   })
@@ -951,7 +964,7 @@ describe('getSimilarPlacementSuccessRate', () => {
   it('returns zeros when no placements found', async () => {
     ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
 
-    const result = await getSimilarPlacementSuccessRate(75)
+    const result = await getSimilarPlacementSuccessRate(75, 10, null)
 
     expect(result).toEqual({
       successRate: 0,
@@ -963,29 +976,37 @@ describe('getSimilarPlacementSuccessRate', () => {
   it('queries placements within score +/- range', async () => {
     ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
 
-    await getSimilarPlacementSuccessRate(75, 15)
+    await getSimilarPlacementSuccessRate(75, 15, null)
 
-    expect(mockDb.placement.findMany).toHaveBeenCalledWith({
-      where: and(
-        gte(placement.compatibilityScore, 60), // 75 - 15
-        lte(placement.compatibilityScore, 90), // 75 + 15
-        isNotNull(placement.endDate),
+    expect(render(placementWhere())).toEqual(
+      render(
+        and(
+          gte(placement.compatibilityScore, 60), // 75 - 15
+          lte(placement.compatibilityScore, 90), // 75 + 15
+          isNotNull(placement.endDate),
+          // Only the viewer's world (real, for a null viewer).
+          residentIdInWorld(null, placement.residentId),
+        ),
       ),
-    })
+    )
   })
 
   it('uses default range of 10', async () => {
     ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
 
-    await getSimilarPlacementSuccessRate(80)
+    await getSimilarPlacementSuccessRate(80, 10, null)
 
-    expect(mockDb.placement.findMany).toHaveBeenCalledWith({
-      where: and(
-        gte(placement.compatibilityScore, 70), // 80 - 10
-        lte(placement.compatibilityScore, 90), // 80 + 10
-        isNotNull(placement.endDate),
+    expect(render(placementWhere())).toEqual(
+      render(
+        and(
+          gte(placement.compatibilityScore, 70), // 80 - 10
+          lte(placement.compatibilityScore, 90), // 80 + 10
+          isNotNull(placement.endDate),
+          // Only the viewer's world (real, for a null viewer).
+          residentIdInWorld(null, placement.residentId),
+        ),
       ),
-    })
+    )
   })
 
   it('counts successful placements (180+ days and endReason !== CONFLICT)', async () => {
@@ -1011,7 +1032,7 @@ describe('getSimilarPlacementSuccessRate', () => {
     ]
     ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
 
-    const result = await getSimilarPlacementSuccessRate(75)
+    const result = await getSimilarPlacementSuccessRate(75, 10, null)
 
     expect(result).toEqual({
       successRate: 33, // 1/3 = 33.33 -> 33
@@ -1037,7 +1058,7 @@ describe('getSimilarPlacementSuccessRate', () => {
     ]
     ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
 
-    const result = await getSimilarPlacementSuccessRate(75)
+    const result = await getSimilarPlacementSuccessRate(75, 10, null)
 
     expect(result).toEqual({
       successRate: 100,
@@ -1063,7 +1084,7 @@ describe('getSimilarPlacementSuccessRate', () => {
     ]
     ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
 
-    const result = await getSimilarPlacementSuccessRate(75)
+    const result = await getSimilarPlacementSuccessRate(75, 10, null)
 
     expect(result).toEqual({
       successRate: 0,
@@ -1095,7 +1116,7 @@ describe('getSimilarPlacementSuccessRate', () => {
     ]
     ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
 
-    const result = await getSimilarPlacementSuccessRate(75)
+    const result = await getSimilarPlacementSuccessRate(75, 10, null)
 
     // 2/3 = 66.66... -> 67
     expect(result.successRate).toBe(67)

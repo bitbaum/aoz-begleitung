@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import {
   db,
+  portalTourDismissal,
   resident as residentTable,
   placement,
   maintenanceRequest,
@@ -45,6 +46,11 @@ import Link from 'next/link'
 import { listPendingSurveys } from '@/lib/surveys/invitations'
 import { surveyTextsForClient } from '@/lib/surveys/display'
 import { PortalSurveyCard } from '@/components/portal/PortalSurveyCard'
+import { PortalMoveInCard, PortalVisitNoticeCard } from '@/components/portal/PortalHousingOpsCards'
+import { moveInForResident, upcomingVisitsForUnit } from '@/lib/housing-ops/queries'
+import { residentPart } from '@/lib/housing-ops/move-in'
+import { formatWindow } from '@/lib/housing-ops/format'
+import { PortalTour } from '@/components/portal/PortalTour'
 
 export const dynamic = 'force-dynamic'
 
@@ -146,6 +152,8 @@ export default async function ResidentPortal() {
     upcomingAppointments,
     myMarketplacePosts,
     pendingSurveys,
+    upcomingVisits,
+    moveIn,
   ] = await Promise.all([
     currentPlacement
       ? db.query.householdTask.findMany({
@@ -195,7 +203,16 @@ export default async function ResidentPortal() {
     listUpcomingResidentAppointments(resident.id),
     listMyMarketplacePosts(),
     listPendingSurveys(resident.id),
+    currentPlacement
+      ? upcomingVisitsForUnit(currentPlacement.housingUnitId, now)
+      : Promise.resolve([]),
+    moveInForResident(resident.id, now),
   ])
+  // S4 first-run tour (B14): shown until this resident closes it.
+  const tourDismissed = await db.query.portalTourDismissal.findFirst({
+    where: eq(portalTourDismissal.residentId, resident.id),
+    columns: { residentId: true },
+  })
 
   return (
     <div>
@@ -212,6 +229,8 @@ export default async function ResidentPortal() {
         </Link>
       </div>
 
+      {!tourDismissed ? <PortalTour t={t} /> : null}
+
       {/* An open anonymous survey — first, because it closes. Gone once answered. */}
       <PortalSurveyCard
         t={t}
@@ -220,6 +239,43 @@ export default async function ResidentPortal() {
           title: surveyTextsForClient(survey, locale).title,
         }))}
       />
+
+      {/* Someone is coming to the flat: who, when, why — from the booking itself. */}
+      <PortalVisitNoticeCard
+        visits={upcomingVisits.map((visit) => ({
+          id: visit.id,
+          when: formatWindow(visit.from, visit.until, locale),
+          who: visit.inspectorName ?? t('housing.inspection.whoUnknown'),
+          why: t(`housing.inspection.kind.${visit.kind}`),
+        }))}
+        labels={{
+          title: t('housing.inspection.title'),
+          intro: t('housing.inspection.intro'),
+          when: t('housing.inspection.when'),
+          who: t('housing.inspection.who'),
+          why: t('housing.inspection.why'),
+          access: t('housing.inspection.access'),
+        }}
+      />
+
+      {/* The newcomer's part of the move-in checklist (B11). Gone once done. */}
+      {moveIn && (
+        <PortalMoveInCard
+          steps={residentPart(moveIn.entries).map((entry) => ({
+            id: entry.id,
+            label: t(`housing.moveIn.item.${entry.id}`),
+            done: entry.doneAt !== null,
+            href: entry.portalHref,
+          }))}
+          labels={{
+            title: t('housing.moveIn.title'),
+            intro: t('housing.moveIn.intro'),
+            done: t('housing.moveIn.done'),
+            open: t('housing.moveIn.open'),
+            go: t('housing.moveIn.go'),
+          }}
+        />
+      )}
 
       {/* Satisfaction Check-In - Prominent Position */}
       {currentPlacement && (

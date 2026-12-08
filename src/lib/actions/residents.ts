@@ -20,6 +20,11 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { assertInWorld, inViewerWorld, viewerWorld } from '@/lib/simulation/world'
+
+// Two worlds: a resident created by a /demo persona is simulated, and every
+// change to an existing resident is refused across worlds — another world's
+// client is "not found". @see lib/simulation/world.ts
 
 export async function createResident(formData: FormData): Promise<void> {
   const user = await requirePermission('residents:write')
@@ -39,6 +44,7 @@ export async function createResident(formData: FormData): Promise<void> {
         ...data,
         code,
         status: DEFAULT_STATUSES.resident,
+        isSimulated: viewerWorld(user),
       })
       .returning()
     resident = created
@@ -74,7 +80,7 @@ export async function exitResident(
       with: { placements: { where: eq(placement.status, 'ACTIVE') } },
     })
 
-    if (!resident) {
+    if (!resident || !inViewerWorld(user, resident)) {
       return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
     }
 
@@ -106,6 +112,7 @@ export async function updateResident(formData: FormData): Promise<void> {
   const user = await requirePermission('residents:write')
   const data = validateFormData(ResidentUpdateSchema, formData)
   const { id, code: _code, ...updateData } = data
+  await assertInWorld(user, { residentIds: [id] })
 
   try {
     const [updated] = await db
@@ -146,7 +153,7 @@ export async function archiveResident(
       with: { placements: { where: eq(placement.status, 'ACTIVE') } },
     })
 
-    if (!resident) {
+    if (!resident || !inViewerWorld(user, resident)) {
       return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
     }
 
@@ -183,7 +190,7 @@ export async function restoreResident(
       with: { placements: { where: eq(placement.status, 'ACTIVE') } },
     })
 
-    if (!resident) {
+    if (!resident || !inViewerWorld(user, resident)) {
       return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
     }
 
@@ -237,7 +244,7 @@ export async function hardDeleteResidentProtected(
     const resident = await db.query.resident.findFirst({
       where: eq(residentTable.id, residentId),
     })
-    if (!resident) {
+    if (!resident || !inViewerWorld(user, resident)) {
       return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
     }
 

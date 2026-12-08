@@ -15,9 +15,13 @@ import { join } from 'path'
 
 const ACTIONS_DIR = join(process.cwd(), 'src', 'lib', 'actions')
 
-/** Calls that establish who is asking. */
+/**
+ * Calls that establish who is asking. `resolvePartnerLink` authenticates a
+ * partner by its link token; `currentParty` resolves the client's portal
+ * session or the volunteer's TANDEM account (tandem.ts).
+ */
 const GUARD =
-  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId)\(/
+  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId|resolvePartnerLink|currentParty)\(/
 
 /**
  * Exports that check by delegating to ONE guarded function, named here with
@@ -37,6 +41,16 @@ const DELEGATES: Record<string, string> = {
   'learning.ts:deleteLearningRecord': 'staffWriter',
   'learning.ts:updateOwnLearningRecord': 'actingResident',
   'learning.ts:deleteOwnLearningRecord': 'actingResident',
+  'board.ts:chooseBoardPermit':
+    'sets the reader’s own board-filter cookie and redirects; reads and writes no data',
+  'tandem.ts:registerTandemVolunteer':
+    'the PUBLIC volunteer sign-up by design: IP rate-limited, inserts only its own row',
+  'tandem.ts:answerTandemForm': 'answerTandem → currentParty',
+  'tandem.ts:endOwnTandemForm': 'endOwnTandem → currentParty',
+  'tandem.ts:withdrawTandemRequestForm': 'withdrawTandemRequest → getPortalResident',
+  'tandem.ts:proposeTandemForm': 'proposeTandem → requirePermission',
+  'tandem.ts:moveTandemVolunteerForm': 'moveTandemVolunteer → requirePermission',
+  'tandem.ts:endTandemAsCoordinatorForm': 'endTandemAsCoordinator → requirePermission',
 }
 
 function exportsOf(source: string): { name: string; body: string }[] {

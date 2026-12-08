@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { db, housingUnit, placementSpot, resident } from '@/lib/db'
-import { ne, inArray, asc } from 'drizzle-orm'
+import { and, ne, inArray, asc } from 'drizzle-orm'
 import Link from 'next/link'
 import { createMaintenanceRequest } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
+import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Neue Wartungsanfrage' }
 import {
@@ -27,14 +28,15 @@ interface Props {
 
 /** Creating a repair ticket is a write. @see ../page.tsx for why this was missing. */
 export default async function NewMaintenanceRequestPage({ searchParams }: Props) {
-  await requirePermission('maintenance:write')
+  const viewer = await requirePermission('maintenance:write')
   const params = await searchParams
   const preselectedUnitId = params.unit
   const preselectedSpotId = params.spot
 
   const [housingUnits, residents] = await Promise.all([
     db.query.housingUnit.findMany({
-      where: ne(housingUnit.status, 'CLOSED'),
+      // Pickers offer only the viewer's world's flats and people.
+      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(viewer)),
       with: {
         spots: {
           where: ne(placementSpot.type, 'ROOM'),
@@ -44,7 +46,7 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
       orderBy: [asc(housingUnit.code)],
     }),
     db.query.resident.findMany({
-      where: inArray(resident.status, ['ACTIVE', 'PLACED']),
+      where: and(inArray(resident.status, ['ACTIVE', 'PLACED']), residentWorldFilter(viewer)),
       columns: RESIDENT_NAME_SELECT,
       orderBy: [asc(resident.code)],
     }),

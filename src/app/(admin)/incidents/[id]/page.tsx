@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 // `incident` is aliased: the fetched row below is also named `incident`.
 import { db, incident as incidentTable, incidentFollowUp, conflictAgreement } from '@/lib/db'
-import { eq, desc } from 'drizzle-orm'
+import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { clearFollowUpReminder } from '@/lib/actions'
-import { requirePermission } from '@/lib/auth'
+import { getCurrentUser, requirePermission } from '@/lib/auth'
+import { unitIdInWorld } from '@/lib/simulation/world'
 import {
   INCIDENT_TYPE_LABELS,
   INCIDENT_CATEGORY_LABELS,
@@ -25,8 +26,9 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params
+  const viewer = await getCurrentUser()
   const incident = await db.query.incident.findFirst({
-    where: eq(incidentTable.id, id),
+    where: and(eq(incidentTable.id, id), unitIdInWorld(viewer, incidentTable.housingUnitId)),
     columns: { type: true },
   })
   return {
@@ -62,12 +64,13 @@ interface Props {
 }
 
 export default async function IncidentDetailPage({ params, searchParams }: Props) {
-  await requirePermission('incidents:read')
+  const viewer = await requirePermission('incidents:read')
   const { id } = await params
   const sp = await searchParams
 
+  // An incident of the other world's flats answers 404, like an unknown id.
   const incident = await db.query.incident.findFirst({
-    where: eq(incidentTable.id, id),
+    where: and(eq(incidentTable.id, id), unitIdInWorld(viewer, incidentTable.housingUnitId)),
     with: {
       housingUnit: {
         columns: { code: true, address: true },

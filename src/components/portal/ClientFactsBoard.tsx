@@ -64,6 +64,19 @@ interface FactLabels {
   renewalExpired: string
   renewalNone: string
   permitTypes: Record<string, string>
+  // S4: pick from the directory instead of typing
+  directoryPick: string
+  directoryNone: string
+  directoryHint: string
+}
+
+/** S4: a directory entry the client may pick for a fact. Public fields only. */
+export interface DirectoryOption {
+  id: string
+  name: string
+  kindLabel: string
+  phone: string | null
+  address: string | null
 }
 
 interface InsuranceRow {
@@ -100,6 +113,9 @@ interface Props {
   insurances: InsuranceRow[]
   contacts: ContactRow[]
   permit: PermitRow | null
+  /** S4: health practices and insurers from the directory, already translated. */
+  healthOptions?: DirectoryOption[]
+  insurerOptions?: DirectoryOption[]
 }
 
 const EMPTY: ClientFactFormState = {}
@@ -153,7 +169,63 @@ function dateValue(iso: string | null): string {
   return iso ? iso.slice(0, 10) : ''
 }
 
-export function ClientFactsBoard({ locale, labels, insurances, contacts, permit }: Props) {
+/**
+ * S4: "pick from the directory, or type your own". Picking fills the fields
+ * below (re-mounted through `key`) and sends the entry's id; the server copies
+ * the canonical name and number from the entry, so a fix there reaches
+ * everyone. Typing your own stays the old path: staff review it.
+ */
+function DirectoryPicker({
+  id,
+  options,
+  labels,
+  value,
+  onChange,
+}: {
+  id: string
+  options: DirectoryOption[]
+  labels: FactLabels
+  value: string
+  onChange: (value: string) => void
+}) {
+  if (options.length === 0) return null
+  return (
+    <div className="space-y-1">
+      <label className="block text-xs text-ui-muted" htmlFor={id}>
+        {labels.directoryPick}
+      </label>
+      <select
+        id={id}
+        name="directoryEntryId"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+      >
+        <option value="">{labels.directoryNone}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name} · {option.kindLabel}
+          </option>
+        ))}
+      </select>
+      <p className="text-xs text-ui-muted">{labels.directoryHint}</p>
+    </div>
+  )
+}
+
+export function ClientFactsBoard({
+  locale,
+  labels,
+  insurances,
+  contacts,
+  permit,
+  healthOptions = [],
+  insurerOptions = [],
+}: Props) {
+  const [contactPick, setContactPick] = useState('')
+  const [insurerPick, setInsurerPick] = useState('')
+  const pickedContact = healthOptions.find((option) => option.id === contactPick)
+  const pickedInsurer = insurerOptions.find((option) => option.id === insurerPick)
   const [insuranceState, insuranceAction, insurancePending] = useActionState(saveInsurance, EMPTY)
   const [contactState, contactAction, contactPending] = useActionState(saveHealthContact, EMPTY)
   const [permitState, permitAction, permitPending] = useActionState(savePermit, EMPTY)
@@ -271,12 +343,22 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
 
         {addingInsurance ? (
           <form action={insuranceAction} className="mt-3 space-y-2 border-t border-ui-border pt-3">
+            <DirectoryPicker
+              id="new-insurer-directory"
+              options={insurerOptions}
+              labels={labels}
+              value={insurerPick}
+              onChange={setInsurerPick}
+            />
             <label className="block text-xs text-ui-muted" htmlFor="new-insurer">
               {labels.insurerName}
             </label>
             <input
+              key={`insurer-${insurerPick}`}
               id="new-insurer"
               name="insurerName"
+              defaultValue={pickedInsurer?.name ?? ''}
+              readOnly={Boolean(pickedInsurer)}
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
               required
             />
@@ -364,12 +446,22 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
 
         {addingContact ? (
           <form action={contactAction} className="mt-3 space-y-2 border-t border-ui-border pt-3">
+            <DirectoryPicker
+              id="contact-directory"
+              options={healthOptions}
+              labels={labels}
+              value={contactPick}
+              onChange={setContactPick}
+            />
             <label className="block text-xs text-ui-muted" htmlFor="contact-name">
               {labels.contactName}
             </label>
             <input
+              key={`name-${contactPick}`}
               id="contact-name"
               name="name"
+              defaultValue={pickedContact?.name ?? ''}
+              readOnly={Boolean(pickedContact)}
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
               required
             />
@@ -378,8 +470,10 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               {labels.contactProfession}
             </label>
             <input
+              key={`profession-${contactPick}`}
               id="contact-profession"
               name="profession"
+              defaultValue={pickedContact?.kindLabel ?? ''}
               placeholder={labels.contactProfessionHint}
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
               required
@@ -389,8 +483,11 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               {labels.contactPhone}
             </label>
             <input
+              key={`phone-${contactPick}`}
               id="contact-phone"
               name="phone"
+              defaultValue={pickedContact?.phone ?? ''}
+              readOnly={Boolean(pickedContact)}
               inputMode="tel"
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
             />
@@ -398,8 +495,11 @@ export function ClientFactsBoard({ locale, labels, insurances, contacts, permit 
               {labels.contactAddress}
             </label>
             <input
+              key={`address-${contactPick}`}
               id="contact-address"
               name="address"
+              defaultValue={pickedContact?.address ?? ''}
+              readOnly={Boolean(pickedContact)}
               className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
             />
             <TextBox label={labels.contactNote} id="contact-note" name="note" rows={2} />

@@ -32,6 +32,10 @@ export const ROLE_LABELS: Record<string, string> = {
   // Runs the buildings, holds no caseload. Named for the stock, not for a
   // care domain — which is the whole reason the role exists.
   LIEGENSCHAFTEN: 'Liegenschaften',
+  // External contractors who inspect units; see role-policy.ts CONTRACTOR_ROLE.
+  INSPEKTION: 'Inspektion',
+  // S4: a vetted volunteer — not staff. @see role-policy.ts "S4 community"
+  TANDEM: 'Tandem-Freiwillige*r',
 }
 
 /**
@@ -141,6 +145,8 @@ export interface LoginCopy {
   useCode: string
   code: string
   codeHint: string
+  /** Where a person without an account gets one: their personal claim link (codes are retired). */
+  noAccount: string
   help: string
 }
 
@@ -160,6 +166,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: LOGIN_LABELS.useCode,
     code: LOGIN_LABELS.code,
     codeHint: LOGIN_LABELS.codeHint,
+    noAccount:
+      'Noch kein Zugang? Ihre Ansprechperson schickt Ihnen einen persönlichen Link, mit dem Sie Ihr Konto einrichten.',
     help: LOGIN_LABELS.help,
   },
   en: {
@@ -172,6 +180,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: 'Sign in with a code',
     code: 'Access code',
     codeHint: 'Use your personal access code.',
+    noAccount:
+      'No access yet? Your contact person will send you a personal link to set up your account.',
     help: `If you have trouble signing in, please contact the ${BRAND.shortName} administration.`,
   },
   fr: {
@@ -184,6 +194,8 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
     useCode: 'Se connecter avec un code',
     code: 'Code d’accès',
     codeHint: 'Utilisez votre code d’accès personnel.',
+    noAccount:
+      'Pas encore d’accès ? Votre personne de contact vous envoie un lien personnel pour créer votre compte.',
     help: `En cas de problème, veuillez vous adresser à l’administration ${BRAND.shortName}.`,
   },
 }
@@ -246,7 +258,8 @@ export const FORGOT_PASSWORD_LABELS = {
     'Falls ein Konto mit dieser E-Mail existiert, haben wir einen Link zum Zurücksetzen gesendet. Prüfen Sie auch den Spam-Ordner.',
   backToLogin: 'Zurück zur Anmeldung',
   // Without account mail no link can arrive: say so, and name the way in that still works.
-  unavailable: `Das Zurücksetzen per E-Mail ist gerade nicht verfügbar. Melden Sie sich mit Ihrem persönlichen Code an oder wenden Sie sich an Ihre Ansprechperson bei ${BRAND.shortName}.`,
+  // (Login codes are retired: the way back in is a new claim link from a person.)
+  unavailable: `Das Zurücksetzen per E-Mail ist gerade nicht verfügbar. Melden Sie sich mit einer anderen Anmeldeart an, oder bitten Sie Ihre Ansprechperson bei ${BRAND.shortName} um einen neuen persönlichen Link.`,
 } as const
 
 export const RESET_PASSWORD_LABELS = {
@@ -296,7 +309,7 @@ export const ACCOUNT_SECURITY_LABELS = {
   description: 'Passwort, Passkeys, zweiter Faktor und verknüpfte Anmeldungen.',
   // Nobody deletes their own login: identities are provisioned and retired by AOZ.
   deletion: (org: string) =>
-    `Ihr Zugang gehört zu Ihrem persönlichen Code. Aufheben kann ihn nur die ${org}-Verwaltung.`,
+    `Ihren Zugang hat die ${org}-Verwaltung eingerichtet. Aufheben kann ihn nur sie.`,
   help: 'Hilfe und Kontakt',
   unavailable: 'Diese Seite ist nach der Umstellung der Anmeldung verfügbar.',
 } as const

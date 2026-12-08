@@ -11,7 +11,6 @@ import { NextResponse } from 'next/server'
 import { CLAIM_ERRORS } from '@bitbaum/accountkit/auth'
 import { getAppUrl } from '@/lib/config/app-url'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
-import type { AuthUser } from '../index'
 import type { SessionIdentities } from './identity'
 import { identitiesForSession, readSessionScope } from './identity'
 import { sharedAuth, CLAIM_PROOF } from './runtime'
@@ -103,35 +102,6 @@ export async function sharedEmailLogin(request: Request, email: string, password
   return signedIn(identities, answer.cookies)
 }
 
-export async function sharedCodeLogin(request: Request, code: string) {
-  const answer = await callShared(request, '/sign-in/domain', { credential: code })
-  if (answer.status === 429)
-    return respond({ success: false, error: ERROR_MESSAGES.RATE_LIMITED }, 429)
-  if (answer.status !== 200) {
-    return respond({ success: false, error: 'Ungültiger Code' }, 401)
-  }
-  const identities = await identitiesFromCookies(answer.cookies)
-  if (identities.staff) {
-    return respond(
-      { success: true, type: 'staff', user: publicStaff(identities.staff) },
-      200,
-      answer.cookies,
-    )
-  }
-  if (identities.resident) {
-    return respond(
-      { success: true, type: 'resident', code: identities.resident.code },
-      200,
-      answer.cookies,
-    )
-  }
-  return respond({ success: false, error: 'Ungültiger Code' }, 401)
-}
-
-function publicStaff(staff: AuthUser) {
-  return { id: staff.id, email: staff.email, name: staff.name, role: staff.role }
-}
-
 const CLAIM_MESSAGES: Record<string, string> = {
   [CLAIM_ERRORS.invalid]: ERROR_MESSAGES.AUTH_CODE_UNKNOWN,
   [CLAIM_ERRORS.alreadyClaimed]: ERROR_MESSAGES.AUTH_ALREADY_REGISTERED,
@@ -142,17 +112,17 @@ const CLAIM_MESSAGES: Record<string, string> = {
 }
 
 /**
- * Claim a code or a claim link. `invalidStatus` keeps each screen's answer for
+ * Claim a personal claim link (codes are retired as a proof, 2026-12). `invalidStatus` keeps each screen's answer for
  * a proof that names nobody (the claim-link page shows "link expired" on 410).
  */
 export async function sharedClaim(
   request: Request,
-  proof: { code: string } | { link: string },
+  proof: { link: string },
   input: { email: string; password: string },
   invalidStatus = 400,
   invalidMessage: string = ERROR_MESSAGES.AUTH_CODE_UNKNOWN,
 ) {
-  const credential = 'code' in proof ? CLAIM_PROOF.code(proof.code) : CLAIM_PROOF.link(proof.link)
+  const credential = CLAIM_PROOF.link(proof.link)
   const answer = await callShared(request, '/provision/claim', {
     credential,
     ...input,

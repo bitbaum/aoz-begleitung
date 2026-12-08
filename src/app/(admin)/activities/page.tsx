@@ -130,6 +130,10 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
                             {ACTIVITIES_ADMIN_LABELS.portalBadge}
                           </span>
                         ) : null}
+                        {/* S4: a client found it; publishing it is the approval. */}
+                        {activity.suggestedByResidentId && activity.status === 'DRAFT' ? (
+                          <span className="badge badge-pending">Vorschlag einer Klient*in</span>
+                        ) : null}
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-ui-muted">
                         {activity.description}

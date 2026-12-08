@@ -1,8 +1,8 @@
 # AOZ Begleitung
 
 created_date: 2025-06-01
-last_modified_date: 2026-10-01
-last_modified_summary: The site is fully real — the invented demo world and its nightly reset are gone, and the one-click quick-access doors on /login were replaced by single-use claim links for staff.
+last_modified_date: 2026-12-08
+last_modified_summary: Team access by claim links only, /demo behind an access code with a flagged simulated world, the board/career/housing/community features of 2026-12-08, and their env vars.
 
 A platform for **accompanying people** in refugee accommodation and
 integration work. It is organised around the two questions staff arrive with —
@@ -16,10 +16,18 @@ It is meant to sit **beside** an organisation's case-management system
 integration layer those systems do not cover, plus a portal residents use in
 their own language.
 
-**Team access:** each colleague claims their own account through a personal,
+**Team access:** nobody signs in with a code any more (codes are internal
+record numbers). Each colleague claims their own account through a personal,
 single-use link (valid 14 days) that an administrator issues under
-Einstellungen → Team → «Übernahme-Link». There is no public one-click login.
-Everything on the site is real; the only seeded people are unclaimed placeholder profiles.
+Einstellungen → Team → «Übernahme-Link»; a client claims their profile the same
+way, with a link staff issue from the client's page (needs `residents:write`).
+After that: Google (shared sign-in), email + password, a sign-in link or a
+passkey. There is no public one-click login. **Demo:** `/demo`, opened by one
+access code (`DEMO_ACCESS_CODE` on the box), signs you in as a simulated person
+in each role — Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
+Sozialarbeit, Inspektion, Tandem, Klient\*in — to see exactly what that role
+sees. Everything there is invented (`isSimulated`), kept out of every KPI and
+never shown to real staff.
 **Where AI is used and what it sends:** <https://aoz.orangecat.ch/ki-datenschutz>.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -40,13 +48,21 @@ Everything on the site is real; the only seeded people are unclaimed placeholder
 - **Zusammenleben** — incidents on a conflict ladder with concrete agreements,
   house rules with versions and acknowledgement, chores with a fairness
   balance, events, a no-money marketplace.
+- **Wohnungsbetrieb** — transfers carried out to the end, inspections with
+  external inspectors (who see only their own visits), automatic move-out
+  inspections, a move-in checklist.
+- **Netzwerk** — a shared address directory and tandems with vetted volunteers.
+- **Weekly digest** to each person's own address: counts and links, never a
+  name.
 
 **For residents** — a portal in seven languages (German, English and French
 reviewed by speakers; Ukrainian, Russian, Arabic and Turkish complete and marked
 as machine-assisted; more in progress): search places and see what the work
 actually involves, ask about one in one tap,
 report a problem and see the answer, read the house rules, keep one's own
-insurance and permit dates.
+insurance and permit dates, report a place they found, choose how much help
+they want with applying, keep a career profile and CV, find addresses and free
+things to do, and ask for a tandem.
 
 ## Principles, enforced in code
 
@@ -77,8 +93,14 @@ household scores by its worst pairing, never the average. Details and sources:
 ## Where it runs
 
 One app: **aoz.orangecat.ch** (`aoz-wohnen`, database `aoz_wohnen`). It holds
-real data only; there is no demo world and no nightly reset (removed
-2026-10-01).
+real data. The **simulated world** behind `/demo` lives in the same database,
+flagged `isSimulated` on every invented flat, person, staff persona and
+volunteer: real staff never see it in a list, a number or a mail, and a demo
+persona sees only it (`src/lib/simulation/world.ts`, enforced for every staff
+page and API route by `world-guard.test.ts`). It is created on purpose with
+`pnpm db:seed:simulation --yes` (idempotent; `--reset --yes` removes only
+flagged rows) — never by a deploy. The old unflagged demo world and its nightly
+reset were removed on 2026-10-01.
 
 Self-hosted on Hetzner (box `bitbaum`). Deploy is push to `master` → CI →
 `.github/workflows/deploy.yml`. Env SSOT is `/opt/<app>/shared/.env` on the
@@ -101,6 +123,8 @@ pnpm run verify         # format, lint, typecheck, tests — what CI runs
 | `NEXT_PUBLIC_APP_URL` | Absolute links in emails |
 | `NEXT_PUBLIC_BRAND` | Brand preset, inlined at build time (`src/lib/config/brand.ts`) |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | AI features (test access; see `/ki-datenschutz`) |
+| `DEMO_ACCESS_CODE` | Opens `/demo`; unset = the demo does not exist (404). Never written into the repo |
+| `NOTIFICATIONS_UNSUBSCRIBE_SECRET` | Signs the unsubscribe links in personal mails (falls back to `BETTER_AUTH_SECRET`) |
 
 The full list with comments is `.env.example`. Test counts are what CI
 reports — they are not typed into this file, because typed numbers drift.

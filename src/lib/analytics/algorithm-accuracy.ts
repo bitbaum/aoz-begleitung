@@ -7,8 +7,9 @@
  * Answers: "Does higher compatibility actually lead to better outcomes?"
  */
 
-import { eq, ne } from 'drizzle-orm'
+import { and, eq, ne } from 'drizzle-orm'
 import { db, incident, placement } from '@/lib/db'
+import { residentIdInWorld, unitIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import { SCORE_THRESHOLDS } from '@/lib/config/thresholds'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -74,10 +75,12 @@ const TIERS = [
  * Queries all ended placements with compatibility scores and
  * correlates scores with actual outcomes (conflict rate, satisfaction, duration).
  */
-export async function calculateAlgorithmAccuracy(): Promise<AlgorithmAccuracyReport> {
-  // Fetch all ended placements with their scores and check-ins
+export async function calculateAlgorithmAccuracy(
+  viewer: WorldViewer | null | undefined,
+): Promise<AlgorithmAccuracyReport> {
+  // Fetch all ended placements of the viewer's world with their scores and check-ins
   const endedPlacements = await db.query.placement.findMany({
-    where: ne(placement.status, 'ACTIVE'),
+    where: and(ne(placement.status, 'ACTIVE'), residentIdInWorld(viewer, placement.residentId)),
     columns: {
       id: true,
       compatibilityScore: true,
@@ -141,7 +144,10 @@ export async function calculateAlgorithmAccuracy(): Promise<AlgorithmAccuracyRep
   // ── Prediction Accuracy ──────────────────────────────────────────────
 
   const conflictIncidents = await db.query.incident.findMany({
-    where: eq(incident.category, 'INTERPERSONAL'),
+    where: and(
+      eq(incident.category, 'INTERPERSONAL'),
+      unitIdInWorld(viewer, incident.housingUnitId),
+    ),
     columns: { predictable: true },
   })
 

@@ -10,6 +10,7 @@ import {
   hasPermission,
   ROLE_PERMISSIONS,
   STAFF_ROLES,
+  EMPLOYEE_ROLES,
   type StaffCapabilities,
   type StaffRole,
   type StaffScopeId,
@@ -91,7 +92,12 @@ describe('role policy smoke checks', () => {
     // quietly handed it to LIEGENSCHAFTEN the day that role was added.
     //
     // 30 since `surveys:read` / `surveys:write` (anonymous client surveys).
-    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(30)
+    //
+    // 31 since `career:read` (the client's career profile, under their consent);
+    // 34 since S4: `directory:read` / `directory:write` (the shared address
+    // directory) and `tandem:coordinate` (vetting volunteers, proposing pairs).
+    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(34)
+    expect(ROLE_PERMISSIONS.ADMIN).toContain('career:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('governance:confirm')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('clientFacts:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('messages:read')
@@ -182,7 +188,10 @@ describe('role, scope and administration are independent', () => {
 
   test('a system permission is granted by isSystemAdmin ALONE, never by a role', () => {
     for (const permission of SYSTEM_ADMIN_PERMISSIONS) {
-      for (const role of STAFF_ROLES) {
+      // EMPLOYEE_ROLES: neither external role (inspector, volunteer) is ever
+      // widened, not even by the flag — pinned in tandem-role.test.ts and
+      // housing-ops/__tests__/contractor-role.test.ts.
+      for (const role of EMPLOYEE_ROLES) {
         // Not even with oversight over every domain.
         expect(hasPermission(caps(role, 'ALL_DOMAINS'), permission)).toBe(false)
         expect(hasPermission(caps(role, 'OWN_DOMAIN', true), permission)).toBe(true)
@@ -252,7 +261,7 @@ describe('role, scope and administration are independent', () => {
     // configure. It used to add only the system and complaint permissions,
     // so an administrator on a narrow role could configure what they could
     // not see.
-    for (const role of STAFF_ROLES) {
+    for (const role of EMPLOYEE_ROLES) {
       for (const permission of ALL_PERMISSIONS) {
         expect({
           role,
@@ -266,7 +275,10 @@ describe('role, scope and administration are independent', () => {
   })
 
   test('ALL_PERMISSIONS is every role verb plus system and complaint permissions', () => {
-    for (const role of STAFF_ROLES) {
+    // Every WORKING role's verbs. The volunteer's one verb is not
+    // administration's to hold. @see tandem-role.test.ts
+    expect(ALL_PERMISSIONS).not.toContain('tandem:own')
+    for (const role of EMPLOYEE_ROLES) {
       for (const permission of ROLE_PERMISSIONS[role]) {
         expect(ALL_PERMISSIONS).toContain(permission)
       }
@@ -302,7 +314,11 @@ describe('role, scope and administration are independent', () => {
 
   test('a new account may not be given the retired all-in-one role', () => {
     expect(ASSIGNABLE_STAFF_ROLES).not.toContain('ADMIN')
-    expect(ASSIGNABLE_STAFF_ROLES).toHaveLength(STAFF_ROLES.length - 1)
+    // Nor the external roles (EXTERNAL_ROLES): inspectors come from a claim
+    // link, volunteers from activating a vetted volunteer.
+    expect(ASSIGNABLE_STAFF_ROLES).toHaveLength(EMPLOYEE_ROLES.length - 1)
+    expect(ASSIGNABLE_STAFF_ROLES).not.toContain('TANDEM')
+    expect(ASSIGNABLE_STAFF_ROLES).not.toContain('INSPEKTION')
   })
 
   test('a team lead is a SHAPE, not a role — no LEITUNG value may be added', () => {
@@ -348,13 +364,13 @@ describe('role, scope and administration are independent', () => {
     //
     // Checked against every role rather than against a list of permissions
     // somebody remembered to name.
-    for (const role of STAFF_ROLES) {
+    for (const role of EMPLOYEE_ROLES) {
       const real = caps(role)
       for (const permission of ROLE_PERMISSIONS[role] as readonly string[]) {
         if (!hasPermission(real, permission)) continue
         // If the narrowest can do it, EVERY role must be able to.
         if (hasPermission(NARROWEST_CAPABILITIES, permission)) {
-          for (const other of STAFF_ROLES) {
+          for (const other of EMPLOYEE_ROLES) {
             expect(hasPermission(caps(other), permission)).toBe(true)
           }
         }

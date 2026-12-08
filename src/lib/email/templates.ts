@@ -333,10 +333,38 @@ interface StaffInviteData {
   staffCode: string
   invitedByName: string
   appUrl: string
+  /**
+   * The colleague's single-use claim link (absolute URL). Present whenever the
+   * account runtime is on: since 2026-12 nobody signs in with a code, so the
+   * mail carries the link that sets their password instead. Absent only on the
+   * legacy rollback runtime, which still signs in by code.
+   */
+  claimUrl?: string
 }
 
 export function staffInviteEmail(data: StaffInviteData): { subject: string; html: string } {
   const subject = `Einladung zu ${BRAND.productName}`
+  if (data.claimUrl) {
+    const html = `
+    <h2 style="${STYLES.header}">Willkommen bei ${BRAND.productName}</h2>
+    <p style="${STYLES.paragraph}">
+      ${escapeHtml(data.invitedByName)} hat Sie zu ${BRAND.productName} eingeladen.
+      Mit dem Knopf unten legen Sie Ihr Passwort fest; danach melden Sie sich mit
+      dieser E-Mail-Adresse und Ihrem Passwort an.
+    </p>
+    <p style="${STYLES.paragraph}">
+      <a href="${escapeHtml(data.claimUrl)}" style="display: inline-block; background-color: ${EMAIL_COLORS.info}; color: ${EMAIL_COLORS.onAccent}; text-decoration: none; padding: 12px 28px; border-radius: 6px; ${FONT} font-size: 14px; font-weight: 600;">
+        Zugang einrichten
+      </a>
+    </p>
+    <p style="${STYLES.paragraph}">
+      Der Link gilt einmal und läuft nach 14 Tagen ab. Ist er abgelaufen, schickt
+      Ihnen die Person, die Sie eingeladen hat, einen neuen.
+    </p>
+    ${emailFooter()}
+  `
+    return { subject, html }
+  }
   const loginUrl = `${data.appUrl}/login?code=${data.staffCode}`
 
   const html = `
@@ -474,6 +502,37 @@ export function opportunityInterestNotification(data: { listingTitle: string; is
 }
 
 /**
+ * A new listing waits for review: a client brought it («Ich habe etwas
+ * gefunden») or a partner posted it through its link. A title and a link —
+ * never the finder's name: the shared staff inbox is read by every role.
+ */
+export function incomingListingNotification(data: {
+  listingId: string
+  listingTitle: string
+  source: 'CLIENT' | 'PARTNER'
+  isJobDesk: boolean
+}): { subject: string; html: string } {
+  const desk = data.isJobDesk ? 'Jobcoaching' : 'Freiwilligenarbeit'
+  const from =
+    data.source === 'CLIENT'
+      ? `eine Person aus den ${escapeHtml(BRAND.clientTermPlural)}`
+      : 'eine Partnerorganisation über ihren Link'
+  const subject = `[${BRAND.productName}] Neuer Platz zur Prüfung: ${data.listingTitle}`
+  const url = `${getAppUrl()}/opportunities/${encodeURIComponent(data.listingId)}`
+  const html = `
+    <h2 style="${STYLES.header}">Neuer Platz zur Prüfung</h2>
+    <p style="${STYLES.paragraph}">
+      <strong>${escapeHtml(data.listingTitle)}</strong> wurde von ${from} gemeldet und wartet
+      als Entwurf auf die Prüfung (${desk}). Bewilligungsweg und Veröffentlichung entscheidet
+      eine Fachperson.
+    </p>
+    <p style="${STYLES.paragraph}"><a href="${url}">${url}</a></p>
+    ${emailFooter()}
+  `
+  return { subject, html }
+}
+
+/**
  * Insurances and permits running out — a POINTER, never the facts themselves.
  *
  * Who may read a client fact is decided per person by `mayReadFact`: an
@@ -527,5 +586,32 @@ export function renewalReminder(
     ${emailFooter()}
   `
 
+  return { subject, html }
+}
+
+// -- S4 community: tandem volunteers --
+
+/**
+ * A vetted volunteer's account is ready. The claim link is their way in; the
+ * raw token travels ONLY inside `link`. Nothing about any client is in it.
+ */
+export function tandemVolunteerWelcomeEmail(data: { firstName: string; link: string }): {
+  subject: string
+  html: string
+} {
+  const subject = `Ihr Tandem-Zugang — ${BRAND.productName}`
+  const html = `
+    <h2 style="${STYLES.header}">Willkommen, ${escapeHtml(data.firstName)}</h2>
+    <p style="${STYLES.paragraph}">
+      Danke für Ihr Engagement. Ihr Zugang ist bereit: Dort sehen Sie Tandem-Vorschläge
+      und können zusagen oder ablehnen. Nichts wird geteilt, bevor beide Seiten zugesagt haben.
+    </p>
+    <p style="${STYLES.paragraph}">
+      <a href="${data.link}" style="display: inline-block; background-color: ${EMAIL_COLORS.info}; color: ${EMAIL_COLORS.onAccent}; text-decoration: none; padding: 12px 28px; border-radius: 6px; ${FONT} font-size: 14px; font-weight: 600;">
+        Zugang einrichten
+      </a>
+    </p>
+    ${emailFooter()}
+  `
   return { subject, html }
 }

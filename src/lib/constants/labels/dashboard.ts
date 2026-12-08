@@ -189,6 +189,7 @@ export const DASHBOARD_LABELS = {
   actionOpenVolunteering: 'Freiwilligenarbeit öffnen',
   actionViewStats: 'Statistiken ansehen',
   actionOpenHousing: 'Wohnungen öffnen',
+  actionOpenInspections: 'Meine Inspektionen öffnen',
 
   /** Names what the hero block is, now that it is no longer a coloured slab. */
   heroEyebrow: 'Als Nächstes',

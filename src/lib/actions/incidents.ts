@@ -19,6 +19,19 @@ import { determineEntryStage } from '@/lib/governance/escalation'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
+import {
+  assertInWorld,
+  residentInWorld,
+  unitIdInWorld,
+  WorldMismatchError,
+  type WorldViewer,
+} from '@/lib/simulation/world'
+
+// Two worlds: an incident belongs to its flat's world. Every write checks the
+// flat (and any named resident) is of the acting user's world, and every
+// update matches only incidents of that world; reads list only that world.
+// The world is always the SIGNED-IN user's — a Server Action never trusts a
+// world passed in by its caller.
 
 // Simple schema for clearing follow-up
 const ClearFollowUpSchema = z.object({
@@ -28,6 +41,10 @@ const ClearFollowUpSchema = z.object({
 export async function createIncident(formData: FormData): Promise<void> {
   const user = await requirePermission('incidents:write')
   const data = validateFormData(IncidentInputSchema, formData)
+  await assertInWorld(user, {
+    housingUnitIds: [data.housingUnitId],
+    residentIds: [data.reportedById, data.subjectId],
+  })
   let incidentId: string
 
   try {
@@ -87,7 +104,7 @@ export async function resolveIncident(formData: FormData): Promise<void> {
         resolvedAt: new Date(),
         resolution,
       })
-      .where(eq(incident.id, incidentId))
+      .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id })
     // Prisma threw when the incident was missing — keep that error path
     if (!updated) throw new Error(ERROR_MESSAGES.INCIDENT_RESOLVE_ERROR)
@@ -116,7 +133,7 @@ export async function updateMediationTime(formData: FormData): Promise<void> {
     const [updated] = await db
       .update(incident)
       .set({ mediationMinutes })
-      .where(eq(incident.id, incidentId))
+      .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id })
     // Prisma threw when the incident was missing — keep that error path
     if (!updated) throw new Error(ERROR_MESSAGES.INCIDENT_UPDATE_MEDIATION_ERROR)
@@ -145,7 +162,11 @@ export interface ResidentIncidentStats {
 }
 
 export async function getResidentIncidentStats(residentId: string): Promise<ResidentIncidentStats> {
-  await requirePermission('incidents:read')
+  const user = await requirePermission('incidents:read')
+  // A resident of the other world has no incidents as far as this viewer knows.
+  if (!(await residentInWorld(user, residentId))) {
+    return { reported: 0, asSubject: 0, involved: 0, total: 0 }
+  }
   const [reported, asSubject, involved] = await Promise.all([
     db.$count(incident, eq(incident.reportedById, residentId)),
     db.$count(incident, eq(incident.subjectId, residentId)),
@@ -177,9 +198,12 @@ export async function getResidentIncidentStats(residentId: string): Promise<Resi
 }
 
 export async function getHousingUnitIncidentHistory(housingUnitId: string) {
-  await requirePermission('incidents:read')
+  const user = await requirePermission('incidents:read')
   const incidents = await db.query.incident.findMany({
-    where: eq(incident.housingUnitId, housingUnitId),
+    where: and(
+      eq(incident.housingUnitId, housingUnitId),
+      unitIdInWorld(user, incident.housingUnitId),
+    ),
     with: {
       reportedBy: { columns: { id: true, code: true } },
       subject: { columns: { id: true, code: true } },
@@ -211,6 +235,11 @@ export async function getHousingUnitIncidentHistory(housingUnitId: string) {
 export async function addFollowUp(formData: FormData): Promise<void> {
   const user = await requirePermission('incidents:write')
   const data = validateFormData(FollowUpInputSchema, formData)
+  const target = await db.query.incident.findFirst({
+    where: and(eq(incident.id, data.incidentId), unitIdInWorld(user, incident.housingUnitId)),
+    columns: { id: true },
+  })
+  if (!target) throw new WorldMismatchError()
 
   try {
     // Create the follow-up record
@@ -256,10 +285,10 @@ export async function addFollowUp(formData: FormData): Promise<void> {
 }
 
 export async function getIncidentWithFollowUps(incidentId: string) {
-  await requirePermission('incidents:read')
+  const user = await requirePermission('incidents:read')
   return (
     (await db.query.incident.findFirst({
-      where: eq(incident.id, incidentId),
+      where: and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)),
       with: {
         housingUnit: true,
         reportedBy: true,
@@ -275,8 +304,14 @@ export async function getIncidentWithFollowUps(incidentId: string) {
   )
 }
 
-export async function getIncidentsNeedingFollowUp() {
-  await requirePermission('incidents:read')
+/**
+ * The follow-up triage, for the signed-in user's world. `_viewer` is accepted
+ * so callers can say whose queue they mean, but the world is always taken from
+ * the session: this is a Server Action, and its arguments come from the client.
+ */
+export async function getIncidentsNeedingFollowUp(_viewer?: WorldViewer | null) {
+  const user = await requirePermission('incidents:read')
+  const inWorld = unitIdInWorld(user, incident.housingUnitId)
   const now = new Date()
   const tomorrow = new Date(now)
   tomorrow.setDate(tomorrow.getDate() + 1)
@@ -285,7 +320,7 @@ export async function getIncidentsNeedingFollowUp() {
 
   // Get overdue incidents (follow-up date passed but not resolved)
   const overdue = await db.query.incident.findMany({
-    where: and(isNull(incident.resolvedAt), lt(incident.nextFollowUpDate, now)),
+    where: and(inWorld, isNull(incident.resolvedAt), lt(incident.nextFollowUpDate, now)),
     with: {
       housingUnit: true,
       subject: true,
@@ -297,6 +332,7 @@ export async function getIncidentsNeedingFollowUp() {
   // Get incidents due today/tomorrow
   const dueSoon = await db.query.incident.findMany({
     where: and(
+      inWorld,
       isNull(incident.resolvedAt),
       gte(incident.nextFollowUpDate, now),
       lte(incident.nextFollowUpDate, tomorrow),
@@ -312,6 +348,7 @@ export async function getIncidentsNeedingFollowUp() {
   // Get incidents with urgent priority regardless of date
   const urgent = await db.query.incident.findMany({
     where: and(
+      inWorld,
       isNull(incident.resolvedAt),
       inArray(incident.followUpPriority, ['URGENT', 'HIGH']),
       gte(incident.nextFollowUpDate, tomorrow), // Not already in dueSoon
@@ -351,7 +388,7 @@ export async function clearFollowUpReminder(formData: FormData): Promise<void> {
         nextFollowUpDate: null,
         followUpPriority: null,
       })
-      .where(eq(incident.id, incidentId))
+      .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id })
     // Prisma threw when the incident was missing — keep that error path
     if (!updated) throw new Error(ERROR_MESSAGES.REMINDER_DELETE_ERROR)

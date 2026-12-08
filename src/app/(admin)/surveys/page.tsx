@@ -18,7 +18,8 @@ export const dynamic = 'force-dynamic'
 export default async function SurveysPage() {
   const viewer = await requirePermission('surveys:read')
   const canWrite = hasPermission(viewer, 'surveys:write')
-  const surveys = await listSurveys()
+  // Only surveys of the viewer's world (a survey is its author's).
+  const surveys = await listSurveys(viewer)
 
   const newButton = canWrite ? (
     <ButtonLink href="/surveys/new" variant="secondary">

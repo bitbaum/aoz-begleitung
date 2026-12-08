@@ -11,20 +11,43 @@ import type { MockedFunction } from 'vitest'
 import { marketplacePost } from '@/lib/db'
 import { and, eq, inArray } from 'drizzle-orm'
 import { getPortalAuth } from '@/lib/portal-auth'
+import { getCurrentUser } from '@/lib/auth'
 import {
   claimMarketplacePost,
   createMarketplacePost,
   deleteMarketplacePost,
+  hideMarketplacePost,
   listMyMarketplacePosts,
   listPortalMarketplacePosts,
+  listStaffMarketplacePosts,
   releaseMarketplaceClaim,
+  renewMarketplacePost,
   reopenMarketplacePost,
+  reportMarketplacePost,
 } from '../marketplace'
+
+const brandFeatures = vi.hoisted(() => ({ marketplaceSales: true }))
+vi.mock('@/lib/config/brand', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/config/brand')>()
+  return {
+    ...actual,
+    BRAND: {
+      ...actual.BRAND,
+      features: new Proxy(actual.BRAND.features, {
+        get: (target, prop) =>
+          prop === 'marketplaceSales' ? brandFeatures.marketplaceSales : Reflect.get(target, prop),
+      }),
+    },
+  }
+})
 
 const mockFindFirst = vi.fn()
 const mockFindMany = vi.fn()
 // Receives the insert payload of db.insert(...).values(payload).
 const mockInsert = vi.fn()
+// The viewer's own world and building, read by loadMarketplaceViewer.
+const mockResidentFindFirst = vi.fn()
+const mockUnitFindFirst = vi.fn()
 // Receives (set payload, where expression) of a plain awaited update.
 const mockUpdate = vi.fn()
 // Receives (set payload, where expression) of an update awaited via .returning();
@@ -41,9 +64,21 @@ vi.mock('@/lib/db', async () => ({
         findFirst: (...a: unknown[]) => mockFindFirst(...a),
         findMany: (...a: unknown[]) => mockFindMany(...a),
       },
+      resident: { findFirst: (...a: unknown[]) => mockResidentFindFirst(...a) },
+      housingUnit: { findFirst: (...a: unknown[]) => mockUnitFindFirst(...a) },
     },
     insert: vi.fn(() => ({
-      values: (v: unknown): Promise<unknown> => Promise.resolve(mockInsert(v)),
+      values: (v: unknown) => {
+        const recorded = Promise.resolve(mockInsert(v))
+        return {
+          then: (
+            resolve: (value: unknown) => unknown,
+            reject: (reason: unknown) => unknown,
+          ): Promise<unknown> => recorded.then(resolve, reject),
+          returning: (): Promise<unknown[]> => recorded.then(() => [{ id: 'new-post' }]),
+          onConflictDoNothing: (): Promise<unknown> => recorded,
+        }
+      },
     })),
     update: vi.fn(() => ({
       set: (v: unknown) => ({
@@ -69,6 +104,7 @@ vi.mock('@/lib/portal-auth', async () => ({ getPortalAuth: vi.fn() }))
 vi.mock('@/lib/auth', async () => ({ getCurrentUser: vi.fn() }))
 
 const mockAuth = getPortalAuth as MockedFunction<typeof getPortalAuth>
+const mockStaff = getCurrentUser as MockedFunction<typeof getCurrentUser>
 
 const ME = 'resident-me'
 const OTHER = 'resident-other'
@@ -99,11 +135,17 @@ function row(overrides: Record<string, unknown> = {}) {
     contactNote: 'Zimmer 2, abends',
     hiddenByStaff: false,
     hiddenReason: null,
-    housingUnit: { id: MY_UNIT, code: 'DEMO-1' },
-    postedBy: { code: 'RES-AAA', displayName: 'Yasmin' },
+    housingUnit: { id: MY_UNIT, code: 'DEMO-1', buildingCode: 'HAUS-A' },
+    postedBy: { code: 'RES-AAA', displayName: 'Yasmin', isSimulated: false },
     claimedBy: null,
     postedById: OTHER,
     claimedById: null,
+    reach: 'ORGANISATION',
+    expiresAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+    priceChf: null,
+    swapWish: null,
+    claimContactNote: null,
+    photos: [],
     ...overrides,
   }
 }
@@ -111,6 +153,9 @@ function row(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   vi.clearAllMocks()
   signedInAsMe()
+  brandFeatures.marketplaceSales = true
+  mockResidentFindFirst.mockResolvedValue({ isSimulated: false })
+  mockUnitFindFirst.mockResolvedValue({ buildingCode: 'HAUS-A' })
 })
 
 describe('claiming', () => {
@@ -118,13 +163,7 @@ describe('claiming', () => {
     // Nothing stopped this, and the result was a listing marked "Übernommen
     // von <the person who wrote it>": off the open board, unreachable by
     // anyone who actually wanted it, and indistinguishable from a real match.
-    mockFindFirst.mockResolvedValue({
-      id: 'post-1',
-      status: 'OPEN',
-      hiddenByStaff: false,
-      postedById: ME,
-      claimedById: null,
-    })
+    mockFindFirst.mockResolvedValue(row({ postedById: ME }))
 
     const result = await claimMarketplacePost(form({ id: 'post-1' }))
 
@@ -133,49 +172,50 @@ describe('claiming', () => {
   })
 
   it('claims somebody else’s open post', async () => {
-    mockFindFirst.mockResolvedValue({
-      id: 'post-1',
-      status: 'OPEN',
-      hiddenByStaff: false,
-      postedById: OTHER,
-      claimedById: null,
-    })
+    mockFindFirst.mockResolvedValue(row())
     mockUpdateReturning.mockResolvedValue([{ id: 'post-1' }])
 
-    const result = await claimMarketplacePost(form({ id: 'post-1' }))
+    const result = await claimMarketplacePost(form({ id: 'post-1', claimContactNote: 'Zimmer 7' }))
 
     expect(result.success).toBe(true)
     // Conditional on still being OPEN, so two people pressing at the same
     // moment produce one winner rather than a silent overwrite.
     expect(mockUpdateReturning).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'CLAIMED', claimedById: ME }),
+      // The claimer's own note travels with the claim, for the poster to read.
+      expect.objectContaining({ status: 'CLAIMED', claimedById: ME, claimContactNote: 'Zimmer 7' }),
       and(eq(marketplacePost.id, 'post-1'), eq(marketplacePost.status, 'OPEN')),
     )
   })
 
   it('loses the race rather than overwriting the winner', async () => {
-    mockFindFirst.mockResolvedValue({
-      id: 'post-1',
-      status: 'OPEN',
-      hiddenByStaff: false,
-      postedById: OTHER,
-      claimedById: null,
-    })
+    mockFindFirst.mockResolvedValue(row())
     mockUpdateReturning.mockResolvedValue([])
 
     expect((await claimMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
   })
 
   it('refuses a post staff have hidden', async () => {
-    mockFindFirst.mockResolvedValue({
-      id: 'post-1',
-      status: 'OPEN',
-      hiddenByStaff: true,
-      postedById: OTHER,
-      claimedById: null,
-    })
+    mockFindFirst.mockResolvedValue(row({ hiddenByStaff: true }))
 
     expect((await claimMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
+  })
+
+  it('refuses a post outside the reader’s reach, even by guessing its id', async () => {
+    mockFindFirst.mockResolvedValue(
+      row({ reach: 'UNIT', housingUnit: { id: 'unit-x', code: 'X', buildingCode: 'HAUS-A' } }),
+    )
+
+    expect((await claimMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
+    expect(mockUpdateReturning).not.toHaveBeenCalled()
+  })
+
+  it('refuses a post from the other world', async () => {
+    mockFindFirst.mockResolvedValue(
+      row({ postedBy: { code: 'KL-SIM1', displayName: 'Sim', isSimulated: true } }),
+    )
+
+    expect((await claimMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
+    expect(mockUpdateReturning).not.toHaveBeenCalled()
   })
 })
 
@@ -194,7 +234,13 @@ describe('backing out', () => {
 
     expect(result.success).toBe(true)
     expect(mockUpdate).toHaveBeenCalledWith(
-      { status: 'OPEN', claimedById: null, claimedAt: null },
+      expect.objectContaining({
+        status: 'OPEN',
+        claimedById: null,
+        claimedAt: null,
+        claimContactNote: null,
+        expiresAt: expect.any(Date),
+      }),
       eq(marketplacePost.id, 'post-1'),
     )
   })
@@ -405,5 +451,208 @@ describe('your own posts, for the dashboard', () => {
 
     await expect(listMyMarketplacePosts()).resolves.toEqual([])
     expect(mockFindMany).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * The money rule (owner decision 2026-12-08): own goods may be sold, services
+ * never carry a price. Refused — not dropped — so the person learns why.
+ */
+describe('selling and the money rule', () => {
+  it('keeps a whole-franc price on a sale, with a fresh 30-day lifetime', async () => {
+    const result = await createMarketplacePost(
+      form({ title: 'Velo', description: 'Gut', kind: 'SELL', category: 'BIKES', priceChf: '60' }),
+    )
+
+    expect(result).toMatchObject({ success: true, id: 'new-post' })
+    const [payload] = mockInsert.mock.calls[0]
+    expect(payload).toMatchObject({ kind: 'SELL', priceChf: 60, reach: 'ORGANISATION' })
+    const days = (payload.expiresAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000)
+    expect(Math.round(days)).toBe(30)
+  })
+
+  it('refuses a price on a service', async () => {
+    const result = await createMarketplacePost(
+      form({ title: 'Putzen', description: 'x', kind: 'OFFER_HELP', priceChf: '20' }),
+    )
+
+    expect(result).toMatchObject({ success: false, code: 'PRICE_NOT_ALLOWED' })
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('refuses a price above the cap', async () => {
+    const result = await createMarketplacePost(
+      form({ title: 'Sofa', description: 'x', kind: 'SELL', priceChf: '900' }),
+    )
+
+    expect(result).toMatchObject({ success: false, code: 'PRICE_INVALID' })
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('refuses any sale while the operator has switched sales off', async () => {
+    brandFeatures.marketplaceSales = false
+
+    const result = await createMarketplacePost(
+      form({ title: 'Sofa', description: 'x', kind: 'SELL' }),
+    )
+
+    expect(result).toMatchObject({ success: false, code: 'SALES_OFF' })
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('keeps a swap wish only on a swap, and the chosen reach', async () => {
+    await createMarketplacePost(
+      form({
+        title: 'Pfanne',
+        description: 'x',
+        kind: 'SWAP',
+        swapWish: 'Topf',
+        reach: 'BUILDING',
+      }),
+    )
+    await createMarketplacePost(
+      form({
+        title: 'Pfanne',
+        description: 'x',
+        kind: 'GIVE_AWAY',
+        swapWish: 'Topf',
+        reach: 'MARS',
+      }),
+    )
+
+    expect(mockInsert.mock.calls[0][0]).toMatchObject({ swapWish: 'Topf', reach: 'BUILDING' })
+    expect(mockInsert.mock.calls[1][0]).toMatchObject({ swapWish: null, reach: 'ORGANISATION' })
+  })
+})
+
+describe('reach and worlds on the board', () => {
+  it('never shows a real resident a simulated post, nor a persona a real one', async () => {
+    const simulated = { code: 'KL-SIM1', displayName: 'Sim', isSimulated: true }
+    const elsewhere = { id: 'unit-x', code: 'X', buildingCode: 'HAUS-X' }
+    mockFindMany.mockResolvedValue([
+      row({ id: 'real', housingUnit: elsewhere }),
+      row({ id: 'sim', housingUnit: elsewhere, postedBy: simulated }),
+    ])
+
+    const real = await listPortalMarketplacePosts()
+    expect(real?.open.map((post) => post.id)).toEqual(['real'])
+
+    mockResidentFindFirst.mockResolvedValue({ isSimulated: true })
+    const persona = await listPortalMarketplacePosts()
+    expect(persona?.open.map((post) => post.id)).toEqual(['sim'])
+  })
+
+  it('shows a building post to the same building only, and hides expired ones', async () => {
+    mockFindMany.mockResolvedValue([
+      row({
+        id: 'same-building',
+        reach: 'BUILDING',
+        housingUnit: { id: 'u2', code: 'U2', buildingCode: 'HAUS-A' },
+      }),
+      row({
+        id: 'other-building',
+        reach: 'BUILDING',
+        housingUnit: { id: 'u3', code: 'U3', buildingCode: 'HAUS-B' },
+      }),
+      row({
+        id: 'expired',
+        housingUnit: { id: 'u4', code: 'U4', buildingCode: null },
+        expiresAt: new Date(Date.now() - 1000),
+      }),
+    ])
+
+    const result = await listPortalMarketplacePosts()
+
+    expect(result?.open.map((post) => post.id)).toEqual(['same-building'])
+  })
+
+  it('gives the poster the claimer’s note, and nobody else', async () => {
+    mockFindMany.mockResolvedValue([
+      row({
+        id: 'mine',
+        postedById: ME,
+        status: 'CLAIMED',
+        claimedById: OTHER,
+        claimContactNote: 'Zi 9',
+      }),
+      row({ id: 'theirs', status: 'OPEN', claimContactNote: 'Zi 9' }),
+    ])
+
+    const result = await listPortalMarketplacePosts()
+    const byId = Object.fromEntries((result?.own ?? []).map((post) => [post.id, post]))
+
+    expect(byId['mine'].claimContactNote).toBe('Zi 9')
+    expect(byId['theirs'].claimContactNote).toBeNull()
+  })
+})
+
+describe('staff moderation', () => {
+  it('lists only the staff member’s own world, reported posts first', async () => {
+    mockStaff.mockResolvedValue({ id: 'staff-1', role: 'ADMIN', isSimulated: false } as never)
+    mockFindMany.mockResolvedValue([
+      row({ id: 'quiet' }),
+      row({
+        id: 'reported',
+        reports: [{ reason: 'PAID_WORK', note: null, createdAt: new Date(), resolvedAt: null }],
+      }),
+      row({ id: 'sim', postedBy: { code: 'KL-SIM1', displayName: 'Sim', isSimulated: true } }),
+    ])
+
+    const posts = await listStaffMarketplacePosts()
+
+    expect(posts.map((post) => post.id)).toEqual(['reported', 'quiet'])
+    expect(posts[0].openReportCount).toBe(1)
+  })
+
+  it('hiding a post answers its open reports', async () => {
+    mockStaff.mockResolvedValue({ id: 'staff-1', role: 'ADMIN', isSimulated: false } as never)
+    mockUpdateReturning.mockResolvedValue([{ id: 'post-1' }])
+
+    await hideMarketplacePost(form({ id: 'post-1', reason: 'Bezahlte Arbeit' }))
+
+    expect(mockUpdateReturning).toHaveBeenCalledWith(
+      { hiddenByStaff: true, hiddenReason: 'Bezahlte Arbeit' },
+      eq(marketplacePost.id, 'post-1'),
+    )
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ resolvedAt: expect.any(Date), resolvedById: 'staff-1' }),
+      expect.anything(),
+    )
+  })
+})
+
+describe('reporting and renewing', () => {
+  it('files a report on a post the reader can see', async () => {
+    mockFindFirst.mockResolvedValue(row())
+
+    const result = await reportMarketplacePost(form({ id: 'post-1', reason: 'PAID_WORK' }))
+
+    expect(result.success).toBe(true)
+    expect(mockInsert).toHaveBeenCalledWith(
+      expect.objectContaining({ postId: 'post-1', reporterId: ME, reason: 'PAID_WORK' }),
+    )
+  })
+
+  it('refuses a report on one’s own post, or with no real reason', async () => {
+    mockFindFirst.mockResolvedValue(row({ postedById: ME }))
+    expect((await reportMarketplacePost(form({ id: 'post-1', reason: 'SPAM' }))).success).toBe(
+      false,
+    )
+    expect((await reportMarketplacePost(form({ id: 'post-1', reason: 'BORED' }))).success).toBe(
+      false,
+    )
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('renews only the poster’s own open post', async () => {
+    mockFindFirst.mockResolvedValue({ id: 'post-1', status: 'OPEN', postedById: OTHER })
+    expect((await renewMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
+
+    mockFindFirst.mockResolvedValue({ id: 'post-1', status: 'OPEN', postedById: ME })
+    expect((await renewMarketplacePost(form({ id: 'post-1' }))).success).toBe(true)
+    expect(mockUpdate).toHaveBeenCalledWith(
+      { expiresAt: expect.any(Date) },
+      eq(marketplacePost.id, 'post-1'),
+    )
   })
 })

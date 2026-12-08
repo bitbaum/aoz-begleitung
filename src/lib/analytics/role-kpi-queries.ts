@@ -15,12 +15,15 @@
  * whole real population instead: for them these are pilot numbers, not a
  * personal scorecard.
  *
- * Unclaimed placeholder profiles never count, in either case. @see ./real-data.ts
+ * Unclaimed placeholder profiles never count, in either case, and neither does
+ * the other world: real staff count real clients, a /demo persona simulated
+ * ones. @see ./real-data.ts
  */
 
 import { and, eq, inArray } from 'drizzle-orm'
 import { careAssignment, db, resident } from '@/lib/db'
 import { loadPlaceholderScope } from './real-data'
+import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import {
   computeJobKpis,
@@ -34,8 +37,10 @@ import { residentName } from '@/lib/utils/resident-name'
 
 export interface RoleKpiRequest {
   domain: CareRoleId
-  /** null = every real resident (a viewer whose reach is all domains). */
+  /** null = every resident of the viewer's world (a viewer whose reach is all domains). */
   staffId: string | null
+  /** Whose world to count. */
+  viewer: WorldViewer | null | undefined
 }
 
 /**
@@ -46,7 +51,7 @@ export interface RoleKpiRequest {
  * letting the job and volunteering sets ask for different columns.
  */
 async function caseloadResidentIds(request: RoleKpiRequest): Promise<string[]> {
-  const scope = await loadPlaceholderScope()
+  const scope = await loadPlaceholderScope(request.viewer)
 
   if (request.staffId) {
     const rows = await db.query.careAssignment.findMany({
@@ -59,7 +64,10 @@ async function caseloadResidentIds(request: RoleKpiRequest): Promise<string[]> {
     return rows.map((r) => r.residentId).filter((id) => !scope.residentIds.has(id))
   }
 
-  const rows = await db.query.resident.findMany({ columns: { id: true } })
+  const rows = await db.query.resident.findMany({
+    where: residentWorldFilter(request.viewer),
+    columns: { id: true },
+  })
   return rows.map((r) => r.id).filter((id) => !scope.residentIds.has(id))
 }
 

@@ -15,6 +15,7 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES, QUERY_LIMITS } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { assertInWorld, unitIdInWorld } from '@/lib/simulation/world'
 
 /**
  * These used to check `requireStaffAuth()` — signed in, nothing more — while
@@ -22,10 +23,18 @@ import { requirePermission } from '@/lib/auth'
  * boundary: guarding the page and leaving the action open just means the hole
  * needs one more step to reach. Verified in production 2026-08-31 that a role
  * without either maintenance permission was offered every one of these buttons.
+ *
+ * Two worlds: a ticket belongs to its flat's world. Creating one checks the
+ * flat and reporter are of the acting user's world; updates match only that
+ * world's tickets (an other-world id behaves like an unknown one).
  */
 export async function createMaintenanceRequest(formData: FormData): Promise<void> {
   const user = await requirePermission('maintenance:write')
   const data = validateFormData(MaintenanceRequestInputSchema, formData)
+  await assertInWorld(user, {
+    housingUnitIds: [data.housingUnitId],
+    residentIds: [data.reportedById],
+  })
 
   try {
     const [request] = await db
@@ -92,7 +101,12 @@ export async function updateMaintenanceStatus(formData: FormData): Promise<void>
     const [request] = await db
       .update(maintenanceRequest)
       .set(updateData)
-      .where(eq(maintenanceRequest.id, data.requestId))
+      .where(
+        and(
+          eq(maintenanceRequest.id, data.requestId),
+          unitIdInWorld(user, maintenanceRequest.housingUnitId),
+        ),
+      )
       .returning({ housingUnitId: maintenanceRequest.housingUnitId })
     // Prisma threw when the request was missing — keep that error path
     if (!request) throw new Error(ERROR_MESSAGES.MAINTENANCE_STATUS_UPDATE_ERROR)
@@ -128,7 +142,12 @@ export async function assignMaintenanceRequest(formData: FormData): Promise<void
         assignedTo,
         assignedAt: new Date(),
       })
-      .where(eq(maintenanceRequest.id, requestId))
+      .where(
+        and(
+          eq(maintenanceRequest.id, requestId),
+          unitIdInWorld(user, maintenanceRequest.housingUnitId),
+        ),
+      )
       .returning({ housingUnitId: maintenanceRequest.housingUnitId })
     // Prisma threw when the request was missing — keep that error path
     if (!request) throw new Error(ERROR_MESSAGES.MAINTENANCE_ASSIGN_ERROR)
@@ -151,15 +170,17 @@ export async function assignMaintenanceRequest(formData: FormData): Promise<void
 }
 
 export async function getMaintenanceStats() {
-  await requirePermission('maintenance:read')
+  const user = await requirePermission('maintenance:read')
+  const inWorld = unitIdInWorld(user, maintenanceRequest.housingUnitId)
   const [open, assigned, inProgress, onHold, completedThisMonth] = await Promise.all([
-    db.$count(maintenanceRequest, eq(maintenanceRequest.status, 'OPEN')),
-    db.$count(maintenanceRequest, eq(maintenanceRequest.status, 'ASSIGNED')),
-    db.$count(maintenanceRequest, eq(maintenanceRequest.status, 'IN_PROGRESS')),
-    db.$count(maintenanceRequest, eq(maintenanceRequest.status, 'ON_HOLD')),
+    db.$count(maintenanceRequest, and(inWorld, eq(maintenanceRequest.status, 'OPEN'))),
+    db.$count(maintenanceRequest, and(inWorld, eq(maintenanceRequest.status, 'ASSIGNED'))),
+    db.$count(maintenanceRequest, and(inWorld, eq(maintenanceRequest.status, 'IN_PROGRESS'))),
+    db.$count(maintenanceRequest, and(inWorld, eq(maintenanceRequest.status, 'ON_HOLD'))),
     db.$count(
       maintenanceRequest,
       and(
+        inWorld,
         eq(maintenanceRequest.status, 'COMPLETED'),
         gte(maintenanceRequest.completedAt, new Date(new Date().setDate(1))),
       ),
@@ -169,6 +190,7 @@ export async function getMaintenanceStats() {
   const urgent = await db.$count(
     maintenanceRequest,
     and(
+      inWorld,
       eq(maintenanceRequest.priority, 'URGENT'),
       inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED']),
     ),
@@ -186,9 +208,12 @@ export async function getMaintenanceStats() {
 }
 
 export async function getHousingUnitMaintenance(housingUnitId: string) {
-  await requirePermission('maintenance:read')
+  const user = await requirePermission('maintenance:read')
   return db.query.maintenanceRequest.findMany({
-    where: eq(maintenanceRequest.housingUnitId, housingUnitId),
+    where: and(
+      eq(maintenanceRequest.housingUnitId, housingUnitId),
+      unitIdInWorld(user, maintenanceRequest.housingUnitId),
+    ),
     with: {
       spot: true,
       reportedBy: { columns: { id: true, code: true } },

@@ -42,8 +42,6 @@ export interface BrandFeatures {
   householdVotes: boolean
   /** Pin chores / expenses / apartment on the portal tab bar. */
   householdPrimaryNav: boolean
-  /** Code-first login (printed/SMS code). Email stays available as the other door. */
-  codeFirstLogin: boolean
   /** Open matching in compact Top-3 mode. */
   matchingFastDefault: boolean
   /**
@@ -81,36 +79,41 @@ export interface BrandFeatures {
    * settings form would still write pilot fields nothing renders.
    */
   pilotMeasurement: boolean
+  /**
+   * Residents may SELL their own second-hand goods on the marketplace, with a
+   * small whole-franc price. Services never carry a price either way
+   * (@see lib/config/marketplace.ts). ON for both presets; an operator whose
+   * setting cannot have any money on the board switches it off and the SELL
+   * kind disappears from the form and is refused on write.
+   */
+  marketplaceSales: boolean
 }
 
 const AOZ_FEATURES: BrandFeatures = {
   householdMoney: false,
   householdVotes: false,
   householdPrimaryNav: false,
-  // Email and password open first. A code is still a valid door — every issued
-  // code keeps working and the toggle is one tap away — but leading with a
-  // form that demands a string nobody can guess makes the product look shut to
-  // anyone arriving without a piece of paper.
-  codeFirstLogin: false,
   matchingFastDefault: true,
   // See the field docs: a public identity-minting door into a database of
   // asylum seekers' records is not a feature this brand may have.
   selfServeHousehold: false,
   // The AOZ pilot is judged on these numbers. @see CLAUDE.md "Measuring Success"
   pilotMeasurement: true,
+  // Owner decision 2026-12-08: selling one's own belongings is a private sale.
+  marketplaceSales: true,
 }
 
 const WG_FEATURES: BrandFeatures = {
   householdMoney: true,
   householdVotes: true,
   householdPrimaryNav: true,
-  codeFirstLogin: false,
   matchingFastDefault: false,
   // A WG deployment IS one flat, and the person signing up lives in it. This
   // is what makes the product usable without an administrator to issue codes.
   selfServeHousehold: true,
   // There is no pilot in a real WG, and no baseline month to compare against.
   pilotMeasurement: false,
+  marketplaceSales: true,
 }
 
 export interface Brand {

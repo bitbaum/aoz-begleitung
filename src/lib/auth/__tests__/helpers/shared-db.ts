@@ -47,7 +47,7 @@ export async function openSharedDb(holder: { db: unknown }): Promise<PGlite> {
 /** Dual, code-only, password-only and invited people, then the real import. */
 export async function seedAndImport(pg: PGlite): Promise<void> {
   await pg.exec(`TRUNCATE users, accounts, sessions, verifications, passkeys, two_factors,
-    "AccountIdentity", "Account", "User", "Resident", "ClaimInvite" CASCADE`)
+    "AccountIdentity", "Account", "User", "Resident", "ClaimInvite", "ResidentClaimInvite" CASCADE`)
   await pg.exec(`
     INSERT INTO "User" (id, "updatedAt", name, code, active, "isSystemAdmin", "siteAccess") VALUES
       ('staff-dual', now(), 'Synthetic dual', 'AOZ-SYNTHETIC1', true, true, 'ALL_UNITS'),
@@ -83,3 +83,24 @@ export const cookieOf = (response: Response) =>
     .getSetCookie()
     .map((c) => c.split(';')[0])
     .join('; ')
+
+/**
+ * A personal claim link for a staff or resident identity, open for a day —
+ * since login codes were retired (2026-12) the only way a real person is
+ * attached to an existing profile.
+ */
+export async function insertClaimLink(
+  pg: PGlite,
+  side: 'staff' | 'resident',
+  actorId: string,
+  token: string,
+): Promise<void> {
+  const { hashClaimToken } = await import('@/lib/auth/claim-invites')
+  const table = side === 'staff' ? '"ClaimInvite"' : '"ResidentClaimInvite"'
+  const column = side === 'staff' ? '"userId"' : '"residentId"'
+  await pg.query(
+    `INSERT INTO ${table} (id, "tokenHash", ${column}, "expiresAt")
+     VALUES ($1, $2, $3, now() + interval '1 day')`,
+    [`link-${token}`, hashClaimToken(token), actorId],
+  )
+}

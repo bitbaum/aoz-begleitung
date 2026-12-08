@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { requirePermission } from '@/lib/auth'
+import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
@@ -19,6 +19,15 @@ import { mayAttachPeople, openSeats } from '@/lib/opportunities/pipeline'
 import { publishOpportunityFromDetail } from '@/lib/actions/opportunities'
 import { residentOptionLabel } from '@/lib/utils/resident-name'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { listingFeedback, listingSource } from '@/lib/data/board'
+import { PROGRAMME_LABELS, readProgramme } from '@/lib/config/programmes'
+import {
+  ListingFeedbackPanel,
+  ListingSourcePanel,
+  ListingTakenControl,
+} from '@/components/opportunities/ListingBoardPanels'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,7 +39,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const opportunity = await getOpportunityDetail(id)
+  const opportunity = await getOpportunityDetail(id, (await getCurrentUser()) ?? {})
   return { title: opportunity?.title ?? L.pageTitle }
 }
 
@@ -50,15 +59,24 @@ function Detail({ label, value }: { label: string; value: string | null | undefi
 
 export default async function OpportunityDetailPage({ params, searchParams }: Props) {
   const staff = await requirePermission('opportunities:read')
+  // Two worlds: the listing itself is shared REAL reference data, so only
+  // real staff edit, publish or mark it taken (`canEditListing`). Applicants
+  // are people and belong to the viewer's world: a /demo persona sees and
+  // manages only simulated applicants on it (`canWrite`).
   const canWrite = hasPermission(staff, 'opportunities:write')
+  const canEditListing = canWrite && !viewerWorld(staff)
   const { id } = await params
   const { error } = await searchParams
 
-  const opportunity = await getOpportunityDetail(id)
+  const opportunity = await getOpportunityDetail(id, staff)
   if (!opportunity) notFound()
 
-  const available =
-    canWrite && mayAttachPeople(opportunity.status) ? await residentsAvailableFor(id) : []
+  const [available, source, feedback] = await Promise.all([
+    canWrite && mayAttachPeople(opportunity.status) ? residentsAvailableFor(id, staff) : [],
+    listingSource(id, staff),
+    listingFeedback(id, staff),
+  ])
+  const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
   const free = openSeats(opportunity, stages)
   // Read WITH the kind: a paid job at the NONE default is "not yet settled",
@@ -74,7 +92,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         backHref="/opportunities"
         backLabel={L.detailBack}
         actions={
-          canWrite ? (
+          canEditListing ? (
             <>
               <ButtonLink href={`/opportunities/${id}/edit`} variant="outline">
                 {L.edit}
@@ -107,7 +125,22 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         <span className="numeric text-sm text-ui-muted">
           {free === null ? L.seatsUnknown : free === 0 ? L.seatsFull : `${free} ${L.seatsFree}`}
         </span>
+        {source ? (
+          <span className="chip chip-info">
+            {source.kind === 'CLIENT' ? B.chipFromClient : B.chipFromPartner}
+          </span>
+        ) : null}
       </div>
+
+      {/* Whether new people can still raise their hand. A published place
+          leaves the open board once it is taken. @see isOpenForNewPeople */}
+      {canEditListing && opportunity.status === 'PUBLISHED' ? (
+        <ListingTakenControl opportunityId={id} takenAt={opportunity.takenAt} full={free === 0} />
+      ) : null}
+
+      {source ? (
+        <ListingSourcePanel opportunityId={id} kind={opportunity.kind} source={source} />
+      ) : null}
 
       <section className="card">
         <SectionHeader title={L.sectionDetails} />
@@ -116,6 +149,20 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         </p>
         <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Detail label={L.organisation} value={opportunity.organisation} />
+          {opportunity.directoryEntry ? (
+            <div>
+              <dt className="eyebrow">{L.directoryEntry}</dt>
+              <dd className="mt-1 text-sm">
+                <Link
+                  href={`/directory?q=${encodeURIComponent(opportunity.directoryEntry.name)}#entry-${opportunity.directoryEntry.id}`}
+                  className="text-brand-primary hover:underline"
+                >
+                  {opportunity.directoryEntry.name}
+                  {opportunity.directoryEntry.town ? ` · ${opportunity.directoryEntry.town}` : ''}
+                </Link>
+              </dd>
+            </div>
+          ) : null}
           <Detail label={L.location} value={opportunity.location} />
           <Detail label={L.schedule} value={opportunity.schedule} />
           <Detail
@@ -124,7 +171,16 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
           />
           <Detail label={L.startsAt} value={formatDate(opportunity.startsAt)} />
           <Detail label={L.endsAt} value={formatDate(opportunity.endsAt)} />
+          <Detail label={B.programmeField} value={programme ? PROGRAMME_LABELS[programme] : null} />
         </dl>
+        {opportunity.typicalDay ? (
+          <div className="mt-5">
+            <p className="eyebrow">{B.typicalDayField}</p>
+            <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ui-text">
+              {opportunity.typicalDay}
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <section className="card">
@@ -159,6 +215,13 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
           </dl>
         </section>
       ) : null}
+
+      <ListingFeedbackPanel
+        opportunityId={id}
+        canWrite={canWrite}
+        checkIns={feedback.checkIns}
+        corrections={feedback.corrections}
+      />
 
       <section className="card">
         <SectionHeader

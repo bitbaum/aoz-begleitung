@@ -200,6 +200,16 @@ export const INTEGRATION_PRINCIPLES: IntegrationPrinciple[] = [
     // and the product was holding those and saying nothing about them.
     status: 'signal',
   },
+  {
+    id: 'stated-goals',
+    title: 'Genannte Ziele ernst nehmen',
+    claim:
+      'Stellen, die zu den selbst genannten Zielen passen, werden länger gehalten — Passung zur Präferenz ist ein Wirkprinzip von IPS.',
+    implication:
+      'Nennt eine Person im Laufbahnprofil, welche Arbeit sie sucht, und sagen alle laufenden Plätze selbst, dass sie hauptsächlich aus anderem bestehen, ist das ein Gesprächsanlass — kein Urteil über die Person.',
+    sourceIds: ['ips-supported-employment'],
+    status: 'signal',
+  },
 ]
 
 /**
@@ -230,6 +240,11 @@ export const JOB_SIGNAL_COPY = {
     title: 'Eintrag seit Wochen unverändert',
     action: 'Stand nachführen oder abschliessen.',
     principleId: 'early-contact',
+  },
+  GOAL_NOT_IN_CONTACT: {
+    title: 'Laufende Plätze passen nicht zum genannten Ziel',
+    action: 'Über das Ziel im Laufbahnprofil sprechen und passende Plätze suchen.',
+    principleId: 'stated-goals',
   },
 } as const
 

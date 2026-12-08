@@ -7,7 +7,7 @@
  */
 
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { OPPORTUNITY_KINDS, WORK_OPPORTUNITY_KINDS } from '@/lib/config/opportunities'
+import { JOB_DESK_KINDS, OPPORTUNITY_KINDS } from '@/lib/config/opportunities'
 import { hasPermission } from '@/lib/auth/role-policy'
 import {
   answerableOpportunityKinds,
@@ -40,13 +40,13 @@ const own = (role: string) => ({ role, scope: 'OWN_DOMAIN', isSystemAdmin: false
 
 describe('answerableOpportunityKinds', () => {
   it('gives a Jobcoach the job half', () => {
-    expect(answerableOpportunityKinds(own('JOBCOACH'))).toEqual(WORK_OPPORTUNITY_KINDS)
+    expect(answerableOpportunityKinds(own('JOBCOACH'))).toEqual(JOB_DESK_KINDS)
   })
 
   it('gives Freiwilligenarbeit everything that is not a job', () => {
     const kinds = answerableOpportunityKinds(own('FREIWILLIGENARBEIT'))
     expect(kinds.length).toBeGreaterThan(0)
-    for (const kind of kinds) expect(WORK_OPPORTUNITY_KINDS).not.toContain(kind)
+    for (const kind of kinds) expect(JOB_DESK_KINDS).not.toContain(kind)
   })
 
   it('together the two halves cover every kind — no request falls between them', () => {
@@ -72,12 +72,12 @@ describe('waitingApplications', () => {
 
 describe('the list and the badge share one WHERE', () => {
   const dialect = new PgDialect()
-  const render = () => dialect.sqlToQuery(waitingApplicationsWhere(WORK_OPPORTUNITY_KINDS)!)
+  const render = () => dialect.sqlToQuery(waitingApplicationsWhere(JOB_DESK_KINDS)!)
 
   it('narrows to the listing kinds this viewer answers', () => {
     const { sql, params } = render()
     expect(sql).toMatch(/"Opportunity"\."kind" in/i)
-    for (const kind of WORK_OPPORTUNITY_KINDS) expect(params).toContain(kind)
+    for (const kind of JOB_DESK_KINDS) expect(params).toContain(kind)
   })
 
   it('the Eingang list query carries that WHERE', async () => {

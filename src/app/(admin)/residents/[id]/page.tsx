@@ -47,7 +47,10 @@ import { getEntityAuditLog } from '@/lib/audit'
 import { clientFactsForDossier } from '@/lib/client-facts/dossier'
 import { seatsForClient } from '@/lib/client-facts/access'
 import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
+import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
+import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
+import { inViewerWorld } from '@/lib/simulation/world'
 import { getPlacementCheckIns } from '@/lib/actions'
 import {
   getStatusBadgeClass,
@@ -104,6 +107,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const canWriteIncidents = staff ? hasPermission(staff, 'incidents:write') : false
   const canWriteLearning = staff ? hasPermission(staff, 'learning:write') : false
   const canReadDocuments = staff ? hasPermission(staff, 'documents:read') : false
+  const canReadCareer = staff ? hasPermission(staff, 'career:read') : false
   const canWriteDocuments = staff ? hasPermission(staff, 'documents:write') : false
   const canReadOpportunities = staff ? hasPermission(staff, 'opportunities:read') : false
   // «Platz vorschlagen» — the same verb as «Person zuordnen» on a listing.
@@ -212,7 +216,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
       : Promise.resolve(null),
   ])
 
-  if (!resident) {
+  // Another world's file does not exist for this viewer. @see lib/simulation/world.ts
+  if (!resident || !inViewerWorld(staff, resident)) {
     notFound()
   }
 
@@ -404,6 +409,12 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {RESIDENT_DETAIL_LABELS.editBtn}
             </Link>
           )}
+          {/* The only way a real client takes over this profile since login
+              codes were retired: a personal, single-use link. Not for a
+              simulated profile — nobody is behind it. */}
+          {canWriteResidents && !resident.isSimulated && (
+            <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
+          )}
           {canWritePlacements && !currentPlacement && (
             <Link href={`/matching?resident=${resident.id}`} className="btn-primary">
               {RESIDENT_DETAIL_LABELS.placeBtn}
@@ -532,6 +543,10 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 records={resident.learningRecords}
                 canWrite={canWriteLearning}
               />
+
+              {/* What the client wrote about their own goals and work, under
+                  their consent. Checks its own access. @see lib/career/access.ts */}
+              {staff && canReadCareer && <CareerPanel residentId={resident.id} viewer={staff} />}
             </>
           )}
 

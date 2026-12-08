@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { db, housingUnit } from '@/lib/db'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { HousingFormFields, FormValidationUX } from '@/components/forms'
@@ -11,6 +11,7 @@ import { HousingDangerZone } from '@/components/housing/HousingDangerZone'
 import { HOUSING_EDIT_LABELS } from '@/lib/constants'
 import { HOUSING_STATUS_LABELS } from '@/lib/constants/labels/housing'
 import { requirePermission } from '@/lib/auth'
+import { unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Unterkunft bearbeiten' }
 
@@ -21,11 +22,12 @@ interface Props {
 }
 
 export default async function EditHousingPage({ params }: Props) {
-  await requirePermission('housing:write')
+  const viewer = await requirePermission('housing:write')
   const { id } = await params
 
+  // A unit of the other world answers 404, like an unknown id.
   const unit = await db.query.housingUnit.findFirst({
-    where: eq(housingUnit.id, id),
+    where: and(eq(housingUnit.id, id), unitWorldFilter(viewer)),
   })
 
   if (!unit) {

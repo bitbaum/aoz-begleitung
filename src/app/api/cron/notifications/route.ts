@@ -9,6 +9,12 @@
  * 4. House decisions whose discussion/voting window has elapsed, and conflict
  *    agreements whose review date passed without anyone checking them
  * 5. Insurances and permits crossing a renewal milestone
+ * 6. Personal mail (B9/B10): each client's own expiry reminder, in their
+ *    language, daily on the milestone days; and on Mondays (UTC) the weekly
+ *    digest per staff member. No timer of its own — it rides on this route's
+ *    existing daily 08:00 UTC timer on the box (loki install-app-crons.sh,
+ *    row `aoz-wohnen|4008|*-*-* 08:00:00|/api/cron/notifications`). Shared
+ *    staff mail (`notifyStaff`) above stays the fallback.
  */
 import { BRAND } from '@/lib/config/brand'
 
@@ -29,6 +35,9 @@ import { daysBetween } from '@/lib/utils'
 import { advanceDueProposals, expireStaleAgreements } from '@/lib/governance/lifecycle'
 import { syncOrgRules } from '@/lib/governance/sync-org-rules'
 import { AGREEMENT_CONFIG } from '@/lib/config/conflict-resolution'
+import { sendWeeklyDigests } from '@/lib/notifications/digest'
+import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
+import { isDigestDay } from '@/lib/notifications/lists'
 
 // Route timeout for this cron run. Default is 10s; raise so the
 // batched query + email send don't get killed mid-flight at scale.
@@ -70,6 +79,8 @@ export async function GET(request: Request) {
     proposalsClosed: 0,
     agreementsExpired: 0,
     renewals: 0,
+    personalReminders: {} as Record<string, number>,
+    digests: {} as Record<string, number>,
     errors: [] as string[],
   }
 
@@ -160,6 +171,17 @@ export async function GET(request: Request) {
       const sent = await notifyStaff(template.subject, template.html)
       if (sent) results.renewals = dueFacts.length
     }
+    // 2c. Personal mail. Each part is isolated: a failing digest must not
+    // cost a client their reminder, nor stop the rule sync below.
+    try {
+      const now = new Date()
+      results.personalReminders = await sendExpiryReminders(now)
+      if (isDigestDay(now)) results.digests = await sendWeeklyDigests(now)
+    } catch (personalError) {
+      logger.errorWithCause('Personal notifications failed', personalError)
+      results.errors.push('personal-notifications')
+    }
+
     // 3. Reconcile the AOZ rule catalog. Reference data, not demo data: without
     // it the whole rules feature is inert (no topics to legislate on, an empty
     // rule book), and relying on someone remembering to press a button in the

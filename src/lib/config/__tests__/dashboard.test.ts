@@ -17,6 +17,7 @@ import {
 import {
   ROLE_PERMISSIONS,
   STAFF_ROLES,
+  EMPLOYEE_ROLES,
   WIDEST_CAPABILITIES,
   hasPermission,
 } from '@/lib/auth/role-policy'
@@ -133,7 +134,7 @@ describe('DASHBOARD_SECTIONS', () => {
   })
 
   it('every role sees at least one section — nobody gets an empty dashboard', () => {
-    for (const role of STAFF_ROLES) {
+    for (const role of EMPLOYEE_ROLES) {
       expect(visibleSections(role).length).toBeGreaterThan(0)
     }
   })
@@ -192,7 +193,7 @@ describe('fallbackCta', () => {
 
   it('final fallback is gated on a permission every role holds', () => {
     const last = DASHBOARD_FALLBACK_CTAS[DASHBOARD_FALLBACK_CTAS.length - 1]
-    for (const role of STAFF_ROLES) {
+    for (const role of EMPLOYEE_ROLES) {
       expect(ROLE_PERMISSIONS[role] as readonly string[]).toContain(last.permission)
     }
   })

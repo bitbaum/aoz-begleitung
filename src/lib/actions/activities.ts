@@ -3,6 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaffAuth, requirePermission } from '@/lib/auth'
+// The activity catalogue is shared REAL reference data: read in both worlds,
+// written only by real staff. @see lib/simulation/world.ts
+import { assertRealWorldWriter } from '@/lib/simulation/world'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ActivityInputSchema, ActivityUpdateSchema, validateFormData } from '@/lib/validation'
@@ -28,10 +31,12 @@ function normalizeActivityData<
     website?: string | null
     phone?: string | null
     schedule?: string | null
+    town?: string | null
   },
 >(data: T) {
   return {
     ...data,
+    town: data.town ?? null,
     costNote: data.costNote ?? null,
     location: data.location ?? null,
     website: data.website ?? null,
@@ -42,6 +47,7 @@ function normalizeActivityData<
 
 export async function createActivity(formData: FormData): Promise<void> {
   const user = await requirePermission('activities:write')
+  assertRealWorldWriter(user)
   const data = validateFormData(ActivityInputSchema, formData)
 
   let activity
@@ -69,6 +75,7 @@ export async function createActivity(formData: FormData): Promise<void> {
 
 export async function updateActivity(formData: FormData): Promise<void> {
   const user = await requirePermission('activities:write')
+  assertRealWorldWriter(user)
   const data = validateFormData(ActivityUpdateSchema, formData)
   const { id, ...updateData } = data
 
@@ -96,6 +103,7 @@ export async function updateActivity(formData: FormData): Promise<void> {
 
 export async function publishActivity(activityId: string): Promise<void> {
   const user = await requirePermission('activities:write')
+  assertRealWorldWriter(user)
   try {
     await setActivityStatus(activityId, 'PUBLISHED', user.id)
 
@@ -117,6 +125,7 @@ export async function publishActivity(activityId: string): Promise<void> {
 
 export async function archiveActivity(activityId: string): Promise<void> {
   const user = await requirePermission('activities:write')
+  assertRealWorldWriter(user)
   try {
     await setActivityStatus(activityId, 'ARCHIVED', user.id)
 

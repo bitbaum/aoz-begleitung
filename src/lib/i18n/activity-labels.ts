@@ -29,12 +29,15 @@ const CATEGORY_KEYS: Record<ActivityCategory, MessageKey> = {
   COMMUNITY: 'activities.categoryCommunity',
   FAMILY: 'activities.categoryFamily',
   SUPPORT: 'activities.categorySupport',
+  DIGITAL: 'activities.categoryDigital',
 }
 
 const COST_KEYS: Record<ActivityCost, MessageKey> = {
   FREE: 'activities.costFree',
-  REDUCED: 'activities.costReduced',
+  UNDER_10: 'activities.costUnder10',
+  DISCOUNT_CARD: 'activities.costDiscountCard',
   PAID: 'activities.costPaid',
+  REDUCED: 'activities.costReduced',
 }
 
 export function activityCategoryLabel(t: Translator, category: ActivityCategory): string {

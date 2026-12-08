@@ -6,6 +6,8 @@
  * drizzle's `relationName`, pinned on both sides.
  */
 import { relations } from 'drizzle-orm/relations'
+import { residentClaimInvite } from './schema-platform'
+import { marketplacePhoto, marketplaceReport } from './schema-marketplace'
 import {
   account,
   activity,
@@ -57,6 +59,7 @@ import {
   user,
   vote,
 } from './schema'
+import { careerProfile } from './schema-career'
 
 export const residentRelations = relations(resident, ({ one, many }) => ({
   photo: one(residentPhoto),
@@ -687,6 +690,11 @@ export const opportunityRelations = relations(opportunity, ({ one, many }) => ({
     relationName: 'OpportunityUpdatedBy',
   }),
   applications: many(opportunityApplication),
+  // The organisation as a directory entry, when the coach linked one (nullable).
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [opportunity.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
 }))
 
 export const opportunityApplicationRelations = relations(opportunityApplication, ({ one }) => ({
@@ -727,6 +735,11 @@ export const clientInsuranceRelations = relations(clientInsurance, ({ one }) => 
     fields: [clientInsurance.residentId],
     references: [resident.id],
   }),
+  // S4: picked from the directory (nullable). @see schema-community.ts
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientInsurance.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
   reviewer: one(user, {
     fields: [clientInsurance.reviewedBy],
     references: [user.id],
@@ -737,6 +750,11 @@ export const clientHealthContactRelations = relations(clientHealthContact, ({ on
   resident: one(resident, {
     fields: [clientHealthContact.residentId],
     references: [resident.id],
+  }),
+  // S4: picked from the directory (nullable). @see schema-community.ts
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientHealthContact.directoryEntryId],
+    references: [s4DirectoryEntry.id],
   }),
   reviewer: one(user, {
     fields: [clientHealthContact.reviewedBy],
@@ -759,5 +777,201 @@ export const claimInviteRelations = relations(claimInvite, ({ one }) => ({
   user: one(user, {
     fields: [claimInvite.userId],
     references: [user.id],
+  }),
+}))
+
+// ── S5 platform ── resident claim links (schema-platform.ts). One-sided: the
+// resident and user relation lists stay untouched so other streams' blocks
+// merge cleanly.
+export const residentClaimInviteRelations = relations(residentClaimInvite, ({ one }) => ({
+  resident: one(resident, {
+    fields: [residentClaimInvite.residentId],
+    references: [resident.id],
+  }),
+}))
+
+// ── S1 board ── relations for the tables in schema-board.ts. One-sided on
+// purpose: the existing tables' relation blocks stay untouched, and every
+// query here starts from the board table and reaches out.
+import {
+  clientFoundListing,
+  externalApplication,
+  listingCorrection,
+  partnerLink,
+  partnerListing,
+  trialCheckIn,
+} from './schema-board'
+
+export const clientFoundListingRelations = relations(clientFoundListing, ({ one }) => ({
+  opportunity: one(opportunity, {
+    fields: [clientFoundListing.opportunityId],
+    references: [opportunity.id],
+  }),
+  resident: one(resident, {
+    fields: [clientFoundListing.residentId],
+    references: [resident.id],
+  }),
+}))
+
+export const partnerLinkRelations = relations(partnerLink, ({ many }) => ({
+  listings: many(partnerListing),
+}))
+
+export const partnerListingRelations = relations(partnerListing, ({ one }) => ({
+  link: one(partnerLink, {
+    fields: [partnerListing.partnerLinkId],
+    references: [partnerLink.id],
+  }),
+  opportunity: one(opportunity, {
+    fields: [partnerListing.opportunityId],
+    references: [opportunity.id],
+  }),
+}))
+
+export const externalApplicationRelations = relations(externalApplication, ({ one }) => ({
+  resident: one(resident, {
+    fields: [externalApplication.residentId],
+    references: [resident.id],
+  }),
+}))
+
+export const trialCheckInRelations = relations(trialCheckIn, ({ one }) => ({
+  application: one(opportunityApplication, {
+    fields: [trialCheckIn.applicationId],
+    references: [opportunityApplication.id],
+  }),
+}))
+
+export const listingCorrectionRelations = relations(listingCorrection, ({ one }) => ({
+  opportunity: one(opportunity, {
+    fields: [listingCorrection.opportunityId],
+    references: [opportunity.id],
+  }),
+  checkIn: one(trialCheckIn, {
+    fields: [listingCorrection.checkInId],
+    references: [trialCheckIn.id],
+  }),
+}))
+
+// ── S2 career ──
+// Only the profile → resident side. Readers query `careerProfile` by
+// residentId directly, so `residentRelations` stays untouched.
+export const careerProfileRelations = relations(careerProfile, ({ one }) => ({
+  resident: one(resident, {
+    fields: [careerProfile.residentId],
+    references: [resident.id],
+  }),
+}))
+
+// ── S3 housing ops ── inspections and the move-in checklist (schema-housing-ops.ts).
+// Imported here rather than in the list at the top so this stream stays one block.
+import {
+  inspection as housingOpsInspection,
+  inspectionFinding as housingOpsInspectionFinding,
+  moveInChecklistItem as housingOpsMoveInChecklistItem,
+  housingUnit as housingOpsHousingUnit,
+  placementSpot as housingOpsPlacementSpot,
+  placement as housingOpsPlacement,
+  maintenanceRequest as housingOpsMaintenanceRequest,
+  user as housingOpsUser,
+} from './schema'
+
+export const inspectionRelations = relations(housingOpsInspection, ({ one, many }) => ({
+  housingUnit: one(housingOpsHousingUnit, {
+    fields: [housingOpsInspection.housingUnitId],
+    references: [housingOpsHousingUnit.id],
+  }),
+  spot: one(housingOpsPlacementSpot, {
+    fields: [housingOpsInspection.spotId],
+    references: [housingOpsPlacementSpot.id],
+  }),
+  sourcePlacement: one(housingOpsPlacement, {
+    fields: [housingOpsInspection.sourcePlacementId],
+    references: [housingOpsPlacement.id],
+  }),
+  inspector: one(housingOpsUser, {
+    fields: [housingOpsInspection.inspectorId],
+    references: [housingOpsUser.id],
+  }),
+  findings: many(housingOpsInspectionFinding),
+}))
+
+export const inspectionFindingRelations = relations(housingOpsInspectionFinding, ({ one }) => ({
+  inspection: one(housingOpsInspection, {
+    fields: [housingOpsInspectionFinding.inspectionId],
+    references: [housingOpsInspection.id],
+  }),
+  maintenanceRequest: one(housingOpsMaintenanceRequest, {
+    fields: [housingOpsInspectionFinding.maintenanceRequestId],
+    references: [housingOpsMaintenanceRequest.id],
+  }),
+}))
+
+export const moveInChecklistItemRelations = relations(housingOpsMoveInChecklistItem, ({ one }) => ({
+  placement: one(housingOpsPlacement, {
+    fields: [housingOpsMoveInChecklistItem.placementId],
+    references: [housingOpsPlacement.id],
+  }),
+}))
+
+// ── S4 community ── directory, tandem. @see schema-community.ts
+// Imported here rather than in the list above so this stream's block stays one block.
+import {
+  directoryEntry as s4DirectoryEntry,
+  tandem as s4Tandem,
+  tandemMeeting as s4TandemMeeting,
+  tandemRequest as s4TandemRequest,
+  tandemVolunteer as s4TandemVolunteer,
+} from './schema-community'
+
+export const tandemVolunteerRelations = relations(s4TandemVolunteer, ({ many, one }) => ({
+  tandems: many(s4Tandem),
+  account: one(user, { fields: [s4TandemVolunteer.userId], references: [user.id] }),
+}))
+
+export const tandemRequestRelations = relations(s4TandemRequest, ({ many, one }) => ({
+  resident: one(resident, { fields: [s4TandemRequest.residentId], references: [resident.id] }),
+  tandems: many(s4Tandem),
+}))
+
+export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
+  request: one(s4TandemRequest, {
+    fields: [s4Tandem.requestId],
+    references: [s4TandemRequest.id],
+  }),
+  volunteer: one(s4TandemVolunteer, {
+    fields: [s4Tandem.volunteerId],
+    references: [s4TandemVolunteer.id],
+  }),
+  meetings: many(s4TandemMeeting),
+}))
+
+export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemMeeting.tandemId], references: [s4Tandem.id] }),
+}))
+
+// ── S6 marketplace ── photos and reports (schema-marketplace.ts). drizzle merges
+// a second relations() block into MarketplacePost's existing one, so the
+// original block above stays untouched.
+export const marketplacePostGalleryRelations = relations(marketplacePost, ({ many }) => ({
+  photos: many(marketplacePhoto),
+  reports: many(marketplaceReport),
+}))
+
+export const marketplacePhotoRelations = relations(marketplacePhoto, ({ one }) => ({
+  post: one(marketplacePost, {
+    fields: [marketplacePhoto.postId],
+    references: [marketplacePost.id],
+  }),
+}))
+
+export const marketplaceReportRelations = relations(marketplaceReport, ({ one }) => ({
+  post: one(marketplacePost, {
+    fields: [marketplaceReport.postId],
+    references: [marketplacePost.id],
+  }),
+  reporter: one(resident, {
+    fields: [marketplaceReport.reporterId],
+    references: [resident.id],
   }),
 }))

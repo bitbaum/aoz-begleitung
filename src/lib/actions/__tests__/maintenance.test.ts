@@ -8,7 +8,10 @@
  */
 
 import { maintenanceRequest } from '@/lib/db'
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
+import { PgDialect } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
+import { unitIdInWorld } from '@/lib/simulation/world'
 import { logAudit } from '@/lib/audit'
 import {
   createMaintenanceRequest,
@@ -19,6 +22,14 @@ import {
 } from '../maintenance'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
+// The world fragment carries a subquery, which `toEqual` cannot compare by
+// structure; render where-clauses to SQL text + params instead. The mocked
+// staff user is real, so every ticket query is scoped to real units.
+const dialect = new PgDialect()
+const render = (where: unknown) => dialect.sqlToQuery(where as SQL)
+const realWorld = unitIdInWorld(null, maintenanceRequest.housingUnitId)
+const lastWhere = () => mockUpdateWhere.mock.calls.at(-1)?.[0]
+
 // =============================================================================
 // MOCKS
 // =============================================================================
@@ -28,6 +39,16 @@ const mockUpdateReturning = vi.fn()
 const mockUpdateWhere = vi.fn()
 const mockCount = vi.fn()
 const mockFindMany = vi.fn()
+
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
 
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
@@ -280,8 +301,8 @@ describe('updateMaintenanceStatus', () => {
 
     await updateMaintenanceStatus(makeStatusUpdateFormData())
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(
-      eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'),
+    expect(render(lastWhere())).toEqual(
+      render(and(eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'), realWorld)),
     )
     expect(mockUpdateReturning).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -311,8 +332,8 @@ describe('updateMaintenanceStatus', () => {
 
     await updateMaintenanceStatus(fd)
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(
-      eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'),
+    expect(render(lastWhere())).toEqual(
+      render(and(eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'), realWorld)),
     )
     expect(mockUpdateReturning).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -334,8 +355,8 @@ describe('updateMaintenanceStatus', () => {
 
     await updateMaintenanceStatus(fd)
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(
-      eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'),
+    expect(render(lastWhere())).toEqual(
+      render(and(eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'), realWorld)),
     )
     expect(mockUpdateReturning).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -356,8 +377,8 @@ describe('updateMaintenanceStatus', () => {
 
     await updateMaintenanceStatus(fd)
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(
-      eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'),
+    expect(render(lastWhere())).toEqual(
+      render(and(eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'), realWorld)),
     )
     expect(mockUpdateReturning).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -392,8 +413,8 @@ describe('assignMaintenanceRequest', () => {
 
     await assignMaintenanceRequest(makeAssignFormData())
 
-    expect(mockUpdateWhere).toHaveBeenCalledWith(
-      eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'),
+    expect(render(lastWhere())).toEqual(
+      render(and(eq(maintenanceRequest.id, 'clxxxxxxxxxxxxxxxxx0010'), realWorld)),
     )
     expect(mockUpdateReturning).toHaveBeenCalledWith({
       status: 'ASSIGNED',
@@ -479,8 +500,12 @@ describe('getHousingUnitMaintenance', () => {
     const result = await getHousingUnitMaintenance('hu-1')
 
     expect(result).toEqual(mockRequests)
-    expect(mockFindMany).toHaveBeenCalledWith({
-      where: eq(maintenanceRequest.housingUnitId, 'hu-1'),
+    const query = mockFindMany.mock.calls[0][0]
+    expect(render(query.where)).toEqual(
+      render(and(eq(maintenanceRequest.housingUnitId, 'hu-1'), realWorld)),
+    )
+    expect({ ...query, where: undefined }).toEqual({
+      where: undefined,
       with: {
         spot: true,
         reportedBy: { columns: { id: true, code: true } },

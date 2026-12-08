@@ -22,6 +22,7 @@ import { isTextareaFactor } from './factor-fields'
 import type { CompatibilityFactorDef } from './types'
 import { OPPORTUNITY_AREA_NAME, OPPORTUNITY_KIND_LABELS } from './opportunities'
 import { CEFR_LEVELS } from './learning'
+import { PROGRAMME_LABELS, PROGRAMMES } from './programmes'
 import {
   TASK_MIX_TASK_LABELS,
   TASK_MIX_TASKS,
@@ -192,7 +193,7 @@ export const RESIDENT_INTAKE_FORM: FormTarget = {
  * ------------------------------------------------------------------ */
 
 /**
- * The two fields the assistant may never touch, and why each one.
+ * The fields the assistant may never touch, and why each one.
  *
  * `permitRequirement` is the whole reason `permitRequirementIsStated` exists.
  * Its default, `NONE`, renders to a resident as "Keine Bewilligung nötig" —
@@ -206,8 +207,11 @@ export const RESIDENT_INTAKE_FORM: FormTarget = {
  * `status` decides whether this is a draft or is live in front of residents.
  * Publishing is a decision a person takes, not a value that can be inferred
  * from the prose of an advertisement.
+ *
+ * `directoryEntryId` points at a row of the address directory. The model has
+ * no list of entries and could only invent an id; the coach picks it.
  */
-export const OPPORTUNITY_AI_EXCLUDED = ['permitRequirement', 'status'] as const
+export const OPPORTUNITY_AI_EXCLUDED = ['permitRequirement', 'status', 'directoryEntryId'] as const
 
 /**
  * What the assistant may write into an opportunity, and what it is told.
@@ -234,7 +238,14 @@ export const OPPORTUNITY_FIELDS: readonly FieldSpec[] = [
     label: 'Art',
     type: 'select',
     options: Object.entries(OPPORTUNITY_KIND_LABELS).map(([value, label]) => ({ value, label })),
-    hint: 'Bezahlte Stelle = EMPLOYMENT. Praktikum = INTERNSHIP. Unbezahlt und offen für alle = VOLUNTEERING oder COMMUNITY_SERVICE.',
+    hint: 'Bezahlte Stelle = EMPLOYMENT. Praktikum = INTERNSHIP. Lehrstelle / Lehre / Attestausbildung = APPRENTICESHIP. Beschäftigungsprogramm oder gemeinnütziger Einsatzplatz eines Programms (z.B. GEP) = OCCUPATION_PROGRAMME. Unbezahlt und offen für alle = VOLUNTEERING oder COMMUNITY_SERVICE.',
+  },
+  {
+    name: 'programme',
+    label: 'Programm',
+    type: 'select',
+    options: PROGRAMMES.map((value) => ({ value, label: PROGRAMME_LABELS[value] })),
+    hint: 'Nur setzen, wenn der Text ein Programm ausdrücklich nennt (z.B. «GEP», «Gastrokurs», «Brockito»). Sonst leer lassen.',
   },
   { name: 'location', label: 'Ort', type: 'text', maxLength: 300 },
   {
@@ -303,19 +314,27 @@ export const OPPORTUNITY_FIELDS: readonly FieldSpec[] = [
     hint: 'Nur eine Nummer, die zur Ansprechperson gehört. Sonst leer lassen.',
   },
   { name: 'website', label: 'Webseite', type: 'url', maxLength: 500 },
+  {
+    name: 'typicalDay',
+    label: 'Ein typischer Tag',
+    type: 'textarea',
+    maxLength: 1000,
+    hint: 'Wie ein gewöhnlicher Arbeitstag abläuft, nur wenn der Text es beschreibt — z.B. «Morgens Küche, nachmittags Gespräche mit Bewohnenden». Sonst leer lassen.',
+  },
   // What a shift consists of, one select per task. Absent = not known, and that
   // is the honest default: "no personal care" is a promise a client decides
   // on, so the model may only write NONE where the text says so in words.
   // @see config/task-mix.ts
   ...TASK_MIX_TASKS.map((task): FieldSpec => ({
     name: taskMixFieldName(task),
-    label: `Anteil: ${TASK_MIX_TASK_LABELS[task]}`,
+    label: `Aufgabe: ${TASK_MIX_TASK_LABELS[task]}`,
     type: 'select',
     options: TASK_SHARES.map((share) => ({ value: share, label: TASK_SHARE_LABELS[share] })),
-    hint: 'Nur setzen, wenn der Text diese Tätigkeit nennt: MOST = Hauptteil der Arbeit, SOME = regelmässig, LITTLE = gelegentlich. NONE nur, wenn der Text ausdrücklich sagt, dass sie NICHT dazugehört. Sonst leer lassen — leer heisst «nicht bekannt».',
+    hint: 'Nur setzen, wenn der Text diese Tätigkeit nennt: MAIN = die Hauptaufgabe, ALSO = gehört auch dazu. NOT_INCLUDED nur, wenn der Text ausdrücklich sagt, dass sie NICHT dazugehört. Sonst leer lassen — leer heisst «nicht bekannt».',
   })),
   { name: 'permitRequirement', label: 'Bewilligung', type: 'select', aiExcluded: true },
   { name: 'status', label: 'Stand', type: 'select', aiExcluded: true },
+  { name: 'directoryEntryId', label: 'Adressverzeichnis', type: 'select', aiExcluded: true },
 ]
 
 export const OPPORTUNITY_FORM: FormTarget = {

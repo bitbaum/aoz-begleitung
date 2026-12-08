@@ -10,7 +10,10 @@ import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
-import { getCurrentUser } from '@/lib/auth'
+import { DemoBanner } from '@/components/simulation/DemoBanner'
+import { createTranslator } from '@/lib/i18n'
+import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
+import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
@@ -23,11 +26,17 @@ export const metadata: Metadata = {
   },
 }
 
+/** Staff chrome is German; the demo banner's words live in the dictionary block. */
+const demoT = createTranslator('de')
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
   const hasPortalAccess = await hasResidentSession()
 
   if (!user) {
+    // S4: a tandem volunteer is signed in but is not staff — send them to
+    // their own area rather than round the login form forever.
+    if (await getCurrentVolunteer()) redirect(TANDEM_VOLUNTEER_HOME)
     redirect('/login')
   }
 
@@ -46,6 +55,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <ImpersonationBanner
           viewingAsName={user.name}
           roleLabel={ROLE_LABELS[user.role] ?? user.role}
+        />
+      )}
+      {/* A /demo persona: simulated, and says so before anything else. */}
+      {user.isSimulated && (
+        <DemoBanner
+          text={demoT('demo.banner.staff').replace(
+            '«0»',
+            user.isSystemAdmin ? 'Admin' : (ROLE_LABELS[user.role] ?? user.role),
+          )}
+          endLabel={demoT('demo.end')}
         />
       )}
       <a href="#admin-main" className="skip-link">

@@ -30,7 +30,7 @@ function read(path: string): string {
 describe('pilotMeasurement gates the surfaces it names', () => {
   it('does not compute the KPIs when the brand has no pilot', () => {
     const source = read(ANALYTICS)
-    const call = source.indexOf('calculateMissionKPIs(6)')
+    const call = source.indexOf('calculateMissionKPIs(6,')
 
     expect(call).toBeGreaterThan(-1)
     // The call must sit on the true side of a conditional, not run every load.
@@ -40,8 +40,10 @@ describe('pilotMeasurement gates the surfaces it names', () => {
     // read it. What must hold is that the flag is ON the true side, not that it
     // is the ONLY thing there; pinning the exact expression would fail the next
     // legitimate narrowing rather than an actual regression.
-    const line = source.slice(source.lastIndexOf('\n', call) + 1, source.indexOf('\n', call))
-    expect(line).toMatch(new RegExp(`${FLAG}\\s*(&&[^?]*)?\\?`))
+    // The conditional may wrap over lines (prettier), so read the whole
+    // expression: from the previous array element up to the call itself.
+    const expression = source.slice(source.lastIndexOf(',\n', call) + 1, call)
+    expect(expression).toMatch(new RegExp(`${FLAG}\\s*(&&[^?]*)?\\?\\s*$`))
   })
 
   it('does not render the Mission-KPI block when the brand has no pilot', () => {

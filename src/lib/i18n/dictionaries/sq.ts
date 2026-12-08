@@ -24,7 +24,7 @@ export const sq: Dictionary = {
   'nav.preferences': 'Cilësimet',
   'nav.accountSecurity': 'Hyrja dhe siguria',
   'accountSecurity.deletion':
-    'Qasja juaj lidhet me kodin tuaj personal. Vetëm personi juaj i kontaktit mund ta heqë.',
+    'Qasjen tuaj e ka krijuar personi juaj i kontaktit. Vetëm ai mund ta heqë.',
   'accountSecurity.help': 'Ndihmë dhe kontakt',
   'nav.profile': 'Profili',
   'nav.transfer': 'Kërkesë për transferim',

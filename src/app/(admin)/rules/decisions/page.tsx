@@ -15,9 +15,9 @@ import { BRAND } from '@/lib/config/brand'
 export const dynamic = 'force-dynamic'
 
 export default async function DecisionsPage() {
-  await requireStaffAuth()
+  const user = await requireStaffAuth()
 
-  const proposals = await getProposalsAwaitingStaff()
+  const proposals = await getProposalsAwaitingStaff(user)
 
   return (
     <PageShell>

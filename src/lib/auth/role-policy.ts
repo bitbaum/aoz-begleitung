@@ -35,7 +35,14 @@
  */
 
 export type StaffRole =
-  'ADMIN' | 'BETREUUNG' | 'SOZIALARBEIT' | 'JOBCOACH' | 'FREIWILLIGENARBEIT' | 'LIEGENSCHAFTEN'
+  | 'ADMIN'
+  | 'BETREUUNG'
+  | 'SOZIALARBEIT'
+  | 'JOBCOACH'
+  | 'FREIWILLIGENARBEIT'
+  | 'LIEGENSCHAFTEN'
+  | 'INSPEKTION'
+  | 'TANDEM'
 
 export const STAFF_ROLES: readonly StaffRole[] = [
   'ADMIN',
@@ -44,11 +51,51 @@ export const STAFF_ROLES: readonly StaffRole[] = [
   'JOBCOACH',
   'FREIWILLIGENARBEIT',
   'LIEGENSCHAFTEN',
+  'INSPEKTION',
+  'TANDEM',
 ] as const
 
 export function isStaffRole(value: string): value is StaffRole {
   return (STAFF_ROLES as readonly string[]).includes(value)
 }
+
+// ── S3 housing ops ──
+/**
+ * External inspectors (electricians, the move-out check, fire safety). They are
+ * contractors, not colleagues: they open the inspections ASSIGNED TO THEM and
+ * the address of the unit, and nothing else — no residents, no other unit, no
+ * dashboard. So the role is not on the team invite form (Liegenschaften
+ * creates them from /inspections), no scope or system flag ever widens it, and
+ * its one verb is held by nobody else — an all-domains Betreuerin must not get
+ * a "Meine Inspektionen" entry she has no inspections behind.
+ */
+export const CONTRACTOR_ROLE = 'INSPEKTION' as const satisfies StaffRole
+export const CONTRACTOR_PERMISSIONS = ['inspections:assigned'] as const
+
+/**
+ * The EXTERNAL roles: people who are not colleagues — the contractor who
+ * inspects units (S3) and the vetted tandem volunteer (S4). One rule covers
+ * both (`hasPermission`): an external account holds exactly its own role's
+ * verbs, whatever its row says about scope, system administration or the demo
+ * world, and nobody else — not administration, not ALL_DOMAINS — ever holds
+ * an external verb. The only place either role is special-cased.
+ */
+export const EXTERNAL_ROLES = ['INSPEKTION', 'TANDEM'] as const satisfies readonly StaffRole[]
+
+export function isExternalRole(role: StaffRole): boolean {
+  return (EXTERNAL_ROLES as readonly string[]).includes(role)
+}
+
+/**
+ * The roles colleagues hold — every role but the external ones. Invariants
+ * about "every staff member" (everyone reads the dashboard, holds a desk,
+ * administration holds every verb) are about these.
+ */
+export const EMPLOYEE_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
+  (role) => !isExternalRole(role),
+)
+/** Running inspections: the queue, scheduling, inspector accounts. */
+const INSPECTIONS_MANAGE = 'inspections:manage'
 
 /**
  * Roles a NEW account may be given.
@@ -58,7 +105,9 @@ export function isStaffRole(value: string): value is StaffRole {
  * and `isSystemAdmin`, which can be given to any role.
  */
 export const ASSIGNABLE_STAFF_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
-  (role) => role !== 'ADMIN',
+  // Neither external role is a colleague: inspector accounts come from an
+  // inspector claim link, volunteer accounts from activating a vetted volunteer.
+  (role) => role !== 'ADMIN' && !isExternalRole(role),
 )
 
 export const STAFF_SCOPES = ['OWN_DOMAIN', 'ALL_DOMAINS'] as const
@@ -80,6 +129,8 @@ export interface StaffCapabilities {
   role: StaffRole
   scope: StaffScopeId
   isSystemAdmin: boolean
+  /** A demo persona of the simulated world (`User.isSimulated`). See SIMULATED_WITHHELD. */
+  isSimulated?: boolean
 }
 
 /**
@@ -251,6 +302,39 @@ const GOVERNANCE_CONFIRM = 'governance:confirm'
 const SURVEYS_READ = 'surveys:read'
 const SURVEYS_WRITE = 'surveys:write'
 
+// ── S2 career ──
+/**
+ * Reading a client's career profile: goals, languages, experience and the
+ * support level they chose. The integration roles, Betreuung and Sozialarbeit
+ * hold it; Liegenschaften does not — running a building is no reason to read
+ * someone's career. The client's own consent setting still decides whether
+ * the profile is shown (`lib/career/access.ts`); this only says who may ask.
+ * Their CV FILES and generating a CV stay on `documents:read`.
+ */
+const CAREER_READ = 'career:read'
+
+// ── S4 community ──
+//
+// The directory (B12): every role may READ it — "which dentist speaks
+// Tigrinya?" is asked at every desk. Curating it belongs to the care roles,
+// not to Liegenschaften.
+//
+// Tandem (B15): `tandem:coordinate` vets volunteers, suggests pairs and ends a
+// tandem — the volunteering coordination's job. `tandem:own` is the ONLY verb
+// a TANDEM account holds: its own tandems, the first name and what the client
+// chose to share. A TANDEM account never reaches anything else — not through
+// a role list, not through ALL_DOMAINS, not through isSystemAdmin (see
+// `hasPermission`), and `getCurrentUser()` does not even return it as staff.
+const DIRECTORY_READ = 'directory:read'
+const DIRECTORY_WRITE = 'directory:write'
+const TANDEM_COORDINATE = 'tandem:coordinate'
+const TANDEM_OWN = 'tandem:own'
+const S4_DIRECTORY_CURATORS = [DIRECTORY_READ, DIRECTORY_WRITE] as const
+
+export function isVolunteerRole(role: StaffRole): boolean {
+  return role === 'TANDEM'
+}
+
 export const ROLE_PERMISSIONS = {
   // Legacy. Equivalent to BETREUUNG; what made it special now lives in `scope`
   // and `isSystemAdmin`, which the migration set on every existing ADMIN row.
@@ -265,6 +349,9 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
   BETREUUNG: [
     ...OPERATIONAL,
@@ -273,6 +360,8 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   SOZIALARBEIT: [
     'dashboard:read',
@@ -299,6 +388,8 @@ export const ROLE_PERMISSIONS = {
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
     SURVEYS_WRITE,
+    CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   JOBCOACH: [
     'dashboard:read',
@@ -325,6 +416,8 @@ export const ROLE_PERMISSIONS = {
     CAREER_DOCUMENTS_WRITE,
     // Permits only, and only for clients they hold — see policy.ts.
     CLIENT_FACTS_READ,
+    CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
   ],
   /**
    * Runs the buildings, not a caseload.
@@ -369,6 +462,8 @@ export const ROLE_PERMISSIONS = {
     // Drafting help. About writing prose, not about clients — this role describes
     // units and maintenance work like everyone else describes their own.
     'ai:assist',
+    INSPECTIONS_MANAGE,
+    DIRECTORY_READ,
   ],
   FREIWILLIGENARBEIT: [
     'dashboard:read',
@@ -390,7 +485,14 @@ export const ROLE_PERMISSIONS = {
     // before placing someone, but the CV is the job coach's working document.
     'ai:assist',
     CAREER_DOCUMENTS_READ,
+    CAREER_READ,
+    ...S4_DIRECTORY_CURATORS,
+    TANDEM_COORDINATE,
   ],
+  // An external contractor. Its verbs only. @see EXTERNAL_ROLES
+  INSPEKTION: [...CONTRACTOR_PERMISSIONS],
+  // A vetted volunteer. One verb. @see "S4 community" above.
+  TANDEM: [TANDEM_OWN],
 } as const
 
 export type StaffPermission =
@@ -445,16 +547,25 @@ export const WIDEST_CAPABILITIES: StaffCapabilities = {
 }
 
 /**
+ * Verbs only an external role holds (`inspections:assigned`, `tandem:own`).
+ * Derived from the role lists, so a new external verb cannot be forgotten.
+ */
+const EXTERNAL_PERMISSIONS: readonly string[] = EXTERNAL_ROLES.flatMap(
+  (role) => ROLE_PERMISSIONS[role] as readonly string[],
+)
+
+/**
  * Every permission the product knows: each role's verbs, plus system and
  * complaint permissions. This is what `isSystemAdmin` holds.
  */
 export const ALL_PERMISSIONS: readonly StaffPermission[] = Array.from(
   new Set<StaffPermission>([
-    ...STAFF_ROLES.flatMap((role) => ROLE_PERMISSIONS[role] as readonly StaffPermission[]),
+    ...EMPLOYEE_ROLES.flatMap((role) => ROLE_PERMISSIONS[role] as readonly StaffPermission[]),
     ...SYSTEM_ADMIN_PERMISSIONS,
     ...COMPLAINT_PERMISSIONS,
   ]),
-)
+  // An administrator is neither an inspector nor a volunteer.
+).filter((permission) => !EXTERNAL_PERMISSIONS.includes(permission))
 
 /**
  * The reach a subject actually has. System administration reaches every
@@ -483,6 +594,18 @@ function grantsPermission(role: StaffRole, permission: string): boolean {
   return (ROLE_PERMISSIONS[role] as readonly string[]).includes(permission)
 }
 
+// ── S5 platform ──
+/**
+ * What a demo persona (`/demo`, `User.isSimulated`) never holds, whatever its
+ * role or admin flag: the system permissions. Staff accounts, the algorithm
+ * weights and imports are the REAL organisation's configuration and are not
+ * split by world, and /demo is opened by one shared access code — so the Admin
+ * persona sees everything in the simulated world but cannot invite, deactivate
+ * or hand out claim links for real colleagues. No new permission is added for
+ * S5: issuing a client's claim link rides on `residents:write`.
+ */
+export const SIMULATED_WITHHELD: readonly string[] = [...SYSTEM_ADMIN_PERMISSIONS]
+
 /**
  * May this person do this?
  *
@@ -493,6 +616,13 @@ function grantsPermission(role: StaffRole, permission: string): boolean {
  *  - otherwise the answer is their own domain's verbs.
  */
 export function hasPermission(subject: StaffCapabilities, permission: string): boolean {
+  // External roles (inspector, volunteer) hold their own role's verbs and
+  // nothing else — checked FIRST, so neither a stored ALL_DOMAINS nor an
+  // isSystemAdmin flag on such a row can widen it. And no colleague holds an
+  // external verb, so a coordinator cannot "be" a volunteer, nor an
+  // all-domains Betreuerin an inspector. @see EXTERNAL_ROLES
+  if (isExternalRole(subject.role)) return grantsPermission(subject.role, permission)
+  if (EXTERNAL_PERMISSIONS.includes(permission)) return false
   // The expired-session stand-in gets the intersection of every role, never
   // its own role's list. Compared by identity because it is a singleton and
   // every call site passes it through unchanged (`user ?? NARROWEST`); a
@@ -500,6 +630,9 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   if (subject === NARROWEST_CAPABILITIES) {
     return UNIVERSAL_PERMISSIONS.includes(permission)
   }
+
+  // ── S5 platform ── A demo persona never configures the REAL organisation.
+  if (subject.isSimulated && SIMULATED_WITHHELD.includes(permission)) return false
 
   // Administration holds everything, including the two kinds no role holds.
   if (subject.isSystemAdmin) {
@@ -523,7 +656,7 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   // Seeing every domain means working every seat — a Betreuerin covering the
   // whole house records learning and reads a CV like the coach would.
   if (hasAllDomainReach(subject)) {
-    return STAFF_ROLES.some((role) => grantsPermission(role, permission))
+    return EMPLOYEE_ROLES.some((role) => grantsPermission(role, permission))
   }
 
   return false

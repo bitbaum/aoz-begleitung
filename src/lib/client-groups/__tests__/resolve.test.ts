@@ -47,16 +47,25 @@ const NOWHERE = { id: 'viewer-3', siteAccess: 'ASSIGNED_UNITS' as const, assigne
 beforeEach(() => vi.clearAllMocks())
 
 describe('groupMembersWhere', () => {
-  it('is the filters alone for a viewer who covers every unit', () => {
+  it("is the viewer's world plus the filters for a viewer who covers every unit", () => {
     const q = compile(groupMembersWhere({ lang: ['AR'] }, EVERYWHERE, NOW))
-    expect(q!.sql).toBe('"Resident"."languages" && $1')
+    expect(q!.sql).toBe('("Resident"."isSimulated" = $1 and "Resident"."languages" && $2)')
+    expect(q!.params).toEqual([false, '{"AR"}'])
+  })
+
+  it('keeps a /demo persona inside the simulated world', () => {
+    const q = compile(
+      groupMembersWhere({ lang: ['AR'] }, { ...EVERYWHERE, isSimulated: true }, NOW),
+    )
+    expect(q!.sql).toContain('"Resident"."isSimulated" = $1')
+    expect(q!.params[0]).toBe(true)
   })
 
   it("adds the viewer's units for a site-restricted viewer", () => {
     const q = compile(groupMembersWhere({ lang: ['AR'] }, TWO_HOUSES, NOW))
-    expect(q!.sql).toContain('"Placement"."housingUnitId" in ($2, $3)')
-    expect(q!.sql).toContain('"Resident"."languages" && $4')
-    expect(q!.params).toEqual(['ACTIVE', 'unit-a', 'unit-b', '{"AR"}'])
+    expect(q!.sql).toContain('"Placement"."housingUnitId" in ($3, $4)')
+    expect(q!.sql).toContain('"Resident"."languages" && $5')
+    expect(q!.params).toEqual([false, 'ACTIVE', 'unit-a', 'unit-b', '{"AR"}'])
   })
 
   it('matches nobody for a restricted viewer assigned nowhere', () => {
@@ -80,6 +89,7 @@ describe('resolveGroupMembers', () => {
     // `stand: placed` = in care (ACTIVE, PLACED) AND an ACTIVE placement —
     // the placement decides, not the status flag. @see placementStand
     expect(compile(mockWhere.mock.calls[0][0] as SQL)!.params).toEqual([
+      false,
       'ACTIVE',
       'unit-a',
       'unit-b',
