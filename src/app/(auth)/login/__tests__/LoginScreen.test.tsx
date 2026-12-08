@@ -18,7 +18,7 @@ import { PUBLIC_LOCALE_IDS } from '@/lib/config/public-locales'
 /**
  * The deepest <p> nesting in server markup. A browser closes an open <p> when
  * it meets another, so the DOM it builds no longer matches what React rendered
- * — hydration error #418 on every load. The string is React's own output, so
+ * — hydration error 418 on every load. The string is React's own output, so
  * counting open and close tags reads the tree React meant, not the repaired one.
  */
 function maxParagraphDepth(html: string): number {

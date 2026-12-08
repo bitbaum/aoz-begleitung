@@ -8,8 +8,12 @@ import {
   Text,
   View,
   renderToBuffer,
+  type Styles,
 } from '@react-pdf/renderer'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
+
+/** One react-pdf style object (the package names the map, not the entry). */
+type Style = Styles[string]
 import { textDirection, type CvModel, type CvSection } from './cv-model'
 import { PRINT_COLORS } from './print-tokens'
 
@@ -62,19 +66,11 @@ registerFonts()
  * RTL (Arabic). react-pdf runs the Unicode bidi algorithm inside the line;
  * `direction` sets the paragraph level and the default alignment.
  */
-function P({
-  style,
-  children,
-}: {
-  style?: ComponentProps<typeof Text>['style']
-  children: ReactNode
-}) {
+function P({ style, children }: { style?: Style; children: ReactNode }) {
   const text = typeof children === 'string' ? children : ''
   const rtl = textDirection(text) === 'rtl'
   return (
-    <Text style={rtl ? [...[style ?? []].flat(), { direction: 'rtl', textAlign: 'right' }] : style}>
-      {children}
-    </Text>
+    <Text style={rtl ? { ...style, direction: 'rtl', textAlign: 'right' } : style}>{children}</Text>
   )
 }
 

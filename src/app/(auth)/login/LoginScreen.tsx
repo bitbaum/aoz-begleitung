@@ -63,7 +63,7 @@ export function LoginScreen({
             sign-up page (a person gets a claim link), so its sentence goes in as
             `noAccount` and the slot stays empty: passing a <p> here nested it in
             AccountKit's <p>, which is invalid HTML and threw React hydration
-            error #418 on every load (2026-12-08). */}
+            error 418 on every load (2026-12-08). */}
         <SignInForm
           labels={{ ...authLabelsFor(locale), noAccount: copy.noAccount }}
           methods={aozMethods()}
