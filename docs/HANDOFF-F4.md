@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–8 done.
+last_modified_summary: Steps 1–9 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -167,10 +167,25 @@ covers only this stream. Public repo: roles, never names.
   the strongest match factor (`match.reason.recommended`), so it leads
   «Für Sie passend» and the weekly Freizeit mail.
 
-## Next steps, in order
+### Step 9 — «AI where it pays»
 
-9. The «AI where it pays» section in `docs/PRODUCT-STRATEGY.md`, plus
-   backlog rows.
+- `docs/PRODUCT-STRATEGY.md` §6.1: where AI pays in the F4 portal (activity
+  from a pasted link, offers in the reader's language — both user-invoked and
+  reviewed) and where it does not (matching, the weekly mail, feeds,
+  client-kept facts). Backlog rows B36–B46 (built F4 features; open: ask GZ /
+  AOZ for feed access, on-demand activity translation, sources as directory
+  rows).
+
+## Next steps
+
+All nine steps are done. Left for the integrator / a next stream:
+
+- Generate ONE drizzle migration for the schema changes below after merging
+  into `feat/aoz-polish`.
+- Run the full suite and `record-verify`; walk the portal on a 390px phone
+  (agenda, team, apartment, unterlagen) and the dossier's Integration tab.
+- Verify the Freizeit source URLs (homepages only were set).
+- Open backlog: B44–B46 in `docs/PRODUCT-STRATEGY.md`.
 
 Schema changes MADE so far (no migration generated):
 - New table `ClientLegalContact` (step 3), with its relations.

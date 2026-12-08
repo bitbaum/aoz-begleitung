@@ -577,6 +577,37 @@ Limits that hold: no background job spends free-tier AI; AI never decides
 eligibility, placement or a permit route; before regular operation with real
 data, AI runs under a data-processing agreement or is switched off (roadmap).
 
+### 6.1 AI where it pays — the portal by life area (F4, 2026-12-08)
+
+The F4 portal stream added an agenda, «Wer hilft», legal contacts, profiles and
+a weekly Freizeit mail. Each was checked against one question: does AI make
+this better for the person, at a cost and a risk worth carrying? The answer is
+mostly no, and that is the design.
+
+Where it pays — always user-invoked, always reviewed by a person:
+
+- **An activity from a link.** No Freizeit source publishes a usable feed
+  (`docs/HANDOFF-F4.md` → Feed research), so offers arrive as links. Staff, or a
+  client via «Aktivität vorschlagen», paste one; the existing AI fill drafts
+  title, place, time and cost; a person reads and publishes. One paste saves
+  ten fields, and nothing is published unread.
+- **An offer in the reader's language.** Activity texts are written in German
+  by the source. The listing translation that already exists can serve them
+  the same way — on demand, cached, marked as machine translation.
+
+Where it does not, and why:
+
+- **Matching** («Für Sie passend, weil …»). Rules: weighted factors, unknown
+  never a minus, a stated reason on every suggestion (`src/lib/match/`). A
+  person must be able to read *why*, and a rule can say it; a model cannot be
+  held to it.
+- **The weekly mail.** A template over the rule results, in the reader's
+  language. No background job spends AI (section 6, limits).
+- **Feeds and imports.** None built; a scraper against a site that did not
+  offer a feed is a cost and a liability, not a feature.
+- **Health and legal contacts, permit dates.** Client-kept, never an input to
+  a decision, never sent to a model.
+
 ---
 
 ## 7. Shared packages — position
@@ -730,6 +761,17 @@ decided against (with the reason).
 | B33 | Dogfooding 2026-12-08: the sign-in email mixed German and English | 3.9 | — | fixed 2026-12-08 (second) — every account email is German; the shared package's English-only mail text is noted upstream |
 | B34 | One filter bar for every list (search, chips, selects, active filters, clear all, count), working without JavaScript, with a guard test | 3.1, 3.15, 3.16 | — | built 2026-12-08 (second) |
 | B35 | CV as PDF in every script the clients write (Arabic right to left, Cyrillic, Ge'ez, Turkish letters) | 3.13 | — | built 2026-12-08 (second) |
+| B36 | Portal by life area: Zuhause, Gesundheit & Recht, Arbeit & Lernen, Freizeit & Leute, Anliegen, Mein Team; one tab set | 3.5, 3.15 | — | built 2026-12-08 (F4) |
+| B37 | «Wer hilft» per life area, one tap to a message addressed to that person | 3.9 | — | built 2026-12-08 (F4) |
+| B38 | Client-kept legal contacts (who, never the case), same path as health contacts | 3.3 | — | built 2026-12-08 (F4) |
+| B39 | One agenda: house events and activities in one chronological list; «Ich komme» / «Interesse» on activities | 3.15 | — | built 2026-12-08 (F4) |
+| B40 | Profiles: flat, housemates and neighbours («Alle in meiner Unterkunft» = the building), staff («Mein Team») | 3.5 | — | built 2026-12-08 (F4) |
+| B41 | «Mehr entdecken» Freizeit sources and a KulturLegi card | 3.15 | — | built 2026-12-08 (F4) |
+| B42 | Rules-based «Für Sie passend, weil …», client interests, weekly Freizeit mail | 3.15 | — | built 2026-12-08 (F4) |
+| B43 | Staff recommend an activity: «Empfohlen von <Name>» | 3.15 | — | built 2026-12-08 (F4) |
+| B44 | Ask GZ for an API key and AOZ for MAPS Agenda access; build an adapter only for a source that agrees | 3.15 | 2 | open — owner to request |
+| B45 | Activity texts translated on demand like listings (6.1) | 3.15 | 2 | open |
+| B46 | Freizeit sources as DirectoryEntry rows | 3.16 | 2 | open — optional |
 
 **Decisions recorded 2026-12-08 (the owner's):**
 
