@@ -1,5 +1,5 @@
 import { and, count, eq, inArray } from 'drizzle-orm'
-import { activityInterest, db } from '@/lib/db'
+import { activityInterest, activityRecommendation, db, user } from '@/lib/db'
 import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 
 export interface ActivityInterestView {
@@ -50,4 +50,18 @@ export async function activityInterestView(
   }
   for (const row of going) view.going.set(row.activityId, Number(row.n))
   return view
+}
+
+/**
+ * Who on the team recommended which activity to me: activityId → their name
+ * («Empfohlen von <Name>»). Only my own rows; a recommender whose account is
+ * gone keeps the recommendation with no name.
+ */
+export async function myRecommendations(residentId: string): Promise<Map<string, string | null>> {
+  const rows = await db
+    .select({ activityId: activityRecommendation.activityId, name: user.name })
+    .from(activityRecommendation)
+    .leftJoin(user, eq(user.id, activityRecommendation.recommendedById))
+    .where(eq(activityRecommendation.residentId, residentId))
+  return new Map(rows.map((row) => [row.activityId, row.name]))
 }

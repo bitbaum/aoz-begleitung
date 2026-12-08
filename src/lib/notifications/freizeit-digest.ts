@@ -11,7 +11,7 @@
 import { and, eq, gte, inArray, lt, ne } from 'drizzle-orm'
 import type { MailBlock } from '@bitbaum/mail-kit'
 import { getAppUrl } from '@/lib/config/app-url'
-import { db, houseEvent, placement, resident } from '@/lib/db'
+import { activityRecommendation, db, houseEvent, placement, resident } from '@/lib/db'
 import { listActivities } from '@/lib/data/activities'
 import { createTranslator, LOCALES, type LocaleId, type MessageKey } from '@/lib/i18n'
 import { suggestForClient, type Suggestion } from '@/lib/agenda/suggest'
@@ -106,12 +106,30 @@ export async function sendFreizeitDigests(
       ),
     )
 
+  const recommended = await db
+    .select({
+      residentId: activityRecommendation.residentId,
+      activityId: activityRecommendation.activityId,
+    })
+    .from(activityRecommendation)
+    .where(
+      inArray(
+        activityRecommendation.residentId,
+        clients.map((c) => c.id),
+      ),
+    )
+
   const appUrl = getAppUrl()
   const week = isoWeekKey(now)
   for (const client of clients) {
     const suggestions = suggestForClient(
       { interests: client.interests, languages: client.languages ?? [] },
-      activities,
+      activities.map((activity) => ({
+        ...activity,
+        recommended: recommended.some(
+          (row) => row.residentId === client.id && row.activityId === activity.id,
+        ),
+      })),
       events.filter((event) => event.unitId === client.unitId),
       now,
       FREIZEIT_MAIL_LIMIT,

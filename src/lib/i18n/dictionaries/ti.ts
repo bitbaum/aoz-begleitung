@@ -270,4 +270,7 @@ export const ti: Dictionary = {
   'freizeit.mail.action': 'ናብ መደባት',
   'freizeit.mail.reason': 'ኣብ ፖርታል ሕሳብ ስለ ዘለካ እዚ ኢመይል ትቕበል።',
   'freizeit.mail.unsubscribe': 'ምኽሪ ግዜ ዕረፍቲ ኣቋርጽ',
+  'agenda.recommendedBy': 'ዝመኸሮ',
+  'agenda.recommended': 'ጉጅለኻ ዝመኸሮ',
+  'match.reason.recommended': 'ሓደ ካብ ጉጅለኻ ይመኽሮ',
 }

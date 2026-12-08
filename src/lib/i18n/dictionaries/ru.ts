@@ -1967,4 +1967,7 @@ export const ru: Dictionary = {
   'freizeit.mail.action': 'Открыть афишу',
   'freizeit.mail.reason': 'Вы получаете это письмо, потому что у Вас есть аккаунт на портале.',
   'freizeit.mail.unsubscribe': 'Отписаться от идей для досуга',
+  'agenda.recommendedBy': 'Рекомендует',
+  'agenda.recommended': 'Рекомендовано Вашей командой',
+  'match.reason.recommended': 'это рекомендует кто-то из Вашей команды',
 }

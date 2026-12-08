@@ -10,7 +10,7 @@ import { LOCALES } from '@/lib/i18n/locales'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { listUnitEvents } from '@/lib/actions/events'
 import { agendaTimeline, zurichDayKey } from '@/lib/agenda/timeline'
-import { activityInterestView } from '@/lib/agenda/interest'
+import { activityInterestView, myRecommendations } from '@/lib/agenda/interest'
 import { formatWeekdayDate } from '@/lib/utils/local-time'
 import { activityCategoryOptions } from '@/lib/i18n/activity-labels'
 import { COMMUNITY_LANGUAGES, COMMUNITY_LANGUAGE_ENDONYMS } from '@/lib/config/directory'
@@ -157,7 +157,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
     ],
   })
 
-  const [events, interest] = await Promise.all([
+  const [events, interest, recommendations] = await Promise.all([
     showHouse ? listUnitEvents(now) : Promise.resolve(null),
     me
       ? activityInterestView(
@@ -165,6 +165,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
           activities.map((activity) => activity.id),
         )
       : Promise.resolve(null),
+    me ? myRecommendations(me.id) : Promise.resolve(new Map<string, string | null>()),
   ])
   const placed = events !== null
   // «Für Sie passend»: only on the whole agenda, from everything published —
@@ -173,7 +174,10 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
     me && !where
       ? suggestForClient(
           { interests: me.interests, languages: me.languages ?? [] },
-          published,
+          published.map((activity) => ({
+            ...activity,
+            recommended: recommendations.has(activity.id),
+          })),
           events?.upcoming ?? [],
           now,
           3,
@@ -244,6 +248,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
                   activity={entry.item}
                   mine={interest?.mine.get(entry.item.id)}
                   going={interest?.going.get(entry.item.id) ?? 0}
+                  recommendedBy={recommendations.get(entry.item.id)}
                   t={t}
                 />
               )}
@@ -262,6 +267,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
               activity={activity}
               mine={interest?.mine.get(activity.id)}
               going={interest?.going.get(activity.id) ?? 0}
+              recommendedBy={recommendations.get(activity.id)}
               t={t}
             />
           ))}

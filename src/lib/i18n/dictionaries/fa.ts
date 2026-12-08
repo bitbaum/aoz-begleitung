@@ -274,4 +274,7 @@ export const fa: Dictionary = {
   'freizeit.mail.action': 'رفتن به برنامه‌ها',
   'freizeit.mail.reason': 'این ایمیل را دریافت می‌کنید چون در پورتال حساب دارید.',
   'freizeit.mail.unsubscribe': 'لغو پیشنهادهای اوقات فراغت',
+  'agenda.recommendedBy': 'پیشنهاد شده توسط',
+  'agenda.recommended': 'پیشنهاد تیم شما',
+  'match.reason.recommended': 'کسی از تیم شما آن را پیشنهاد می‌کند',
 }

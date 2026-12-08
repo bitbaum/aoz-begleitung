@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–7 done.
+last_modified_summary: Steps 1–8 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -152,10 +152,23 @@ covers only this stream. Public repo: roles, never names.
   Tests: `notifications/__tests__/freizeit-digest.test.ts`.
 - Fixtures for `Resident` gained `interests: []` (compatibility tests).
 
+### Step 8 — Staff recommend an activity
+
+- New table `ActivityRecommendation` (`schema-community.ts`; relations at the
+  end of `relations.ts`): residentId, activityId (unique pair),
+  recommendedById (User, set null on delete).
+- Staff: «Aktivität empfehlen» card on the dossier's Integration tab
+  (`components/residents/RecommendActivityCard.tsx`, gated by
+  `activities:read`); actions `recommendActivity` / `withdrawRecommendation`
+  in `lib/actions/activity-recommendations.ts` (resident in viewer's world,
+  published activities only, audited as ACTIVITY_RECOMMENDATION).
+- Client: «Empfohlen von <Name>» chip on the agenda's `ActivityCard`
+  (`myRecommendations()` in `lib/agenda/interest.ts`); a recommendation is
+  the strongest match factor (`match.reason.recommended`), so it leads
+  «Für Sie passend» and the weekly Freizeit mail.
+
 ## Next steps, in order
 
-8. Staff can recommend an activity to a resident: an `ActivityRecommendation`
-   table, shown as «Empfohlen von <Name>».
 9. The «AI where it pays» section in `docs/PRODUCT-STRATEGY.md`, plus
    backlog rows.
 
@@ -166,12 +179,13 @@ Schema changes MADE so far (no migration generated):
 - User: `bio`, `languages text[]` (default empty), `reachability` (step 5).
 - CareerProfile: `shareWithHousemates boolean default false` (step 5).
 - Resident: `interests text[] not null default '{}'` (step 7).
+- New table `ActivityRecommendation` (step 8, `schema-community.ts`).
 
 Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
-- New table: `ActivityRecommendation` (step 8). A per-source auto-publish
-  setting only once a source has a feed and an adapter.
+- A per-source auto-publish setting only once a source has a feed and an
+  adapter (none today).
 
 ## Feed research (checked against the live sites, 2026-12-08)
 

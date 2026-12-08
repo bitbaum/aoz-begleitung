@@ -13,6 +13,8 @@ export interface SuggestableActivity {
   cost: string
   languages: readonly string[] | null
   startsAt: Date | null
+  /** Recommended to this client by their team. */
+  recommended?: boolean
 }
 
 /** What they need about a house event. */
@@ -68,6 +70,7 @@ export function suggestForClient(
       cost: activity.cost,
       languages: activity.languages ?? [],
       startsAt: activity.startsAt,
+      recommended: activity.recommended === true,
     })
   }
   return rankCandidates(subject, candidates, agendaFactors(now), limit).map(

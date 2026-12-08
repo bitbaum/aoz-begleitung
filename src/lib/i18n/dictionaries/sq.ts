@@ -174,4 +174,7 @@ export const sq: Dictionary = {
   'freizeit.mail.action': 'Te axhenda',
   'freizeit.mail.reason': 'E merrni këtë email sepse keni një llogari në portal.',
   'freizeit.mail.unsubscribe': 'Çabonohu nga idetë për kohën e lirë',
+  'agenda.recommendedBy': 'E rekomanduar nga',
+  'agenda.recommended': 'E rekomanduar nga ekipi juaj',
+  'match.reason.recommended': 'dikush nga ekipi juaj e rekomandon',
 }

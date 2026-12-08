@@ -25,6 +25,8 @@ export interface AgendaMatchCandidate {
   /** ISO 639-1 codes the offer is held in. Empty = not stated. */
   languages: readonly string[]
   startsAt: Date | null
+  /** A member of the client's team recommended it (ActivityRecommendation). */
+  recommended?: boolean
 }
 
 export const MATCH_REASON_KEYS = {
@@ -34,6 +36,7 @@ export const MATCH_REASON_KEYS = {
   discount: 'match.reason.discount',
   soon: 'match.reason.soon',
   house: 'match.reason.house',
+  recommended: 'match.reason.recommended',
 } as const
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -123,6 +126,15 @@ export function agendaFactors(now: Date): MatchFactor<AgendaMatchSubject, Agenda
         if (days < 0) return { known: false }
         if (days <= 7) return { known: true, value: 1, reason: MATCH_REASON_KEYS.soon }
         return { known: true, value: days <= 21 ? 0.6 : 0.4 }
+      },
+    },
+    {
+      id: 'recommended',
+      weight: 3,
+      judge(_subject, candidate) {
+        return candidate.recommended
+          ? { known: true, value: 1, reason: MATCH_REASON_KEYS.recommended }
+          : { known: false }
       },
     },
     {

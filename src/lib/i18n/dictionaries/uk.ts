@@ -1952,4 +1952,7 @@ export const uk: Dictionary = {
   'freizeit.mail.action': 'Відкрити афішу',
   'freizeit.mail.reason': 'Ви отримуєте цей лист, бо маєте обліковий запис на порталі.',
   'freizeit.mail.unsubscribe': 'Відписатися від ідей для дозвілля',
+  'agenda.recommendedBy': 'Рекомендує',
+  'agenda.recommended': 'Рекомендовано Вашою командою',
+  'match.reason.recommended': 'це рекомендує хтось із Вашої команди',
 }

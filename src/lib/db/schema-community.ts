@@ -478,3 +478,51 @@ export const activityInterest = pgTable(
       .onDelete('cascade'),
   ],
 )
+
+// ── F4: a staff member recommends an activity to one client ─────────────────
+
+/**
+ * «Empfohlen von <Name>»: a member of the client's team points them to one
+ * published activity. One row per client and activity; recommending again
+ * just changes who recommended it. Shown only to that client.
+ */
+export const activityRecommendation = pgTable(
+  'ActivityRecommendation',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    residentId: text().notNull(),
+    activityId: text().notNull(),
+    recommendedById: text(),
+  },
+  (table) => [
+    uniqueIndex('ActivityRecommendation_residentId_activityId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.activityId.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ActivityRecommendation_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.activityId],
+      foreignColumns: [activity.id],
+      name: 'ActivityRecommendation_activityId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.recommendedById],
+      foreignColumns: [user.id],
+      name: 'ActivityRecommendation_recommendedById_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)

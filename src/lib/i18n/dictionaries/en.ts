@@ -1946,4 +1946,7 @@ export const en: Dictionary = {
   'freizeit.mail.action': 'Open the agenda',
   'freizeit.mail.reason': 'You receive this mail because you have a portal account.',
   'freizeit.mail.unsubscribe': 'Stop free-time tips',
+  'agenda.recommendedBy': 'Recommended by',
+  'agenda.recommended': 'Recommended by your team',
+  'match.reason.recommended': 'someone on your team recommends it',
 }

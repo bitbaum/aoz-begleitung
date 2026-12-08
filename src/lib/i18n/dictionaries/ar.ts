@@ -1902,4 +1902,7 @@ export const ar: Dictionary = {
   'freizeit.mail.action': 'إلى المواعيد',
   'freizeit.mail.reason': 'تصلك هذه الرسالة لأن لديك حسابًا في البوابة.',
   'freizeit.mail.unsubscribe': 'إلغاء اقتراحات وقت الفراغ',
+  'agenda.recommendedBy': 'موصى به من',
+  'agenda.recommended': 'موصى به من فريقك',
+  'match.reason.recommended': 'شخص من فريقك يوصي به',
 }

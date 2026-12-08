@@ -82,6 +82,21 @@ describe('the match engine', () => {
     expect(result.reasons).toEqual([MATCH_REASON_KEYS.house])
   })
 
+  it('puts a recommendation from the team first, and says so', () => {
+    const ranked = rankCandidates(
+      sporty,
+      [
+        offer({ id: 'sport', cost: 'FREE' }),
+        offer({ id: 'tip', category: 'CULTURE', recommended: true }),
+      ],
+      factors,
+      5,
+    )
+    expect(ranked.map((r) => r.candidate.id)).toContain('tip')
+    const tip = ranked.find((r) => r.candidate.id === 'tip')!
+    expect(tip.reasons[0]).toBe(MATCH_REASON_KEYS.recommended)
+  })
+
   it('respects the limit', () => {
     const many = Array.from({ length: 9 }, (_, i) => offer({ id: `o${i}`, cost: 'FREE' }))
     expect(rankCandidates(nobody, many, factors, 5)).toHaveLength(5)

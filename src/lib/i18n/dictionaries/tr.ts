@@ -1989,4 +1989,7 @@ export const tr: Dictionary = {
   'freizeit.mail.action': 'Ajandaya git',
   'freizeit.mail.reason': 'Bu e-postayı portalda bir hesabınız olduğu için alıyorsunuz.',
   'freizeit.mail.unsubscribe': 'Boş zaman önerilerinden çık',
+  'agenda.recommendedBy': 'Öneren:',
+  'agenda.recommended': 'Ekibinizin önerisi',
+  'match.reason.recommended': 'ekibinizden biri öneriyor',
 }

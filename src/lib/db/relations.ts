@@ -1012,3 +1012,21 @@ export const activityInterestRelations = relations(f4ActivityInterest, ({ one })
     references: [activity.id],
   }),
 }))
+
+// ── F4 ── a staff member's recommendation of an activity to one client.
+import { activityRecommendation as f4ActivityRecommendation } from './schema-community'
+
+export const activityRecommendationRelations = relations(f4ActivityRecommendation, ({ one }) => ({
+  resident: one(resident, {
+    fields: [f4ActivityRecommendation.residentId],
+    references: [resident.id],
+  }),
+  activity: one(activity, {
+    fields: [f4ActivityRecommendation.activityId],
+    references: [activity.id],
+  }),
+  recommendedBy: one(user, {
+    fields: [f4ActivityRecommendation.recommendedById],
+    references: [user.id],
+  }),
+}))

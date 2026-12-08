@@ -177,4 +177,7 @@ export const so: Dictionary = {
   'freizeit.mail.action': 'U gudub ajandaha',
   'freizeit.mail.reason': 'Waxaad helaysaa iimaylkan sababtoo ah waxaad akoon ku leedahay bogga.',
   'freizeit.mail.unsubscribe': 'Jooji talooyinka waqtiga firaaqada',
+  'agenda.recommendedBy': 'Waxaa ku taliyay',
+  'agenda.recommended': 'Kooxdaada ayaa ku talisay',
+  'match.reason.recommended': 'qof kooxdaada ka mid ah ayaa ku talinaya',
 }

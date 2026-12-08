@@ -47,6 +47,7 @@ import { getEntityAuditLog } from '@/lib/audit'
 import { clientFactsForDossier } from '@/lib/client-facts/dossier'
 import { seatsForClient } from '@/lib/client-facts/access'
 import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
+import { RecommendActivityCard } from '@/components/residents/RecommendActivityCard'
 import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
@@ -602,6 +603,11 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {/* What the client wrote about their own goals and work, under
                   their consent. Checks its own access. @see lib/career/access.ts */}
               {staff && canReadCareer && <CareerPanel residentId={resident.id} viewer={staff} />}
+
+              {/* F4: point the client to an activity — «Empfohlen von <Name>» in their agenda. */}
+              {staff && hasPermission(staff, 'activities:read') && (
+                <RecommendActivityCard residentId={resident.id} />
+              )}
             </>
           )}
 

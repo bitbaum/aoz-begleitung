@@ -30,16 +30,26 @@ export function ActivityCard({
   activity,
   mine,
   going,
+  recommendedBy,
   t,
 }: {
   activity: AgendaActivity
   mine: 'GOING' | 'INTERESTED' | undefined
   going: number
+  /** Set when someone on my team recommended it; null = recommended, name unknown. */
+  recommendedBy?: string | null
   t: Translator
 }) {
   const Icon = ACTIVITY_CATEGORY_ICONS[activity.category]
   return (
     <article className="card">
+      {recommendedBy !== undefined ? (
+        <p className="chip chip-success mb-2 inline-flex">
+          {recommendedBy
+            ? `${t('agenda.recommendedBy')} ${recommendedBy}`
+            : t('agenda.recommended')}
+        </p>
+      ) : null}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           <Icon className="h-5 w-5 text-brand-primary" />

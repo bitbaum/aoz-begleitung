@@ -1978,4 +1978,7 @@ export const fr: Dictionary = {
   'freizeit.mail.action': 'Vers l’agenda',
   'freizeit.mail.reason': 'Vous recevez ce mail parce que vous avez un compte sur le portail.',
   'freizeit.mail.unsubscribe': 'Ne plus recevoir les idées de loisirs',
+  'agenda.recommendedBy': 'Recommandé par',
+  'agenda.recommended': 'Recommandé par votre équipe',
+  'match.reason.recommended': 'quelqu’un de votre équipe le recommande',
 }

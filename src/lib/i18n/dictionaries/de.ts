@@ -2027,6 +2027,9 @@ export const de = {
   'freizeit.mail.action': 'Zur Agenda',
   'freizeit.mail.reason': 'Sie erhalten diese Mail, weil Sie ein Konto im Portal haben.',
   'freizeit.mail.unsubscribe': 'Freizeit-Tipps abbestellen',
+  'agenda.recommendedBy': 'Empfohlen von',
+  'agenda.recommended': 'Von Ihrem Team empfohlen',
+  'match.reason.recommended': 'jemand aus Ihrem Team empfiehlt es',
 } as const
 
 /** The key set every dictionary is measured against. */
