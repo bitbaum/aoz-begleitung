@@ -31,6 +31,7 @@ import { MatchResultsPanel } from '@/components/matching/MatchResultsPanel'
 import { residentName } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
 import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
+import { linkedHomesOf, togetherUnits } from '@/lib/housing-ops/resident-links'
 
 export const dynamic = 'force-dynamic'
 
@@ -172,7 +173,13 @@ export default async function MatchingPage({ searchParams }: Props) {
     selectedResident = foundResident ?? null
 
     if (foundResident) {
-      const filteredUnits = availableUnits.filter((unit) => unit.placements.length < unit.totalBeds)
+      // «Zieht zusammen mit»: the flat a linked person lives in (or is about
+      // to move to) ranks first — and is listed even when it is full, with the
+      // reason on it, rather than silently missing. @see lib/matching/ranking
+      const together = togetherUnits(await linkedHomesOf(viewer, foundResident.id))
+      const filteredUnits = availableUnits.filter(
+        (unit) => unit.placements.length < unit.totalBeds || together.has(unit.id),
+      )
 
       // Calculate matches with unit metrics (async)
       matches = await Promise.all(
@@ -275,6 +282,8 @@ export default async function MatchingPage({ searchParams }: Props) {
           const roomScore = roomFit?.score ?? apartmentFit.fitScore
 
           const ranking: RankingInput = {
+            movesTogetherWith: together.get(unit.id) ?? [],
+            movesTogetherUnitFull: unit.placements.length >= unit.totalBeds,
             hasBlockingIssue,
             blockingConflicts: apartmentFit.conflicts.filter((c) => c.severity === 'BLOCKING')
               .length,

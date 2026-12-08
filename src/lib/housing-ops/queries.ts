@@ -9,13 +9,14 @@
  * client's own flat/resident and need no filter.
  */
 
-import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, ne, notInArray } from 'drizzle-orm'
 import {
   db,
   housingUnit,
   inspection,
   moveInChecklistItem,
   placement,
+  resident,
   user as userTable,
 } from '@/lib/db'
 import {
@@ -26,6 +27,7 @@ import {
 import { MOVE_IN_WINDOW_DAYS } from '@/lib/config/move-in'
 import {
   residentIdInWorld,
+  residentWorldFilter,
   unitIdInWorld,
   unitWorldFilter,
   userWorldFilter,
@@ -34,6 +36,12 @@ import {
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { periodicDueList, storedQuestions, upcomingVisits } from './inspections'
 import { checklistFor, hasMoveInChecklist, progressOf } from './move-in'
+import {
+  isUnfinishedMove,
+  latestPlacement,
+  MOVING_RESIDENT_STATUSES,
+  type PlacementFact,
+} from './unfinished-moves'
 
 const UNIT_COLUMNS = { id: true, code: true, address: true } as const
 
@@ -301,4 +309,71 @@ export async function flatmatesOf(viewer: WorldViewer, housingUnitId: string) {
     const person = row.resident as unknown as { id: string; code: string; displayName: string }
     return { placementId: row.id, residentId: person.id, name: residentName(person) }
   })
+}
+
+export interface UnfinishedMoveRow {
+  residentId: string
+  name: string
+  /** The flat they moved out of. */
+  fromUnit: { id: string; code: string } | null
+  /** When that placement ended. */
+  since: Date | null
+}
+
+/**
+ * «Umzug nicht abgeschlossen» — people of the viewer's world who moved out and
+ * never moved in (`isUnfinishedMove`). The SQL narrows to people without an
+ * ACTIVE placement who have a closed one; the rule itself is the pure function,
+ * so the list and the /transfer-requests/complete gate cannot disagree.
+ */
+export async function listUnfinishedMoves(viewer: WorldViewer): Promise<UnfinishedMoveRow[]> {
+  const people = await db.query.resident.findMany({
+    where: and(
+      inArray(resident.status, [...MOVING_RESIDENT_STATUSES]),
+      residentWorldFilter(viewer),
+      notInArray(
+        resident.id,
+        db
+          .select({ residentId: placement.residentId })
+          .from(placement)
+          .where(eq(placement.status, 'ACTIVE')),
+      ),
+      inArray(
+        resident.id,
+        db
+          .select({ residentId: placement.residentId })
+          .from(placement)
+          .where(inArray(placement.status, ['TRANSFERRED', 'ENDED'])),
+      ),
+    ),
+    columns: { ...RESIDENT_NAME_SELECT, status: true },
+    with: {
+      placements: {
+        columns: {
+          status: true,
+          endReason: true,
+          startDate: true,
+          endDate: true,
+          housingUnitId: true,
+        },
+        with: { housingUnit: { columns: { id: true, code: true } } },
+      },
+    },
+  })
+  return people
+    .map((person) => {
+      const placements = person.placements as unknown as (PlacementFact & {
+        housingUnit: { id: string; code: string } | null
+      })[]
+      if (!isUnfinishedMove(person.status, placements)) return null
+      const last = latestPlacement(placements)
+      return {
+        residentId: person.id,
+        name: residentName(person),
+        fromUnit: last?.housingUnit ?? null,
+        since: last?.endDate ?? null,
+      }
+    })
+    .filter((row): row is UnfinishedMoveRow => row !== null)
+    .sort((a, b) => (a.since?.getTime() ?? 0) - (b.since?.getTime() ?? 0))
 }

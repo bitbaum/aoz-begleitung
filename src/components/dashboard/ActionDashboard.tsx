@@ -23,6 +23,7 @@ import {
 } from '@/lib/constants/labels'
 import { calendarDaysSince } from '@/lib/utils'
 import { residentName } from '@/lib/utils/resident-name'
+import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile } from './ActionTilesGrid'
@@ -39,6 +40,7 @@ import type {
   CriticalIncident,
   ProblemUnit,
   PendingTransferRequest,
+  UnfinishedMove,
   ProposalAwaitingStaff,
 } from './types'
 
@@ -125,6 +127,8 @@ interface ActionDashboardProps {
   criticalIncidents: CriticalIncident[]
   problemUnits: ProblemUnit[]
   pendingTransfers: PendingTransferRequest[]
+  /** Moved out, never moved in — finished on /transfer-requests/complete. */
+  unfinishedMoves?: UnfinishedMove[]
   proposalsAwaitingStaff: ProposalAwaitingStaff[]
 
   // Health indicators
@@ -217,6 +221,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const volunteeringQueue = when('caseload', props.volunteeringQueue)
   const unplacedResidents = when('matching', props.unplacedResidents)
   const pendingTransfers = when('transferRequests', props.pendingTransfers)
+  const unfinishedMoves = when('transferRequests', props.unfinishedMoves ?? [])
   const openMaintenance = when('maintenance', props.openMaintenance)
 
   // Only someone who may answer a request has it as work. Betreuung sees who
@@ -242,6 +247,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     expiringFacts,
     pendingApprovals,
     pendingTransfers,
+    unfinishedMoves,
     openMaintenance,
     viewer,
   })
@@ -295,7 +301,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     applications: claimableApplications.length,
     caseload: careTiles.reduce((sum, tile) => sum + tile.rows.length, 0),
     matching: unplacedResidents.length,
-    transferRequests: pendingTransfers.length,
+    transferRequests: pendingTransfers.length + unfinishedMoves.length,
     maintenance: openMaintenance.length,
   }
   const totalIssues = Object.values(taskCounts).reduce((sum, n) => sum + (n ?? 0), 0)
@@ -576,6 +582,29 @@ export function ActionDashboard(props: ActionDashboardProps) {
       ),
     ],
     transferRequests: [
+      unfinishedMoves.length > 0 && (
+        <ActionTile
+          key="unfinishedMoves"
+          title={UNFINISHED_MOVE_LABELS.title}
+          count={unfinishedMoves.length}
+          description={UNFINISHED_MOVE_LABELS.tileDesc}
+          href={`/transfer-requests/complete?resident=${unfinishedMoves[0].residentId}`}
+          urgency={urgencyForOpenCount(unfinishedMoves.length)}
+          items={unfinishedMoves.slice(0, DISPLAY_LIMITS.dashboardItems).map((m) => ({
+            label: m.name,
+            sublabel: [
+              m.unitCode ? `${UNFINISHED_MOVE_LABELS.from} ${m.unitCode}` : null,
+              m.daysSince !== null
+                ? `${UNFINISHED_MOVE_LABELS.since} ${m.daysSince} ${daysWord(m.daysSince)}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            href: `/transfer-requests/complete?resident=${m.residentId}`,
+          }))}
+          allHref="/transfer-requests"
+        />
+      ),
       pendingTransfers.length > 0 && (
         <ActionTile
           key="transferRequests"

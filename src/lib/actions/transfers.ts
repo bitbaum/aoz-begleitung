@@ -14,7 +14,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { idSchema } from '@/lib/validation/schemas'
 import { EndReasonSchema } from '@/lib/validation'
-import { moveResidentTx } from '@/lib/housing-ops/move'
+import { moveResidentTx, placeWithoutPlacementTx } from '@/lib/housing-ops/move'
 import { auditMoveOutInspection } from '@/lib/housing-ops/audit'
 import {
   MOVE_PLAN_ERROR_TEXT,
@@ -22,6 +22,9 @@ import {
   CANCELLABLE_TRANSFER_STATUSES,
   canCompleteTransferRequest,
   newUnitRows,
+  moverKey,
+  parseMovers,
+  parseMoverKey,
   planMoves,
 } from '@/lib/housing-ops/transfer'
 import { logAudit } from '@/lib/audit'
@@ -184,15 +187,11 @@ export async function completeTransfer(
   if (!parsed.success) return { error: 'Die Angaben sind unvollständig.' }
   const { requestId, transferReason, notes } = parsed.data
 
-  // Movers: `move:<placementId>` = the chosen spot ('' = next free one).
-  const requested = [...formData.keys()]
-    .filter((key) => key.startsWith('move:'))
-    .map((key) => ({
-      placementId: key.slice('move:'.length),
-      targetSpotId: (formData.get(key) as string) || null,
-    }))
-    .filter((move) => idSchema.safeParse(move.placementId).success)
-
+  // Movers: `move:<placementId>` for someone who lives somewhere now, and
+  // `place:<residentId>` for someone without an active placement (a move left
+  // unfinished, or a linked person coming along). Value = the chosen spot
+  // ('' = next free one). Keys are prefixed so planMoves sees one id space.
+  const requested = parseMovers(formData)
   const newUnit =
     field('newUnitCode') !== undefined
       ? NewUnitInputSchema.safeParse({
@@ -221,7 +220,7 @@ export async function completeTransfer(
     // The person who asked is always among the movers.
     if (
       request.currentPlacementId &&
-      !requested.some((m) => m.placementId === request.currentPlacementId)
+      !requested.some((m) => m.placementId === moverKey('move', request.currentPlacementId!))
     ) {
       return { error: 'Die anfragende Person muss mitziehen.' }
     }
@@ -243,8 +242,10 @@ export async function completeTransfer(
     moved: {
       residentId: string
       placementId: string
-      fromHousingUnitId: string
+      fromHousingUnitId: string | null
       inspectionId: string | null
+      /** The ended placement the move-out inspection hangs off. */
+      inspectionPlacementId: string | null
     }[]
   }
   try {
@@ -281,11 +282,39 @@ export async function completeTransfer(
 
       const moved = []
       for (const move of plan.moves) {
+        const mover = parseMoverKey(move.placementId)
+        if (!mover) throw new TransferPlanError('Eine ausgewählte Person gibt es nicht mehr.')
+        if (mover.kind === 'place') {
+          // Someone without a placement: of the viewer's world, then placed.
+          try {
+            await assertInWorld(user, { residentIds: [mover.id] })
+          } catch (error) {
+            if (error instanceof WorldMismatchError) {
+              throw new TransferPlanError(ERROR_MESSAGES.RESIDENT_NOT_FOUND)
+            }
+            throw error
+          }
+          const done = await placeWithoutPlacementTx(
+            tx,
+            {
+              residentId: mover.id,
+              targetHousingUnitId: targetUnitId,
+              targetSpotId: move.targetSpotId,
+              notes,
+            },
+            user.id,
+          )
+          moved.push({
+            residentId: mover.id,
+            placementId: done.newPlacementId,
+            fromHousingUnitId: done.fromHousingUnitId,
+            inspectionId: done.moveOutInspectionId,
+            inspectionPlacementId: done.finishedPlacementId,
+          })
+          continue
+        }
         const current = await tx.query.placement.findFirst({
-          where: and(
-            eq(placement.id, move.placementId),
-            residentIdInWorld(user, placement.residentId),
-          ),
+          where: and(eq(placement.id, mover.id), residentIdInWorld(user, placement.residentId)),
           columns: { residentId: true },
         })
         if (!current)
@@ -293,7 +322,7 @@ export async function completeTransfer(
         const done = await moveResidentTx(
           tx,
           {
-            currentPlacementId: move.placementId,
+            currentPlacementId: mover.id,
             residentId: current.residentId,
             targetHousingUnitId: targetUnitId,
             targetSpotId: move.targetSpotId,
@@ -304,9 +333,10 @@ export async function completeTransfer(
         )
         moved.push({
           residentId: current.residentId,
-          placementId: move.placementId,
+          placementId: mover.id,
           fromHousingUnitId: done.fromHousingUnitId,
           inspectionId: done.moveOutInspectionId,
+          inspectionPlacementId: mover.id,
         })
       }
 
@@ -370,9 +400,11 @@ export async function completeTransfer(
       },
       reason: notes,
     })
-    await auditMoveOutInspection(move.inspectionId, move.placementId, user.id)
+    if (move.inspectionPlacementId) {
+      await auditMoveOutInspection(move.inspectionId, move.inspectionPlacementId, user.id)
+    }
     revalidatePath(`/residents/${move.residentId}`)
-    revalidatePath(`/housing/${move.fromHousingUnitId}`)
+    if (move.fromHousingUnitId) revalidatePath(`/housing/${move.fromHousingUnitId}`)
   }
   if (requestId) {
     await logAudit({
@@ -386,6 +418,8 @@ export async function completeTransfer(
 
   revalidatePath('/transfer-requests')
   revalidatePath('/placements')
+  revalidatePath('/matching')
+  revalidatePath('/')
   revalidatePath('/inspections')
   revalidatePath(`/housing/${result.targetUnitId}`)
   redirect(`/housing/${result.targetUnitId}?transferred=true`)

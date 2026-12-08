@@ -121,3 +121,122 @@ export function planMoves(
   }
   return { ok: true, moves }
 }
+
+// =============================================================================
+// The movers a form names — and who is offered as one
+// =============================================================================
+
+/**
+ * `move` = someone living somewhere now (the id is their ACTIVE placement);
+ * `place` = someone without one (the id is the resident) — a move left
+ * unfinished, or a linked person coming along who was not housed.
+ */
+export type MoverKind = 'move' | 'place'
+
+const ID = /^[^\s:]{1,64}$/
+
+/** The form field name — and the id planMoves keys a mover by. */
+export function moverKey(kind: MoverKind, id: string): string {
+  return `${kind}:${id}`
+}
+
+export function parseMoverKey(key: string): { kind: MoverKind; id: string } | null {
+  const match = /^(move|place):(.+)$/.exec(key)
+  if (!match || !ID.test(match[2])) return null
+  return { kind: match[1] as MoverKind, id: match[2] }
+}
+
+/** Every `move:` / `place:` field of a form, with its chosen spot ('' = next free). */
+export function parseMovers(form: { keys(): Iterable<string>; get(name: string): unknown }) {
+  const out: RequestedMove[] = []
+  for (const key of form.keys()) {
+    if (!parseMoverKey(key)) continue
+    const value = form.get(key)
+    out.push({ placementId: key, targetSpotId: typeof value === 'string' && value ? value : null })
+  }
+  return out
+}
+
+export interface OfferedMover {
+  /** `moverKey(...)` — the form field. */
+  key: string
+  residentId: string
+  name: string
+  /** The person this move is about: always moves, cannot be unticked. */
+  fixed: boolean
+  /** Ticked when the form opens (a linked person from the same flat). */
+  preselected: boolean
+  /** Shown next to the name: why they are offered (linked, where they live). */
+  note: string | null
+}
+
+export interface MoverCandidate {
+  residentId: string
+  name: string
+  /** ACTIVE placement, or null for someone not housed. */
+  placementId: string | null
+  housingUnitId: string | null
+  unitCode: string | null
+}
+
+/**
+ * Who the transfer form offers: the person first (fixed), then their
+ * flatmates, then the people linked to them (lebt/zieht zusammen mit) wherever
+ * they live. A linked person in the SAME flat is pre-ticked — they are the
+ * household that moves together; a linked person elsewhere is offered, not
+ * assumed. Everyone appears once.
+ */
+export function offeredMovers(input: {
+  mover: MoverCandidate
+  flatmates: readonly MoverCandidate[]
+  linked: readonly (MoverCandidate & { kindLabel: string })[]
+  labels: { livesElsewhere: (unitCode: string) => string; notHoused: string }
+}): OfferedMover[] {
+  const { mover, flatmates, linked, labels } = input
+  const keyOf = (c: MoverCandidate) =>
+    c.placementId ? moverKey('move', c.placementId) : moverKey('place', c.residentId)
+  const linkedById = new Map(linked.map((l) => [l.residentId, l]))
+  const seen = new Set<string>([mover.residentId])
+  const out: OfferedMover[] = [
+    {
+      key: keyOf(mover),
+      residentId: mover.residentId,
+      name: mover.name,
+      fixed: true,
+      preselected: true,
+      note: null,
+    },
+  ]
+  for (const mate of flatmates) {
+    if (seen.has(mate.residentId)) continue
+    seen.add(mate.residentId)
+    const link = linkedById.get(mate.residentId)
+    out.push({
+      key: keyOf(mate),
+      residentId: mate.residentId,
+      name: mate.name,
+      fixed: false,
+      preselected: !!link && mover.housingUnitId !== null,
+      note: link ? link.kindLabel : null,
+    })
+  }
+  for (const link of linked) {
+    if (seen.has(link.residentId)) continue
+    seen.add(link.residentId)
+    const sameFlat = mover.housingUnitId !== null && link.housingUnitId === mover.housingUnitId
+    out.push({
+      key: keyOf(link),
+      residentId: link.residentId,
+      name: link.name,
+      fixed: false,
+      preselected: sameFlat,
+      note: [
+        link.kindLabel,
+        sameFlat ? null : link.unitCode ? labels.livesElsewhere(link.unitCode) : labels.notHoused,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    })
+  }
+  return out
+}
