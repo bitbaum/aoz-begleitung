@@ -1693,6 +1693,8 @@ export const fr: Dictionary = {
   'board.foundErrorBadUrl': 'Le lien ne semble pas correct. Il commence par https://',
   'board.foundErrorTooLong': 'Le texte est trop long. Veuillez le raccourcir.',
   'board.foundErrorPhotoTooLarge': 'La photo est trop grande. Elle peut faire 6 Mo au maximum.',
+  'board.foundErrorDemo':
+    'Ceci est la démo : votre trouvaille n’est pas enregistrée et n’arrive chez personne. Dans le vrai portail, elle va à l’équipe responsable.',
   'board.foundErrorPhotoType': 'Veuillez envoyer la photo en JPG, PNG ou WebP.',
   'board.foundErrorBusy': 'Vous venez de signaler plusieurs places. Veuillez réessayer plus tard.',
   'board.okFound': 'Merci ! Votre équipe vérifie la place.',

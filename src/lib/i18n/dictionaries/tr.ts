@@ -1710,6 +1710,8 @@ export const tr: Dictionary = {
   'board.foundErrorBadUrl': 'Bağlantı doğru görünmüyor. https:// ile başlar.',
   'board.foundErrorTooLong': 'Metin çok uzun. Lütfen kısaltın.',
   'board.foundErrorPhotoTooLarge': 'Fotoğraf çok büyük. En fazla 6 MB olabilir.',
+  'board.foundErrorDemo':
+    'Bu bir demo: bulduğunuz şey kaydedilmez ve kimseye ulaşmaz. Gerçek portalda sorumlu ekibe gider.',
   'board.foundErrorPhotoType': 'Lütfen fotoğrafı JPG, PNG ya da WebP olarak gönderin.',
   'board.foundErrorBusy': 'Az önce birkaç yer bildirdiniz. Lütfen daha sonra tekrar deneyin.',
   'board.okFound': 'Teşekkürler! Ekibiniz yeri kontrol ediyor.',

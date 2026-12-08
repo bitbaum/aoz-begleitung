@@ -1666,6 +1666,8 @@ export const en: Dictionary = {
   'board.foundErrorBadUrl': 'The link does not look right. It starts with https://',
   'board.foundErrorTooLong': 'The text is too long. Please shorten it.',
   'board.foundErrorPhotoTooLarge': 'The photo is too large. It may be at most 6 MB.',
+  'board.foundErrorDemo':
+    'This is the demo: your find is not saved and reaches nobody. In the real portal it goes to the team in charge.',
   'board.foundErrorPhotoType': 'Please send the photo as JPG, PNG or WebP.',
   'board.foundErrorBusy': 'You have just reported several places. Please try again later.',
   'board.okFound': 'Thank you! Your team is checking the place.',

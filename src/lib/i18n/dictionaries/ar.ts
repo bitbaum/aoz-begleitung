@@ -1628,6 +1628,8 @@ export const ar: Dictionary = {
   'board.foundErrorBadUrl': 'الرابط لا يبدو صحيحًا. يبدأ بـ https://',
   'board.foundErrorTooLong': 'النص طويل جدًا. يرجى اختصاره.',
   'board.foundErrorPhotoTooLarge': 'الصورة كبيرة جدًا. الحد الأقصى 6 ميغابايت.',
+  'board.foundErrorDemo':
+    'هذه نسخة تجريبية: لا يُحفظ ما وجدته ولا يصل إلى أحد. في البوابة الحقيقية يصل إلى الفريق المسؤول.',
   'board.foundErrorPhotoType': 'يرجى إرسال الصورة بصيغة JPG أو PNG أو WebP.',
   'board.foundErrorBusy': 'لقد أبلغت للتو عن عدة أماكن. يرجى المحاولة لاحقًا.',
   'board.okFound': 'شكرًا! يتحقق فريقك من المكان.',

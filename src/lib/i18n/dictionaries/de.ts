@@ -1742,6 +1742,8 @@ export const de = {
   'board.foundErrorBadUrl': 'Der Link sieht nicht richtig aus. Er beginnt mit https://',
   'board.foundErrorTooLong': 'Der Text ist zu lang. Bitte kürzen Sie ihn.',
   'board.foundErrorPhotoTooLarge': 'Das Foto ist zu gross. Es darf höchstens 6 MB haben.',
+  'board.foundErrorDemo':
+    'Das ist die Demo: Ihr Fund wird nicht gespeichert und erreicht niemanden. Im echten Portal landet er beim zuständigen Team.',
   'board.foundErrorPhotoType': 'Bitte schicken Sie das Foto als JPG, PNG oder WebP.',
   'board.foundErrorBusy':
     'Sie haben gerade mehrere Plätze gemeldet. Bitte versuchen Sie es später noch einmal.',

@@ -22,6 +22,7 @@ const ERROR_KEYS: Record<string, MessageKey> = {
   tooLong: 'board.foundErrorTooLong',
   photoTooLarge: 'board.foundErrorPhotoTooLarge',
   photoType: 'board.foundErrorPhotoType',
+  demo: 'board.foundErrorDemo',
   busy: 'board.foundErrorBusy',
   failed: 'opportunities.errorFailed',
 }
