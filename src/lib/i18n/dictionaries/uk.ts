@@ -1908,4 +1908,8 @@ export const uk: Dictionary = {
   'documents.legalOrganisation': 'Організація',
   'documents.contactEmail': 'Ел. пошта',
   'documents.legalNoteHint': 'Лише практичне, наприклад години роботи. Будь ласка, нічого про вашу справу.',
+  'agenda.interested': 'Цікаво',
+  'agenda.goingCount': 'Прийдуть',
+  'agenda.empty': 'Зараз нічого не заплановано.',
+  'agenda.ongoing': 'Регулярно й зараз',
 }

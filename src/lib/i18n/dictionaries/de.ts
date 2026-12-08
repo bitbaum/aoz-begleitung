@@ -1983,6 +1983,10 @@ export const de = {
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'E-Mail',
   'documents.legalNoteHint': 'Nur Praktisches, zum Beispiel Öffnungszeiten. Bitte nichts zu Ihrem Verfahren.',
+  'agenda.interested': 'Interesse',
+  'agenda.goingCount': 'Es kommen',
+  'agenda.empty': 'Im Moment ist nichts geplant.',
+  'agenda.ongoing': 'Regelmässig & laufend',
 } as const
 
 /** The key set every dictionary is measured against. */

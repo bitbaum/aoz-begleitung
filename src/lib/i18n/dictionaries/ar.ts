@@ -1858,4 +1858,8 @@ export const ar: Dictionary = {
   'documents.legalOrganisation': 'الجهة',
   'documents.contactEmail': 'البريد الإلكتروني',
   'documents.legalNoteHint': 'معلومات عملية فقط، مثل أوقات العمل. من فضلك لا شيء عن قضيتك.',
+  'agenda.interested': 'مهتم',
+  'agenda.goingCount': 'سيحضر',
+  'agenda.empty': 'لا شيء مخطط حاليًا.',
+  'agenda.ongoing': 'منتظم وجارٍ',
 }

@@ -230,4 +230,8 @@ export const fa: Dictionary = {
   'documents.legalOrganisation': 'سازمان',
   'documents.contactEmail': 'ایمیل',
   'documents.legalNoteHint': 'فقط نکات عملی، مثلاً ساعات کاری. لطفاً چیزی درباره پرونده‌تان ننویسید.',
+  'agenda.interested': 'علاقه‌مندم',
+  'agenda.goingCount': 'می‌آیند',
+  'agenda.empty': 'در حال حاضر برنامه‌ای نیست.',
+  'agenda.ongoing': 'منظم و در جریان',
 }

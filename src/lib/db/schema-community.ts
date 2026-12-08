@@ -36,7 +36,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
-import { resident, user } from './schema'
+import { activity, resident, user } from './schema'
 
 // ── Directory (B12) ──────────────────────────────────────────────────────────
 
@@ -422,6 +422,57 @@ export const portalTourDismissal = pgTable(
       columns: [table.residentId],
       foreignColumns: [resident.id],
       name: 'PortalTourDismissal_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+)
+
+// ── F4 agenda: «Ich komme» / «Interesse» on an activity ─────────────────────
+
+/** What a client says about a published activity. One row per client and activity. */
+export const ACTIVITY_INTEREST_STATUSES = ['GOING', 'INTERESTED'] as const
+
+/**
+ * A client’s own answer to an activity in the agenda. It is theirs: it never
+ * feeds a decision about them, and other clients see only a count, never who.
+ * Withdrawing deletes the row.
+ */
+export const activityInterest = pgTable(
+  'ActivityInterest',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    residentId: text().notNull(),
+    activityId: text().notNull(),
+    /** GOING | INTERESTED — ACTIVITY_INTEREST_STATUSES. */
+    status: text().notNull(),
+  },
+  (table) => [
+    uniqueIndex('ActivityInterest_residentId_activityId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.activityId.asc().nullsLast(),
+    ),
+    index('ActivityInterest_activityId_idx').using('btree', table.activityId.asc().nullsLast()),
+    check('ActivityInterest_status_check', sql`"status" IN ('GOING', 'INTERESTED')`),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ActivityInterest_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.activityId],
+      foreignColumns: [activity.id],
+      name: 'ActivityInterest_activityId_fkey',
     })
       .onUpdate('cascade')
       .onDelete('cascade'),

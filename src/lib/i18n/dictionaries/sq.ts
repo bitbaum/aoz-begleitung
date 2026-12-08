@@ -130,4 +130,8 @@ export const sq: Dictionary = {
   'documents.legalOrganisation': 'Organizata',
   'documents.contactEmail': 'Email',
   'documents.legalNoteHint': 'Vetëm gjëra praktike, për shembull oraret. Ju lutemi asgjë për procedurën tuaj.',
+  'agenda.interested': 'Më intereson',
+  'agenda.goingCount': 'Vijnë',
+  'agenda.empty': 'Për momentin nuk është planifikuar asgjë.',
+  'agenda.ongoing': 'Të rregullta & në vazhdim',
 }

@@ -1923,4 +1923,8 @@ export const ru: Dictionary = {
   'documents.legalOrganisation': 'Организация',
   'documents.contactEmail': 'Эл. почта',
   'documents.legalNoteHint': 'Только практическое, например часы работы. Пожалуйста, ничего о вашем деле.',
+  'agenda.interested': 'Интересно',
+  'agenda.goingCount': 'Придут',
+  'agenda.empty': 'Сейчас ничего не запланировано.',
+  'agenda.ongoing': 'Регулярно и сейчас',
 }

@@ -998,3 +998,17 @@ export const marketplaceReportRelations = relations(marketplaceReport, ({ one })
     references: [resident.id],
   }),
 }))
+
+// ── F4 agenda ── a client's «Ich komme» / «Interesse» on an activity.
+import { activityInterest as f4ActivityInterest } from './schema-community'
+
+export const activityInterestRelations = relations(f4ActivityInterest, ({ one }) => ({
+  resident: one(resident, {
+    fields: [f4ActivityInterest.residentId],
+    references: [resident.id],
+  }),
+  activity: one(activity, {
+    fields: [f4ActivityInterest.activityId],
+    references: [activity.id],
+  }),
+}))

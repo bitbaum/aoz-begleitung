@@ -1934,4 +1934,8 @@ export const fr: Dictionary = {
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'E-mail',
   'documents.legalNoteHint': 'Seulement des informations pratiques, par exemple les horaires. Rien sur votre procédure, s’il vous plaît.',
+  'agenda.interested': 'Intéressé·e',
+  'agenda.goingCount': 'Participant·es',
+  'agenda.empty': 'Rien n’est prévu pour le moment.',
+  'agenda.ongoing': 'Régulier & en cours',
 }

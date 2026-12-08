@@ -1945,4 +1945,8 @@ export const tr: Dictionary = {
   'documents.legalOrganisation': 'Kurum',
   'documents.contactEmail': 'E-posta',
   'documents.legalNoteHint': 'Sadece pratik bilgiler, örneğin çalışma saatleri. Lütfen davanız hakkında hiçbir şey yazmayın.',
+  'agenda.interested': 'İlgileniyorum',
+  'agenda.goingCount': 'Gelenler',
+  'agenda.empty': 'Şu anda planlanmış bir şey yok.',
+  'agenda.ongoing': 'Düzenli & devam eden',
 }

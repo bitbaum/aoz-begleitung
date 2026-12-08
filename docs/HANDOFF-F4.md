@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–3 done.
+last_modified_summary: Steps 1–4 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -73,12 +73,27 @@ covers only this stream. Public repo: roles, never names.
   (`never-an-input-to-a-decision.test.ts`), tandem-role forbidden tables,
   renewals never carry it, policy test (Jobcoach cannot read it).
 
+### Step 4 — Agenda as one chronological list
+
+- `src/lib/agenda/timeline.ts` (pure, tested in `__tests__/timeline.test.ts`):
+  upcoming house events and activities dated from today on, interleaved by
+  time (house first on a tie); undated or already-running activities go to
+  «Regelmässig & laufend». `zurichDayKey` puts one heading per Zurich day.
+- `/portal/agenda` renders that list (day headings, «Im Haus» / «In Zürich»
+  eyebrow per entry), then «Regelmässig», then past house events; the
+  FilterBar keeps the `where` facet plus the activity filters.
+  `components/portal/agenda/HouseEvents.tsx` now exports `HouseEventCard`
+  (RSVP, cancel) and `HouseEventCreate`; `CityActivities.tsx` exports
+  `ActivityCard` and `ActivitySuggest`.
+- «Ich komme» / «Interesse» on activities: new table `ActivityInterest`
+  (`schema-community.ts`, relations at the end of `relations.ts`), action
+  `setActivityInterest` (`lib/actions/activity-interest.ts`; pressing your
+  own answer again withdraws it; published activities only), read model
+  `lib/agenda/interest.ts` (own answers + GOING count within the reader's
+  world, never names).
+
 ## Next steps, in order
 
-4. Agenda: the page, `where` facet and redirects exist (step 1). Left: HouseEvent (in my house) and published Activity (in Zurich) in one
-   chronological list. Use a FilterBar facet «Im Haus / In Zürich / Alle»
-   plus the existing activity filters. RSVP for house events; «Ich komme /
-   Interesse» for activities.
 5. Profiles:
    - apartment (name, address, rooms, residents → profiles, rules, chores,
      expenses, next announced visit);
@@ -113,6 +128,8 @@ covers only this stream. Public repo: roles, never names.
 
 Schema changes MADE so far (no migration generated):
 - New table `ClientLegalContact` (step 3), with its relations.
+- New table `ActivityInterest` (step 4, `schema-community.ts`): residentId,
+  activityId, status GOING|INTERESTED (check constraint), unique per pair.
 
 Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
@@ -120,8 +137,7 @@ integrator generates one after merging into `feat/aoz-polish`):
 - Resident: `interests text[]`
 - CareerProfile: `shareWithHousemates`
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
-- New tables: `ActivityRecommendation`,
-  `ActivityInterest`, and a per-source auto-publish setting
+- New tables: `ActivityRecommendation`, and a per-source auto-publish setting
 
 ## Feed research (checked against the live sites, 2026-12-08)
 

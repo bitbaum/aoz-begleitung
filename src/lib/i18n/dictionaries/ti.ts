@@ -226,4 +226,8 @@ export const ti: Dictionary = {
   'documents.legalOrganisation': 'ትካል',
   'documents.contactEmail': 'ኢመይል',
   'documents.legalNoteHint': 'ተግባራዊ ነገራት ጥራይ፡ ንኣብነት ሰዓታት ስራሕ። በጃኻ ብዛዕባ ጉዳይካ ዋላ ሓንቲ ኣይትጽሓፍ።',
+  'agenda.interested': 'ድሌት ኣለኒ',
+  'agenda.goingCount': 'ዝመጹ',
+  'agenda.empty': 'ሕጂ ዝተመደበ ነገር የለን።',
+  'agenda.ongoing': 'ስሩዕን ቀጻልን',
 }

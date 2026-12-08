@@ -1902,4 +1902,8 @@ export const en: Dictionary = {
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'Email',
   'documents.legalNoteHint': 'Only practical things, for example opening hours. Please nothing about your case.',
+  'agenda.interested': 'Interested',
+  'agenda.goingCount': 'Coming',
+  'agenda.empty': 'Nothing is planned at the moment.',
+  'agenda.ongoing': 'Regular & ongoing',
 }

@@ -133,4 +133,8 @@ export const so: Dictionary = {
   'documents.legalOrganisation': "Hay'adda",
   'documents.contactEmail': 'Iimayl',
   'documents.legalNoteHint': 'Kaliya waxyaabo wax ku ool ah, tusaale saacadaha furitaanka. Fadlan waxba ha ka qorin kiiskaaga.',
+  'agenda.interested': 'Waan xiiseynayaa',
+  'agenda.goingCount': 'Imanaya',
+  'agenda.empty': 'Hadda waxba lama qorsheyn.',
+  'agenda.ongoing': 'Joogto ah & socda',
 }
