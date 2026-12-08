@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db, resident as residentTable, placement, residentPhoto } from '@/lib/db'
-import { and, eq, inArray } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/pg-core'
+import { db, resident as residentTable, residentPhoto } from '@/lib/db'
+import { eq } from 'drizzle-orm'
 import { getPortalResident } from '@/lib/portal-auth'
 import { getCurrentUser } from '@/lib/auth'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { canSeeProfile, type ProfileViewer } from '@/lib/privacy/profile-visibility'
+import { residentRelation } from '@/lib/privacy/resident-relation'
 
 /**
  * Serve a resident's avatar photo to whoever is allowed to see it.
@@ -48,36 +48,13 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ id: 
     if (staff) {
       viewer = { kind: 'staff' }
     } else {
-      // Only asked when it can change the answer: a resident looking at their
-      // own photo, or a PRIVATE subject, needs no unit lookup.
-      // "Shares a unit" = the viewer has an ACTIVE placement in a unit where
-      // the subject also has one (Prisma's relation filter, as a subquery).
-      const subjectPlacement = alias(placement, 'subjectPlacement')
-      const sharesUnit =
+      // Flat and building, from the one helper the profile pages use too.
+      // Not asked for your own photo: you always see yourself.
+      const relation =
         resident!.id === params.id
-          ? false
-          : Boolean(
-              await db.query.placement.findFirst({
-                where: and(
-                  eq(placement.residentId, resident!.id),
-                  eq(placement.status, 'ACTIVE'),
-                  inArray(
-                    placement.housingUnitId,
-                    db
-                      .select({ housingUnitId: subjectPlacement.housingUnitId })
-                      .from(subjectPlacement)
-                      .where(
-                        and(
-                          eq(subjectPlacement.residentId, params.id),
-                          eq(subjectPlacement.status, 'ACTIVE'),
-                        ),
-                      ),
-                  ),
-                ),
-                columns: { id: true },
-              }),
-            )
-      viewer = { kind: 'resident', residentId: resident!.id, sharesUnit }
+          ? { sharesUnit: false, sharesBuilding: false }
+          : await residentRelation(resident!.id, params.id)
+      viewer = { kind: 'resident', residentId: resident!.id, ...relation }
     }
 
     if (!canSeeProfile(viewer, subject)) {

@@ -1478,11 +1478,11 @@ export const de = {
   'profile.savedToast': 'Profil erfolgreich gespeichert',
   'profile.subtitle': 'Zeigen Sie Ihren Mitbewohnern, wer Sie sind — alles freiwillig',
   'profile.title': 'Ihr Profil',
-  'profile.visibility.PRIVATE': 'Nur ich',
-  'profile.visibility.RESIDENTS': 'Alle Bewohnenden',
-  'profile.visibility.ROOMMATES': 'Meine Mitbewohnenden',
+  'profile.visibility.PRIVATE': 'Niemand',
+  'profile.visibility.RESIDENTS': 'Alle in meiner Unterkunft',
+  'profile.visibility.ROOMMATES': 'Meine Mitbewohner*innen',
   'profile.visibilityHint.PRIVATE': 'Niemand ausser Ihnen und der Betreuung.',
-  'profile.visibilityHint.RESIDENTS': 'Auch Bewohnende aus anderen Wohnungen.',
+  'profile.visibilityHint.RESIDENTS': 'Auch Leute aus anderen Wohnungen in Ihrem Haus.',
   'profile.visibilityHint.ROOMMATES': 'Die Leute, mit denen Sie zusammenwohnen.',
   'profile.visibilityLabel': 'Wer sieht Ihr Profil?',
   'profile.visibilityStaffNote':
@@ -1987,6 +1987,13 @@ export const de = {
   'agenda.goingCount': 'Es kommen',
   'agenda.empty': 'Im Moment ist nichts geplant.',
   'agenda.ongoing': 'Regelmässig & laufend',
+  'staffProfile.about': 'Über mich',
+  'staffProfile.noBio': 'Noch keine Angaben.',
+  'staffProfile.languages': 'Sprachen',
+  'staffProfile.reachability': 'Erreichbarkeit',
+  'roommate.work': 'Arbeit & Können',
+  'profile.career.shareHousematesLabel': 'Meine Mitbewohner*innen dürfen meinen Titel und meine Fähigkeiten sehen',
+  'profile.career.shareHousematesHint': 'Nur Titel und Fähigkeiten, nie Lebenslauf oder Ziele. Standard: aus.',
 } as const
 
 /** The key set every dictionary is measured against. */

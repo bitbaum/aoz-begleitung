@@ -42,6 +42,7 @@ export async function PUT(request: NextRequest) {
       changes: {
         type: 'CAREER_PROFILE',
         shareWithCoaches: parsed.data.shareWithCoaches,
+        shareWithHousemates: parsed.data.shareWithHousemates,
         supportLevel: parsed.data.supportLevel,
         by: resident.code,
       },

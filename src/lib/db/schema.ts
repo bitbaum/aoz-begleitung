@@ -1027,6 +1027,17 @@ export const user = pgTable(
     siteAccess: siteAccess().default('ALL_UNITS').notNull(),
     /** A demo persona of the simulated world: signs in only at /demo, never receives mail. */
     isSimulated: boolean().default(false).notNull(),
+    // F4 staff profile, as clients see it on «Mein Team». Written by the staff
+    // member on their own /konto; nothing here is about a client.
+    /** A few sentences in their own words. */
+    bio: text(),
+    /** Languages they can talk in, as they write them («Deutsch», «Tigrinya»). */
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** When and how to reach them («Mo–Do 9–12, Telefon …»). */
+    reachability: text(),
   },
   (table) => [
     index('User_code_idx').using('btree', table.code.asc().nullsLast()),

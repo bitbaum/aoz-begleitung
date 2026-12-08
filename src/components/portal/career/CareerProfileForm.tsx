@@ -212,6 +212,21 @@ export function CareerProfileForm({
             <span className="block text-sm text-ui-muted">{c('shareHint')}</span>
           </span>
         </label>
+
+        <label className="mt-3 flex items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={profile.shareWithHousemates}
+            onChange={(e) => set('shareWithHousemates', e.target.checked)}
+          />
+          <span>
+            <span className="block text-sm font-medium text-ui-text">
+              {c('shareHousematesLabel')}
+            </span>
+            <span className="block text-sm text-ui-muted">{c('shareHousematesHint')}</span>
+          </span>
+        </label>
       </section>
 
       {/* Without a configured provider the helper answers that it is unavailable

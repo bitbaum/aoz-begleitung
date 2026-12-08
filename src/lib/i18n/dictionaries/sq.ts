@@ -134,4 +134,11 @@ export const sq: Dictionary = {
   'agenda.goingCount': 'Vijnë',
   'agenda.empty': 'Për momentin nuk është planifikuar asgjë.',
   'agenda.ongoing': 'Të rregullta & në vazhdim',
+  'staffProfile.about': 'Rreth meje',
+  'staffProfile.noBio': 'Ende pa të dhëna.',
+  'staffProfile.languages': 'Gjuhët',
+  'staffProfile.reachability': 'Kur më gjeni',
+  'roommate.work': 'Puna & aftësitë',
+  'profile.career.shareHousematesLabel': 'Bashkëbanorët e mi mund të shohin titullin dhe aftësitë e mia',
+  'profile.career.shareHousematesHint': 'Vetëm titulli dhe aftësitë, kurrë CV-ja apo qëllimet. Fikur si parazgjedhje.',
 }

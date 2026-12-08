@@ -291,6 +291,7 @@ export const CareerProfileInputSchema = z.object({
     .default(null),
   supportLevel: z.enum(CAREER_SUPPORT_LEVELS).default(DEFAULT_CAREER_SUPPORT_LEVEL),
   shareWithCoaches: z.boolean().default(true),
+  shareWithHousemates: z.boolean().default(false),
   cvName: optionalText(CAREER_LIMITS.shortText),
   cvEmail: z
     .string()
@@ -347,6 +348,7 @@ export function readCareerProfile(row: Record<string, unknown> | null | undefine
       ? row.supportLevel
       : DEFAULT_CAREER_SUPPORT_LEVEL,
     shareWithCoaches: row.shareWithCoaches !== false,
+    shareWithHousemates: row.shareWithHousemates === true,
     cvName: row.cvName ?? null,
     cvEmail: row.cvEmail ?? null,
     cvPhone: row.cvPhone ?? null,

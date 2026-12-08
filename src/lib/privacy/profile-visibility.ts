@@ -19,8 +19,12 @@ import type { ProfileVisibility } from '@/lib/db'
 export type ProfileViewer =
   /** A staff member. Always sees the profile. */
   | { kind: 'staff' }
-  /** Another resident, and whether they currently share a unit with the subject. */
-  | { kind: 'resident'; residentId: string; sharesUnit: boolean }
+  /**
+   * Another resident: whether they currently share a unit (flat) with the
+   * subject, and whether they live in the same building (`buildingCode`).
+   * Sharing a unit implies sharing the building.
+   */
+  | { kind: 'resident'; residentId: string; sharesUnit: boolean; sharesBuilding: boolean }
   /** Nobody — signed out, or a resident of no unit. */
   | { kind: 'anonymous' }
 
@@ -53,7 +57,10 @@ export function canSeeProfile(viewer: ProfileViewer, subject: ProfileSubject): b
     case 'ROOMMATES':
       return viewer.sharesUnit
     case 'RESIDENTS':
-      return true
+      // «Alle in meiner Unterkunft» (2026-12-08): the building, not every
+      // client of the organisation. It used to be `true` for anyone signed
+      // in — wider than the label promised. Narrowing is the safe direction.
+      return viewer.sharesUnit || viewer.sharesBuilding
     default:
       // An unknown value is a schema change nobody finished. Withhold, because
       // the safe direction for a privacy default is always "show less".

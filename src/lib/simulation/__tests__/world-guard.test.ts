@@ -167,7 +167,7 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/portal/proposals/vote/route.ts': 'the caller’s own household only',
   'src/app/api/portal/report/route.ts': 'the caller’s own household only',
   'src/app/api/portal/residents/[id]/photo/route.ts':
-    'only housemates of the caller’s own flat (same world by construction)',
+    'only residents of the caller’s own flat or building; residentRelation never crosses worlds',
   'src/app/api/portal/rules/route.ts': 'the caller’s own household only',
   'src/app/api/portal/marketplace/posts/[id]/photos/route.ts':
     'only the poster’s own post (postedById = the caller)',

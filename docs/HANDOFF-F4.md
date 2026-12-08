@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–4 done.
+last_modified_summary: Steps 1–5 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -92,20 +92,33 @@ covers only this stream. Public repo: roles, never names.
   `lib/agenda/interest.ts` (own answers + GOING count within the reader's
   world, never names).
 
+### Step 5 — Profiles
+
+- Apartment profile: `/portal/apartment` from step 1 (name, address, rooms,
+  rules summary, residents → profiles, household links, next announced visit).
+- Visibility relabelled Niemand / Meine Mitbewohner*innen / Alle in meiner
+  Unterkunft (dictionaries + `constants/labels/portal.ts`). `canSeeProfile`
+  (`lib/privacy/profile-visibility.ts`) takes `sharesBuilding`; RESIDENTS now
+  means same building, not every client (narrower). `lib/privacy/resident-relation.ts`
+  `residentRelation()` computes flat/building (same non-empty `buildingCode`,
+  never across worlds) for the photo route and the profile page; route tests
+  in `api/portal/__tests__/profile.test.ts` mock it.
+- Housemate profile `/portal/roommates/[id]`: flatmates always open (name,
+  turns), bio + photo follow the setting; neighbours from the same building
+  open only if their setting reaches the building; career headline + skills
+  only with the new `CareerProfile.shareWithHousemates` (default off; toggle
+  in `CareerProfileForm`, saved via `config/career.ts` schema + career API).
+  `personHref()` in `PersonLink.tsx` is the one name → profile rule
+  (`PortalHousemateList` uses it).
+- Staff profile: `User.bio`, `languages text[]`, `reachability`; edited on
+  the staff member's own `/konto` (`components/auth/StaffProfileForm.tsx`,
+  `lib/actions/staff-profile.ts` — refused in a borrowed view, audited as
+  STAFF_USER; German copy in `constants/labels/staff-profile.ts`). Clients see
+  it at `/portal/team/[staffId]` — only for someone on their own team (else
+  404); helper names in «Wer hilft» link there.
+
 ## Next steps, in order
 
-5. Profiles:
-   - apartment (name, address, rooms, residents → profiles, rules, chores,
-     expenses, next announced visit);
-   - housemate, extending the minimal `/portal/roommates/[id]` from f3;
-   - staff (User `bio`, `languages`, `reachability`, editable on their own
-     `/konto`).
-
-   Visibility: `ProfileForm` already has the control; relabel it Niemand /
-   Meine Mitbewohner*innen / Alle in meiner Unterkunft. Add a
-   `sharesBuilding` check (same `buildingCode`) to `canSeeProfile` for
-   residents, which narrows who can see, the safe direction. Names link
-   through the shared PersonLink.
 6. Freizeit sources and KulturLegi:
    - config plus a staff page;
    - «Mehr entdecken» cards in the reader's language;
@@ -130,12 +143,12 @@ Schema changes MADE so far (no migration generated):
 - New table `ClientLegalContact` (step 3), with its relations.
 - New table `ActivityInterest` (step 4, `schema-community.ts`): residentId,
   activityId, status GOING|INTERESTED (check constraint), unique per pair.
+- User: `bio`, `languages text[]` (default empty), `reachability` (step 5).
+- CareerProfile: `shareWithHousemates boolean default false` (step 5).
 
 Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
-- User: `bio`, `languages text[]`, `reachability`
 - Resident: `interests text[]`
-- CareerProfile: `shareWithHousemates`
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
 - New tables: `ActivityRecommendation`, and a per-source auto-publish setting
 

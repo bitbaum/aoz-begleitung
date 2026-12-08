@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
 import { residentName } from '@/lib/utils/resident-name'
+import { personHref } from '@/components/portal/PersonLink'
 import type { UnitMember } from '@/lib/portal-auth'
 
 /**
@@ -24,7 +25,7 @@ export function PortalHousemateList({
         return (
           <li key={member.id}>
             <Link
-              href={isViewer ? '/portal/profile' : `/portal/roommates/${member.id}`}
+              href={personHref(member.id, viewerId)}
               className="flex min-h-[52px] items-center gap-3 py-2 hover:bg-ui-subtle"
             >
               <ResidentAvatar resident={member} photoVersion={member.photoVersion} size="sm" />

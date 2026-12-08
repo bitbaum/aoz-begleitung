@@ -14,8 +14,24 @@ import type { ProfileVisibility } from '@/lib/db'
 
 const subject = (profileVisibility: ProfileVisibility) => ({ id: 'r-subject', profileVisibility })
 
-const roommate: ProfileViewer = { kind: 'resident', residentId: 'r-other', sharesUnit: true }
-const stranger: ProfileViewer = { kind: 'resident', residentId: 'r-far', sharesUnit: false }
+const roommate: ProfileViewer = {
+  kind: 'resident',
+  residentId: 'r-other',
+  sharesUnit: true,
+  sharesBuilding: true,
+}
+const neighbour: ProfileViewer = {
+  kind: 'resident',
+  residentId: 'r-next-door',
+  sharesUnit: false,
+  sharesBuilding: true,
+}
+const stranger: ProfileViewer = {
+  kind: 'resident',
+  residentId: 'r-far',
+  sharesUnit: false,
+  sharesBuilding: false,
+}
 const staff: ProfileViewer = { kind: 'staff' }
 const anonymous: ProfileViewer = { kind: 'anonymous' }
 
@@ -43,7 +59,12 @@ describe('who may see a profile', () => {
 
   it('always shows you your own profile, even when set to PRIVATE', () => {
     // Otherwise choosing PRIVATE would hide your own page from you.
-    const self: ProfileViewer = { kind: 'resident', residentId: 'r-subject', sharesUnit: false }
+    const self: ProfileViewer = {
+      kind: 'resident',
+      residentId: 'r-subject',
+      sharesUnit: false,
+      sharesBuilding: false,
+    }
     expect(canSeeProfile(self, subject('PRIVATE'))).toBe(true)
   })
 
@@ -63,13 +84,18 @@ describe('who may see a profile', () => {
       // This is the setting's whole point, and it is the behaviour the photo
       // endpoint already had — so migrating to it widens nobody's exposure.
       expect(canSeeProfile(stranger, subject('ROOMMATES'))).toBe(false)
+      expect(canSeeProfile(neighbour, subject('ROOMMATES'))).toBe(false)
     })
   })
 
-  describe('RESIDENTS', () => {
-    it('shows every resident', () => {
-      expect(canSeeProfile(stranger, subject('RESIDENTS'))).toBe(true)
+  describe('RESIDENTS — «Alle in meiner Unterkunft»', () => {
+    it('shows housemates and people from other flats in the same building', () => {
       expect(canSeeProfile(roommate, subject('RESIDENTS'))).toBe(true)
+      expect(canSeeProfile(neighbour, subject('RESIDENTS'))).toBe(true)
+    })
+
+    it('hides clients of other buildings — the label says «my building», not «everyone»', () => {
+      expect(canSeeProfile(stranger, subject('RESIDENTS'))).toBe(false)
     })
   })
 

@@ -234,4 +234,11 @@ export const fa: Dictionary = {
   'agenda.goingCount': 'می‌آیند',
   'agenda.empty': 'در حال حاضر برنامه‌ای نیست.',
   'agenda.ongoing': 'منظم و در جریان',
+  'staffProfile.about': 'درباره من',
+  'staffProfile.noBio': 'هنوز چیزی نوشته نشده است.',
+  'staffProfile.languages': 'زبان‌ها',
+  'staffProfile.reachability': 'زمان دسترسی',
+  'roommate.work': 'کار و مهارت‌ها',
+  'profile.career.shareHousematesLabel': 'هم‌خانه‌هایم می‌توانند عنوان و مهارت‌هایم را ببینند',
+  'profile.career.shareHousematesHint': 'فقط عنوان و مهارت‌ها، هرگز رزومه یا اهداف. به‌طور پیش‌فرض خاموش.',
 }

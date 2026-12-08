@@ -1,6 +1,11 @@
 import Link from 'next/link'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 
+/** Where a person's name leads: my own profile, or theirs as housemates see it. */
+export function personHref(personId: string, viewerId: string): string {
+  return personId === viewerId ? '/portal/profile' : `/portal/roommates/${personId}`
+}
+
 /**
  * A flatmate's name, always as a link to their profile: one's own name goes to
  * one's own profile, anyone else's to the flatmate view. Every name on the
@@ -15,7 +20,7 @@ export function PersonLink({
   viewerId: string
   className?: string
 }) {
-  const href = person.id === viewerId ? '/portal/profile' : `/portal/roommates/${person.id}`
+  const href = personHref(person.id, viewerId)
   return (
     <Link href={href} className={className}>
       {residentName(person)}

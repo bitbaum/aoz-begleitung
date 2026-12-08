@@ -673,14 +673,14 @@ export const PORTAL_LABELS = {
     visibilityStaffNote:
       'Die Betreuung sieht Ihr Profil immer — sie muss wissen, wen sie unterstützt.',
     visibilityOptions: {
-      PRIVATE: 'Nur ich',
-      ROOMMATES: 'Meine Mitbewohnenden',
-      RESIDENTS: 'Alle Bewohnenden',
+      PRIVATE: 'Niemand',
+      ROOMMATES: 'Meine Mitbewohner*innen',
+      RESIDENTS: 'Alle in meiner Unterkunft',
     },
     visibilityHints: {
       PRIVATE: 'Niemand ausser Ihnen und der Betreuung.',
       ROOMMATES: 'Die Leute, mit denen Sie zusammenwohnen.',
-      RESIDENTS: 'Auch Bewohnende aus anderen Wohnungen.',
+      RESIDENTS: 'Auch Leute aus anderen Wohnungen in Ihrem Haus.',
     },
   },
   error: {

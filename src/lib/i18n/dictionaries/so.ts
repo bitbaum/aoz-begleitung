@@ -137,4 +137,11 @@ export const so: Dictionary = {
   'agenda.goingCount': 'Imanaya',
   'agenda.empty': 'Hadda waxba lama qorsheyn.',
   'agenda.ongoing': 'Joogto ah & socda',
+  'staffProfile.about': 'Naftayda',
+  'staffProfile.noBio': 'Weli waxba lama qorin.',
+  'staffProfile.languages': 'Luqadaha',
+  'staffProfile.reachability': 'Goorta la i heli karo',
+  'roommate.work': 'Shaqo & xirfado',
+  'profile.career.shareHousematesLabel': 'Dadka aan la deggan ahay waxay arki karaan cinwaankayga iyo xirfadahayga',
+  'profile.career.shareHousematesHint': 'Kaliya cinwaanka iyo xirfadaha, weligood CV-ga ama yoolalka. Asal ahaan waa dansan yahay.',
 }

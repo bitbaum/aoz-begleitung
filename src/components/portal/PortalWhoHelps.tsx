@@ -4,7 +4,7 @@ import type { MessageKey, Translator } from '@/lib/i18n'
 import { helpersFor, type HelperRole, type WhoHelpsArea } from '@/lib/config/who-helps'
 import { loadMyHelpers } from '@/lib/portal/who-helps'
 
-const ROLE_LABEL_KEYS: Record<HelperRole, MessageKey> = {
+export const HELPER_ROLE_LABEL_KEYS: Record<HelperRole, MessageKey> = {
   HOUSING: 'care.housing',
   SOCIAL: 'care.social',
   JOB: 'care.job',
@@ -43,9 +43,15 @@ export async function PortalWhoHelps({ area, t }: { area: WhoHelpsArea; t: Trans
           {helpers.map((helper) => (
             <li key={helper.staffId} className="flex flex-wrap items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-ui-text">{helper.name}</p>
+                {/* The name opens their own profile — words, languages, when to reach them. */}
+                <Link
+                  href={`/portal/team/${encodeURIComponent(helper.staffId)}`}
+                  className="font-medium text-brand-primary hover:underline"
+                >
+                  {helper.name}
+                </Link>
                 <p className="text-sm text-ui-muted">
-                  {helper.roles.map((role) => t(ROLE_LABEL_KEYS[role])).join(' · ')}
+                  {helper.roles.map((role) => t(HELPER_ROLE_LABEL_KEYS[role])).join(' · ')}
                 </p>
               </div>
               <Link

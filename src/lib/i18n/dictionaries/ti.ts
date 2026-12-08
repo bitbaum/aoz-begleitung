@@ -230,4 +230,11 @@ export const ti: Dictionary = {
   'agenda.goingCount': 'ዝመጹ',
   'agenda.empty': 'ሕጂ ዝተመደበ ነገር የለን።',
   'agenda.ongoing': 'ስሩዕን ቀጻልን',
+  'staffProfile.about': 'ብዛዕባይ',
+  'staffProfile.noBio': 'ክሳብ ሕጂ ዝተጻሕፈ የለን።',
+  'staffProfile.languages': 'ቋንቋታት',
+  'staffProfile.reachability': 'መዓስ ክርከብ ይኽእል',
+  'roommate.work': 'ስራሕን ክእለትን',
+  'profile.career.shareHousematesLabel': 'መሳርሕቲ ገዛይ ኣርእስተይን ክእለታተይን ክርእዩ ይኽእሉ',
+  'profile.career.shareHousematesHint': 'ኣርእስትን ክእለታትን ጥራይ፡ ፈጺሙ ሲቪ ወይ ዕላማታት ኣይኮነን። ብንቡር ጠፊኡ ኣሎ።',
 }
