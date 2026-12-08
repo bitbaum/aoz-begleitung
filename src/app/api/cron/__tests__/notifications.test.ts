@@ -339,6 +339,31 @@ describe('overdue check-in reminders', () => {
 })
 
 // =============================================================================
+// Two worlds: the shared team address hears about REAL people only
+// =============================================================================
+
+describe('real world only (live 2026-12-08: 93 overdue check-ins incl. /demo)', () => {
+  function realOnly(where: never): boolean {
+    const { sql, params } = new PgDialect().sqlToQuery(where)
+    const hits = [...sql.matchAll(/"isSimulated" = \$(\d+)/g)]
+    return (
+      sql.includes('from "Resident" where') &&
+      sql.includes('from "HousingUnit" where') &&
+      hits.length > 0 &&
+      hits.every((m) => params[Number(m[1]) - 1] === false)
+    )
+  }
+
+  test('both staff-alert queries the route issues exclude simulated people and flats', async () => {
+    await GET(createCronRequest(`Bearer ${CRON_SECRET}`))
+    const [incidentArgs] = mockIncidentFindMany.mock.calls[0] as [{ where: never }]
+    const [placementArgs] = mockPlacementFindMany.mock.calls[0] as [{ where: never }]
+    expect(realOnly(incidentArgs.where)).toBe(true)
+    expect(realOnly(placementArgs.where)).toBe(true)
+  })
+})
+
+// =============================================================================
 // Error handling
 // =============================================================================
 
