@@ -48,6 +48,7 @@ import {
 } from '@/lib/housing-ops/inspector-accounts'
 import { findActiveInspector, residentsLivingIn } from '@/lib/housing-ops/queries'
 import { unitIdInWorld, unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
+import { sendInspectionNotices } from '@/lib/notifications/inspection-notice'
 
 export interface InspectionActionState {
   ok?: boolean
@@ -188,6 +189,22 @@ export async function scheduleInspection(
     emailSent = await sendEmail([email], mail.subject, mail.html)
   }
 
+  // Each resident with a confirmed address also gets the notice by mail, in
+  // their language. Never fails the booking: the portal card shows it anyway.
+  let householdEmailed = 0
+  try {
+    const outcomes = await sendInspectionNotices(user, unit.id, {
+      id: current.id,
+      kind: current.kind,
+      from: window.from,
+      until: window.until,
+      inspectorName: inspector.name,
+    })
+    householdEmailed = outcomes.sent ?? 0
+  } catch (error) {
+    logger.errorWithCause('Failed to mail inspection notices', error, { inspectionId: current.id })
+  }
+
   await logAudit({
     action: 'UPDATE',
     entity: 'INSPECTION',
@@ -201,6 +218,7 @@ export async function scheduleInspection(
       inspectorEmailed: emailSent,
       // A count, never a list: who lives there is Placement's business.
       householdNotified: household,
+      householdEmailed,
     },
   })
 
@@ -213,7 +231,8 @@ export async function scheduleInspection(
         ? `${inspector.name} wurde per E-Mail informiert.`
         : `${inspector.name} konnte nicht per E-Mail erreicht werden — bitte den Termin selbst mitteilen.`,
       household > 0
-        ? `${household} Bewohner*innen sehen den Termin im Portal.`
+        ? `${household} Bewohner*innen sehen den Termin im Portal` +
+          (householdEmailed > 0 ? `, ${householdEmailed} davon auch per E-Mail.` : '.')
         : 'In der Wohnung lebt zurzeit niemand.',
     ].join(' '),
   }

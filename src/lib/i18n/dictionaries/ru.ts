@@ -158,6 +158,12 @@ export const ru: Dictionary = {
   'notify.expiry.reason':
     'Вы получили это письмо, потому что указали эту дату окончания в своём портале.',
   'notify.unsubscribe': 'Отписаться от этих напоминаний',
+  'notify.inspection.subject': 'В Вашей квартире запланирован визит',
+  'notify.inspection.preheader': 'Кто придёт, когда и зачем.',
+  'notify.inspection.action': 'Посмотреть в портале',
+  'notify.inspection.reason':
+    'Вы получили это письмо, потому что в Вашей квартире запланирован визит.',
+  'notify.inspection.unsubscribe': 'Отписаться от этих уведомлений о визитах',
   'unsubscribe.title': 'Отписаться от писем',
   'unsubscribe.confirm': 'Вы больше не хотите получать эти письма?',
   'unsubscribe.button': 'Отписаться',
