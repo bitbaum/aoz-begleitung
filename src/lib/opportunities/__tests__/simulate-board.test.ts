@@ -39,6 +39,32 @@ describe('isolated demonstration board', () => {
     })
   })
 
+  it('refuses a deterministic listing id already owned by the real world', async () => {
+    const insert = vi.fn()
+    const db = {
+      query: {
+        resident: { findMany: vi.fn(async () => [{ id: input.clientId }]) },
+        user: {
+          findMany: vi.fn(async () => [{ id: input.jobcoachId }, { id: input.coordinatorId }]),
+        },
+        opportunity: { findMany: vi.fn(async () => [{ isSimulated: false }]) },
+      },
+      insert,
+      transaction: async (run: (tx: unknown) => Promise<unknown>) => run(db),
+    }
+    const result = await simulateBoard({
+      db,
+      now: input.now,
+      clientPersonaResidentId: input.clientId,
+      staffByPersona: new Map([
+        ['jobcoach', input.jobcoachId],
+        ['freiwilligenarbeit', input.coordinatorId],
+      ]),
+    } as unknown as SimulationContext)
+    expect(result.reason).toBe('listing id belongs to real data')
+    expect(insert).not.toHaveBeenCalled()
+  })
+
   it('never writes if the actual parents are not all simulated', async () => {
     const insert = vi.fn()
     const db = {

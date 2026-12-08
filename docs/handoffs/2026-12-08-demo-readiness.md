@@ -64,8 +64,10 @@ Six-role read-only local home audit passed. The 390px client home has no
 horizontal overflow; screenshot `/tmp/aoz-local-client-390.png` was inspected.
 A client accepted the jobcoach proposal; the coordinator claimed the volunteer
 interest and the review queue showed its new owner. The missing client-decision
-chip in the review queue is now reused from the listing pipeline. Repair and
-social-appointment round trips are being exercised. Browser-driver selectors
+chip in the review queue is now reused from the listing pipeline. The repair round trip passed: client submission → housing completion → client
+reads the resolution. A social appointment request was accepted; the staff
+workspace now also displays the reply it sent. The final client read-back is
+still being checked. Browser-driver selectors
 were corrected where they waited for a hidden input or selected multiple forms;
 those harness failures are not product failures.
 
@@ -118,3 +120,18 @@ local npm unauthorized; two normal web-logins did not complete). No central
 gateway, new sharing grant, consumer upgrade or pricing change is live.
 The wider queue is preserved in Loki feat/connected-ai, with an unfinished
 checkpoint patch /tmp/connected-ai-ready/loki-checkpoint-unfinished.patch.
+
+## Final review follow-up
+
+The first full verification candidate 7581ddd3 was stopped during Vitest (exit
+143, no receipt) after review found a seed id collision case. It was not a green
+full gate. The seed now checks existing listing ownership, inserts transactionally
+and rechecks stored worlds before attaching applications. The collision guard
+test passes. The complete seed reran successfully on the isolated local database
+without resetting it. Infrastructure prose was corrected against the live
+symlink, runtime flags, PostgreSQL version and fleet deployment instructions.
+
+Evig content work is isolated on feat/aoz-demonstration under
+/home/g/dev/evig-wt/aoz-demonstration. Nine content slides replace unsupported
+older claims; no engine was copied. Desktop/390px slides fit without overflow;
+release verification and publishing remain pending.

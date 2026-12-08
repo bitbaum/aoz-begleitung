@@ -106,20 +106,42 @@ export async function simulateBoard(ctx: SimulationContext) {
   if (people.length !== 1 || staff.length !== 2)
     return { written: 0, reason: 'simulated parent check refused' }
   const rows = buildBoardRows({ now: ctx.now, clientId, jobcoachId, coordinatorId })
-  const listings = await ctx.db
-    .insert(opportunity)
-    .values(rows.listings)
-    .onConflictDoNothing()
-    .returning({ id: opportunity.id })
-  const applications = await ctx.db
-    .insert(opportunityApplication)
-    .values(rows.applications)
-    .onConflictDoNothing()
-    .returning({ id: opportunityApplication.id })
-  return {
-    written: listings.length + applications.length,
-    reason: 'isolated, explicitly simulated offers and applications',
-  }
+  return ctx.db.transaction(async (tx) => {
+    // A deterministic id is not proof of ownership. Refuse an existing real
+    // listing before onConflictDoNothing could attach demo applications to it.
+    const existing = await tx.query.opportunity.findMany({
+      where: inArray(
+        opportunity.id,
+        rows.listings.map((row) => row.id),
+      ),
+      columns: { isSimulated: true },
+    })
+    if (existing.some((row) => row.isSimulated !== true))
+      return { written: 0, reason: 'listing id belongs to real data' }
+    const listings = await tx
+      .insert(opportunity)
+      .values(rows.listings)
+      .onConflictDoNothing()
+      .returning({ id: opportunity.id })
+    const stored = await tx.query.opportunity.findMany({
+      where: inArray(
+        opportunity.id,
+        rows.listings.map((row) => row.id),
+      ),
+      columns: { isSimulated: true },
+    })
+    if (stored.length !== rows.listings.length || stored.some((row) => row.isSimulated !== true))
+      throw new Error('Refusing to attach demo applications to another world')
+    const applications = await tx
+      .insert(opportunityApplication)
+      .values(rows.applications)
+      .onConflictDoNothing()
+      .returning({ id: opportunityApplication.id })
+    return {
+      written: listings.length + applications.length,
+      reason: 'isolated, explicitly simulated offers and applications',
+    }
+  })
 }
 
 export function boardResetSteps(db: SimulationDb): ResetStep[] {
