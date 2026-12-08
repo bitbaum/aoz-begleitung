@@ -9,7 +9,25 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-08
-last_modified_summary: One filter bar for every list, CVs in every script, German sign-in emails, fixes from dogfooding.
+last_modified_summary: Household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-08 (third) — Fair turns for household tasks, and nothing guessed about a person
+
+- Household tasks can have a rhythm (every week, every two weeks, …). The app
+  then plans each round, gives it to whoever is fairest, skips people who are
+  away or exempt, and reminds the person on the day — and once if it is late.
+  Existing tasks keep their written schedule and plan nothing until someone
+  sets a rhythm; the task page says so and offers «Rhythmus festlegen».
+- Every intake fact can stay «Noch nicht bekannt». The matcher leaves unknown
+  facts out instead of guessing, and says how many it knew. A client's own
+  preferences page now starts from «Noch nicht bekannt» too: saving it
+  unchanged stores nothing.
+- Staff can record that two people live or move together. A move offers them
+  along (pre-ticked in the same flat); someone who has left is no longer
+  offered. Moves that stopped halfway are listed first on the transfers page,
+  which now has the same filter bar as every other list.
+- A tandem pair has its own message thread; residents get an email in their
+  language when an inspection visit is booked in their flat.
 
 ## 2026-12-08 (second) — One way to filter, CVs in every script, and what dogfooding found
 

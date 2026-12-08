@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTransferRequests } from '@/lib/actions/transfers'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import { formatRelativeDate } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
@@ -24,13 +25,19 @@ export const metadata: Metadata = { title: PAGE_TITLES.transferRequests }
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{ status?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+/** `?status=`: open requests by default, one status, or `ALL`. Old links keep working. */
+const STATUS_VIEWS = ['PENDING', 'APPROVED', 'DENIED', 'ALL'] as const
+const LIST_SPEC = urlSpec([{ key: 'status', options: STATUS_VIEWS }])
 
 export default async function TransferRequestsPage({ searchParams }: Props) {
   const viewer = await requirePermission('placements:write')
   const params = await searchParams
-  const statusFilter = params.status || 'PENDING'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  // Validated against the views above: an unknown value never reaches the query.
+  const statusFilter = chosen(listQuery, 'status') ?? 'PENDING'
 
   const [requests, allRequests, unfinishedMoves] = await Promise.all([
     getTransferRequests(statusFilter === 'ALL' ? undefined : statusFilter),
@@ -91,35 +98,41 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
         </section>
       )}
 
-      {/* Status Tabs */}
-      <div className="mb-6">
-        <TabLinkGroup label={UI_LABELS.filterNav} variant="underline">
-          <TabLink
-            href="/transfer-requests?status=PENDING"
-            label={TRANSFER_REQUEST_STATUS_LABELS.PENDING}
-            count={counts.pending}
-            active={statusFilter === 'PENDING'}
-          />
-          <TabLink
-            href="/transfer-requests?status=APPROVED"
-            label={TRANSFER_REQUEST_STATUS_LABELS.APPROVED}
-            count={counts.approved}
-            active={statusFilter === 'APPROVED'}
-          />
-          <TabLink
-            href="/transfer-requests?status=DENIED"
-            label={TRANSFER_REQUEST_STATUS_LABELS.DENIED}
-            count={counts.denied}
-            active={statusFilter === 'DENIED'}
-          />
-          <TabLink
-            href="/transfer-requests?status=ALL"
-            label={UI_LABELS.all}
-            count={counts.all}
-            active={statusFilter === 'ALL'}
-          />
-        </TabLinkGroup>
-      </div>
+      <FilterBar
+        className="mb-6"
+        labels={STAFF_FILTER_LABELS}
+        view={listkitFilterBar({
+          path: '/transfer-requests',
+          params,
+          spec: LIST_SPEC,
+          query: listQuery,
+          facets: [
+            {
+              key: 'status',
+              label: 'Status',
+              implicit: 'PENDING',
+              options: [
+                {
+                  value: 'PENDING',
+                  label: TRANSFER_REQUEST_STATUS_LABELS.PENDING,
+                  count: counts.pending,
+                },
+                {
+                  value: 'APPROVED',
+                  label: TRANSFER_REQUEST_STATUS_LABELS.APPROVED,
+                  count: counts.approved,
+                },
+                {
+                  value: 'DENIED',
+                  label: TRANSFER_REQUEST_STATUS_LABELS.DENIED,
+                  count: counts.denied,
+                },
+                { value: 'ALL', label: UI_LABELS.all, count: counts.all },
+              ],
+            },
+          ],
+        })}
+      />
 
       {/* Request List */}
       {requests.length === 0 ? (
@@ -131,7 +144,7 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
           </p>
           {statusFilter !== 'PENDING' && (
             <Link
-              href="/transfer-requests?status=PENDING"
+              href="/transfer-requests"
               className="btn-outline mt-4 inline-flex min-h-[44px] items-center"
             >
               {TRANSFER_ACTION_LABELS.filterReset}

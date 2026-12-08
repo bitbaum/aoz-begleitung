@@ -38,11 +38,6 @@ export const ALLOWED: Record<string, Partial<Record<Signature, string>>> = {
   'src/components/surveys/SurveyForms.tsx': {
     'search-box': 'picks a survey audience inside a form; nothing is listed or filtered',
   },
-  'src/app/(admin)/transfer-requests/page.tsx': {
-    'filter-tabs':
-      'transfers are being reworked in the parallel f1-flows branch of this release; migrate to FilterBar once it lands so the two do not conflict',
-    'self-link': 'same as filter-tabs: the status tabs of the transfers page, owned by f1-flows',
-  },
   'src/app/(admin)/directory/page.tsx': {
     'self-link': '?neu=1 and ?edit=<id> open the entry form on the same page; they filter nothing',
   },
