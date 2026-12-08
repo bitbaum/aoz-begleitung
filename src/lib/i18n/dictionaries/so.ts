@@ -11,13 +11,13 @@ import type { Dictionary } from './de'
  */
 export const so: Dictionary = {
   'nav.overview': 'Guudmar',
-  'nav.apartment': 'Guriga',
-  'nav.expenses': 'Kharashyada',
-  'nav.roommates': 'Asxaabta guriga',
-  'nav.chores': 'Hawlaha',
-  'nav.rules': 'Xeerarka',
+  'nav.apartment': 'Gurigayga',
+  'nav.expenses': 'Kharashka la wadaago',
+  'nav.roommates': 'Dadka aan wada degganahay',
+  'nav.chores': 'Hawlaha guriga',
+  'nav.rules': 'Xeerarka guriga',
   'nav.decisions': 'Codbixin',
-  'nav.report': 'Soo sheeg',
+  'nav.report': 'Wax soo sheeg',
   'nav.reports': 'Warbixinnadayda',
   'nav.messages': 'Farriimaha',
   'nav.housing': 'Guryaha',
@@ -30,7 +30,7 @@ export const so: Dictionary = {
     'Gelitaankaaga waxaa kuu sameeyay qofka lagula xiriiro. Isaga oo keliya ayaa tirtiri kara.',
   'accountSecurity.help': 'Caawimo iyo xiriir',
   'nav.profile': 'Astaanta',
-  'nav.transfer': 'Codsi wareejin',
+  'nav.transfer': 'Codso guuritaan',
   'nav.help': 'Caawimo',
   'nav.logout': 'Ka bax',
   'nav.more': 'Wax dheeraad ah',
@@ -38,9 +38,9 @@ export const so: Dictionary = {
   'nav.closeMore': 'Xir liiska',
 
   'navGroup.living': 'Guriga',
-  'navGroup.community': 'Bulshada',
+  'navGroup.community': 'Waqtiga firaaqada & dadka',
   'navGroup.concerns': 'Codsiyadayda',
-  'navGroup.integration': 'Isdhexgalka',
+  'navGroup.integration': 'Shaqo & waxbarasho',
   'navGroup.account': 'Akoonkayga',
 
   'reports.title': 'Warbixinnadaada',
@@ -99,4 +99,12 @@ export const so: Dictionary = {
   'validation.tooLong': 'Fadlan qor ugu badnaan «0» xaraf.',
   'validation.min': 'Qiimuhu waa inuu ahaadaa ugu yaraan «0».',
   'validation.max': 'Qiimuhu waa inuusan ka badnaan «0».',
+  // F4 portal
+  'nav.complaints': 'Cabasho u dir AOZ',
+  'nav.agenda': 'Jadwalka dhacdooyinka',
+  'nav.team': 'Dadka aan la xiriiro',
+  'navGroup.health': 'Caafimaad & sharci',
+  'navGroup.team': 'Kooxdayda',
+  'navHint.report': 'Wax baa jabay, ama dhib baa kala dhexeeya qof aad wada deggan tihiin.',
+  'navHint.complaints': 'Kuma raacsanid AOZ ama go’aan la gaaray.',
 }

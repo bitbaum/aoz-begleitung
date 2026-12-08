@@ -18,13 +18,13 @@
 export const de = {
   // Navigation
   'nav.overview': 'Übersicht',
-  'nav.apartment': 'Wohnung',
-  'nav.expenses': 'Ausgaben',
-  'nav.roommates': 'Mitbewohner',
-  'nav.chores': 'Aufgaben',
-  'nav.rules': 'Regeln',
+  'nav.apartment': 'Meine Wohnung',
+  'nav.expenses': 'Gemeinsame Ausgaben',
+  'nav.roommates': 'Mitbewohner*innen',
+  'nav.chores': 'Haushaltsaufgaben',
+  'nav.rules': 'Hausregeln',
   'nav.decisions': 'Abstimmen',
-  'nav.report': 'Melden',
+  'nav.report': 'Etwas melden',
   'nav.reports': 'Meine Meldungen',
   'nav.messages': 'Nachrichten',
   'nav.housing': 'Unterkünfte',
@@ -37,7 +37,7 @@ export const de = {
     'Ihren Zugang hat Ihre Ansprechperson eingerichtet. Aufheben kann ihn nur sie.',
   'accountSecurity.help': 'Hilfe und Kontakt',
   'nav.profile': 'Profil',
-  'nav.transfer': 'Verlegung',
+  'nav.transfer': 'Umzug beantragen',
   'nav.help': 'Hilfe',
   'nav.learning': 'Lernen',
   'nav.opportunities': 'Einsatzplätze',
@@ -48,10 +48,10 @@ export const de = {
   'nav.accountMenu': 'Konto',
 
   // Sections of the "more" sheet
-  'navGroup.living': 'Wohnen',
-  'navGroup.community': 'Gemeinschaft',
+  'navGroup.living': 'Zuhause',
+  'navGroup.community': 'Freizeit & Leute',
   'navGroup.concerns': 'Anliegen',
-  'navGroup.integration': 'Integration',
+  'navGroup.integration': 'Arbeit & Lernen',
   'navGroup.account': 'Mein Konto',
 
   // Reports
@@ -61,7 +61,7 @@ export const de = {
   'reports.empty': 'Sie haben noch nichts gemeldet.',
   'reports.new': 'Neu melden',
   // Beschwerde über die Organisation — nicht über Mitbewohnende.
-  'nav.complaints': 'Beschwerde',
+  'nav.complaints': 'Beschwerde an AOZ',
   'complaints.title': 'Beschwerde über die Betreuung',
   'complaints.intro':
     'Wenn Sie mit der Betreuung, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.',
@@ -1950,6 +1950,13 @@ export const de = {
   'validation.tooLong': 'Bitte schreiben Sie höchstens «0» Zeichen.',
   'validation.min': 'Der Wert muss mindestens «0» sein.',
   'validation.max': 'Der Wert darf höchstens «0» sein.',
+  // F4 portal
+  'nav.agenda': 'Agenda',
+  'nav.team': 'Meine Ansprechpersonen',
+  'navGroup.health': 'Gesundheit & Recht',
+  'navGroup.team': 'Mein Team',
+  'navHint.report': 'Etwas ist kaputt oder es gibt Ärger mit Mitbewohnenden.',
+  'navHint.complaints': 'Sie sind mit AOZ oder einem Entscheid nicht einverstanden.',
 } as const
 
 /** The key set every dictionary is measured against. */

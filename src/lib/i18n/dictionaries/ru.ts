@@ -22,13 +22,13 @@ import type { Dictionary } from './de'
  */
 export const ru: Dictionary = {
   'nav.overview': 'Обзор',
-  'nav.apartment': 'Квартира',
-  'nav.expenses': 'Расходы',
-  'nav.roommates': 'Соседи',
-  'nav.chores': 'Задачи',
-  'nav.rules': 'Правила',
+  'nav.apartment': 'Моё жильё',
+  'nav.expenses': 'Общие расходы',
+  'nav.roommates': 'Соседи по жилью',
+  'nav.chores': 'Домашние обязанности',
+  'nav.rules': 'Правила дома',
   'nav.decisions': 'Голосование',
-  'nav.report': 'Сообщить',
+  'nav.report': 'Сообщить о проблеме',
   'nav.reports': 'Мои обращения',
   'nav.messages': 'Сообщения',
   'nav.housing': 'Жильё',
@@ -41,7 +41,7 @@ export const ru: Dictionary = {
     'Ваш доступ создало ваше контактное лицо. Только оно может его удалить.',
   'accountSecurity.help': 'Помощь и контакты',
   'nav.profile': 'Профиль',
-  'nav.transfer': 'Заявка на переезд',
+  'nav.transfer': 'Попросить переезд',
   'nav.help': 'Помощь',
   'nav.learning': 'Обучение',
   'nav.logout': 'Выйти',
@@ -50,10 +50,10 @@ export const ru: Dictionary = {
   'nav.closeMore': 'Закрыть меню',
   'nav.accountMenu': 'Аккаунт',
 
-  'navGroup.living': 'Проживание',
-  'navGroup.community': 'Сообщество',
+  'navGroup.living': 'Дом',
+  'navGroup.community': 'Досуг и люди',
   'navGroup.concerns': 'Обращения',
-  'navGroup.integration': 'Интеграция',
+  'navGroup.integration': 'Работа и учёба',
   'navGroup.account': 'Мой аккаунт',
 
   'reports.title': 'Ваши обращения',
@@ -62,7 +62,7 @@ export const ru: Dictionary = {
   'reports.empty': 'Вы ещё ни о чём не сообщали.',
   'reports.new': 'Новое обращение',
   // Жалоба на организацию — не на соседей.
-  'nav.complaints': 'Жалоба',
+  'nav.complaints': 'Жалоба в АОЗ',
   'complaints.title': 'Жалоба на сопровождение',
   'complaints.intro':
     'Если Вы не согласны с сопровождением, жильём или решением, Вы можете сказать об этом здесь. Жалоба не повлияет на Ваше место проживания.',
@@ -1890,4 +1890,11 @@ export const ru: Dictionary = {
   'validation.tooLong': 'Пожалуйста, напишите не больше «0» символов.',
   'validation.min': 'Значение должно быть не меньше «0».',
   'validation.max': 'Значение должно быть не больше «0».',
+  // F4 portal
+  'nav.agenda': 'Афиша',
+  'nav.team': 'Мои контактные лица',
+  'navGroup.health': 'Здоровье и право',
+  'navGroup.team': 'Моя команда',
+  'navHint.report': 'Что-то сломалось или есть проблема с соседом.',
+  'navHint.complaints': 'Вы не согласны с АОЗ или с решением.',
 }

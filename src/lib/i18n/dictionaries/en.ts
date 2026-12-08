@@ -3,13 +3,13 @@ import type { Dictionary } from './de'
 /** English. Complete, and reviewed — this one I can vouch for. */
 export const en: Dictionary = {
   'nav.overview': 'Overview',
-  'nav.apartment': 'Apartment',
-  'nav.expenses': 'Expenses',
+  'nav.apartment': 'My flat',
+  'nav.expenses': 'Shared expenses',
   'nav.roommates': 'Flatmates',
-  'nav.chores': 'Chores',
-  'nav.rules': 'Rules',
+  'nav.chores': 'Household tasks',
+  'nav.rules': 'House rules',
   'nav.decisions': 'Vote',
-  'nav.report': 'Report',
+  'nav.report': 'Report something',
   'nav.reports': 'My reports',
   'nav.messages': 'Messages',
   'nav.housing': 'Housing',
@@ -22,7 +22,7 @@ export const en: Dictionary = {
     'Your access was set up by your contact person. Only they can remove it.',
   'accountSecurity.help': 'Help and contact',
   'nav.profile': 'Profile',
-  'nav.transfer': 'Transfer',
+  'nav.transfer': 'Request a move',
   'nav.help': 'Help',
   'nav.learning': 'Learning',
   'nav.logout': 'Sign out',
@@ -31,10 +31,10 @@ export const en: Dictionary = {
   'nav.closeMore': 'Close menu',
   'nav.accountMenu': 'Account',
 
-  'navGroup.living': 'Household',
-  'navGroup.community': 'Community',
+  'navGroup.living': 'Home',
+  'navGroup.community': 'Free time & people',
   'navGroup.concerns': 'My Concerns',
-  'navGroup.integration': 'Integration',
+  'navGroup.integration': 'Work & learning',
   'navGroup.account': 'My Account',
 
   'reports.title': 'Your reports',
@@ -43,7 +43,7 @@ export const en: Dictionary = {
   'reports.empty': 'You have not reported anything yet.',
   'reports.new': 'New report',
   // Complaint about the organisation — not about a roommate.
-  'nav.complaints': 'Complaint',
+  'nav.complaints': 'Complaint to AOZ',
   'complaints.title': 'Complaint about the support you receive',
   'complaints.intro':
     'If you disagree with the support, the accommodation or a decision, you can say so here. Making a complaint has no consequences for your place.',
@@ -1869,4 +1869,11 @@ export const en: Dictionary = {
   'validation.tooLong': 'Please write at most «0» characters.',
   'validation.min': 'The value must be at least «0».',
   'validation.max': 'The value must be at most «0».',
+  // F4 portal
+  'nav.agenda': 'What’s on',
+  'nav.team': 'My contact people',
+  'navGroup.health': 'Health & legal',
+  'navGroup.team': 'My team',
+  'navHint.report': 'Something is broken, or there is trouble with a flatmate.',
+  'navHint.complaints': 'You disagree with AOZ or with a decision.',
 }

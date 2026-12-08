@@ -1,4 +1,4 @@
-import type { PortalNavItem } from '@/lib/config/navigation'
+import { portalGroupOf, type PortalNavItem } from '@/lib/config/navigation'
 import type { MessageKey } from '@/lib/i18n'
 
 /**
@@ -28,4 +28,23 @@ export function portalNavMessageKey(item: PortalNavItem): MessageKey {
 export function isPortalPathActive(pathname: string, href: string): boolean {
   if (href === '/portal') return pathname === '/portal'
   return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/**
+ * The bottom bar's words for an item: the GROUP's name for an item that stands
+ * for its whole life area ("Zuhause"), the item's own label otherwise.
+ */
+export function portalTabMessageKey(item: PortalNavItem): MessageKey {
+  return item.tabShowsGroup ? (`navGroup.${item.group}` as MessageKey) : portalNavMessageKey(item)
+}
+
+/** A tab that stands for a life area stays lit on every page of that area. */
+export function isPortalTabActive(pathname: string, item: PortalNavItem): boolean {
+  if (item.tabShowsGroup) return portalGroupOf(pathname) === item.group
+  return isPortalPathActive(pathname, item.href)
+}
+
+/** The one-line hint under a nav label, when the item has one. */
+export function portalNavHintKey(item: PortalNavItem): MessageKey | null {
+  return item.hint ? (`navHint.${item.labelKey}` as MessageKey) : null
 }

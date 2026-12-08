@@ -14,7 +14,7 @@ import {
   type PortalNavGroup,
   type PortalNavItem,
 } from '@/lib/config/navigation'
-import { isPortalPathActive, portalNavMessageKey } from '@/lib/utils/portal-nav'
+import { isPortalPathActive, portalNavHintKey, portalNavMessageKey } from '@/lib/utils/portal-nav'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import type { MessageKey } from '@/lib/i18n'
 
@@ -128,6 +128,7 @@ function GroupLink({
   const t = useT()
   const Icon = NAV_ICONS[item.icon]
   const count = navBadgeCount(item, badges)
+  const hint = portalNavHintKey(item)
   return (
     <Link
       href={item.href}
@@ -135,9 +136,12 @@ function GroupLink({
       aria-current={active ? 'page' : undefined}
     >
       <Icon className={`w-4 h-4 ${active ? 'text-brand-primary' : ''}`} aria-hidden="true" />
-      <span className="flex min-w-0 items-center gap-2">
-        <span>{t(portalNavMessageKey(item))}</span>
-        {count > 0 && <span className="chip-warning text-xs">{count}</span>}
+      <span className="flex min-w-0 flex-col py-1">
+        <span className="flex items-center gap-2">
+          <span>{t(portalNavMessageKey(item))}</span>
+          {count > 0 && <span className="chip-warning text-xs">{count}</span>}
+        </span>
+        {hint && <span className="text-xs font-normal text-ui-muted">{t(hint)}</span>}
       </span>
     </Link>
   )

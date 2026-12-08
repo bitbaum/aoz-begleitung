@@ -37,7 +37,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { BRAND, isAozSurface, type BrandFeatures } from '@/lib/config/brand'
+import { BRAND, type BrandFeatures } from '@/lib/config/brand'
 import {
   hasPermission,
   type StaffCapabilities,
@@ -477,41 +477,40 @@ export function visibleMegaMenuGroups(viewer: StaffCapabilities): MegaMenuGroup[
 // =============================================================================
 
 /**
- * The resident portal's information architecture.
+ * The resident portal's information architecture: BY LIFE AREA.
  *
- * THE RULE, and it is the whole reason this was rewritten: **a group is named
- * for what it IS, never for what you DO there.** A verb heading breaks the day
- * its verb is feature-flagged away, silently, with everything still green.
+ * Decided 2026-12-08 by the owner, a resident himself: a person does not
+ * arrive asking "which data type is this?" but "this is about my flat / my
+ * health / my work / my free time / something went wrong / who is my team".
+ * Each group answers one of those, and each carries «Wer hilft» — the people
+ * on my team for this part of life (`config/who-helps.ts`).
  *
- * That is not hypothetical — it shipped. The group was called "Zusammen
- * entscheiden" and held Regeln, Nachrichten, Melden and Meine Meldungen,
- * because `householdVotes: false` on the AOZ brand removed Abstimmen, the one
- * item that justified the name, and the heading stayed. A resident on the AOZ
- * deployment opened a menu that offered to let them decide together and found
- * nothing to decide.
+ *   living      — Zuhause: the flat, the people in it, running the household
+ *   health      — Gesundheit & Recht: insurance, doctors, permit, legal contacts
+ *   integration — Arbeit & Lernen: places to work or volunteer, learning, career
+ *   community   — Freizeit & Leute: the agenda, the marketplace, a tandem
+ *   concerns    — Anliegen: something is broken or wrong; where did it go
+ *   team        — Mein Team: who accompanies me, and the conversation with them
+ *   account     — me and this app (the header's account menu)
  *
- * Two more had drifted the same way by content rather than by flag:
- * "Integration & Beruf" held the flea market and house parties, and "Alltag"
- * held housing administration (browse units, request a transfer).
- *
- * So each group now answers one question a resident actually arrives with:
- *   living      — the roof over my head and running this household
- *   community   — the people I live with
- *   concerns    — I raised something; where did it go
- *   integration — where I am going next
- *   account     — me and this app
+ * THE RULE that still holds: a group is named for what it IS, never for what
+ * you DO there. A verb heading breaks the day its verb is feature-flagged away
+ * ("Zusammen entscheiden" once held nothing to decide).
  *
  * `portal-nav-groups.test.ts` holds the line: every group must survive every
  * brand's feature flags with at least two items, because a one-item accordion
  * is a link wearing a hat.
  */
-export type PortalNavGroup = 'living' | 'community' | 'concerns' | 'integration' | 'account'
+export type PortalNavGroup =
+  'living' | 'health' | 'integration' | 'community' | 'concerns' | 'team' | 'account'
 
 export const PORTAL_NAV_GROUP_ORDER: readonly PortalNavGroup[] = [
   'living',
+  'health',
+  'integration',
   'community',
   'concerns',
-  'integration',
+  'team',
   'account',
 ]
 
@@ -527,7 +526,6 @@ export interface PortalNavItem {
     | 'roommates'
     | 'chores'
     | 'housing'
-    | 'activities'
     | 'report'
     | 'reports'
     | 'complaints'
@@ -541,18 +539,25 @@ export interface PortalNavItem {
     | 'learning'
     | 'opportunities'
     | 'marketplace'
-    | 'events'
+    | 'agenda'
     | 'documents'
+    | 'team'
     // S4 community
     | 'directory'
     | 'tandem'
     // S2 career
     | 'career'
   icon: keyof typeof NAV_ICONS
-  primary?: boolean
+  /**
+   * One line under the label, for two destinations that are easy to confuse:
+   * "Etwas melden" (something in the flat) and "Beschwerde an AOZ" (about the
+   * organisation or a decision). Key `navHint.<labelKey>`.
+   */
+  hint?: true
+  /** Position in the phone's bottom bar (1–4, plus «Mehr»). */
   tab?: 1 | 2 | 3 | 4
-  /** AOZ tab bar: Übersicht, Melden, Einsatzplätze, Hilfe. */
-  aozTab?: 1 | 2 | 3 | 4
+  /** In the bottom bar, show the GROUP's name ("Zuhause") instead of the item's. */
+  tabShowsGroup?: true
   group: PortalNavGroup
   requiresFeature?: keyof BrandFeatures
   /**
@@ -581,58 +586,53 @@ export function navBadgeCount(item: PortalNavItem, badges: PortalNavBadges): num
 
 /**
  * Destinations that still exist as routes (old bookmarks, redirects) but must
- * not appear in any menu. A page without a real job is worse than a missing
- * page — "Unsere Wohnung" and "Mitbewohner" were diagrams and generic tips
- * with no resident profiles behind them.
+ * not appear in any menu. Events and activities became ONE agenda
+ * (2026-12-08); their old addresses redirect into it with the right facet.
  */
-export const PORTAL_NAV_HIDDEN_ROUTES = ['/portal/apartment', '/portal/roommates'] as const
+export const PORTAL_NAV_HIDDEN_ROUTES = ['/portal/events', '/portal/activities'] as const
 
-/** Sidebar / Mehr sheet: the work of living here. Account lives in the header. */
+/** Sidebar / Mehr sheet: every life area. Account lives in the header. */
 export const PORTAL_SIDEBAR_GROUPS: readonly PortalNavGroup[] = [
   'living',
+  'health',
+  'integration',
   'community',
   'concerns',
-  'integration',
+  'team',
 ]
 
 /**
  * Destinations the sidebar pins above the groups instead of filing inside one.
  *
  * "Übersicht" is where every group sends you back to; burying it as the first
- * child of "Wohnen" made the way home depend on which accordion happened to be
+ * child of "Zuhause" made the way home depend on which accordion happened to be
  * open. It keeps its `group` for the pillar directory and the tab bar — this
  * list only changes where the SIDEBAR draws it.
  */
 export const PORTAL_SIDEBAR_PINNED: readonly string[] = ['/portal']
 
 export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
-  // Wohnen — the roof over my head, and running this household.
+  // Zuhause — the flat, the people in it, and running the household.
+  { href: '/portal', labelKey: 'overview', icon: 'home', tab: 1, group: 'living' },
+  // The flat's own profile opens the group, and is the "Zuhause" tab.
   {
-    href: '/portal',
-    labelKey: 'overview',
-    icon: 'home',
-    primary: true,
-    tab: 1,
-    aozTab: 1,
-    group: 'living',
-  },
-  {
-    href: '/portal/chores',
-    labelKey: 'chores',
-    icon: 'calendar',
-    primary: true,
+    href: '/portal/apartment',
+    labelKey: 'apartment',
+    icon: 'building',
     tab: 2,
+    tabShowsGroup: true,
     group: 'living',
   },
+  { href: '/portal/roommates', labelKey: 'roommates', icon: 'users', group: 'living' },
+  { href: '/portal/chores', labelKey: 'chores', icon: 'calendar', group: 'living' },
   {
     href: '/portal/expenses',
     labelKey: 'expenses',
     icon: 'wallet',
-    primary: true,
-    tab: 3,
     group: 'living',
     requiresFeature: 'householdMoney',
   },
+  { href: '/portal/rules', labelKey: 'rules', icon: 'scroll', group: 'living' },
   {
     href: '/portal/housing',
     labelKey: 'housing',
@@ -641,95 +641,64 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     onlyUnplaced: true,
   },
   { href: '/portal/transfer', labelKey: 'transfer', icon: 'transfer', group: 'living' },
-  // Gemeinschaft — the people I live with. A noun, so losing `decisions` to a
-  // brand flag leaves the heading true instead of leaving it a broken promise.
-  { href: '/portal/events', labelKey: 'events', icon: 'event', group: 'community' },
-  { href: '/portal/marketplace', labelKey: 'marketplace', icon: 'shop', group: 'community' },
-  {
-    href: '/portal/rules',
-    labelKey: 'rules',
-    icon: 'scroll',
-    primary: true,
-    group: 'community',
-  },
-  {
-    href: '/portal/decisions',
-    labelKey: 'decisions',
-    icon: 'vote',
-    primary: true,
-    group: 'community',
-    requiresFeature: 'householdVotes',
-  },
-  // Anliegen — I raised something; where did it go. Messages belong here and
-  // not under "community": the thread is with STAFF, not with the household.
-  {
-    href: '/portal/report',
-    labelKey: 'report',
-    icon: 'alert',
-    primary: true,
-    aozTab: 2,
-    group: 'concerns',
-  },
-  { href: '/portal/reports', labelKey: 'reports', icon: 'clipboard', group: 'concerns' },
-  // Objecting to the organisation belongs beside "where did my report go" —
-  // it is the same question a resident arrives with, pointed the other way.
-  { href: '/portal/complaints', labelKey: 'complaints', icon: 'scroll', group: 'concerns' },
-  {
-    href: '/portal/messages',
-    labelKey: 'messages',
-    icon: 'message',
-    primary: true,
-    group: 'concerns',
-  },
-  // Integration — where I am going next. Activities (sport, language, culture,
-  // family support) are external offers that build a life here, which is this
-  // question and not "Alltag".
-  {
-    href: '/portal/learning',
-    labelKey: 'learning',
-    icon: 'learning',
-    primary: true,
-    tab: 4,
-    group: 'integration',
-  },
-  // In the AOZ tab bar since 2026-09-25: finding a place to work or
-  // volunteer is the resident's main move toward integration, and it was
-  // reachable only through the "Mehr" sheet. Regeln gave up the slot; it
-  // stays one tap away in the menu.
+  // Gesundheit & Recht — facts that belong to the PERSON and follow them
+  // between flats: insurance, doctors, permit, legal contacts; and the
+  // addresses for them.
+  { href: '/portal/unterlagen', labelKey: 'documents', icon: 'clipboard', group: 'health' },
+  { href: '/portal/directory', labelKey: 'directory', icon: 'building', group: 'health' },
+  // Arbeit & Lernen — where I am going next. Einsatzplätze is a tab: finding a
+  // place to work or volunteer is the resident's main move toward integration.
   {
     href: '/portal/opportunities',
     labelKey: 'opportunities',
     icon: 'opportunities',
-    aozTab: 3,
+    tab: 3,
     group: 'integration',
   },
-  { href: '/portal/activities', labelKey: 'activities', icon: 'heart', group: 'integration' },
-  // S2 career: goals, languages, the help they want, their CV.
+  { href: '/portal/learning', labelKey: 'learning', icon: 'learning', group: 'integration' },
   { href: '/portal/profile/career', labelKey: 'career', icon: 'learning', group: 'integration' },
-  // S4 community: one-to-one help from a volunteer, and the addresses everyone
-  // needs (offices, doctors who take new patients, in which languages).
-  { href: '/portal/tandem', labelKey: 'tandem', icon: 'volunteer', group: 'integration' },
-  { href: '/portal/directory', labelKey: 'directory', icon: 'building', group: 'account' },
+  // Freizeit & Leute — one agenda (house events + activities in the city),
+  // the marketplace, a tandem. A noun, so losing `decisions` to a brand flag
+  // leaves the heading true.
+  { href: '/portal/agenda', labelKey: 'agenda', icon: 'event', group: 'community' },
+  { href: '/portal/marketplace', labelKey: 'marketplace', icon: 'shop', group: 'community' },
+  { href: '/portal/tandem', labelKey: 'tandem', icon: 'volunteer', group: 'community' },
+  {
+    href: '/portal/decisions',
+    labelKey: 'decisions',
+    icon: 'vote',
+    group: 'community',
+    requiresFeature: 'householdVotes',
+  },
+  // Anliegen — two doors that look alike and are not: "Etwas melden" is about
+  // the flat or a housemate; "Beschwerde an AOZ" is about the organisation or
+  // a decision. Each says so in its own line.
+  {
+    href: '/portal/report',
+    labelKey: 'report',
+    icon: 'alert',
+    tab: 4,
+    hint: true,
+    group: 'concerns',
+  },
+  { href: '/portal/reports', labelKey: 'reports', icon: 'clipboard', group: 'concerns' },
+  {
+    href: '/portal/complaints',
+    labelKey: 'complaints',
+    icon: 'scroll',
+    hint: true,
+    group: 'concerns',
+  },
+  // Mein Team — the people accompanying me, and the one conversation with them.
+  { href: '/portal/team', labelKey: 'team', icon: 'users', group: 'team' },
+  { href: '/portal/messages', labelKey: 'messages', icon: 'message', group: 'team' },
   // Mein Konto — me and this app.
   { href: '/portal/profile', labelKey: 'profile', icon: 'settings', group: 'account' },
-  // The facts you used to have to ask your Betreuerin for. Filed under the
-  // group about YOU rather than under Wohnen: an insurance and a permit belong
-  // to the person and follow them between flats.
-  { href: '/portal/unterlagen', labelKey: 'documents', icon: 'clipboard', group: 'account' },
   { href: '/portal/preferences', labelKey: 'preferences', icon: 'wrench', group: 'account' },
   // How I sign in: password, passkeys, a second factor (AccountKit's panel).
   { href: '/portal/konto', labelKey: 'accountSecurity', icon: 'settings', group: 'account' },
-  { href: '/portal/help', labelKey: 'help', icon: 'help', aozTab: 4, group: 'account' },
+  { href: '/portal/help', labelKey: 'help', icon: 'help', group: 'account' },
 ]
-
-const AOZ_PRIMARY_HREFS = new Set([
-  '/portal',
-  '/portal/opportunities',
-  '/portal/report',
-  '/portal/rules',
-  '/portal/help',
-  '/portal/transfer',
-])
 
 export function visiblePortalNavItems(context: PortalNavContext = {}): PortalNavItem[] {
   return PORTAL_NAV_ITEMS.filter(
@@ -739,25 +708,17 @@ export function visiblePortalNavItems(context: PortalNavContext = {}): PortalNav
   )
 }
 
+/**
+ * The phone's bottom bar: Übersicht, Zuhause, Einsatzplätze, Melden — plus
+ * «Mehr». The same for every brand since the life-area nav (2026-12-08).
+ */
 export function portalTabItems(context: PortalNavContext = {}): PortalNavItem[] {
-  const items = visiblePortalNavItems(context)
-  if (isAozSurface()) {
-    return items
-      .filter((item) => item.aozTab !== undefined)
-      .sort((a, b) => (a.aozTab ?? 0) - (b.aozTab ?? 0))
-  }
-  return items.filter((item) => item.tab !== undefined).sort((a, b) => (a.tab ?? 0) - (b.tab ?? 0))
+  return visiblePortalNavItems(context)
+    .filter((item) => item.tab !== undefined)
+    .sort((a, b) => (a.tab ?? 0) - (b.tab ?? 0))
 }
 
-export function portalPrimaryItems(context: PortalNavContext = {}): PortalNavItem[] {
-  const items = visiblePortalNavItems(context)
-  if (isAozSurface()) {
-    return items.filter((item) => AOZ_PRIMARY_HREFS.has(item.href))
-  }
-  return items.filter((item) => item.primary)
-}
-
-/** The bottom-bar destinations, in the order they are pinned. WG default. */
+/** The bottom-bar destinations, in the order they are pinned. */
 export const PORTAL_TAB_ITEMS: PortalNavItem[] = PORTAL_NAV_ITEMS.filter(
   (item) => item.tab !== undefined,
 ).sort((a, b) => (a.tab ?? 0) - (b.tab ?? 0))
@@ -768,4 +729,13 @@ export function portalSidebarItems(context: PortalNavContext = {}): PortalNavIte
 
 export function portalAccountItems(context: PortalNavContext = {}): PortalNavItem[] {
   return visiblePortalNavItems(context).filter((item) => item.group === 'account')
+}
+
+/** The group a portal path belongs to — for «Wer hilft» on a page. */
+export function portalGroupOf(pathname: string): PortalNavGroup | null {
+  const match = PORTAL_NAV_ITEMS.filter(
+    (item) =>
+      item.href !== '/portal' && (pathname === item.href || pathname.startsWith(`${item.href}/`)),
+  ).sort((a, b) => b.href.length - a.href.length)[0]
+  return match?.group ?? null
 }

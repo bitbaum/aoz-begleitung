@@ -31,13 +31,13 @@ import type { Dictionary } from './de'
 export const tr: Dictionary = {
   // Navigation
   'nav.overview': 'Genel bakış',
-  'nav.apartment': 'Daire',
-  'nav.expenses': 'Masraflar',
+  'nav.apartment': 'Dairem',
+  'nav.expenses': 'Ortak harcamalar',
   'nav.roommates': 'Ev arkadaşları',
-  'nav.chores': 'Görevler',
-  'nav.rules': 'Kurallar',
+  'nav.chores': 'Ev işleri',
+  'nav.rules': 'Ev kuralları',
   'nav.decisions': 'Oylama',
-  'nav.report': 'Bildir',
+  'nav.report': 'Bir şey bildir',
   'nav.reports': 'Bildirimlerim',
   'nav.messages': 'Mesajlar',
   'nav.housing': 'Konutlar',
@@ -50,7 +50,7 @@ export const tr: Dictionary = {
     'Erişiminizi irtibat kişiniz oluşturdu. Onu yalnızca irtibat kişiniz kaldırabilir.',
   'accountSecurity.help': 'Yardım ve iletişim',
   'nav.profile': 'Profil',
-  'nav.transfer': 'Nakil talebi',
+  'nav.transfer': 'Taşınma talebi',
   'nav.help': 'Yardım',
   'nav.learning': 'Öğrenme',
   'nav.opportunities': 'Çalışma yerleri',
@@ -61,10 +61,10 @@ export const tr: Dictionary = {
   'nav.accountMenu': 'Hesap',
 
   // Sections of the "more" sheet
-  'navGroup.living': 'Konut',
-  'navGroup.community': 'Topluluk',
+  'navGroup.living': 'Ev',
+  'navGroup.community': 'Boş zaman ve insanlar',
   'navGroup.concerns': 'Taleplerim',
-  'navGroup.integration': 'Uyum',
+  'navGroup.integration': 'İş ve öğrenme',
   'navGroup.account': 'Hesabım',
 
   // Reports
@@ -74,7 +74,7 @@ export const tr: Dictionary = {
   'reports.showAll': 'Tüm bildirimleri göster',
   'reports.empty': 'Henüz bir şey bildirmediniz.',
   'reports.new': 'Yeni bildirim',
-  'nav.complaints': 'Şikâyet',
+  'nav.complaints': 'AOZ’ye şikâyet',
   'complaints.title': 'Danışmanlık hizmeti hakkında şikâyet',
   'complaints.intro':
     'Danışmanlık ekibinden, konuttan veya bir karardan memnun değilseniz bunu burada söyleyebilirsiniz. Şikâyet etmeniz yerinizi etkilemez.',
@@ -1912,4 +1912,11 @@ export const tr: Dictionary = {
   'validation.tooLong': 'Lütfen en fazla «0» karakter yazın.',
   'validation.min': 'Değer en az «0» olmalıdır.',
   'validation.max': 'Değer en fazla «0» olabilir.',
+  // F4 portal
+  'nav.agenda': 'Etkinlik takvimi',
+  'nav.team': 'İrtibat kişilerim',
+  'navGroup.health': 'Sağlık ve hukuk',
+  'navGroup.team': 'Ekibim',
+  'navHint.report': 'Bir şey bozuk ya da bir ev arkadaşıyla sorun var.',
+  'navHint.complaints': 'AOZ ile ya da bir kararla aynı fikirde değilsiniz.',
 }

@@ -13,13 +13,13 @@ import type { Dictionary } from './de'
  */
 export const ar: Dictionary = {
   'nav.overview': 'نظرة عامة',
-  'nav.apartment': 'الشقة',
-  'nav.expenses': 'المصاريف',
+  'nav.apartment': 'مسكني',
+  'nav.expenses': 'المصاريف المشتركة',
   'nav.roommates': 'شركاء السكن',
-  'nav.chores': 'المهام',
-  'nav.rules': 'القواعد',
+  'nav.chores': 'مهام المنزل',
+  'nav.rules': 'قواعد السكن',
   'nav.decisions': 'التصويت',
-  'nav.report': 'الإبلاغ',
+  'nav.report': 'الإبلاغ عن شيء',
   'nav.reports': 'بلاغاتي',
   'nav.messages': 'الرسائل',
   'nav.housing': 'السكن',
@@ -31,7 +31,7 @@ export const ar: Dictionary = {
   'accountSecurity.deletion': 'أنشأ الشخص المسؤول عنك وصولك. ولا يمكن إلغاؤه إلا من قِبله.',
   'accountSecurity.help': 'المساعدة والتواصل',
   'nav.profile': 'الملف الشخصي',
-  'nav.transfer': 'طلب النقل',
+  'nav.transfer': 'طلب الانتقال',
   'nav.help': 'المساعدة',
   'nav.learning': 'التعلم',
   'nav.logout': 'تسجيل الخروج',
@@ -40,10 +40,10 @@ export const ar: Dictionary = {
   'nav.closeMore': 'إغلاق القائمة',
   'nav.accountMenu': 'الحساب',
 
-  'navGroup.living': 'الإقامة',
-  'navGroup.community': 'الحياة المشتركة',
+  'navGroup.living': 'المنزل',
+  'navGroup.community': 'وقت الفراغ والناس',
   'navGroup.concerns': 'طلباتي',
-  'navGroup.integration': 'الاندماج',
+  'navGroup.integration': 'العمل والتعلم',
   'navGroup.account': 'حسابي',
 
   'reports.title': 'بلاغاتك',
@@ -52,7 +52,7 @@ export const ar: Dictionary = {
   'reports.empty': 'لم تُبلّغ عن أي شيء بعد.',
   'reports.new': 'بلاغ جديد',
   // شكوى بشأن المنظمة — وليست بشأن شريك السكن.
-  'nav.complaints': 'شكوى',
+  'nav.complaints': 'شكوى إلى AOZ',
   'complaints.title': 'شكوى بشأن الرعاية',
   'complaints.intro':
     'إذا لم تكن موافقًا على الرعاية أو السكن أو قرار ما، يمكنك قول ذلك هنا. الشكوى ليس لها أي تأثير على مكان إقامتك.',
@@ -1825,4 +1825,11 @@ export const ar: Dictionary = {
   'validation.tooLong': 'يرجى كتابة «0» حرفًا على الأكثر.',
   'validation.min': 'يجب أن تكون القيمة «0» على الأقل.',
   'validation.max': 'يجب ألا تتجاوز القيمة «0».',
+  // F4 portal
+  'nav.agenda': 'المواعيد والأنشطة',
+  'nav.team': 'الأشخاص المسؤولون عني',
+  'navGroup.health': 'الصحة والقانون',
+  'navGroup.team': 'فريقي',
+  'navHint.report': 'شيء معطّل أو مشكلة مع أحد شركاء السكن.',
+  'navHint.complaints': 'أنت غير موافق على AOZ أو على قرار ما.',
 }

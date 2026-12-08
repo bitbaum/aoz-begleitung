@@ -11,13 +11,13 @@ import type { Dictionary } from './de'
  */
 export const fr: Dictionary = {
   'nav.overview': 'Aperçu',
-  'nav.apartment': 'Appartement',
-  'nav.expenses': 'Dépenses',
+  'nav.apartment': 'Mon logement',
+  'nav.expenses': 'Dépenses communes',
   'nav.roommates': 'Colocataires',
-  'nav.chores': 'Tâches',
-  'nav.rules': 'Règles',
+  'nav.chores': 'Tâches ménagères',
+  'nav.rules': 'Règles de la maison',
   'nav.decisions': 'Voter',
-  'nav.report': 'Signaler',
+  'nav.report': 'Signaler quelque chose',
   'nav.reports': 'Mes signalements',
   'nav.messages': 'Messages',
   'nav.housing': 'Logements',
@@ -30,7 +30,7 @@ export const fr: Dictionary = {
     'Votre accès a été créé par votre personne de contact. Elle seule peut le supprimer.',
   'accountSecurity.help': 'Aide et contact',
   'nav.profile': 'Profil',
-  'nav.transfer': 'Demande de transfert',
+  'nav.transfer': 'Demander un déménagement',
   'nav.help': 'Aide',
   'nav.learning': 'Apprentissage',
   'nav.logout': 'Se déconnecter',
@@ -39,10 +39,10 @@ export const fr: Dictionary = {
   'nav.closeMore': 'Fermer le menu',
   'nav.accountMenu': 'Compte',
 
-  'navGroup.living': 'Logement',
-  'navGroup.community': 'Vie commune',
+  'navGroup.living': 'Chez moi',
+  'navGroup.community': 'Loisirs & rencontres',
   'navGroup.concerns': 'Mes demandes',
-  'navGroup.integration': 'Intégration',
+  'navGroup.integration': 'Travail & formation',
   'navGroup.account': 'Mon compte',
 
   'reports.title': 'Vos signalements',
@@ -51,7 +51,7 @@ export const fr: Dictionary = {
   'reports.empty': 'Vous n’avez encore rien signalé.',
   'reports.new': 'Nouveau signalement',
   // Réclamation concernant l'organisation — pas un colocataire.
-  'nav.complaints': 'Réclamation',
+  'nav.complaints': 'Réclamation à l’AOZ',
   'complaints.title': "Réclamation concernant l'encadrement",
   'complaints.intro':
     "Si vous n'êtes pas d'accord avec l'encadrement, le logement ou une décision, vous pouvez le dire ici. Une réclamation n'a aucune conséquence sur votre place.",
@@ -1901,4 +1901,11 @@ export const fr: Dictionary = {
   'validation.tooLong': 'Veuillez écrire au plus «0» caractères.',
   'validation.min': 'La valeur doit être d’au moins «0».',
   'validation.max': 'La valeur doit être d’au plus «0».',
+  // F4 portal
+  'nav.agenda': 'Agenda',
+  'nav.team': 'Mes personnes de contact',
+  'navGroup.health': 'Santé & droit',
+  'navGroup.team': 'Mon équipe',
+  'navHint.report': 'Quelque chose est cassé ou il y a un souci avec un·e colocataire.',
+  'navHint.complaints': 'Vous n’êtes pas d’accord avec l’AOZ ou une décision.',
 }
