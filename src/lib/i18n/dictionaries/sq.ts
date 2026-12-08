@@ -76,6 +76,16 @@ export const sq: Dictionary = {
   'language.machineNotice': 'Ky përkthim nuk është kontrolluar ende nga një folës amtar.',
 
   'safety.emergency': 'Në raste urgjence: telefono 112 ose kontakto administratën e banesës',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filtrat',
+  'listFilter.search': 'Kërko',
+  'listFilter.apply': 'Zbato',
+  'listFilter.clearAll': 'Pastro të gjitha filtrat',
+  'listFilter.remove': 'Hiq filtrin',
+  'listFilter.more': 'Më shumë filtra',
+  'listFilter.results': 'Rezultate',
+  'listFilter.category': 'Kategoria',
+  'listFilter.show': 'Shfaq',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Ju lutemi plotësoni këtë fushë.',
   'validation.choose': 'Ju lutemi zgjidhni një element nga lista.',

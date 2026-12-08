@@ -13,6 +13,7 @@ import {
   DIRECTORY_ATTRIBUTE_LABELS,
   DIRECTORY_KINDS,
   DIRECTORY_KIND_LABELS,
+  DIRECTORY_KIND_IDS,
   isCommunityLanguage,
   isDirectoryKind,
 } from '@/lib/config/directory'
@@ -20,12 +21,23 @@ import { db, directoryEntry } from '@/lib/db'
 import { entryAttributes, filterDirectory } from '@/lib/directory/entries'
 import { searchText } from '@/lib/search/text-search'
 import { viewerWorld } from '@/lib/simulation/world'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
 export const metadata: Metadata = { title: 'Adressverzeichnis' }
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{ kind?: string; lang?: string; q?: string; edit?: string; neu?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+const LIST_SPEC = urlSpec([
+  { key: 'kind', options: DIRECTORY_KIND_IDS },
+  { key: 'lang', options: COMMUNITY_LANGUAGES },
+])
+
+function single(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value
 }
 
 /**
@@ -41,13 +53,15 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
   const viewer = await requirePermission('directory:read')
   const canWrite = hasPermission(viewer, 'directory:write') && !viewerWorld(viewer)
   const params = await searchParams
-  const kind = params.kind && isDirectoryKind(params.kind) ? params.kind : undefined
-  const language = params.lang && isCommunityLanguage(params.lang) ? params.lang : undefined
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const kind = chosen(listQuery, 'kind') as (typeof DIRECTORY_KIND_IDS)[number] | undefined
+  const language = chosen(listQuery, 'lang') as (typeof COMMUNITY_LANGUAGES)[number] | undefined
+  const editParam = single(params.edit)
 
   const rows = await db.query.directoryEntry.findMany({ orderBy: [asc(directoryEntry.name)] })
   const entries = searchText(
     filterDirectory(rows, { kind, language, audience: 'staff' }),
-    params.q,
+    listQuery.q,
     [
       { name: 'name', get: (row) => row.name },
       { name: 'town', get: (row) => row.town ?? '' },
@@ -55,8 +69,8 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
     ],
   )
   const editing =
-    canWrite && params.edit
-      ? await db.query.directoryEntry.findFirst({ where: eq(directoryEntry.id, params.edit) })
+    canWrite && editParam
+      ? await db.query.directoryEntry.findFirst({ where: eq(directoryEntry.id, editParam) })
       : undefined
 
   return (
@@ -85,38 +99,38 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
         </section>
       ) : null}
 
-      <form method="get" className="card grid gap-3 md:grid-cols-4">
-        <input
-          name="q"
-          defaultValue={params.q ?? ''}
-          placeholder="Suchen…"
-          className="input md:col-span-2"
-        />
-        <select name="kind" defaultValue={kind ?? ''} className="input">
-          <option value="">Alle Arten</option>
-          {DIRECTORY_KINDS.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.label}
-            </option>
-          ))}
-        </select>
-        <select name="lang" defaultValue={language ?? ''} className="input">
-          <option value="">Alle Sprachen</option>
-          {COMMUNITY_LANGUAGES.map((code) => (
-            <option key={code} value={code}>
-              {COMMUNITY_LANGUAGE_ENDONYMS[code]}
-            </option>
-          ))}
-        </select>
-        <div className="flex gap-2 md:col-span-4">
-          <button type="submit" className="btn btn-outline">
-            Filtern
-          </button>
-          <Link href="/directory" className="btn btn-ghost">
-            Zurücksetzen
-          </Link>
-        </div>
-      </form>
+      <FilterBar
+        labels={STAFF_FILTER_LABELS}
+        result={`${STAFF_FILTER_LABELS.results}: ${entries.length}`}
+        view={listkitFilterBar({
+          path: '/directory',
+          params,
+          spec: LIST_SPEC,
+          query: listQuery,
+          // An open edit form is not part of a filter.
+          drop: ['edit', 'neu'],
+          search: { label: 'Suche', placeholder: 'Name, Ort oder Telefon' },
+          facets: [
+            {
+              key: 'kind',
+              label: 'Art',
+              display: 'select',
+              anyLabel: 'Alle Arten',
+              options: DIRECTORY_KINDS.map((k) => ({ value: k.id, label: k.label })),
+            },
+            {
+              key: 'lang',
+              label: 'Sprache',
+              display: 'select',
+              anyLabel: 'Alle Sprachen',
+              options: COMMUNITY_LANGUAGES.map((code) => ({
+                value: code,
+                label: COMMUNITY_LANGUAGE_ENDONYMS[code],
+              })),
+            },
+          ],
+        })}
+      />
 
       {entries.length === 0 ? (
         <EmptyState

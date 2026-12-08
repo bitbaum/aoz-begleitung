@@ -1656,8 +1656,6 @@ export const uk: Dictionary = {
   'board.filterClear': 'Скинути фільтри',
   'board.filterNoResults': 'Жодне місце не відповідає Вашим фільтрам.',
   'board.foundCta': 'Я щось знайшов/знайшла',
-  'board.foundCtaHint':
-    'Ви самі побачили роботу чи місце? Повідомте тут. Ваша команда перевірить – тоді його побачать і інші.',
   'board.foundTitle': 'Я щось знайшов/знайшла',
   'board.foundLead':
     'Надішліть посилання, текст або фото оголошення. Ваша команда перевірить місце. Якщо воно підходить, його побачать усі тут – без Вашого імені.',
@@ -1720,6 +1718,16 @@ export const uk: Dictionary = {
   'events.cancelConfirmTitle': 'Скасувати подію?',
   'events.cancelConfirm': 'Ті, хто погодився прийти, побачать подію як скасовану.',
   'events.keep': 'Не скасовувати',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Фільтри',
+  'listFilter.search': 'Шукати',
+  'listFilter.apply': 'Застосувати',
+  'listFilter.clearAll': 'Скинути всі фільтри',
+  'listFilter.remove': 'Прибрати фільтр',
+  'listFilter.more': 'Більше фільтрів',
+  'listFilter.results': 'Знайдено',
+  'listFilter.category': 'Категорія',
+  'listFilter.show': 'Показати',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Будь ласка, заповніть це поле.',
   'validation.choose': 'Будь ласка, виберіть варіант зі списку.',

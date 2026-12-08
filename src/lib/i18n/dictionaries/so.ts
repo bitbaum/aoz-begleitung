@@ -79,6 +79,16 @@ export const so: Dictionary = {
   'language.machineNotice': 'Tarjumaaddan weli laguma hubin qof afkaas ku hadla.',
 
   'safety.emergency': 'Xaalad degdeg ah: wac 112 ama la xidhiidh maamulka guriga',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Shaandhayaal',
+  'listFilter.search': 'Raadi',
+  'listFilter.apply': 'Dalbo',
+  'listFilter.clearAll': 'Tirtir dhammaan shaandhayaasha',
+  'listFilter.remove': 'Ka saar shaandhada',
+  'listFilter.more': 'Shaandhayaal kale',
+  'listFilter.results': 'Natiijooyin',
+  'listFilter.category': 'Qaybta',
+  'listFilter.show': 'Muuji',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Fadlan buuxi goobtan.',
   'validation.choose': 'Fadlan ka dooro liiska.',

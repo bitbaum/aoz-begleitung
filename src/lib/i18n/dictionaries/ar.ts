@@ -1611,8 +1611,6 @@ export const ar: Dictionary = {
   'board.filterClear': 'مسح المرشحات',
   'board.filterNoResults': 'لا توجد أماكن تناسب مرشحاتك.',
   'board.foundCta': 'وجدت شيئًا',
-  'board.foundCtaHint':
-    'هل رأيت بنفسك وظيفة أو مكانًا؟ أبلغ عنه هنا. يتحقق فريقك منه – ثم يمكن للآخرين رؤيته أيضًا.',
   'board.foundTitle': 'وجدت شيئًا',
   'board.foundLead':
     'أرسل رابطًا أو نصًا أو صورة لإعلان. يتحقق فريقك من المكان. إذا كان مناسبًا، يراه الجميع هنا – بدون اسمك.',
@@ -1674,6 +1672,16 @@ export const ar: Dictionary = {
   'events.cancelConfirmTitle': 'إلغاء هذه الفعالية؟',
   'events.cancelConfirm': 'سيرى كل من أكّد حضوره أن الفعالية أُلغيت.',
   'events.keep': 'لا تُلغِ',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'عوامل التصفية',
+  'listFilter.search': 'بحث',
+  'listFilter.apply': 'تطبيق',
+  'listFilter.clearAll': 'مسح كل عوامل التصفية',
+  'listFilter.remove': 'إزالة عامل التصفية',
+  'listFilter.more': 'مزيد من عوامل التصفية',
+  'listFilter.results': 'النتائج',
+  'listFilter.category': 'الفئة',
+  'listFilter.show': 'عرض',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'يرجى ملء هذا الحقل.',
   'validation.choose': 'يرجى اختيار عنصر من القائمة.',

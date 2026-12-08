@@ -16,34 +16,35 @@ import {
   COMMUNITY_LANGUAGE_ENDONYMS,
   isCommunityLanguage,
 } from '@/lib/config/directory'
-import {
-  FREIZEIT_COST_FILTERS,
-  filterFreizeit,
-  freizeitTowns,
-  isFreizeitCostFilter,
-} from '@/lib/activities/freizeit'
+import { FREIZEIT_COST_FILTERS, filterFreizeit, freizeitTowns } from '@/lib/activities/freizeit'
 import { freizeitCostFilterLabel } from '@/lib/i18n/community-labels'
 import { ActivitySuggestForm } from '@/components/portal/ActivitySuggestForm'
+import { FilterBar, filterBarLabels } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{
-    category?: string
-    cost?: string
-    town?: string
-    lang?: string
-    week?: string
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+/** The towns are the ones actually listed, so the spec is built per request. */
+function listSpec(towns: readonly string[]) {
+  return urlSpec([
+    { key: 'category', options: ACTIVITY_CATEGORY_VALUES },
+    { key: 'cost', options: FREIZEIT_COST_FILTERS },
+    { key: 'town', options: towns },
+    { key: 'lang', options: COMMUNITY_LANGUAGES },
+    { key: 'week', kind: 'flag' },
+  ])
 }
 
 export default async function ActivitiesPage({ searchParams }: Props) {
-  const { category, cost, town, lang, week } = await searchParams
+  const params = await searchParams
   const { t } = await getRequestTranslator()
-  const selectedCategory =
-    category && (ACTIVITY_CATEGORY_VALUES as readonly string[]).includes(category)
-      ? (category as ActivityCategory)
-      : undefined
+  // Category narrows the query itself; parse it before the towns are known.
+  const selectedCategory = chosen(parseListQuery(params, listSpec([])), 'category') as
+    ActivityCategory | undefined
   const now = new Date()
 
   const published = await listActivities({
@@ -53,16 +54,66 @@ export default async function ActivitiesPage({ searchParams }: Props) {
   })
   // S4 Freizeit filters (B13), applied to the published list.
   const towns = freizeitTowns(published)
+  const spec = listSpec(towns)
+  const listQuery = parseListQuery(params, spec)
   const freizeit = {
-    cost: isFreizeitCostFilter(cost) ? cost : undefined,
-    town: town && towns.includes(town) ? town : undefined,
-    language: lang && isCommunityLanguage(lang) ? lang : undefined,
-    thisWeek: week === '1',
+    cost: chosen(listQuery, 'cost') as (typeof FREIZEIT_COST_FILTERS)[number] | undefined,
+    town: chosen(listQuery, 'town'),
+    language: chosen(listQuery, 'lang') as (typeof COMMUNITY_LANGUAGES)[number] | undefined,
+    thisWeek: chosen(listQuery, 'week') === '1',
   }
   const activities = filterFreizeit(published, freizeit, now)
   const filtering = Boolean(
     selectedCategory || freizeit.cost || freizeit.town || freizeit.language || freizeit.thisWeek,
   )
+  const labels = filterBarLabels(t)
+  const filterView = listkitFilterBar({
+    path: '/portal/activities',
+    params,
+    spec,
+    query: listQuery,
+    facets: [
+      {
+        key: 'category',
+        label: t('listFilter.category'),
+        anyLabel: t('activities.allCategories'),
+        options: activityCategoryOptions(t, ACTIVITY_CATEGORY_VALUES),
+      },
+      {
+        key: 'cost',
+        label: t('activities.filterCost'),
+        display: 'select',
+        anyLabel: t('activities.filterAny'),
+        options: FREIZEIT_COST_FILTERS.map((value) => ({
+          value,
+          label: freizeitCostFilterLabel(t, value),
+        })),
+      },
+      {
+        key: 'town',
+        label: t('activities.filterTown'),
+        display: 'select',
+        anyLabel: t('activities.filterAny'),
+        options: towns.map((name) => ({ value: name, label: name })),
+      },
+      {
+        key: 'lang',
+        label: t('activities.filterLanguage'),
+        display: 'select',
+        anyLabel: t('activities.filterAny'),
+        options: COMMUNITY_LANGUAGES.map((code) => ({
+          value: code,
+          label: COMMUNITY_LANGUAGE_ENDONYMS[code],
+        })),
+      },
+      {
+        key: 'week',
+        label: t('activities.filterThisWeek'),
+        display: 'toggle',
+        options: [{ value: '1', label: t('activities.filterThisWeek') }],
+      },
+    ],
+  })
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -75,88 +126,12 @@ export default async function ActivitiesPage({ searchParams }: Props) {
         />
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2">
-        <CategoryLink href="/portal/activities" active={!selectedCategory}>
-          {t('activities.allCategories')}
-        </CategoryLink>
-        {activityCategoryOptions(t, ACTIVITY_CATEGORY_VALUES).map(({ value, label }) => {
-          const Icon = ACTIVITY_CATEGORY_ICONS[value]
-          return (
-            <CategoryLink
-              key={value}
-              href={`/portal/activities?category=${value}`}
-              active={selectedCategory === value}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </CategoryLink>
-          )
-        })}
-      </div>
-
-      <form method="get" className="card mb-6 grid gap-3 sm:grid-cols-3">
-        {selectedCategory ? <input type="hidden" name="category" value={selectedCategory} /> : null}
-        <label className="space-y-1 text-sm">
-          <span className="text-ui-muted">{t('activities.filterCost')}</span>
-          <select
-            name="cost"
-            defaultValue={freizeit.cost ?? ''}
-            className="input min-h-[44px] w-full"
-          >
-            <option value="">{t('activities.filterAny')}</option>
-            {FREIZEIT_COST_FILTERS.map((value) => (
-              <option key={value} value={value}>
-                {freizeitCostFilterLabel(t, value)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="text-ui-muted">{t('activities.filterTown')}</span>
-          <select
-            name="town"
-            defaultValue={freizeit.town ?? ''}
-            className="input min-h-[44px] w-full"
-          >
-            <option value="">{t('activities.filterAny')}</option>
-            {towns.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="text-ui-muted">{t('activities.filterLanguage')}</span>
-          <select
-            name="lang"
-            defaultValue={freizeit.language ?? ''}
-            className="input min-h-[44px] w-full"
-          >
-            <option value="">{t('activities.filterAny')}</option>
-            {COMMUNITY_LANGUAGES.map((code) => (
-              <option key={code} value={code}>
-                {COMMUNITY_LANGUAGE_ENDONYMS[code]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="inline-flex min-h-[44px] items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="week"
-            value="1"
-            defaultChecked={freizeit.thisWeek}
-            className="h-4 w-4 accent-brand-primary"
-          />
-          {t('activities.filterThisWeek')}
-        </label>
-        <div className="flex items-center justify-end sm:col-span-2">
-          <button type="submit" className="btn-primary min-h-[44px]">
-            {t('activities.filterApply')}
-          </button>
-        </div>
-      </form>
+      <FilterBar
+        className="mb-6"
+        labels={labels}
+        view={filterView}
+        result={`${labels.results}: ${activities.length}`}
+      />
 
       {activities.length === 0 ? (
         <EmptyState
@@ -165,7 +140,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           action={
             filtering ? (
               <Link
-                href="/portal/activities"
+                href={filterView.clearHref ?? '/portal/activities'}
                 className="btn-outline min-h-[44px] inline-flex items-center"
               >
                 {t('empty.clearFilters')}
@@ -283,28 +258,5 @@ export default async function ActivitiesPage({ searchParams }: Props) {
         />
       </section>
     </div>
-  )
-}
-
-function CategoryLink({
-  href,
-  active,
-  children,
-}: {
-  href: string
-  active: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <Link
-      href={href}
-      className={`min-h-[44px] inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
-        active
-          ? 'bg-brand-primary text-ui-on-accent'
-          : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
-      }`}
-    >
-      {children}
-    </Link>
   )
 }

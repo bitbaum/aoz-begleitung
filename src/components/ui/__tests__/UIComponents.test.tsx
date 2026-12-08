@@ -1,7 +1,6 @@
 /**
  * Tests for small UI primitive components:
  * Tabs, TabButton, StaticTabs, TabLink, TabPanel,
- * SelectFilter, SearchInput, FilterBar,
  * CollapsibleSection, ToastContainer/showToast, SubmitButton
  */
 import '@testing-library/jest-dom/vitest'
@@ -34,7 +33,6 @@ vi.mock('@/lib/constants', async () => ({
 
 // --- Component imports (after mocks) ---
 import { Tabs, TabButton, StaticTabs, TabLink, TabLinkGroup, TabPanel } from '../Tabs'
-import { SelectFilter, SearchInput, FilterBar } from '../FilterBar'
 import { CollapsibleSection } from '../CollapsibleSection'
 import { ToastContainer, showToast } from '../Toast'
 import { SubmitButton } from '../SubmitButton'
@@ -197,94 +195,6 @@ describe('TabPanel', () => {
   it('renders children', () => {
     render(<TabPanel id="x">Hello World</TabPanel>)
     expect(screen.getByText('Hello World')).toBeInTheDocument()
-  })
-})
-
-// =============================================================================
-// SelectFilter
-// =============================================================================
-
-describe('SelectFilter', () => {
-  const OPTIONS = [
-    { value: '', label: 'Alle' },
-    { value: 'ACTIVE', label: 'Aktiv' },
-    { value: 'ENDED', label: 'Beendet' },
-  ]
-
-  it('renders a select with aria-label', () => {
-    render(<SelectFilter label="Status" value="" options={OPTIONS} onChange={vi.fn()} />)
-    expect(screen.getByRole('combobox', { name: 'Status' })).toBeInTheDocument()
-  })
-
-  it('renders all options', () => {
-    render(<SelectFilter label="Status" value="" options={OPTIONS} onChange={vi.fn()} />)
-    expect(screen.getByRole('option', { name: 'Alle' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Aktiv' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Beendet' })).toBeInTheDocument()
-  })
-
-  it('reflects current value', () => {
-    render(<SelectFilter label="Status" value="ACTIVE" options={OPTIONS} onChange={vi.fn()} />)
-    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('ACTIVE')
-  })
-
-  it('calls onChange with selected value', () => {
-    const onChange = vi.fn()
-    render(<SelectFilter label="Status" value="" options={OPTIONS} onChange={onChange} />)
-    fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), {
-      target: { value: 'ENDED' },
-    })
-    expect(onChange).toHaveBeenCalledWith('ENDED')
-  })
-})
-
-// =============================================================================
-// SearchInput
-// =============================================================================
-
-describe('SearchInput', () => {
-  it('renders a text input', () => {
-    render(<SearchInput value="" onChange={vi.fn()} />)
-    expect(screen.getByRole('textbox')).toBeInTheDocument()
-  })
-
-  it('shows provided placeholder', () => {
-    render(<SearchInput value="" onChange={vi.fn()} placeholder="Suche nach Code..." />)
-    expect(screen.getByPlaceholderText('Suche nach Code...')).toBeInTheDocument()
-  })
-
-  it('uses default placeholder when none given', () => {
-    render(<SearchInput value="" onChange={vi.fn()} />)
-    expect(screen.getByPlaceholderText('Suchen...')).toBeInTheDocument()
-  })
-
-  it('reflects current value', () => {
-    render(<SearchInput value="hello" onChange={vi.fn()} />)
-    expect(screen.getByRole('textbox')).toHaveValue('hello')
-  })
-
-  it('calls onChange with input value', () => {
-    const onChange = vi.fn()
-    render(<SearchInput value="" onChange={onChange} />)
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'abc' } })
-    expect(onChange).toHaveBeenCalledWith('abc')
-  })
-})
-
-// =============================================================================
-// FilterBar
-// =============================================================================
-
-describe('FilterBar', () => {
-  it('renders children', () => {
-    render(
-      <FilterBar>
-        <span>Filter A</span>
-        <span>Filter B</span>
-      </FilterBar>,
-    )
-    expect(screen.getByText('Filter A')).toBeInTheDocument()
-    expect(screen.getByText('Filter B')).toBeInTheDocument()
   })
 })
 

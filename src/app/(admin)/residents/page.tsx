@@ -17,10 +17,9 @@ import { ResidentsList } from '@/components/residents/ResidentsList'
 import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
 import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
-import { EmptyState, PageHeader, PageShell, Toolbar } from '@/components/ui/Page'
+import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { LayoutGrid, List } from 'lucide-react'
 import Link from 'next/link'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
@@ -38,13 +37,10 @@ import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
 import { IN_CARE_RESIDENT_STATUSES, placementStand } from '@/lib/config/resident-status'
 import {
   activeClientFilterCount,
-  clientFilter,
   clientFilterDefaults,
-  clientFiltersFor,
   clientFilterWhere,
   effectiveClientFilters,
   encodeClientFilters,
-  encodedClientFilterValue,
   parseClientFilterParams,
   placedClientsWhere,
   savableClientFilters,
@@ -57,7 +53,8 @@ import {
   mayManageClientGroup,
   parseGroupFilters,
 } from '@/lib/client-groups/resolve'
-import { ClientFilterBar, type FilterControl } from '@/components/residents/ClientFilterBar'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { clientFilterBarView } from '@/components/residents/client-filter-view'
 import {
   ClientGroupChips,
   ManageClientGroup,
@@ -131,7 +128,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
   const viewerHasCaseload = myResidentIds.length > 0
   const defaults = clientFilterDefaults({ viewerHasCaseload })
   const filters = effectiveClientFilters(fromUrl, defaults)
-  const standDef = clientFilter('stand')
   const stand = filters.stand ?? 'active'
 
   const residentsWhere = and(
@@ -333,16 +329,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
   const everyoneHref = hrefFor({ stand, seat: 'all' }, layoutExtra)
   const activeCount = activeClientFilterCount(filters, defaults)
 
-  const filterControls: FilterControl[] = clientFiltersFor('bar').map((def) => ({
-    id: def.id,
-    param: def.param,
-    label: def.label,
-    kind: def.kind,
-    options: def.options(optionSources),
-    value: encodedClientFilterValue(def, filters),
-    neutral: def.neutral === undefined ? null : String(def.neutral),
-  }))
-
   const standCounts: Record<string, number> = {
     active: stats.inCare,
     placed: stats.placed,
@@ -394,22 +380,28 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         }
       />
 
-      <Toolbar>
-        <form method="GET" action="/residents" className="flex-1 flex items-center gap-2">
-          {[...encodeClientFilters(filters, defaults)].map(([key, value]) => (
-            <input key={key} type="hidden" name={key} value={value} />
-          ))}
-          {layout === 'list' && <input type="hidden" name="layout" value="list" />}
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="Suche nach Name oder Code…"
-            className="input w-full md:max-w-sm"
-            autoComplete="off"
+      <FilterBar
+        labels={STAFF_FILTER_LABELS}
+        view={clientFilterBarView({
+          filters,
+          defaults,
+          optionSources,
+          q,
+          searchPlaceholder: 'Suche nach Name oder Code…',
+          layoutExtra,
+          standCounts,
+          hrefFor,
+        })}
+      >
+        {activeCount > 0 && !openGroup && (
+          <SaveClientGroup
+            filtersJson={JSON.stringify(savableClientFilters(filters))}
+            currentHref={currentHref}
           />
-        </form>
-        <div className="flex items-center gap-1 shrink-0">
+        )}
+        {/* How the list is drawn is not a filter: it sits with the bar's
+            actions and is carried through every filter change. */}
+        <div className="ml-auto flex items-center gap-1">
           <Link
             href={hrefFor(filters, { q })}
             className={`btn-icon ${layout !== 'list' ? 'bg-brand-primary/10 text-brand-primary' : ''}`}
@@ -427,40 +419,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
             <List className="w-4 h-4" />
           </Link>
         </div>
-        <TabLinkGroup label={UI_LABELS.filterNav}>
-          {standDef.options(optionSources).map((option) => (
-            <TabLink
-              key={option.value}
-              href={hrefFor(
-                { ...filters, stand: option.value as typeof stand },
-                { ...layoutExtra, q },
-              )}
-              label={option.label}
-              count={standCounts[option.value]}
-              active={stand === option.value}
-            />
-          ))}
-        </TabLinkGroup>
-      </Toolbar>
-
-      <ClientFilterBar
-        action="/residents"
-        controls={filterControls}
-        carry={{
-          [standDef.param]: encodeClientFilters({ stand }, defaults).get(standDef.param) ?? '',
-          layout: layout === 'list' ? 'list' : '',
-          q,
-        }}
-        activeCount={activeCount}
-        resetHref={resetHref}
-      >
-        {activeCount > 0 && !openGroup && (
-          <SaveClientGroup
-            filtersJson={JSON.stringify(savableClientFilters(filters))}
-            currentHref={currentHref}
-          />
-        )}
-      </ClientFilterBar>
+      </FilterBar>
 
       <ClientGroupChips groups={groupChips} />
       {openGroup?.manageable && <ManageClientGroup group={openGroup} afterDeleteHref={resetHref} />}

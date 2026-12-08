@@ -20,7 +20,8 @@ import {
 } from '@/lib/constants'
 import { formatRelativeDate } from '@/lib/utils'
 import { StatCard } from '@/components/ui/Card'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import type { MaintenanceStatus } from '@/lib/db'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
@@ -29,8 +30,12 @@ import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/ut
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{ status?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+/** `?status=`: the active ones by default, one status, or `all`. Old links keep working. */
+const STATUS_VIEWS = ['active', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'all'] as const
+const LIST_SPEC = urlSpec([{ key: 'status', options: STATUS_VIEWS }])
 
 /**
  * The repair board. `maintenance:read` — the permission the NAV has always
@@ -54,7 +59,9 @@ interface Props {
 export default async function MaintenancePage({ searchParams }: Props) {
   const viewer = await requirePermission('maintenance:read')
   const params = await searchParams
-  const statusFilter = params.status || 'active'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  // Validated against the views above: an unknown value used to reach the SQL enum.
+  const statusFilter = chosen(listQuery, 'status') ?? 'active'
 
   // Every ticket belongs to a flat; the board and its counters keep to the
   // viewer's world's flats.
@@ -185,41 +192,38 @@ export default async function MaintenancePage({ searchParams }: Props) {
         <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
       </div>
 
-      {/* Status Tabs */}
-      <div className="mb-6">
-        <TabLinkGroup label={UI_LABELS.filterNav} variant="underline">
-          <TabLink
-            href="/maintenance?status=active"
-            label={UI_LABELS.active}
-            count={stats.active}
-            active={statusFilter === 'active'}
-          />
-          <TabLink
-            href="/maintenance?status=OPEN"
-            label={MAINTENANCE_STATUS_LABELS.OPEN}
-            count={stats.open}
-            active={statusFilter === 'OPEN'}
-          />
-          <TabLink
-            href="/maintenance?status=IN_PROGRESS"
-            label={MAINTENANCE_STATUS_LABELS.IN_PROGRESS}
-            count={stats.inProgress}
-            active={statusFilter === 'IN_PROGRESS'}
-          />
-          <TabLink
-            href="/maintenance?status=COMPLETED"
-            label={MAINTENANCE_STATUS_LABELS.COMPLETED}
-            count={stats.completed}
-            active={statusFilter === 'COMPLETED'}
-          />
-          <TabLink
-            href="/maintenance?status=all"
-            label={UI_LABELS.all}
-            count={stats.total}
-            active={statusFilter === 'all'}
-          />
-        </TabLinkGroup>
-      </div>
+      <FilterBar
+        className="mb-6"
+        labels={STAFF_FILTER_LABELS}
+        view={listkitFilterBar({
+          path: '/maintenance',
+          params,
+          spec: LIST_SPEC,
+          query: listQuery,
+          facets: [
+            {
+              key: 'status',
+              label: 'Status',
+              implicit: 'active',
+              options: [
+                { value: 'active', label: UI_LABELS.active, count: stats.active },
+                { value: 'OPEN', label: MAINTENANCE_STATUS_LABELS.OPEN, count: stats.open },
+                {
+                  value: 'IN_PROGRESS',
+                  label: MAINTENANCE_STATUS_LABELS.IN_PROGRESS,
+                  count: stats.inProgress,
+                },
+                {
+                  value: 'COMPLETED',
+                  label: MAINTENANCE_STATUS_LABELS.COMPLETED,
+                  count: stats.completed,
+                },
+                { value: 'all', label: UI_LABELS.all, count: stats.total },
+              ],
+            },
+          ],
+        })}
+      />
 
       {/* Request List */}
       {requests.length === 0 ? (

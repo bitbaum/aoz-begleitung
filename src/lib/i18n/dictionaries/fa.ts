@@ -176,6 +176,16 @@ export const fa: Dictionary = {
   'events.categorySocial': 'دورهمی',
   'events.categoryCulture': 'فرهنگی',
   'events.categorySupport': 'حمایتی',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'فیلترها',
+  'listFilter.search': 'جستجو',
+  'listFilter.apply': 'اعمال',
+  'listFilter.clearAll': 'پاک کردن همه فیلترها',
+  'listFilter.remove': 'حذف فیلتر',
+  'listFilter.more': 'فیلترهای بیشتر',
+  'listFilter.results': 'نتایج',
+  'listFilter.category': 'دسته',
+  'listFilter.show': 'نمایش',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'لطفاً این قسمت را پر کنید.',
   'validation.choose': 'لطفاً یک مورد از فهرست انتخاب کنید.',

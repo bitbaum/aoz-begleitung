@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Search } from 'lucide-react'
 import { requireResidentCookie, getPortalAuth } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { LOCALES } from '@/lib/i18n/locales'
@@ -26,11 +25,13 @@ import {
 } from '@/lib/config/marketplace'
 import {
   BOARD_KEYS,
+  BOARD_SPEC,
   applyBoardQuery,
-  boardHref,
   boardIsNarrowed,
   parseBoardQuery,
 } from '@/lib/marketplace/board-query'
+import { FilterBar, filterBarLabels } from '@/components/lists/FilterBar'
+import { listkitFilterBar } from '@/components/lists/filter-model'
 import { formatBoardDate, formatPriceChf } from '@/lib/marketplace/format'
 import {
   listPortalMarketplacePosts,
@@ -101,7 +102,6 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
   const intlTag = LOCALES[locale].intlTag
   const query = parseBoardQuery(params)
   const selectedNature = query.facets[BOARD_KEYS.nature]?.[0] as MarketplaceNature | undefined
-  const selected = (key: string) => query.facets[key]?.[0] ?? null
   const salesEnabled = BRAND.features.marketplaceSales
 
   const [auth, posts] = await Promise.all([getPortalAuth(), listPortalMarketplacePosts()])
@@ -369,7 +369,60 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
     : MARKETPLACE_NATURES.flatMap((nature) => MARKETPLACE_CATEGORIES[nature]).filter(
         (value, index, all) => all.indexOf(value) === index,
       )
-  const freeOnly = selected(BOARD_KEYS.free) !== null
+  const filterLabels = filterBarLabels(t)
+  const filterView = listkitFilterBar({
+    path: '/portal/marketplace',
+    params,
+    spec: BOARD_SPEC,
+    query,
+    search: {
+      label: t('marketplace.searchLabel'),
+      placeholder: t('marketplace.searchPlaceholder'),
+    },
+    facets: [
+      {
+        key: BOARD_KEYS.nature,
+        label: t('listFilter.show'),
+        anyLabel: t('marketplace.filterAll'),
+        options: MARKETPLACE_NATURES.map((value) => ({
+          value,
+          label: t(MARKETPLACE_NATURE_LABEL_KEYS[value]),
+        })),
+      },
+      {
+        key: BOARD_KEYS.free,
+        label: t('marketplace.filterFreeOnly'),
+        options: [{ value: '1', label: t('marketplace.filterFreeOnly') }],
+      },
+      {
+        key: BOARD_KEYS.kind,
+        label: t('marketplace.filterKind'),
+        anyLabel: t('marketplace.filterAny'),
+        options: kindOptions.map((kind) => ({
+          value: kind,
+          label: t(MARKETPLACE_KINDS[kind].labelKey),
+        })),
+      },
+      {
+        key: BOARD_KEYS.category,
+        label: t('marketplace.filterCategory'),
+        anyLabel: t('marketplace.filterAny'),
+        options: categoryOptions.map((category) => ({
+          value: category,
+          label: t(MARKETPLACE_CATEGORY_LABEL_KEYS[category]),
+        })),
+      },
+      {
+        key: BOARD_KEYS.reach,
+        label: t('marketplace.filterReach'),
+        anyLabel: t('marketplace.filterAny'),
+        options: MARKETPLACE_REACH_VALUES.map((reach) => ({
+          value: reach,
+          label: t(MARKETPLACE_REACH_LABEL_KEYS[reach]),
+        })),
+      },
+    ],
+  })
 
   return (
     <PageShell>
@@ -390,109 +443,11 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
       )}
 
       {posts && !boardIsEmpty ? (
-        <section className="space-y-3" aria-label={t('marketplace.searchLabel')}>
-          <form action="/portal/marketplace" method="get" className="flex gap-2" role="search">
-            {Object.entries(query.facets).map(([key, values]) => (
-              <input key={key} type="hidden" name={key} value={values.join(',')} />
-            ))}
-            <label htmlFor="mp-search" className="sr-only">
-              {t('marketplace.searchLabel')}
-            </label>
-            <input
-              id="mp-search"
-              name="q"
-              type="search"
-              defaultValue={query.q}
-              placeholder={t('marketplace.searchPlaceholder')}
-              className="input min-h-[44px] flex-1"
-            />
-            <button
-              type="submit"
-              className="btn-primary min-h-[44px] px-4"
-              aria-label={t('marketplace.searchSubmit')}
-            >
-              <Search className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </form>
-
-          <ChipRow>
-            <FilterLink
-              href={boardHref(params, query, BOARD_KEYS.nature, null)}
-              active={!selectedNature}
-            >
-              {t('marketplace.filterAll')}
-            </FilterLink>
-            {MARKETPLACE_NATURES.map((value) => (
-              <FilterLink
-                key={value}
-                href={boardHref(params, query, BOARD_KEYS.nature, value)}
-                active={selectedNature === value}
-              >
-                {t(MARKETPLACE_NATURE_LABEL_KEYS[value])}
-              </FilterLink>
-            ))}
-            <FilterLink
-              href={boardHref(params, query, BOARD_KEYS.free, freeOnly ? null : '1')}
-              active={freeOnly}
-            >
-              {t('marketplace.filterFreeOnly')}
-            </FilterLink>
-          </ChipRow>
-
-          <ChipRow label={t('marketplace.filterKind')}>
-            <FilterLink
-              href={boardHref(params, query, BOARD_KEYS.kind, null)}
-              active={!selected(BOARD_KEYS.kind)}
-            >
-              {t('marketplace.filterAny')}
-            </FilterLink>
-            {kindOptions.map((kind) => (
-              <FilterLink
-                key={kind}
-                href={boardHref(params, query, BOARD_KEYS.kind, kind)}
-                active={selected(BOARD_KEYS.kind) === kind}
-              >
-                {t(MARKETPLACE_KINDS[kind].labelKey)}
-              </FilterLink>
-            ))}
-          </ChipRow>
-
-          <ChipRow label={t('marketplace.filterCategory')}>
-            <FilterLink
-              href={boardHref(params, query, BOARD_KEYS.category, null)}
-              active={!selected(BOARD_KEYS.category)}
-            >
-              {t('marketplace.filterAny')}
-            </FilterLink>
-            {categoryOptions.map((category) => (
-              <FilterLink
-                key={category}
-                href={boardHref(params, query, BOARD_KEYS.category, category)}
-                active={selected(BOARD_KEYS.category) === category}
-              >
-                {t(MARKETPLACE_CATEGORY_LABEL_KEYS[category])}
-              </FilterLink>
-            ))}
-          </ChipRow>
-
-          <ChipRow label={t('marketplace.filterReach')}>
-            <FilterLink
-              href={boardHref(params, query, BOARD_KEYS.reach, null)}
-              active={!selected(BOARD_KEYS.reach)}
-            >
-              {t('marketplace.filterAny')}
-            </FilterLink>
-            {MARKETPLACE_REACH_VALUES.map((reach) => (
-              <FilterLink
-                key={reach}
-                href={boardHref(params, query, BOARD_KEYS.reach, reach)}
-                active={selected(BOARD_KEYS.reach) === reach}
-              >
-                {t(MARKETPLACE_REACH_LABEL_KEYS[reach])}
-              </FilterLink>
-            ))}
-          </ChipRow>
-        </section>
+        <FilterBar
+          labels={filterLabels}
+          view={filterView}
+          result={`${filterLabels.results}: ${own.length + open.length}`}
+        />
       ) : null}
 
       {!posts ? null : boardIsEmpty ? (
@@ -505,7 +460,10 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
           title={narrowed ? t('marketplace.emptyFiltered') : t('marketplace.emptyOpen')}
           action={
             narrowed ? (
-              <Link href="/portal/marketplace" className="btn-outline min-h-[44px] px-4">
+              <Link
+                href={filterView.clearHref ?? '/portal/marketplace'}
+                className="btn-outline min-h-[44px] px-4"
+              >
                 {t('marketplace.filterClear')}
               </Link>
             ) : undefined
@@ -528,39 +486,5 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
         </>
       )}
     </PageShell>
-  )
-}
-
-/** One horizontally scrolling row of filter chips: one line on a phone, never a wall. */
-function ChipRow({ label, children }: { label?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2">
-      {label ? <span className="shrink-0 text-xs text-ui-muted">{label}</span> : null}
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">{children}</div>
-    </div>
-  )
-}
-
-function FilterLink({
-  href,
-  active,
-  children,
-}: {
-  href: string
-  active: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className={`min-h-[44px] shrink-0 inline-flex items-center gap-2 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
-        active
-          ? 'bg-brand-primary text-ui-on-accent'
-          : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
-      }`}
-    >
-      {children}
-    </Link>
   )
 }

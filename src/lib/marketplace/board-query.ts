@@ -10,7 +10,6 @@ import {
   isNarrowed,
   matches,
   parseQuery,
-  writeQuery,
   type ListQuery,
   type ListSpec,
   type ParamsLike,
@@ -85,21 +84,6 @@ export function parseBoardQuery(params: ParamsLike): ListQuery {
 
 export function boardIsNarrowed(query: ListQuery): boolean {
   return isNarrowed(query)
-}
-
-/** The board URL with one facet changed (or cleared with `null`), keeping the rest. */
-export function boardHref(
-  params: ParamsLike,
-  query: ListQuery,
-  key: string,
-  value: string | null,
-): string {
-  const facets = { ...query.facets }
-  if (value === null) delete facets[key]
-  else facets[key] = [value]
-  const next: ListQuery = { ...query, facets, page: 1 }
-  const search = writeQuery(params, next, BOARD_SPEC, query).toString()
-  return search ? `/portal/marketplace?${search}` : '/portal/marketplace'
 }
 
 /** Facets, then text search, then newest first. */

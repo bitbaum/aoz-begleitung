@@ -1725,8 +1725,6 @@ export const de = {
   'board.filterClear': 'Filter löschen',
   'board.filterNoResults': 'Keine Plätze passen zu Ihren Filtern.',
   'board.foundCta': 'Ich habe etwas gefunden',
-  'board.foundCtaHint':
-    'Sie haben selbst eine Stelle oder einen Einsatz gesehen? Melden Sie ihn hier. Ihr Team prüft ihn – dann sehen ihn auch andere.',
   'board.foundTitle': 'Ich habe etwas gefunden',
   'board.foundLead':
     'Schicken Sie einen Link, einen Text oder ein Foto eines Aushangs. Ihr Team prüft den Platz. Wenn er passt, sehen ihn alle hier – ohne Ihren Namen.',
@@ -1789,6 +1787,16 @@ export const de = {
   'events.cancelConfirmTitle': 'Veranstaltung absagen?',
   'events.cancelConfirm': 'Wer zugesagt hat, sieht die Veranstaltung danach als «Abgesagt».',
   'events.keep': 'Nicht absagen',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filter',
+  'listFilter.search': 'Suchen',
+  'listFilter.apply': 'Anwenden',
+  'listFilter.clearAll': 'Alle Filter löschen',
+  'listFilter.remove': 'Filter entfernen',
+  'listFilter.more': 'Weitere Filter',
+  'listFilter.results': 'Treffer',
+  'listFilter.category': 'Kategorie',
+  'listFilter.show': 'Zeigen',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Bitte füllen Sie dieses Feld aus.',
   'validation.choose': 'Bitte wählen Sie etwas aus der Liste.',

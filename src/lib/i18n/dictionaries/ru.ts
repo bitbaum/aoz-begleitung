@@ -1668,8 +1668,6 @@ export const ru: Dictionary = {
   'board.filterClear': 'Сбросить фильтры',
   'board.filterNoResults': 'Ни одно место не подходит к Вашим фильтрам.',
   'board.foundCta': 'Я кое-что нашёл/нашла',
-  'board.foundCtaHint':
-    'Вы сами увидели работу или место? Сообщите здесь. Ваша команда проверит – тогда его увидят и другие.',
   'board.foundTitle': 'Я кое-что нашёл/нашла',
   'board.foundLead':
     'Отправьте ссылку, текст или фото объявления. Ваша команда проверит место. Если оно подходит, его увидят все здесь – без Вашего имени.',
@@ -1732,6 +1730,16 @@ export const ru: Dictionary = {
   'events.cancelConfirmTitle': 'Отменить мероприятие?',
   'events.cancelConfirm': 'Те, кто согласился прийти, увидят мероприятие как отменённое.',
   'events.keep': 'Не отменять',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Фильтры',
+  'listFilter.search': 'Искать',
+  'listFilter.apply': 'Применить',
+  'listFilter.clearAll': 'Сбросить все фильтры',
+  'listFilter.remove': 'Убрать фильтр',
+  'listFilter.more': 'Ещё фильтры',
+  'listFilter.results': 'Найдено',
+  'listFilter.category': 'Категория',
+  'listFilter.show': 'Показать',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Пожалуйста, заполните это поле.',
   'validation.choose': 'Пожалуйста, выберите вариант из списка.',

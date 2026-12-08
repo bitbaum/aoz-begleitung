@@ -172,6 +172,16 @@ export const ti: Dictionary = {
   'events.categorySocial': 'ሕብረተሰባዊ',
   'events.categoryCulture': 'ባህሊ',
   'events.categorySupport': 'ደገፍ',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'መጻረዪታት',
+  'listFilter.search': 'ድለ',
+  'listFilter.apply': 'ተግብር',
+  'listFilter.clearAll': 'ኩሉ መጻረዪታት ኣጽሪ',
+  'listFilter.remove': 'መጻረዪ ኣልግስ',
+  'listFilter.more': 'ተወሳኺ መጻረዪታት',
+  'listFilter.results': 'ውጽኢት',
+  'listFilter.category': 'ዓይነት',
+  'listFilter.show': 'ኣርኢ',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'በጃኹም ነዚ ቦታ ምልኡ።',
   'validation.choose': 'በጃኹም ካብቲ ዝርዝር ሓደ ምረጹ።',

@@ -1649,8 +1649,6 @@ export const en: Dictionary = {
   'board.filterClear': 'Clear filters',
   'board.filterNoResults': 'No places match your filters.',
   'board.foundCta': 'I found something',
-  'board.foundCtaHint':
-    'Have you seen a job or a placement yourself? Report it here. Your team checks it – then others can see it too.',
   'board.foundTitle': 'I found something',
   'board.foundLead':
     'Send a link, a text or a photo of a notice. Your team checks the place. If it fits, everyone sees it here – without your name.',
@@ -1712,6 +1710,16 @@ export const en: Dictionary = {
   'events.cancelConfirmTitle': 'Cancel this event?',
   'events.cancelConfirm': 'Everyone who said they are coming will see the event as cancelled.',
   'events.keep': 'Keep it',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filters',
+  'listFilter.search': 'Search',
+  'listFilter.apply': 'Apply',
+  'listFilter.clearAll': 'Clear all filters',
+  'listFilter.remove': 'Remove filter',
+  'listFilter.more': 'More filters',
+  'listFilter.results': 'Results',
+  'listFilter.category': 'Category',
+  'listFilter.show': 'Show',
   // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
   'validation.required': 'Please fill in this field.',
   'validation.choose': 'Please choose an item from the list.',

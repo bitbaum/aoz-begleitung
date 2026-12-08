@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
@@ -34,8 +34,7 @@ export const dynamic = 'force-dynamic'
  */
 
 /** Only the entities a filter chip is worth offering, in the order shown. */
-const FILTERS: { id: AuditEntity | 'ALL'; label: string }[] = [
-  { id: 'ALL', label: A.filterAll },
+const FILTERS: { id: AuditEntity; label: string }[] = [
   { id: 'STAFF_USER', label: A.entities.STAFF_USER },
   { id: 'PLACEMENT', label: A.entities.PLACEMENT },
   { id: 'RESIDENT', label: A.entities.RESIDENT },
@@ -43,43 +42,41 @@ const FILTERS: { id: AuditEntity | 'ALL'; label: string }[] = [
   { id: 'HOUSING_UNIT', label: A.entities.HOUSING_UNIT },
 ]
 
-function isFilterableEntity(value: string): value is AuditEntity {
-  return FILTERS.some((filter) => filter.id === value && filter.id !== 'ALL')
-}
+const LIST_SPEC = urlSpec([{ key: 'entity', options: FILTERS.map((f) => f.id) }])
 
 export default async function AuditPage({
   searchParams,
 }: {
-  searchParams: Promise<{ entity?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   await requirePermission('users:manage')
 
   const params = await searchParams
-  const active = params.entity && isFilterableEntity(params.entity) ? params.entity : undefined
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const active = chosen(listQuery, 'entity') as AuditEntity | undefined
   const entries = await getRecentAuditLogs(100, active)
 
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader title={A.title} description={A.subtitle} />
 
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((filter) => {
-          const isActive = filter.id === 'ALL' ? !active : filter.id === active
-          const href = filter.id === 'ALL' ? '/audit' : `/audit?entity=${filter.id}`
-          return (
-            <Link
-              key={filter.id}
-              href={href}
-              aria-current={isActive ? 'page' : undefined}
-              className={`chip min-h-[44px] inline-flex items-center ${
-                isActive ? 'chip-info' : 'chip-neutral'
-              }`}
-            >
-              {filter.label}
-            </Link>
-          )
+      <FilterBar
+        labels={STAFF_FILTER_LABELS}
+        view={listkitFilterBar({
+          path: '/audit',
+          params,
+          spec: LIST_SPEC,
+          query: listQuery,
+          facets: [
+            {
+              key: 'entity',
+              label: 'Bereich',
+              anyLabel: A.filterAll,
+              options: FILTERS.map((f) => ({ value: f.id, label: f.label })),
+            },
+          ],
         })}
-      </div>
+      />
 
       {active === 'STAFF_USER' && <p className="text-xs text-ui-muted">{A.impersonationHint}</p>}
 
