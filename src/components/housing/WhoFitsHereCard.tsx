@@ -7,7 +7,7 @@ import { residentInitials, residentName, type NamedResident } from '@/lib/utils/
 interface CompatibleResident {
   resident: NamedResident & {
     id: string
-    ageRange: string
+    ageRange: string | null
     languages: string[]
   }
   fitScore: number

@@ -263,12 +263,19 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           const pairwise = calculateCompatibility(residentProfile, profile)
           // Extract key factors from the pairwise assessment
           const keyFactors: string[] = []
-          if (pairwise.lifestyle >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleSimilar)
-          else if (pairwise.lifestyle < 40)
+          // An unknown dimension (null) says nothing either way.
+          const { lifestyle, social, practical } = pairwise
+          if (lifestyle !== null && lifestyle >= 70)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleSimilar)
+          else if (lifestyle !== null && lifestyle < 40)
             keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleDifferent)
-          if (pairwise.social >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.socialGood)
-          else if (pairwise.social < 40) keyFactors.push(RESIDENT_DETAIL_LABELS.socialDifferent)
-          if (pairwise.practical >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.practicalCompat)
+          if (social !== null && social >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.socialGood)
+          else if (social !== null && social < 40)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.socialDifferent)
+          if (practical !== null && practical >= 70)
+            keyFactors.push(RESIDENT_DETAIL_LABELS.practicalCompat)
+          if (pairwise.known < pairwise.total)
+            keyFactors.push(`${pairwise.known} von ${pairwise.total} Faktoren bekannt`)
           // Add strengths if any
           if (pairwise.strengths.length > 0) {
             keyFactors.push(...pairwise.strengths.slice(0, 2))
@@ -278,7 +285,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             id: otherResident.id,
             code: otherResident.code,
             displayName: otherResident.displayName,
-            compatibilityScore: Math.round(pairwise.overall),
+            compatibilityScore: pairwise.overall === null ? null : Math.round(pairwise.overall),
             keyFactors: keyFactors.slice(0, 3), // Limit to 3 factors
           }
         },
@@ -342,6 +349,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         const compat = calculateCompatibility(residentProfile, otherProfile)
         return { resident: other, score: compat.overall }
       })
+      // Nobody is ranked on facts nobody knows: unscored pairs are left out.
+      .filter((c): c is typeof c & { score: number } => c.score !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, 3)
   }
@@ -490,7 +499,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
 
               <CareWorkspace
                 residentId={resident.id}
-                interpreterNeed={resident.interpreterNeed}
+                interpreterNeed={resident.interpreterNeed ?? 'NONE'}
                 attributes={careAttributes}
                 appointments={careAppointments}
                 writableDomains={staff ? writableCareDomains(staff) : []}

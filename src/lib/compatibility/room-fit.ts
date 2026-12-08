@@ -76,14 +76,21 @@ export function scoreRoomFit(
   const pairwise = roommates.map((roommate) =>
     calculateCompatibility(incoming, toResidentProfile(roommate)),
   )
-  const worst = pairwise.reduce((min, s) => (s.overall < min.overall ? s : min))
+  // A pair with nothing known has no score: it is left out of "worst", and a
+  // room where no pair is scorable stays unscored (null), like an empty one.
+  const scored = pairwise.filter((s): s is typeof s & { overall: number } => s.overall !== null)
+  const worst = scored.length
+    ? scored.reduce((min, s) => (s.overall < min.overall ? s : min))
+    : null
 
   return {
     spotId: spot.id,
     spotCode: spot.code,
     roommateCount: roommates.length,
-    score: worst.overall,
-    blocking: worst.overall < 20 || (worst.concerns?.some((c) => /block/i.test(c)) ?? false),
+    score: worst ? worst.overall : null,
+    blocking: worst
+      ? worst.overall < 20 || (worst.concerns?.some((c) => /block/i.test(c)) ?? false)
+      : false,
     roommateCodes: roommates.map((r) => r.code),
   }
 }

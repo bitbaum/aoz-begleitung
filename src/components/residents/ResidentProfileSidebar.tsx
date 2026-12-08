@@ -15,7 +15,7 @@ import {
 } from '@/lib/constants'
 import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { getEligibleSpotTypes } from '@/lib/config/placement-spots'
-import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
+import { RESIDENT_FACTORS, UNKNOWN_FACTOR_LABEL } from '@/lib/config/resident-factors'
 import { DetailRow } from '@/components/ui/Card'
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 
@@ -48,13 +48,15 @@ export interface ResidentProfileSidebarProps {
   >
 }
 
-function PreferenceItem({ label, value }: { label: string; value: boolean }) {
+/** Yes / no / "noch nicht bekannt" — an unknown is never drawn as a "no". */
+function PreferenceItem({ label, value }: { label: string; value: boolean | null }) {
   return (
     <div className="flex items-center gap-2 text-ui-muted">
-      <span className={value ? 'text-status-success-text' : 'text-ui-muted'}>
-        {value ? '✓' : '○'}
+      <span className={value ? 'text-status-success-text' : 'text-ui-muted'} aria-hidden="true">
+        {value === null ? '?' : value ? '✓' : '○'}
       </span>
       {label}
+      {value === null && <span className="text-xs">({UNKNOWN_FACTOR_LABEL})</span>}
     </div>
   )
 }
@@ -65,7 +67,7 @@ function ScaleRow({
   factorKey,
 }: {
   label: string
-  value: number
+  value: number | null
   factorKey: string
 }) {
   const factor = RESIDENT_FACTORS[factorKey]
@@ -74,8 +76,10 @@ function ScaleRow({
     <div className="flex justify-between items-start">
       <dt className="text-ui-muted">{label}</dt>
       <dd className="text-right">
-        <span className="text-ui-text font-medium">{value}/5</span>
-        {scaleFactor && (
+        <span className="text-ui-text font-medium">
+          {value === null ? UNKNOWN_FACTOR_LABEL : `${value}/5`}
+        </span>
+        {scaleFactor && value !== null && (
           <span className="block text-xs text-ui-muted mt-0.5">
             {scaleFactor.lowLabel} – {scaleFactor.highLabel}
           </span>

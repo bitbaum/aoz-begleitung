@@ -46,12 +46,17 @@ export interface SeedScoreResult {
  */
 export function calculateScore(resident1: Resident, resident2: Resident): SeedScoreResult {
   const score = calculateCompatibility(toResidentProfile(resident1), toResidentProfile(resident2))
+  const { overall, lifestyle, social, practical } = score
+  // Seeded people are fully described; an unscorable pair is a seed bug.
+  if (overall === null || lifestyle === null || social === null || practical === null) {
+    throw new Error(`Seed pair ${resident1.code}/${resident2.code} has unknown facts`)
+  }
 
   return {
-    compatibilityScore: score.overall,
-    lifestyleScore: score.lifestyle,
-    socialScore: score.social,
-    practicalScore: score.practical,
+    compatibilityScore: overall,
+    lifestyleScore: lifestyle,
+    socialScore: social,
+    practicalScore: practical,
     riskScore: score.risk,
     strengths: score.strengths,
     concerns: score.concerns,

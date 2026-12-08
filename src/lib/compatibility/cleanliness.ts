@@ -29,6 +29,18 @@ export interface CleanlinessProfile {
   chaosTolerance: number // 1-5
 }
 
+/** The three cleanliness facts when ALL are known, else null (unknown, not average). */
+export function knownCleanliness(profile: {
+  cleanlinessPractice: number | null
+  cleanlinessExpectation: number | null
+  chaosTolerance: number | null
+}): CleanlinessProfile | null {
+  const { cleanlinessPractice, cleanlinessExpectation, chaosTolerance } = profile
+  if (cleanlinessPractice === null || cleanlinessExpectation === null || chaosTolerance === null)
+    return null
+  return { cleanlinessPractice, cleanlinessExpectation, chaosTolerance }
+}
+
 export interface DirectionalFriction {
   /** Raw unmet expectation, 0-4: how far the other falls short of what I want. */
   gap: number

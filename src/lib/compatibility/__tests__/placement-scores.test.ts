@@ -194,7 +194,7 @@ describe('calculateAverageScores', () => {
       ]).compatibilityScore
       const badScore = calculateAverageScores(resident, [makePlacementWith(bad)]).compatibilityScore
 
-      expect(goodScore).toBeGreaterThan(badScore)
+      expect(goodScore).toBeGreaterThan(badScore!)
     })
   })
 
@@ -213,7 +213,7 @@ describe('calculateAverageScores', () => {
       ])
 
       const expectedAvg = Math.round(
-        (singleResult1.compatibilityScore + singleResult2.compatibilityScore) / 2,
+        (singleResult1.compatibilityScore! + singleResult2.compatibilityScore!) / 2,
       )
       expect(bothResult.compatibilityScore).toBe(expectedAvg)
     })
@@ -232,9 +232,9 @@ describe('calculateAverageScores', () => {
       const s2 = calculateAverageScores(resident, [makePlacementWith(r2)])
       const both = calculateAverageScores(resident, [makePlacementWith(r1), makePlacementWith(r2)])
 
-      expect(both.lifestyleScore).toBe(Math.round((s1.lifestyleScore + s2.lifestyleScore) / 2))
-      expect(both.socialScore).toBe(Math.round((s1.socialScore + s2.socialScore) / 2))
-      expect(both.practicalScore).toBe(Math.round((s1.practicalScore + s2.practicalScore) / 2))
+      expect(both.lifestyleScore).toBe(Math.round((s1.lifestyleScore! + s2.lifestyleScore!) / 2))
+      expect(both.socialScore).toBe(Math.round((s1.socialScore! + s2.socialScore!) / 2))
+      expect(both.practicalScore).toBe(Math.round((s1.practicalScore! + s2.practicalScore!) / 2))
     })
 
     it('score with three roommates is bounded between the best and worst pairwise scores', () => {
@@ -271,8 +271,8 @@ describe('calculateAverageScores', () => {
         makePlacementWith(neutral),
       ]).compatibilityScore
 
-      expect(all).toBeLessThanOrEqual(best)
-      expect(all).toBeGreaterThanOrEqual(worst)
+      expect(all).toBeLessThanOrEqual(best!)
+      expect(all).toBeGreaterThanOrEqual(worst!)
     })
   })
 

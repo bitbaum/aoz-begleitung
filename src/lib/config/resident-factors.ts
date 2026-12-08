@@ -121,7 +121,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     id: 'ageRange',
     type: 'enum',
     label: 'Altersgruppe',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'basic',
     formOrder: 2,
@@ -141,7 +141,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     id: 'gender',
     type: 'enum',
     label: 'Geschlecht',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'basic',
     formOrder: 3,
@@ -161,7 +161,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     id: 'familyStatus',
     type: 'enum',
     label: 'Familienstatus',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'basic',
     formOrder: 4,
@@ -185,7 +185,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     type: 'enum',
     label: 'Schlafrhythmus',
     description: 'Wann schläft und wacht die Person normalerweise?',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'lifestyle',
     formOrder: 1,
@@ -302,7 +302,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     type: 'enum',
     label: 'Soziale Präferenz',
     description: 'Wie viel Kontakt mit Mitbewohnern gewünscht?',
-    required: true,
+    required: false,
     /**
      * `intake: 'essential'` is what puts a field on the form a human fills.
      *
@@ -383,7 +383,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     type: 'enum',
     label: 'Umgang mit Meinungsverschiedenheiten',
     description: 'Wie geht die Person mit Konflikten um?',
-    required: true,
+    required: false,
     formSection: 'social',
     formOrder: 5,
     options: ['AVOIDANT', 'COOPERATIVE', 'DIRECT'] as const,
@@ -405,7 +405,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     id: 'smokingStatus',
     type: 'enum',
     label: 'Rauchen',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'practical',
     formOrder: 1,
@@ -450,7 +450,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     id: 'mobilityNeeds',
     type: 'enum',
     label: 'Mobilitätsbedarf',
-    required: true,
+    required: false,
     intake: 'essential',
     formSection: 'practical',
     formOrder: 3,
@@ -506,7 +506,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     type: 'enum',
     label: 'Recycling-Erfahrung',
     description: 'Kenntnis der Schweizer Recycling-Regeln (Glas, Papier, PET, Alu, etc.)',
-    required: true,
+    required: false,
     formSection: 'household',
     formOrder: 2,
     options: ['NONE', 'BASIC', 'GOOD'] as const,
@@ -529,7 +529,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     type: 'enum',
     label: 'Zimmerteilung',
     description: 'Kann die Person ein Zimmer mit anderen teilen?',
-    required: true,
+    required: false,
     formSection: 'health',
     formOrder: 1,
     options: ['CAN_SHARE', 'PREFERS_PRIVATE', 'NEEDS_PRIVATE'] as const,
@@ -752,8 +752,24 @@ export function isEssentialFactor(factor: CompatibilityFactorDef): boolean {
   return factor.intake === 'essential'
 }
 
-/** Get label for a specific value */
-export function getFactorValueLabel(factorId: string, value: string | string[]): string {
+/**
+ * The answer for "nobody knows yet". Every resident fact may be unknown — an
+ * intake for a person nobody has met must not force a guess — and the form
+ * offers this as an explicit choice, stored as null (never a default).
+ */
+export const UNKNOWN_FACTOR_LABEL = 'Noch nicht bekannt'
+
+/** Whether a stored resident fact is unknown (null, or an empty list). */
+export function isUnknownFactorValue(value: unknown): boolean {
+  return value === null || value === undefined || (Array.isArray(value) && value.length === 0)
+}
+
+/** Get label for a specific value ("Noch nicht bekannt" for an unknown one). */
+export function getFactorValueLabel(
+  factorId: string,
+  value: string | string[] | boolean | number | null | undefined,
+): string {
+  if (isUnknownFactorValue(value)) return UNKNOWN_FACTOR_LABEL
   const factor = RESIDENT_FACTORS[factorId]
   if (!factor) return String(value)
 

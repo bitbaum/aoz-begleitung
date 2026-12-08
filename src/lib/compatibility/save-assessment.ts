@@ -22,11 +22,17 @@ export async function saveBidirectionalAssessment(
   residentBId: string,
   score: CompatibilityScore,
 ): Promise<void> {
+  // The stored assessment has a number per dimension. While a dimension rests
+  // on no known fact ("noch nicht bekannt") there is no honest number to
+  // store, and a stand-in would be read as a verdict — so nothing is written
+  // until the facts are known. The live pages compute the partial score.
+  const { overall, lifestyle, social, practical } = score
+  if (overall === null || lifestyle === null || social === null || practical === null) return
   const data = {
-    overallScore: score.overall,
-    lifestyleScore: score.lifestyle,
-    socialScore: score.social,
-    practicalScore: score.practical,
+    overallScore: overall,
+    lifestyleScore: lifestyle,
+    socialScore: social,
+    practicalScore: practical,
     riskScore: score.risk,
     strengths: score.strengths || [],
     concerns: score.concerns || [],

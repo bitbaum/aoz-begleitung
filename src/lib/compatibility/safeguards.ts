@@ -72,10 +72,15 @@ export function validateScoreForDiscrimination(
 ): SafeguardResult {
   const warnings: SafeguardWarning[] = []
 
-  // Only check low scores — high scores don't pose discrimination risk
-  if (score.overall >= LOW_SCORE_THRESHOLD) {
+  // Only check low scores — high scores don't pose discrimination risk. No
+  // score (nothing known) is no verdict at all, so nothing to check.
+  if (score.overall === null || score.overall >= LOW_SCORE_THRESHOLD) {
     return { safe: true, warnings: [] }
   }
+  // An unknown dimension neither helps nor hurts these comparisons.
+  const lifestyle = score.lifestyle ?? 100
+  const social = score.social ?? 100
+  const practical = score.practical ?? 100
 
   // ── Check 1: Language-only low score ───────────────────────────────
   // If social dimension is the only low one and residents share no languages,
@@ -84,9 +89,10 @@ export function validateScoreForDiscrimination(
 
   if (
     sharedLanguages.length <= LANGUAGE_OVERLAP_THRESHOLD &&
-    score.social < 40 &&
-    score.lifestyle >= 60 &&
-    score.practical >= 60
+    score.social !== null &&
+    social < 40 &&
+    lifestyle >= 60 &&
+    practical >= 60
   ) {
     warnings.push({
       type: 'LANGUAGE_ONLY',
@@ -98,14 +104,11 @@ export function validateScoreForDiscrimination(
 
   // ── Check 2: Age-only low score ────────────────────────────────────
   // Large age gap shouldn't be the sole reason for a low score.
-  const ageDist = ageDistance(resident1.ageRange, resident2.ageRange)
-  if (
-    ageDist >= 2 &&
-    score.risk > 50 &&
-    score.lifestyle >= 50 &&
-    score.practical >= 50 &&
-    score.social >= 50
-  ) {
+  const ageDist =
+    resident1.ageRange && resident2.ageRange
+      ? ageDistance(resident1.ageRange, resident2.ageRange)
+      : 0
+  if (ageDist >= 2 && score.risk > 50 && lifestyle >= 50 && practical >= 50 && social >= 50) {
     warnings.push({
       type: 'AGE_ONLY',
       message:
@@ -120,15 +123,18 @@ export function validateScoreForDiscrimination(
     { name: 'Lebensstil', score: score.lifestyle },
     { name: 'Sozial', score: score.social },
     { name: 'Praktisch', score: score.practical },
-  ]
-  const avgDimension = dimensions.reduce((s, d) => s + d.score, 0) / dimensions.length
+  ].filter((d): d is { name: string; score: number } => d.score !== null)
 
   for (const dim of dimensions) {
     const othersAvg =
       dimensions.filter((d) => d.name !== dim.name).reduce((s, d) => s + d.score, 0) /
       (dimensions.length - 1)
 
-    if (dim.score < othersAvg - DIMENSION_GAP_THRESHOLD && dim.score < 30) {
+    if (
+      dimensions.length > 1 &&
+      dim.score < othersAvg - DIMENSION_GAP_THRESHOLD &&
+      dim.score < 30
+    ) {
       warnings.push({
         type: 'SINGLE_DIMENSION',
         message: `Dimension "${dim.name}" ist deutlich niedriger als andere (${dim.score} vs. Ø${Math.round(othersAvg)}). Prüfen Sie die Einzelfaktoren.`,

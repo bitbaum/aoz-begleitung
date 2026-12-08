@@ -14,6 +14,7 @@ import {
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { getScoreColorClass } from '@/lib/utils/formatting'
 import { HeadToHeadComparison } from './HeadToHeadComparison'
+import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
 
 function formatConflictValue(attribute: string, value: string | number): string {
   if (typeof value === 'number') {
@@ -57,6 +58,12 @@ export function ApartmentProfileSection({
           {apartmentFit.fitScore}% {MATCHING_LABELS.matching}
         </span>
       </div>
+      {/* How much the number rests on: unknown facts are left out, not guessed. */}
+      <p className="text-xs text-ui-muted mb-2">
+        {knownFactorsLabel(apartmentFit)}
+        {apartmentFit.unknownFactors.length > 0 &&
+          ` · unbekannt: ${apartmentFit.unknownFactors.join(', ')}`}
+      </p>
 
       <HeadToHeadComparison
         currentResidents={placements.map((p) => p.resident)}

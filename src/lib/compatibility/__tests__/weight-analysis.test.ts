@@ -63,7 +63,7 @@ describe('Weight balance analysis', () => {
 
       const small = calculateCompatibility(baseline, smallDiff)
       const large = calculateCompatibility(baseline, largeDiff)
-      expect(small.overall).toBeGreaterThan(large.overall)
+      expect(small.overall).toBeGreaterThan(large.overall!)
     })
 
     it('smoking conflict penalizes more than minor noise difference', () => {
@@ -79,7 +79,7 @@ describe('Weight balance analysis', () => {
       const noiseScore = calculateCompatibility(baseline, noiseDiff)
       const smokerScore = calculateCompatibility(baseline, smoker)
       // Indoor smoker should be worse because it also triggers risk factor
-      expect(smokerScore.overall).toBeLessThan(noiseScore.overall)
+      expect(smokerScore.overall).toBeLessThan(noiseScore.overall!)
     })
 
     it('no shared language is penalized substantially', () => {
@@ -98,7 +98,7 @@ describe('Weight balance analysis', () => {
       // Language penalty: ~7 points from social dimension + ~2 from risk factor = ~9 total
       // This is modest because social is 25% weight and language is 40% of social
       // Combined with risk (communication_barrier: 40*0.25=10, weighted at 20%), total ~7-9
-      expect(withLanguage.overall - withoutLanguage.overall).toBeGreaterThanOrEqual(5)
+      expect(withLanguage.overall! - withoutLanguage.overall!).toBeGreaterThanOrEqual(5)
     })
 
     it('NEEDS_PRIVATE is a significant risk factor', () => {
@@ -109,7 +109,7 @@ describe('Weight balance analysis', () => {
       const privateScore = calculateCompatibility(baseline, needsPrivate)
 
       // NEEDS_PRIVATE adds 80*0.3 = 24 risk → should reduce overall by ~5 points
-      expect(privateScore.overall).toBeLessThan(shareScore.overall)
+      expect(privateScore.overall).toBeLessThan(shareScore.overall!)
       expect(privateScore.risk).toBeGreaterThan(shareScore.risk)
     })
   })
@@ -205,9 +205,9 @@ describe('Weight balance analysis', () => {
 
       // Should span a meaningful range (algorithm is intentionally conservative —
       // even a "different" profile still shares some base compatibility)
-      expect(identicalScore - differentScore).toBeGreaterThan(15)
-      expect(identicalScore).toBeGreaterThanOrEqual(similarScore)
-      expect(similarScore).toBeGreaterThan(differentScore)
+      expect(identicalScore! - differentScore!).toBeGreaterThan(15)
+      expect(identicalScore).toBeGreaterThanOrEqual(similarScore!)
+      expect(similarScore).toBeGreaterThan(differentScore!)
     })
   })
 })
