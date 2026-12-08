@@ -1139,7 +1139,7 @@ export const ar: Dictionary = {
   'profile.career.cvSaveFirst': 'احفظ بياناتك أولاً — تُنشأ السيرة الذاتية من الملف المحفوظ.',
   'profile.career.cvEmptyNote': 'الأقسام الفارغة لا تظهر في السيرة الذاتية. لا يُضاف شيء.',
   'profile.career.cvPdfFontNote':
-    'تحتوي بعض الإدخالات على أحرف لا يستطيع ملف PDF عرضها. اكتبها بالحروف اللاتينية أو اختر Word.',
+    'بعض الإدخالات مكتوبة بخط لا يستطيع ملف PDF عرضه بعد. اختر Word لذلك.',
   'profile.career.cvFilesTitle': 'ملفات سيرتك الذاتية',
   'profile.career.cvFilesHint': 'ارفع سيرة ذاتية لديك بالفعل.',
   'profile.career.cvFilesEmpty': 'لا توجد ملفات بعد.',

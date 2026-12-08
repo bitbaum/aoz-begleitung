@@ -1160,7 +1160,7 @@ export const en: Dictionary = {
   'profile.career.cvSaveFirst': 'Save your entries first — the CV is made from the saved profile.',
   'profile.career.cvEmptyNote': 'Empty sections do not appear on the CV. Nothing is added.',
   'profile.career.cvPdfFontNote':
-    'Some entries contain characters the PDF cannot show. Write them in Latin letters, or choose Word.',
+    'Some entries are in a script the PDF cannot show yet. Choose Word for these.',
   'profile.career.cvFilesTitle': 'Your CV files',
   'profile.career.cvFilesHint': 'Upload a CV you already have.',
   'profile.career.cvFilesEmpty': 'No files yet.',

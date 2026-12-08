@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import { CareerProfileInputSchema } from '@/lib/config/career'
-import { buildCvModel, cvFileName, cvTextOutsidePdfFont, formatYearMonth } from '../cv-model'
+import {
+  buildCvModel,
+  cvFileName,
+  cvTextOutsidePdfFont,
+  formatYearMonth,
+  textDirection,
+} from '../cv-model'
 import { renderCvDocx } from '../cv-docx'
 import { renderCvPdf } from '../cv-pdf'
 import { docxText } from '../cv-text'
@@ -76,24 +82,7 @@ describe('the CV model', () => {
     ).toBe(false)
   })
 
-  it('knows when the PDF font cannot draw an entry', () => {
-    const latin = buildCvModel({
-      profile: profile({ headline: 'Électricien – Zürich' }),
-      language: 'fr',
-      fallbackName: null,
-      hasPhoto: false,
-    })
-    const cyrillic = buildCvModel({
-      profile: profile({ headline: 'Електрик' }),
-      language: 'de',
-      fallbackName: null,
-      hasPhoto: false,
-    })
-    expect(cvTextOutsidePdfFont(latin)).toBe(false)
-    expect(cvTextOutsidePdfFont(cyrillic)).toBe(true)
-  })
-
-  it('warns exactly for what Helvetica (WinAnsi) cannot draw', () => {
+  it('warns only for scripts the PDF fonts do not carry', () => {
     const warns = (headline: string) =>
       cvTextOutsidePdfFont(
         buildCvModel({
@@ -103,12 +92,33 @@ describe('the CV model', () => {
           hasPhoto: false,
         }),
       )
-    // WinAnsi carries these beyond Latin-1 — no warning.
-    expect(warns('Žana Šebek „Œuvre“ – 5 € ™')).toBe(false)
-    // Turkish, Polish, Croatian ć, Greek, Arabic, Tigrinya — dropped by the font.
-    for (const text of ['Zeynep Şahin', 'Łukasz', 'Marić', 'Ελένη', 'أحمد', 'ሰላም']) {
+    // Noto Sans, Noto Sans Arabic and Noto Sans Ethiopic draw all of these.
+    for (const text of [
+      'Électricien – Zürich',
+      'Žana Šebek „Œuvre“ – 5 € ™ ©',
+      'Zeynep Şahin',
+      'Łukasz',
+      'Marić',
+      'Електрик',
+      'Ελένη',
+      'أحمد',
+      'فارسی',
+      'ሰላም',
+    ]) {
+      expect(warns(text), text).toBe(false)
+    }
+    // No font for these yet — the portal must say so.
+    for (const text of ['王芳', 'नमस्ते', 'தமிழ்', 'Koch 👨‍🍳']) {
       expect(warns(text), text).toBe(true)
     }
+  })
+
+  it('sets a line right-to-left by its first strong letter', () => {
+    expect(textDirection('أحمد محمد')).toBe('rtl')
+    expect(textDirection('2019 — مطبخ')).toBe('rtl')
+    expect(textDirection('Koch, مطبخ')).toBe('ltr')
+    expect(textDirection('ሰላም')).toBe('ltr')
+    expect(textDirection('')).toBe('ltr')
   })
 
   it('formats dates in the CV language and makes a safe file name', () => {
@@ -157,6 +167,45 @@ describe('the rendered files', () => {
     })
     expect(text).toContain('Žana Šebek')
     expect(text).toContain('Œuvre – 5 €')
+  })
+
+  it("draws Arabic, Cyrillic, Ge'ez and Turkish with embedded Noto fonts", async () => {
+    const { extractText, getDocumentProxy } = await import('unpdf')
+    const bytes = await renderCvPdf(
+      buildCvModel({
+        profile: profile({
+          cvName: 'Zeynep Şahin',
+          headline: 'Електрик · Ελένη',
+          experience: [
+            { role: 'ሰራሕተኛ ኽሽነ', organisation: 'Werkstatt Süd' },
+            { role: 'طباخ', organisation: 'مطعم الشام' },
+          ],
+        }),
+        language: 'de',
+        fallbackName: null,
+        hasPhoto: false,
+      }),
+      null,
+    )
+    const raw = bytes.toString('latin1')
+    // Each script's font is embedded — as a subset (XXXXXX+Name), not whole.
+    expect(raw).toMatch(/\/[A-Z]{6}\+NotoSans-Regular/)
+    expect(raw).toMatch(/\/[A-Z]{6}\+NotoSans-Bold/)
+    expect(raw).toMatch(/\/[A-Z]{6}\+NotoSansArabic-Bold/)
+    expect(raw).toMatch(/\/[A-Z]{6}\+NotoSansEthiopic-Bold/)
+    expect(raw).not.toContain('/Helvetica')
+    // Subsetting keeps it small (~14 KB here) against ~1.7 MB of font files.
+    expect(bytes.length).toBeLessThan(60_000)
+
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(bytes)), {
+      mergePages: true,
+    })
+    expect(text).toContain('Zeynep Şahin')
+    expect(text).toContain('Електрик · Ελένη')
+    expect(text).toContain('ሰራሕተኛ ኽሽነ')
+    // Arabic comes back shaped (presentation forms), so compare letters only.
+    const letters = (s: string) => s.normalize('NFKC').replace(/[^\p{Script=Arabic}]/gu, '')
+    expect(letters(text)).toContain(letters('طباخ'))
   })
 
   it('renders a Word file that contains the profile and nothing else', async () => {

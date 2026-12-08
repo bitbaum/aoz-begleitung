@@ -1182,7 +1182,7 @@ export const fr: Dictionary = {
   'profile.career.cvEmptyNote':
     'Les sections vides n’apparaissent pas sur le CV. Rien n’est ajouté.',
   'profile.career.cvPdfFontNote':
-    'Certaines indications contiennent des caractères que le PDF ne peut pas afficher. Écrivez-les en lettres latines ou choisissez Word.',
+    'Certaines indications sont dans une écriture que le PDF ne peut pas encore afficher. Choisissez Word.',
   'profile.career.cvFilesTitle': 'Vos fichiers CV',
   'profile.career.cvFilesHint': 'Téléversez un CV que vous avez déjà.',
   'profile.career.cvFilesEmpty': 'Aucun fichier pour l’instant.',

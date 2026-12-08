@@ -23,6 +23,7 @@ import { getAppUrl } from '@/lib/config/app-url'
 import { db, resident } from '@/lib/db'
 import { releaseClaimInvite, takeClaimInvite } from '../claim-invites'
 import { SESSION_DURATION_SECONDS } from '../constants'
+import { renderAuthMail } from '@/lib/email/auth-mail'
 import { demoDomainCredentials } from '@/lib/simulation/demo-credential'
 import { ensureSharedUser, linkIdentity, sharedUserHoldsStaff } from './identity'
 
@@ -110,14 +111,16 @@ export const provisioning: AccountProvisioning = {
 /** The only domain credential: a /demo ticket for a simulated persona. */
 export const domainCredentials = demoDomainCredentials
 
-/** Account mail through the fleet transport (RESEND_*), the one AOZ already sends with. */
+/**
+ * Account mail through the fleet transport (RESEND_*), the one AOZ already
+ * sends with. Rendered by AOZ in German: AccountKit's own body is English
+ * (`lib/email/auth-mail.ts` says why). `codes: true` because the German
+ * sign-in mail prints the code.
+ */
 export const sharedAuthMailer = createAuthMailer({
   site: site(),
-  subjects: {
-    verify: `E-Mail-Adresse für ${BRAND.productName} bestätigen`,
-    magicLink: `Bei ${BRAND.productName} anmelden`,
-    reset: `Passwort für ${BRAND.productName} zurücksetzen`,
-  },
+  render: renderAuthMail,
+  codes: true,
 })
 
 export const sharedAuth = createAuthRuntime({

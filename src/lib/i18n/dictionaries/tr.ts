@@ -1414,7 +1414,7 @@ export const tr: Dictionary = {
     'Önce bilgilerinizi kaydedin — özgeçmiş kaydedilmiş profilden oluşturulur.',
   'profile.career.cvEmptyNote': 'Boş bölümler özgeçmişte görünmez. Hiçbir şey eklenmez.',
   'profile.career.cvPdfFontNote':
-    'Bazı bilgiler PDF’in gösteremeyeceği karakterler içeriyor. Bunları Latin harfleriyle yazın veya Word’ü seçin.',
+    'Bazı bilgiler PDF’in henüz gösteremediği bir yazıda. Bunun için Word’ü seçin.',
   'profile.career.cvFilesTitle': 'Özgeçmiş dosyalarınız',
   'profile.career.cvFilesHint': 'Zaten sahip olduğunuz bir özgeçmişi yükleyin.',
   'profile.career.cvFilesEmpty': 'Henüz dosya yok.',

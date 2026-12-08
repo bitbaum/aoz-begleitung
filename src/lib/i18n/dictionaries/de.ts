@@ -1437,7 +1437,7 @@ export const de = {
   'profile.career.cvEmptyNote':
     'Leere Abschnitte erscheinen nicht auf dem Lebenslauf. Es wird nichts ergänzt.',
   'profile.career.cvPdfFontNote':
-    'Einige Einträge enthalten Schriftzeichen, die das PDF nicht zeigen kann. Schreiben Sie diese in lateinischer Schrift, oder wählen Sie Word.',
+    'Einige Einträge sind in einer Schrift, die das PDF noch nicht zeigen kann. Wählen Sie dafür Word.',
   'profile.career.cvFilesTitle': 'Ihre Lebenslauf-Dateien',
   'profile.career.cvFilesHint': 'Laden Sie einen Lebenslauf hoch, den Sie schon haben.',
   'profile.career.cvFilesEmpty': 'Noch keine Dateien.',
