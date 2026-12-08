@@ -11,6 +11,7 @@ import { PortalHousemateList } from '@/components/portal/PortalHousemateList'
 import { PortalVisitNoticeCard } from '@/components/portal/PortalHousingOpsCards'
 import { upcomingVisitsForUnit } from '@/lib/housing-ops/queries'
 import { formatWindow } from '@/lib/housing-ops/format'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -139,6 +140,8 @@ export default async function PortalApartmentPage() {
           ))}
         </ul>
       </nav>
+
+      <PortalWhoHelps area="living" t={t} />
     </PageShell>
   )
 }

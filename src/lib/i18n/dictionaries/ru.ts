@@ -1910,4 +1910,9 @@ export const ru: Dictionary = {
   'agenda.whereAll': 'Всё',
   'agenda.whereHouse': 'В доме',
   'agenda.whereCity': 'В Цюрихе',
+  'whoHelps.title': 'Кто помогает',
+  'whoHelps.write': 'Написать',
+  'whoHelps.empty': 'По этой теме пока никто не назначен. Напишите команде:',
+  'whoHelps.to': 'Для',
+  'whoHelps.property': 'Управление недвижимостью',
 }

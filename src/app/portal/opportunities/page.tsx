@@ -55,6 +55,7 @@ import {
   residentContactHint,
   residentNextStep,
 } from '@/lib/opportunities/pipeline'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -734,6 +735,10 @@ export default async function PortalOpportunitiesPage(props: Props) {
           </div>
         ) : null}
       </section>
+
+      <div className="mt-8">
+        <PortalWhoHelps area="integration" t={t} />
+      </div>
     </div>
   )
 }

@@ -217,4 +217,9 @@ export const fa: Dictionary = {
   'agenda.whereAll': 'همه',
   'agenda.whereHouse': 'در خانه',
   'agenda.whereCity': 'در زوریخ',
+  'whoHelps.title': 'چه کسی کمک می‌کند',
+  'whoHelps.write': 'نوشتن',
+  'whoHelps.empty': 'هنوز کسی برای این موضوع تعیین نشده است. به تیم بنویسید:',
+  'whoHelps.to': 'به',
+  'whoHelps.property': 'مدیریت ساختمان',
 }

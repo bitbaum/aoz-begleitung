@@ -1845,4 +1845,9 @@ export const ar: Dictionary = {
   'agenda.whereAll': 'الكل',
   'agenda.whereHouse': 'في البيت',
   'agenda.whereCity': 'في زيورخ',
+  'whoHelps.title': 'من يساعد',
+  'whoHelps.write': 'اكتب',
+  'whoHelps.empty': 'لم يُعيَّن أحد لهذا الموضوع بعد. اكتب إلى الفريق:',
+  'whoHelps.to': 'إلى',
+  'whoHelps.property': 'إدارة العقار',
 }

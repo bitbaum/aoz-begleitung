@@ -1889,4 +1889,9 @@ export const en: Dictionary = {
   'agenda.whereAll': 'All',
   'agenda.whereHouse': 'In the house',
   'agenda.whereCity': 'In Zurich',
+  'whoHelps.title': 'Who helps',
+  'whoHelps.write': 'Write',
+  'whoHelps.empty': 'Nobody is assigned for this topic yet. Write to the team:',
+  'whoHelps.to': 'To',
+  'whoHelps.property': 'Property management',
 }

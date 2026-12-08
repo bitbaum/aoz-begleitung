@@ -120,4 +120,9 @@ export const so: Dictionary = {
   'agenda.whereAll': 'Dhammaan',
   'agenda.whereHouse': 'Guriga gudihiisa',
   'agenda.whereCity': 'Zürich gudaheeda',
+  'whoHelps.title': 'Cidda caawisa',
+  'whoHelps.write': 'Qor',
+  'whoHelps.empty': 'Weli qof looma magacaabin mawduucan. U qor kooxda:',
+  'whoHelps.to': 'Ku socota',
+  'whoHelps.property': 'Maamulka guryaha',
 }

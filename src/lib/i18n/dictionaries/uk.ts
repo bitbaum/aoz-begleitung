@@ -1895,4 +1895,9 @@ export const uk: Dictionary = {
   'agenda.whereAll': 'Усе',
   'agenda.whereHouse': 'У домі',
   'agenda.whereCity': 'У Цюриху',
+  'whoHelps.title': 'Хто допомагає',
+  'whoHelps.write': 'Написати',
+  'whoHelps.empty': 'Для цієї теми ще нікого не призначено. Напишіть команді:',
+  'whoHelps.to': 'Для',
+  'whoHelps.property': 'Управління нерухомістю',
 }

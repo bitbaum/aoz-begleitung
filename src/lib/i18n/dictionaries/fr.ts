@@ -1921,4 +1921,9 @@ export const fr: Dictionary = {
   'agenda.whereAll': 'Tout',
   'agenda.whereHouse': 'Dans la maison',
   'agenda.whereCity': 'À Zurich',
+  'whoHelps.title': 'Qui aide',
+  'whoHelps.write': 'Écrire',
+  'whoHelps.empty': 'Personne n’est encore désigné pour ce thème. Écrivez à l’équipe :',
+  'whoHelps.to': 'À',
+  'whoHelps.property': 'Gérance',
 }

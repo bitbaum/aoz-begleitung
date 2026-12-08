@@ -13,6 +13,7 @@ import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/
 import { AGENDA_PATH, AGENDA_WHERE, type AgendaWhere } from '@/lib/config/agenda'
 import { HouseEvents } from '@/components/portal/agenda/HouseEvents'
 import { CityActivities } from '@/components/portal/agenda/CityActivities'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -166,6 +167,8 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
           />
         </section>
       ) : null}
+
+      <PortalWhoHelps area="community" t={t} />
     </PageShell>
   )
 }

@@ -213,4 +213,9 @@ export const ti: Dictionary = {
   'agenda.whereAll': 'ኩሉ',
   'agenda.whereHouse': 'ኣብ ገዛ',
   'agenda.whereCity': 'ኣብ ዙሪክ',
+  'whoHelps.title': 'መን ይሕግዝ',
+  'whoHelps.write': 'ጽሓፍ',
+  'whoHelps.empty': 'ንዚ ኣርእስቲ ክሳብ ሕጂ ዝተመደበ ሰብ የለን። ናብ ጉጅለ ጽሓፍ፥',
+  'whoHelps.to': 'ናብ',
+  'whoHelps.property': 'ምምሕዳር ገዛ',
 }

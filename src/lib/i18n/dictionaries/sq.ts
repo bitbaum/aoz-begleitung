@@ -117,4 +117,9 @@ export const sq: Dictionary = {
   'agenda.whereAll': 'Të gjitha',
   'agenda.whereHouse': 'Në shtëpi',
   'agenda.whereCity': 'Në Cyrih',
+  'whoHelps.title': 'Kush ndihmon',
+  'whoHelps.write': 'Shkruani',
+  'whoHelps.empty': 'Ende askush nuk është caktuar për këtë temë. Shkruajini ekipit:',
+  'whoHelps.to': 'Për',
+  'whoHelps.property': 'Administrimi i pronës',
 }

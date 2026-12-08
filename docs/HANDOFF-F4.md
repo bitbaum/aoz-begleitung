@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Step 1 (navigation by life area) done.
+last_modified_summary: Steps 1–2 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -38,15 +38,24 @@ covers only this stream. Public repo: roles, never names.
 - Tests updated: portal-nav-reachable (sidebar order), PortalTabBar,
   PortalSidebar.
 
+### Step 2 — «Wer hilft» per life area
+
+- `src/lib/config/who-helps.ts`: `WHO_HELPS` maps each life area to helper
+  sources (care seats, plus the flat's LIEGENSCHAFTEN staff via StaffUnit
+  for living); `helpersFor()` dedupes a person holding two seats;
+  `allHelpers()` = possible addressees. Tests: `__tests__/who-helps.test.ts`.
+- `src/lib/portal/who-helps.ts` `loadMyHelpers()`: the reader's own care team
+  and own flat only.
+- `src/components/portal/PortalWhoHelps.tsx`: the card, each helper with
+  «Schreiben» → `/portal/messages?an=<staffId>`. Rendered on apartment
+  (living), unterlagen (health), opportunities (integration), agenda
+  (community), report (concerns) and team (team; replaces CareTeamCard there).
+- `MessageThreadView` has `initialBody`; the messages page prefills
+  «An <Name>: » only when `an` is someone on the reader's own team (any other
+  id is ignored, so the parameter cannot reveal a staff name).
+
 ## Next steps, in order
 
-2. «Wer hilft» per life area: one config mapping groups to CareAssignment
-   roles (living→HOUSING plus the unit's LIEGENSCHAFTEN via StaffUnit;
-   health→HOUSING plus SOCIAL; integration→JOB plus VOLUNTEERING;
-   community→VOLUNTEERING; concerns→HOUSING), shown with a one-tap message.
-   Messaging is one thread per resident (`MessageThread_residentId_key`), so
-   a person cannot be preselected: add an `initialBody` prop to
-   `MessageThreadView` and prefill «An <Name>: ».
 3. Gesundheit & Recht. `/portal/unterlagen` already holds insurance, health
    contacts and permit dates (`ClientFactsBoard`, `lib/actions/client-facts.ts`,
    `client-facts/queue.ts`, `client-facts/dossier.ts`).

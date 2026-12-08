@@ -1970,6 +1970,11 @@ export const de = {
   'agenda.whereAll': 'Alle',
   'agenda.whereHouse': 'Im Haus',
   'agenda.whereCity': 'In Zürich',
+  'whoHelps.title': 'Wer hilft',
+  'whoHelps.write': 'Schreiben',
+  'whoHelps.empty': 'Für dieses Thema ist noch niemand eingetragen. Schreiben Sie dem Team:',
+  'whoHelps.to': 'An',
+  'whoHelps.property': 'Liegenschaft',
 } as const
 
 /** The key set every dictionary is measured against. */

@@ -1932,4 +1932,9 @@ export const tr: Dictionary = {
   'agenda.whereAll': 'Tümü',
   'agenda.whereHouse': 'Evde',
   'agenda.whereCity': "Zürih'te",
+  'whoHelps.title': 'Kim yardım eder',
+  'whoHelps.write': 'Yaz',
+  'whoHelps.empty': 'Bu konu için henüz kimse atanmadı. Ekibe yazın:',
+  'whoHelps.to': 'Kime:',
+  'whoHelps.property': 'Mülk yönetimi',
 }
