@@ -47,7 +47,13 @@ import {
   staffEmail,
 } from '@/lib/housing-ops/inspector-accounts'
 import { findActiveInspector, residentsLivingIn } from '@/lib/housing-ops/queries'
-import { unitIdInWorld, unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
+import {
+  assertSpotsOfUnit,
+  unitIdInWorld,
+  unitWorldFilter,
+  viewerWorld,
+  WorldMismatchError,
+} from '@/lib/simulation/world'
 import { sendInspectionNotices } from '@/lib/notifications/inspection-notice'
 
 export interface InspectionActionState {
@@ -89,6 +95,14 @@ export async function createInspection(formData: FormData): Promise<void> {
     columns: { id: true },
   })
   if (!unit) redirect('/inspections?error=invalid')
+  // A chosen room must be a room OF this unit — a spot has no world of its
+  // own, so membership is what keeps the inspection inside the viewer's world.
+  try {
+    await assertSpotsOfUnit(parsed.data.housingUnitId, [parsed.data.spotId])
+  } catch (error) {
+    if (error instanceof WorldMismatchError) redirect('/inspections?error=invalid')
+    throw error
+  }
 
   const [row] = await db
     .insert(inspection)
@@ -107,7 +121,11 @@ export async function createInspection(formData: FormData): Promise<void> {
     entity: 'INSPECTION',
     entityId: row.id,
     userId: user.id,
-    changes: { kind: parsed.data.kind, housingUnitId: parsed.data.housingUnitId },
+    changes: {
+      kind: parsed.data.kind,
+      housingUnitId: parsed.data.housingUnitId,
+      spotId: parsed.data.spotId ?? null,
+    },
   })
   revalidateInspection()
   redirect(`/inspections/${row.id}`)

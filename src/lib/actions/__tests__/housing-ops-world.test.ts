@@ -26,6 +26,7 @@ const FILES = [
   'move-in.ts',
   'matching.ts',
   'governance.ts',
+  'resident-links.ts',
 ]
 
 const WORLD_IMPORT = /from '@\/lib\/simulation\/world'/
@@ -39,6 +40,8 @@ const DELEGATES: Record<string, string> = {
   'inspections.ts:createInspectorAccount': 'provisionInspector(user, …) stamps isSimulated',
   'inspections.ts:inspectorOptions': 'listInspectors(user) → userWorldFilter',
   'governance.ts:defaultAgreementReviewDate': 'pure date arithmetic, reads no data',
+  'resident-links.ts:addResidentLink':
+    'insertResidentLink(user, …) → assertInWorld on both residents (lib/housing-ops/resident-links.ts)',
 }
 
 function exportsOf(source: string): { name: string; body: string }[] {

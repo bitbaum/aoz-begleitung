@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import { and, asc, ne } from 'drizzle-orm'
-import { db, housingUnit } from '@/lib/db'
+import { db, housingUnit, placementSpot } from '@/lib/db'
 import { requirePermission } from '@/lib/auth'
-import { unitWorldFilter } from '@/lib/simulation/world'
+import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { InspectionList } from '@/components/inspections/InspectionList'
 import { InspectorAccountForm } from '@/components/inspections/InspectorAccountForm'
+import { NewInspectionForm } from '@/components/inspections/NewInspectionForm'
 import { createInspection } from '@/lib/actions/inspections'
 import { listInspectionQueue, listPeriodicDue } from '@/lib/housing-ops/queries'
 import { listInspectors } from '@/lib/housing-ops/inspector-accounts'
-import { INSPECTION_KINDS, INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
+import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { INSPECTION_LABELS as L } from '@/lib/constants/labels/housing-ops'
 import { formatDate } from '@/lib/utils'
 
@@ -25,7 +26,7 @@ export default async function InspectionsPage() {
   const now = new Date()
 
   // Queues, due list, inspectors and the unit picker all keep to the viewer's world.
-  const [toSchedule, scheduled, done, due, inspectors, units] = await Promise.all([
+  const [toSchedule, scheduled, done, due, inspectors, units, spots] = await Promise.all([
     listInspectionQueue(user, ['TO_SCHEDULE']),
     listInspectionQueue(user, ['SCHEDULED']),
     listInspectionQueue(user, ['DONE'], 20),
@@ -36,6 +37,17 @@ export default async function InspectionsPage() {
       columns: { id: true, code: true, address: true },
       orderBy: [asc(housingUnit.code)],
     }),
+    // Rooms and spots, for the optional room of a new inspection.
+    db
+      .select({
+        id: placementSpot.id,
+        housingUnitId: placementSpot.housingUnitId,
+        code: placementSpot.code,
+        label: placementSpot.label,
+      })
+      .from(placementSpot)
+      .where(unitIdInWorld(user, placementSpot.housingUnitId))
+      .orderBy(asc(placementSpot.code)),
   ])
 
   return (
@@ -100,41 +112,17 @@ export default async function InspectionsPage() {
         <h2 id="new-inspection" className="text-lg font-semibold text-ui-text">
           {L.newTitle}
         </h2>
-        <form
-          action={createInspection}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end"
-        >
-          <div>
-            <label htmlFor="new-unit" className="label">
-              {L.newUnit}
-            </label>
-            <select id="new-unit" name="housingUnitId" className="input" required defaultValue="">
-              <option value="" disabled>
-                {L.schedulePick}
-              </option>
-              {units.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.code} · {unit.address}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="new-kind" className="label">
-              {L.newKind}
-            </label>
-            <select id="new-kind" name="kind" className="input" defaultValue="PERIODIC_GENERAL">
-              {INSPECTION_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {INSPECTION_KIND_LABELS[kind]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="btn-primary min-h-[44px]">
-            {L.newSubmit}
-          </button>
-        </form>
+        <NewInspectionForm
+          units={units.map((unit) => ({
+            ...unit,
+            spots: spots
+              .filter((spot) => spot.housingUnitId === unit.id)
+              .map((spot) => ({
+                id: spot.id,
+                label: spot.label ? `${spot.code} · ${spot.label}` : spot.code,
+              })),
+          }))}
+        />
       </section>
 
       <section aria-labelledby="done" className="space-y-3">

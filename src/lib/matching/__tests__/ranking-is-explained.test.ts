@@ -99,3 +99,20 @@ describe('the surfaces are wired', () => {
     expect(page).not.toMatch(/unitRiskPenalty/)
   })
 })
+
+describe('«zieht zusammen mit» reads as a sentence', () => {
+  it('names who lives there, and says so when the flat is full', () => {
+    const base: RankingFactor = { id: 'movesTogether', impact: -1, detail: 1, names: ['Alex'] }
+    expect(describeRankingFactor(base)).toBe('Zieht zusammen mit Alex')
+    expect(describeRankingFactor({ ...base, unitFull: true })).toMatch(
+      /^Zieht zusammen mit Alex — zurzeit kein freier Platz/,
+    )
+  })
+
+  it('the matching page feeds the linked flats into the ranking, full ones included', () => {
+    const page = sourceOf('src/app/(admin)/matching/page.tsx')
+    expect(page).toMatch(/togetherUnits\(await linkedHomesOf\(viewer, foundResident\.id\)\)/)
+    expect(page).toMatch(/movesTogetherWith: together\.get\(unit\.id\)/)
+    expect(page).toMatch(/\|\| together\.has\(unit\.id\)/)
+  })
+})

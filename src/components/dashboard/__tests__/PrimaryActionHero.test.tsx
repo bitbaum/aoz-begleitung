@@ -575,3 +575,23 @@ describe('the hero follows the viewer desk', () => {
     },
   )
 })
+
+describe('«Umzug nicht abgeschlossen» claims the transfer hero', () => {
+  const liegenschaften = {
+    role: 'LIEGENSCHAFTEN' as const,
+    scope: 'OWN_DOMAIN' as const,
+    isSystemAdmin: false,
+  }
+  const stranded = [{ residentId: 'diana', name: 'Diana', unitCode: 'AD-1', daysSince: 3 }]
+
+  it('sends the housing manager to finish the move when no request waits', () => {
+    const result = determinePrimaryAction({
+      ...EMPTY,
+      freeBeds: 0,
+      viewer: liegenschaften,
+      unfinishedMoves: stranded,
+    })
+    expect(result.href).toBe('/transfer-requests/complete?resident=diana')
+    expect(result.description).toContain('Diana')
+  })
+})

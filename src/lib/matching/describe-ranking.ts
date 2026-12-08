@@ -18,6 +18,8 @@ export function describeRankingFactor(factor: RankingFactor): string {
   const labels = RANKING_LABELS.factors
 
   switch (factor.id) {
+    case 'movesTogether':
+      return labels.movesTogether(factor.names ?? [], factor.unitFull === true)
     case 'blockingIssue':
       return labels.blockingIssue()
     case 'blockingConflicts':

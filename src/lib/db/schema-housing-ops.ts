@@ -18,8 +18,11 @@
  *                        list itself is config (`config/move-in.ts`); a row
  *                        exists only for what was done, by whom, when.
  *
- * Minimum data: nothing here holds a resident id. Who lives in a unit is
- * already in Placement; an inspector's form is about the rooms, never people.
+ *   ResidentLink         two residents who live / move together (staff-recorded).
+ *
+ * Minimum data: the inspection tables hold no resident id. Who lives in a unit
+ * is already in Placement; an inspector's form is about the rooms, never
+ * people. ResidentLink is staff-only and never reaches an inspector.
  */
 
 import { createId } from '@paralleldrive/cuid2'
@@ -35,7 +38,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
-import { housingUnit, maintenanceRequest, placement, placementSpot, user } from './schema'
+import { housingUnit, maintenanceRequest, placement, placementSpot, resident, user } from './schema'
 
 export const inspectionKind = pgEnum('InspectionKind', [
   'MOVE_OUT',
@@ -216,6 +219,64 @@ export const moveInChecklistItem = pgTable(
       columns: [table.doneById],
       foreignColumns: [user.id],
       name: 'MoveInChecklistItem_doneById_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
+/**
+ * ResidentLink — two people who live / move together (Partner*in,
+ * Familienmitglied). A fact staff record, not a score: the matcher puts the
+ * linked person's flat first, and a move offers the other person along.
+ *
+ * One row per unordered pair, stored with `residentId < linkedResidentId`
+ * (`orderedPair` in `housing-ops/resident-links.ts`), so the unique index
+ * refuses the same pair twice in either direction. `kind` is a
+ * `ResidentLinkKindId` from `config/resident-links.ts` — text, not an enum.
+ * Both people are of one world (checked on write); deleting either person
+ * removes the link.
+ */
+export const residentLink = pgTable(
+  'ResidentLink',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    residentId: text().notNull(),
+    linkedResidentId: text().notNull(),
+    kind: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    createdById: text(),
+  },
+  (table) => [
+    uniqueIndex('ResidentLink_residentId_linkedResidentId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.linkedResidentId.asc().nullsLast(),
+    ),
+    index('ResidentLink_linkedResidentId_idx').using(
+      'btree',
+      table.linkedResidentId.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ResidentLink_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.linkedResidentId],
+      foreignColumns: [resident.id],
+      name: 'ResidentLink_linkedResidentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.createdById],
+      foreignColumns: [user.id],
+      name: 'ResidentLink_createdById_fkey',
     })
       .onUpdate('cascade')
       .onDelete('set null'),
