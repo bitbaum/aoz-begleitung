@@ -723,20 +723,23 @@ export const portalReportSchema = z.object({
   requestMediation: z.coerce.boolean().default(false),
 })
 
+/**
+ * The resident answers their own facts. Every one may stay «Noch nicht
+ * bekannt» (blank → null): a form that pre-filled unknown facts at neutral
+ * values used to store those guesses as answers the moment it was saved.
+ */
 export const portalPreferencesSchema = z.object({
-  sleepSchedule: SleepScheduleSchema,
-  noiseTolerance: scaleSchema,
-  cleanlinessPractice: scaleSchema,
-  // Neutral by default: a resident who has not yet answered these two should
-  // keep a neutral profile, not have their whole preferences form rejected.
-  cleanlinessExpectation: scaleSchema.default(3),
-  chaosTolerance: scaleSchema.default(3),
-  socialStyle: SocialStyleSchema,
-  privacyNeed: scaleSchema,
-  smokingStatus: SmokingStatusSchema,
-  petTolerance: z.coerce.boolean().default(false),
-  sharedBathroom: z.coerce.boolean().default(false),
-  sharedKitchen: z.coerce.boolean().default(false),
+  sleepSchedule: unknownable(SleepScheduleSchema),
+  noiseTolerance: unknownable(scaleSchema),
+  cleanlinessPractice: unknownable(scaleSchema),
+  cleanlinessExpectation: unknownable(scaleSchema),
+  chaosTolerance: unknownable(scaleSchema),
+  socialStyle: unknownable(SocialStyleSchema),
+  privacyNeed: unknownable(scaleSchema),
+  smokingStatus: unknownable(SmokingStatusSchema),
+  petTolerance: knownBoolean,
+  sharedBathroom: knownBoolean,
+  sharedKitchen: knownBoolean,
   languages: z.array(z.string()).default([]),
   dietaryNeeds: z.array(z.string()).default([]),
   preferredAgeRange: z.string().max(50).optional(),

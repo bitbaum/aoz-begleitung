@@ -243,4 +243,71 @@ describe('POST /api/portal/preferences', () => {
       expect.objectContaining({ where: eq(residentTable.id, 'res-b') }),
     )
   })
+
+  // ── «Noch nicht bekannt» ──────────────────────────────────────────────────
+  // The form opens unknown facts as unknown (blank). Saving it unchanged must
+  // store nothing: no neutral guess may become an answer nobody gave.
+
+  test('saving an untouched form for a person with unknown facts stores nothing', async () => {
+    mockCookieGet.mockReturnValue({ value: 'RES-NEW' })
+    mockFindFirst.mockResolvedValue({
+      id: 'res-new',
+      code: 'RES-NEW',
+      sleepSchedule: null,
+      noiseTolerance: null,
+      petTolerance: null,
+      languages: null,
+      dietaryNeeds: null,
+      roommatePreferences: null,
+    })
+
+    // Exactly what the browser sends for an all-unknown form: blanks only.
+    const res = await POST(
+      createPreferencesRequest({
+        sleepSchedule: '',
+        noiseTolerance: '',
+        socialStyle: '',
+        smokingStatus: '',
+        petTolerance: '',
+        sharedBathroom: '',
+        sharedKitchen: '',
+        preferredAgeRange: '',
+        additionalPreferences: '',
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect((await res.json()).success).toBe(true)
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  test('stores only the facts the person changed, and keeps stored roommate wishes', async () => {
+    mockCookieGet.mockReturnValue({ value: 'RES-PART' })
+    mockFindFirst.mockResolvedValue({
+      id: 'res-part',
+      code: 'RES-PART',
+      sleepSchedule: 'EARLY_BIRD',
+      noiseTolerance: null,
+      petTolerance: false,
+      languages: ['DE'],
+      roommatePreferences: 'Ruhige Person',
+    })
+    mockUpdate.mockResolvedValue(undefined)
+
+    const res = await POST(
+      createPreferencesRequest({
+        sleepSchedule: 'EARLY_BIRD',
+        noiseTolerance: '4',
+        petTolerance: 'false',
+        languages: 'de',
+      }),
+    )
+    expect(res.status).toBe(200)
+    const { set } = mockUpdate.mock.calls[0][0]
+    expect(set.noiseTolerance).toBe(4)
+    expect(set).not.toHaveProperty('sleepSchedule')
+    expect(set).not.toHaveProperty('petTolerance')
+    expect(set).not.toHaveProperty('languages')
+    expect(set).not.toHaveProperty('roommatePreferences')
+    expect(set).not.toHaveProperty('socialStyle')
+  })
 })

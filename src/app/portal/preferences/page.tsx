@@ -46,21 +46,21 @@ export default async function PreferencesPage() {
       </div>
 
       <PreferencesForm
-        // The person answers this form THEMSELVES. A fact staff have not
-        // recorded yet ("noch nicht bekannt", null) starts at the form's
-        // neutral starting point, and becomes an answer only when they save.
+        // The person answers this form THEMSELVES. A fact nobody has recorded
+        // yet (null) shows as «Noch nicht bekannt» and stays unknown when the
+        // form is saved unchanged — never a neutral guess stored as an answer.
         resident={{
-          sleepSchedule: resident.sleepSchedule ?? 'STANDARD',
-          noiseTolerance: resident.noiseTolerance ?? 3,
-          cleanlinessPractice: resident.cleanlinessPractice ?? 3,
-          cleanlinessExpectation: resident.cleanlinessExpectation ?? 3,
-          chaosTolerance: resident.chaosTolerance ?? 3,
-          socialStyle: resident.socialStyle ?? 'MODERATE',
-          privacyNeed: resident.privacyNeed ?? 3,
-          smokingStatus: resident.smokingStatus ?? 'NON_SMOKER',
-          petTolerance: resident.petTolerance ?? false,
-          sharedBathroom: resident.sharedBathroom ?? false,
-          sharedKitchen: resident.sharedKitchen ?? false,
+          sleepSchedule: resident.sleepSchedule,
+          noiseTolerance: resident.noiseTolerance,
+          cleanlinessPractice: resident.cleanlinessPractice,
+          cleanlinessExpectation: resident.cleanlinessExpectation,
+          chaosTolerance: resident.chaosTolerance,
+          socialStyle: resident.socialStyle,
+          privacyNeed: resident.privacyNeed,
+          smokingStatus: resident.smokingStatus,
+          petTolerance: resident.petTolerance,
+          sharedBathroom: resident.sharedBathroom,
+          sharedKitchen: resident.sharedKitchen,
           languages: resident.languages ?? [],
           dietaryNeeds: resident.dietaryNeeds ?? [],
           roommatePreferences: resident.roommatePreferences,
