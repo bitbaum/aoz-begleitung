@@ -301,6 +301,20 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         </div>
       )}
 
+      {/* A task from before standing rhythms (frequency null) plans no rounds
+          until someone sets a rhythm; say so, and offer the one step. */}
+      {!frequency && (
+        <div className="card mb-6">
+          <p className="text-sm text-ui-muted">{t('chores.noRhythmHint')}</p>
+          <Link
+            href={`/portal/chores/${task.id}/edit`}
+            className="btn-primary min-h-[44px] mt-3 inline-flex"
+          >
+            {t('chores.setRhythm')}
+          </Link>
+        </div>
+      )}
+
       {!frequency && turnResident && (
         <div className="card mb-6">
           <div className="flex items-center justify-between gap-3">

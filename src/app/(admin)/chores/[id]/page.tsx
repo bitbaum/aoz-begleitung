@@ -89,6 +89,15 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
           {de('chores.schedule')}:{' '}
           {frequency ? describeFrequency(de, frequency, tag) : (task.scheduleHuman ?? '—')}
         </p>
+        {!frequency && (
+          // A task from before standing rhythms: no rounds until a rhythm is set.
+          <p className="text-sm text-ui-muted">
+            {de('chores.noRhythmHint')}{' '}
+            <a href="#rhythmus" className="text-brand-primary hover:underline">
+              {de('chores.setRhythm')}
+            </a>
+          </p>
+        )}
         {open && (
           <div className="pt-2">
             <p className="font-medium text-ui-text">
@@ -164,27 +173,29 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
         <StaffChorePauseForm residents={members} today={board.today} />
       </div>
 
-      <EditChoreForm
-        task={{
-          id: task.id,
-          title: task.title,
-          description: task.description,
-          instructions: task.instructions,
-          checklist: task.checklist ?? [],
-          category: task.category,
-          priority: task.priority,
-          estimatedMinutes: task.estimatedMinutes,
-          frequency,
-          excludedResidentIds: task.excludedResidentIds ?? [],
-          graceDays: task.graceDays,
-        }}
-        flatmates={members}
-        endpoint={`/api/chores/${task.id}`}
-        doneHref={`/chores/${task.id}`}
-        archivedHref="/chores"
-        today={board.today}
-        defaultGraceDays={DEFAULT_GRACE_DAYS}
-      />
+      <div id="rhythmus">
+        <EditChoreForm
+          task={{
+            id: task.id,
+            title: task.title,
+            description: task.description,
+            instructions: task.instructions,
+            checklist: task.checklist ?? [],
+            category: task.category,
+            priority: task.priority,
+            estimatedMinutes: task.estimatedMinutes,
+            frequency,
+            excludedResidentIds: task.excludedResidentIds ?? [],
+            graceDays: task.graceDays,
+          }}
+          flatmates={members}
+          endpoint={`/api/chores/${task.id}`}
+          doneHref={`/chores/${task.id}`}
+          archivedHref="/chores"
+          today={board.today}
+          defaultGraceDays={DEFAULT_GRACE_DAYS}
+        />
+      </div>
     </div>
   )
 }
