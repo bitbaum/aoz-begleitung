@@ -11,6 +11,7 @@ own the delivery process; this document records AOZ-specific checks.
 Verified 2026-12-08 by SSH, systemd and PostgreSQL:
 
 - Public host: https://aoz.orangecat.ch.
+- App box: Hetzner `bitbaum` (`167.233.22.31`), per `apps.conf`.
 - Runtime: `/opt/aoz-wohnen/app`, a symlink into `/opt/aoz-wohnen/releases/`.
 - Service: `aoz-wohnen-app`, active at inspection.
 - Database: `aoz_wohnen`, PostgreSQL 17 on the app box, loopback-only.
