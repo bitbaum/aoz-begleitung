@@ -8,7 +8,6 @@ import {
   maintenanceRequest,
   satisfactionCheckIn,
   incident,
-  householdTask,
   compatibilityAssessment,
 } from '@/lib/db'
 import { eq, and, or, desc, inArray, notInArray } from 'drizzle-orm'
@@ -25,6 +24,7 @@ import { SatisfactionRating } from '@/components/portal/SatisfactionRating'
 import { PortalHousingCard, PortalOnboardingCard } from '@/components/portal/PortalHousingCard'
 import { PortalQuickActions } from '@/components/portal/PortalQuickActions'
 import { PortalPendingChores } from '@/components/portal/PortalPendingChores'
+import { loadPendingChores } from '@/lib/chores/board'
 import { PortalRoommatesCard } from '@/components/portal/PortalRoommatesCard'
 import { PortalReportsCard } from '@/components/portal/PortalReportsCard'
 import { PortalMarketplaceCard } from '@/components/portal/PortalMarketplaceCard'
@@ -156,16 +156,8 @@ export default async function ResidentPortal() {
     moveIn,
   ] = await Promise.all([
     currentPlacement
-      ? db.query.householdTask.findMany({
-          where: and(
-            eq(householdTask.housingUnitId, currentPlacement.housingUnitId),
-            eq(householdTask.isCompleted, false),
-            inArray(householdTask.currentStatus, ['NEEDS_ATTENTION', 'REQUESTED']),
-          ),
-          columns: { id: true, title: true, currentStatus: true },
-          orderBy: [desc(householdTask.updatedAt)],
-          limit: DISPLAY_LIMITS.dashboardItems,
-        })
+      ? // My own turns first ("Sie sind dran"), then tasks that need a decision.
+        loadPendingChores(resident.id, currentPlacement.housingUnitId)
       : Promise.resolve([]),
     roommates.length > 0
       ? db.query.compatibilityAssessment.findMany({

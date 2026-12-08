@@ -1,5 +1,5 @@
 import { db, householdTask, taskCompletion, taskAttentionFlag, taskRequest } from '@/lib/db'
-import { eq, desc, inArray } from 'drizzle-orm'
+import { and, eq, desc, inArray, isNull } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { getPortalAuth } from '@/lib/portal-auth'
 import { portalCreateTaskSchema, ValidationError, validateFormData } from '@/lib/validation/schemas'
@@ -7,6 +7,8 @@ import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { loadChoreBalances } from '@/lib/chores/summary'
+import { frequencyFromForm } from '@/lib/chores/validation'
+import { recordCreated } from '@/lib/chores/edit'
 
 export async function GET() {
   const auth = await getPortalAuth()
@@ -19,7 +21,10 @@ export async function GET() {
 
   try {
     const tasks = await db.query.householdTask.findMany({
-      where: eq(householdTask.housingUnitId, auth.placement.housingUnitId),
+      where: and(
+        eq(householdTask.housingUnitId, auth.placement.housingUnitId),
+        isNull(householdTask.archivedAt),
+      ),
       with: {
         completions: {
           orderBy: [desc(taskCompletion.completedAt)],
@@ -65,9 +70,13 @@ export async function POST(request: NextRequest) {
   }
 
   let data: ReturnType<typeof validateFormData<typeof portalCreateTaskSchema>>
+  let frequency: ReturnType<typeof frequencyFromForm>
   try {
     const formData = await request.formData()
     data = validateFormData(portalCreateTaskSchema, formData)
+    frequency = frequencyFromForm(formData)
+    if (frequency === 'invalid')
+      throw new ValidationError(ERROR_MESSAGES.INVALID_INPUT, { frequency: ['invalid'] })
   } catch (err) {
     if (err instanceof ValidationError) {
       return NextResponse.json({ success: false, error: err.message }, { status: 400 })
@@ -87,7 +96,9 @@ export async function POST(request: NextRequest) {
         title: data.title,
         description: data.description || null,
         instructions: data.instructions || null,
-        taskType: data.taskType,
+        // A structured frequency makes it a standing task with automatic turns.
+        taskType: frequency ? 'RECURRING_SCHEDULED' : data.taskType,
+        frequency,
         category: data.category,
         priority: data.priority,
         scheduleHuman: data.scheduleHuman || null,
@@ -102,6 +113,7 @@ export async function POST(request: NextRequest) {
       entityId: task.id,
       changes: { title: data.title, category: data.category, createdBy: auth.resident.code },
     })
+    await recordCreated(task, { residentId: auth.resident.id })
 
     return NextResponse.json({ success: true, data: task })
   } catch (error) {

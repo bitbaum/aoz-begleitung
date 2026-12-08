@@ -8,6 +8,8 @@ import { portalCreateTaskSchema, ValidationError, validateFormData } from '@/lib
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { frequencyFromForm } from '@/lib/chores/validation'
+import { recordCreated } from '@/lib/chores/edit'
 
 /**
  * Staff creating a household task for a unit.
@@ -44,6 +46,7 @@ export async function POST(request: NextRequest) {
 
   let unitId: string
   let data: ReturnType<typeof validateFormData<typeof portalCreateTaskSchema>>
+  let frequency: ReturnType<typeof frequencyFromForm>
   try {
     const formData = await request.formData()
 
@@ -60,6 +63,13 @@ export async function POST(request: NextRequest) {
     // would drift, and the drift would show up as a task residents can see but
     // not complete.
     data = validateFormData(portalCreateTaskSchema, formData)
+    frequency = frequencyFromForm(formData)
+    if (frequency === 'invalid') {
+      return NextResponse.json(
+        { success: false, error: ERROR_MESSAGES.INVALID_INPUT },
+        { status: 400 },
+      )
+    }
   } catch (err) {
     if (err instanceof ValidationError) {
       return NextResponse.json({ success: false, error: err.message }, { status: 400 })
@@ -94,7 +104,8 @@ export async function POST(request: NextRequest) {
         title: data.title,
         description: data.description || null,
         instructions: data.instructions || null,
-        taskType: data.taskType,
+        taskType: frequency ? 'RECURRING_SCHEDULED' : data.taskType,
+        frequency,
         category: data.category,
         priority: data.priority,
         scheduleHuman: data.scheduleHuman || null,
@@ -109,6 +120,7 @@ export async function POST(request: NextRequest) {
       entityId: task.id,
       changes: { title: data.title, unit: unit.code, createdBy: staff.name },
     })
+    await recordCreated(task, { staffId: staff.id })
 
     return NextResponse.json({ success: true, data: task })
   } catch (error) {

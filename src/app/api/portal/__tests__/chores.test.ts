@@ -38,8 +38,14 @@ vi.mock('@/lib/db', async () => {
   // db.select().from(x).innerJoin(...).where(...)[.orderBy(...)] — a chainable
   // builder that is awaited at the end of the chain (thenable).
   const selectChain = (table: unknown) => {
+    // Placement rows serve both the member list and the stays the pro-rated
+    // share is computed from; tasks, rounds and pauses are empty here.
     const resolve = (): Promise<unknown> =>
-      table === actual.taskCompletion ? mockCompletionSelect() : mockMemberSelect()
+      table === actual.taskCompletion
+        ? mockCompletionSelect()
+        : table === actual.placement
+          ? mockMemberSelect()
+          : Promise.resolve([])
     const chain = {
       innerJoin: () => chain,
       where: () => chain,
@@ -125,6 +131,32 @@ vi.mock('@/lib/validation/schemas', async () => ({
 // is the config's job, and a copy of it here was byte-identical to the real
 // one — a second definition that could only ever drift, never help.
 
+// Standing-task side effects (rounds, history) are tested in lib/chores; here
+// they are inert so these tests stay about the routes.
+vi.mock('@/lib/chores/standing', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/chores/standing')>('@/lib/chores/standing')),
+  fulfilOpenRound: vi.fn().mockResolvedValue(null),
+  reconcileFlatQuietly: vi.fn().mockResolvedValue(undefined),
+}))
+vi.mock('@/lib/chores/edit', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/chores/edit')>('@/lib/chores/edit')),
+  recordCreated: vi.fn().mockResolvedValue(undefined),
+  openRoundId: vi.fn().mockResolvedValue(null),
+}))
+
+/** A flatmate as the placement query returns them: member AND stay since long ago. */
+const member = (id: string, code: string) => ({
+  id,
+  residentId: id,
+  code,
+  displayName: null,
+  startDate: new Date('2020-01-01T10:00:00Z'),
+  endDate: null,
+  status: 'ACTIVE',
+  updatedAt: new Date('2020-01-01T10:00:00Z'),
+  isPlaceholder: false,
+})
+
 // --- Import after mocks ---
 
 import { GET as listChores, POST as createChore } from '../chores/route'
@@ -134,7 +166,7 @@ import { POST as complainChore } from '../chores/[id]/complaint/route'
 import { POST as attentionChore } from '../chores/[id]/attention/route'
 import { POST as requestChore } from '../chores/[id]/request/route'
 import { householdTask, taskAttentionFlag, taskRequest, placement } from '@/lib/db'
-import { eq, and, ne, inArray } from 'drizzle-orm'
+import { eq, and, ne, inArray, isNull } from 'drizzle-orm'
 
 // --- Helpers ---
 
@@ -233,10 +265,7 @@ describe('GET /api/portal/chores', () => {
     mockGetPortalAuth.mockResolvedValue(AUTH_RESULT)
 
     const tasks = [{ id: 'task-1', title: 'Küche putzen' }]
-    const members = [
-      { id: 'res-1', code: 'RES-001', displayName: null },
-      { id: 'res-2', code: 'RES-002', displayName: null },
-    ]
+    const members = [member('res-1', 'RES-001'), member('res-2', 'RES-002')]
 
     // Four quick bin runs vs one long shower scrub: counting rows would call
     // res-1 the bigger contributor 4:1. The balance must say the opposite.
@@ -305,7 +334,7 @@ describe('GET /api/portal/chores', () => {
     mockGetPortalAuth.mockResolvedValue(AUTH_RESULT)
 
     mockCompletionSelect.mockResolvedValue([])
-    mockMemberSelect.mockResolvedValue([{ id: 'res-3', code: 'RES-003', displayName: null }])
+    mockMemberSelect.mockResolvedValue([member('res-3', 'RES-003')])
     mockFindMany.mockResolvedValueOnce([]) // no tasks
 
     const res = await listChores()
@@ -341,7 +370,7 @@ describe('GET /api/portal/chores', () => {
         taskEstimatedMinutes: null,
       },
     ])
-    mockMemberSelect.mockResolvedValue([{ id: 'res-1', code: 'RES-001', displayName: null }])
+    mockMemberSelect.mockResolvedValue([member('res-1', 'RES-001')])
     mockFindMany.mockResolvedValueOnce([])
 
     const res = await listChores()
@@ -373,7 +402,7 @@ describe('GET /api/portal/chores', () => {
     // First findMany call is for householdTask, check the where clause
     expect(mockFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: eq(householdTask.housingUnitId, 'hu-1'),
+        where: and(eq(householdTask.housingUnitId, 'hu-1'), isNull(householdTask.archivedAt)),
       }),
     )
   })
@@ -473,6 +502,7 @@ describe('POST /api/portal/chores', () => {
       scheduleHuman: 'Jeden Montag',
       estimatedMinutes: 30,
       checklist: ['Boden gewischt', 'Abfalleimer geleert'],
+      frequency: null,
     })
   })
 
@@ -1392,6 +1422,7 @@ describe('POST /api/portal/chores/[id]/request', () => {
       requestedResidentId: 'cjld2cjxh0000qzrmn831i7rn',
       isBroadcast: false,
       message: 'Bitte erledigen',
+      occurrenceId: null,
     })
   })
 
@@ -1416,6 +1447,7 @@ describe('POST /api/portal/chores/[id]/request', () => {
       requestedResidentId: null,
       isBroadcast: true,
       message: 'Wer kann das machen?',
+      occurrenceId: null,
     })
   })
 

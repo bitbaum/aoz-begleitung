@@ -9,7 +9,7 @@ import {
   taskAttentionFlag,
   taskRequest,
 } from '@/lib/db'
-import { eq, desc, inArray } from 'drizzle-orm'
+import { and, eq, desc, inArray, isNull } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
@@ -21,6 +21,9 @@ import { ChoreList } from '@/components/portal/ChoreList'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { loadChoreBalances } from '@/lib/chores/summary'
+import { loadTurnBoard } from '@/lib/chores/board'
+import { ChoreTurnsBoard } from '@/components/portal/ChoreTurnsBoard'
+import { ChorePauseForm } from '@/components/portal/ChorePauseForm'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,9 +56,14 @@ export default async function ChoresPage() {
   }
 
   // tasks and balances both only need placement.housingUnitId — fetch in parallel
+  // The board reconciles the flat first, so balances read after it.
+  const board = await loadTurnBoard(placement.housingUnitId)
   const [tasks, balances] = await Promise.all([
     db.query.householdTask.findMany({
-      where: eq(householdTask.housingUnitId, placement.housingUnitId),
+      where: and(
+        eq(householdTask.housingUnitId, placement.housingUnitId),
+        isNull(householdTask.archivedAt),
+      ),
       with: {
         completions: {
           orderBy: [desc(taskCompletion.completedAt)],
@@ -97,7 +105,23 @@ export default async function ChoresPage() {
         </Link>
       </div>
 
+      <ChoreTurnsBoard
+        rounds={board.rounds}
+        pauses={board.pauses}
+        today={board.today}
+        viewerId={resident.id}
+      />
+
       <ChoreList tasks={serializedTasks} balances={balances} currentResidentId={resident.id} />
+
+      <div className="mt-6">
+        <ChorePauseForm
+          today={board.today}
+          pauses={board.pauses
+            .filter((p) => p.residentId === resident.id)
+            .map(({ id, startsOn, endsOn, reason }) => ({ id, startsOn, endsOn, reason }))}
+        />
+      </div>
     </div>
   )
 }

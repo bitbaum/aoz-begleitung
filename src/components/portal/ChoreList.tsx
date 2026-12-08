@@ -20,7 +20,7 @@ interface Task {
   taskType: string
   completions: Array<{
     completedAt: string
-    completedBy: NamedResident
+    completedBy: NamedResident & { id?: string }
   }>
   attentionFlags: Array<{ id: string }>
   requests: Array<{ id: string }>
@@ -136,6 +136,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
               task={task}
               onQuickComplete={handleQuickComplete}
               isCompleting={completingId === task.id}
+              viewerId={currentResidentId}
             />
           ))}
 
@@ -148,6 +149,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
               task={task}
               onQuickComplete={handleQuickComplete}
               isCompleting={completingId === task.id}
+              viewerId={currentResidentId}
             />
           ))}
 
@@ -160,6 +162,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
                   task={task}
                   onQuickComplete={handleQuickComplete}
                   isCompleting={completingId === task.id}
+                  viewerId={currentResidentId}
                 />
               ))}
             </>

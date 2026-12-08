@@ -6,6 +6,7 @@ import { portalCompleteTaskSchema } from '@/lib/validation/schemas'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { fulfilOpenRound, reconcileFlatQuietly } from '@/lib/chores/standing'
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await getPortalAuth()
@@ -89,6 +90,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         })
         .returning()
 
+      // 1b. A standing task: this completion fulfils the open round — whoever's
+      // turn it was. The minutes count for the doer either way.
+      await fulfilOpenRound(tx, id, completion)
+
       // 2. Update task status
       await tx
         .update(householdTask)
@@ -128,6 +133,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       entityId: id,
       changes: { action: 'completed', completedBy: auth.resident.code },
     })
+    // The next round goes on whoever is now furthest behind.
+    await reconcileFlatQuietly(task.housingUnitId)
 
     return NextResponse.json({ success: true, data: result })
   } catch (error) {

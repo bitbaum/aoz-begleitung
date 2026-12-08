@@ -12,6 +12,8 @@ export const NOTIFICATION_LISTS = {
   inspection: 'inspection',
   /** A new message in one's tandem pair thread — at most one mail a day per tandem. */
   tandem: 'tandem',
+  /** A client's own turn on a household task: due today, and once when overdue. */
+  chores: 'chores',
 } as const
 
 export type NotificationList = (typeof NOTIFICATION_LISTS)[keyof typeof NOTIFICATION_LISTS]

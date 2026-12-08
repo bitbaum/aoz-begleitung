@@ -62,6 +62,8 @@ import {
 } from 'drizzle-orm/pg-core'
 // S4: read only inside lazy foreign-key builders. @see schema-community.ts
 import { directoryEntry } from './schema-community'
+// Standing chores: read only inside lazy foreign-key builders. @see schema-chores.ts
+import { choreOccurrence } from './schema-chores'
 
 // Prisma's `Bytes` -> Postgres bytea. drizzle-orm has no built-in bytea type.
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -900,6 +902,18 @@ export const householdTask = pgTable(
     rotationResidentIds: text()
       .array()
       .default(sql`ARRAY[]::TEXT[]`),
+    /**
+     * Standing task: how often it comes round (`lib/chores/engine/schedule.ts`
+     * Frequency, JSON). Null = no automatic turns; `scheduleHuman` stays as
+     * the old free text on rows that have it.
+     */
+    frequency: jsonb(),
+    /** People in the flat who do not take part in this task. Null = everyone does. */
+    excludedResidentIds: text().array(),
+    /** Days after the due date before an undone round counts as missed. Null = default. */
+    graceDays: integer(),
+    /** Deleting a task archives it: history stays, no new rounds. */
+    archivedAt: timestamp({ precision: 3, mode: 'date' }),
   },
   (table) => [
     index('HouseholdTask_housingUnitId_category_idx').using(
@@ -1037,6 +1051,8 @@ export const taskRequest = pgTable(
     status: taskRequestStatus().default('PENDING').notNull(),
     responseMessage: text(),
     completionId: text(),
+    /** The round a "Kannst du übernehmen?" is about; accepting moves it. */
+    occurrenceId: text(),
   },
   (table) => [
     index('TaskRequest_requestedResidentId_idx').using(
@@ -1069,6 +1085,13 @@ export const taskRequest = pgTable(
       columns: [table.completionId],
       foreignColumns: [taskCompletion.id],
       name: 'TaskRequest_completionId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.occurrenceId],
+      foreignColumns: [choreOccurrence.id],
+      name: 'TaskRequest_occurrenceId_fkey',
     })
       .onUpdate('cascade')
       .onDelete('set null'),
@@ -3133,3 +3156,6 @@ export * from './schema-community'
 
 // ── S6 marketplace ── (photos, reports)
 export * from './schema-marketplace'
+
+// Standing household tasks — rounds, pauses, change history. @see schema-chores.ts
+export * from './schema-chores'

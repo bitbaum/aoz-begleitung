@@ -116,6 +116,8 @@ export interface TaskTemplate {
   checklist?: string[]
   estimatedMinutes?: number
   scheduleHuman?: string
+  /** A standing task's rhythm (`lib/chores/engine/schedule.ts` Frequency). */
+  frequency?: { kind: 'perWeek'; times: number }
 }
 
 export type TaskTemplateId =
@@ -136,6 +138,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     ],
     estimatedMinutes: 30,
     scheduleHuman: 'Wöchentlich',
+    frequency: { kind: 'perWeek', times: 1 },
   },
   {
     id: 'kitchen',
@@ -175,6 +178,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     checklist: ['Küche gewischt', 'Flur gewischt', 'Bad gewischt'],
     estimatedMinutes: 25,
     scheduleHuman: 'Wöchentlich',
+    frequency: { kind: 'perWeek', times: 1 },
   },
   {
     id: 'recycling',

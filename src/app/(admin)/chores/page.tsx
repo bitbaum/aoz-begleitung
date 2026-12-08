@@ -1,6 +1,14 @@
 import type { Metadata } from 'next'
-import { db, householdTask, taskCompletion, housingUnit, placement } from '@/lib/db'
-import { and, eq, inArray, asc } from 'drizzle-orm'
+import {
+  db,
+  choreOccurrence,
+  householdTask,
+  taskCompletion,
+  housingUnit,
+  placement,
+  resident,
+} from '@/lib/db'
+import { and, eq, inArray, asc, isNull } from 'drizzle-orm'
 import Link from 'next/link'
 import { StatCard } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
@@ -9,6 +17,12 @@ import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Haushaltsaufgaben' }
 import { CHORE_LABELS } from '@/lib/config/household-tasks'
+import { createTranslator } from '@/lib/i18n'
+import { roundWhenText } from '@/lib/i18n/chore-turn-labels'
+import { zurichDay } from '@/lib/chores/adapt'
+import { residentName } from '@/lib/utils/resident-name'
+
+const de = createTranslator('de')
 
 const C = CHORE_LABELS.admin
 
@@ -68,6 +82,36 @@ export default async function AdminChoresPage() {
       residents: unit.placements.length,
     }))
 
+  // Every open round in the viewer's world: whose turn, in which flat. The
+  // rounds are brought up to date by the daily cron and whenever a flat looks.
+  const today = zurichDay(new Date())
+  const openRounds = await db
+    .select({
+      id: choreOccurrence.id,
+      taskId: choreOccurrence.taskId,
+      windowStart: choreOccurrence.windowStart,
+      dueDate: choreOccurrence.dueDate,
+      title: householdTask.title,
+      unitId: housingUnit.id,
+      unitCode: housingUnit.code,
+      residentId: resident.id,
+      residentCode: resident.code,
+      residentDisplayName: resident.displayName,
+    })
+    .from(choreOccurrence)
+    .innerJoin(householdTask, eq(choreOccurrence.taskId, householdTask.id))
+    .innerJoin(housingUnit, eq(choreOccurrence.housingUnitId, housingUnit.id))
+    .leftJoin(resident, eq(choreOccurrence.assignedResidentId, resident.id))
+    .where(
+      and(
+        eq(choreOccurrence.status, 'OPEN'),
+        isNull(householdTask.archivedAt),
+        unitIdInWorld(user, choreOccurrence.housingUnitId),
+      ),
+    )
+    .orderBy(asc(choreOccurrence.dueDate))
+    .limit(100)
+
   return (
     <div>
       <div className="mb-6">
@@ -92,6 +136,49 @@ export default async function AdminChoresPage() {
         />
         <StatCard label={CHORE_LABELS.statCompletions} value={totalCompletions} />
       </div>
+
+      {openRounds.length > 0 && (
+        <div className="card mb-6">
+          <h2 className="font-semibold text-ui-text mb-4">{de('chores.turnsTitle')}</h2>
+          <ul className="divide-y divide-ui-border">
+            {openRounds.map((round) => {
+              const when = roundWhenText(de, round, today, 'de-CH')
+              return (
+                <li
+                  key={round.id}
+                  className="py-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm"
+                >
+                  <Link
+                    href={`/chores/${round.taskId}`}
+                    className="font-medium text-brand-primary hover:underline"
+                  >
+                    {round.title}
+                  </Link>
+                  <Link href={`/housing/${round.unitId}`} className="text-ui-muted hover:underline">
+                    {round.unitCode}
+                  </Link>
+                  {round.residentId && round.residentCode ? (
+                    <Link
+                      href={`/residents/${round.residentId}`}
+                      className="text-brand-primary hover:underline"
+                    >
+                      {residentName({
+                        code: round.residentCode,
+                        displayName: round.residentDisplayName,
+                      })}
+                    </Link>
+                  ) : (
+                    <span className="text-ui-muted">{de('chores.turnNobody')}</span>
+                  )}
+                  <span className={when.overdue ? 'text-status-warning-text' : 'text-ui-muted'}>
+                    {when.text}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       {/* Unit table */}
       <div className="card">

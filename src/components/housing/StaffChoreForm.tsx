@@ -10,6 +10,14 @@ import {
 } from '@/lib/config/household-tasks'
 import { unitLabel } from '@/lib/utils/unit-name'
 import { TextBox } from '@/components/ui/TextBox'
+import { todayIn } from '@bitbaum/whenkit'
+import { FrequencyPicker } from '@/components/chores/FrequencyPicker'
+import type { Frequency } from '@/lib/chores/engine'
+import { FLAT_ZONE } from '@/lib/chores/adapt'
+import { createTranslator } from '@/lib/i18n'
+import { frequencyPickerLabels } from '@/lib/i18n/chore-turn-labels'
+
+const de = createTranslator('de')
 
 interface UnitOption {
   id: string
@@ -32,6 +40,7 @@ export function StaffChoreForm({ units }: { units: UnitOption[] }) {
   const router = useRouter()
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [frequency, setFrequency] = useState<Frequency | null>({ kind: 'perWeek', times: 1 })
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -113,10 +122,14 @@ export function StaffChoreForm({ units }: { units: UnitOption[] }) {
         </select>
       </label>
 
-      <label className="block">
-        <span className="label">{CHORE_LABELS.form.schedule}</span>
-        <input name="scheduleHuman" maxLength={100} className="input" />
-      </label>
+      {/* A rhythm makes it a standing task with fair automatic turns. */}
+      <FrequencyPicker
+        labels={frequencyPickerLabels(de, 'de-CH')}
+        value={frequency}
+        onChange={setFrequency}
+        name="frequency"
+        today={todayIn(FLAT_ZONE)}
+      />
 
       <TextBox label={CHORE_LABELS.form.description} name="description" rows={3} maxLength={2000} />
 
