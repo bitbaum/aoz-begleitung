@@ -145,6 +145,14 @@ export const en: Dictionary = {
   'notify.expiry.reason':
     'You are receiving this email because you entered this expiry date in your portal.',
   'notify.unsubscribe': 'Unsubscribe from these reminders',
+  'notify.tandem.subject': 'New message in your tandem',
+  'notify.tandem.preheader': 'A message is waiting for you in the portal.',
+  'notify.tandem.heading': 'New message',
+  'notify.tandem.body': 'Your tandem partner has written to you. Read the message in the portal.',
+  'notify.tandem.action': 'Read message',
+  'notify.tandem.reason':
+    'You are receiving this email because you have a tandem. At most one per day.',
+  'notify.tandem.unsubscribe': 'Unsubscribe from these notifications',
   'unsubscribe.title': 'Unsubscribe from emails',
   'unsubscribe.confirm': 'Would you like to stop receiving these emails?',
   'unsubscribe.button': 'Unsubscribe',
@@ -1339,6 +1347,10 @@ export const en: Dictionary = {
   'tandem.errorAlreadyOpen': 'You already have an open request.',
   'tandem.errorNoteEmpty': 'Please note briefly what you did.',
   'tandem.errorNoteLong': 'Two short lines at most.',
+  'tandem.threadTitle': 'Messages',
+  'tandem.threadHint':
+    'Only the two of you write here. For your safety, the tandem coordination can read the messages.',
+  'tandem.threadEmpty': 'No messages yet. Say a first hello.',
   'tandem.offerConversation': 'Conversation / German practice',
   'tandem.offerHomework': 'Homework',
   'tandem.offerCv': 'CV and applications',

@@ -177,6 +177,14 @@ export const tr: Dictionary = {
   'notify.expiry.reason':
     'Bu e-postayı, bu bitiş tarihini portalınıza girdiğiniz için alıyorsunuz.',
   'notify.unsubscribe': 'Bu hatırlatmaların aboneliğinden çık',
+  'notify.tandem.subject': 'Tandeminizde yeni mesaj',
+  'notify.tandem.preheader': 'Portalda sizi bekleyen bir mesaj var.',
+  'notify.tandem.heading': 'Yeni mesaj',
+  'notify.tandem.body': 'Tandem partneriniz size yazdı. Mesajı portalda okuyun.',
+  'notify.tandem.action': 'Mesajı oku',
+  'notify.tandem.reason':
+    'Bu e-postayı bir tandeminiz olduğu için alıyorsunuz. Günde en fazla bir tane.',
+  'notify.tandem.unsubscribe': 'Bu bildirimlerin aboneliğinden çık',
   'unsubscribe.title': 'E-posta aboneliğinden çık',
   'unsubscribe.confirm': 'Bu e-postaları artık almak istemiyor musunuz?',
   'unsubscribe.button': 'Abonelikten çık',
@@ -1113,6 +1121,10 @@ export const tr: Dictionary = {
   'tandem.errorAlreadyOpen': 'Zaten açık bir isteğiniz var.',
   'tandem.errorNoteEmpty': 'Lütfen ne yaptığınızı kısaca yazın.',
   'tandem.errorNoteLong': 'En fazla iki kısa satır.',
+  'tandem.threadTitle': 'Mesajlar',
+  'tandem.threadHint':
+    'Burada yalnızca ikiniz yazarsınız. Güvenliğiniz için tandem koordinasyonu mesajları okuyabilir.',
+  'tandem.threadEmpty': 'Henüz mesaj yok. İlk merhabayı yazın.',
   'tandem.offerConversation': 'Sohbet / Almanca pratik',
   'tandem.offerHomework': 'Ödevler',
   'tandem.offerCv': 'Özgeçmiş ve başvurular',

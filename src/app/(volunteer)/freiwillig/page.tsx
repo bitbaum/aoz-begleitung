@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { desc, eq, inArray, and } from 'drizzle-orm'
 import { EmptyState, PageHeader } from '@/components/ui/Page'
 import { MeetingLogForm } from '@/components/tandem/TandemForms'
@@ -15,6 +16,7 @@ import { db, tandem, tandemVolunteer } from '@/lib/db'
 import { volunteerViewOfRequest } from '@/lib/tandem/lifecycle'
 import { formatDate } from '@/lib/utils/formatting'
 import { residentIdInWorld } from '@/lib/simulation/world'
+import { memberUnreadByTandem } from '@/lib/tandem/messages'
 
 export const metadata: Metadata = { title: 'Meine Tandems' }
 export const dynamic = 'force-dynamic'
@@ -72,6 +74,13 @@ export default async function VolunteerHomePage() {
       },
       meetings: { orderBy: (m, { desc: d }) => [d(m.metOn)] },
     },
+  })
+
+  const unread = await memberUnreadByTandem({
+    kind: 'VOLUNTEER',
+    volunteerId: volunteer.id,
+    userId: me.id,
+    isSimulated: volunteer.isSimulated,
   })
 
   return (
@@ -144,6 +153,15 @@ export default async function VolunteerHomePage() {
                     ))}
                   </ul>
                 ) : null}
+                <Link
+                  href={`/freiwillig/tandem/${row.id}`}
+                  className="btn btn-secondary min-h-[44px] inline-flex items-center gap-2"
+                >
+                  Nachrichten
+                  {(unread.get(row.id) ?? 0) > 0 ? (
+                    <span className="chip-neutral numeric">{unread.get(row.id)} neu</span>
+                  ) : null}
+                </Link>
                 <MeetingLogForm
                   tandemId={row.id}
                   side="VOLUNTEER"

@@ -158,6 +158,14 @@ export const ru: Dictionary = {
   'notify.expiry.reason':
     'Вы получили это письмо, потому что указали эту дату окончания в своём портале.',
   'notify.unsubscribe': 'Отписаться от этих напоминаний',
+  'notify.tandem.subject': 'Новое сообщение в Вашем тандеме',
+  'notify.tandem.preheader': 'В портале Вас ждёт сообщение.',
+  'notify.tandem.heading': 'Новое сообщение',
+  'notify.tandem.body': 'Ваш партнёр по тандему написал Вам. Прочитайте сообщение в портале.',
+  'notify.tandem.action': 'Прочитать сообщение',
+  'notify.tandem.reason':
+    'Вы получаете это письмо, потому что у Вас есть тандем. Не больше одного в день.',
+  'notify.tandem.unsubscribe': 'Отписаться от этих уведомлений',
   'unsubscribe.title': 'Отписаться от писем',
   'unsubscribe.confirm': 'Вы больше не хотите получать эти письма?',
   'unsubscribe.button': 'Отписаться',
@@ -1358,6 +1366,10 @@ export const ru: Dictionary = {
   'tandem.errorAlreadyOpen': 'У Вас уже есть открытый запрос.',
   'tandem.errorNoteEmpty': 'Пожалуйста, кратко запишите, что Вы делали.',
   'tandem.errorNoteLong': 'Не больше двух коротких строк.',
+  'tandem.threadTitle': 'Сообщения',
+  'tandem.threadHint':
+    'Здесь пишете только Вы вдвоём. Для Вашей безопасности координация тандемов может читать сообщения.',
+  'tandem.threadEmpty': 'Сообщений пока нет. Напишите первое приветствие.',
   'tandem.offerConversation': 'Разговор / практика немецкого',
   'tandem.offerHomework': 'Домашние задания',
   'tandem.offerCv': 'Резюме и заявки',

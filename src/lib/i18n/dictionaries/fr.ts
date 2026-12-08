@@ -151,6 +151,15 @@ export const fr: Dictionary = {
   'notify.expiry.reason':
     'Vous recevez cet e-mail parce que vous avez saisi cette date d’échéance dans votre portail.',
   'notify.unsubscribe': 'Ne plus recevoir ces rappels',
+  'notify.tandem.subject': 'Nouveau message dans votre tandem',
+  'notify.tandem.preheader': 'Un message vous attend dans le portail.',
+  'notify.tandem.heading': 'Nouveau message',
+  'notify.tandem.body':
+    'Votre partenaire de tandem vous a écrit. Lisez le message dans le portail.',
+  'notify.tandem.action': 'Lire le message',
+  'notify.tandem.reason':
+    'Vous recevez cet e-mail parce que vous avez un tandem. Au maximum un par jour.',
+  'notify.tandem.unsubscribe': 'Ne plus recevoir ces notifications',
   'unsubscribe.title': 'Se désabonner des e-mails',
   'unsubscribe.confirm': 'Vous ne souhaitez plus recevoir ces e-mails ?',
   'unsubscribe.button': 'Se désabonner',
@@ -1362,6 +1371,10 @@ export const fr: Dictionary = {
   'tandem.errorAlreadyOpen': 'Vous avez déjà une demande ouverte.',
   'tandem.errorNoteEmpty': 'Veuillez noter brièvement ce que vous avez fait.',
   'tandem.errorNoteLong': 'Deux lignes courtes au maximum.',
+  'tandem.threadTitle': 'Messages',
+  'tandem.threadHint':
+    'Ici, vous n’écrivez qu’à deux. Pour votre sécurité, la coordination des tandems peut lire les messages.',
+  'tandem.threadEmpty': 'Pas encore de messages. Écrivez un premier bonjour.',
   'tandem.offerConversation': 'Conversation / pratiquer l’allemand',
   'tandem.offerHomework': 'Devoirs',
   'tandem.offerCv': 'CV et candidatures',

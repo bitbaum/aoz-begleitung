@@ -169,6 +169,15 @@ export const de = {
   'notify.expiry.reason':
     'Sie erhalten diese E-Mail, weil Sie dieses Ablaufdatum in Ihrem Portal erfasst haben.',
   'notify.unsubscribe': 'Diese Erinnerungen abbestellen',
+  'notify.tandem.subject': 'Neue Nachricht in Ihrem Tandem',
+  'notify.tandem.preheader': 'Im Portal wartet eine Nachricht auf Sie.',
+  'notify.tandem.heading': 'Neue Nachricht',
+  'notify.tandem.body':
+    'Ihre Tandem-Person hat Ihnen geschrieben. Lesen Sie die Nachricht im Portal.',
+  'notify.tandem.action': 'Nachricht lesen',
+  'notify.tandem.reason':
+    'Sie erhalten diese E-Mail, weil Sie ein Tandem haben. Höchstens eine pro Tag.',
+  'notify.tandem.unsubscribe': 'Diese Benachrichtigungen abbestellen',
   'unsubscribe.title': 'E-Mails abbestellen',
   'unsubscribe.confirm': 'Möchten Sie diese E-Mails nicht mehr erhalten?',
   'unsubscribe.button': 'Abbestellen',
@@ -1131,6 +1140,10 @@ export const de = {
   'tandem.errorAlreadyOpen': 'Sie haben schon einen offenen Wunsch.',
   'tandem.errorNoteEmpty': 'Bitte kurz notieren, was Sie gemacht haben.',
   'tandem.errorNoteLong': 'Höchstens zwei kurze Zeilen.',
+  'tandem.threadTitle': 'Nachrichten',
+  'tandem.threadHint':
+    'Hier schreiben nur Sie beide. Zu Ihrem Schutz kann die Tandem-Koordination die Nachrichten lesen.',
+  'tandem.threadEmpty': 'Noch keine Nachrichten. Schreiben Sie ein erstes Hallo.',
   'tandem.offerConversation': 'Gespräch / Deutsch üben',
   'tandem.offerHomework': 'Hausaufgaben',
   'tandem.offerCv': 'Lebenslauf und Bewerbungen',
