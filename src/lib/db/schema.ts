@@ -2945,6 +2945,68 @@ export const clientHealthContact = pgTable(
   ],
 )
 
+/**
+ * F4: a client's own legal contacts — a lawyer, a legal advice office, a
+ * Rechtsberatung. Client-kept like `ClientHealthContact` and following every
+ * path it takes (review, queue, dossier, never an input to a decision).
+ *
+ * WHO to call, never WHAT about: there is deliberately no field for the case,
+ * the procedure or its stage. `note` is for practical things (opening hours,
+ * "ask for Frau X") and the form says so.
+ */
+export const clientLegalContact = pgTable(
+  'ClientLegalContact',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    residentId: text().notNull(),
+    name: text().notNull(),
+    organisation: text(),
+    /** What they are to the client — "Anwältin", "Rechtsberatung". Never the case. */
+    role: text().notNull(),
+    phone: text(),
+    email: text(),
+    note: text(),
+    status: clientFactStatus().default('PENDING').notNull(),
+    reviewedBy: text(),
+    reviewedAt: timestamp({ precision: 3, mode: 'date' }),
+    staffNote: text(),
+    /** Picked from the directory (LEGAL_AID). The free-text columns stay filled. */
+    directoryEntryId: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientLegalContact_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    index('ClientLegalContact_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
+    index('ClientLegalContact_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ClientLegalContact_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.reviewedBy],
+      foreignColumns: [user.id],
+      name: 'ClientLegalContact_reviewedBy_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
 export const clientPermit = pgTable(
   'ClientPermit',
   {

@@ -122,4 +122,12 @@ export const sq: Dictionary = {
   'whoHelps.empty': 'Ende askush nuk është caktuar për këtë temë. Shkruajini ekipit:',
   'whoHelps.to': 'Për',
   'whoHelps.property': 'Administrimi i pronës',
+  'documents.legalContacts': 'Kontaktet juridike',
+  'documents.legalContactsEmpty': 'Ende askush i regjistruar.',
+  'documents.legalContactsHint': 'Kush ju këshillon ose ju përfaqëson juridikisht, për shembull një avokate ose një zyrë këshillimi juridik. Vetëm kush — jo për çfarë bëhet fjalë.',
+  'documents.legalRole': 'Funksioni',
+  'documents.legalRoleHint': 'p.sh. avokate, këshillim juridik',
+  'documents.legalOrganisation': 'Organizata',
+  'documents.contactEmail': 'Email',
+  'documents.legalNoteHint': 'Vetëm gjëra praktike, për shembull oraret. Ju lutemi asgjë për procedurën tuaj.',
 }

@@ -1915,4 +1915,12 @@ export const ru: Dictionary = {
   'whoHelps.empty': 'По этой теме пока никто не назначен. Напишите команде:',
   'whoHelps.to': 'Для',
   'whoHelps.property': 'Управление недвижимостью',
+  'documents.legalContacts': 'Юридические контакты',
+  'documents.legalContactsEmpty': 'Пока никто не внесён.',
+  'documents.legalContactsHint': 'Кто консультирует или представляет вас юридически, например адвокат или юридическая консультация. Только кто — не о чём дело.',
+  'documents.legalRole': 'Функция',
+  'documents.legalRoleHint': 'например, адвокат, юридическая консультация',
+  'documents.legalOrganisation': 'Организация',
+  'documents.contactEmail': 'Эл. почта',
+  'documents.legalNoteHint': 'Только практическое, например часы работы. Пожалуйста, ничего о вашем деле.',
 }

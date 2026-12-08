@@ -44,6 +44,7 @@ export type AuditEntity =
   // exactly the dispute the paper-and-inbox version left unresolvable.
   | 'CLIENT_INSURANCE'
   | 'CLIENT_HEALTH_CONTACT'
+  | 'CLIENT_LEGAL_CONTACT'
   | 'CLIENT_PERMIT'
   // A saved filter over the client list — a view, audited because it can
   // become the audience of a message to many people.

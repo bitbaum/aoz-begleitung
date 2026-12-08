@@ -1926,4 +1926,12 @@ export const fr: Dictionary = {
   'whoHelps.empty': 'Personne n’est encore désigné pour ce thème. Écrivez à l’équipe :',
   'whoHelps.to': 'À',
   'whoHelps.property': 'Gérance',
+  'documents.legalContacts': 'Contacts juridiques',
+  'documents.legalContactsEmpty': 'Personne n’est encore inscrit.',
+  'documents.legalContactsHint': 'Qui vous conseille ou vous représente juridiquement, par exemple une avocate ou un service de conseil juridique. Seulement qui — pas de quoi il s’agit.',
+  'documents.legalRole': 'Fonction',
+  'documents.legalRoleHint': 'p. ex. avocate, conseil juridique',
+  'documents.legalOrganisation': 'Organisation',
+  'documents.contactEmail': 'E-mail',
+  'documents.legalNoteHint': 'Seulement des informations pratiques, par exemple les horaires. Rien sur votre procédure, s’il vous plaît.',
 }

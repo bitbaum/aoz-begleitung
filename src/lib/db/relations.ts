@@ -21,6 +21,7 @@ import {
   compatibilityAssessment,
   clientHealthContact,
   clientInsurance,
+  clientLegalContact,
   clientPermit,
   complaint,
   conflictAgreement,
@@ -758,6 +759,22 @@ export const clientHealthContactRelations = relations(clientHealthContact, ({ on
   }),
   reviewer: one(user, {
     fields: [clientHealthContact.reviewedBy],
+    references: [user.id],
+  }),
+}))
+
+// F4: a client's own legal contacts — same shape as health contacts.
+export const clientLegalContactRelations = relations(clientLegalContact, ({ one }) => ({
+  resident: one(resident, {
+    fields: [clientLegalContact.residentId],
+    references: [resident.id],
+  }),
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientLegalContact.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
+  reviewer: one(user, {
+    fields: [clientLegalContact.reviewedBy],
     references: [user.id],
   }),
 }))

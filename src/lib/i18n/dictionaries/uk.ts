@@ -1900,4 +1900,12 @@ export const uk: Dictionary = {
   'whoHelps.empty': 'Для цієї теми ще нікого не призначено. Напишіть команді:',
   'whoHelps.to': 'Для',
   'whoHelps.property': 'Управління нерухомістю',
+  'documents.legalContacts': 'Юридичні контакти',
+  'documents.legalContactsEmpty': 'Ще нікого не внесено.',
+  'documents.legalContactsHint': 'Хто консультує або представляє вас юридично, наприклад адвокатка чи юридична консультація. Лише хто — не про що справа.',
+  'documents.legalRole': 'Функція',
+  'documents.legalRoleHint': 'наприклад, адвокатка, юридична консультація',
+  'documents.legalOrganisation': 'Організація',
+  'documents.contactEmail': 'Ел. пошта',
+  'documents.legalNoteHint': 'Лише практичне, наприклад години роботи. Будь ласка, нічого про вашу справу.',
 }

@@ -1937,4 +1937,12 @@ export const tr: Dictionary = {
   'whoHelps.empty': 'Bu konu için henüz kimse atanmadı. Ekibe yazın:',
   'whoHelps.to': 'Kime:',
   'whoHelps.property': 'Mülk yönetimi',
+  'documents.legalContacts': 'Hukuki irtibat kişileri',
+  'documents.legalContactsEmpty': 'Henüz kimse girilmedi.',
+  'documents.legalContactsHint': 'Size hukuki danışmanlık yapan veya sizi temsil eden kişi, örneğin bir avukat veya hukuki danışma bürosu. Sadece kim — konunun ne olduğu değil.',
+  'documents.legalRole': 'Görev',
+  'documents.legalRoleHint': 'örn. avukat, hukuki danışma',
+  'documents.legalOrganisation': 'Kurum',
+  'documents.contactEmail': 'E-posta',
+  'documents.legalNoteHint': 'Sadece pratik bilgiler, örneğin çalışma saatleri. Lütfen davanız hakkında hiçbir şey yazmayın.',
 }

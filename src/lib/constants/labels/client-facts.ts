@@ -33,6 +33,7 @@ export const CLIENT_FACT_LABELS = {
   kinds: {
     INSURANCE: 'Krankenversicherung',
     HEALTH_CONTACT: 'Gesundheitsfachperson',
+    LEGAL_CONTACT: 'Rechtliche Ansprechperson',
     PERMIT: 'Aufenthaltsstatus',
   } as Record<string, string>,
 
@@ -62,6 +63,8 @@ export const CLIENT_FACT_LABELS = {
     validUntil: 'Gültig bis',
     name: 'Name',
     profession: 'Funktion',
+    organisation: 'Organisation',
+    email: 'E-Mail',
     phone: 'Telefon',
     address: 'Adresse',
     note: 'Notiz',

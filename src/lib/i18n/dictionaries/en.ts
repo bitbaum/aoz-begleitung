@@ -1894,4 +1894,12 @@ export const en: Dictionary = {
   'whoHelps.empty': 'Nobody is assigned for this topic yet. Write to the team:',
   'whoHelps.to': 'To',
   'whoHelps.property': 'Property management',
+  'documents.legalContacts': 'Legal contacts',
+  'documents.legalContactsEmpty': 'Nobody entered yet.',
+  'documents.legalContactsHint': 'Who advises or represents you legally, for example a lawyer or a legal advice office. Only who — not what it is about.',
+  'documents.legalRole': 'Role',
+  'documents.legalRoleHint': 'e.g. lawyer, legal advice',
+  'documents.legalOrganisation': 'Organisation',
+  'documents.contactEmail': 'Email',
+  'documents.legalNoteHint': 'Only practical things, for example opening hours. Please nothing about your case.',
 }

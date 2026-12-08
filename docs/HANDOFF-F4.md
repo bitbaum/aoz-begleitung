@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–2 done.
+last_modified_summary: Steps 1–3 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -54,17 +54,27 @@ covers only this stream. Public repo: roles, never names.
   «An <Name>: » only when `an` is someone on the reader's own team (any other
   id is ignored, so the parameter cannot reveal a staff name).
 
+### Step 3 — Gesundheit & Recht: legal contacts
+
+- New client-kept table `ClientLegalContact` (`src/lib/db/schema.ts`, after
+  ClientHealthContact; relations in `src/lib/db/relations.ts`): name,
+  organisation, role, phone, email, note, status/reviewedBy/reviewedAt/
+  staffNote, directoryEntryId. No field for the case, by design.
+- Follows every health-contact path: kind `LEGAL_CONTACT` in
+  `client-facts/policy.ts` (readers HOUSING + SOCIAL), `legalContactInputSchema`
+  and the review kind enum (`validation/client-facts.ts`), `saveLegalContact`
+  + delete + review (`actions/client-facts.ts`, audit entity
+  `CLIENT_LEGAL_CONTACT`), the approvals queue (`client-facts/queue.ts`), the
+  dossier (`client-facts/dossier.ts`, `components/residents/ClientFactsCard.tsx`),
+  the portal board (`LegalContactsSection` in `ClientFactsBoard.tsx`,
+  `/portal/unterlagen`), directory pick from LEGAL_AID (`LEGAL_CONTACT_KINDS`,
+  `directory/entries.ts`).
+- Guards: `clientLegalContact` in FACT_TABLES
+  (`never-an-input-to-a-decision.test.ts`), tandem-role forbidden tables,
+  renewals never carry it, policy test (Jobcoach cannot read it).
+
 ## Next steps, in order
 
-3. Gesundheit & Recht. `/portal/unterlagen` already holds insurance, health
-   contacts and permit dates (`ClientFactsBoard`, `lib/actions/client-facts.ts`,
-   `client-facts/queue.ts`, `client-facts/dossier.ts`).
-   - Add the client-kept `ClientLegalContact` table: name, organisation,
-     role, phone/email, note, review status. It must follow every path
-     `clientHealthContact` takes.
-   - Add it to `FACT_TABLES` in
-     `src/lib/client-facts/__tests__/never-an-input-to-a-decision.test.ts`.
-   - Never store case details.
 4. Agenda: the page, `where` facet and redirects exist (step 1). Left: HouseEvent (in my house) and published Activity (in Zurich) in one
    chronological list. Use a FilterBar facet «Im Haus / In Zürich / Alle»
    plus the existing activity filters. RSVP for house events; «Ich komme /
@@ -101,13 +111,16 @@ covers only this stream. Public repo: roles, never names.
 9. The «AI where it pays» section in `docs/PRODUCT-STRATEGY.md`, plus
    backlog rows.
 
+Schema changes MADE so far (no migration generated):
+- New table `ClientLegalContact` (step 3), with its relations.
+
 Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
 - User: `bio`, `languages text[]`, `reachability`
 - Resident: `interests text[]`
 - CareerProfile: `shareWithHousemates`
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
-- New tables: `ClientLegalContact`, `ActivityRecommendation`,
+- New tables: `ActivityRecommendation`,
   `ActivityInterest`, and a per-source auto-publish setting
 
 ## Feed research (checked against the live sites, 2026-12-08)

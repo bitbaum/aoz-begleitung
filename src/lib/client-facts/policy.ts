@@ -29,7 +29,7 @@
 
 import type { CareRoleId } from '@/lib/config/care'
 
-export const CLIENT_FACT_KINDS = ['INSURANCE', 'HEALTH_CONTACT', 'PERMIT'] as const
+export const CLIENT_FACT_KINDS = ['INSURANCE', 'HEALTH_CONTACT', 'LEGAL_CONTACT', 'PERMIT'] as const
 export type ClientFactKind = (typeof CLIENT_FACT_KINDS)[number]
 
 export const CLIENT_FACT_STATUSES = ['PENDING', 'CONFIRMED', 'REJECTED'] as const
@@ -45,6 +45,9 @@ export type ClientFactStatus = (typeof CLIENT_FACT_STATUSES)[number]
 export const CLIENT_FACT_READERS: Record<ClientFactKind, readonly CareRoleId[]> = {
   INSURANCE: ['HOUSING', 'SOCIAL'],
   HEALTH_CONTACT: ['HOUSING', 'SOCIAL'],
+  // F4: who represents or advises the client legally. Betreuung and social
+  // work only — the Jobcoach has no more business here than with the doctors.
+  LEGAL_CONTACT: ['HOUSING', 'SOCIAL'],
   // The Jobcoach is here and only here: which work is lawful is their job.
   PERMIT: ['HOUSING', 'SOCIAL', 'JOB'],
 }

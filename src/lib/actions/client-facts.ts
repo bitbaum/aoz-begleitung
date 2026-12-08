@@ -5,7 +5,13 @@ import { revalidatePath } from 'next/cache'
 
 import { logAudit } from '@/lib/audit'
 import { mayReviewFact, type ClientFactKind } from '@/lib/client-facts/policy'
-import { db, clientHealthContact, clientInsurance, clientPermit } from '@/lib/db'
+import {
+  db,
+  clientHealthContact,
+  clientInsurance,
+  clientLegalContact,
+  clientPermit,
+} from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { getPortalResident } from '@/lib/portal-auth'
 import { seatsForClient, staffViewerFor } from '@/lib/client-facts/access'
@@ -13,6 +19,7 @@ import { residentInWorld } from '@/lib/simulation/world'
 import {
   healthContactInputSchema,
   insuranceInputSchema,
+  legalContactInputSchema,
   permitInputSchema,
   reviewInputSchema,
 } from '@/lib/validation/client-facts'
@@ -60,12 +67,14 @@ export interface ClientFactFormState {
 const TABLES = {
   INSURANCE: clientInsurance,
   HEALTH_CONTACT: clientHealthContact,
+  LEGAL_CONTACT: clientLegalContact,
   PERMIT: clientPermit,
 } as const
 
 const AUDIT_ENTITY = {
   INSURANCE: 'CLIENT_INSURANCE',
   HEALTH_CONTACT: 'CLIENT_HEALTH_CONTACT',
+  LEGAL_CONTACT: 'CLIENT_LEGAL_CONTACT',
   PERMIT: 'CLIENT_PERMIT',
 } as const
 
@@ -194,6 +203,73 @@ export async function saveHealthContact(
   await logAudit({
     action: id ? 'UPDATE' : 'CREATE',
     entity: AUDIT_ENTITY.HEALTH_CONTACT,
+    entityId: id ?? me.id,
+    reason: L.audit.selfEntered,
+  })
+  revalidatePath('/portal/unterlagen')
+  return { ok: true }
+}
+
+/**
+ * F4: a legal contact — who represents or advises the client. Same path as a
+ * health contact: own rows only, back to PENDING on every edit, audited.
+ */
+export async function saveLegalContact(
+  _prev: ClientFactFormState,
+  formData: FormData,
+): Promise<ClientFactFormState> {
+  const me = await getPortalResident()
+  if (!me) return failure(L.errors.signedOut)
+
+  const parsed = legalContactInputSchema.safeParse({
+    id: formData.get('id')?.toString() || undefined,
+    name: formData.get('name')?.toString() ?? '',
+    organisation: formData.get('organisation')?.toString() ?? undefined,
+    role: formData.get('role')?.toString() ?? '',
+    phone: formData.get('phone')?.toString() ?? undefined,
+    email: formData.get('email')?.toString() ?? undefined,
+    note: formData.get('note')?.toString() ?? undefined,
+  })
+  if (!parsed.success) {
+    return failure(L.errors.checkFields, parsed.error.flatten().fieldErrors)
+  }
+
+  const pick = await directoryPick(formData, 'LEGAL_CONTACT')
+  if (pick === 'invalid') return failure(L.errors.checkFields)
+  const { id, ...typed } = parsed.data
+  const values = {
+    ...typed,
+    ...(pick
+      ? {
+          organisation: pick.values.name,
+          role: typed.role || pick.values.profession,
+          phone: typed.phone ?? pick.values.phone,
+        }
+      : {}),
+    directoryEntryId: pick?.id ?? null,
+  }
+  try {
+    if (id) {
+      const owned = await db.query.clientLegalContact.findFirst({
+        where: and(eq(clientLegalContact.id, id), eq(clientLegalContact.residentId, me.id)),
+        columns: { id: true },
+      })
+      if (!owned) return failure(L.errors.notYours)
+      await db
+        .update(clientLegalContact)
+        .set({ ...values, ...PENDING_AGAIN })
+        .where(eq(clientLegalContact.id, id))
+    } else {
+      await db.insert(clientLegalContact).values({ ...values, residentId: me.id })
+    }
+  } catch (error) {
+    logger.errorWithCause('Saving client legal contact failed', error, { residentId: me.id })
+    return failure(L.errors.saveFailed)
+  }
+
+  await logAudit({
+    action: id ? 'UPDATE' : 'CREATE',
+    entity: AUDIT_ENTITY.LEGAL_CONTACT,
     entityId: id ?? me.id,
     reason: L.audit.selfEntered,
   })

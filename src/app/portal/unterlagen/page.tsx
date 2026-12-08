@@ -3,13 +3,14 @@ import type { Metadata } from 'next'
 import {
   db,
   clientHealthContact,
+  clientLegalContact,
   clientInsurance,
   clientPermit,
   directoryEntry,
   resident,
 } from '@/lib/db'
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
-import { HEALTH_CONTACT_KINDS, INSURANCE_KINDS } from '@/lib/config/directory'
+import { HEALTH_CONTACT_KINDS, INSURANCE_KINDS, LEGAL_CONTACT_KINDS } from '@/lib/config/directory'
 import { directoryKindLabel } from '@/lib/i18n/community-labels'
 
 import { ClientFactsBoard } from '@/components/portal/ClientFactsBoard'
@@ -43,7 +44,7 @@ export default async function PortalDocumentsPage() {
   })
   if (!me) return null
 
-  const [insurances, contacts, permit, directoryRows] = await Promise.all([
+  const [insurances, contacts, legalContacts, permit, directoryRows] = await Promise.all([
     db.query.clientInsurance.findMany({
       where: eq(clientInsurance.residentId, me.id),
       orderBy: [desc(clientInsurance.createdAt)],
@@ -52,6 +53,10 @@ export default async function PortalDocumentsPage() {
       where: eq(clientHealthContact.residentId, me.id),
       orderBy: [desc(clientHealthContact.createdAt)],
     }),
+    db.query.clientLegalContact.findMany({
+      where: eq(clientLegalContact.residentId, me.id),
+      orderBy: [desc(clientLegalContact.createdAt)],
+    }),
     db.query.clientPermit.findFirst({
       where: eq(clientPermit.residentId, me.id),
     }),
@@ -59,7 +64,11 @@ export default async function PortalDocumentsPage() {
     db.query.directoryEntry.findMany({
       where: and(
         eq(directoryEntry.active, true),
-        inArray(directoryEntry.kind, [...HEALTH_CONTACT_KINDS, ...INSURANCE_KINDS]),
+        inArray(directoryEntry.kind, [
+          ...HEALTH_CONTACT_KINDS,
+          ...INSURANCE_KINDS,
+          ...LEGAL_CONTACT_KINDS,
+        ]),
       ),
       columns: { id: true, kind: true, name: true, phone: true, address: true, town: true },
       orderBy: [asc(directoryEntry.name)],
@@ -74,6 +83,9 @@ export default async function PortalDocumentsPage() {
   })
   const healthOptions = directoryRows
     .filter((row) => (HEALTH_CONTACT_KINDS as readonly string[]).includes(row.kind))
+    .map(toOption)
+  const legalOptions = directoryRows
+    .filter((row) => (LEGAL_CONTACT_KINDS as readonly string[]).includes(row.kind))
     .map(toOption)
   const insurerOptions = directoryRows
     .filter((row) => (INSURANCE_KINDS as readonly string[]).includes(row.kind))
@@ -113,6 +125,14 @@ export default async function PortalDocumentsPage() {
           contactPhone: t('documents.contactPhone'),
           contactAddress: t('documents.contactAddress'),
           contactNote: t('documents.contactNote'),
+          legalContacts: t('documents.legalContacts'),
+          legalContactsEmpty: t('documents.legalContactsEmpty'),
+          legalContactsHint: t('documents.legalContactsHint'),
+          legalRole: t('documents.legalRole'),
+          legalRoleHint: t('documents.legalRoleHint'),
+          legalOrganisation: t('documents.legalOrganisation'),
+          contactEmail: t('documents.contactEmail'),
+          legalNoteHint: t('documents.legalNoteHint'),
           permit: t('documents.permit'),
           permitHint: t('documents.permitHint'),
           permitEmpty: t('documents.permitEmpty'),
@@ -135,6 +155,18 @@ export default async function PortalDocumentsPage() {
         }}
         healthOptions={healthOptions}
         insurerOptions={insurerOptions}
+        legalOptions={legalOptions}
+        legalContacts={legalContacts.map((row) => ({
+          id: row.id,
+          name: row.name,
+          organisation: row.organisation,
+          role: row.role,
+          phone: row.phone,
+          email: row.email,
+          note: row.note,
+          status: row.status,
+          staffNote: row.staffNote,
+        }))}
         insurances={insurances.map((row) => ({
           id: row.id,
           insurerName: row.insurerName,

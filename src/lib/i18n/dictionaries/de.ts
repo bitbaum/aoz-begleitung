@@ -1975,6 +1975,14 @@ export const de = {
   'whoHelps.empty': 'Für dieses Thema ist noch niemand eingetragen. Schreiben Sie dem Team:',
   'whoHelps.to': 'An',
   'whoHelps.property': 'Liegenschaft',
+  'documents.legalContacts': 'Rechtliche Ansprechpersonen',
+  'documents.legalContactsEmpty': 'Noch niemand eingetragen.',
+  'documents.legalContactsHint': 'Wer Sie rechtlich berät oder vertritt, zum Beispiel eine Anwältin oder eine Rechtsberatung. Nur wer — nicht worum es geht.',
+  'documents.legalRole': 'Funktion',
+  'documents.legalRoleHint': 'z. B. Anwältin, Rechtsberatung',
+  'documents.legalOrganisation': 'Organisation',
+  'documents.contactEmail': 'E-Mail',
+  'documents.legalNoteHint': 'Nur Praktisches, zum Beispiel Öffnungszeiten. Bitte nichts zu Ihrem Verfahren.',
 } as const
 
 /** The key set every dictionary is measured against. */

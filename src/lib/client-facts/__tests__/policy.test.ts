@@ -38,9 +38,10 @@ describe('per fact, not per person', () => {
     expect(mayReadFact('PERMIT', jobcoach)).toBe(true)
   })
 
-  it('does NOT give the Jobcoach the insurance or the doctors', () => {
+  it('does NOT give the Jobcoach the insurance, the doctors or the lawyers', () => {
     expect(mayReadFact('INSURANCE', jobcoach)).toBe(false)
     expect(mayReadFact('HEALTH_CONTACT', jobcoach)).toBe(false)
+    expect(mayReadFact('LEGAL_CONTACT', jobcoach)).toBe(false)
   })
 
   it('gives Betreuung and Sozialarbeit everything', () => {

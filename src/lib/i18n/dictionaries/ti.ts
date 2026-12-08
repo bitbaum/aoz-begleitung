@@ -218,4 +218,12 @@ export const ti: Dictionary = {
   'whoHelps.empty': 'ንዚ ኣርእስቲ ክሳብ ሕጂ ዝተመደበ ሰብ የለን። ናብ ጉጅለ ጽሓፍ፥',
   'whoHelps.to': 'ናብ',
   'whoHelps.property': 'ምምሕዳር ገዛ',
+  'documents.legalContacts': 'ሕጋዊ ተወከስቲ',
+  'documents.legalContactsEmpty': 'ክሳብ ሕጂ ዝተመዝገበ የለን።',
+  'documents.legalContactsHint': 'ሕጋዊ ምኽሪ ዝህበካ ወይ ዝውክለካ፡ ንኣብነት ጠበቓ ወይ ቤት ጽሕፈት ሕጋዊ ምኽሪ። መን ጥራይ — እንታይ ከም ዝኾነ ኣይኮነን።',
+  'documents.legalRole': 'ሓላፍነት',
+  'documents.legalRoleHint': 'ንኣብነት ጠበቓ፡ ሕጋዊ ምኽሪ',
+  'documents.legalOrganisation': 'ትካል',
+  'documents.contactEmail': 'ኢመይል',
+  'documents.legalNoteHint': 'ተግባራዊ ነገራት ጥራይ፡ ንኣብነት ሰዓታት ስራሕ። በጃኻ ብዛዕባ ጉዳይካ ዋላ ሓንቲ ኣይትጽሓፍ።',
 }

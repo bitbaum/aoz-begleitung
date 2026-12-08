@@ -222,4 +222,12 @@ export const fa: Dictionary = {
   'whoHelps.empty': 'هنوز کسی برای این موضوع تعیین نشده است. به تیم بنویسید:',
   'whoHelps.to': 'به',
   'whoHelps.property': 'مدیریت ساختمان',
+  'documents.legalContacts': 'افراد تماس حقوقی',
+  'documents.legalContactsEmpty': 'هنوز کسی ثبت نشده است.',
+  'documents.legalContactsHint': 'کسی که به شما مشاوره حقوقی می‌دهد یا وکالت شما را دارد، مثلاً یک وکیل یا دفتر مشاوره حقوقی. فقط چه کسی — نه موضوع پرونده.',
+  'documents.legalRole': 'سمت',
+  'documents.legalRoleHint': 'مثلاً وکیل، مشاوره حقوقی',
+  'documents.legalOrganisation': 'سازمان',
+  'documents.contactEmail': 'ایمیل',
+  'documents.legalNoteHint': 'فقط نکات عملی، مثلاً ساعات کاری. لطفاً چیزی درباره پرونده‌تان ننویسید.',
 }

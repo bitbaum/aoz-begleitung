@@ -1850,4 +1850,12 @@ export const ar: Dictionary = {
   'whoHelps.empty': 'لم يُعيَّن أحد لهذا الموضوع بعد. اكتب إلى الفريق:',
   'whoHelps.to': 'إلى',
   'whoHelps.property': 'إدارة العقار',
+  'documents.legalContacts': 'جهات الاتصال القانونية',
+  'documents.legalContactsEmpty': 'لم يُسجَّل أحد بعد.',
+  'documents.legalContactsHint': 'من يقدّم لك المشورة القانونية أو يمثّلك، مثل محامية أو مكتب استشارات قانونية. فقط من — وليس موضوع القضية.',
+  'documents.legalRole': 'الصفة',
+  'documents.legalRoleHint': 'مثلًا: محامية، استشارة قانونية',
+  'documents.legalOrganisation': 'الجهة',
+  'documents.contactEmail': 'البريد الإلكتروني',
+  'documents.legalNoteHint': 'معلومات عملية فقط، مثل أوقات العمل. من فضلك لا شيء عن قضيتك.',
 }

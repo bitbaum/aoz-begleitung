@@ -125,4 +125,12 @@ export const so: Dictionary = {
   'whoHelps.empty': 'Weli qof looma magacaabin mawduucan. U qor kooxda:',
   'whoHelps.to': 'Ku socota',
   'whoHelps.property': 'Maamulka guryaha',
+  'documents.legalContacts': 'Xiriirada sharciga',
+  'documents.legalContactsEmpty': 'Weli qofna lama gelin.',
+  'documents.legalContactsHint': 'Cidda kula talisa ama kuu matasha xagga sharciga, tusaale qareen ama xafiis talo sharci. Kaliya cidda — ma aha waxa ay ku saabsan tahay.',
+  'documents.legalRole': 'Doorka',
+  'documents.legalRoleHint': 'tusaale qareen, talo sharci',
+  'documents.legalOrganisation': "Hay'adda",
+  'documents.contactEmail': 'Iimayl',
+  'documents.legalNoteHint': 'Kaliya waxyaabo wax ku ool ah, tusaale saacadaha furitaanka. Fadlan waxba ha ka qorin kiiskaaga.',
 }
