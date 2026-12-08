@@ -54,9 +54,15 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         title={ACTIVITIES_ADMIN_LABELS.pageTitle}
         description={ACTIVITIES_ADMIN_LABELS.pageDescription}
         actions={
-          canWrite ? (
-            <ButtonLink href="/activities/new">{ACTIVITIES_ADMIN_LABELS.newAction}</ButtonLink>
-          ) : undefined
+          <>
+            {/* Where offers come from: the sources behind «Mehr entdecken». */}
+            <ButtonLink href="/activities/sources" variant="outline">
+              Freizeit-Quellen
+            </ButtonLink>
+            {canWrite ? (
+              <ButtonLink href="/activities/new">{ACTIVITIES_ADMIN_LABELS.newAction}</ButtonLink>
+            ) : null}
+          </>
         }
       />
 

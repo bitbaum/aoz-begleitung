@@ -1994,6 +1994,20 @@ export const de = {
   'roommate.work': 'Arbeit & Können',
   'profile.career.shareHousematesLabel': 'Meine Mitbewohner*innen dürfen meinen Titel und meine Fähigkeiten sehen',
   'profile.career.shareHousematesHint': 'Nur Titel und Fähigkeiten, nie Lebenslauf oder Ziele. Standard: aus.',
+  'freizeit.kulturlegiTitle': 'KulturLegi: günstiger zu Kultur, Sport und Kursen',
+  'freizeit.kulturlegiBody': 'Mit wenig Einkommen erhalten Sie mit der KulturLegi 30 bis 70 Prozent Rabatt — Museen, Schwimmbad, Kurse und vieles mehr. Fragen Sie Ihr Team, wenn Sie Hilfe beim Antrag möchten.',
+  'freizeit.kulturlegiCta': 'Zur KulturLegi',
+  'freizeit.discoverTitle': 'Mehr entdecken',
+  'freizeit.discoverIntro': 'Hier finden Sie noch mehr Angebote in Zürich. Die Seiten öffnen sich in einem neuen Fenster.',
+  'freizeit.source.maps': 'Günstige Kultur und Freizeit, in vielen Sprachen.',
+  'freizeit.source.unbezahlbar': 'Kostenlose Angebote in der Stadt Zürich.',
+  'freizeit.source.localcities': 'Was in Ihrem Quartier und Ihrer Gemeinde los ist.',
+  'freizeit.source.gz': 'Treffpunkte im Quartier: Kurse, Werkstätten, Cafés.',
+  'freizeit.source.pbz': 'Bibliotheken: Bücher, Lernen, Veranstaltungen, gratis Internet.',
+  'freizeit.source.sport': 'Sport in der Stadt, auch für Kinder.',
+  'freizeit.source.deutsch': 'Deutschkurse in Zürich finden.',
+  'freizeit.source.oja': 'Treffs und Angebote für Jugendliche.',
+  'freizeit.source.tandem': 'Freiwillige treffen und zusammen Deutsch üben.',
 } as const
 
 /** The key set every dictionary is measured against. */

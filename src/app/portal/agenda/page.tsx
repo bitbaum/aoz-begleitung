@@ -21,6 +21,7 @@ import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/
 import { AGENDA_PATH, AGENDA_WHERE, type AgendaWhere } from '@/lib/config/agenda'
 import { HouseEventCard, HouseEventCreate } from '@/components/portal/agenda/HouseEvents'
 import { ActivityCard, ActivitySuggest } from '@/components/portal/agenda/CityActivities'
+import { FreizeitDiscover } from '@/components/portal/agenda/FreizeitDiscover'
 import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -266,6 +267,8 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
           ))}
         </section>
       ) : null}
+
+      {showCity ? <FreizeitDiscover t={t} /> : null}
 
       {showCity ? <ActivitySuggest t={t} /> : null}
 

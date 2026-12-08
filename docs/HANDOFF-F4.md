@@ -2,7 +2,7 @@
 
 created_date: 2026-12-08
 last_modified_date: 2026-12-08
-last_modified_summary: Steps 1–5 done.
+last_modified_summary: Steps 1–6 done.
 
 Branch `feat/aoz-f4-portal`, based on `feat/aoz-polish` @ `1eb1477a`.
 The overall handoff is `docs/HANDOFF.md` on `feat/aoz-polish`; this file
@@ -117,13 +117,22 @@ covers only this stream. Public repo: roles, never names.
   it at `/portal/team/[staffId]` — only for someone on their own team (else
   404); helper names in «Wer hilft» link there.
 
+### Step 6 — Freizeit sources and KulturLegi
+
+- `src/lib/config/freizeit-sources.ts`: the sources (MAPS Züri Agenda, Zürich
+  unbezahlbar, Localcities, GZ, PBZ, Sportamt, Deutschkurse, OJA, AOZ Tandem)
+  with homepage URL, topic and the feed finding; `KULTURLEGI`. Homepages only
+  — deep links were not verified; check them before the pilot.
+- Portal: `components/portal/agenda/FreizeitDiscover.tsx` on `/portal/agenda`
+  (city or all): a prominent KulturLegi card, then «Mehr entdecken» cards with
+  one line per source in the reader's language (`freizeit.*` keys, 11 locales).
+- Staff: `/activities/sources` (German, `activities:read`), linked from the
+  activities page header («Freizeit-Quellen»).
+- Not done (optional): sources as DirectoryEntry rows. No per-source
+  auto-publish setting: there are no adapters to publish from.
+
 ## Next steps, in order
 
-6. Freizeit sources and KulturLegi:
-   - config plus a staff page;
-   - «Mehr entdecken» cards in the reader's language;
-   - a prominent KulturLegi card;
-   - optionally the sources as DirectoryEntry rows.
 7. Matching and weekly digest:
    - a pure engine in `src/lib/match/` (weighted factors, unknown never
      penalised, reasons on every result; no DB or Next imports);
@@ -150,7 +159,8 @@ Planned schema (all additive; do not generate a migration here — the
 integrator generates one after merging into `feat/aoz-polish`):
 - Resident: `interests text[]`
 - Activity: `sourceId`, `externalId` (unique pair), `audiences text[]`
-- New tables: `ActivityRecommendation`, and a per-source auto-publish setting
+- New table: `ActivityRecommendation` (step 8). A per-source auto-publish
+  setting only once a source has a feed and an adapter.
 
 ## Feed research (checked against the live sites, 2026-12-08)
 
