@@ -19,10 +19,14 @@ import {
   MARKETPLACE_CATEGORY_LABEL_KEYS,
   MARKETPLACE_CATEGORY_VALUES,
   MARKETPLACE_NATURE_LABEL_KEYS,
+  MARKETPLACE_REACH_LABEL_KEYS,
+  MARKETPLACE_REACH_VALUES,
+  MARKETPLACE_REPORT_REASONS,
+  MARKETPLACE_REPORT_REASON_LABEL_KEYS,
   natureOfKind,
   type MarketplaceNature,
 } from '@/lib/config/marketplace'
-import type { MarketplacePostKind } from '@/lib/db'
+import type { MarketplacePostKind, MarketplaceReach } from '@/lib/db'
 
 const kindLabels = Object.fromEntries(
   MARKETPLACE_KIND_VALUES.map((kind) => [kind, de[MARKETPLACE_KINDS[kind].labelKey]]),
@@ -42,10 +46,21 @@ const natureLabels = Object.fromEntries(
   ]),
 ) as Record<MarketplaceNature, string>
 
+const reachLabels = Object.fromEntries(
+  MARKETPLACE_REACH_VALUES.map((reach) => [reach, de[MARKETPLACE_REACH_LABEL_KEYS[reach]]]),
+) as Record<MarketplaceReach, string>
+
+const reportReasonLabels = Object.fromEntries(
+  MARKETPLACE_REPORT_REASONS.map((reason) => [
+    reason,
+    de[MARKETPLACE_REPORT_REASON_LABEL_KEYS[reason]],
+  ]),
+) as Record<string, string>
+
 export const MARKETPLACE_ADMIN_LABELS = {
   pageTitle: 'Marktplatz',
   pageDescription:
-    'Sachen und Hilfe unter Klient*innen — verschenken, verleihen, suchen, helfen. Moderation für alle Einheiten.',
+    'Sachen und Hilfe unter Klient*innen — verschenken, tauschen, verkaufen, verleihen, suchen, helfen. Gemeldete Inserate stehen oben.',
   emptyTitle: 'Noch keine Meldungen.',
   hide: 'Ausblenden',
   unhide: 'Wieder einblenden',
@@ -55,6 +70,20 @@ export const MARKETPLACE_ADMIN_LABELS = {
   postedBy: 'Von',
   claimedBy: 'Übernommen von',
   unit: 'Einheit',
+  reach: reachLabels,
+  reachLabel: 'Sichtbar für',
+  price: 'Preis',
+  priceOnRequest: 'Preis nach Absprache',
+  free: 'Gratis',
+  swapWish: 'Im Tausch gewünscht',
+  expired: 'Abgelaufen',
+  photoAlt: 'Foto zum Inserat',
+  reportsTitle: 'Meldungen',
+  openReports: (count: number) => (count === 1 ? '1 offene Meldung' : `${count} offene Meldungen`),
+  reportReason: reportReasonLabels,
+  reportResolved: 'erledigt',
+  dismissReports: 'Meldungen erledigt',
+  hiddenReasonShown: 'Grund',
   kind: kindLabels,
   category: categoryLabels,
   nature: natureLabels,

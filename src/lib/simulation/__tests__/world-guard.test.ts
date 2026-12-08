@@ -5,7 +5,7 @@
  * "Person-linked" is derived, not listed: a table is protected when it IS a
  * resident, unit or volunteer, or when it carries a `residentId`,
  * `housingUnitId`, `placementId`, `applicationId`, `inspectionId`, `tandemId`,
- * `volunteerId` or `requestId` column. A new table with such a column is
+ * `volunteerId`, `requestId`, `postId`, `postedById` or `reporterId` column. A new table with such a column is
  * protected the day it lands.
  *
  * A file "reads" a protected table when it queries it directly
@@ -32,6 +32,10 @@ const LINK_COLUMNS = [
   'volunteerId',
   'requestId',
   'subjectResidentId',
+  // S6 marketplace: photos and reports hang off a post, a post off its poster.
+  'postId',
+  'postedById',
+  'reporterId',
 ]
 const ALWAYS_PROTECTED = ['resident', 'housingUnit', 'tandemVolunteer']
 
@@ -162,6 +166,8 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/portal/residents/[id]/photo/route.ts':
     'only housemates of the caller’s own flat (same world by construction)',
   'src/app/api/portal/rules/route.ts': 'the caller’s own household only',
+  'src/app/api/portal/marketplace/posts/[id]/photos/route.ts':
+    'only the poster’s own post (postedById = the caller)',
   'src/app/api/portal/satisfaction/route.ts': 'the caller’s own resident row only',
   'src/app/api/portal/settlements/route.ts': 'the caller’s own household only',
   'src/app/api/auth/household/route.ts': 'the caller’s own household only',
@@ -198,6 +204,9 @@ describe('two worlds — every person-linked surface applies the world filter', 
       'incident',
       'maintenanceRequest',
       'tandemVolunteer',
+      'marketplacePost',
+      'marketplacePhoto',
+      'marketplaceReport',
     ]) {
       expect(tables).toContain(name)
     }

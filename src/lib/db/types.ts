@@ -436,8 +436,17 @@ export const MarketplacePostKind = Object.freeze({
   WANTED: 'WANTED',
   OFFER_HELP: 'OFFER_HELP',
   NEED_HELP: 'NEED_HELP',
+  SELL: 'SELL',
+  SWAP: 'SWAP',
 } as const) satisfies Record<string, (typeof s.marketplacePostKind.enumValues)[number]>
 export type MarketplacePostKind = (typeof MarketplacePostKind)[keyof typeof MarketplacePostKind]
+
+export const MarketplaceReach = Object.freeze({
+  UNIT: 'UNIT',
+  BUILDING: 'BUILDING',
+  ORGANISATION: 'ORGANISATION',
+} as const) satisfies Record<string, (typeof s.marketplaceReach.enumValues)[number]>
+export type MarketplaceReach = (typeof MarketplaceReach)[keyof typeof MarketplaceReach]
 
 export const MarketplacePostStatus = Object.freeze({
   OPEN: 'OPEN',

@@ -22,6 +22,7 @@ import { simulateCore } from './core'
 import { housingOpsResetSteps, simulateHousingOps } from './housing-ops'
 import { platformResetSteps } from './platform'
 import { runSteps, type ResetStep } from './reset'
+import { resetMarketplaceSimulation, simulateMarketplace } from './marketplace'
 
 export type {
   Rng,
@@ -83,6 +84,7 @@ export const SIMULATION_MODULES: SimulationModule[] = [
       )
     },
   },
+  { name: 'marketplace', run: simulateMarketplace },
 ]
 
 /**
@@ -106,6 +108,11 @@ export const SIMULATION_STREAM_RESETS: {
  * every table another stream added that points at them — always through
  * `isSimulated = true`, never an id prefix alone.
  */
-export const SIMULATION_RESET_HOOKS: SimulationResetHook[] = SIMULATION_STREAM_RESETS.map(
-  (stream) => ({ name: stream.name, run: (db) => runSteps(stream.steps(db)) }),
-)
+export const SIMULATION_RESET_HOOKS: SimulationResetHook[] = [
+  ...SIMULATION_STREAM_RESETS.map((stream) => ({
+    name: stream.name,
+    run: (db: SimulationDb) => runSteps(stream.steps(db)),
+  })),
+  // S6 marketplace brings its own hook (posts, photos, reports of simulated residents).
+  { name: 'marketplace', run: resetMarketplaceSimulation },
+]

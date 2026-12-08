@@ -7,6 +7,7 @@
  */
 import { relations } from 'drizzle-orm/relations'
 import { residentClaimInvite } from './schema-platform'
+import { marketplacePhoto, marketplaceReport } from './schema-marketplace'
 import {
   account,
   activity,
@@ -947,4 +948,30 @@ export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
 
 export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({
   tandem: one(s4Tandem, { fields: [s4TandemMeeting.tandemId], references: [s4Tandem.id] }),
+}))
+
+// ── S6 marketplace ── photos and reports (schema-marketplace.ts). drizzle merges
+// a second relations() block into MarketplacePost's existing one, so the
+// original block above stays untouched.
+export const marketplacePostGalleryRelations = relations(marketplacePost, ({ many }) => ({
+  photos: many(marketplacePhoto),
+  reports: many(marketplaceReport),
+}))
+
+export const marketplacePhotoRelations = relations(marketplacePhoto, ({ one }) => ({
+  post: one(marketplacePost, {
+    fields: [marketplacePhoto.postId],
+    references: [marketplacePost.id],
+  }),
+}))
+
+export const marketplaceReportRelations = relations(marketplaceReport, ({ one }) => ({
+  post: one(marketplacePost, {
+    fields: [marketplaceReport.postId],
+    references: [marketplacePost.id],
+  }),
+  reporter: one(resident, {
+    fields: [marketplaceReport.reporterId],
+    references: [resident.id],
+  }),
 }))
