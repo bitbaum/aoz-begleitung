@@ -1181,7 +1181,7 @@ export const uk: Dictionary = {
     'Спочатку збережіть дані — резюме створюється зі збереженого профілю.',
   'profile.career.cvEmptyNote': 'Порожні розділи не з’являються в резюме. Нічого не додається.',
   'profile.career.cvPdfFontNote':
-    'Деякі записи містять символи, які файл не може показати. Напишіть їх латиницею або оберіть інший формат.',
+    'Деякі записи написані письмом, яке файл ще не може показати. Оберіть інший формат.',
   'profile.career.cvFilesTitle': 'Ваші файли резюме',
   'profile.career.cvFilesHint': 'Завантажте резюме, яке у Вас уже є.',
   'profile.career.cvFilesEmpty': 'Файлів ще немає.',
@@ -1672,8 +1672,6 @@ export const uk: Dictionary = {
   'board.filterClear': 'Скинути фільтри',
   'board.filterNoResults': 'Жодне місце не відповідає Вашим фільтрам.',
   'board.foundCta': 'Я щось знайшов/знайшла',
-  'board.foundCtaHint':
-    'Ви самі побачили роботу чи місце? Повідомте тут. Ваша команда перевірить – тоді його побачать і інші.',
   'board.foundTitle': 'Я щось знайшов/знайшла',
   'board.foundLead':
     'Надішліть посилання, текст або фото оголошення. Ваша команда перевірить місце. Якщо воно підходить, його побачать усі тут – без Вашого імені.',
@@ -1738,4 +1736,24 @@ export const uk: Dictionary = {
   'events.cancelConfirmTitle': 'Скасувати подію?',
   'events.cancelConfirm': 'Ті, хто погодився прийти, побачать подію як скасовану.',
   'events.keep': 'Не скасовувати',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Фільтри',
+  'listFilter.search': 'Шукати',
+  'listFilter.apply': 'Застосувати',
+  'listFilter.clearAll': 'Скинути всі фільтри',
+  'listFilter.remove': 'Прибрати фільтр',
+  'listFilter.more': 'Більше фільтрів',
+  'listFilter.results': 'Знайдено',
+  'listFilter.category': 'Категорія',
+  'listFilter.show': 'Показати',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Будь ласка, заповніть це поле.',
+  'validation.choose': 'Будь ласка, виберіть варіант зі списку.',
+  'validation.check': 'Будь ласка, позначте це поле, щоб продовжити.',
+  'validation.email': 'Будь ласка, введіть правильну адресу електронної пошти.',
+  'validation.format': 'Будь ласка, перевірте, що ви написали в цьому полі.',
+  'validation.tooShort': 'Будь ласка, напишіть щонайменше «0» символів.',
+  'validation.tooLong': 'Будь ласка, напишіть не більше «0» символів.',
+  'validation.min': 'Значення має бути щонайменше «0».',
+  'validation.max': 'Значення має бути не більше «0».',
 }

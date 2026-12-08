@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+/**
+ * Browsers request /favicon.ico whatever the page's <link rel=icon> says, and
+ * it was a 404 on every page load until 2026-12-08. The .ico and the two SVG
+ * icons cannot read a CSS variable, so this pins them to the brand token they
+ * were drawn from: re-theme globals.css and this fails until they follow.
+ */
+const root = path.resolve(__dirname, '../../..')
+const read = (p: string) => readFileSync(path.join(root, p))
+
+function brandPrimary(): [number, number, number] {
+  const css = read('src/app/globals.css').toString()
+  const m = css.match(/--color-brand-primary:\s*(\d+)\s+(\d+)\s+(\d+);/)
+  if (!m) throw new Error('--color-brand-primary not found')
+  return [Number(m[1]), Number(m[2]), Number(m[3])]
+}
+
+const hex = (rgb: number[]) => '#' + rgb.map((n) => n.toString(16).padStart(2, '0')).join('')
+
+describe('favicon', () => {
+  it('ships /favicon.ico as a real icon file with a 32px image', () => {
+    const ico = read('public/favicon.ico')
+    // ICONDIR: reserved 0, type 1 (icon), count >= 1
+    expect(ico.readUInt16LE(0)).toBe(0)
+    expect(ico.readUInt16LE(2)).toBe(1)
+    const count = ico.readUInt16LE(4)
+    const widths = Array.from({ length: count }, (_, i) => ico[6 + i * 16] || 256)
+    expect(widths).toContain(32)
+  })
+
+  it('draws the SVG icons in the brand-primary token', () => {
+    const colour = hex(brandPrimary()).toLowerCase()
+    for (const file of ['public/icon.svg', 'public/favicon.svg']) {
+      const fill = read(file)
+        .toString()
+        .match(/<rect[^>]*fill="(#[0-9a-fA-F]{6})"/)?.[1]
+      expect(fill?.toLowerCase(), file).toBe(colour)
+    }
+  })
+})

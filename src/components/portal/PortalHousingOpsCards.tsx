@@ -34,7 +34,7 @@ export function PortalVisitNoticeCard({
             <dl className="space-y-1">
               <div>
                 <dt className="inline font-medium text-ui-text">{labels.when}</dt>{' '}
-                <dd className="numeric inline text-ui-text">{visit.when}</dd>
+                <dd className="inline text-ui-text">{visit.when}</dd>
               </div>
               <div>
                 <dt className="inline font-medium text-ui-text">{labels.who}</dt>{' '}

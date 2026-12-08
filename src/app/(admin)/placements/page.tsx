@@ -22,7 +22,8 @@ import { PlacementCheckInStatus } from '@/components/placements/PlacementCheckIn
 export const metadata: Metadata = { title: 'Platzierungen' }
 import { daysSinceCeil, getStatusBadgeClass, formatDate } from '@/lib/utils'
 import { StatCard } from '@/components/ui/Card'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
 import { residentIdInWorld } from '@/lib/simulation/world'
@@ -36,18 +37,25 @@ import {
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{ status?: string; q?: string; overdue?: string; conflicts?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([
+  { key: 'status', options: ['active', 'ended', 'all'] },
+  { key: 'overdue', kind: 'flag' },
+  { key: 'conflicts', kind: 'flag' },
+])
 
 export default async function PlacementsListPage({ searchParams }: Props) {
   const params = await searchParams
   const viewer = await requirePermission('placements:read')
   // A placement belongs to its resident's world; list and counters keep to the viewer's.
   const inWorld = residentIdInWorld(viewer, placement.residentId)
-  const statusFilter = params.status || 'active'
-  const query = (params.q || '').trim().toLowerCase()
-  const overdueOnly = params.overdue === '1'
-  const conflictsOnly = params.conflicts === '1'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const statusFilter = chosen(listQuery, 'status') ?? 'active'
+  const query = listQuery.q.toLowerCase()
+  const overdueOnly = chosen(listQuery, 'overdue') === '1'
+  const conflictsOnly = chosen(listQuery, 'conflicts') === '1'
 
   const [placements, statusGroups, avgSatisfactionAgg, conflictEndsCount] = await Promise.all([
     db.query.placement.findMany({
@@ -150,6 +158,37 @@ export default async function PlacementsListPage({ searchParams }: Props) {
     return matchesQuery && matchesOverdue && matchesConflicts
   })
   const hasActiveFilters = Boolean(query || overdueOnly || conflictsOnly)
+  const filterView = listkitFilterBar({
+    path: '/placements',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    search: { label: 'Suche', placeholder: PLACEMENT_LIST_LABELS.searchPlaceholder },
+    facets: [
+      {
+        key: 'status',
+        label: 'Status',
+        implicit: 'active',
+        options: [
+          { value: 'active', label: UI_LABELS.active, count: stats.active },
+          { value: 'ended', label: UI_LABELS.ended, count: stats.ended },
+          { value: 'all', label: UI_LABELS.all, count: stats.total },
+        ],
+      },
+      {
+        key: 'overdue',
+        label: PLACEMENT_LIST_LABELS.filterOverdue,
+        display: 'toggle',
+        options: [{ value: '1', label: PLACEMENT_LIST_LABELS.filterOverdue }],
+      },
+      {
+        key: 'conflicts',
+        label: PLACEMENT_LIST_LABELS.filterConflicts,
+        display: 'toggle',
+        options: [{ value: '1', label: PLACEMENT_LIST_LABELS.filterConflicts }],
+      },
+    ],
+  })
 
   return (
     <div>
@@ -172,39 +211,6 @@ export default async function PlacementsListPage({ searchParams }: Props) {
         />
       </div>
 
-      {/* Search & Quick Filters */}
-      <form className="mb-4 p-3 sm:p-4 bg-ui-subtle rounded-lg border border-ui-border">
-        <input type="hidden" name="status" value={statusFilter} />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input
-            type="search"
-            name="q"
-            defaultValue={params.q || ''}
-            placeholder={PLACEMENT_LIST_LABELS.searchPlaceholder}
-            className="input md:col-span-2"
-          />
-          <label className="flex items-center gap-2 text-sm text-ui-muted">
-            <input type="checkbox" name="overdue" value="1" defaultChecked={overdueOnly} />
-            {PLACEMENT_LIST_LABELS.filterOverdue}
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ui-muted">
-            <input type="checkbox" name="conflicts" value="1" defaultChecked={conflictsOnly} />
-            {PLACEMENT_LIST_LABELS.filterConflicts}
-          </label>
-        </div>
-        <div className="mt-3 flex items-center gap-2">
-          <button type="submit" className="btn-outline text-sm">
-            {PLACEMENT_LIST_LABELS.filterApply}
-          </button>
-          <Link
-            href={`/placements?status=${statusFilter}`}
-            className="inline-flex items-center min-h-[44px] px-1 text-sm text-ui-muted hover:text-ui-muted"
-          >
-            {PLACEMENT_LIST_LABELS.filterReset}
-          </Link>
-        </div>
-      </form>
-
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         <StatCard label={UI_LABELS.active} value={stats.active} />
@@ -224,29 +230,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
         />
       </div>
 
-      {/* Tabs */}
-      <div className="mb-6">
-        <TabLinkGroup label={UI_LABELS.filterNav} variant="underline">
-          <TabLink
-            href="/placements?status=active"
-            label={UI_LABELS.active}
-            count={stats.active}
-            active={statusFilter === 'active'}
-          />
-          <TabLink
-            href="/placements?status=ended"
-            label={UI_LABELS.ended}
-            count={stats.ended}
-            active={statusFilter === 'ended'}
-          />
-          <TabLink
-            href="/placements?status=all"
-            label={UI_LABELS.all}
-            count={stats.total}
-            active={statusFilter === 'all'}
-          />
-        </TabLinkGroup>
-      </div>
+      <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />
 
       {/* Placements List */}
       {filteredPlacements.length === 0 ? (
@@ -262,7 +246,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             {hasActiveFilters ? (
-              <Link href={`/placements?status=${statusFilter}`} className="btn-outline">
+              <Link href={filterView.clearHref ?? '/placements'} className="btn-outline">
                 {PLACEMENT_LIST_LABELS.filterReset}
               </Link>
             ) : null}

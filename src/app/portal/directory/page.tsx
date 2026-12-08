@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { asc, eq } from 'drizzle-orm'
 import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react'
 import { PageHeader, EmptyState } from '@/components/ui/Page'
@@ -9,13 +8,14 @@ import {
   COMMUNITY_LANGUAGES,
   COMMUNITY_LANGUAGE_ENDONYMS,
   isCommunityLanguage,
-  isDirectoryKind,
 } from '@/lib/config/directory'
 import { entryAttributes, filterDirectory } from '@/lib/directory/entries'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { directoryKindLabel } from '@/lib/i18n/community-labels'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { searchText } from '@/lib/search/text-search'
+import { FilterBar, filterBarLabels } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,8 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Props = {
-  searchParams: Promise<{ kind?: string; lang?: string; newPatients?: string; q?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([
+  { key: 'kind', options: CLIENT_VISIBLE_KINDS },
+  { key: 'lang', options: COMMUNITY_LANGUAGES },
+  { key: 'newPatients', kind: 'flag' },
+])
 
 /**
  * Wichtige Adressen (B12) — read-only. City offices, doctors who take new
@@ -38,12 +44,10 @@ export default async function PortalDirectoryPage({ searchParams }: Props) {
   const params = await searchParams
   const { t } = await getRequestTranslator()
 
-  const kind =
-    params.kind && isDirectoryKind(params.kind) && CLIENT_VISIBLE_KINDS.includes(params.kind)
-      ? params.kind
-      : undefined
-  const language = params.lang && isCommunityLanguage(params.lang) ? params.lang : undefined
-  const newPatients = params.newPatients === '1'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const kind = chosen(listQuery, 'kind') as (typeof CLIENT_VISIBLE_KINDS)[number] | undefined
+  const language = chosen(listQuery, 'lang') as (typeof COMMUNITY_LANGUAGES)[number] | undefined
+  const newPatients = chosen(listQuery, 'newPatients') === '1'
 
   const rows = await db.query.directoryEntry.findMany({
     where: eq(directoryEntry.active, true),
@@ -51,11 +55,46 @@ export default async function PortalDirectoryPage({ searchParams }: Props) {
     orderBy: [asc(directoryEntry.name)],
   })
   const filtered = filterDirectory(rows, { kind, language, newPatients, audience: 'client' })
-  const entries = searchText(filtered, params.q, [
+  const entries = searchText(filtered, listQuery.q, [
     { name: 'name', get: (row) => row.name },
     { name: 'town', get: (row) => row.town ?? '' },
   ])
-  const filtering = Boolean(kind || language || newPatients || params.q)
+  const filtering = Boolean(kind || language || newPatients || listQuery.q)
+  const labels = filterBarLabels(t)
+  const filterView = listkitFilterBar({
+    path: '/portal/directory',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    search: { label: t('directory.search') },
+    facets: [
+      {
+        key: 'kind',
+        label: t('directory.kindFilter'),
+        anyLabel: t('directory.allKinds'),
+        options: CLIENT_VISIBLE_KINDS.map((id) => ({
+          value: id,
+          label: directoryKindLabel(t, id),
+        })),
+      },
+      {
+        key: 'lang',
+        label: t('directory.languageFilter'),
+        display: 'select',
+        anyLabel: t('directory.allLanguages'),
+        options: COMMUNITY_LANGUAGES.map((code) => ({
+          value: code,
+          label: COMMUNITY_LANGUAGE_ENDONYMS[code],
+        })),
+      },
+      {
+        key: 'newPatients',
+        label: t('directory.newPatientsOnly'),
+        display: 'toggle',
+        options: [{ value: '1', label: t('directory.newPatientsOnly') }],
+      },
+    ],
+  })
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -68,57 +107,12 @@ export default async function PortalDirectoryPage({ searchParams }: Props) {
         />
       </div>
 
-      <form method="get" className="card mb-6 grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm">
-          <span className="text-ui-muted">{t('directory.kindFilter')}</span>
-          <select name="kind" defaultValue={kind ?? ''} className="input min-h-[44px] w-full">
-            <option value="">{t('directory.allKinds')}</option>
-            {CLIENT_VISIBLE_KINDS.map((id) => (
-              <option key={id} value={id}>
-                {directoryKindLabel(t, id)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="text-ui-muted">{t('directory.languageFilter')}</span>
-          <select name="lang" defaultValue={language ?? ''} className="input min-h-[44px] w-full">
-            <option value="">{t('directory.allLanguages')}</option>
-            {COMMUNITY_LANGUAGES.map((code) => (
-              <option key={code} value={code}>
-                {COMMUNITY_LANGUAGE_ENDONYMS[code]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm sm:col-span-2">
-          <span className="text-ui-muted">{t('directory.search')}</span>
-          <input name="q" defaultValue={params.q ?? ''} className="input min-h-[44px] w-full" />
-        </label>
-        <label className="inline-flex min-h-[44px] items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="newPatients"
-            value="1"
-            defaultChecked={newPatients}
-            className="h-4 w-4 accent-brand-primary"
-          />
-          {t('directory.newPatientsOnly')}
-        </label>
-        <div className="flex items-center justify-end gap-2">
-          {filtering ? (
-            <Link
-              href="/portal/directory"
-              className="btn-ghost min-h-[44px] inline-flex items-center"
-            >
-              {t('empty.clearFilters')}
-            </Link>
-          ) : null}
-          <button type="submit" className="btn-primary min-h-[44px]">
-            {t('directory.apply')}
-          </button>
-        </div>
-      </form>
+      <FilterBar
+        className="mb-6"
+        labels={labels}
+        view={filterView}
+        result={`${labels.results}: ${entries.length}`}
+      />
 
       {entries.length === 0 ? (
         <EmptyState title={filtering ? t('empty.filtered') : t('directory.empty')} />

@@ -1,5 +1,20 @@
-import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
-import type { CvModel, CvSection } from './cv-model'
+import path from 'node:path'
+import {
+  Document,
+  Font,
+  Image,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+  renderToBuffer,
+  type Styles,
+} from '@react-pdf/renderer'
+import type { ReactNode } from 'react'
+
+/** One react-pdf style object (the package names the map, not the entry). */
+type Style = Styles[string]
+import { textDirection, type CvModel, type CvSection } from './cv-model'
 import { PRINT_COLORS } from './print-tokens'
 
 /**
@@ -12,25 +27,72 @@ import { PRINT_COLORS } from './print-tokens'
 
 const { ink: INK, muted: MUTED, rule: RULE } = PRINT_COLORS
 
+/*
+ * Fonts: Noto Sans (Latin incl. Turkish/Polish/Croatian, Cyrillic, Greek),
+ * Noto Sans Arabic (Arabic, Persian, Dari, Pashto) and Noto Sans Ethiopic
+ * (Tigrinya, Amharic) — static TTFs under the SIL OFL (`fonts/OFL.txt`),
+ * vendored from notofonts.github.io. Server-only: `next.config.js` traces the
+ * folder into the CV route's standalone bundle.
+ *
+ * The family is a STACK: react-pdf's font substitution walks it per code
+ * point and uses the first font that has the glyph, so one line may mix
+ * scripts ("Elektriker — الكهربائي") and each run gets its own font. Only the
+ * glyphs used are embedded (react-pdf subsets), so the PDF stays small.
+ */
+const FONT_DIR = path.join(process.cwd(), 'src/lib/career/fonts')
+export const CV_FONT_STACK = ['NotoSans', 'NotoSansArabic', 'NotoSansEthiopic']
+
+function registerFonts() {
+  const registered = Font.getRegisteredFontFamilies()
+  for (const [family, file] of [
+    ['NotoSans', 'NotoSans'],
+    ['NotoSansArabic', 'NotoSansArabic'],
+    ['NotoSansEthiopic', 'NotoSansEthiopic'],
+  ] as const) {
+    if (registered.includes(family)) continue
+    Font.register({
+      family,
+      fonts: [
+        { src: path.join(FONT_DIR, `${file}-Regular.ttf`), fontWeight: 400 },
+        { src: path.join(FONT_DIR, `${file}-Bold.ttf`), fontWeight: 700 },
+      ],
+    })
+  }
+}
+registerFonts()
+
+/**
+ * Text that lays itself out right-to-left when its first strong letter is
+ * RTL (Arabic). react-pdf runs the Unicode bidi algorithm inside the line;
+ * `direction` sets the paragraph level and the default alignment.
+ */
+function P({ style, children }: { style?: Style; children: ReactNode }) {
+  const text = typeof children === 'string' ? children : ''
+  const rtl = textDirection(text) === 'rtl'
+  return (
+    <Text style={rtl ? { ...style, direction: 'rtl', textAlign: 'right' } : style}>{children}</Text>
+  )
+}
+
 const styles = StyleSheet.create({
   page: {
     paddingTop: 48,
     paddingBottom: 48,
     paddingHorizontal: 52,
-    fontFamily: 'Helvetica',
+    fontFamily: CV_FONT_STACK,
     fontSize: 10,
     lineHeight: 1.4,
     color: INK,
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   headerText: { flexGrow: 1, flexShrink: 1, paddingRight: 16 },
-  name: { fontFamily: 'Helvetica-Bold', fontSize: 22, marginBottom: 4 },
+  name: { fontWeight: 700, fontSize: 22, marginBottom: 4 },
   headline: { fontSize: 12, marginBottom: 6 },
   contact: { fontSize: 9.5, color: MUTED },
   photo: { width: 84, height: 84, objectFit: 'cover' },
   section: { marginTop: 14 },
   sectionTitle: {
-    fontFamily: 'Helvetica-Bold',
+    fontWeight: 700,
     fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -42,7 +104,7 @@ const styles = StyleSheet.create({
   entry: { flexDirection: 'row', marginBottom: 7 },
   period: { width: 110, color: MUTED, fontSize: 9.5 },
   entryBody: { flexGrow: 1, flexShrink: 1 },
-  entryTitle: { fontFamily: 'Helvetica-Bold' },
+  entryTitle: { fontWeight: 700 },
   entrySub: { color: MUTED },
   row: { flexDirection: 'row', marginBottom: 3 },
   rowLabel: { width: 110 },
@@ -54,22 +116,22 @@ function SectionView({ section }: { section: CvSection }) {
       <Text style={styles.sectionTitle} minPresenceAhead={40}>
         {section.title}
       </Text>
-      {section.text ? <Text>{section.text}</Text> : null}
+      {section.text ? <P>{section.text}</P> : null}
       {section.entries?.map((entry, index) => (
         <View key={index} style={styles.entry} wrap={false}>
           <Text style={styles.period}>{entry.period ?? ''}</Text>
           <View style={styles.entryBody}>
-            <Text style={styles.entryTitle}>{entry.title}</Text>
-            {entry.subtitle ? <Text style={styles.entrySub}>{entry.subtitle}</Text> : null}
-            {entry.note ? <Text style={styles.entrySub}>{entry.note}</Text> : null}
-            {entry.description ? <Text>{entry.description}</Text> : null}
+            <P style={styles.entryTitle}>{entry.title}</P>
+            {entry.subtitle ? <P style={styles.entrySub}>{entry.subtitle}</P> : null}
+            {entry.note ? <P style={styles.entrySub}>{entry.note}</P> : null}
+            {entry.description ? <P>{entry.description}</P> : null}
           </View>
         </View>
       ))}
       {section.rows?.map((row, index) => (
         <View key={index} style={styles.row}>
           <Text style={styles.rowLabel}>{row.label}</Text>
-          <Text>{row.value}</Text>
+          <P>{row.value}</P>
         </View>
       ))}
     </View>
@@ -88,8 +150,8 @@ export function CvPdfDocument({
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <Text style={styles.name}>{model.name}</Text>
-            {model.headline ? <Text style={styles.headline}>{model.headline}</Text> : null}
+            <P style={styles.name}>{model.name}</P>
+            {model.headline ? <P style={styles.headline}>{model.headline}</P> : null}
             {model.contact.length > 0 ? (
               <Text style={styles.contact}>{model.contact.join('  ·  ')}</Text>
             ) : null}

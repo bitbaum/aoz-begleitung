@@ -25,6 +25,7 @@ import {
   account,
   accountIdentity,
   sharedAuthAccount,
+  sharedAuthUser,
 } from '@/lib/db'
 import { sharedAuthEnabled } from './shared/runtime'
 
@@ -188,21 +189,54 @@ export async function revokeResidentClaimInvites(
 export async function peekClaimInvite(
   raw: string,
   now: Date = new Date(),
-): Promise<{ name: string } | null> {
+): Promise<{ name: string; email: string | null } | null> {
   if (!raw) return null
   const row = await db.query.claimInvite.findFirst({
     where: openWhere(raw, now),
-    columns: { id: true },
+    columns: { id: true, userId: true },
     with: { user: { columns: { name: true, active: true } } },
   })
-  if (row) return row.user?.active ? { name: row.user.name } : null
+  if (row) {
+    return row.user?.active
+      ? { name: row.user.name, email: await invitedEmail('staff', row.userId) }
+      : null
+  }
   const client = await db.query.residentClaimInvite.findFirst({
     where: openResidentWhere(raw, now),
-    columns: { id: true },
+    columns: { id: true, residentId: true },
     with: { resident: { columns: { displayName: true, isSimulated: true } } },
   })
   if (!client?.resident || client.resident.isSimulated) return null
-  return { name: client.resident.displayName ?? '' }
+  return {
+    name: client.resident.displayName ?? '',
+    email: await invitedEmail('resident', client.residentId),
+  }
+}
+
+/**
+ * The address the invitation was sent to, if the identity already holds one —
+ * so the claim form can fill it in instead of asking the person to type the
+ * address their own invitation arrived at. Never a synthetic `.invalid`
+ * placeholder. Only ever shown to the holder of the link, who received it there.
+ */
+async function invitedEmail(side: ClaimSide, id: string): Promise<string | null> {
+  if (sharedAuthEnabled()) {
+    const mapped = await db.query.accountIdentity.findFirst({
+      where: eq(side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId, id),
+      columns: { sharedUserId: true },
+    })
+    if (!mapped) return null
+    const shared = await db.query.sharedAuthUser.findFirst({
+      where: eq(sharedAuthUser.id, mapped.sharedUserId),
+      columns: { email: true },
+    })
+    return shared && !shared.email.endsWith('.invalid') ? shared.email : null
+  }
+  const legacy = await db.query.account.findFirst({
+    where: eq(side === 'staff' ? account.userId : account.residentId, id),
+    columns: { email: true },
+  })
+  return legacy?.email ?? null
 }
 
 /** A taken link: which identity it hands over, and how to give it back. */

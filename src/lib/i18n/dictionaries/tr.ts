@@ -1431,7 +1431,7 @@ export const tr: Dictionary = {
     'Önce bilgilerinizi kaydedin — özgeçmiş kaydedilmiş profilden oluşturulur.',
   'profile.career.cvEmptyNote': 'Boş bölümler özgeçmişte görünmez. Hiçbir şey eklenmez.',
   'profile.career.cvPdfFontNote':
-    'Bazı bilgiler PDF’in gösteremeyeceği karakterler içeriyor. Bunları Latin harfleriyle yazın veya Word’ü seçin.',
+    'Bazı bilgiler PDF’in henüz gösteremediği bir yazıda. Bunun için Word’ü seçin.',
   'profile.career.cvFilesTitle': 'Özgeçmiş dosyalarınız',
   'profile.career.cvFilesHint': 'Zaten sahip olduğunuz bir özgeçmişi yükleyin.',
   'profile.career.cvFilesEmpty': 'Henüz dosya yok.',
@@ -1710,8 +1710,6 @@ export const tr: Dictionary = {
   'board.filterClear': 'Filtreleri temizle',
   'board.filterNoResults': 'Filtrelerinize uyan yer yok.',
   'board.foundCta': 'Bir şey buldum',
-  'board.foundCtaHint':
-    'Kendiniz bir iş ya da yer mi gördünüz? Burada bildirin. Ekibiniz kontrol eder – sonra başkaları da görebilir.',
   'board.foundTitle': 'Bir şey buldum',
   'board.foundLead':
     'Bir bağlantı, bir metin ya da bir ilanın fotoğrafını gönderin. Ekibiniz yeri kontrol eder. Uygunsa herkes burada görür – adınız olmadan.',
@@ -1776,4 +1774,24 @@ export const tr: Dictionary = {
   'events.cancelConfirm':
     'Katılacağını bildirenler etkinliği daha sonra «İptal edildi» olarak görür.',
   'events.keep': 'İptal etme',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filtreler',
+  'listFilter.search': 'Ara',
+  'listFilter.apply': 'Uygula',
+  'listFilter.clearAll': 'Tüm filtreleri temizle',
+  'listFilter.remove': 'Filtreyi kaldır',
+  'listFilter.more': 'Daha fazla filtre',
+  'listFilter.results': 'Sonuç',
+  'listFilter.category': 'Kategori',
+  'listFilter.show': 'Göster',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Lütfen bu alanı doldurun.',
+  'validation.choose': 'Lütfen listeden bir seçim yapın.',
+  'validation.check': 'Devam etmek için lütfen bu kutuyu işaretleyin.',
+  'validation.email': 'Lütfen geçerli bir e-posta adresi girin.',
+  'validation.format': 'Lütfen bu alana yazdıklarınızı kontrol edin.',
+  'validation.tooShort': 'Lütfen en az «0» karakter yazın.',
+  'validation.tooLong': 'Lütfen en fazla «0» karakter yazın.',
+  'validation.min': 'Değer en az «0» olmalıdır.',
+  'validation.max': 'Değer en fazla «0» olabilir.',
 }

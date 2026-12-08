@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import { getRequestTranslator } from '@/lib/i18n/request'
-import { formatRappen } from '@/lib/expenses'
+import { LOCALES } from '@/lib/i18n/locales'
+import { balanceSentence } from '@/lib/expenses/balance-sentence'
 
-/** Dashboard widget: my net balance in the shared-expenses ledger. */
+/** Dashboard widget: my net balance in the shared-expenses ledger, as a sentence. */
 export async function PortalExpensesCard({ myBalance }: { myBalance: number }) {
-  const { t } = await getRequestTranslator()
+  const { t, locale } = await getRequestTranslator()
+  const text = balanceSentence(myBalance, t, LOCALES[locale].intlTag)
 
   return (
     <div className="card">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-semibold text-ui-text">{t('expenses.dashboardTitle')}</h2>
         <Link
           href="/portal/expenses"
@@ -17,20 +19,7 @@ export async function PortalExpensesCard({ myBalance }: { myBalance: number }) {
           {t('expenses.dashboardCta')}
         </Link>
       </div>
-      <p className="eyebrow">{t('expenses.dashboardBalance')}</p>
-      <div className="mt-2">
-        {myBalance === 0 ? (
-          <span className="chip-neutral">{t('expenses.balanceSettled')}</span>
-        ) : myBalance > 0 ? (
-          <span className="chip-success numeric">
-            {t('expenses.balancePositive')} {formatRappen(myBalance)}
-          </span>
-        ) : (
-          <span className="chip-error numeric">
-            {t('expenses.balanceNegative')} {formatRappen(-myBalance)}
-          </span>
-        )}
-      </div>
+      <p className="text-sm text-ui-text">{text}</p>
     </div>
   )
 }

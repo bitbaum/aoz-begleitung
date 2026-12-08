@@ -4,6 +4,7 @@ import { LOCALES } from '@/lib/i18n'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { PortalUrlFeedback } from '@/components/portal/PortalUrlFeedback'
+import { LocalizedValidity } from '@/components/forms/LocalizedValidity'
 import { PortalNav } from '@/components/portal/PortalNav'
 import { DemoBanner } from '@/components/simulation/DemoBanner'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
@@ -101,6 +102,8 @@ export default async function PortalLayout({ children }: { children: React.React
     >
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
+        {/* Every form's "please fill in" in the reader's language, not the browser's. */}
+        <LocalizedValidity />
         {resident?.isSimulated && (
           <DemoBanner text={t('demo.banner.client')} endLabel={t('demo.end')} />
         )}

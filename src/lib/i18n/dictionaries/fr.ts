@@ -1197,7 +1197,7 @@ export const fr: Dictionary = {
   'profile.career.cvEmptyNote':
     'Les sections vides n’apparaissent pas sur le CV. Rien n’est ajouté.',
   'profile.career.cvPdfFontNote':
-    'Certaines indications contiennent des caractères que le PDF ne peut pas afficher. Écrivez-les en lettres latines ou choisissez Word.',
+    'Certaines indications sont dans une écriture que le PDF ne peut pas encore afficher. Choisissez Word.',
   'profile.career.cvFilesTitle': 'Vos fichiers CV',
   'profile.career.cvFilesHint': 'Téléversez un CV que vous avez déjà.',
   'profile.career.cvFilesEmpty': 'Aucun fichier pour l’instant.',
@@ -1695,8 +1695,6 @@ export const fr: Dictionary = {
   'board.filterClear': 'Effacer les filtres',
   'board.filterNoResults': 'Aucune place ne correspond à vos filtres.',
   'board.foundCta': 'J’ai trouvé quelque chose',
-  'board.foundCtaHint':
-    'Vous avez vu vous-même un emploi ou un engagement ? Signalez-le ici. Votre équipe le vérifie – ensuite d’autres personnes peuvent aussi le voir.',
   'board.foundTitle': 'J’ai trouvé quelque chose',
   'board.foundLead':
     'Envoyez un lien, un texte ou une photo d’une annonce. Votre équipe vérifie la place. Si elle convient, tout le monde la voit ici – sans votre nom.',
@@ -1761,4 +1759,24 @@ export const fr: Dictionary = {
   'events.cancelConfirmTitle': 'Annuler cet événement ?',
   'events.cancelConfirm': 'Les personnes inscrites verront ensuite l’événement comme annulé.',
   'events.keep': 'Ne pas annuler',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filtres',
+  'listFilter.search': 'Rechercher',
+  'listFilter.apply': 'Appliquer',
+  'listFilter.clearAll': 'Effacer tous les filtres',
+  'listFilter.remove': 'Retirer le filtre',
+  'listFilter.more': 'Plus de filtres',
+  'listFilter.results': 'Résultats',
+  'listFilter.category': 'Catégorie',
+  'listFilter.show': 'Afficher',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Veuillez remplir ce champ.',
+  'validation.choose': 'Veuillez choisir un élément dans la liste.',
+  'validation.check': 'Veuillez cocher cette case pour continuer.',
+  'validation.email': 'Veuillez saisir une adresse e-mail valide.',
+  'validation.format': 'Veuillez vérifier ce que vous avez saisi dans ce champ.',
+  'validation.tooShort': 'Veuillez écrire au moins «0» caractères.',
+  'validation.tooLong': 'Veuillez écrire au plus «0» caractères.',
+  'validation.min': 'La valeur doit être d’au moins «0».',
+  'validation.max': 'La valeur doit être d’au plus «0».',
 }

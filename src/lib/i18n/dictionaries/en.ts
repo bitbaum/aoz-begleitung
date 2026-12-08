@@ -1174,7 +1174,7 @@ export const en: Dictionary = {
   'profile.career.cvSaveFirst': 'Save your entries first — the CV is made from the saved profile.',
   'profile.career.cvEmptyNote': 'Empty sections do not appear on the CV. Nothing is added.',
   'profile.career.cvPdfFontNote':
-    'Some entries contain characters the PDF cannot show. Write them in Latin letters, or choose Word.',
+    'Some entries are in a script the PDF cannot show yet. Choose Word for these.',
   'profile.career.cvFilesTitle': 'Your CV files',
   'profile.career.cvFilesHint': 'Upload a CV you already have.',
   'profile.career.cvFilesEmpty': 'No files yet.',
@@ -1667,8 +1667,6 @@ export const en: Dictionary = {
   'board.filterClear': 'Clear filters',
   'board.filterNoResults': 'No places match your filters.',
   'board.foundCta': 'I found something',
-  'board.foundCtaHint':
-    'Have you seen a job or a placement yourself? Report it here. Your team checks it – then others can see it too.',
   'board.foundTitle': 'I found something',
   'board.foundLead':
     'Send a link, a text or a photo of a notice. Your team checks the place. If it fits, everyone sees it here – without your name.',
@@ -1732,4 +1730,24 @@ export const en: Dictionary = {
   'events.cancelConfirmTitle': 'Cancel this event?',
   'events.cancelConfirm': 'Everyone who said they are coming will see the event as cancelled.',
   'events.keep': 'Keep it',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filters',
+  'listFilter.search': 'Search',
+  'listFilter.apply': 'Apply',
+  'listFilter.clearAll': 'Clear all filters',
+  'listFilter.remove': 'Remove filter',
+  'listFilter.more': 'More filters',
+  'listFilter.results': 'Results',
+  'listFilter.category': 'Category',
+  'listFilter.show': 'Show',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Please fill in this field.',
+  'validation.choose': 'Please choose an item from the list.',
+  'validation.check': 'Please tick this box to continue.',
+  'validation.email': 'Please enter a valid email address.',
+  'validation.format': 'Please check what you entered in this field.',
+  'validation.tooShort': 'Please write at least «0» characters.',
+  'validation.tooLong': 'Please write at most «0» characters.',
+  'validation.min': 'The value must be at least «0».',
+  'validation.max': 'The value must be at most «0».',
 }

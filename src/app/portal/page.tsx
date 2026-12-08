@@ -277,28 +277,55 @@ export default async function ResidentPortal() {
         />
       )}
 
-      {/* Satisfaction Check-In - Prominent Position */}
-      {currentPlacement && (
-        <div className="mb-8">
-          <SatisfactionRating
-            currentRating={currentPlacement.satisfactionRating}
-            lastCheckInDate={lastCheckIn?.createdAt}
-          />
-        </div>
-      )}
+      {/* What needs you now. The order of this page is its hierarchy, read
+          top to bottom on a 390px phone: things that close or are waiting on
+          the reader first (above), then today's next step, then answers to
+          what they asked (appointments, reports, posts), and only then the
+          flat and the team. It used to open with the flat and bury the reply
+          to a report ~3000px down (2026-12-08). Pinned by
+          `__tests__/home-order.test.ts`. */}
+      <PortalQuickActions pendingChoresCount={pendingChores.length} />
 
-      {/* Current Housing */}
-      {currentPlacement ? (
-        <PortalHousingCard
-          placement={currentPlacement}
-          housingUnit={housingUnit}
-          roommatesCount={roommates.length}
-        />
-      ) : (
+      {/* Not placed yet: finishing the profile IS the next step. */}
+      {!currentPlacement && (
         <PortalOnboardingCard preferencesCompleted={resident.preferencesCompletedAt !== null} />
       )}
 
-      <PortalQuickActions pendingChoresCount={pendingChores.length} />
+      {currentPlacement && pendingChores.length > 0 && (
+        <PortalPendingChores chores={pendingChores} />
+      )}
+
+      <div className="mb-6">
+        <PortalAppointmentsCard
+          canRequest
+          title={t('care.appointments')}
+          empty={t('care.appointmentsEmpty')}
+          appointments={upcomingAppointments}
+        />
+      </div>
+
+      {/* Replies: the staff answer to a report, a claim on a post. */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <PortalReportsCard reports={myReports} totalCount={allReports.length} />
+        <PortalMarketplaceCard posts={myMarketplacePosts} />
+      </div>
+
+      {/* The flat and the people around it. */}
+      {currentPlacement && (
+        <>
+          <div className="mb-6">
+            <SatisfactionRating
+              currentRating={currentPlacement.satisfactionRating}
+              lastCheckInDate={lastCheckIn?.createdAt}
+            />
+          </div>
+          <PortalHousingCard
+            placement={currentPlacement}
+            housingUnit={housingUnit}
+            roommatesCount={roommates.length}
+          />
+        </>
+      )}
 
       <div className="mb-6">
         <CareTeamCard
@@ -315,46 +342,23 @@ export default async function ResidentPortal() {
         />
       </div>
 
-      <div className="mb-6">
-        <PortalAppointmentsCard
-          canRequest
-          title={t('care.appointments')}
-          empty={t('care.appointmentsEmpty')}
-          appointments={upcomingAppointments}
-        />
-      </div>
-
-      {/* Pending Chores */}
-      {currentPlacement && pendingChores.length > 0 && (
-        <PortalPendingChores chores={pendingChores} />
-      )}
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Roommates Preview */}
         {roommates.length > 0 && (
           <PortalRoommatesCard roommates={roommates} compatibilityScores={compatibilityScores} />
         )}
 
-        {/* Shared expenses balance */}
         {expenseData && <PortalExpensesCard myBalance={expenseData.balances[resident.id] ?? 0} />}
 
-        {/* Your own marketplace posts, and whether anyone answered them. The
-            board had no way of telling you a claim had happened. */}
-        <PortalMarketplaceCard posts={myMarketplacePosts} />
-
-        {/* Recent Reports */}
-        <PortalReportsCard reports={myReports} totalCount={allReports.length} />
-
-        {/* Open Maintenance in Building */}
         {housingUnit && housingUnit.maintenanceRequests.length > 0 && (
           <PortalMaintenanceCard requests={housingUnit.maintenanceRequests} />
         )}
 
-        {/* Activities */}
         <PortalActivitiesCard activities={highlightedActivities} />
       </div>
 
-      {/* Every pillar, reachable from home — derived from the nav config. */}
+      {/* Every pillar, derived from the nav config — collapsed, because on a
+          phone the open list repeated the navigation as the page's last
+          ~900px. It stays one tap away for the pages behind "Mehr". */}
       <PortalPillarDirectory t={t} placed={Boolean(currentPlacement)} />
     </div>
   )

@@ -41,6 +41,12 @@ interface AuthShellProps {
    * back and the legal links all follow it.
    */
   locale?: PublicLocaleId
+  /**
+   * The "one login, both roles" line under the title. Right on the sign-in
+   * page; noise on a claim link, which is already one person's own account —
+   * an inspector or a volunteer is neither role it names.
+   */
+  showAudienceHint?: boolean
 }
 
 export function AuthShell({
@@ -49,6 +55,7 @@ export function AuthShell({
   children,
   footer,
   locale = PUBLIC_DEFAULT_LOCALE,
+  showAudienceHint = true,
 }: AuthShellProps) {
   const pitch = marketingCopy(locale)
   // German goes to `/`, which already shows a stranger the German landing; the
@@ -120,9 +127,13 @@ export function AuthShell({
         <div className="card p-6 sm:p-8">
           <h1 className="text-lg font-semibold text-ui-text mb-1 text-center">{title}</h1>
           {subtitle ? <p className="text-sm text-ui-muted mb-1 text-center">{subtitle}</p> : null}
-          <p className="text-xs text-ui-muted mb-6 text-center">
-            {LOGIN_COPY[locale].audienceHint}
-          </p>
+          {showAudienceHint ? (
+            <p className="text-xs text-ui-muted mb-6 text-center">
+              {LOGIN_COPY[locale].audienceHint}
+            </p>
+          ) : (
+            <div className="mb-6" />
+          )}
           {children}
         </div>
 

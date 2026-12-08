@@ -1,5 +1,5 @@
+import { listkitFilterBar } from '@/components/lists/filter-model'
 import {
-  boardFilterHref,
   filterBoard,
   hoursBucket,
   permitLetterFor,
@@ -70,7 +70,23 @@ describe('the client board filters (listkit)', () => {
   it('a filter link keeps every other choice and drops outcome banners', () => {
     const params = { q: 'Küche', permit: 'B', ok: 'found', de: 'B1' }
     const result = filterBoard(rows, params)
-    const href = boardFilterHref(params, result.spec, result.query, 'kind', 'EMPLOYMENT')
+    // The link the page's FilterBar draws for that chip.
+    const href = listkitFilterBar({
+      path: '/portal/opportunities',
+      params,
+      spec: result.spec,
+      query: result.query,
+      drop: ['ok', 'error'],
+      search: { label: 'Suchen' },
+      facets: [
+        {
+          key: 'kind',
+          label: 'Art',
+          anyLabel: 'Alle',
+          options: [{ value: 'EMPLOYMENT', label: 'E' }],
+        },
+      ],
+    }).facets[0].options[0].href!
     const url = new URL(href, 'https://x')
     expect(url.searchParams.get('kind')).toBe('EMPLOYMENT')
     expect(url.searchParams.get('q')).toBe('Küche')

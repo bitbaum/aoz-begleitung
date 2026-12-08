@@ -1,5 +1,6 @@
 /** Finding things: listkit filters in the URL, searchkit text, newest first. */
-import { applyBoardQuery, boardHref, parseBoardQuery, type BoardPost } from '../board-query'
+import { listkitFilterBar } from '@/components/lists/filter-model'
+import { applyBoardQuery, BOARD_SPEC, parseBoardQuery, type BoardPost } from '../board-query'
 
 function post(title: string, overrides: Partial<BoardPost> = {}): BoardPost & { id: string } {
   return {
@@ -70,12 +71,22 @@ describe('order and URLs', () => {
   })
 
   it('changing one filter keeps the others and the search', () => {
-    const params = { q: 'velo', nature: 'GOODS' }
-    const href = boardHref(params, parseBoardQuery(params), 'kind', 'SELL')
+    // The links the page's FilterBar draws, built from the board's own spec.
+    const bar = (params: Record<string, string>) =>
+      listkitFilterBar({
+        path: '/portal/marketplace',
+        params,
+        spec: BOARD_SPEC,
+        search: { label: 'Suchen' },
+        facets: [
+          { key: 'kind', label: 'Art', anyLabel: 'Alle', options: [{ value: 'SELL', label: 'S' }] },
+        ],
+      })
+    const href = bar({ q: 'velo', nature: 'GOODS' }).facets[0].options[0].href!
     const url = new URL(href, 'http://x')
     expect(url.searchParams.get('q')).toBe('velo')
     expect(url.searchParams.get('nature')).toBe('GOODS')
     expect(url.searchParams.get('kind')).toBe('SELL')
-    expect(boardHref({}, parseBoardQuery({}), 'kind', null)).toBe('/portal/marketplace')
+    expect(bar({ kind: 'SELL' }).facets[0].any!.href).toBe('/portal/marketplace')
   })
 })

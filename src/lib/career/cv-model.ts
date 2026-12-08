@@ -289,20 +289,25 @@ export function buildCvModel(input: {
 }
 
 /**
- * Characters the PDF's built-in font cannot draw. The PDF uses the standard
- * Helvetica, whose encoding (WinAnsi) is Latin-1 plus a few extra letters and
- * marks (Š Ž Œ Ÿ ƒ, dashes, quotes, €, ™); anything else — ş ğ ł ć, Cyrillic,
- * Greek, Arabic, Ge'ez — is dropped. The portal warns before generating, and
- * the Word file has no such limit.
+ * Does the CV contain letters the PDF's fonts cannot draw?
  *
- * Why not an embedded Unicode font: the only one that ships with the app is
- * Inter in @bitbaum/design-tokens, and that is WOFF2 (Latin + Latin-Ext
- * subsets only, variable weight). react-pdf's subsetter (fontkit 3) crashes on
- * those WOFF2 glyphs, and a variable font gives no real bold. A static TTF has
- * to ship in that package first.
+ * The PDF embeds Noto Sans (Latin with every European diacritic — Turkish ş ğ,
+ * Polish ł, Croatian ć —, Cyrillic, Greek), Noto Sans Arabic (Arabic, Persian,
+ * Dari, Pashto) and Noto Sans Ethiopic (Tigrinya, Amharic); see `cv-pdf.tsx`.
+ * Anything in another script — CJK, Devanagari, Tamil, emoji … — would come
+ * out blank, so the portal says so before generating. The Word file has no
+ * such limit: Word picks a font on the reader's machine.
+ *
+ * Checked by Unicode script rather than the fonts' own tables because it runs
+ * in the browser too; the script list and the vendored fonts must move together.
  */
-export function cvTextOutsidePdfFont(model: CvModel): boolean {
-  const all = [
+const PDF_SCRIPTS =
+  /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Ethiopic}\p{Script=Common}\p{Script=Inherited}]/u
+// Emoji and pictographs; © ® ™ are pictographic by Unicode but in Noto Sans.
+const PDF_UNDRAWABLE = /(?![©®™])\p{Extended_Pictographic}/u
+
+function cvText(model: CvModel): string {
+  return [
     model.name,
     model.headline ?? '',
     ...model.contact,
@@ -317,8 +322,25 @@ export function cvTextOutsidePdfFont(model: CvModel): boolean {
       ...(section.rows ?? []).flatMap((r) => [r.label, r.value]),
     ]),
   ].join('\n')
-  // WinAnsi: Latin-1 plus the code points it maps into 0x80–0x9F.
-  return /[^\u0000-ÿŠšŽžŒœŸƒˆ˜–—‘’‚“”„†‡•…‰‹›€™]/.test(all)
+}
+
+export function cvTextOutsidePdfFont(model: CvModel): boolean {
+  for (const char of cvText(model)) {
+    if (/\s/.test(char)) continue
+    if (!PDF_SCRIPTS.test(char) || PDF_UNDRAWABLE.test(char)) return true
+  }
+  return false
+}
+
+/**
+ * Paragraph direction of a line by its first strong letter (Unicode bidi rule
+ * P2, simplified): Arabic or Hebrew first → right-to-left. A Latin line with
+ * an Arabic name inside stays left-to-right; the bidi algorithm in the PDF
+ * renderer still orders the Arabic run correctly within it.
+ */
+export function textDirection(text: string): 'ltr' | 'rtl' {
+  const strong = text.match(/[\p{Script=Arabic}\p{Script=Hebrew}\p{L}]/u)?.[0]
+  return strong && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(strong) ? 'rtl' : 'ltr'
 }
 
 /** A safe file name: "Lebenslauf-Amina-K.pdf". */

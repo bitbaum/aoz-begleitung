@@ -1193,7 +1193,7 @@ export const ru: Dictionary = {
     'Сначала сохраните данные — резюме создаётся из сохранённого профиля.',
   'profile.career.cvEmptyNote': 'Пустые разделы не появляются в резюме. Ничего не добавляется.',
   'profile.career.cvPdfFontNote':
-    'Некоторые записи содержат символы, которые файл не может показать. Напишите их латиницей или выберите другой формат.',
+    'Некоторые записи написаны письмом, которое файл пока не может показать. Выберите другой формат.',
   'profile.career.cvFilesTitle': 'Ваши файлы резюме',
   'profile.career.cvFilesHint': 'Загрузите резюме, которое у Вас уже есть.',
   'profile.career.cvFilesEmpty': 'Файлов пока нет.',
@@ -1686,8 +1686,6 @@ export const ru: Dictionary = {
   'board.filterClear': 'Сбросить фильтры',
   'board.filterNoResults': 'Ни одно место не подходит к Вашим фильтрам.',
   'board.foundCta': 'Я кое-что нашёл/нашла',
-  'board.foundCtaHint':
-    'Вы сами увидели работу или место? Сообщите здесь. Ваша команда проверит – тогда его увидят и другие.',
   'board.foundTitle': 'Я кое-что нашёл/нашла',
   'board.foundLead':
     'Отправьте ссылку, текст или фото объявления. Ваша команда проверит место. Если оно подходит, его увидят все здесь – без Вашего имени.',
@@ -1752,4 +1750,24 @@ export const ru: Dictionary = {
   'events.cancelConfirmTitle': 'Отменить мероприятие?',
   'events.cancelConfirm': 'Те, кто согласился прийти, увидят мероприятие как отменённое.',
   'events.keep': 'Не отменять',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Фильтры',
+  'listFilter.search': 'Искать',
+  'listFilter.apply': 'Применить',
+  'listFilter.clearAll': 'Сбросить все фильтры',
+  'listFilter.remove': 'Убрать фильтр',
+  'listFilter.more': 'Ещё фильтры',
+  'listFilter.results': 'Найдено',
+  'listFilter.category': 'Категория',
+  'listFilter.show': 'Показать',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Пожалуйста, заполните это поле.',
+  'validation.choose': 'Пожалуйста, выберите вариант из списка.',
+  'validation.check': 'Пожалуйста, отметьте это поле, чтобы продолжить.',
+  'validation.email': 'Пожалуйста, введите правильный адрес электронной почты.',
+  'validation.format': 'Пожалуйста, проверьте, что вы написали в этом поле.',
+  'validation.tooShort': 'Пожалуйста, напишите не меньше «0» символов.',
+  'validation.tooLong': 'Пожалуйста, напишите не больше «0» символов.',
+  'validation.min': 'Значение должно быть не меньше «0».',
+  'validation.max': 'Значение должно быть не больше «0».',
 }

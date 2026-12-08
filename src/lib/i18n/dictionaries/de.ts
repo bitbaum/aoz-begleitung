@@ -1456,7 +1456,7 @@ export const de = {
   'profile.career.cvEmptyNote':
     'Leere Abschnitte erscheinen nicht auf dem Lebenslauf. Es wird nichts ergänzt.',
   'profile.career.cvPdfFontNote':
-    'Einige Einträge enthalten Schriftzeichen, die das PDF nicht zeigen kann. Schreiben Sie diese in lateinischer Schrift, oder wählen Sie Word.',
+    'Einige Einträge sind in einer Schrift, die das PDF noch nicht zeigen kann. Wählen Sie dafür Word.',
   'profile.career.cvFilesTitle': 'Ihre Lebenslauf-Dateien',
   'profile.career.cvFilesHint': 'Laden Sie einen Lebenslauf hoch, den Sie schon haben.',
   'profile.career.cvFilesEmpty': 'Noch keine Dateien.',
@@ -1744,8 +1744,6 @@ export const de = {
   'board.filterClear': 'Filter löschen',
   'board.filterNoResults': 'Keine Plätze passen zu Ihren Filtern.',
   'board.foundCta': 'Ich habe etwas gefunden',
-  'board.foundCtaHint':
-    'Sie haben selbst eine Stelle oder einen Einsatz gesehen? Melden Sie ihn hier. Ihr Team prüft ihn – dann sehen ihn auch andere.',
   'board.foundTitle': 'Ich habe etwas gefunden',
   'board.foundLead':
     'Schicken Sie einen Link, einen Text oder ein Foto eines Aushangs. Ihr Team prüft den Platz. Wenn er passt, sehen ihn alle hier – ohne Ihren Namen.',
@@ -1810,6 +1808,26 @@ export const de = {
   'events.cancelConfirmTitle': 'Veranstaltung absagen?',
   'events.cancelConfirm': 'Wer zugesagt hat, sieht die Veranstaltung danach als «Abgesagt».',
   'events.keep': 'Nicht absagen',
+  // One filter bar for every list (components/lists/FilterBar.tsx)
+  'listFilter.region': 'Filter',
+  'listFilter.search': 'Suchen',
+  'listFilter.apply': 'Anwenden',
+  'listFilter.clearAll': 'Alle Filter löschen',
+  'listFilter.remove': 'Filter entfernen',
+  'listFilter.more': 'Weitere Filter',
+  'listFilter.results': 'Treffer',
+  'listFilter.category': 'Kategorie',
+  'listFilter.show': 'Zeigen',
+  // Form checks in the reader's language, not the browser's (components/forms/LocalizedValidity.tsx)
+  'validation.required': 'Bitte füllen Sie dieses Feld aus.',
+  'validation.choose': 'Bitte wählen Sie etwas aus der Liste.',
+  'validation.check': 'Bitte kreuzen Sie dieses Feld an, um weiterzumachen.',
+  'validation.email': 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+  'validation.format': 'Bitte prüfen Sie, was Sie in dieses Feld geschrieben haben.',
+  'validation.tooShort': 'Bitte schreiben Sie mindestens «0» Zeichen.',
+  'validation.tooLong': 'Bitte schreiben Sie höchstens «0» Zeichen.',
+  'validation.min': 'Der Wert muss mindestens «0» sein.',
+  'validation.max': 'Der Wert darf höchstens «0» sein.',
 } as const
 
 /** The key set every dictionary is measured against. */

@@ -1,6 +1,5 @@
 'use client'
 
-import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import type { ResidentReport } from '@/lib/reports/resident-reports'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { buildDashboardReportLabels } from '@/lib/i18n/portal-surfaces'
@@ -17,36 +16,43 @@ export function ResidentReportItem({
   truncate = false,
 }: {
   report: ResidentReport
-  /** The dashboard clips long descriptions; the full page shows all of it. */
+  /** The dashboard clamps long text to a few lines; the full page shows all of it. */
   truncate?: boolean
 }) {
   const t = useT()
   const L = buildDashboardReportLabels(t)
-  const clipped = truncate && report.description.length > DISPLAY_LIMITS.descriptionPreview
+  const badge = (
+    <span className={`badge ${report.isDone ? 'badge-active' : 'badge-pending'}`}>
+      {report.isDone ? L.reportResolved : `${L.open} · ${L.inProgress}`}
+    </span>
+  )
 
   return (
     <div className="p-3 bg-ui-subtle rounded-lg">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-medium text-ui-text text-sm">{report.title}</p>
-          <p className="text-sm text-ui-muted mt-1 whitespace-pre-line">
-            {clipped
-              ? `${report.description.slice(0, DISPLAY_LIMITS.descriptionPreview)}...`
-              : report.description}
-          </p>
-          <p className="text-sm text-ui-muted mt-1">
-            {report.isDone ? L.reportResolved : L.reportPending}
-          </p>
-        </div>
-        <span className={`badge ${report.isDone ? 'badge-active' : 'badge-pending'} shrink-0`}>
-          {report.isDone ? L.reportResolved : `${L.open} · ${L.inProgress}`}
-        </span>
-      </div>
+      <p className="font-medium text-ui-text text-sm">{report.title}</p>
+      {/* The dashboard clamps to two lines with CSS, not by slicing characters:
+          a character cut left a half-word and a third line on a phone, and
+          the badge beside it squeezed the text into a narrow column. The badge
+          now has its own line, so the text gets the card's full width. */}
+      <p
+        className={`text-sm text-ui-muted mt-1 whitespace-pre-line ${truncate ? 'line-clamp-2' : ''}`}
+      >
+        {report.description}
+      </p>
+      {/* The full page adds the sentence; the dashboard's badge says the same. */}
+      {!truncate && !report.isDone && (
+        <p className="text-sm text-ui-muted mt-1">{L.reportPending}</p>
+      )}
+      <div className="mt-2">{badge}</div>
 
       {report.answer && (
         <div className="mt-3 border-t border-ui-border pt-3">
           <p className="eyebrow">{L.reportAnswer}</p>
-          <p className="text-sm text-ui-text mt-1 whitespace-pre-line">{report.answer}</p>
+          <p
+            className={`text-sm text-ui-text mt-1 whitespace-pre-line ${truncate ? 'line-clamp-3' : ''}`}
+          >
+            {report.answer}
+          </p>
         </div>
       )}
     </div>

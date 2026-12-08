@@ -571,6 +571,44 @@
   /* ── Alerts ─────────────────────────────────────────────────────────────── */
 }
 
+/* ── Filter bar (src/components/lists/FilterBar.tsx) ──────────────────────────
+   One look for every filtered list. A chip is a link that narrows the list; the
+   selected one is solid text-colour, not brand red — red stays the one action
+   that matters on the screen. A removable active filter is quiet and sentence
+   case: it repeats what the reader said, it is not a machine state. */
+@utility filter-chip {
+  @apply inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md
+         border border-ui-border bg-ui-surface px-3 text-sm font-medium text-ui-muted
+         transition-colors duration-150 hover:border-ui-border-strong hover:text-ui-text
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-text/30;
+}
+
+@layer components {
+  .filter-chip-on {
+    @apply filter-chip border-ui-text bg-ui-text text-ui-inverse hover:text-ui-inverse;
+  }
+  .filter-active {
+    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-ui-subtle px-3 text-sm
+         text-ui-text ring-1 ring-ui-border hover:ring-ui-border-strong
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-text/30;
+  }
+}
+
+/* Three or more form filters fold behind one "More filters (n)" button on a
+   phone, and are simply shown from `sm` up. Only where the browser can style a
+   disclosure's content: elsewhere the button stays, so nothing is unreachable. */
+@supports selector(::details-content) {
+  @media (min-width: 640px) {
+    .filter-more > summary {
+      display: none;
+    }
+    .filter-more::details-content {
+      content-visibility: visible;
+      display: contents;
+    }
+  }
+}
+
 @utility alert {
   @apply p-3 rounded-md text-sm flex items-start gap-2 ring-1;
 }
