@@ -249,7 +249,13 @@ export const marketplacePostKind = pgEnum('MarketplacePostKind', [
   'WANTED',
   'OFFER_HELP',
   'NEED_HELP',
+  // Goods only. SELL may carry a whole-franc price; SWAP names what the poster
+  // would like in return. @see lib/config/marketplace.ts for the money rule.
+  'SELL',
+  'SWAP',
 ])
+/** Who may see a post: the poster's flat, their building, or everyone. */
+export const marketplaceReach = pgEnum('MarketplaceReach', ['UNIT', 'BUILDING', 'ORGANISATION'])
 export const marketplacePostStatus = pgEnum('MarketplacePostStatus', ['OPEN', 'CLAIMED', 'CLOSED'])
 export const medicalDocType = pgEnum('MedicalDocType', ['PRIVATE_ROOM', 'STUDIO', 'BOTH'])
 export const mobilityNeed = pgEnum('MobilityNeed', ['NONE', 'GROUND_FLOOR', 'WHEELCHAIR'])
@@ -2503,8 +2509,25 @@ export const marketplacePost = pgTable(
     hiddenReason: text(),
     contactNote: text(),
     claimedAt: timestamp({ precision: 3, mode: 'date' }),
+    /** Whole Swiss francs, SELL only (CHECK below). NULL on a sale = price on request. */
+    priceChf: integer(),
+    /** SWAP only: what the poster would like in return. */
+    swapWish: text(),
+    reach: marketplaceReach().default('ORGANISATION').notNull(),
+    /** The claimer's own contact note, shown to the poster once they claim. */
+    claimContactNote: text(),
+    /** An OPEN post stops showing to others after this; the poster can renew it. */
+    expiresAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`(CURRENT_TIMESTAMP + interval '30 days')`)
+      .notNull(),
   },
   (table) => [
+    // Services never carry a price, and no sale exceeds the cap — enforced in
+    // the database too, so no code path can write a paid service.
+    check(
+      'MarketplacePost_price_only_on_sale',
+      sql`"priceChf" IS NULL OR ("kind" = 'SELL' AND "priceChf" BETWEEN 0 AND 500)`,
+    ),
     index('MarketplacePost_housingUnitId_status_idx').using(
       'btree',
       table.housingUnitId.asc().nullsLast(),
@@ -2984,3 +3007,6 @@ export const surveyResponse = pgTable(
 
 // ── S5 platform ── (resident claim links, notifications)
 export * from './schema-platform'
+
+// ── S6 marketplace ── (photos, reports)
+export * from './schema-marketplace'

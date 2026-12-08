@@ -79,6 +79,14 @@ export interface BrandFeatures {
    * settings form would still write pilot fields nothing renders.
    */
   pilotMeasurement: boolean
+  /**
+   * Residents may SELL their own second-hand goods on the marketplace, with a
+   * small whole-franc price. Services never carry a price either way
+   * (@see lib/config/marketplace.ts). ON for both presets; an operator whose
+   * setting cannot have any money on the board switches it off and the SELL
+   * kind disappears from the form and is refused on write.
+   */
+  marketplaceSales: boolean
 }
 
 const AOZ_FEATURES: BrandFeatures = {
@@ -91,6 +99,8 @@ const AOZ_FEATURES: BrandFeatures = {
   selfServeHousehold: false,
   // The AOZ pilot is judged on these numbers. @see CLAUDE.md "Measuring Success"
   pilotMeasurement: true,
+  // Owner decision 2026-12-08: selling one's own belongings is a private sale.
+  marketplaceSales: true,
 }
 
 const WG_FEATURES: BrandFeatures = {
@@ -103,6 +113,7 @@ const WG_FEATURES: BrandFeatures = {
   selfServeHousehold: true,
   // There is no pilot in a real WG, and no baseline month to compare against.
   pilotMeasurement: false,
+  marketplaceSales: true,
 }
 
 export interface Brand {

@@ -8,6 +8,7 @@
  * `onConflictDoNothing` so re-runs change nothing.
  */
 import { simulateCore } from './core'
+import { resetMarketplaceSimulation, simulateMarketplace } from './marketplace'
 import type { SimulationModule, SimulationResetHook } from './context'
 
 export type {
@@ -30,6 +31,7 @@ export const SIMULATION_MODULES: SimulationModule[] = [
   // TODO(integrator): S-community — import { simulateCommunity } from './community'
   //   then add: { name: 'community', run: simulateCommunity },
   // Each is `(ctx: SimulationContext) => Promise<void>`.
+  { name: 'marketplace', run: simulateMarketplace },
 ]
 
 /**
@@ -47,4 +49,5 @@ export const SIMULATION_RESET_HOOKS: SimulationResetHook[] = [
   // TODO(integrator): { name: 'career', run: resetCareerSimulation },
   // TODO(integrator): { name: 'housing-ops', run: resetHousingOpsSimulation },
   // TODO(integrator): { name: 'community', run: resetCommunitySimulation },
+  { name: 'marketplace', run: resetMarketplaceSimulation },
 ]

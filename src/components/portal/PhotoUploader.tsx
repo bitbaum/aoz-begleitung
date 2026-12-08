@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PHOTO_LIMITS } from '@/lib/config/profile'
+import { resizeImageToJpeg } from '@/lib/images/resize-client'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
 import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
@@ -13,37 +14,12 @@ interface PhotoUploaderProps {
 }
 
 /**
- * Any phone photo works: the image is resized in the browser (canvas) down
- * to the configured avatar dimension before upload, so the payload always
- * fits the server-side byte cap.
+ * Any phone photo works: the image is resized in the browser down to the
+ * configured avatar dimension before upload, so the payload always fits the
+ * server-side byte cap.
  */
-async function resizeToAvatar(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const scale = Math.min(
-      1,
-      PHOTO_LIMITS.clientMaxDimension / Math.max(bitmap.width, bitmap.height),
-    )
-    const width = Math.max(1, Math.round(bitmap.width * scale))
-    const height = Math.max(1, Math.round(bitmap.height * scale))
-
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('canvas 2d context unavailable')
-    context.drawImage(bitmap, 0, 0, width, height)
-
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))),
-        'image/jpeg',
-        PHOTO_LIMITS.clientJpegQuality,
-      )
-    })
-  } finally {
-    bitmap.close()
-  }
+function resizeToAvatar(file: File): Promise<Blob> {
+  return resizeImageToJpeg(file, PHOTO_LIMITS.clientMaxDimension, PHOTO_LIMITS.clientJpegQuality)
 }
 
 export function PhotoUploader({ resident, photoVersion }: PhotoUploaderProps) {

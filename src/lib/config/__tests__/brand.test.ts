@@ -62,8 +62,16 @@ describe('brand presets', () => {
         selfServeHousehold: false,
         // There is a pilot, and it is judged on these numbers.
         pilotMeasurement: true,
+        // Owner decision 2026-12-08: residents may sell their own goods.
+        marketplaceSales: true,
       },
     })
+  })
+
+  it('lets residents sell their own goods under both presets', () => {
+    // A switch for an operator, not a brand difference. @see BrandFeatures.marketplaceSales
+    expect(BRANDS.aoz.features.marketplaceSales).toBe(true)
+    expect(BRANDS.wg.features.marketplaceSales).toBe(true)
   })
 
   it('keeps the pilot evaluation instrument off the real-flat brand', () => {
