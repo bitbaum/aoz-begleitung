@@ -5,6 +5,7 @@ import { getPortalAuth } from '@/lib/portal-auth'
 import { portalTaskRequestSchema } from '@/lib/validation/schemas'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { openRoundId } from '@/lib/chores/edit'
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await getPortalAuth()
@@ -88,6 +89,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         requestedResidentId: requestedResidentId || null,
         isBroadcast,
         message: message || null,
+        // "Kannst du übernehmen?" is about the round open now; accepting moves it.
+        occurrenceId: await openRoundId(id),
       })
       .returning()
 

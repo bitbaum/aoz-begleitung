@@ -1,7 +1,8 @@
-import { db, householdTask, placement, resident, taskCompletion } from '@/lib/db'
-import { and, asc, eq, gte } from 'drizzle-orm'
-import { zurichMonthKey } from '@/lib/utils'
-import { computeChoreBalances } from './balances'
+import { db, placement, resident } from '@/lib/db'
+import { and, asc, eq, inArray } from 'drizzle-orm'
+import { monthStart, zurichDay } from './adapt'
+import { proratedBalances } from './engine'
+import { loadPlanInput } from './standing'
 import type { ChoreBalanceRow } from '@/components/portal/ChoreBalanceSummary'
 
 /**
@@ -19,59 +20,63 @@ import type { ChoreBalanceRow } from '@/components/portal/ChoreBalanceSummary'
  * statement, so both ledgers in the portal answer for the same period.
  */
 export async function loadChoreBalances(housingUnitId: string): Promise<ChoreBalanceRow[]> {
-  const monthKey = zurichMonthKey(new Date())
+  // The SAME numbers the fair turns are decided on (`engine/fairness.ts`):
+  // this Zurich month's minutes, each job's share split among the people who
+  // lived there and were not away that day. With nobody moving or away that is
+  // exactly the even split; a newcomer starts at zero, a pause costs nothing.
+  const today = zurichDay(new Date())
+  const { input } = await loadPlanInput(db, housingUnitId, today)
+  const balances = proratedBalances(input.done, input.stays, input.pauses)
 
-  // Over-fetch a generous window, then bucket by Zurich month in JS. Doing the
-  // month boundary in SQL would mean encoding a DST-aware offset in the query;
-  // bucketing with the same helper the rest of the app uses cannot drift from it.
-  const since = new Date(Date.now() - 62 * 24 * 60 * 60 * 1000)
+  const members = await db
+    .select({ id: resident.id, code: resident.code, displayName: resident.displayName })
+    .from(placement)
+    .innerJoin(resident, eq(placement.residentId, resident.id))
+    .where(and(eq(placement.housingUnitId, housingUnitId), eq(placement.status, 'ACTIVE')))
+    .orderBy(asc(resident.code))
+  const memberIds = new Set(members.map((m) => m.id))
 
-  const [completions, members] = await Promise.all([
-    // "Completions of this unit's tasks" — the unit lives on the task row.
-    db
-      .select({
-        completedById: taskCompletion.completedById,
-        completedAt: taskCompletion.completedAt,
-        durationMinutes: taskCompletion.durationMinutes,
-        taskEstimatedMinutes: householdTask.estimatedMinutes,
-      })
-      .from(taskCompletion)
-      .innerJoin(householdTask, eq(taskCompletion.taskId, householdTask.id))
-      .where(
-        and(gte(taskCompletion.completedAt, since), eq(householdTask.housingUnitId, housingUnitId)),
-      ),
-    db
-      .select({
-        id: resident.id,
-        code: resident.code,
-        displayName: resident.displayName,
-      })
-      .from(placement)
-      .innerJoin(resident, eq(placement.residentId, resident.id))
-      .where(and(eq(placement.housingUnitId, housingUnitId), eq(placement.status, 'ACTIVE')))
-      .orderBy(asc(resident.code)),
-  ])
-
-  const thisMonth = completions.filter((c) => zurichMonthKey(c.completedAt) === monthKey)
-
-  const residents = new Map(members.map((m) => [m.id, m]))
-  const balances = computeChoreBalances(
-    thisMonth.map((c) => ({
-      completedById: c.completedById,
-      durationMinutes: c.durationMinutes,
-      taskEstimatedMinutes: c.taskEstimatedMinutes,
-    })),
-    members.map((m) => m.id),
+  // Who lived there this month or did something: current members first in
+  // code order, then anyone who left (they hold minutes in the zero sum).
+  const month = monthStart(today)
+  const relevant = [...balances.values()].filter(
+    (b) =>
+      memberIds.has(b.personId) ||
+      b.doneMinutes > 0 ||
+      Math.abs(b.shareMinutes) > 0 ||
+      input.stays.some((s) => s.personId === b.personId && (s.until === null || s.until >= month)),
   )
-
-  return balances.map((balance) => {
-    const resident = residents.get(balance.residentId)
+  const others = relevant.filter((b) => !memberIds.has(b.personId))
+  const extraPeople = others.length
+    ? await db
+        .select({ id: resident.id, code: resident.code, displayName: resident.displayName })
+        .from(resident)
+        .where(
+          inArray(
+            resident.id,
+            others.map((b) => b.personId),
+          ),
+        )
+    : []
+  const people = new Map([...members, ...extraPeople].map((p) => [p.id, p]))
+  const ordered = [
+    ...members.flatMap((m) => {
+      const b = balances.get(m.id)
+      return b ? [b] : [{ personId: m.id, doneMinutes: 0, shareMinutes: 0, balanceMinutes: 0 }]
+    }),
+    ...others.sort((a, b) => (a.personId < b.personId ? -1 : 1)),
+  ]
+  return ordered.map((b) => {
+    const person = people.get(b.personId)
     return {
-      ...balance,
+      residentId: b.personId,
+      doneMinutes: b.doneMinutes,
+      shareMinutes: b.shareMinutes,
+      balanceMinutes: b.balanceMinutes,
       // A departed resident still holds minutes in the split; label them by id
       // tail rather than dropping the row, which would break the zero sum.
-      code: resident?.code ?? balance.residentId.slice(-6).toUpperCase(),
-      displayName: resident?.displayName ?? null,
+      code: person?.code ?? b.personId.slice(-6).toUpperCase(),
+      displayName: person?.displayName ?? null,
     }
   })
 }

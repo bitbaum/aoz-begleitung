@@ -7,7 +7,7 @@ import {
   taskAttentionFlag,
   taskRequest,
 } from '@/lib/db'
-import { eq, and, desc } from 'drizzle-orm'
+import { eq, and, desc, isNull } from 'drizzle-orm'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ChoreActions } from '@/components/portal/ChoreActions'
@@ -28,8 +28,23 @@ import {
 } from '@/lib/i18n/chore-labels'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { requireResidentCookie } from '@/lib/portal-auth'
-import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
+import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { currentTurnResidentId } from '@/lib/chores/rotation'
+import { loadTurnBoard } from '@/lib/chores/board'
+import { loadChanges } from '@/lib/chores/standing'
+import { asTurnReason } from '@/lib/chores/adapt'
+import { parseFrequency } from '@/lib/chores/engine'
+import {
+  changeText,
+  dayText,
+  describeFrequency,
+  roundStatusText,
+  roundWhenText,
+  splitAtName,
+  turnReasonText,
+} from '@/lib/i18n/chore-turn-labels'
+import { PersonLink } from '@/components/portal/PersonLink'
+import { ChoreRoundActions } from '@/components/portal/ChoreRoundActions'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,6 +80,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
       where: and(
         eq(householdTask.id, id),
         eq(householdTask.housingUnitId, placement.housingUnitId),
+        isNull(householdTask.archivedAt),
       ),
       with: {
         createdByResident: { columns: RESIDENT_NAME_SELECT },
@@ -106,7 +122,17 @@ export default async function ChoreDetailPage({ params }: PageProps) {
     notFound()
   }
 
+  const [board, changes] = await Promise.all([
+    loadTurnBoard(placement.housingUnitId, { taskId: task.id }),
+    loadChanges(task.id),
+  ])
+  const frequency = parseFrequency(task.frequency)
+  const openRound = board.rounds.find((r) => r.status === 'OPEN') ?? null
+  const pastRounds = board.rounds.filter((r) => r.status !== 'OPEN')
+  const myRoundId = openRound && openRound.assigned?.id === resident.id ? openRound.id : null
+
   const household = roommatePlacements.map((p) => p.resident)
+  const people = new Map(household.map((p) => [p.id, p]))
   // The request dropdown asks someone ELSE to take this on.
   const roommates = household.filter((r) => r.id !== resident.id)
 
@@ -129,6 +155,15 @@ export default async function ChoreDetailPage({ params }: PageProps) {
   const activeRequests = task.requests.filter(
     (r) => r.status === 'PENDING' || r.status === 'ACCEPTED',
   )
+  // A "Kannst du übernehmen?" the viewer can answer: to them, or to everyone.
+  const incoming = task.requests
+    .filter(
+      (r) =>
+        r.status === 'PENDING' &&
+        r.requestedBy.id !== resident.id &&
+        (r.isBroadcast || r.requestedResident?.id === resident.id),
+    )
+    .map((r) => ({ id: r.id, from: r.requestedBy, message: r.message }))
 
   return (
     <div>
@@ -146,7 +181,15 @@ export default async function ChoreDetailPage({ params }: PageProps) {
             {icon}
           </span>
           <div className="flex-1">
-            <h1 className="text-xl font-bold text-ui-text">{task.title}</h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-xl font-bold text-ui-text">{task.title}</h1>
+              <Link
+                href={`/portal/chores/${task.id}/edit`}
+                className="btn-secondary min-h-[44px] shrink-0"
+              >
+                {t('chores.edit')}
+              </Link>
+            </div>
             <div className="flex flex-wrap gap-2 mt-2">
               <span className="chip-neutral">{categoryLabel}</span>
               <span className="chip-neutral">{typeLabel}</span>
@@ -189,35 +232,83 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-ui-muted mt-2">{t('chores.checklistAgreedHint')}</p>
+              <p className="text-xs text-ui-muted mt-2">{t('chores.checklistEditHint')}</p>
             </>
           )}
         </div>
 
         <div className="flex flex-wrap gap-4 text-sm text-ui-muted">
-          {task.scheduleHuman && (
+          {frequency ? (
             <span>
-              📅 {t('chores.schedule')}: {task.scheduleHuman}
+              📅 {t('chores.schedule')}: {describeFrequency(t, frequency, dateTag)}
             </span>
+          ) : (
+            task.scheduleHuman && (
+              <span>
+                📅 {t('chores.schedule')}: {task.scheduleHuman}
+              </span>
+            )
           )}
           {task.estimatedMinutes && (
             <span>
               ⏱️ ~{task.estimatedMinutes} {t('chores.minutes')}
             </span>
           )}
-          {task.createdByResident && <span>👤 {residentName(task.createdByResident)}</span>}
+          {task.createdByResident && (
+            <span>
+              👤 <PersonLink person={task.createdByResident} viewerId={resident.id} />
+            </span>
+          )}
           {task.createdByStaff && <span>👤 {task.createdByStaff}</span>}
         </div>
       </div>
 
       {/* Whose turn — a default, never a lock. Stated next to the actions so
           the answer to "should I just do it?" is always yes. */}
-      {turnResident && (
+      {/* A standing task: the open round, whose it is and why. */}
+      {frequency && (
+        <div className="card mb-6">
+          {openRound ? (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="eyebrow">
+                  {openRound.assigned?.id === resident.id ? t('chores.turnYou') : t('chores.turn')}
+                </p>
+                <span className="text-sm text-ui-muted">
+                  {roundWhenText(t, openRound, board.today, dateTag).text}
+                </span>
+              </div>
+              <p className="font-medium text-ui-text mt-1">
+                {openRound.assigned ? (
+                  <PersonLink person={openRound.assigned} viewerId={resident.id} />
+                ) : (
+                  t('chores.turnNobody')
+                )}
+              </p>
+              {turnReasonText(t, asTurnReason(openRound.assignReason)) && (
+                <p className="text-sm text-ui-muted mt-1">
+                  {turnReasonText(t, asTurnReason(openRound.assignReason))}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-ui-muted">{t('chores.turnNobody')}</p>
+          )}
+          <p className="text-xs text-ui-muted mt-2">{t('chores.turnHint')}</p>
+          <div className="mt-3">
+            <ChoreRoundActions taskId={task.id} myRoundId={myRoundId} incoming={incoming} />
+          </div>
+        </div>
+      )}
+
+      {!frequency && turnResident && (
         <div className="card mb-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="eyebrow">{isMyTurn ? t('chores.turnYou') : t('chores.turn')}</p>
-              <p className="font-medium text-ui-text mt-1">{residentName(turnResident)}</p>
+              <p className="font-medium text-ui-text mt-1">
+                <PersonLink person={turnResident} viewerId={resident.id} />
+              </p>
             </div>
             {!task.isCompleted && !isMyTurn && (
               <span className="chip-neutral">{t('chores.turnSwap')}</span>
@@ -252,7 +343,9 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                 className="flex items-start justify-between p-3 bg-status-success/10 rounded-lg"
               >
                 <div>
-                  <p className="text-sm font-medium text-ui-text">{residentName(c.completedBy)}</p>
+                  <p className="text-sm font-medium text-ui-text">
+                    <PersonLink person={c.completedBy} viewerId={resident.id} />
+                  </p>
                   {/* What was actually ticked. A partial completion stays
                       visibly partial instead of collapsing into "erledigt",
                       which is what lets the next person see what was left. */}
@@ -290,10 +383,12 @@ export default async function ChoreDetailPage({ params }: PageProps) {
               <div key={r.id} className="p-3 bg-brand-primary/8 rounded-lg">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-ui-text">
-                    {residentName(r.requestedBy)} →{' '}
-                    {r.requestedResident
-                      ? residentName(r.requestedResident)
-                      : t('chores.askEveryone')}
+                    <PersonLink person={r.requestedBy} viewerId={resident.id} /> →{' '}
+                    {r.requestedResident ? (
+                      <PersonLink person={r.requestedResident} viewerId={resident.id} />
+                    ) : (
+                      t('chores.askEveryone')
+                    )}
                   </p>
                   <span className="chip bg-brand-primary/10 text-brand-primary">
                     {choreRequestStatusLabel(t, r.status)}
@@ -313,12 +408,76 @@ export default async function ChoreDetailPage({ params }: PageProps) {
           <div className="space-y-3">
             {activeFlags.map((f) => (
               <div key={f.id} className="p-3 bg-status-warning/10 rounded-lg">
-                <p className="text-sm font-medium text-ui-text">⚠️ {residentName(f.flaggedBy)}</p>
+                <p className="text-sm font-medium text-ui-text">
+                  ⚠️ <PersonLink person={f.flaggedBy} viewerId={resident.id} />
+                </p>
                 {f.message && <p className="text-sm text-ui-muted mt-1">{f.message}</p>}
                 <p className="text-sm text-ui-muted mt-1">{formatDate(f.createdAt, dateTag)}</p>
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Past rounds: done by whom, or not done — facts, no verdict. */}
+      {frequency && pastRounds.length > 0 && (
+        <div className="card mb-6">
+          <h2 className="font-semibold text-ui-text mb-3">{t('chores.roundsTitle')}</h2>
+          <ul className="space-y-2">
+            {pastRounds.map((round) => {
+              const holder = round.doneBy ?? round.assigned
+              const [before, after] = splitAtName(
+                t(round.status === 'DONE' ? 'chores.doneBy' : 'chores.wasOn'),
+              )
+              return (
+                <li key={round.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                  <span className="text-ui-muted">
+                    {dayText(round.windowStart, dateTag)} – {dayText(round.dueDate, dateTag)}
+                    {holder && (
+                      <>
+                        {' · '}
+                        {before}
+                        <PersonLink person={holder} viewerId={resident.id} />
+                        {after}
+                      </>
+                    )}
+                  </span>
+                  <span
+                    className={`chip ${round.status === 'DONE' ? 'bg-status-success/15 text-status-success-text' : 'chip-neutral'}`}
+                  >
+                    {roundStatusText(t, round.status)}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+
+      {/* Who changed what — the flat's own history of this task. */}
+      {changes.length > 0 && (
+        <div className="card mb-6">
+          <h2 className="font-semibold text-ui-text mb-3">{t('chores.changesTitle')}</h2>
+          <ul className="space-y-2">
+            {changes.map((change) => {
+              const actor = change.actorResidentId ? people.get(change.actorResidentId) : null
+              return (
+                <li key={change.id} className="text-sm text-ui-muted">
+                  <span className="text-ui-text">
+                    {actor ? (
+                      <PersonLink person={actor} viewerId={resident.id} />
+                    ) : change.actorStaffId ? (
+                      t('chores.changeBySupport')
+                    ) : change.actorResidentId ? null : (
+                      t('chores.changeAutomatic')
+                    )}
+                  </span>{' '}
+                  {changeText(t, change.kind, change.details, dateTag)} ·{' '}
+                  {formatDate(change.createdAt, dateTag)}
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
     </div>

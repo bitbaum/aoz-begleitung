@@ -8,6 +8,8 @@ export const NOTIFICATION_LISTS = {
   digest: 'digest',
   /** A client's own insurance and permit dates, in their language. */
   expiry: 'expiry',
+  /** A client's own turn on a household task: due today, and once when overdue. */
+  chores: 'chores',
 } as const
 
 export type NotificationList = (typeof NOTIFICATION_LISTS)[keyof typeof NOTIFICATION_LISTS]

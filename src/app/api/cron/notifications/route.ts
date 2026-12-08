@@ -38,6 +38,7 @@ import { AGREEMENT_CONFIG } from '@/lib/config/conflict-resolution'
 import { sendWeeklyDigests } from '@/lib/notifications/digest'
 import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
 import { isDigestDay } from '@/lib/notifications/lists'
+import { runChoreDay } from '@/lib/chores/reminders'
 
 // Route timeout for this cron run. Default is 10s; raise so the
 // batched query + email send don't get killed mid-flight at scale.
@@ -81,6 +82,7 @@ export async function GET(request: Request) {
     renewals: 0,
     personalReminders: {} as Record<string, number>,
     digests: {} as Record<string, number>,
+    chores: null as Awaited<ReturnType<typeof runChoreDay>> | null,
     errors: [] as string[],
   }
 
@@ -180,6 +182,16 @@ export async function GET(request: Request) {
     } catch (personalError) {
       logger.errorWithCause('Personal notifications failed', personalError)
       results.errors.push('personal-notifications')
+    }
+
+    // 2d. Standing household tasks: rounds missed / handed on / created for
+    // every flat, then the holder's reminder (due today, once when overdue).
+    // Isolated like 2c: chores must not cost anyone their other mail.
+    try {
+      results.chores = await runChoreDay(new Date())
+    } catch (choreError) {
+      logger.errorWithCause('Chore rounds failed', choreError)
+      results.errors.push('chores')
     }
 
     // 3. Reconcile the AOZ rule catalog. Reference data, not demo data: without

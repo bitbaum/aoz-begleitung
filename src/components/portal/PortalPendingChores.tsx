@@ -2,13 +2,16 @@
 
 import Link from 'next/link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { useT } from '@/lib/i18n/LocaleProvider'
+import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
+import { roundWhenText } from '@/lib/i18n/chore-turn-labels'
 import { buildDashboardReportLabels, buildPendingChoresLabels } from '@/lib/i18n/portal-surfaces'
 
 interface PendingChore {
   id: string
   title: string
   currentStatus: string
+  /** The viewer's own open round on this task. */
+  turn?: { windowStart: string; dueDate: string; today: string }
 }
 
 interface PortalPendingChoresProps {
@@ -17,6 +20,7 @@ interface PortalPendingChoresProps {
 
 export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
   const t = useT()
+  const locale = useLocale()
   const pending = buildPendingChoresLabels(t)
   const dashboard = buildDashboardReportLabels(t)
 
@@ -32,23 +36,36 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
         </Link>
       </div>
       <div className="space-y-3">
-        {chores.slice(0, DISPLAY_LIMITS.dashboardItems).map((task) => (
-          <Link
-            key={task.id}
-            href={`/portal/chores/${task.id}`}
-            className="flex items-center gap-3 p-3 bg-status-warning/10 rounded-lg hover:bg-status-warning/15 transition-colors"
-          >
-            <span className="text-xl">⚠️</span>
-            <div>
-              <p className="font-medium text-ui-text text-sm">{task.title}</p>
-              <p className="text-sm text-ui-muted">
-                {task.currentStatus === 'NEEDS_ATTENTION'
-                  ? t('chores.status.NEEDS_ATTENTION')
-                  : pending.requestOpen}
-              </p>
-            </div>
-          </Link>
-        ))}
+        {chores.slice(0, DISPLAY_LIMITS.dashboardItems).map((task) => {
+          const when = task.turn
+            ? roundWhenText(t, task.turn, task.turn.today, locale.intlTag)
+            : null
+          return (
+            <Link
+              key={task.id}
+              href={`/portal/chores/${task.id}`}
+              className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
+                task.turn && !when?.overdue
+                  ? 'bg-brand-primary/8 hover:bg-brand-primary/10'
+                  : 'bg-status-warning/10 hover:bg-status-warning/15'
+              }`}
+            >
+              <span className="text-xl" aria-hidden="true">
+                {task.turn ? '🧹' : '⚠️'}
+              </span>
+              <div>
+                <p className="font-medium text-ui-text text-sm">{task.title}</p>
+                <p className="text-sm text-ui-muted">
+                  {when
+                    ? `${t('chores.turnYouAre')} · ${when.text}`
+                    : task.currentStatus === 'NEEDS_ATTENTION'
+                      ? t('chores.status.NEEDS_ATTENTION')
+                      : pending.requestOpen}
+                </p>
+              </div>
+            </Link>
+          )
+        })}
       </div>
     </div>
   )
