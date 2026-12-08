@@ -138,7 +138,9 @@ describe('the boards that enforce it', () => {
 
   it('the resident board scopes its list', () => {
     const source = fs.readFileSync(path.join(ADMIN_DIR, 'residents/page.tsx'), 'utf8')
-    expect(source).toMatch(/siteFilter\s*=\s*currentUser\s*\?\s*residentScopeFilter\(currentUser\)/)
+    expect(source).toMatch(
+      /siteFilter\s*=\s*and\(\s*currentUser\s*\?\s*\(residentScopeFilter\(currentUser\)/,
+    )
     expect(source).toMatch(/siteFilter \?\? undefined/)
   })
 })

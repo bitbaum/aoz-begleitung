@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STAFF_ROLES, type StaffCapabilities, type StaffRole } from '@/lib/auth/role-policy'
+import { EMPLOYEE_ROLES, type StaffCapabilities, type StaffRole } from '@/lib/auth/role-policy'
 import { clientMayDeleteDocument, documentVisibleToStaff, staffCareerAccess } from '../access'
 
 const own = (role: StaffRole): StaffCapabilities => ({
@@ -30,7 +30,8 @@ describe('who sees a client career', () => {
   })
 
   it('withheld consent hides profile and CV files but never the support level', () => {
-    for (const role of STAFF_ROLES.filter((r) => r !== 'LIEGENSCHAFTEN')) {
+    // Colleagues only: the external roles (inspector, volunteer) never read a career.
+    for (const role of EMPLOYEE_ROLES.filter((r) => r !== 'LIEGENSCHAFTEN')) {
       const access = staffCareerAccess(own(role), WITHHELD)
       expect({ role, ...access }).toEqual({
         role,

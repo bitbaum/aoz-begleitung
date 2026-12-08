@@ -34,7 +34,7 @@ export const de = {
   'nav.preferences': 'Einstellungen',
   'nav.accountSecurity': 'Anmeldung & Sicherheit',
   'accountSecurity.deletion':
-    'Ihr Zugang gehört zu Ihrem persönlichen Code. Aufheben kann ihn nur Ihre Ansprechperson.',
+    'Ihren Zugang hat Ihre Ansprechperson eingerichtet. Aufheben kann ihn nur sie.',
   'accountSecurity.help': 'Hilfe und Kontakt',
   'nav.profile': 'Profil',
   'nav.transfer': 'Verlegung',
@@ -150,7 +150,7 @@ export const de = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
-  'demo.code': 'Zugangscode',
+  'demo.accessCode': 'Zugangscode',
   'demo.unlock': 'Öffnen',
   'demo.wrongCode': 'Dieser Code stimmt nicht.',
   'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',
@@ -968,6 +968,7 @@ export const de = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Wichtige Adressen',
   'nav.tandem': 'Tandem',
+  'nav.career': 'Laufbahn',
   'activities.categoryDigital': 'Digitale Kompetenzen',
   'activities.costUnder10': 'Unter CHF 10',
   'activities.costDiscountCard': 'Mit Ermässigungskarte',
@@ -1258,8 +1259,8 @@ export const de = {
   'profile.bioLabel': 'Über mich',
   'profile.bioPlaceholder': 'z.B. Ich koche gern und stehe früh auf.',
   'profile.codeHint':
-    'Der Code bleibt Ihr Login. Name, Foto und Text sind freiwillig und jederzeit änderbar.',
-  'profile.codeLabel': 'Ihr Login-Code',
+    'Mit diesem Code findet Ihre Ansprechperson Ihr Profil. Name, Foto und Text sind freiwillig und jederzeit änderbar.',
+  'profile.codeLabel': 'Ihr Code',
   'profile.displayNameLabel': 'Name',
   'profile.displayNamePlaceholder': 'z.B. Max',
   'profile.photoHint': 'JPG, PNG oder WebP — wird automatisch verkleinert.',
@@ -1644,7 +1645,7 @@ export const de = {
   'board.sourcesLabel': 'Offizielle Informationen',
   'board.sourceZh': 'Kanton Zürich: Arbeit im Asylbereich',
   'board.sourceSem': 'Staatssekretariat für Migration (SEM): Fragen und Antworten',
-  'board.sourceAozGep': 'AOZ: Gemeinnützige Einsatzplätze',
+  'board.sourceAozGep': '«0»: Gemeinnützige Einsatzplätze',
   'board.hiddenCount':
     'Plätze sind ausgeblendet, weil sie mit Ihrem Ausweis meistens nicht möglich sind.',
   'board.showHidden': 'Trotzdem anzeigen',

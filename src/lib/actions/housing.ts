@@ -10,7 +10,7 @@ import {
   householdTask,
   isUniqueViolation,
 } from '@/lib/db'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { validateFormData, HousingUnitInputSchema, HousingUnitUpdateSchema } from '@/lib/validation'
@@ -19,6 +19,11 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
+
+// Two worlds: a unit created by a /demo persona is simulated (it stays in
+// their world); every other write matches only units of the acting user's
+// world, so an other-world id behaves exactly like an unknown one.
 
 export async function createHousingUnit(formData: FormData): Promise<void> {
   const user = await requirePermission('housing:write')
@@ -31,6 +36,7 @@ export async function createHousingUnit(formData: FormData): Promise<void> {
       .values({
         ...data,
         status: DEFAULT_STATUSES.housing,
+        isSimulated: viewerWorld(user),
       })
       .returning()
     unit = created
@@ -64,7 +70,7 @@ export async function updateHousingUnit(formData: FormData): Promise<void> {
     const [updated] = await db
       .update(housingUnit)
       .set(updateData)
-      .where(eq(housingUnit.id, id))
+      .where(and(eq(housingUnit.id, id), unitWorldFilter(user)))
       .returning({ id: housingUnit.id })
     // Prisma threw when the unit was missing — keep that error path
     if (!updated) throw new Error(ERROR_MESSAGES.UNIT_UPDATE_ERROR)
@@ -92,7 +98,7 @@ export async function archiveHousingUnit(
   const user = await requirePermission('housing:write')
   try {
     const unit = await db.query.housingUnit.findFirst({
-      where: eq(housingUnit.id, housingUnitId),
+      where: and(eq(housingUnit.id, housingUnitId), unitWorldFilter(user)),
       with: {
         placements: { where: eq(placement.status, 'ACTIVE'), columns: { id: true } },
         spots: { where: eq(placementSpot.status, 'OCCUPIED'), columns: { id: true } },
@@ -128,7 +134,9 @@ export async function restoreHousingUnit(
 ): Promise<{ success: boolean; error?: string }> {
   const user = await requirePermission('housing:write')
   try {
-    const unit = await db.query.housingUnit.findFirst({ where: eq(housingUnit.id, housingUnitId) })
+    const unit = await db.query.housingUnit.findFirst({
+      where: and(eq(housingUnit.id, housingUnitId), unitWorldFilter(user)),
+    })
     if (!unit) return { success: false, error: ERROR_MESSAGES.UNIT_NOT_FOUND }
 
     await db
@@ -176,7 +184,9 @@ export async function hardDeleteHousingUnitProtected(
       }
     }
 
-    const unit = await db.query.housingUnit.findFirst({ where: eq(housingUnit.id, housingUnitId) })
+    const unit = await db.query.housingUnit.findFirst({
+      where: and(eq(housingUnit.id, housingUnitId), unitWorldFilter(user)),
+    })
     if (!unit) return { success: false, error: ERROR_MESSAGES.UNIT_NOT_FOUND }
 
     if (!isTestOrDemoCode(unit.code)) {

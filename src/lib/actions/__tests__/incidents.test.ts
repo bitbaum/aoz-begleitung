@@ -25,6 +25,16 @@ const mockIncidentFindMany = vi.fn()
 const mockIncidentFindFirst = vi.fn()
 const mockUpdateSet = vi.fn()
 
+// Two worlds: the by-id world checks read the db, which these tests mock per
+// table. The world rule itself is tested in lib/simulation; here every id is
+// in the acting user's world.
+vi.mock('@/lib/simulation/world', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
+  assertInWorld: vi.fn().mockResolvedValue(undefined),
+  residentInWorld: vi.fn().mockResolvedValue(true),
+  unitInWorld: vi.fn().mockResolvedValue(true),
+}))
+
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {

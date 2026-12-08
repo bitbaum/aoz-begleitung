@@ -14,6 +14,7 @@ import {
 import { db, tandem, tandemVolunteer } from '@/lib/db'
 import { volunteerViewOfRequest } from '@/lib/tandem/lifecycle'
 import { formatDate } from '@/lib/utils/formatting'
+import { residentIdInWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Meine Tandems' }
 export const dynamic = 'force-dynamic'
@@ -44,7 +45,7 @@ export default async function VolunteerHomePage() {
   if (!me) return null
   const volunteer = await db.query.tandemVolunteer.findFirst({
     where: eq(tandemVolunteer.userId, me.id),
-    columns: { id: true, firstName: true },
+    columns: { id: true, firstName: true, isSimulated: true },
   })
   if (!volunteer) return <EmptyState title="Kein Tandem-Profil mit diesem Zugang verbunden." />
 
@@ -52,6 +53,9 @@ export default async function VolunteerHomePage() {
     where: and(
       eq(tandem.volunteerId, volunteer.id),
       inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
+      // Second line behind `proposeTandem`, which only pairs within one world:
+      // the volunteer row's world decides which clients' tandems show here.
+      residentIdInWorld(volunteer, tandem.residentId),
     ),
     orderBy: [desc(tandem.createdAt)],
     // Only the request — the client's own words. No `resident` relation here.

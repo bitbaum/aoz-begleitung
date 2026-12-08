@@ -214,13 +214,13 @@ export function CvAssist({
                 detail={[entry.where, rangeText(entry.from, entry.to)].filter(Boolean).join(' · ')}
               />
             ))}
-            {proposal.languages.map((row, i) => (
+            {proposal.languages.map((lang, i) => (
               <Pick
                 key={`l${i}`}
                 checked={selection.languages.includes(i)}
                 onChange={() => toggle('languages', i)}
-                title={languageName(row.code)}
-                detail={row.level === 'NATIVE' ? c('levelNative') : row.level}
+                title={languageName(lang.code)}
+                detail={lang.level === 'NATIVE' ? c('levelNative') : lang.level}
               />
             ))}
             {proposal.skills.length > 0 && (

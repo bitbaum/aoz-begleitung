@@ -61,7 +61,7 @@ export const INSPECTION_LABELS = {
   cancelTitle: 'Absagen',
   cancelReason: 'Grund (optional)',
   cancelSubmit: 'Inspektion absagen',
-  notified: 'Bewohner*innen informiert am',
+  notified: 'Klient*innen in der Wohnung informiert am',
   resultsTitle: 'Ergebnis',
   summary: 'Bemerkung der Inspektor*in',
   findingsTitle: 'Befunde',

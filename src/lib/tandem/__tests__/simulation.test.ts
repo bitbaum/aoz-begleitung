@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  PERSONA_VOLUNTEER_EMAIL,
   SIMULATED_EMAIL_DOMAIN,
+  buildPersonaTandem,
   buildSimulatedRequests,
   buildSimulatedTandems,
   buildSimulatedVolunteers,
   seededRng,
+  sequentialIds,
 } from '@/lib/tandem/simulation'
 import { explainPairing } from '@/lib/tandem/pairing'
 
@@ -56,5 +59,41 @@ describe('simulated tandem data', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\/\/.*$/gm, '')
     expect(script).not.toMatch(/\bdirectoryEntry\b|\bactivity\b/)
+  })
+})
+
+describe('ids and the TANDEM persona', () => {
+  it('numbers ids by counter, so two builds give the same volunteers and emails', () => {
+    const ids = (seed: number) =>
+      buildSimulatedVolunteers(8, seededRng(seed), sequentialIds('v'), now).map((v) => [
+        v.id,
+        v.email,
+      ])
+    expect(ids(4)).toEqual(ids(4))
+    expect(ids(4)[0]).toEqual(['v-1', `freiwillig-1@${SIMULATED_EMAIL_DOMAIN}`])
+  })
+
+  it('builds an ACTIVE tandem the real rules allow, linked to the persona account', () => {
+    const built = buildPersonaTandem({
+      userId: 'u-tandem',
+      name: 'Claudia Baumann',
+      residentId: 'res-1',
+      shownName: 'Selam',
+      now,
+      ids: { volunteer: 'v', request: 'r', tandem: 't', meeting: 'm' },
+    })
+    expect(built.volunteer).toMatchObject({
+      userId: 'u-tandem',
+      firstName: 'Claudia',
+      lastName: 'Baumann',
+      status: 'ACTIVE',
+      email: PERSONA_VOLUNTEER_EMAIL,
+    })
+    expect(explainPairing(built.request, built.volunteer)).not.toBeNull()
+    expect(built.tandem).toMatchObject({ status: 'ACTIVE', volunteerId: 'v', residentId: 'res-1' })
+    expect(built.tandem.clientAgreedAt && built.tandem.volunteerAgreedAt).toBeTruthy()
+    expect(built.request.status).toBe('PAIRED')
+    expect(built.meeting.tandemId).toBe('t')
+    expect(built.meeting.metOn <= now.toISOString().slice(0, 10)).toBe(true)
   })
 })

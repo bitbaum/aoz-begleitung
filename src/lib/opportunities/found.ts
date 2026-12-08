@@ -89,7 +89,8 @@ export function draftListingColumns(
   >
   const kept: Record<string, unknown> = {}
   for (const [name, schema] of Object.entries(shape)) {
-    if (name === 'status' || name === 'permitRequirement') continue
+    // The directory link is a staff decision, never taken from a find.
+    if (name === 'status' || name === 'permitRequirement' || name === 'directoryEntryId') continue
     const raw = values[name]
     if (raw === null || raw === undefined || raw === '') continue
     // The schema reads form posts, which are strings.

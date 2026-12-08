@@ -7,6 +7,7 @@ import {
   type EligibilityLabelId,
 } from '@/lib/config/work-permits'
 import type { MessageKey } from '@/lib/i18n/dictionaries/de'
+import { BRAND } from '@/lib/config/brand'
 
 const SOURCE_KEYS: Record<(typeof OFFICIAL_PERMIT_SOURCES)[number]['id'], MessageKey> = {
   zh: 'board.sourceZh',
@@ -42,7 +43,8 @@ export function EligibilityNote({ t, label }: { t: Translator; label: Eligibilit
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
               >
-                {t(SOURCE_KEYS[source.id])}
+                {/* «0» is the organisation's name (design-system: never spelled in copy). */}
+                {t(SOURCE_KEYS[source.id]).replace('«0»', BRAND.orgName)}
               </a>
             </li>
           ))}

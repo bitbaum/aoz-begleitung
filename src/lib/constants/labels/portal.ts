@@ -649,9 +649,9 @@ export const PORTAL_LABELS = {
   profile: {
     title: 'Ihr Profil',
     subtitle: 'Zeigen Sie Ihren Mitbewohnern, wer Sie sind — alles freiwillig',
-    codeLabel: 'Ihr Login-Code',
+    codeLabel: 'Ihr Code',
     codeHint:
-      'Der Code bleibt Ihr Login. Name, Foto und Text sind freiwillig und jederzeit änderbar.',
+      'Mit diesem Code findet Ihre Ansprechperson Ihr Profil. Name, Foto und Text sind freiwillig und jederzeit änderbar.',
     displayNameLabel: 'Name',
     displayNamePlaceholder: 'z.B. Max',
     bioLabel: 'Über mich',

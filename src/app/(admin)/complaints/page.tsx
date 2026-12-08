@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { db, complaint } from '@/lib/db'
-import { asc, desc } from 'drizzle-orm'
+import { asc, desc, eq } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
 import { PageHeader } from '@/components/ui/Page'
 import { SubmitButton } from '@/components/ui'
@@ -14,6 +14,7 @@ import {
 } from '@/lib/constants/labels'
 import { respondToComplaint } from '@/lib/actions/complaints'
 import { TextBox } from '@/components/ui/TextBox'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: C.staffTitle }
 export const dynamic = 'force-dynamic'
@@ -27,9 +28,13 @@ export const dynamic = 'force-dynamic'
  * @see lib/auth/role-policy.ts — COMPLAINT_PERMISSIONS
  */
 export default async function ComplaintsPage() {
-  await requirePermission('complaints:read')
+  const viewer = await requirePermission('complaints:read')
 
   const complaints = await db.query.complaint.findMany({
+    // The row carries its world (`isSimulated`, set when filed — also for
+    // anonymous ones, which name nobody): a real viewer never reads a /demo
+    // complaint, a persona never a real person's words.
+    where: eq(complaint.isSimulated, viewerWorld(viewer)),
     orderBy: [asc(complaint.status), desc(complaint.createdAt)],
     columns: {
       id: true,

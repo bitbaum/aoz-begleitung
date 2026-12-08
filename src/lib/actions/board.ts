@@ -10,6 +10,14 @@
  * touch only listings that link brought. Staff actions need
  * `opportunities:write`.
  *
+ * Two worlds: listings and partner links are SHARED REAL reference data —
+ * only real staff change them (`assertRealWorldWriter`), and a simulated
+ * client's find is refused, since it would put an invented listing in front
+ * of the real desk. Applications, check-ins and corrections belong to their
+ * client's world: seats are counted per world, a partner (a real
+ * organisation) only answers for real placements, and staff decide only
+ * corrections of their own world. @see lib/simulation/world.ts
+ *
  * Module-private constants only: a 'use server' file may export nothing but
  * async functions (a non-function export passes tsc and fails the build).
  */
@@ -67,19 +75,40 @@ import { BOARD_PERMIT_COOKIE, BOARD_PERMIT_PARAM } from '@/lib/opportunities/boa
 import { parsePermitLetter } from '@/lib/config/work-permits'
 import { getAppUrl } from '@/lib/config/app-url'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import {
+  assertRealWorldWriter,
+  residentIdInWorld,
+  residentInWorld,
+  viewerWorld,
+  WorldMismatchError,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 
 const BOARD_PATH = '/portal/opportunities'
 const FOUND_PATH = '/portal/opportunities/new'
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60
 
-async function actingResidentId(): Promise<string | null> {
+async function actingResident(): Promise<{ id: string; isSimulated: boolean } | null> {
   const code = await getResidentCookie()
   if (!code) return null
   const row = await db.query.resident.findFirst({
     where: eq(residentTable.code, code),
-    columns: { id: true },
+    columns: { id: true, isSimulated: true },
   })
-  return row?.id ?? null
+  return row ?? null
+}
+
+async function actingResidentId(): Promise<string | null> {
+  return (await actingResident())?.id ?? null
+}
+
+/** The world a client belongs to, for counting seats among their own world. */
+async function worldOfResident(residentId: string): Promise<WorldViewer> {
+  const row = await db.query.resident.findFirst({
+    where: eq(residentTable.id, residentId),
+    columns: { isSimulated: true },
+  })
+  return { isSimulated: row?.isSimulated === true }
 }
 
 function field(formData: FormData, name: string, max = 4000): string {
@@ -212,9 +241,12 @@ async function saveFind(residentId: string, formData: FormData): Promise<string>
 }
 
 export async function submitFoundListing(formData: FormData): Promise<void> {
-  const residentId = await actingResidentId()
-  if (!residentId) redirect('/login')
-  const target = await saveFind(residentId, formData)
+  const acting = await actingResident()
+  if (!acting) redirect('/login')
+  // A find becomes a listing on the shared REAL board; a /demo client's
+  // invented find must not reach the real desk.
+  if (acting.isSimulated) redirect(`${FOUND_PATH}?error=failed`)
+  const target = await saveFind(acting.id, formData)
   revalidateBoard()
   redirect(target)
 }
@@ -232,9 +264,16 @@ export async function submitFoundListing(formData: FormData): Promise<void> {
 async function recordAppliedOnBoard(residentId: string, opportunityId: string): Promise<string> {
   if (!mayApplyDirectly(await getSupportLevel(residentId))) return 'error=locked'
 
+  // Seats are held per world: only this client's world counts towards full.
+  const world = await worldOfResident(residentId)
   const listing = await db.query.opportunity.findFirst({
     where: eq(opportunityTable.id, opportunityId),
-    with: { applications: { columns: { stage: true, residentId: true } } },
+    with: {
+      applications: {
+        where: residentIdInWorld(world, opportunityApplication.residentId),
+        columns: { stage: true, residentId: true },
+      },
+    },
   })
   if (!listing || !mayAttachPeople(listing.status)) return 'error=unavailable'
 
@@ -502,9 +541,11 @@ export async function submitHostCheckIn(token: string, formData: FormData): Prom
   const application = applicationId
     ? await db.query.opportunityApplication.findFirst({
         where: eq(opportunityApplication.id, applicationId),
-        columns: { id: true, opportunityId: true, stage: true },
+        columns: { id: true, opportunityId: true, stage: true, residentId: true },
       })
     : null
+  // A partner is a real organisation: it never answers for a /demo placement.
+  const real = application ? await residentInWorld(undefined, application.residentId) : false
   const owned = application
     ? await db.query.partnerListing.findFirst({
         where: and(
@@ -514,7 +555,7 @@ export async function submitHostCheckIn(token: string, formData: FormData): Prom
         columns: { id: true },
       })
     : null
-  if (!application || !owned || application.stage !== 'STARTED') {
+  if (!application || !owned || !real || application.stage !== 'STARTED') {
     redirect(`${partnerPath(token)}?error=unavailable`)
   }
 
@@ -530,6 +571,7 @@ export async function submitHostCheckIn(token: string, formData: FormData): Prom
 /** Mark a place as taken (it leaves the open board), or open it again. */
 export async function setListingTaken(opportunityId: string, taken: boolean): Promise<void> {
   const user = await requirePermission('opportunities:write')
+  assertRealWorldWriter(user)
   await db
     .update(opportunityTable)
     .set({ takenAt: taken ? new Date() : null, updatedByUserId: user.id })
@@ -556,6 +598,7 @@ export async function issuePartnerLinkAction(
   formData: FormData,
 ): Promise<PartnerLinkIssueState> {
   const user = await requirePermission('opportunities:write')
+  if (viewerWorld(user)) return { error: new WorldMismatchError().message }
   const organisation = field(formData, 'organisation', 200)
   if (!organisation) return { error: B.partnerOrganisationRequired }
 
@@ -573,6 +616,7 @@ export async function issuePartnerLinkAction(
 
 export async function revokePartnerLink(linkId: string): Promise<void> {
   const user = await requirePermission('opportunities:write')
+  assertRealWorldWriter(user)
   await db
     .update(partnerLink)
     .set({ revokedAt: new Date() })
@@ -597,6 +641,30 @@ export async function decideCorrection(
   decision: 'CONFIRMED' | 'DISMISSED',
 ): Promise<void> {
   const user = await requirePermission('opportunities:write')
+  // A correction belongs to the world of the check-in that raised it; one
+  // without a check-in names nobody and counts as real.
+  const correction = await db.query.listingCorrection.findFirst({
+    where: eq(listingCorrection.id, correctionId),
+    columns: { checkInId: true },
+  })
+  if (!correction) return
+  const checkIn = correction.checkInId
+    ? await db.query.trialCheckIn.findFirst({
+        where: eq(trialCheckIn.id, correction.checkInId),
+        columns: { applicationId: true },
+      })
+    : null
+  const application = checkIn
+    ? await db.query.opportunityApplication.findFirst({
+        where: eq(opportunityApplication.id, checkIn.applicationId),
+        columns: { residentId: true },
+      })
+    : null
+  if (application) {
+    if (!(await residentInWorld(user, application.residentId))) throw new WorldMismatchError()
+  } else {
+    assertRealWorldWriter(user)
+  }
   const [row] = await db
     .update(listingCorrection)
     .set({ status: decision, reviewedByUserId: user.id, reviewedAt: new Date() })
@@ -611,5 +679,8 @@ export async function decideCorrection(
     changes: { type: 'LISTING_CORRECTION', decision },
   })
   revalidateBoard(row.opportunityId)
-  if (decision === 'CONFIRMED') redirect(`/opportunities/${row.opportunityId}/edit`)
+  // The edit form is real staff's only (listings are shared real data).
+  if (decision === 'CONFIRMED' && !viewerWorld(user)) {
+    redirect(`/opportunities/${row.opportunityId}/edit`)
+  }
 }

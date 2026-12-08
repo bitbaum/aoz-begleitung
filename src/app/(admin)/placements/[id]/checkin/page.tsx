@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { db, placement as placementTable, satisfactionCheckIn } from '@/lib/db'
-import { eq, desc } from 'drizzle-orm'
+import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createCheckInFromForm } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
+import { residentIdInWorld } from '@/lib/simulation/world'
 import {
   CHECK_IN_TYPE_LABELS,
   CHECKIN_FORM_LABELS,
@@ -27,13 +28,13 @@ interface Props {
 }
 
 export default async function NewCheckInPage({ params, searchParams }: Props) {
-  await requirePermission('residents:write')
+  const viewer = await requirePermission('residents:write')
   const { id } = await params
   const sp = await searchParams
 
-  // Get placement with resident and housing info
+  // Get placement with resident and housing info; the other world's answers 404.
   const placement = await db.query.placement.findFirst({
-    where: eq(placementTable.id, id),
+    where: and(eq(placementTable.id, id), residentIdInWorld(viewer, placementTable.residentId)),
     with: {
       resident: true,
       housingUnit: true,

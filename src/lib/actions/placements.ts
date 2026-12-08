@@ -22,6 +22,11 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
 import { moveResidentTx, openMoveOutInspectionTx } from '@/lib/housing-ops/move'
 import { auditMoveOutInspection } from '@/lib/housing-ops/audit'
+import { assertInWorld, residentIdInWorld } from '@/lib/simulation/world'
+
+// Two worlds: every write names its resident and unit and checks both are of
+// the acting user's world first (`assertInWorld` throws otherwise), so a /demo
+// persona never moves a real person and real staff never touch a simulated one.
 
 interface CreatePlacementInput {
   residentId: string
@@ -38,6 +43,7 @@ export async function createPlacement(
   const { residentId, housingUnitId, spotId, startDate, notes } = input
 
   try {
+    await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [housingUnitId] })
     const placement = await db.transaction(async (tx) => {
       // 1. Validate resident exists
       const resident = await tx.query.resident.findFirst({
@@ -59,7 +65,8 @@ export async function createPlacement(
       const spot = await tx.query.placementSpot.findFirst({
         where: eq(placementSpot.id, spotId),
       })
-      if (!spot) {
+      // A spot of another unit (and so possibly of another world) is not this unit's spot.
+      if (!spot || spot.housingUnitId !== housingUnitId) {
         throw new Error(ERROR_MESSAGES.SPOT_NOT_FOUND)
       }
       if (spot.status !== 'AVAILABLE') {
@@ -173,12 +180,16 @@ export async function endPlacement(formData: FormData): Promise<void> {
     wasPredictable,
     relatedIncidentId,
   } = validateFormData(EndPlacementSchema, formData)
+  await assertInWorld(user, { residentIds: [residentId] })
 
   let moveOutInspectionId: string | null = null
   try {
     await db.transaction(async (tx) => {
       const currentPlacement = await tx.query.placement.findFirst({
-        where: eq(placementTable.id, placementId),
+        where: and(
+          eq(placementTable.id, placementId),
+          residentIdInWorld(user, placementTable.residentId),
+        ),
         with: { spot: true },
       })
 
@@ -287,6 +298,8 @@ export async function transferPlacement(formData: FormData): Promise<void> {
     transferReason,
     notes,
   } = validateFormData(TransferPlacementSchema, formData)
+  // moveResidentTx checks the placement is this resident's and the spot this unit's.
+  await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [targetHousingUnitId] })
 
   let fromHousingUnitId: string
   try {

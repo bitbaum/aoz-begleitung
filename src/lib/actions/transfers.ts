@@ -31,15 +31,29 @@ import { requireStaffAuth } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import type { ReviewTransferRequestInput } from '@/lib/validation/transfer'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import {
+  assertInWorld,
+  residentIdInWorld,
+  viewerWorld,
+  WorldMismatchError,
+} from '@/lib/simulation/world'
+
+// Two worlds: a request belongs to its resident's world. Reads list only the
+// viewer's; writes match only the viewer's rows (an other-world id behaves
+// exactly like an unknown one), and a unit created on the way inherits the
+// mover's world.
 
 export async function getTransferRequests(status?: string) {
-  await requireStaffAuth()
-  const where = status
-    ? eq(
-        transferRequest.status,
-        status as 'PENDING' | 'APPROVED' | 'DENIED' | 'COMPLETED' | 'CANCELLED',
-      )
-    : undefined
+  const user = await requireStaffAuth()
+  const where = and(
+    residentIdInWorld(user, transferRequest.residentId),
+    status
+      ? eq(
+          transferRequest.status,
+          status as 'PENDING' | 'APPROVED' | 'DENIED' | 'COMPLETED' | 'CANCELLED',
+        )
+      : undefined,
+  )
 
   return db.query.transferRequest.findMany({
     where,
@@ -79,12 +93,21 @@ async function reviewTransferRequest(
         reviewedBy: user.id,
         reviewedAt: new Date(),
       })
-      .where(and(eq(transferRequest.id, input.requestId), eq(transferRequest.status, 'PENDING')))
+      .where(
+        and(
+          eq(transferRequest.id, input.requestId),
+          eq(transferRequest.status, 'PENDING'),
+          residentIdInWorld(user, transferRequest.residentId),
+        ),
+      )
       .returning({ id: transferRequest.id })
 
     if (updated.length === 0) {
       const exists = await db.query.transferRequest.findFirst({
-        where: eq(transferRequest.id, input.requestId),
+        where: and(
+          eq(transferRequest.id, input.requestId),
+          residentIdInWorld(user, transferRequest.residentId),
+        ),
         columns: { id: true },
       })
       return {
@@ -185,7 +208,10 @@ export async function completeTransfer(
 
   if (requestId) {
     const request = await db.query.transferRequest.findFirst({
-      where: eq(transferRequest.id, requestId),
+      where: and(
+        eq(transferRequest.id, requestId),
+        residentIdInWorld(user, transferRequest.residentId),
+      ),
       columns: { status: true, currentPlacementId: true },
     })
     if (!request) return { error: ERROR_MESSAGES.TRANSFER_REQUEST_NOT_FOUND }
@@ -198,6 +224,16 @@ export async function completeTransfer(
       !requested.some((m) => m.placementId === request.currentPlacementId)
     ) {
       return { error: 'Die anfragende Person muss mitziehen.' }
+    }
+  }
+
+  // An existing target unit must be of the mover's (= the viewer's) world.
+  if (!newUnit) {
+    try {
+      await assertInWorld(user, { housingUnitIds: [parsed.data.targetUnitId] })
+    } catch (error) {
+      if (error instanceof WorldMismatchError) return { error: ERROR_MESSAGES.UNIT_NOT_FOUND }
+      throw error
     }
   }
 
@@ -219,7 +255,7 @@ export async function completeTransfer(
         const rows = newUnitRows(newUnit.data)
         const [unit] = await tx
           .insert(housingUnit)
-          .values(rows.unit)
+          .values({ ...rows.unit, isSimulated: viewerWorld(user) })
           .returning({ id: housingUnit.id })
         await tx
           .insert(placementSpot)
@@ -246,7 +282,10 @@ export async function completeTransfer(
       const moved = []
       for (const move of plan.moves) {
         const current = await tx.query.placement.findFirst({
-          where: eq(placement.id, move.placementId),
+          where: and(
+            eq(placement.id, move.placementId),
+            residentIdInWorld(user, placement.residentId),
+          ),
           columns: { residentId: true },
         })
         if (!current)
@@ -280,7 +319,13 @@ export async function completeTransfer(
             reviewedBy: user.id,
             reviewedAt: new Date(),
           })
-          .where(and(eq(transferRequest.id, requestId), eq(transferRequest.status, 'APPROVED')))
+          .where(
+            and(
+              eq(transferRequest.id, requestId),
+              eq(transferRequest.status, 'APPROVED'),
+              residentIdInWorld(user, transferRequest.residentId),
+            ),
+          )
           .returning({ id: transferRequest.id })
         if (closed.length === 0) throw new TransferPlanError('Anfrage wurde bereits bearbeitet')
       }
@@ -367,6 +412,7 @@ export async function cancelTransferRequest(
       and(
         eq(transferRequest.id, input.requestId),
         inArray(transferRequest.status, [...CANCELLABLE_TRANSFER_STATUSES]),
+        residentIdInWorld(user, transferRequest.residentId),
       ),
     )
     .returning({ id: transferRequest.id })

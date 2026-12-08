@@ -1,13 +1,20 @@
 /**
  * Opportunity queries. I/O only — the pipeline rules live in
  * `lib/opportunities/pipeline.ts` so they can be tested without a database.
+ *
+ * Two worlds: listings are SHARED real reference data (a /demo persona reads
+ * the real board), but every APPLICATION belongs to its resident's world. So
+ * applicant rows, seat counts and stats only ever count the viewer's world —
+ * a persona's invented applicant never takes a real client's seat, and a real
+ * coach never sees one. @see lib/simulation/world.ts
  */
 
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { searchText } from '@/lib/search/text-search'
-import { and, asc, desc, eq, inArray, isNull, notInArray, type SQL } from 'drizzle-orm'
-import { db, opportunity, opportunityApplication, resident } from '@/lib/db'
+import { and, asc, desc, eq, inArray, isNull, notInArray, or, type SQL } from 'drizzle-orm'
+import { db, directoryEntry, opportunity, opportunityApplication, resident } from '@/lib/db'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import { residentIdInWorld, residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import type {
   ApplicationStageId,
   OpportunityKindId,
@@ -103,13 +110,14 @@ function listWhere(filters: OpportunityListFilters): SQL | undefined {
  * Listings with the stages of everyone attached, so a caller can compute open
  * seats without a second query per row.
  */
-export async function listOpportunities(filters: OpportunityListFilters) {
+export async function listOpportunities(filters: OpportunityListFilters, viewer: WorldViewer) {
   const listings = await db.query.opportunity.findMany({
     where: listWhere(filters),
     with: {
       // `createdBy` and `supportedByUserId` ride along so the board can mark
       // the listings somebody is waiting on without a query per row.
       applications: {
+        where: residentIdInWorld(viewer, opportunityApplication.residentId),
         columns: {
           id: true,
           // Selected even though every row here belongs to the listing being
@@ -132,17 +140,43 @@ export async function listOpportunities(filters: OpportunityListFilters) {
   ])
 }
 
-export async function getOpportunityDetail(id: string) {
+export async function getOpportunityDetail(id: string, viewer: WorldViewer) {
   const row = await db.query.opportunity.findFirst({
     where: eq(opportunity.id, id),
     with: {
       applications: {
+        where: residentIdInWorld(viewer, opportunityApplication.residentId),
         with: APPLICATION_INCLUDE,
         orderBy: [desc(opportunityApplication.stageChangedAt)],
       },
+      directoryEntry: { columns: { id: true, name: true, town: true } },
     },
   })
   return row ?? null
+}
+
+/**
+ * The directory entries a listing may be linked to, by name: the active ones,
+ * plus the one it already points at even if archived since — otherwise
+ * opening the edit form would silently unlink it on the next save.
+ */
+export async function directoryEntryOptions(currentId?: string | null) {
+  return db.query.directoryEntry.findMany({
+    where: currentId
+      ? or(eq(directoryEntry.active, true), eq(directoryEntry.id, currentId))
+      : eq(directoryEntry.active, true),
+    columns: { id: true, name: true, town: true },
+    orderBy: [asc(directoryEntry.name)],
+  })
+}
+
+/** Whether a directory entry with this id exists (the save's half of validation). */
+export async function directoryEntryExists(id: string): Promise<boolean> {
+  const row = await db.query.directoryEntry.findFirst({
+    where: eq(directoryEntry.id, id),
+    columns: { id: true },
+  })
+  return row !== undefined
 }
 
 /**
@@ -152,7 +186,7 @@ export async function getOpportunityDetail(id: string) {
  * "how many places exist" is not the question a coach opens this page with —
  * "who is mid-flight and who is waiting on me" is.
  */
-export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
+export async function opportunityStats(viewer: WorldViewer, kinds?: readonly OpportunityKindId[]) {
   // The tiles must describe the list underneath them. Once the board opens on
   // the coach's own half, unscoped totals would report the Freiwilligenarbeit coordinator's waiting people
   // above the Jobcoach's listings — a number that is true of nothing on the screen.
@@ -165,6 +199,7 @@ export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
   const applicationsOn = (extra: SQL | undefined): SQL | undefined =>
     and(
       extra,
+      residentIdInWorld(viewer, opportunityApplication.residentId),
       inArray(
         opportunityApplication.opportunityId,
         db.select({ id: opportunity.id }).from(opportunity).where(scoped),
@@ -198,7 +233,7 @@ export async function opportunityStats(kinds?: readonly OpportunityKindId[]) {
  * offering them again would produce a constraint error at the one moment a
  * coach is trying to record something real.
  */
-export async function residentsAvailableFor(opportunityId: string) {
+export async function residentsAvailableFor(opportunityId: string, viewer: WorldViewer) {
   const attached = await db.query.opportunityApplication.findMany({
     where: eq(opportunityApplication.opportunityId, opportunityId),
     columns: { residentId: true },
@@ -214,6 +249,7 @@ export async function residentsAvailableFor(opportunityId: string) {
       // not put forward exactly the people most ready for a job. Housing is one
       // part of a person's situation, not a gate on the others.
       inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+      residentWorldFilter(viewer),
       // `notInArray` with an empty list is invalid SQL; with nobody attached
       // there is nothing to exclude.
       ...(attachedIds.length ? [notInArray(resident.id, attachedIds)] : []),
@@ -235,6 +271,7 @@ export async function residentsAvailableFor(opportunityId: string) {
 export async function listApplicationsForReview(filters: {
   kinds: readonly OpportunityKindId[]
   opportunityId?: string
+  viewer: WorldViewer
 }) {
   // An empty kinds list would compile to invalid SQL, and means "nothing".
   if (filters.kinds.length === 0) return []
@@ -250,6 +287,7 @@ export async function listApplicationsForReview(filters: {
       filters.opportunityId
         ? eq(opportunityApplication.opportunityId, filters.opportunityId)
         : undefined,
+      residentIdInWorld(filters.viewer, opportunityApplication.residentId),
     ),
     with: {
       ...APPLICATION_INCLUDE,
@@ -371,6 +409,13 @@ export async function residentOpportunityBoard(
     withOpenContact?: boolean
   } = {},
 ) {
+  // Seats are counted in this client's own world: a simulated client's
+  // applications never fill a seat on the real board, nor the reverse.
+  const self = await db.query.resident.findFirst({
+    where: eq(resident.id, residentId),
+    columns: { isSimulated: true },
+  })
+  const world: WorldViewer = { isSimulated: self?.isSimulated === true }
   const [mine, published] = await Promise.all([
     db.query.opportunityApplication.findMany({
       where: eq(opportunityApplication.residentId, residentId),
@@ -379,7 +424,12 @@ export async function residentOpportunityBoard(
     }),
     db.query.opportunity.findMany({
       where: eq(opportunity.status, 'PUBLISHED'),
-      with: { applications: { columns: { stage: true } } },
+      with: {
+        applications: {
+          where: residentIdInWorld(world, opportunityApplication.residentId),
+          columns: { stage: true },
+        },
+      },
       orderBy: [asc(opportunity.startsAt), desc(opportunity.updatedAt)],
     }),
   ])

@@ -546,6 +546,8 @@ export interface PortalNavItem {
     // S4 community
     | 'directory'
     | 'tandem'
+    // S2 career
+    | 'career'
   icon: keyof typeof NAV_ICONS
   primary?: boolean
   tab?: 1 | 2 | 3 | 4
@@ -702,6 +704,8 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     group: 'integration',
   },
   { href: '/portal/activities', labelKey: 'activities', icon: 'heart', group: 'integration' },
+  // S2 career: goals, languages, the help they want, their CV.
+  { href: '/portal/profile/career', labelKey: 'career', icon: 'learning', group: 'integration' },
   // S4 community: one-to-one help from a volunteer, and the addresses everyone
   // needs (offices, doctors who take new patients, in which languages).
   { href: '/portal/tandem', labelKey: 'tandem', icon: 'volunteer', group: 'integration' },

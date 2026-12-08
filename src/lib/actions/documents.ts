@@ -16,6 +16,7 @@ import {
 } from '@/lib/config/documents'
 import { documentVisibleToStaff } from '@/lib/career/access'
 import { loadCareerConsent } from '@/lib/career/data'
+import { inViewerWorld, residentInWorld } from '@/lib/simulation/world'
 
 export type ResidentDocumentSummary = {
   id: string
@@ -40,7 +41,9 @@ export type ResidentDocumentSummary = {
 export async function listResidentDocuments(
   residentId: string,
 ): Promise<ResidentDocumentSummary[]> {
-  await requirePermission('documents:read')
+  const viewer = await requirePermission('documents:read')
+  // Another world's client has no documents for this viewer.
+  if (!(await residentInWorld(viewer, residentId))) return []
 
   const rows = await db.query.residentDocument.findMany({
     where: eq(residentDocument.residentId, residentId),
@@ -104,9 +107,11 @@ export async function uploadResidentDocument(
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.id, residentId),
-    columns: { id: true },
+    columns: { id: true, isSimulated: true },
   })
-  if (!resident) return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
+  if (!resident || !inViewerWorld(user, resident)) {
+    return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
+  }
 
   const title = String(formData.get('title') || '').trim() || file.name
 
@@ -164,7 +169,9 @@ export async function deleteResidentDocument(
     where: eq(residentDocument.id, id),
     columns: { id: true, residentId: true, fileName: true, category: true },
   })
-  if (!document) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  if (!document || !(await residentInWorld(user, document.residentId))) {
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  }
 
   try {
     // The blob cascades. Deleting the metadata row and orphaning bytes would

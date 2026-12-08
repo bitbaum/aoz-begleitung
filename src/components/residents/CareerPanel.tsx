@@ -88,8 +88,8 @@ export async function CareerPanel({
             <Row label={T.languages}>
               {profile.languages
                 .map(
-                  (row) =>
-                    `${languageName(row.code, 'de')} ${row.level === 'NATIVE' ? `(${T.native})` : row.level}`,
+                  (lang) =>
+                    `${languageName(lang.code, 'de')} ${lang.level === 'NATIVE' ? `(${T.native})` : lang.level}`,
                 )
                 .join(' · ')}
             </Row>

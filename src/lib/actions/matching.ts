@@ -20,6 +20,7 @@ import { z } from 'zod'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requireStaffAuth } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
+import { assertInWorld } from '@/lib/simulation/world'
 
 /** Minimal schema — scores are now computed server-side */
 const placeResidentSchema = z.object({
@@ -95,6 +96,8 @@ export async function placeResident(formData: FormData) {
   }
 
   const { residentId, housingUnitId, spotId, notes } = validatedData
+  // Two worlds: the person and the flat must both be of the acting user's world.
+  await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [housingUnitId] })
 
   // Execute all placement operations in a transaction to ensure atomicity
   let placement
@@ -107,7 +110,8 @@ export async function placeResident(formData: FormData) {
           with: { placements: { where: eq(placementTable.status, 'ACTIVE') } },
         })
 
-        if (!spot) {
+        // A spot of another unit (possibly of another world) is not this unit's spot.
+        if (!spot || spot.housingUnitId !== housingUnitId) {
           throw new Error(ERROR_MESSAGES.SPOT_NOT_FOUND_P)
         }
 

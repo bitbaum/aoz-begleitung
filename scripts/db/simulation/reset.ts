@@ -47,16 +47,28 @@ export interface ResetStep {
   query: { toSQL(): { sql: string; params: unknown[] } } & PromiseLike<unknown>
 }
 
+/**
+ * The three roots every reset step reaches its rows through. Stream modules
+ * use the same subqueries for their own steps (`SIMULATION_RESET_HOOKS`).
+ */
+export function simulatedParents(db: SimulationDb) {
+  return {
+    residents: db.select({ id: resident.id }).from(resident).where(eq(resident.isSimulated, true)),
+    units: db
+      .select({ id: housingUnit.id })
+      .from(housingUnit)
+      .where(eq(housingUnit.isSimulated, true)),
+    users: db.select({ id: user.id }).from(user).where(eq(user.isSimulated, true)),
+  }
+}
+
+/** Run a list of steps in order (a stream's reset hook). */
+export async function runSteps(steps: readonly ResetStep[]): Promise<void> {
+  for (const step of steps) await step.query
+}
+
 export function resetSteps(db: SimulationDb): ResetStep[] {
-  const simResidents = db
-    .select({ id: resident.id })
-    .from(resident)
-    .where(eq(resident.isSimulated, true))
-  const simUnits = db
-    .select({ id: housingUnit.id })
-    .from(housingUnit)
-    .where(eq(housingUnit.isSimulated, true))
-  const simUsers = db.select({ id: user.id }).from(user).where(eq(user.isSimulated, true))
+  const { residents: simResidents, units: simUnits, users: simUsers } = simulatedParents(db)
   const simTasks = db
     .select({ id: householdTask.id })
     .from(householdTask)

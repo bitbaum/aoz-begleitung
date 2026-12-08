@@ -93,6 +93,24 @@ describe('the CV model', () => {
     expect(cvTextOutsidePdfFont(cyrillic)).toBe(true)
   })
 
+  it('warns exactly for what Helvetica (WinAnsi) cannot draw', () => {
+    const warns = (headline: string) =>
+      cvTextOutsidePdfFont(
+        buildCvModel({
+          profile: profile({ headline }),
+          language: 'de',
+          fallbackName: null,
+          hasPhoto: false,
+        }),
+      )
+    // WinAnsi carries these beyond Latin-1 — no warning.
+    expect(warns('Žana Šebek „Œuvre“ – 5 € ™')).toBe(false)
+    // Turkish, Polish, Croatian ć, Greek, Arabic, Tigrinya — dropped by the font.
+    for (const text of ['Zeynep Şahin', 'Łukasz', 'Marić', 'Ελένη', 'أحمد', 'ሰላም']) {
+      expect(warns(text), text).toBe(true)
+    }
+  })
+
   it('formats dates in the CV language and makes a safe file name', () => {
     expect(formatYearMonth('2019', 'en')).toBe('2019')
     expect(formatYearMonth('2019-03', 'de')).toBe('03.2019')
@@ -121,6 +139,24 @@ describe('the rendered files', () => {
   it('renders a PDF', async () => {
     const bytes = await renderCvPdf(model, null)
     expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+  })
+
+  it('draws the WinAnsi letters the warning lets through', async () => {
+    const { extractText, getDocumentProxy } = await import('unpdf')
+    const bytes = await renderCvPdf(
+      buildCvModel({
+        profile: profile({ cvName: 'Žana Šebek', headline: 'Œuvre – 5 €' }),
+        language: 'de',
+        fallbackName: null,
+        hasPhoto: false,
+      }),
+      null,
+    )
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(bytes)), {
+      mergePages: true,
+    })
+    expect(text).toContain('Žana Šebek')
+    expect(text).toContain('Œuvre – 5 €')
   })
 
   it('renders a Word file that contains the profile and nothing else', async () => {

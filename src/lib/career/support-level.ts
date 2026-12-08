@@ -16,9 +16,7 @@ import {
  *
  * The signature is a contract with the applications stream (S1).
  */
-export async function getSupportLevel(
-  residentId: string,
-): Promise<'ON_MY_OWN' | 'WITH_A_CHECK' | 'WITH_A_COACH'> {
+export async function getSupportLevel(residentId: string): Promise<CareerSupportLevelId> {
   const row = await db.query.careerProfile.findFirst({
     where: eq(careerProfile.residentId, residentId),
     columns: { supportLevel: true },

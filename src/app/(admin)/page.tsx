@@ -59,6 +59,13 @@ import { placeableBeds } from '@/lib/config/capacity'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { waitingApplications } from '@/lib/inbox/waiting'
+import {
+  residentIdInWorld,
+  residentWorldFilter,
+  unitIdInWorld,
+  unitWorldFilter,
+  userWorldFilter,
+} from '@/lib/simulation/world'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { ownSeat } from '@/lib/client-facts/access'
 import {
@@ -134,13 +141,19 @@ export default async function AdminDashboard() {
     applicationsWaiting,
     approvalsPending,
   ] = await Promise.all([
-    db.$count(resident),
+    // Every count and list below stays inside the viewer's world: a real
+    // colleague never counts an invented client, a /demo persona never a real
+    // one. @see lib/simulation/world.ts
+    db.$count(resident, residentWorldFilter(user)),
     // Only used to pick the first setup step, which requires housing:write —
     // a subset of the housing:read this section is gated on.
-    show('occupancy') || show('matching') ? db.$count(housingUnit) : 0,
+    show('occupancy') || show('matching') ? db.$count(housingUnit, unitWorldFilter(user)) : 0,
     show('matching')
       ? db.query.resident.findMany({
-          where: inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+          where: and(
+            inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+            residentWorldFilter(user),
+          ),
           columns: { ...RESIDENT_NAME_SELECT, status: true, createdAt: true },
         })
       : [],
@@ -148,15 +161,19 @@ export default async function AdminDashboard() {
     // for either section.
     show('occupancy') || show('matching')
       ? db.query.housingUnit.findMany({
+          where: unitWorldFilter(user),
           columns: { totalBeds: true, status: true },
         })
       : [],
     show('occupancy') || show('matching')
-      ? db.$count(placement, eq(placement.status, 'ACTIVE'))
+      ? db.$count(
+          placement,
+          and(eq(placement.status, 'ACTIVE'), residentIdInWorld(user, placement.residentId)),
+        )
       : 0,
     show('checkIns')
       ? db.query.placement.findMany({
-          where: eq(placement.status, 'ACTIVE'),
+          where: and(eq(placement.status, 'ACTIVE'), residentIdInWorld(user, placement.residentId)),
           columns: {
             id: true,
             startDate: true,
@@ -178,7 +195,10 @@ export default async function AdminDashboard() {
       : [],
     show('incidents') || show('criticalIncidents')
       ? db.query.incident.findMany({
-          where: gte(incident.date, getDateDaysAgo(PROBLEM_DETECTION.recentIncidentsDays)),
+          where: and(
+            gte(incident.date, getDateDaysAgo(PROBLEM_DETECTION.recentIncidentsDays)),
+            unitIdInWorld(user, incident.housingUnitId),
+          ),
           columns: {
             id: true,
             type: true,
@@ -197,12 +217,18 @@ export default async function AdminDashboard() {
     show('maintenance')
       ? db.$count(
           maintenanceRequest,
-          and(inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD'])),
+          and(
+            inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD']),
+            unitIdInWorld(user, maintenanceRequest.housingUnitId),
+          ),
         )
       : 0,
     show('transferRequests')
       ? db.query.transferRequest.findMany({
-          where: eq(transferRequest.status, 'PENDING'),
+          where: and(
+            eq(transferRequest.status, 'PENDING'),
+            residentIdInWorld(user, transferRequest.residentId),
+          ),
           columns: {
             id: true,
             createdAt: true,
@@ -217,7 +243,7 @@ export default async function AdminDashboard() {
           orderBy: [asc(transferRequest.createdAt)],
         })
       : [],
-    show('proposals') ? getProposalsAwaitingStaff() : [],
+    show('proposals') ? getProposalsAwaitingStaff(user) : [],
     // Counted in JS rather than by two $count queries, because both numbers now
     // have to be narrowed twice — past unclaimed placeholders, and (for a specialist)
     // down to their own caseload. Expressing that as SQL would mean an
@@ -226,6 +252,7 @@ export default async function AdminDashboard() {
     // rows; the clarity is worth more than the round trip.
     show('learning')
       ? db.query.learningRecord.findMany({
+          where: residentIdInWorld(user, learningRecord.residentId),
           columns: { status: true, completedAt: true, residentId: true },
         })
       : [],
@@ -242,7 +269,10 @@ export default async function AdminDashboard() {
     // list, not only the count. Oldest first: the longest wait leads.
     show('maintenance')
       ? db.query.maintenanceRequest.findMany({
-          where: inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD']),
+          where: and(
+            inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD']),
+            unitIdInWorld(user, maintenanceRequest.housingUnitId),
+          ),
           columns: { id: true, title: true, priority: true, createdAt: true },
           with: { housingUnit: { columns: { code: true } } },
           orderBy: [asc(maintenanceRequest.createdAt)],
@@ -276,14 +306,17 @@ export default async function AdminDashboard() {
     // read-only sight of a conflict: a coach who may see that their client's
     // household is in trouble should not be handed the ladder's work queue.
     show('incidents')
-      ? getIncidentsNeedingFollowUp()
+      ? getIncidentsNeedingFollowUp(user)
       : Promise.resolve({ overdue: [], dueSoon: [], urgent: [] }),
-    show('team') ? db.$count(userTable, eq(userTable.active, true)) : 0,
+    show('team') ? db.$count(userTable, and(eq(userTable.active, true), userWorldFilter(user))) : 0,
     // Provisioned and never used. A staff code that was issued but never
     // signed in with is invisible everywhere else in the product — it is not
     // an error, it is an unfinished handover, and only Leitung can close it.
     show('team')
-      ? db.$count(userTable, and(eq(userTable.active, true), isNull(userTable.lastLoginAt)))
+      ? db.$count(
+          userTable,
+          and(eq(userTable.active, true), isNull(userTable.lastLoginAt), userWorldFilter(user)),
+        )
       : 0,
     // How many clients sit in THIS person's care seat.
     //
@@ -352,7 +385,10 @@ export default async function AdminDashboard() {
     // @see lib/inbox/waiting.ts
     show('applications') ? waitingApplications(viewer, { includeReadOnly: true }) : [],
     show('approvals') && user
-      ? pendingFactQueue({ userId: user.id, scope: viewer.scope, ownDomain: ownSeat(viewer.role) })
+      ? pendingFactQueue(
+          { userId: user.id, scope: viewer.scope, ownDomain: ownSeat(viewer.role) },
+          user,
+        )
       : [],
   ])
 
@@ -403,7 +439,7 @@ export default async function AdminDashboard() {
   // one screen can no longer disagree about whose renewals are whose.
   const myResidentIds = new Set(myCaseloadResidentIds.map((row) => row.residentId))
   const expiringRenewals = show('renewals')
-    ? (await expiringFacts(new Date()))
+    ? (await expiringFacts(new Date(), user))
         .filter((fact) =>
           mayReadFact(fact.kind, {
             scope: viewer.scope,
@@ -444,7 +480,10 @@ export default async function AdminDashboard() {
   // profile — the goals they stated. @see lib/career/caseload.ts
   const caseloadCareers =
     caseloadQueue === 'job'
-      ? await careersForCaseload(caseloadClients.map((client) => client.residentId))
+      ? await careersForCaseload(
+          caseloadClients.map((client) => client.residentId),
+          user,
+        )
       : new Map()
 
   // One caseload, the signals of whichever domain the viewer works. The Freiwilligenarbeit coordinator's

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { updateMaintenanceStatus } from '@/lib/actions'
-import { requirePermission } from '@/lib/auth'
+import { getCurrentUser, requirePermission } from '@/lib/auth'
+import { unitIdInWorld } from '@/lib/simulation/world'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import {
@@ -27,8 +28,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params
+  const viewer = await getCurrentUser()
   const request = await db.query.maintenanceRequest.findFirst({
-    where: eq(maintenanceRequest.id, id),
+    where: and(
+      eq(maintenanceRequest.id, id),
+      unitIdInWorld(viewer, maintenanceRequest.housingUnitId),
+    ),
     columns: { category: true },
   })
   return {
@@ -48,11 +53,15 @@ interface Props {
 
 /** One repair ticket. @see ../page.tsx for why this guard was missing. */
 export default async function MaintenanceDetailPage({ params }: Props) {
-  await requirePermission('maintenance:read')
+  const viewer = await requirePermission('maintenance:read')
   const { id } = await params
 
+  // A ticket of the other world's flats answers 404, like an unknown id.
   const request = await db.query.maintenanceRequest.findFirst({
-    where: eq(maintenanceRequest.id, id),
+    where: and(
+      eq(maintenanceRequest.id, id),
+      unitIdInWorld(viewer, maintenanceRequest.housingUnitId),
+    ),
     with: {
       housingUnit: true,
       spot: true,

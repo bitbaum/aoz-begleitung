@@ -60,6 +60,34 @@ import {
 import { portalLocaleIds, translateListing } from '@/lib/opportunities/translate'
 import type { LocaleId } from '@/lib/i18n/locales'
 import { parseEndReason } from '@/lib/opportunities/trial'
+import { directoryEntryExists } from '@/lib/data/opportunities'
+import {
+  assertInWorld,
+  assertRealWorldWriter,
+  residentIdInWorld,
+  residentInWorld,
+  viewerWorld,
+  WorldMismatchError,
+} from '@/lib/simulation/world'
+
+/**
+ * Two worlds. A listing is SHARED REAL reference data: only real staff create,
+ * edit, publish or archive one (`assertRealWorldWriter`). An application is a
+ * person's and lives in its resident's world: staff writes on one check the
+ * resident is in the viewer's world (`assertInWorld`), so a /demo persona can
+ * put simulated clients forward on the real board but never touch a real one.
+ */
+
+/** The directory link must name an entry that exists (the schema checks its shape). */
+async function directoryRefusal(
+  id: string | null | undefined,
+): Promise<OpportunityFormState | null> {
+  if (!id || (await directoryEntryExists(id))) return null
+  return {
+    error: ADMIN_LABELS.directoryEntryUnknown,
+    fieldErrors: { directoryEntryId: [ADMIN_LABELS.directoryEntryUnknown] },
+  }
+}
 
 /** Delete the photo of a found notice — it is read once, not kept. */
 async function clearFoundPhoto(opportunityId: string): Promise<void> {
@@ -201,10 +229,13 @@ export async function createOpportunity(
 
   let data
   try {
+    assertRealWorldWriter(user)
     data = validateFormData(OpportunityInputSchema, formData)
   } catch (error) {
     return toFormState(error, 'Einsatzplatz konnte nicht erstellt werden')
   }
+  const directoryProblem = await directoryRefusal(data.directoryEntryId)
+  if (directoryProblem) return directoryProblem
 
   let created
   try {
@@ -243,11 +274,14 @@ export async function updateOpportunity(
 
   let parsed
   try {
+    assertRealWorldWriter(user)
     parsed = validateFormData(OpportunityUpdateSchema, formData)
   } catch (error) {
     return toFormState(error, 'Einsatzplatz konnte nicht aktualisiert werden')
   }
   const { id, ...data } = parsed
+  const directoryProblem = await directoryRefusal(data.directoryEntryId)
+  if (directoryProblem) return directoryProblem
 
   try {
     const [updated] = await db
@@ -281,6 +315,7 @@ export async function updateOpportunity(
 
 async function setStatus(opportunityId: string, status: OpportunityStatusId): Promise<void> {
   const user = await requirePermission('opportunities:write')
+  assertRealWorldWriter(user)
 
   // The same rule the form enforces, applied to the button that skips the
   // form. Publishing from a list view never runs OpportunityInputSchema, so
@@ -425,6 +460,7 @@ export async function addApplicant(
   let data
   try {
     data = validateFormData(ApplicationCreateSchema, formData)
+    await assertInWorld(user, { residentIds: [data.residentId] })
   } catch (error) {
     return toFormState(error, ADMIN_LABELS.refusals.attachFailed)
   }
@@ -491,6 +527,13 @@ export async function claimApplication(formData: FormData): Promise<void> {
   if (typeof applicationId !== 'string' || applicationId === '') {
     throw new Error('Anfrage nicht gefunden')
   }
+  const target = await db.query.opportunityApplication.findFirst({
+    where: eq(opportunityApplication.id, applicationId),
+    columns: { residentId: true },
+  })
+  if (!target || !(await residentInWorld(user, target.residentId))) {
+    throw new WorldMismatchError()
+  }
 
   const [claimed] = await db
     .update(opportunityApplication)
@@ -550,6 +593,10 @@ export async function changeApplicationStage(
     with: { opportunity: true },
   })
   if (!application) return { error: ADMIN_LABELS.refusals.applicationNotFound }
+  // Another world's thread does not exist for this viewer.
+  if (!(await residentInWorld(user, application.residentId))) {
+    return { error: ADMIN_LABELS.refusals.applicationNotFound }
+  }
 
   // A double press, or a second tab that already did it: the thread is where
   // the coach wanted it, which is not an error worth a sentence.
@@ -687,9 +734,21 @@ async function actingResidentId(): Promise<string | null> {
 
 /** All the fallible work, so `redirect()` never runs inside a `try`. */
 async function recordInterest(opportunityId: string, residentId: string): Promise<PortalOutcome> {
+  // The client's world: seats are counted among their own world only, and a
+  // simulated client's tap never mails the real team.
+  const self = await db.query.resident.findFirst({
+    where: eq(residentTable.id, residentId),
+    columns: { isSimulated: true },
+  })
+  const world = { isSimulated: self?.isSimulated === true }
   const opportunity = await db.query.opportunity.findFirst({
     where: eq(opportunityTable.id, opportunityId),
-    with: { applications: { columns: { stage: true } } },
+    with: {
+      applications: {
+        where: residentIdInWorld(world, opportunityApplication.residentId),
+        columns: { stage: true },
+      },
+    },
   })
 
   // A DRAFT is a listing staff are still writing and an ARCHIVED one is over.
@@ -739,13 +798,15 @@ async function recordInterest(opportunityId: string, residentId: string): Promis
   // Tell the desk that answers it. Not awaited: the client's tap must not wait
   // on a mail server, and a failed email must not undo an interest that was
   // recorded. Only a NEW row reaches here — a repeat tap returned above.
-  const mail = opportunityInterestNotification({
-    listingTitle: opportunity.title,
-    isWork: isWorkKind(opportunity.kind),
-  })
-  notifyStaff(mail.subject, mail.html).catch((error) =>
-    logger.errorWithCause('Failed to send interest notification', error, { opportunityId }),
-  )
+  if (!viewerWorld(world)) {
+    const mail = opportunityInterestNotification({
+      listingTitle: opportunity.title,
+      isWork: isWorkKind(opportunity.kind),
+    })
+    notifyStaff(mail.subject, mail.html).catch((error) =>
+      logger.errorWithCause('Failed to send interest notification', error, { opportunityId }),
+    )
+  }
 
   return 'ok=interest'
 }

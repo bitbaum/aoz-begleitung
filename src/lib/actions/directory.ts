@@ -7,12 +7,18 @@ import { logAudit } from '@/lib/audit'
 import { db, directoryEntry } from '@/lib/db'
 import { parseDirectoryEntryInput } from '@/lib/directory/entries'
 import { logger } from '@/lib/logger'
+import { assertRealWorldWriter } from '@/lib/simulation/world'
 
 /**
  * Maintaining the directory (B12). Staff only — `directory:write`.
  *
  * A wrong phone number is fixed here once, for everyone: every client fact
  * that points at the entry shows the corrected number on its next save.
+ *
+ * Two worlds: the directory is SHARED REAL reference data. A /demo persona
+ * reads it (their simulated clients' facts may point at real entries) but
+ * never writes it — one shared access code must not be able to change the
+ * phone number real clients call. Hence `assertRealWorldWriter` on every write.
  */
 
 export interface DirectoryFormState {
@@ -33,6 +39,7 @@ export async function saveDirectoryEntry(
   formData: FormData,
 ): Promise<DirectoryFormState> {
   const user = await requirePermission('directory:write')
+  assertRealWorldWriter(user)
   const parsed = parseDirectoryEntryInput({
     kind: text(formData, 'kind') ?? '',
     name: text(formData, 'name') ?? '',
@@ -83,6 +90,7 @@ export async function saveDirectoryEntry(
 /** Retire or restore. Never deleted: client facts may point at it. */
 export async function setDirectoryEntryActive(id: string, active: boolean): Promise<void> {
   const user = await requirePermission('directory:write')
+  assertRealWorldWriter(user)
   await db
     .update(directoryEntry)
     .set({ active, updatedByUserId: user.id })

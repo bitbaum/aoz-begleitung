@@ -9,6 +9,8 @@ import { NextResponse } from 'next/server'
 import { getCurrentUser } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { foundPhoto } from '@/lib/data/board'
+// The find names its client: another world's photo is "Kein Foto" (404).
+import type { WorldViewer } from '@/lib/simulation/world'
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -18,7 +20,7 @@ export async function GET(_request: Request, context: Context): Promise<Response
     return NextResponse.json({ success: false, error: 'Nicht berechtigt' }, { status: 403 })
   }
   const { id } = await context.params
-  const photo = await foundPhoto(id)
+  const photo = await foundPhoto(id, user satisfies WorldViewer)
   if (!photo) return NextResponse.json({ success: false, error: 'Kein Foto' }, { status: 404 })
   return new Response(new Uint8Array(photo.bytes), {
     headers: {

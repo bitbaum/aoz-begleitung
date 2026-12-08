@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, placement, satisfactionCheckIn } from '@/lib/db'
-import { eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
+import { and, eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
 import Link from 'next/link'
 import {
   PLACEMENT_STATUS_LABELS,
@@ -25,6 +25,7 @@ import { StatCard } from '@/components/ui/Card'
 import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
+import { residentIdInWorld } from '@/lib/simulation/world'
 import {
   RESIDENT_NAME_SELECT,
   residentInitials,
@@ -40,7 +41,9 @@ interface Props {
 
 export default async function PlacementsListPage({ searchParams }: Props) {
   const params = await searchParams
-  await requirePermission('placements:read')
+  const viewer = await requirePermission('placements:read')
+  // A placement belongs to its resident's world; list and counters keep to the viewer's.
+  const inWorld = residentIdInWorld(viewer, placement.residentId)
   const statusFilter = params.status || 'active'
   const query = (params.q || '').trim().toLowerCase()
   const overdueOnly = params.overdue === '1'
@@ -48,12 +51,14 @@ export default async function PlacementsListPage({ searchParams }: Props) {
 
   const [placements, statusGroups, avgSatisfactionAgg, conflictEndsCount] = await Promise.all([
     db.query.placement.findMany({
-      where:
+      where: and(
+        inWorld,
         statusFilter === 'active'
           ? eq(placement.status, 'ACTIVE')
           : statusFilter === 'ended'
             ? ne(placement.status, 'ACTIVE')
             : undefined,
+      ),
       columns: {
         id: true,
         status: true,
@@ -88,14 +93,15 @@ export default async function PlacementsListPage({ searchParams }: Props) {
     db
       .select({ status: placement.status, count: count() })
       .from(placement)
+      .where(inWorld)
       .groupBy(placement.status),
     // Average satisfaction across all placements with a rating set
     db
       .select({ avg: avg(placement.satisfactionRating) })
       .from(placement)
-      .where(isNotNull(placement.satisfactionRating)),
+      .where(and(inWorld, isNotNull(placement.satisfactionRating))),
     // Count of placements that ended due to conflict
-    db.$count(placement, eq(placement.endReason, 'CONFLICT')),
+    db.$count(placement, and(inWorld, eq(placement.endReason, 'CONFLICT'))),
   ])
 
   const statusCounts = statusGroups.reduce<Record<string, number>>((acc, g) => {

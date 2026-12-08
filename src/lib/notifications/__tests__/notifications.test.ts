@@ -2,7 +2,7 @@ import { readFileSync } from 'fs'
 import { isDigestDay, isoWeekKey } from '../lists'
 import { readUnsubscribeToken, unsubscribeToken } from '../unsubscribe'
 import { usableAddress } from '../recipients'
-import { composeDigest } from '../digest'
+import { composeDigest, DIGEST_SECTIONS, type DigestReader } from '../digest'
 import { dueReminders, reminderContent, reminderLocale } from '../expiry-reminders'
 import type { ExpiringFact } from '@/lib/client-facts/renewals'
 
@@ -134,5 +134,53 @@ describe('a client is reminded of their own dates, in their language', () => {
   it('says it in the reader’s language, formally', () => {
     expect(reminderContent(fact(30), 'de').body).toMatch(/^Ihre Bewilligung/)
     expect(reminderContent(fact(30), 'fr').body).toMatch(/^Votre autorisation/)
+  })
+})
+
+describe('digest sections: every queue, counts and links only', () => {
+  const reader = (role: string, extra: Partial<DigestReader> = {}): DigestReader =>
+    ({
+      id: 'u',
+      name: 'N',
+      role,
+      scope: 'OWN_DOMAIN',
+      isSystemAdmin: false,
+      clientIds: [],
+      seatsByClient: new Map(),
+      ...extra,
+    }) as DigestReader
+  const keysFor = (r: DigestReader) =>
+    DIGEST_SECTIONS.filter((section) => section.appliesTo(r)).map((section) => section.key)
+
+  it('has a section for client-found listings, partner drafts and open inspections', () => {
+    expect(DIGEST_SECTIONS.map((s) => s.key)).toEqual(
+      expect.arrayContaining([
+        'client-found',
+        'partner-drafts',
+        'inspections-unscheduled',
+        'inspections-overdue',
+      ]),
+    )
+  })
+
+  it('gives each queue to the desk that works it — by permission', () => {
+    expect(keysFor(reader('JOBCOACH'))).toEqual(
+      expect.arrayContaining(['client-found', 'partner-drafts']),
+    )
+    expect(keysFor(reader('JOBCOACH'))).not.toContain('inspections-unscheduled')
+    expect(keysFor(reader('LIEGENSCHAFTEN'))).toEqual(
+      expect.arrayContaining(['inspections-unscheduled', 'inspections-overdue']),
+    )
+    expect(keysFor(reader('LIEGENSCHAFTEN'))).not.toContain('client-found')
+    // External roles get no digest queue at all.
+    expect(keysFor(reader('INSPEKTION'))).toEqual([])
+    expect(keysFor(reader('TANDEM'))).toEqual([])
+  })
+
+  it('every section links inside the product and counts only the real world', () => {
+    const source = readFileSync('src/lib/notifications/digest.ts', 'utf8')
+    for (const section of DIGEST_SECTIONS) expect(section.href.startsWith('/')).toBe(true)
+    expect(source).toMatch(/optionalResidentIdInWorld\(null, clientFoundListing\.residentId\)/)
+    expect(source.match(/unitIdInWorld\(null, inspection\.housingUnitId\)/g)).toHaveLength(2)
   })
 })

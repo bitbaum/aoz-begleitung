@@ -37,6 +37,12 @@ import {
 } from '@/lib/tandem/lifecycle'
 import { explainPairing } from '@/lib/tandem/pairing'
 import { allowRegistration, parseRegistration, parseTandemRequest } from '@/lib/tandem/registration'
+import {
+  assertInWorld,
+  inViewerWorld,
+  WorldMismatchError,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 
 /**
  * Tandem actions (B15). Three audiences, each authorised on its own:
@@ -49,6 +55,12 @@ import { allowRegistration, parseRegistration, parseTandemRequest } from '@/lib/
  *
  * Every refusal is returned as a CODE, never German prose, so the portal and
  * the public page render it in the reader's language.
+ *
+ * Two worlds: a volunteer carries its own `isSimulated`; a request and a
+ * tandem belong to their client's world. The coordination only touches its
+ * own world, and only pairs a client and a volunteer of the SAME world — so a
+ * simulated volunteer's TANDEM account (simulated like its volunteer row) only
+ * ever reaches simulated tandems. Public registration is real by default.
  */
 
 export type TandemFormState = { ok?: boolean; error?: string }
@@ -100,6 +112,12 @@ export async function registerTandemVolunteer(
 
 // ── Coordination ─────────────────────────────────────────────────────────────
 
+/** The volunteer, only if it is in the coordinator's world (else 'not found'). */
+async function volunteerInWorld(viewer: WorldViewer, id: string) {
+  const row = await db.query.tandemVolunteer.findFirst({ where: eq(tandemVolunteer.id, id) })
+  return row && inViewerWorld(viewer, row) ? row : null
+}
+
 /** Notes the vetting steps. Records THAT a check was seen, never its content. */
 export async function saveVolunteerVetting(formData: FormData): Promise<void> {
   const me = await requirePermission('tandem:coordinate')
@@ -109,6 +127,7 @@ export async function saveVolunteerVetting(formData: FormData): Promise<void> {
     return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
   }
   const checksDone = formData.getAll('checksDone').map(String)
+  if (!(await volunteerInWorld(me, id))) throw new WorldMismatchError()
   await db
     .update(tandemVolunteer)
     .set({
@@ -137,7 +156,7 @@ export async function moveTandemVolunteer(
   to: TandemVolunteerStatusId,
 ): Promise<{ ok: boolean; error?: string }> {
   const me = await requirePermission('tandem:coordinate')
-  const row = await db.query.tandemVolunteer.findFirst({ where: eq(tandemVolunteer.id, id) })
+  const row = await volunteerInWorld(me, id)
   if (!row) return { ok: false, error: 'NOT_FOUND' }
 
   const move = moveVolunteer(row.status, to, row.checksDone)
@@ -193,6 +212,9 @@ async function provisionVolunteerAccount(
           scope: 'OWN_DOMAIN',
           isSystemAdmin: false,
           active: true,
+          // The account lives in its volunteer's world: a simulated volunteer
+          // signs in as a simulated user and reaches only simulated tandems.
+          isSimulated: row.isSimulated,
         })
         .returning({ id: user.id })
       if (!sharedAuthEnabled()) {
@@ -206,7 +228,8 @@ async function provisionVolunteerAccount(
     }
 
     const invite = await issueClaimInvite(created.id, coordinatorId)
-    if (invite.ok) {
+    // A simulated volunteer's address is invented: never mail it.
+    if (invite.ok && !row.isSimulated) {
       const { subject, html } = tandemVolunteerWelcomeEmail({
         firstName: row.firstName,
         link: `${getAppUrl()}${claimPath(invite.token)}`,
@@ -235,9 +258,15 @@ export async function proposeTandem(
   const me = await requirePermission('tandem:coordinate')
   const [request, volunteer] = await Promise.all([
     db.query.tandemRequest.findFirst({ where: eq(tandemRequest.id, requestId) }),
-    db.query.tandemVolunteer.findFirst({ where: eq(tandemVolunteer.id, volunteerId) }),
+    volunteerInWorld(me, volunteerId),
   ])
   if (!request || request.status !== 'OPEN' || !volunteer) return { ok: false, error: 'NOT_FOUND' }
+  // Both people in the coordinator's world, so never a cross-world pair.
+  try {
+    await assertInWorld(me, { residentIds: [request.residentId] })
+  } catch {
+    return { ok: false, error: 'NOT_FOUND' }
+  }
 
   const suggestion = explainPairing(request, volunteer)
   if (!suggestion) return { ok: false, error: 'NO_MATCH' }
@@ -268,7 +297,13 @@ export async function proposeTandem(
 }
 
 export async function endTandemAsCoordinator(tandemId: string): Promise<void> {
-  await requirePermission('tandem:coordinate')
+  const me = await requirePermission('tandem:coordinate')
+  const row = await db.query.tandem.findFirst({
+    where: eq(tandem.id, tandemId),
+    columns: { residentId: true },
+  })
+  if (!row) return
+  await assertInWorld(me, { residentIds: [row.residentId] })
   await applyEnd(tandemId, 'COORDINATOR')
 }
 

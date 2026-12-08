@@ -8,6 +8,11 @@
  * change is audited. What is deliberately absent: any resident's name in an
  * inspection, an email, an audit entry or an inspector's screen — a visit is
  * about rooms, and the household learns of it from the booking itself.
+ *
+ * Two worlds: an inspection belongs to its unit's world. Every write checks
+ * the unit is of the acting user's world (an other-world id behaves like an
+ * unknown one); inspectors are picked from that world; and an inspector
+ * account a /demo persona creates is simulated.
  */
 
 import { revalidatePath } from 'next/cache'
@@ -42,6 +47,7 @@ import {
   staffEmail,
 } from '@/lib/housing-ops/inspector-accounts'
 import { findActiveInspector, residentsLivingIn } from '@/lib/housing-ops/queries'
+import { unitIdInWorld, unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
 
 export interface InspectionActionState {
   ok?: boolean
@@ -78,7 +84,7 @@ export async function createInspection(formData: FormData): Promise<void> {
   if (!parsed.success) redirect('/inspections?error=invalid')
 
   const unit = await db.query.housingUnit.findFirst({
-    where: eq(housingUnit.id, parsed.data.housingUnitId),
+    where: and(eq(housingUnit.id, parsed.data.housingUnitId), unitWorldFilter(user)),
     columns: { id: true },
   })
   if (!unit) redirect('/inspections?error=invalid')
@@ -127,11 +133,11 @@ export async function scheduleInspection(
   )
   if (!window.ok) return { error: SCHEDULE_ERROR_TEXT[window.error] }
 
-  const inspector = await findActiveInspector(inspectorId.data)
+  const inspector = await findActiveInspector(user, inspectorId.data)
   if (!inspector) return { error: 'Diese Inspektor*in gibt es nicht (mehr).' }
 
   const current = await db.query.inspection.findFirst({
-    where: eq(inspection.id, id.data),
+    where: and(eq(inspection.id, id.data), unitIdInWorld(user, inspection.housingUnitId)),
     with: {
       housingUnit: { columns: { id: true, code: true, address: true } },
       spot: { columns: { code: true, label: true } },
@@ -167,7 +173,8 @@ export async function scheduleInspection(
 
   const email = await staffEmail(inspector.id)
   let emailSent = false
-  if (email) {
+  // A /demo persona never sends mail: the address it typed may be anyone's.
+  if (email && !viewerWorld(user)) {
     const mail = inspectionAssignedMail({
       inspectionId: current.id,
       kindLabel: INSPECTION_KIND_LABELS[current.kind],
@@ -226,7 +233,7 @@ export async function cancelInspection(formData: FormData): Promise<void> {
       .slice(0, 500) || null
 
   const current = await db.query.inspection.findFirst({
-    where: eq(inspection.id, id.data),
+    where: and(eq(inspection.id, id.data), unitIdInWorld(user, inspection.housingUnitId)),
     columns: { id: true, status: true },
   })
   if (current && canCancel(current.status)) {
@@ -267,7 +274,7 @@ export async function submitInspection(
   if (!id.success) return { error: 'Inspektion nicht gefunden.' }
 
   const current = await db.query.inspection.findFirst({
-    where: eq(inspection.id, id.data),
+    where: and(eq(inspection.id, id.data), unitIdInWorld(user, inspection.housingUnitId)),
     columns: {
       id: true,
       status: true,
@@ -419,7 +426,7 @@ export async function createInspectorAccount(
 
   let provisioned
   try {
-    provisioned = await provisionInspector(parsed.data)
+    provisioned = await provisionInspector(user, parsed.data)
   } catch (error) {
     logger.errorWithCause('Failed to create inspector account', error)
     return { error: 'Speichern fehlgeschlagen.' }
@@ -460,7 +467,11 @@ export async function createInspectorAccount(
     invitedByName: user.name,
     expiresAt: invite.expiresAt,
   })
-  const emailSent = await sendEmail([parsed.data.email], mail.subject, mail.html)
+  // A /demo persona never sends mail to a real inbox: it gets the link on
+  // screen instead, like a failed send.
+  const emailSent = viewerWorld(user)
+    ? false
+    : await sendEmail([parsed.data.email], mail.subject, mail.html)
 
   revalidatePath('/inspections')
   return emailSent
@@ -477,6 +488,6 @@ export async function createInspectorAccount(
 
 /** For the scheduling picker. */
 export async function inspectorOptions() {
-  await requirePermission('inspections:manage')
-  return listInspectors()
+  const user = await requirePermission('inspections:manage')
+  return listInspectors(user)
 }

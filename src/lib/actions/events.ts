@@ -22,6 +22,10 @@ import { hasPermission } from '@/lib/auth/role-policy'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { formatZurichDateTime, fromDatetimeLocalInput } from '@/lib/utils/local-time'
+import { assertInWorld, unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
+
+// A house event hangs off a unit and its attendees are that unit's residents,
+// so it belongs to the unit's world (unlike the shared activity catalogue).
 
 const CATEGORIES: HouseEventCategory[] = ['HOUSE_MEETING', 'SOCIAL', 'CULTURE', 'SUPPORT']
 const RSVP_STATUSES: EventRsvpStatus[] = ['GOING', 'MAYBE', 'DECLINED']
@@ -133,8 +137,9 @@ export async function listUnitEvents(now: Date = new Date()): Promise<{
 }
 
 export async function listStaffEvents(): Promise<HouseEventSummary[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
   const rows = await db.query.houseEvent.findMany({
+    where: unitIdInWorld(viewer, houseEvent.housingUnitId),
     with: {
       housingUnit: { columns: { id: true, code: true } },
       createdByStaff: { columns: { name: true } },
@@ -193,6 +198,7 @@ export async function createEventAsStaff(
   if (!housingUnitId || !title || !description || !startsAt) {
     return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
+  await assertInWorld(user, { housingUnitIds: [housingUnitId] })
 
   await db.insert(houseEvent).values({
     housingUnitId,
@@ -299,7 +305,14 @@ export async function cancelEvent(
   const id = parsedId.data
   const event = await db.query.houseEvent.findFirst({
     where: eq(houseEvent.id, id),
-    columns: { id: true, title: true, startsAt: true, status: true, createdByResidentId: true },
+    columns: {
+      id: true,
+      title: true,
+      startsAt: true,
+      status: true,
+      createdByResidentId: true,
+      housingUnitId: true,
+    },
     with: { rsvps: { columns: { residentId: true, status: true } } },
   })
   if (!event) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
@@ -307,6 +320,7 @@ export async function cancelEvent(
 
   const staffUser = await getCurrentUser()
   if (staffUser && hasPermission(staffUser, 'events:write')) {
+    await assertInWorld(staffUser, { housingUnitIds: [event.housingUnitId] })
     await db.update(houseEvent).set({ status: 'CANCELLED' }).where(eq(houseEvent.id, id))
     const notified = await notifyCancellation(event, event.rsvps, staffUser.id)
     await logAudit({
@@ -346,8 +360,9 @@ export async function deleteEvent(
 
   const event = await db.query.houseEvent.findFirst({
     where: eq(houseEvent.id, id),
-    columns: { status: true, title: true },
+    columns: { status: true, title: true, housingUnitId: true },
   })
+  if (event) await assertInWorld(staffUser, { housingUnitIds: [event.housingUnitId] })
   if (!event || !mayDeleteEvent(event)) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
 
   await db.delete(houseEvent).where(eq(houseEvent.id, id))
@@ -364,8 +379,9 @@ export async function deleteEvent(
 
 /** Units for the staff event form, with how many people live in each. */
 export async function listEventUnitOptions(): Promise<EventUnitOption[]> {
-  await requireStaffReader()
+  const viewer = await requireStaffReader()
   const units = await db.query.housingUnit.findMany({
+    where: unitWorldFilter(viewer),
     columns: { id: true, code: true, nickname: true, address: true },
     with: { placements: { where: eq(placement.status, 'ACTIVE'), columns: { id: true } } },
   })

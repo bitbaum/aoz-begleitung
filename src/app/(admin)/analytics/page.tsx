@@ -35,6 +35,12 @@ import { getSystemConfig } from '@/lib/actions/config'
 import { BRAND } from '@/lib/config/brand'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
+import {
+  residentIdInWorld,
+  residentWorldFilter,
+  unitIdInWorld,
+  unitWorldFilter,
+} from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,16 +80,24 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   const periodStart = getDateDaysAgo(days)
   const ninetyDaysAgo = getDateDaysAgo(90)
 
+  // Every count on this page is of the viewer's world only: real staff never
+  // see /demo's invented people in their numbers, a persona never real ones.
+  const placementInWorld = residentIdInWorld(currentUser, placement.residentId)
+
   const [residents, units, placements, recentPlacements, recentIncidents, checkIns] =
     await Promise.all([
       db.query.resident.findMany({
-        where: inArray(resident.status, ['ACTIVE', 'PLACED']),
+        where: and(
+          inArray(resident.status, ['ACTIVE', 'PLACED']),
+          residentWorldFilter(currentUser),
+        ),
       }),
       db.query.housingUnit.findMany({
+        where: unitWorldFilter(currentUser),
         with: { placements: { where: eq(placement.status, 'ACTIVE') } },
       }),
       db.query.placement.findMany({
-        where: eq(placement.status, 'ACTIVE'),
+        where: and(eq(placement.status, 'ACTIVE'), placementInWorld),
         with: {
           resident: true,
           housingUnit: true,
@@ -95,7 +109,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
       }),
       canReadPlacements
         ? db.query.placement.findMany({
-            where: gte(placement.startDate, ninetyDaysAgo),
+            where: and(gte(placement.startDate, ninetyDaysAgo), placementInWorld),
             with: {
               housingUnit: true,
               resident: true,
@@ -111,11 +125,18 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         where: and(
           gte(incident.date, periodStart),
           eq(incident.category, 'INTERPERSONAL'), // Only conflicts, not maintenance
+          unitIdInWorld(currentUser, incident.housingUnitId),
         ),
         with: { housingUnit: true },
       }),
       db.query.satisfactionCheckIn.findMany({
-        where: gte(satisfactionCheckIn.createdAt, periodStart),
+        where: and(
+          gte(satisfactionCheckIn.createdAt, periodStart),
+          inArray(
+            satisfactionCheckIn.placementId,
+            db.select({ id: placement.id }).from(placement).where(placementInWorld),
+          ),
+        ),
         with: {
           placement: {
             with: { resident: true, housingUnit: true },
@@ -142,7 +163,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   const [endedPlacements, missionKPIs, algorithmAccuracy, systemConfig, jobKpis, volunteeringKpis] =
     await Promise.all([
       db.query.placement.findMany({
-        where: ne(placement.status, 'ACTIVE'),
+        where: and(ne(placement.status, 'ACTIVE'), placementInWorld),
         columns: {
           endReason: true,
           conflictGap: true,
@@ -153,12 +174,18 @@ export default async function AnalyticsPage({ searchParams }: Props) {
       // Off-brand, this is four queries whose result nothing renders. Gating the
       // JSX alone would still pay for them on every load of the page — which is
       // why the housing check belongs here too, not only around the markup.
-      BRAND.features.pilotMeasurement && canReadHousing ? calculateMissionKPIs(6) : null,
-      calculateAlgorithmAccuracy(),
+      BRAND.features.pilotMeasurement && canReadHousing
+        ? calculateMissionKPIs(6, currentUser)
+        : null,
+      calculateAlgorithmAccuracy(currentUser),
       getSystemConfig(),
-      showJobKpis ? loadJobKpis({ domain: 'JOB', staffId: kpiStaffId }) : null,
+      showJobKpis ? loadJobKpis({ domain: 'JOB', staffId: kpiStaffId, viewer: currentUser }) : null,
       showVolunteeringKpis
-        ? loadVolunteeringKpis({ domain: 'VOLUNTEERING', staffId: kpiStaffId })
+        ? loadVolunteeringKpis({
+            domain: 'VOLUNTEERING',
+            staffId: kpiStaffId,
+            viewer: currentUser,
+          })
         : null,
     ])
 

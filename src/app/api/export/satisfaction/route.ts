@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { authorizeStaff } from '@/lib/auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
-import { db, satisfactionCheckIn } from '@/lib/db'
-import { desc } from 'drizzle-orm'
+import { db, placement, satisfactionCheckIn } from '@/lib/db'
+import { desc, inArray } from 'drizzle-orm'
+import { residentIdInWorld } from '@/lib/simulation/world'
 import { generateCSV } from '@/lib/export'
 import { EXPORT_COLUMNS } from '@/lib/export/config'
 
@@ -19,7 +20,15 @@ export async function GET() {
   }
 
   try {
+    // The viewer's world only: a check-in belongs to its placement's resident.
     const data = await db.query.satisfactionCheckIn.findMany({
+      where: inArray(
+        satisfactionCheckIn.placementId,
+        db
+          .select({ id: placement.id })
+          .from(placement)
+          .where(residentIdInWorld(auth.user, placement.residentId)),
+      ),
       orderBy: [desc(satisfactionCheckIn.createdAt)],
     })
 

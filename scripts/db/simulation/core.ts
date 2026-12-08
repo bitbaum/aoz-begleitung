@@ -26,6 +26,7 @@ import {
   satisfactionCheckIn,
   staffRole,
   staffUnit,
+  tandemVolunteer,
   taskCompletion,
   user,
 } from '@/lib/db'
@@ -35,7 +36,11 @@ import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/p
 import { daysFrom, simId, type Rng, type SimulationContext, type SimulationDb } from './context'
 import type { WorldPlan } from './world'
 
-/** Staff personas the database can hold today (INSPEKTION/TANDEM arrive with other streams). */
+/**
+ * Staff personas the database can hold. Every role of DEMO_PERSONAS is in the
+ * StaffRole enum now (INSPEKTION, TANDEM included); the filter stays so a
+ * persona added before its role reaches the database is skipped, not fatal.
+ */
 export function seedablePersonas(knownRoles: readonly string[] = staffRole.enumValues): {
   seedable: DemoPersona[]
   skipped: DemoPersona[]
@@ -55,6 +60,8 @@ export async function assertNoRealCollisions(
   db: SimulationDb,
   plan: WorldPlan,
   personas: readonly DemoPersona[],
+  /** The simulated tandem volunteers' ids and emails (`community.ts plannedVolunteerKeys`). */
+  volunteers: readonly { id: string; email: string }[] = [],
 ): Promise<void> {
   const problems: string[] = []
   const unitCodes = plan.units.map((unit) => unit.code)
@@ -90,6 +97,29 @@ export async function assertNoRealCollisions(
       else if (row.id !== simId('staff', personaKeyOf(row.code, personas))) {
         problems.push(`User ${row.code} has id ${row.id}`)
       }
+    }
+  }
+  if (volunteers.length > 0) {
+    // `TandemVolunteer_email_key` is unique: a real registration on a planned
+    // address must stop the run, not be silently skipped by onConflictDoNothing.
+    const rows = await db
+      .select({
+        id: tandemVolunteer.id,
+        email: tandemVolunteer.email,
+        isSimulated: tandemVolunteer.isSimulated,
+      })
+      .from(tandemVolunteer)
+      .where(
+        inArray(
+          tandemVolunteer.email,
+          volunteers.map((v) => v.email),
+        ),
+      )
+    for (const row of rows) {
+      const planned = volunteers.find((v) => v.email === row.email)
+      if (!row.isSimulated) problems.push(`TandemVolunteer ${row.email} is REAL`)
+      else if (planned && planned.id !== row.id)
+        problems.push(`TandemVolunteer ${row.email} has id ${row.id}`)
     }
   }
   if (problems.length > 0) {

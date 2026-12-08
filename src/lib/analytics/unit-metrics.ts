@@ -7,6 +7,7 @@
 import { and, eq, gte, inArray, isNotNull, lte } from 'drizzle-orm'
 import { db, housingUnit, incident, placement } from '@/lib/db'
 import { zurichMonthKey } from '@/lib/utils'
+import { residentIdInWorld, unitWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 
 export interface UnitMetrics {
   unitId: string
@@ -36,16 +37,20 @@ export interface UnitMetrics {
 }
 
 /**
- * Calculate comprehensive metrics for a housing unit
+ * Calculate comprehensive metrics for a housing unit. A unit of the other
+ * world reads as not found.
  */
-export async function calculateUnitMetrics(unitId: string): Promise<UnitMetrics> {
+export async function calculateUnitMetrics(
+  unitId: string,
+  viewer: WorldViewer | null | undefined,
+): Promise<UnitMetrics> {
   const now = new Date()
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
   const sixMonthsAgo = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000)
 
   // Fetch unit with related data
   const unit = await db.query.housingUnit.findFirst({
-    where: eq(housingUnit.id, unitId),
+    where: and(eq(housingUnit.id, unitId), unitWorldFilter(viewer)),
     with: {
       placements: {
         where: gte(placement.startDate, sixMonthsAgo),
@@ -199,23 +204,27 @@ export async function calculateUnitMetrics(unitId: string): Promise<UnitMetrics>
 /**
  * Calculate metrics for all units (for dashboard)
  */
-export async function calculateAllUnitMetrics(): Promise<UnitMetrics[]> {
+export async function calculateAllUnitMetrics(
+  viewer: WorldViewer | null | undefined,
+): Promise<UnitMetrics[]> {
   const units = await db.query.housingUnit.findMany({
-    where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+    where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(viewer)),
     columns: { id: true },
   })
 
-  const metrics = await Promise.all(units.map((u) => calculateUnitMetrics(u.id)))
+  const metrics = await Promise.all(units.map((u) => calculateUnitMetrics(u.id, viewer)))
 
   return metrics
 }
 
 /**
- * Get success rate for placements with similar compatibility scores
+ * Get success rate for placements with similar compatibility scores, among
+ * the viewer's world's placements.
  */
 export async function getSimilarPlacementSuccessRate(
   compatibilityScore: number,
-  range: number = 10,
+  range: number,
+  viewer: WorldViewer | null | undefined,
 ): Promise<{
   successRate: number
   totalPlacements: number
@@ -226,6 +235,7 @@ export async function getSimilarPlacementSuccessRate(
       gte(placement.compatibilityScore, compatibilityScore - range),
       lte(placement.compatibilityScore, compatibilityScore + range),
       isNotNull(placement.endDate),
+      residentIdInWorld(viewer, placement.residentId),
     ),
   })
 

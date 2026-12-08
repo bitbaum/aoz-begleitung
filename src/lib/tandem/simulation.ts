@@ -205,3 +205,97 @@ export function buildSimulatedTandems(
   }
   return { tandems, meetings, requests: updated }
 }
+
+/** Counter-based ids (`<prefix>-1`, `<prefix>-2`, …): same build, same ids, so re-runs collide on purpose. */
+export function sequentialIds(prefix: string): () => string {
+  let n = 0
+  return () => `${prefix}-${++n}`
+}
+
+/** The TANDEM demo persona's own volunteer row — on the reserved domain like every other. */
+export const PERSONA_VOLUNTEER_EMAIL = `tandem-persona@${SIMULATED_EMAIL_DOMAIN}`
+
+export interface PersonaTandemInput {
+  /** The TANDEM persona's User id — the account /freiwillig resolves by `userId`. */
+  userId: string
+  /** The persona's display name, "First Last". */
+  name: string
+  residentId: string
+  /** The first name the client chose to show. */
+  shownName: string
+  now: Date
+  ids: { volunteer: string; request: string; tandem: string; meeting: string }
+}
+
+/**
+ * The tandem the TANDEM persona signs in to: an ACTIVE volunteer linked to the
+ * persona account, paired with one simulated client through the real pairing
+ * and lifecycle rules, three weeks in, with one logged meeting. Without it the
+ * volunteer area opens on "Kein Tandem-Profil" and the demo shows nothing.
+ */
+export function buildPersonaTandem(input: PersonaTandemInput): {
+  volunteer: SimVolunteer & { userId: string }
+  request: SimRequest
+  tandem: SimTandem
+  meeting: SimMeeting & { id: string }
+} {
+  const [firstName, ...rest] = input.name.trim().split(/\s+/)
+  const volunteer: SimVolunteer & { userId: string } = {
+    id: input.ids.volunteer,
+    firstName,
+    lastName: rest.join(' ') || 'Beispiel',
+    email: PERSONA_VOLUNTEER_EMAIL,
+    languages: ['de', 'en'],
+    offers: ['CONVERSATION', 'CV_APPLICATIONS'],
+    availability: ['WEEKDAY_EVENING', 'WEEKEND'],
+    area: 'Altstetten',
+    codeOfConductAcceptedAt: input.now,
+    status: 'ACTIVE',
+    checksDone: ['INTRO_TALK', 'CODE_OF_CONDUCT'],
+    userId: input.userId,
+  }
+  const request: SimRequest = {
+    id: input.ids.request,
+    residentId: input.residentId,
+    shownName: input.shownName,
+    wants: ['CONVERSATION'],
+    languages: ['de'],
+    availability: ['WEEKDAY_EVENING'],
+    area: 'Altstetten',
+    note: null,
+    status: 'PAIRED',
+  }
+  const match = explainPairing(request, volunteer)
+  if (!match) throw new Error('persona tandem: volunteer and request no longer pair')
+  const started = new Date(input.now.getTime() - 21 * 86_400_000)
+  const proposed: TandemState = {
+    status: 'PROPOSED',
+    clientAgreedAt: null,
+    volunteerAgreedAt: null,
+    startsOn: null,
+    reviewOn: null,
+    endedAt: null,
+    endedBy: null,
+  }
+  const state = agree(agree(proposed, 'VOLUNTEER', started)!, 'CLIENT', started)!
+  const metOn = new Date(started.getTime() + 7 * 86_400_000).toISOString().slice(0, 10)
+  return {
+    volunteer,
+    request,
+    tandem: {
+      ...state,
+      id: input.ids.tandem,
+      requestId: request.id,
+      residentId: request.residentId,
+      volunteerId: volunteer.id,
+      reasons: { reasons: match.reasons, gaps: match.gaps },
+    },
+    meeting: {
+      id: input.ids.meeting,
+      tandemId: input.ids.tandem,
+      metOn,
+      note: MEETING_NOTES[0],
+      loggedBy: 'VOLUNTEER',
+    },
+  }
+}

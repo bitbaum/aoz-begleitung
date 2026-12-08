@@ -1,18 +1,16 @@
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
 import type { CvModel, CvSection } from './cv-model'
+import { PRINT_COLORS } from './print-tokens'
 
 /**
  * The CV as a PDF. Layout only — what goes on the page is `buildCvModel`.
  *
  * Swiss-style: name large, contact in one quiet line, photo top-right when
  * the client chose one, then sections with a period column on the left. The
- * colours are print colours for a document that leaves the product, not the
- * app's theme tokens: a CV is printed and photocopied, so it is black on white.
+ * colours are print colours (`print-tokens.ts`), not the app's theme tokens.
  */
 
-const INK = '#111111'
-const MUTED = '#555555'
-const RULE = '#cccccc'
+const { ink: INK, muted: MUTED, rule: RULE } = PRINT_COLORS
 
 const styles = StyleSheet.create({
   page: {

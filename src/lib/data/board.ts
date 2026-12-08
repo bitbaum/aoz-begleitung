@@ -1,9 +1,15 @@
 /**
  * Board queries for the S1 tables. I/O only — the rules live in
  * `lib/opportunities/*` and `lib/config/work-permits.ts`.
+ *
+ * Two worlds: listings and partner links are SHARED real reference data, but
+ * a client's find, an external application, a trial check-in (through its
+ * application) and the correction a check-in raised belong to the client's
+ * world. Staff reads filter by the viewer; reads with no viewer (the partner
+ * board) see the real world only. @see lib/simulation/world.ts
  */
 
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm'
 import {
   clientFoundListing,
   clientPermit,
@@ -19,6 +25,31 @@ import { permitLetterFromClientPermit, type ClientPermitLetter } from '@/lib/con
 import { isActiveStage, isOpenForNewPeople } from '@/lib/opportunities/pipeline'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import type { ApplicationStageId } from '@/lib/config/opportunities'
+import { residentIdInWorld, viewerWorld, type WorldViewer } from '@/lib/simulation/world'
+
+/** Applications whose client is in the viewer's world (subquery). */
+function applicationsInWorld(viewer: WorldViewer | undefined) {
+  return db
+    .select({ id: opportunityApplication.id })
+    .from(opportunityApplication)
+    .where(residentIdInWorld(viewer, opportunityApplication.residentId))
+}
+
+/**
+ * Corrections in the viewer's world. One raised without a check-in (or whose
+ * check-in is gone) names nobody, so it counts as real: a persona sees only
+ * corrections from simulated check-ins.
+ */
+function correctionInWorld(viewer: WorldViewer | undefined): SQL {
+  const fromWorld = inArray(
+    listingCorrection.checkInId,
+    db
+      .select({ id: trialCheckIn.id })
+      .from(trialCheckIn)
+      .where(inArray(trialCheckIn.applicationId, applicationsInWorld(viewer))),
+  )
+  return viewerWorld(viewer) ? fromWorld : or(isNull(listingCorrection.checkInId), fromWorld)!
+}
 
 /**
  * The client's OWN permit letter, if they entered one — used ONLY to prefill
@@ -73,10 +104,14 @@ export async function externalApplicationsFor(residentId: string) {
  * Where a listing came from, for staff: a client's find (with the finder —
  * staff answer that person) or a partner link. Null for a coach's own entry.
  */
-export async function listingSource(opportunityId: string) {
+export async function listingSource(opportunityId: string, viewer: WorldViewer) {
   const [found, partner] = await Promise.all([
     db.query.clientFoundListing.findFirst({
-      where: eq(clientFoundListing.opportunityId, opportunityId),
+      // The finder is a person: another world's find is not shown at all.
+      where: and(
+        eq(clientFoundListing.opportunityId, opportunityId),
+        residentIdInWorld(viewer, clientFoundListing.residentId),
+      ),
       columns: {
         id: true,
         createdAt: true,
@@ -115,21 +150,27 @@ export async function listingSource(opportunityId: string) {
 export type ListingSource = NonNullable<Awaited<ReturnType<typeof listingSource>>>
 
 /** The photo of a found notice, for the staff route that serves it. */
-export async function foundPhoto(opportunityId: string) {
+export async function foundPhoto(opportunityId: string, viewer: WorldViewer) {
   const row = await db.query.clientFoundListing.findFirst({
-    where: eq(clientFoundListing.opportunityId, opportunityId),
+    where: and(
+      eq(clientFoundListing.opportunityId, opportunityId),
+      residentIdInWorld(viewer, clientFoundListing.residentId),
+    ),
     columns: { photo: true, photoMimeType: true },
   })
   return row?.photo && row.photoMimeType ? { bytes: row.photo, mimeType: row.photoMimeType } : null
 }
 
 /** Which of these listings came from a client or a partner — for list chips. */
-export async function listingSources(ids: readonly string[]) {
+export async function listingSources(ids: readonly string[], viewer: WorldViewer) {
   const out = new Map<string, 'CLIENT' | 'PARTNER'>()
   if (ids.length === 0) return out
   const [found, partner] = await Promise.all([
     db.query.clientFoundListing.findMany({
-      where: inArray(clientFoundListing.opportunityId, [...ids]),
+      where: and(
+        inArray(clientFoundListing.opportunityId, [...ids]),
+        residentIdInWorld(viewer, clientFoundListing.residentId),
+      ),
       columns: { opportunityId: true },
     }),
     db.query.partnerListing.findMany({
@@ -143,7 +184,7 @@ export async function listingSources(ids: readonly string[]) {
 }
 
 /** Check-ins and corrections on one listing, for the coach. Answers, no ratings. */
-export async function listingFeedback(opportunityId: string) {
+export async function listingFeedback(opportunityId: string, viewer: WorldViewer) {
   const [checkIns, corrections] = await Promise.all([
     db
       .select({
@@ -158,10 +199,15 @@ export async function listingFeedback(opportunityId: string) {
       })
       .from(trialCheckIn)
       .innerJoin(opportunityApplication, eq(opportunityApplication.id, trialCheckIn.applicationId))
-      .where(eq(opportunityApplication.opportunityId, opportunityId))
+      .where(
+        and(
+          eq(opportunityApplication.opportunityId, opportunityId),
+          residentIdInWorld(viewer, opportunityApplication.residentId),
+        ),
+      )
       .orderBy(desc(trialCheckIn.createdAt)),
     db.query.listingCorrection.findMany({
-      where: eq(listingCorrection.opportunityId, opportunityId),
+      where: and(eq(listingCorrection.opportunityId, opportunityId), correctionInWorld(viewer)),
       orderBy: [desc(listingCorrection.createdAt)],
     }),
   ])
@@ -216,7 +262,14 @@ export async function partnerBoard(partnerLinkId: string) {
           stageChangedAt: opportunityApplication.stageChangedAt,
         })
         .from(opportunityApplication)
-        .where(inArray(opportunityApplication.opportunityId, ids))
+        .where(
+          and(
+            inArray(opportunityApplication.opportunityId, ids),
+            // A partner is a real organisation: it never counts a /demo
+            // persona's interest or answers for a simulated placement.
+            residentIdInWorld(undefined, opportunityApplication.residentId),
+          ),
+        )
     : []
   const hostAnswered = applications.length
     ? new Set(
@@ -263,8 +316,9 @@ export async function partnerBoard(partnerLinkId: string) {
 }
 
 /** Self-reported applications made elsewhere, newest first, for the coach's review. */
-export async function recentExternalApplications(limit = 50) {
+export async function recentExternalApplications(viewer: WorldViewer, limit = 50) {
   return db.query.externalApplication.findMany({
+    where: residentIdInWorld(viewer, externalApplication.residentId),
     columns: { id: true, employer: true, position: true, appliedOn: true },
     with: { resident: { columns: RESIDENT_NAME_SELECT } },
     orderBy: [desc(externalApplication.appliedOn), desc(externalApplication.createdAt)],
@@ -273,6 +327,9 @@ export async function recentExternalApplications(limit = 50) {
 }
 
 /** Pending corrections across the board — a number the coach should see. */
-export async function pendingCorrectionCount(): Promise<number> {
-  return db.$count(listingCorrection, eq(listingCorrection.status, 'PENDING'))
+export async function pendingCorrectionCount(viewer: WorldViewer): Promise<number> {
+  return db.$count(
+    listingCorrection,
+    and(eq(listingCorrection.status, 'PENDING'), correctionInWorld(viewer)),
+  )
 }

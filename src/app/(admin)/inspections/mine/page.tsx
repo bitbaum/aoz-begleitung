@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 /** An inspector's whole product: the visits assigned to them. */
 export default async function MyInspectionsPage() {
   const user = await requirePermission('inspections:assigned')
-  const rows = await listAssignedInspections(user.id)
+  const rows = await listAssignedInspections(user, user.id)
   const open = rows.filter((row) => row.status === 'SCHEDULED')
   const done = rows.filter((row) => row.status === 'DONE')
 

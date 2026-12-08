@@ -27,7 +27,7 @@ export const so: Dictionary = {
   'nav.preferences': 'Dejinta',
   'nav.accountSecurity': 'Gelitaanka iyo amniga',
   'accountSecurity.deletion':
-    'Gelitaankaagu wuxuu ku xiran yahay koodhkaaga gaarka ah. Kaliya qofka lagula xiriiro ayaa tirtiri kara.',
+    'Gelitaankaaga waxaa kuu sameeyay qofka lagula xiriiro. Isaga oo keliya ayaa tirtiri kara.',
   'accountSecurity.help': 'Caawimo iyo xiriir',
   'nav.profile': 'Astaanta',
   'nav.transfer': 'Codsi wareejin',

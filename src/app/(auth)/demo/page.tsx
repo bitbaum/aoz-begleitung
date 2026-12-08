@@ -71,7 +71,7 @@ export default async function DemoPage({ searchParams }: Props) {
           )}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="demo-code" className="label">
-              {t('demo.code')}
+              {t('demo.accessCode')}
             </label>
             <input
               id="demo-code"

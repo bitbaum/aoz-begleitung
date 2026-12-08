@@ -295,13 +295,13 @@ export function CareerProfileForm({
       <section className="card space-y-3">
         <h2 className="text-lg font-semibold text-ui-text">{c('languagesTitle')}</h2>
         <p className="text-sm text-ui-muted">{c('levelHint')}</p>
-        {profile.languages.map((row, i) => (
+        {profile.languages.map((lang, i) => (
           <div key={i} className="flex flex-wrap items-end gap-2">
             <label className="min-w-0 flex-1">
               <span className="label">{c('languageLabel')}</span>
               <select
                 className="input"
-                value={row.code}
+                value={lang.code}
                 onChange={(e) =>
                   set(
                     'languages',
@@ -309,9 +309,9 @@ export function CareerProfileForm({
                   )
                 }
               >
-                {languageOptions.map((option) => (
-                  <option key={option.code} value={option.code}>
-                    {option.name}
+                {languageOptions.map(({ code, name }) => (
+                  <option key={code} value={code}>
+                    {name}
                   </option>
                 ))}
               </select>
@@ -320,7 +320,7 @@ export function CareerProfileForm({
               <span className="label">{c('levelLabel')}</span>
               <select
                 className="input"
-                value={row.level}
+                value={lang.level}
                 onChange={(e) =>
                   set(
                     'languages',

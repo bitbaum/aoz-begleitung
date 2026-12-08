@@ -73,20 +73,20 @@ describe('calculateMissionKPIs', () => {
   // ── Structure ─────────────────────────────────────────────────────────────
 
   test('returns 6 monthly data points by default', async () => {
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.incidentsPerMonth).toHaveLength(6)
     expect(kpis.conflictRelocationsPerMonth).toHaveLength(6)
   })
 
   test('returns 3 monthly data points when months=3', async () => {
-    const kpis = await calculateMissionKPIs(3)
+    const kpis = await calculateMissionKPIs(3, null)
 
     expect(kpis.incidentsPerMonth).toHaveLength(3)
   })
 
   test('all months initialized to zero when no data', async () => {
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.incidentsPerMonth.every((d) => d.value === 0)).toBe(true)
     expect(kpis.conflictRelocationsPerMonth.every((d) => d.value === 0)).toBe(true)
@@ -98,7 +98,7 @@ describe('calculateMissionKPIs', () => {
   })
 
   test('months are in ascending chronological order', async () => {
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
     const months = kpis.incidentsPerMonth.map((d) => d.month)
 
     expect(months).toEqual(['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05'])
@@ -113,7 +113,7 @@ describe('calculateMissionKPIs', () => {
       { date: d('2026-04-01') },
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
     const march = kpis.incidentsPerMonth.find((d) => d.month === '2026-03')
     const april = kpis.incidentsPerMonth.find((d) => d.month === '2026-04')
     const may = kpis.incidentsPerMonth.find((d) => d.month === '2026-05')
@@ -126,7 +126,7 @@ describe('calculateMissionKPIs', () => {
   test('currentMonthIncidents reflects May 2026 count', async () => {
     mockIncidentFindMany.mockResolvedValue([{ date: d('2026-05-01') }, { date: d('2026-05-14') }])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.currentMonthIncidents).toBe(2)
   })
@@ -140,7 +140,7 @@ describe('calculateMissionKPIs', () => {
       { date: d('2024-01-01') }, // very old — not in any bucket
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
     const total = kpis.incidentsPerMonth.reduce((s, d) => s + d.value, 0)
 
     expect(total).toBe(1) // only the in-window one is counted
@@ -161,7 +161,7 @@ describe('calculateMissionKPIs', () => {
       return Promise.resolve([]) // recent placements query
     })
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
     const april = kpis.conflictRelocationsPerMonth.find((d) => d.month === '2026-04')
 
     expect(april?.value).toBe(2)
@@ -175,7 +175,7 @@ describe('calculateMissionKPIs', () => {
       return Promise.resolve([])
     })
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.currentMonthRelocations).toBe(1)
   })
@@ -201,7 +201,7 @@ describe('calculateMissionKPIs', () => {
       { date: d('2026-05-10') },
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     // Completed months: Dec-2025(0), Jan(0), Feb(4), Mar(0), Apr(0) → avg = 4/5 = 0.8
     expect(kpis.avgIncidentsPerMonth).toBe(0.8)
@@ -212,7 +212,7 @@ describe('calculateMissionKPIs', () => {
   // ── Placement decision time ───────────────────────────────────────────────
 
   test('returns null placement time when no residents have been placed', async () => {
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.avgPlacementTimeDays).toBeNull()
     expect(kpis.recentPlacementTimeDays).toBeNull()
@@ -234,7 +234,7 @@ describe('calculateMissionKPIs', () => {
       return Promise.resolve([]) // ended placements
     })
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.avgPlacementTimeDays).toBe(2)
   })
@@ -256,7 +256,7 @@ describe('calculateMissionKPIs', () => {
       return Promise.resolve([])
     })
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.avgPlacementTimeDays).toBe(4)
   })
@@ -264,7 +264,7 @@ describe('calculateMissionKPIs', () => {
   // ── Trend detection ───────────────────────────────────────────────────────
 
   test('trend is "stable" when no incidents in 6 months', async () => {
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.trend).toBe('stable')
     expect(kpis.trendDetail).toContain('Konflikte')
@@ -285,7 +285,7 @@ describe('calculateMissionKPIs', () => {
       ...Array(2).fill({ date: d('2026-05-15') }),
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.trend).toBe('improving')
     expect(kpis.trendDetail).toContain('weniger')
@@ -303,7 +303,7 @@ describe('calculateMissionKPIs', () => {
       ...Array(10).fill({ date: d('2026-05-15') }),
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.trend).toBe('worsening')
     expect(kpis.trendDetail).toContain('mehr')
@@ -321,7 +321,7 @@ describe('calculateMissionKPIs', () => {
       ...Array(10).fill({ date: d('2026-05-15') }),
     ])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.trend).toBe('stable')
   })
@@ -329,7 +329,7 @@ describe('calculateMissionKPIs', () => {
   test('trend is "worsening" when previous period had 0 incidents but recent has some', async () => {
     mockIncidentFindMany.mockResolvedValue([{ date: d('2026-03-15') }, { date: d('2026-04-15') }])
 
-    const kpis = await calculateMissionKPIs(6)
+    const kpis = await calculateMissionKPIs(6, null)
 
     expect(kpis.trend).toBe('worsening')
   })

@@ -30,6 +30,8 @@ import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { recentExternalApplications } from '@/lib/data/board'
 import type { NamedResident } from '@/lib/utils/resident-name'
+// Applications and external applications are people: only the viewer's world.
+import type { WorldViewer } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: L.reviewTitle }
 export const dynamic = 'force-dynamic'
@@ -175,10 +177,11 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
   const applications = await listApplicationsForReview({
     kinds,
     opportunityId: listing?.id,
+    viewer: staff satisfies WorldViewer,
   })
   const groups = groupApplicationsForReview(applications)
   // Applications made elsewhere are job applications: the job coach's half.
-  const external = board === 'volunteering' ? [] : await recentExternalApplications()
+  const external = board === 'volunteering' ? [] : await recentExternalApplications(staff)
 
   const boardHref = (next: IntegrationBoardId) => `${APPLICATIONS_REVIEW_PATH}?board=${next}`
 

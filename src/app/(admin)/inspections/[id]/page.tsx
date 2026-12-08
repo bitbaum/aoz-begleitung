@@ -57,12 +57,12 @@ export default async function InspectionPage({ params }: Props) {
   if (!user) redirect('/login')
   const { id } = await params
   const parsedId = idSchema.safeParse(id)
-  const detail = parsedId.success ? await getInspectionDetail(parsedId.data) : null
+  const detail = parsedId.success ? await getInspectionDetail(user, parsedId.data) : null
   if (!detail || !mayOpenInspection(user, detail)) notFound()
 
   const manager = hasPermission(user, 'inspections:manage')
   const fill = mayFillInspection(user, detail)
-  const inspectors = manager && canSchedule(detail.status) ? await listInspectors() : []
+  const inspectors = manager && canSchedule(detail.status) ? await listInspectors(user) : []
   const questions = detail.questions ?? []
 
   return (

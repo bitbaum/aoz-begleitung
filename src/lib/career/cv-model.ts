@@ -289,9 +289,17 @@ export function buildCvModel(input: {
 }
 
 /**
- * Characters the PDF's built-in font cannot draw (outside Latin-1). The PDF
- * uses the standard Helvetica, which only covers Western European letters;
- * the portal warns before generating, and the Word file has no such limit.
+ * Characters the PDF's built-in font cannot draw. The PDF uses the standard
+ * Helvetica, whose encoding (WinAnsi) is Latin-1 plus a few extra letters and
+ * marks (Š Ž Œ Ÿ ƒ, dashes, quotes, €, ™); anything else — ş ğ ł ć, Cyrillic,
+ * Greek, Arabic, Ge'ez — is dropped. The portal warns before generating, and
+ * the Word file has no such limit.
+ *
+ * Why not an embedded Unicode font: the only one that ships with the app is
+ * Inter in @bitbaum/design-tokens, and that is WOFF2 (Latin + Latin-Ext
+ * subsets only, variable weight). react-pdf's subsetter (fontkit 3) crashes on
+ * those WOFF2 glyphs, and a variable font gives no real bold. A static TTF has
+ * to ship in that package first.
  */
 export function cvTextOutsidePdfFont(model: CvModel): boolean {
   const all = [
@@ -309,8 +317,8 @@ export function cvTextOutsidePdfFont(model: CvModel): boolean {
       ...(section.rows ?? []).flatMap((r) => [r.label, r.value]),
     ]),
   ].join('\n')
-  // Latin-1 plus the typographic punctuation WinAnsi carries.
-  return /[^\u0000-ÿ–—‘’“”•…€]/.test(all)
+  // WinAnsi: Latin-1 plus the code points it maps into 0x80–0x9F.
+  return /[^\u0000-ÿŠšŽžŒœŸƒˆ˜–—‘’‚“”„†‡•…‰‹›€™]/.test(all)
 }
 
 /** A safe file name: "Lebenslauf-Amina-K.pdf". */

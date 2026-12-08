@@ -18,6 +18,8 @@ export interface StaffViewer {
   /** OWN_DOMAIN or ALL_DOMAINS, read from the row on every request. */
   scope: string
   role: string
+  /** The viewer's world (a /demo persona is simulated). @see lib/simulation/world.ts */
+  isSimulated: boolean
 }
 
 /**
@@ -30,7 +32,12 @@ export interface StaffViewer {
 export async function staffViewerFor(): Promise<StaffViewer | null> {
   const user = await getCurrentUser()
   if (!user) return null
-  return { userId: user.id, scope: user.scope, role: user.role }
+  return {
+    userId: user.id,
+    scope: user.scope,
+    role: user.role,
+    isSimulated: user.isSimulated === true,
+  }
 }
 
 /** The care seats this staff member holds for this client. */

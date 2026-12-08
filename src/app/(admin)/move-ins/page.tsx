@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 export default async function MoveInsPage() {
   const user = await requirePermission('placements:read')
   const canTick = hasPermission(user, 'placements:write')
-  const moveIns = await listMoveIns(new Date())
+  const moveIns = await listMoveIns(user, new Date())
 
   return (
     <div className="space-y-6">

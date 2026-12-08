@@ -21,7 +21,15 @@ import {
   type FactViewer,
 } from '@/lib/client-facts/policy'
 import { CARE_DOMAIN_STAFF_ROLE, type CareRoleId } from '@/lib/config/care'
-import { careAssignment, clientHealthContact, clientInsurance, clientPermit, db } from '@/lib/db'
+import {
+  careAssignment,
+  clientHealthContact,
+  clientInsurance,
+  clientPermit,
+  db,
+  user,
+} from '@/lib/db'
+import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 
 export interface QueueItem {
@@ -66,6 +74,21 @@ export interface QueueViewer {
   scope: string
   /** The care domain this staff member's ROLE corresponds to, if any. */
   ownDomain?: CareRoleId
+  /**
+   * The viewer's world. When omitted it is read from the user row, so a caller
+   * that forgets it still gets the right world rather than the real one.
+   */
+  world?: WorldViewer
+}
+
+async function worldOf(viewer: QueueViewer, world?: WorldViewer | null): Promise<WorldViewer> {
+  if (world) return world
+  if (viewer.world) return viewer.world
+  const row = await db.query.user.findFirst({
+    where: eq(user.id, viewer.userId),
+    columns: { isSimulated: true },
+  })
+  return { isSimulated: row?.isSimulated === true }
 }
 
 /**
@@ -75,7 +98,10 @@ export interface QueueViewer {
  * the client, not on staff — leaving either in the queue would make the number
  * beside it stop meaning "things I have to do".
  */
-export async function pendingFactQueue(viewer: QueueViewer): Promise<QueueItem[]> {
+export async function pendingFactQueue(
+  viewer: QueueViewer,
+  worldViewer?: WorldViewer | null,
+): Promise<QueueItem[]> {
   const seats: CareRoleId[] = viewer.ownDomain ? [viewer.ownDomain] : []
   const factViewer: FactViewer = { scope: viewer.scope, seatsForClient: seats }
 
@@ -83,6 +109,7 @@ export async function pendingFactQueue(viewer: QueueViewer): Promise<QueueItem[]
   if (kinds.length === 0) return []
 
   const items: QueueItem[] = []
+  const world = await worldOf(viewer, worldViewer)
 
   for (const kind of kinds) {
     // ALL_DOMAINS reads every client; otherwise restrict to held seats.
@@ -98,8 +125,12 @@ export async function pendingFactQueue(viewer: QueueViewer): Promise<QueueItem[]
           ? and(
               eq(clientInsurance.status, 'PENDING'),
               inArray(clientInsurance.residentId, residentIds),
+              residentIdInWorld(world, clientInsurance.residentId),
             )
-          : eq(clientInsurance.status, 'PENDING'),
+          : and(
+              eq(clientInsurance.status, 'PENDING'),
+              residentIdInWorld(world, clientInsurance.residentId),
+            ),
         columns: { id: true, createdAt: true, insurerName: true, validUntil: true },
         with: { resident: { columns: RESIDENT_NAME_SELECT } },
       })
@@ -121,8 +152,12 @@ export async function pendingFactQueue(viewer: QueueViewer): Promise<QueueItem[]
           ? and(
               eq(clientHealthContact.status, 'PENDING'),
               inArray(clientHealthContact.residentId, residentIds),
+              residentIdInWorld(world, clientHealthContact.residentId),
             )
-          : eq(clientHealthContact.status, 'PENDING'),
+          : and(
+              eq(clientHealthContact.status, 'PENDING'),
+              residentIdInWorld(world, clientHealthContact.residentId),
+            ),
         columns: { id: true, createdAt: true, name: true, profession: true },
         with: { resident: { columns: RESIDENT_NAME_SELECT } },
       })
@@ -141,8 +176,15 @@ export async function pendingFactQueue(viewer: QueueViewer): Promise<QueueItem[]
     if (kind === 'PERMIT') {
       const rows = await db.query.clientPermit.findMany({
         where: residentIds
-          ? and(eq(clientPermit.status, 'PENDING'), inArray(clientPermit.residentId, residentIds))
-          : eq(clientPermit.status, 'PENDING'),
+          ? and(
+              eq(clientPermit.status, 'PENDING'),
+              inArray(clientPermit.residentId, residentIds),
+              residentIdInWorld(world, clientPermit.residentId),
+            )
+          : and(
+              eq(clientPermit.status, 'PENDING'),
+              residentIdInWorld(world, clientPermit.residentId),
+            ),
         columns: { id: true, createdAt: true, type: true, validUntil: true },
         with: { resident: { columns: RESIDENT_NAME_SELECT } },
       })

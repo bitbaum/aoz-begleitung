@@ -21,7 +21,7 @@ export const fa: Dictionary = {
   'nav.preferences': 'تنظیمات',
   'nav.accountSecurity': 'ورود و امنیت',
   'accountSecurity.deletion':
-    'دسترسی شما به کد شخصی‌تان وابسته است. فقط فرد رابط شما می‌تواند آن را حذف کند.',
+    'دسترسی شما را فرد رابطتان ایجاد کرده است. فقط او می‌تواند آن را حذف کند.',
   'accountSecurity.help': 'راهنما و تماس',
   'nav.profile': 'نمایه',
   'nav.transfer': 'جابه‌جایی',

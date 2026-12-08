@@ -19,9 +19,10 @@ import {
   clientFilterWhere,
   type ClientFilterState,
 } from '@/lib/config/client-filters'
+import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 
-/** The person a group is resolved for. */
-export interface GroupViewer extends SiteCapabilities {
+/** The person a group is resolved for — their sites and their world. */
+export interface GroupViewer extends SiteCapabilities, WorldViewer {
   id: string
 }
 
@@ -63,6 +64,9 @@ export function groupMembersWhere(
   now: Date,
 ): SQL | undefined {
   return and(
+    // Members come from the viewer's world only: a /demo persona's survey
+    // never reaches a real client, nor a real one a simulated client.
+    residentWorldFilter(viewer),
     residentScopeFilter(viewer) ?? undefined,
     clientFilterWhere(state, { viewerId: viewer.id, now }),
   )

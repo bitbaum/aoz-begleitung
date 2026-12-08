@@ -6,11 +6,13 @@ import {
   getSupportLevel,
   mayApplyDirectly,
 } from '../support-level'
+import { getSupportLevel as careerGetSupportLevel } from '@/lib/career/support-level'
 
 describe('support level — the help a client asks for, read by the board', () => {
-  it('reads today’s model until S2 is wired: contact only after acceptance', async () => {
+  it('reads the client’s career profile — one source, no stub', () => {
+    // Somebody who never chose keeps today’s model: contact only after acceptance.
     expect(DEFAULT_SUPPORT_LEVEL).toBe('WITH_A_COACH')
-    expect(await getSupportLevel('anyone')).toBe('WITH_A_COACH')
+    expect(getSupportLevel).toBe(careerGetSupportLevel)
   })
 
   it('only "on my own" sees the contact and "apply directly"', () => {

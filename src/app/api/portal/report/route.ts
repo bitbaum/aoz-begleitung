@@ -154,9 +154,11 @@ export async function POST(request: NextRequest) {
         description: data.description.slice(0, 500),
         location: locationLabel,
       })
-      notifyStaff(mail.subject, mail.html).catch((err) =>
-        logger.errorWithCause('Failed to send maintenance notification', err),
-      )
+      // A simulated (/demo) client never mails the real team.
+      if (!resident.isSimulated)
+        notifyStaff(mail.subject, mail.html).catch((err) =>
+          logger.errorWithCause('Failed to send maintenance notification', err),
+        )
 
       return NextResponse.json({ success: true })
     }
@@ -207,9 +209,11 @@ export async function POST(request: NextRequest) {
           : undefined,
       requestedMediation: data.requestMediation ?? false,
     })
-    notifyStaff(email.subject, email.html).catch((err) =>
-      logger.errorWithCause('Failed to send incident notification', err),
-    )
+    // A simulated (/demo) client never mails the real team.
+    if (!resident.isSimulated)
+      notifyStaff(email.subject, email.html).catch((err) =>
+        logger.errorWithCause('Failed to send incident notification', err),
+      )
 
     return NextResponse.json({ success: true })
   } catch (error) {

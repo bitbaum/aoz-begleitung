@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
-import { asc, ne } from 'drizzle-orm'
+import { and, asc, ne } from 'drizzle-orm'
 import { db, housingUnit } from '@/lib/db'
 import { requirePermission } from '@/lib/auth'
+import { unitWorldFilter } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { InspectionList } from '@/components/inspections/InspectionList'
 import { InspectorAccountForm } from '@/components/inspections/InspectorAccountForm'
@@ -20,17 +21,18 @@ export const dynamic = 'force-dynamic'
  * what came back, which periodic checks fall due — and the inspectors.
  */
 export default async function InspectionsPage() {
-  await requirePermission('inspections:manage')
+  const user = await requirePermission('inspections:manage')
   const now = new Date()
 
+  // Queues, due list, inspectors and the unit picker all keep to the viewer's world.
   const [toSchedule, scheduled, done, due, inspectors, units] = await Promise.all([
-    listInspectionQueue(['TO_SCHEDULE']),
-    listInspectionQueue(['SCHEDULED']),
-    listInspectionQueue(['DONE'], 20),
-    listPeriodicDue(now),
-    listInspectors(),
+    listInspectionQueue(user, ['TO_SCHEDULE']),
+    listInspectionQueue(user, ['SCHEDULED']),
+    listInspectionQueue(user, ['DONE'], 20),
+    listPeriodicDue(user, now),
+    listInspectors(user),
     db.query.housingUnit.findMany({
-      where: ne(housingUnit.status, 'CLOSED'),
+      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(user)),
       columns: { id: true, code: true, address: true },
       orderBy: [asc(housingUnit.code)],
     }),

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { requirePermission } from '@/lib/auth'
+import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
@@ -27,6 +27,7 @@ import {
   ListingSourcePanel,
   ListingTakenControl,
 } from '@/components/opportunities/ListingBoardPanels'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +39,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const opportunity = await getOpportunityDetail(id)
+  const opportunity = await getOpportunityDetail(id, (await getCurrentUser()) ?? {})
   return { title: opportunity?.title ?? L.pageTitle }
 }
 
@@ -58,17 +59,22 @@ function Detail({ label, value }: { label: string; value: string | null | undefi
 
 export default async function OpportunityDetailPage({ params, searchParams }: Props) {
   const staff = await requirePermission('opportunities:read')
+  // Two worlds: the listing itself is shared REAL reference data, so only
+  // real staff edit, publish or mark it taken (`canEditListing`). Applicants
+  // are people and belong to the viewer's world: a /demo persona sees and
+  // manages only simulated applicants on it (`canWrite`).
   const canWrite = hasPermission(staff, 'opportunities:write')
+  const canEditListing = canWrite && !viewerWorld(staff)
   const { id } = await params
   const { error } = await searchParams
 
-  const opportunity = await getOpportunityDetail(id)
+  const opportunity = await getOpportunityDetail(id, staff)
   if (!opportunity) notFound()
 
   const [available, source, feedback] = await Promise.all([
-    canWrite && mayAttachPeople(opportunity.status) ? residentsAvailableFor(id) : [],
-    listingSource(id),
-    listingFeedback(id),
+    canWrite && mayAttachPeople(opportunity.status) ? residentsAvailableFor(id, staff) : [],
+    listingSource(id, staff),
+    listingFeedback(id, staff),
   ])
   const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
@@ -86,7 +92,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         backHref="/opportunities"
         backLabel={L.detailBack}
         actions={
-          canWrite ? (
+          canEditListing ? (
             <>
               <ButtonLink href={`/opportunities/${id}/edit`} variant="outline">
                 {L.edit}
@@ -128,7 +134,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
 
       {/* Whether new people can still raise their hand. A published place
           leaves the open board once it is taken. @see isOpenForNewPeople */}
-      {canWrite && opportunity.status === 'PUBLISHED' ? (
+      {canEditListing && opportunity.status === 'PUBLISHED' ? (
         <ListingTakenControl opportunityId={id} takenAt={opportunity.takenAt} full={free === 0} />
       ) : null}
 
@@ -143,6 +149,20 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         </p>
         <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Detail label={L.organisation} value={opportunity.organisation} />
+          {opportunity.directoryEntry ? (
+            <div>
+              <dt className="eyebrow">{L.directoryEntry}</dt>
+              <dd className="mt-1 text-sm">
+                <Link
+                  href={`/directory?q=${encodeURIComponent(opportunity.directoryEntry.name)}#entry-${opportunity.directoryEntry.id}`}
+                  className="text-brand-primary hover:underline"
+                >
+                  {opportunity.directoryEntry.name}
+                  {opportunity.directoryEntry.town ? ` · ${opportunity.directoryEntry.town}` : ''}
+                </Link>
+              </dd>
+            </div>
+          ) : null}
           <Detail label={L.location} value={opportunity.location} />
           <Detail label={L.schedule} value={opportunity.schedule} />
           <Detail

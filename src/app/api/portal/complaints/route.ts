@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   // whether the sender had one.
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
-    columns: { id: true },
+    columns: { id: true, isSimulated: true },
   })
   if (!resident) {
     return NextResponse.json(
@@ -66,6 +66,8 @@ export async function POST(request: NextRequest) {
   try {
     await db.insert(complaint).values({
       residentId: parsed.anonymous ? null : resident.id,
+      // Kept even when anonymous, so a /demo complaint never reaches real staff.
+      isSimulated: resident.isSimulated === true,
       subject: parsed.subject,
       body: parsed.body,
     })

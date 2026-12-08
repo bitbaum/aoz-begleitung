@@ -10,6 +10,8 @@
 
 const mockApplicationFindMany = vi.fn()
 const mockOpportunityFindMany = vi.fn()
+// The client's own row: its world decides whose applications count as seats.
+const mockResidentFindFirst = vi.fn(async () => ({ isSimulated: false }))
 
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
@@ -17,6 +19,7 @@ vi.mock('@/lib/db', async () => ({
     query: {
       opportunityApplication: { findMany: (...a: unknown[]) => mockApplicationFindMany(...a) },
       opportunity: { findMany: (...a: unknown[]) => mockOpportunityFindMany(...a) },
+      resident: { findFirst: () => mockResidentFindFirst() },
     },
   },
 }))

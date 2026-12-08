@@ -80,6 +80,11 @@ type Props = {
   aiEndpoint?: string
   /** Fixed organisation (partner links post for themselves only). */
   fixedOrganisation?: string
+  /**
+   * Directory entries the coach may link the organisation to, sorted by name.
+   * Staff only; a partner form never offers the directory.
+   */
+  directoryEntries?: readonly { id: string; name: string; town: string | null }[]
 }
 
 function dateInputValue(value?: Date | null) {
@@ -128,6 +133,7 @@ export function OpportunityFormFields({
   audience = 'staff',
   aiEndpoint,
   fixedOrganisation,
+  directoryEntries,
 }: Props) {
   const isStaff = audience === 'staff'
   const form = useAiForm({
@@ -222,6 +228,29 @@ export function OpportunityFormFields({
               className={`input${touched('organisation')}`}
             />
           </label>
+
+          {/* Optional: the same organisation as a directory entry, so its
+              address and phone are kept in one place. The free text above
+              stays required. Never written by the assistant.
+              @see OPPORTUNITY_AI_EXCLUDED */}
+          {isStaff && directoryEntries ? (
+            <label className="space-y-1.5">
+              <span className="text-sm font-medium text-ui-text">{L.directoryEntryField}</span>
+              <select
+                name="directoryEntryId"
+                value={text('directoryEntryId')}
+                onChange={set('directoryEntryId')}
+                className="input"
+              >
+                <option value="">{L.directoryEntryNone}</option>
+                {directoryEntries.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.town ? `${entry.name} · ${entry.town}` : entry.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.kindField}</span>

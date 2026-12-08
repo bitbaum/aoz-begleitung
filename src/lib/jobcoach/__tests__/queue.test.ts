@@ -338,16 +338,28 @@ describe('stated goals (career profile)', () => {
   const wantsOffice: JobCareerInput = { supportLevel: 'WITH_A_COACH', goalTasks: ['OFFICE'] }
 
   it('flags contact that, by its own statement, is about something else', () => {
-    const c = client({ applications: [at({ KITCHEN: 'MOST', CLEANING: 'SOME' })] })
+    const c = client({ applications: [at({ KITCHEN: 'MAIN', CLEANING: 'ALSO' })] })
     expect(signalsFor(c, NOW, wantsOffice)).toEqual(['GOAL_NOT_IN_CONTACT'])
   })
 
   it('stays silent when any contact gives a goal a real share', () => {
-    const c = client({ applications: [at({ KITCHEN: 'MOST' }), at({ OFFICE: 'SOME' })] })
+    const c = client({ applications: [at({ KITCHEN: 'MAIN' }), at({ OFFICE: 'ALSO' })] })
     expect(goalNotInContact(c, wantsOffice)).toBe(false)
-    // LITTLE is not a real share: still flagged.
+    // NOT_INCLUDED is not a share at all: still flagged.
     expect(
-      goalNotInContact(client({ applications: [at({ OFFICE: 'LITTLE' })] }), wantsOffice),
+      goalNotInContact(client({ applications: [at({ OFFICE: 'NOT_INCLUDED' })] }), wantsOffice),
+    ).toBe(true)
+  })
+
+  it('reads a listing stored with the old four words the same way', () => {
+    // Rows written before the three-word change (S1) still say MOST/SOME/LITTLE/NONE.
+    const legacy = (mix: Record<string, string>) =>
+      at(mix as unknown as JobApplicationInput['taskMix'])
+    expect(
+      goalNotInContact(client({ applications: [legacy({ OFFICE: 'SOME' })] }), wantsOffice),
+    ).toBe(false)
+    expect(
+      goalNotInContact(client({ applications: [legacy({ OFFICE: 'NONE' })] }), wantsOffice),
     ).toBe(true)
   })
 
@@ -360,20 +372,20 @@ describe('stated goals (career profile)', () => {
 
   it('stays silent with a work record — we cannot know what that job was', () => {
     const c = client({
-      applications: [at({ KITCHEN: 'MOST' })],
+      applications: [at({ KITCHEN: 'MAIN' })],
       learningRecords: [{ kind: 'EMPLOYMENT', status: 'IN_PROGRESS', updatedAt: daysAgo(1) }],
     })
     expect(goalNotInContact(c, wantsOffice)).toBe(false)
   })
 
   it('needs stated goals: no profile, or goals withheld, raise nothing', () => {
-    const c = client({ applications: [at({ KITCHEN: 'MOST' })] })
+    const c = client({ applications: [at({ KITCHEN: 'MAIN' })] })
     expect(signalsFor(c, NOW)).toEqual([])
     expect(signalsFor(c, NOW, { supportLevel: 'ON_MY_OWN', goalTasks: [] })).toEqual([])
   })
 
   it('an unanswered interest still takes the slot', () => {
-    const c = client({ applications: [unanswered(), at({ KITCHEN: 'MOST' })] })
+    const c = client({ applications: [unanswered(), at({ KITCHEN: 'MAIN' })] })
     expect(signalsFor(c, NOW, wantsOffice)).toEqual(['INTEREST_UNANSWERED'])
   })
 })

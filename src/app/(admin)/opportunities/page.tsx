@@ -25,6 +25,7 @@ import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { listingSources, pendingCorrectionCount } from '@/lib/data/board'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -44,7 +45,9 @@ function firstParam(value?: string | string[]): string {
 
 export default async function OpportunitiesPage({ searchParams }: Props) {
   const staff = await requirePermission('opportunities:read')
-  const canWrite = hasPermission(staff, 'opportunities:write')
+  // Listings are shared REAL reference data: a /demo persona reads the board
+  // but cannot add or change a listing, so it is not offered the button.
+  const canWrite = hasPermission(staff, 'opportunities:write') && !viewerWorld(staff)
   const params = await searchParams
 
   const statusParam = firstParam(params.status)
@@ -63,13 +66,17 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const boardKinds = boardOpportunityKinds(board)
 
   const [stats, opportunities, corrections] = await Promise.all([
-    opportunityStats(boardKinds),
-    listOpportunities({ status, kind, kinds: boardKinds, query }),
-    pendingCorrectionCount(),
+    // Applicant counts, stats and corrections only count the viewer's world.
+    opportunityStats(staff, boardKinds),
+    listOpportunities({ status, kind, kinds: boardKinds, query }, staff),
+    pendingCorrectionCount(staff),
   ])
   // Where each listing came from: a client's find or a partner's link waits
   // for this desk's review, and says so on its row.
-  const sources = await listingSources(opportunities.map((o) => o.id))
+  const sources = await listingSources(
+    opportunities.map((o) => o.id),
+    staff,
+  )
 
   // The board is not a filter to reset — it is where this coach works. Clearing
   // filters must land them back on their own half, not on everybody's.

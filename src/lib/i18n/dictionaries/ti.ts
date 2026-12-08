@@ -20,7 +20,7 @@ export const ti: Dictionary = {
   'nav.events': 'ንጥፈታት',
   'nav.preferences': 'ቅጥዕታት',
   'nav.accountSecurity': 'ምእታውን ድሕንነትን',
-  'accountSecurity.deletion': 'ምእታውኩም ምስ ውልቃዊ ኮድኩም ዝተኣሳሰረ እዩ። ክሰርዞ ዝኽእል ናይ ርክብ ሰብኩም ጥራይ እዩ።',
+  'accountSecurity.deletion': 'ምእታውኩም ናይ ርክብ ሰብኩም እዩ ከፊቱልኩም። ክሰርዞ ዝኽእል ንሱ ጥራይ እዩ።',
   'accountSecurity.help': 'ሓገዝን ርክብን',
   'nav.profile': 'መግለጺ',
   'nav.transfer': 'ስግግር',

@@ -22,7 +22,23 @@
  *  - PartnerLink / PartnerListing: none — a partner is a real organisation.
  *
  * Until a simulation needs any of this, the hook is a documented no-op.
+ *
+ * The RESET is not a no-op: a demo persona signed in through /demo can still
+ * apply, check in or report a find by hand, and those rows hang off a
+ * simulated resident. `boardResetSteps` removes them — and the corrections a
+ * simulated check-in raised on a REAL listing, which would otherwise outlive
+ * it (`ListingCorrection.checkInId` is `set null`).
  */
+import { inArray } from 'drizzle-orm'
+import {
+  clientFoundListing,
+  externalApplication,
+  listingCorrection,
+  opportunityApplication,
+  trialCheckIn,
+} from '@/lib/db'
+import type { SimulationDb } from './context'
+import { simulatedParents, type ResetStep } from './reset'
 
 export interface BoardSimulationContext {
   /** The database handle the simulation runner uses. Unused: nothing is written. */
@@ -41,4 +57,49 @@ export async function simulateBoard(ctx: BoardSimulationContext): Promise<BoardS
     written: 0,
     reason: 'Real listings stay real: the board is never seeded with invented employers.',
   }
+}
+
+/**
+ * `--reset` for S1, children first. Listings themselves are never deleted:
+ * a listing a simulated client "found" may since have been reviewed and
+ * published by a real coach, so only the finder row goes.
+ */
+export function boardResetSteps(db: SimulationDb): ResetStep[] {
+  const sim = simulatedParents(db)
+  const simApplications = db
+    .select({ id: opportunityApplication.id })
+    .from(opportunityApplication)
+    .where(inArray(opportunityApplication.residentId, sim.residents))
+  const simCheckIns = db
+    .select({ id: trialCheckIn.id })
+    .from(trialCheckIn)
+    .where(inArray(trialCheckIn.applicationId, simApplications))
+  return [
+    {
+      label: 'listing corrections raised by simulated check-ins',
+      query: db.delete(listingCorrection).where(inArray(listingCorrection.checkInId, simCheckIns)),
+    },
+    {
+      label: 'trial check-ins',
+      query: db.delete(trialCheckIn).where(inArray(trialCheckIn.applicationId, simApplications)),
+    },
+    {
+      label: 'opportunity applications',
+      query: db
+        .delete(opportunityApplication)
+        .where(inArray(opportunityApplication.residentId, sim.residents)),
+    },
+    {
+      label: 'external applications',
+      query: db
+        .delete(externalApplication)
+        .where(inArray(externalApplication.residentId, sim.residents)),
+    },
+    {
+      label: 'client-found listing finders',
+      query: db
+        .delete(clientFoundListing)
+        .where(inArray(clientFoundListing.residentId, sim.residents)),
+    },
+  ]
 }

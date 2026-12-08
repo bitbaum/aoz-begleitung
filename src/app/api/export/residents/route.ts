@@ -3,6 +3,7 @@ import { authorizeStaff } from '@/lib/auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { db, resident } from '@/lib/db'
 import { desc } from 'drizzle-orm'
+import { residentWorldFilter } from '@/lib/simulation/world'
 import { generateCSV } from '@/lib/export'
 import { EXPORT_COLUMNS } from '@/lib/export/config'
 
@@ -19,7 +20,9 @@ export async function GET() {
   }
 
   try {
+    // The viewer's world only: an export is a list like any other.
     const data = await db.query.resident.findMany({
+      where: residentWorldFilter(auth.user),
       orderBy: [desc(resident.createdAt)],
     })
 

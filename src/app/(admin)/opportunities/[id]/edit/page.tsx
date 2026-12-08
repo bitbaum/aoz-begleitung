@@ -6,7 +6,8 @@ import { archiveOpportunity, updateOpportunity } from '@/lib/actions'
 import { publishOpportunityFromEdit } from '@/lib/actions/opportunities'
 import { OpportunityFormFields } from '@/components/opportunities/OpportunityFormFields'
 import { PageHeader } from '@/components/ui/Page'
-import { getOpportunityDetail } from '@/lib/data/opportunities'
+import { directoryEntryOptions, getOpportunityDetail } from '@/lib/data/opportunities'
+import { viewerWorld } from '@/lib/simulation/world'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 
 export const metadata: Metadata = { title: L.editTitle }
@@ -18,11 +19,14 @@ interface Props {
 }
 
 export default async function EditOpportunityPage({ params, searchParams }: Props) {
-  await requirePermission('opportunities:write')
+  const staff = await requirePermission('opportunities:write')
+  // Listings are shared REAL reference data: a /demo persona never edits one.
+  if (viewerWorld(staff)) notFound()
   const { id } = await params
   const { error } = await searchParams
-  const opportunity = await getOpportunityDetail(id)
+  const opportunity = await getOpportunityDetail(id, staff)
   if (!opportunity) notFound()
+  const directoryEntries = await directoryEntryOptions(opportunity.directoryEntryId)
 
   const publish = publishOpportunityFromEdit.bind(null, id)
   const archive = archiveOpportunity.bind(null, id)
@@ -50,6 +54,7 @@ export default async function EditOpportunityPage({ params, searchParams }: Prop
         opportunity={opportunity}
         action={updateOpportunity}
         cancelHref={`/opportunities/${id}`}
+        directoryEntries={directoryEntries}
       />
 
       <div className="mt-4 flex flex-wrap gap-3">

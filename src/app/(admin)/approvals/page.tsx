@@ -9,6 +9,8 @@ import { expiringFacts } from '@/lib/client-facts/renewals'
 import { requirePermission } from '@/lib/auth'
 import { CLIENT_FACT_LABELS as L } from '@/lib/constants/labels'
 import { formatDate } from '@/lib/utils'
+// Both queries keep the viewer in their own world (`world` / second argument).
+import type { WorldViewer } from '@/lib/simulation/world'
 import { residentName } from '@/lib/utils/resident-name'
 
 export const metadata: Metadata = { title: L.queueTitle }
@@ -30,10 +32,15 @@ export default async function ApprovalsPage() {
   const seat = ownSeat(viewer.role)
 
   const [items, expiring] = await Promise.all([
-    pendingFactQueue({ userId: viewer.id, scope: viewer.scope, ownDomain: seat }),
+    pendingFactQueue({
+      userId: viewer.id,
+      scope: viewer.scope,
+      ownDomain: seat,
+      world: viewer satisfies WorldViewer,
+    }),
     // Same visibility rule as the queue, applied to the two dated kinds: a
     // Jobcoach sees permits running out and no insurances.
-    expiringFacts(new Date()).then((facts) =>
+    expiringFacts(new Date(), viewer).then((facts) =>
       facts.filter((fact) =>
         mayReadFact(fact.kind, { scope: viewer.scope, seatsForClient: seat ? [seat] : [] }),
       ),

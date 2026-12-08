@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { and, asc, eq, ne } from 'drizzle-orm'
 import { db, housingUnit, placement, placementSpot, transferRequest } from '@/lib/db'
 import { requirePermission } from '@/lib/auth'
+import { residentIdInWorld, unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { idSchema } from '@/lib/validation/schemas'
 import { flatmatesOf } from '@/lib/housing-ops/queries'
@@ -23,7 +24,9 @@ interface Props {
  * existing unit, or one created here), and the request closes itself.
  */
 export default async function CompleteTransferPage({ searchParams }: Props) {
-  await requirePermission('placements:write')
+  // Every read below keeps to the viewer's world: a request, placement or
+  // target unit of the other world reads as not there.
+  const viewer = await requirePermission('placements:write')
   const params = await searchParams
   const requestId = idSchema.safeParse(params.request).success ? params.request! : null
   const placementParam = idSchema.safeParse(params.placement).success ? params.placement! : null
@@ -34,7 +37,10 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
 
   if (requestId) {
     const request = await db.query.transferRequest.findFirst({
-      where: eq(transferRequest.id, requestId),
+      where: and(
+        eq(transferRequest.id, requestId),
+        residentIdInWorld(viewer, transferRequest.residentId),
+      ),
       columns: { status: true, currentPlacementId: true, targetUnitId: true },
     })
     if (!request || !canCompleteTransferRequest(request.status)) blocked = L.notApproved
@@ -46,7 +52,11 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
 
   const current = placementId
     ? await db.query.placement.findFirst({
-        where: and(eq(placement.id, placementId), eq(placement.status, 'ACTIVE')),
+        where: and(
+          eq(placement.id, placementId),
+          eq(placement.status, 'ACTIVE'),
+          residentIdInWorld(viewer, placement.residentId),
+        ),
         columns: { id: true, housingUnitId: true },
       })
     : null
@@ -70,9 +80,13 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
   }
 
   const [flatmates, units, spots] = await Promise.all([
-    flatmatesOf(current.housingUnitId),
+    flatmatesOf(viewer, current.housingUnitId),
     db.query.housingUnit.findMany({
-      where: and(ne(housingUnit.status, 'CLOSED'), ne(housingUnit.id, current.housingUnitId)),
+      where: and(
+        ne(housingUnit.status, 'CLOSED'),
+        ne(housingUnit.id, current.housingUnitId),
+        unitWorldFilter(viewer),
+      ),
       columns: { id: true, code: true, address: true },
       orderBy: [asc(housingUnit.code)],
     }),
@@ -84,7 +98,13 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
         label: placementSpot.label,
       })
       .from(placementSpot)
-      .where(and(eq(placementSpot.status, 'AVAILABLE'), ne(placementSpot.type, 'ROOM')))
+      .where(
+        and(
+          eq(placementSpot.status, 'AVAILABLE'),
+          ne(placementSpot.type, 'ROOM'),
+          unitIdInWorld(viewer, placementSpot.housingUnitId),
+        ),
+      )
       .orderBy(asc(placementSpot.code)),
   ])
 

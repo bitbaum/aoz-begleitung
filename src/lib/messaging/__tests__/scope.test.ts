@@ -42,9 +42,22 @@ it('applies the same scope before reading the staff inbox', async () => {
 it('retains explicit all-unit access without adding a unit restriction', async () => {
   const viewer = { siteAccess: 'ALL_UNITS' as const, assignedUnitIds: [] }
   await findMessageResident('resident-1', viewer)
+  // No unit restriction — only the world (real, for a real viewer).
   expect(new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where).params).toEqual([
     'resident-1',
+    false,
   ])
   await staffInbox(viewer)
-  expect(queries.threads.mock.calls[0][0].where).toBeUndefined()
+  const inbox = new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where)
+  expect(inbox.sql).not.toContain('Placement')
+  expect(inbox.params).toEqual([false])
+})
+it('keeps a /demo persona to simulated clients, in the thread and the inbox', async () => {
+  const persona = { siteAccess: 'ALL_UNITS' as const, assignedUnitIds: [], isSimulated: true }
+  await findMessageResident('resident-1', persona)
+  const direct = new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where)
+  expect(direct.sql).toContain('"isSimulated"')
+  expect(direct.params).toEqual(['resident-1', true])
+  await staffInbox(persona)
+  expect(new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where).params).toEqual([true])
 })

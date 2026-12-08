@@ -689,6 +689,11 @@ export const opportunityRelations = relations(opportunity, ({ one, many }) => ({
     relationName: 'OpportunityUpdatedBy',
   }),
   applications: many(opportunityApplication),
+  // The organisation as a directory entry, when the coach linked one (nullable).
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [opportunity.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
 }))
 
 export const opportunityApplicationRelations = relations(opportunityApplication, ({ one }) => ({

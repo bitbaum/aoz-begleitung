@@ -5,10 +5,23 @@
  * Each stream of the release owns one module that receives the same
  * SimulationContext (flats, people, placements, personas) and writes ONLY
  * rows hanging off those simulated ids, with deterministic ids and
- * `onConflictDoNothing` so re-runs change nothing.
+ * `onConflictDoNothing` so re-runs change nothing. Streams that were written
+ * against their own context are adapted here, without changing their rules.
  */
+import { DEMO_PERSONAS } from '@/lib/simulation/personas'
+import { boardResetSteps, simulateBoard } from './board'
+import { careerResetSteps, simulateCareerInWorld } from './career'
+import { communityResetSteps, simulateCommunity } from './community'
+import type {
+  SimulationContext,
+  SimulationDb,
+  SimulationModule,
+  SimulationResetHook,
+} from './context'
 import { simulateCore } from './core'
-import type { SimulationModule, SimulationResetHook } from './context'
+import { housingOpsResetSteps, simulateHousingOps } from './housing-ops'
+import { platformResetSteps } from './platform'
+import { runSteps, type ResetStep } from './reset'
 
 export type {
   Rng,
@@ -19,32 +32,80 @@ export type {
   SimulationResetHook,
 } from './context'
 
+/** The seeded persona users as `{ id, role }`, the shape S3's builders take. */
+export function personaUsers(ctx: Pick<SimulationContext, 'staffByPersona'>) {
+  return DEMO_PERSONAS.flatMap((persona) => {
+    const id = ctx.staffByPersona.get(persona.key)
+    return id && persona.role ? [{ id, role: persona.role }] : []
+  })
+}
+
 export const SIMULATION_MODULES: SimulationModule[] = [
   { name: 'core', run: simulateCore },
-  // TODO(integrator): S-board — import { simulateBoard } from './board'
-  //   then add: { name: 'board', run: simulateBoard },
-  // TODO(integrator): S-career — import { simulateCareer } from './career'
-  //   then add: { name: 'career', run: simulateCareer },
-  // TODO(integrator): S-housing-ops — import { simulateHousingOps } from './housing-ops'
-  //   then add: { name: 'housing-ops', run: simulateHousingOps },
-  // TODO(integrator): S-community — import { simulateCommunity } from './community'
-  //   then add: { name: 'community', run: simulateCommunity },
-  // Each is `(ctx: SimulationContext) => Promise<void>`.
+  {
+    // Writes nothing, deliberately: real listings stay real (see board.ts).
+    name: 'board',
+    run: async (ctx) => {
+      const result = await simulateBoard({ db: ctx.db, residents: [] })
+      ctx.log(`board: ${result.written} rows — ${result.reason}`)
+    },
+  },
+  {
+    name: 'career',
+    run: async (ctx) => {
+      const { inserted } = await simulateCareerInWorld(ctx)
+      ctx.log(`career: ${inserted} new career profiles`)
+    },
+  },
+  {
+    name: 'housing-ops',
+    run: async (ctx) => {
+      const result = await simulateHousingOps({
+        db: ctx.db,
+        units: ctx.units.map((unit) => ({ id: unit.id })),
+        residents: ctx.residentIds.map((id) => ({ id })),
+        users: personaUsers(ctx),
+        now: ctx.now,
+      })
+      ctx.log(
+        `housing-ops: ${result.inspections} inspections, ${result.findings} findings, ` +
+          `${result.checklistTicks} move-in ticks`,
+      )
+    },
+  },
+  {
+    name: 'community',
+    run: async (ctx) => {
+      const result = await simulateCommunity(ctx)
+      ctx.log(
+        `community: ${result.volunteers} volunteers, ${result.requests} requests, ` +
+          `${result.tandems} tandems`,
+      )
+    },
+  },
+]
+
+/**
+ * Each stream's reset steps, as drizzle queries so the test can render their
+ * SQL and prove every one reaches `isSimulated = true`. Within a stream the
+ * steps run children first; the streams are independent of each other.
+ */
+export const SIMULATION_STREAM_RESETS: {
+  name: string
+  steps: (db: SimulationDb) => ResetStep[]
+}[] = [
+  { name: 'board', steps: boardResetSteps },
+  { name: 'career', steps: careerResetSteps },
+  { name: 'housing-ops', steps: housingOpsResetSteps },
+  { name: 'community', steps: communityResetSteps },
+  { name: 'platform', steps: platformResetSteps },
 ]
 
 /**
  * Run BEFORE the core reset deletes residents, flats and persona users, for
- * every table another stream added that points at them WITHOUT `onDelete:
- * 'cascade'` (a restrict FK would make the reset fail).
- *
- * Shape: `{ name: 'career', run: async (db) => { await db.delete(cvEntry)
- *   .where(inArray(cvEntry.residentId, db.select({ id: resident.id })
- *   .from(resident).where(eq(resident.isSimulated, true)))) } }`
- * — always through `isSimulated = true`, never an id prefix alone.
+ * every table another stream added that points at them — always through
+ * `isSimulated = true`, never an id prefix alone.
  */
-export const SIMULATION_RESET_HOOKS: SimulationResetHook[] = [
-  // TODO(integrator): { name: 'board', run: resetBoardSimulation },
-  // TODO(integrator): { name: 'career', run: resetCareerSimulation },
-  // TODO(integrator): { name: 'housing-ops', run: resetHousingOpsSimulation },
-  // TODO(integrator): { name: 'community', run: resetCommunitySimulation },
-]
+export const SIMULATION_RESET_HOOKS: SimulationResetHook[] = SIMULATION_STREAM_RESETS.map(
+  (stream) => ({ name: stream.name, run: (db) => runSteps(stream.steps(db)) }),
+)

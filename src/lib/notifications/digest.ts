@@ -6,18 +6,30 @@
  * — only "3 new interests", with a link into the product, where the reader's
  * permissions decide again what they may open. An empty week sends nothing.
  *
- * Sections are a registry. The core ones are computed here; streams that own
- * other queues (client-found listings, open inspections) plug in a section of
- * the same shape — see the TODO slots in DIGEST_SECTIONS.
+ * Sections are a registry: one entry per queue, each gated by a permission
+ * (never a role name) and counted for the REAL world only — readers are real
+ * staff, and a /demo row must never reach a real inbox.
  */
-import { and, eq, gte, inArray } from 'drizzle-orm'
+import { and, eq, gte, inArray, lt } from 'drizzle-orm'
 import type { MailBlock } from '@bitbaum/mail-kit'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { BRAND } from '@/lib/config/brand'
 import { getAppUrl } from '@/lib/config/app-url'
 import type { CareRoleId } from '@/lib/config/care'
 import { ROLE_LABELS } from '@/lib/constants/labels'
-import { careAssignment, db, opportunityApplication, resident, user } from '@/lib/db'
+import {
+  careAssignment,
+  clientFoundListing,
+  db,
+  inspection,
+  opportunity,
+  opportunityApplication,
+  partnerListing,
+  resident,
+  user,
+} from '@/lib/db'
+import { answerableOpportunityKinds } from '@/lib/inbox/waiting'
+import { optionalResidentIdInWorld, unitIdInWorld } from '@/lib/simulation/world'
 import { expiringFacts } from '@/lib/client-facts/renewals'
 import { mayReadFact } from '@/lib/client-facts/policy'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'
@@ -92,12 +104,84 @@ export const DIGEST_SECTIONS: DigestSection[] = [
       ).length
     },
   },
-  // TODO(integrator): client-found listings (stream S4) —
-  //   { key: 'client-listings', label: 'Von Klient*innen gefundene Inserate', href: '<S4 page>',
-  //     appliesTo: (r) => hasPermission(r, '<S4 permission>'), count: <S4 counter>(reader, now) }
-  // TODO(integrator): open inspections (stream S3) —
-  //   { key: 'inspections', label: 'Offene Wohnungsabnahmen', href: '<S3 page>',
-  //     appliesTo: (r) => hasPermission(r, '<S3 permission>'), count: <S3 counter>(reader, now) }
+  // The opportunity desks: places clients found themselves and drafts partner
+  // organisations sent this week, still waiting for review — for the listing
+  // kinds this reader's desk answers (Jobcoach: work, Freiwilligenarbeit: the rest).
+  {
+    key: 'client-found',
+    label: 'Von Klient*innen gemeldete Plätze, die auf Prüfung warten',
+    href: '/opportunities?status=DRAFT',
+    appliesTo: (reader) => hasPermission(reader, 'opportunities:write'),
+    async count(reader, now) {
+      const kinds = answerableOpportunityKinds(reader)
+      if (kinds.length === 0) return 0
+      const rows = await db
+        .select({ id: clientFoundListing.id })
+        .from(clientFoundListing)
+        .innerJoin(opportunity, eq(opportunity.id, clientFoundListing.opportunityId))
+        .where(
+          and(
+            eq(opportunity.status, 'DRAFT'),
+            inArray(opportunity.kind, [...kinds]),
+            gte(clientFoundListing.createdAt, new Date(now.getTime() - WEEK_MS)),
+            optionalResidentIdInWorld(null, clientFoundListing.residentId),
+          ),
+        )
+      return rows.length
+    },
+  },
+  {
+    key: 'partner-drafts',
+    label: 'Entwürfe von Partnerorganisationen, die auf Prüfung warten',
+    href: '/opportunities?status=DRAFT',
+    appliesTo: (reader) => hasPermission(reader, 'opportunities:write'),
+    async count(reader, now) {
+      const kinds = answerableOpportunityKinds(reader)
+      if (kinds.length === 0) return 0
+      const rows = await db
+        .select({ id: partnerListing.id })
+        .from(partnerListing)
+        .innerJoin(opportunity, eq(opportunity.id, partnerListing.opportunityId))
+        .where(
+          and(
+            eq(opportunity.status, 'DRAFT'),
+            inArray(opportunity.kind, [...kinds]),
+            gte(partnerListing.createdAt, new Date(now.getTime() - WEEK_MS)),
+          ),
+        )
+      return rows.length
+    },
+  },
+  // Running the buildings: inspections nobody has given a date yet, and
+  // scheduled ones whose date has passed without a result.
+  {
+    key: 'inspections-unscheduled',
+    label: 'Inspektionen ohne Termin',
+    href: '/inspections',
+    appliesTo: (reader) => hasPermission(reader, 'inspections:manage'),
+    async count() {
+      return db.$count(
+        inspection,
+        and(eq(inspection.status, 'TO_SCHEDULE'), unitIdInWorld(null, inspection.housingUnitId)),
+      )
+    },
+  },
+  {
+    key: 'inspections-overdue',
+    label: 'Inspektionen, deren Termin vorbei ist und die noch kein Ergebnis haben',
+    href: '/inspections',
+    appliesTo: (reader) => hasPermission(reader, 'inspections:manage'),
+    async count(_reader, now) {
+      return db.$count(
+        inspection,
+        and(
+          eq(inspection.status, 'SCHEDULED'),
+          lt(inspection.scheduledFor, now),
+          unitIdInWorld(null, inspection.housingUnitId),
+        ),
+      )
+    },
+  },
 ]
 
 /** Pure: the mail for a week's lines, or null when there is nothing to say. */

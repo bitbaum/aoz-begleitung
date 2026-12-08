@@ -38,7 +38,7 @@ export const ru: Dictionary = {
   'nav.preferences': 'Настройки',
   'nav.accountSecurity': 'Вход и безопасность',
   'accountSecurity.deletion':
-    'Ваш доступ привязан к вашему личному коду. Удалить его может только ваше контактное лицо.',
+    'Ваш доступ создало ваше контактное лицо. Только оно может его удалить.',
   'accountSecurity.help': 'Помощь и контакты',
   'nav.profile': 'Профиль',
   'nav.transfer': 'Заявка на переезд',
@@ -141,7 +141,7 @@ export const ru: Dictionary = {
   'demo.title': 'Демо',
   'demo.subtitle':
     'Посмотрите, что именно видит каждая роль, — в смоделированной организации с вымышленными людьми.',
-  'demo.code': 'Код доступа',
+  'demo.accessCode': 'Код доступа',
   'demo.unlock': 'Открыть',
   'demo.wrongCode': 'Этот код неверен.',
   'demo.rateLimited': 'Слишком много попыток. Пожалуйста, подождите немного.',
@@ -1005,8 +1005,8 @@ export const ru: Dictionary = {
   'profile.bioLabel': 'Обо мне',
   'profile.bioPlaceholder': 'напр. Люблю готовить и рано встаю.',
   'profile.codeHint':
-    'Код остаётся Вашим логином. Имя, фото и текст — по желанию, их можно изменить в любой момент.',
-  'profile.codeLabel': 'Ваш код для входа',
+    'По этому коду Ваше контактное лицо находит Ваш профиль. Имя, фото и текст — по желанию, их можно изменить в любой момент.',
+  'profile.codeLabel': 'Ваш код',
   'profile.displayNameLabel': 'Имя',
   'profile.displayNamePlaceholder': 'напр. Георгий',
   'profile.photoHint': 'Обычное фото — размер уменьшится автоматически.',
@@ -1198,6 +1198,7 @@ export const ru: Dictionary = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Полезные адреса',
   'nav.tandem': 'Тандем',
+  'nav.career': 'Карьера',
   'activities.categoryDigital': 'Цифровые навыки',
   'activities.costUnder10': 'До 10 франков',
   'activities.costDiscountCard': 'Со скидочной картой',
@@ -1590,7 +1591,7 @@ export const ru: Dictionary = {
   'board.sourcesLabel': 'Официальная информация',
   'board.sourceZh': 'Кантон Цюрих: работа в сфере убежища',
   'board.sourceSem': 'Государственный секретариат по вопросам миграции (SEM): вопросы и ответы',
-  'board.sourceAozGep': 'AOZ: места общественно полезной работы',
+  'board.sourceAozGep': '«0»: места общественно полезной работы',
   'board.hiddenCount': 'мест скрыто, потому что с Вашим разрешением они обычно невозможны.',
   'board.showHidden': 'Всё равно показать',
   'board.hideAgain': 'Снова скрыть',

@@ -2,6 +2,7 @@ import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-acce
 import { db, message as messageTable, messageThread, resident as residentTable } from '@/lib/db'
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import {
   messageAuthor,
   messagesToMarkRead,
@@ -133,23 +134,34 @@ export async function residentUnreadCount(residentId: string): Promise<number> {
  * question from four days ago matters more than one from an hour ago, and
  * sorting by recency buries exactly the person who has been waiting longest.
  */
-/** Resident existence and unit scope are checked before opening any thread. */
-export async function findMessageResident(residentId: string, viewer: SiteCapabilities) {
+/** A staff viewer: their sites, and their world (real staff vs. a /demo persona). */
+type InboxViewer = SiteCapabilities & WorldViewer
+
+/**
+ * Resident existence, unit scope and world are checked before opening any
+ * thread: a resident of the other world is "not found".
+ */
+export async function findMessageResident(residentId: string, viewer: InboxViewer) {
   return db.query.resident.findFirst({
-    where: and(eq(residentTable.id, residentId), residentScopeFilter(viewer) ?? undefined),
+    where: and(
+      eq(residentTable.id, residentId),
+      residentWorldFilter(viewer),
+      residentScopeFilter(viewer) ?? undefined,
+    ),
     columns: RESIDENT_NAME_SELECT,
   })
 }
 
-export async function staffInbox(viewer: SiteCapabilities) {
+export async function staffInbox(viewer: InboxViewer) {
   const siteFilter = residentScopeFilter(viewer)
   const threads = await db.query.messageThread.findMany({
-    where: siteFilter
-      ? inArray(
-          messageThread.residentId,
-          db.select({ id: residentTable.id }).from(residentTable).where(siteFilter),
-        )
-      : undefined,
+    where: inArray(
+      messageThread.residentId,
+      db
+        .select({ id: residentTable.id })
+        .from(residentTable)
+        .where(and(residentWorldFilter(viewer), siteFilter ?? undefined)),
+    ),
     orderBy: [desc(messageThread.updatedAt)],
     columns: { id: true, updatedAt: true },
     with: {

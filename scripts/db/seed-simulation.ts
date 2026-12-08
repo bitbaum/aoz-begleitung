@@ -29,6 +29,7 @@ import {
 } from './simulation/context'
 import { assertNoRealCollisions, seedablePersonas, writeFoundation } from './simulation/core'
 import { SIMULATION_MODULES, SIMULATION_RESET_HOOKS } from './simulation'
+import { plannedVolunteerKeys } from './simulation/community'
 import { resetSimulation } from './simulation/reset'
 import { planWorld } from './simulation/world'
 
@@ -43,7 +44,7 @@ async function seed(): Promise<void> {
     log(`persona «${persona.label}» skipped: role ${persona.role} not in this database yet`)
   }
 
-  await assertNoRealCollisions(db, plan, seedable)
+  await assertNoRealCollisions(db, plan, seedable, plannedVolunteerKeys())
 
   const foundation = await db.transaction(async (tx) =>
     writeFoundation(tx as unknown as typeof db, rng, plan, seedable, now),

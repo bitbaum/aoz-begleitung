@@ -27,7 +27,7 @@ export const fr: Dictionary = {
   'nav.preferences': 'Paramètres',
   'nav.accountSecurity': 'Connexion et sécurité',
   'accountSecurity.deletion':
-    'Votre accès est lié à votre code personnel. Seule votre personne de contact peut le supprimer.',
+    'Votre accès a été créé par votre personne de contact. Elle seule peut le supprimer.',
   'accountSecurity.help': 'Aide et contact',
   'nav.profile': 'Profil',
   'nav.transfer': 'Demande de transfert',
@@ -133,7 +133,7 @@ export const fr: Dictionary = {
   'demo.title': 'Démo',
   'demo.subtitle':
     'Voyez exactement ce que voit chaque rôle — dans une organisation simulée aux personnes inventées.',
-  'demo.code': 'Code d’accès',
+  'demo.accessCode': 'Code d’accès',
   'demo.unlock': 'Ouvrir',
   'demo.wrongCode': 'Ce code n’est pas correct.',
   'demo.rateLimited': 'Trop de tentatives. Veuillez patienter un instant.',
@@ -1005,8 +1005,8 @@ export const fr: Dictionary = {
   'profile.bioLabel': 'About me',
   'profile.bioPlaceholder': 'e.g. I like cooking and get up early.',
   'profile.codeHint':
-    'The code stays your login. Name, photo and text are optional and can be changed anytime.',
-  'profile.codeLabel': 'Your login code',
+    'Ce code permet à votre personne de contact de trouver votre profil. Le nom, la photo et le texte sont facultatifs et modifiables à tout moment.',
+  'profile.codeLabel': 'Votre code',
   'profile.displayNameLabel': 'Name',
   'profile.displayNamePlaceholder': 'e.g. Max',
   'profile.photoHint': 'JPG, PNG or WebP — resized automatically.',
@@ -1198,6 +1198,7 @@ export const fr: Dictionary = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Adresses utiles',
   'nav.tandem': 'Tandem',
+  'nav.career': 'Parcours',
   'activities.categoryDigital': 'Compétences numériques',
   'activities.costUnder10': 'Moins de CHF 10',
   'activities.costDiscountCard': 'Avec carte de réduction',
@@ -1595,7 +1596,7 @@ export const fr: Dictionary = {
   'board.sourcesLabel': 'Informations officielles',
   'board.sourceZh': 'Canton de Zurich : travail dans le domaine de l’asile',
   'board.sourceSem': 'Secrétariat d’État aux migrations (SEM) : questions et réponses',
-  'board.sourceAozGep': 'AOZ : places d’engagement d’utilité publique',
+  'board.sourceAozGep': '«0» : places d’engagement d’utilité publique',
   'board.hiddenCount':
     'places sont masquées, car elles ne sont en général pas possibles avec votre permis.',
   'board.showHidden': 'Les afficher quand même',

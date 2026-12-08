@@ -25,6 +25,8 @@ vi.mock('@/lib/db', async () => {
     ...(await vi.importActual<object>('@/lib/db')),
     db: {
       query: {
+        // Two worlds: every client here is real, like the viewer.
+        resident: { findFirst: async () => ({ isSimulated: false }) },
         user: { findFirst: (...a: unknown[]) => mockUserFindFirst(...a) },
       },
       insert: vi.fn(() => ({

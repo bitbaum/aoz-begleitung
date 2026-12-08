@@ -2423,6 +2423,12 @@ export const opportunity = pgTable(
      * board (people attached keep it under "yours"); null = not marked.
      */
     takenAt: timestamp({ precision: 3, mode: 'date' }),
+    /**
+     * The organisation's entry in the shared address directory, when staff
+     * picked one. Optional and informational: `organisation` stays the free
+     * text every reader sees. Deleting the entry only unlinks the listing.
+     */
+    directoryEntryId: text(),
     createdByUserId: text(),
     updatedByUserId: text(),
   },
@@ -2444,6 +2450,13 @@ export const opportunity = pgTable(
       columns: [table.updatedByUserId],
       foreignColumns: [user.id],
       name: 'Opportunity_updatedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'Opportunity_directoryEntryId_fkey',
     })
       .onUpdate('cascade')
       .onDelete('set null'),
@@ -2604,6 +2617,12 @@ export const complaint = pgTable(
       .$onUpdateFn(() => new Date())
       .notNull(),
     residentId: text(),
+    /**
+     * Filed by a simulated (/demo) client. Stored on the row because an
+     * anonymous complaint names nobody, so its world could not be derived.
+     * @see lib/simulation/world.ts
+     */
+    isSimulated: boolean().default(false).notNull(),
     subject: complaintSubject().notNull(),
     body: text().notNull(),
     status: complaintStatus().default('OPEN').notNull(),

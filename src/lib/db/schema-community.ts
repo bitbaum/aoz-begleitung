@@ -176,6 +176,12 @@ export const tandemVolunteer = pgTable(
     vettedAt: timestamp({ precision: 3, mode: 'date' }),
     /** The TANDEM account, once ACTIVE. */
     userId: text(),
+    /**
+     * An invented volunteer of the simulated world behind /demo. A real
+     * coordinator never sees one; a demo persona sees only these.
+     * @see lib/simulation/world.ts
+     */
+    isSimulated: boolean().default(false).notNull(),
   },
   (table) => [
     uniqueIndex('TandemVolunteer_email_key').using('btree', table.email.asc().nullsLast()),

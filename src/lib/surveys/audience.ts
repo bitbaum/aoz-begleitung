@@ -16,6 +16,7 @@
 import { and, asc, eq, inArray, ne, type SQL } from 'drizzle-orm'
 import { db, clientGroup, resident } from '@/lib/db'
 import { residentScopeFilter } from '@/lib/auth/site-access'
+import { residentWorldFilter, userIdInWorld } from '@/lib/simulation/world'
 import {
   groupMembersWhere,
   parseGroupFilters,
@@ -39,6 +40,7 @@ export function surveyRecipientWhere(
     inArray(resident.id, [...candidateIds]),
     eq(resident.isPlaceholder, false),
     ne(resident.status, 'EXITED'),
+    residentWorldFilter(viewer),
     residentScopeFilter(viewer) ?? undefined,
   )
 }
@@ -60,6 +62,8 @@ export async function loadAudienceOptions(
     db
       .select({ id: clientGroup.id, name: clientGroup.name, filters: clientGroup.filters })
       .from(clientGroup)
+      // A saved group belongs to its author's world.
+      .where(userIdInWorld(viewer, clientGroup.createdByUserId))
       .orderBy(asc(clientGroup.name)),
     db
       .select({ id: resident.id, code: resident.code, displayName: resident.displayName })
@@ -68,6 +72,7 @@ export async function loadAudienceOptions(
         and(
           eq(resident.isPlaceholder, false),
           ne(resident.status, 'EXITED'),
+          residentWorldFilter(viewer),
           residentScopeFilter(viewer) ?? undefined,
         ),
       )
@@ -93,7 +98,10 @@ export async function resolveSurveyAudience(
   let candidates: string[]
   if (audience.kind === 'group') {
     const group = await db.query.clientGroup.findFirst({
-      where: eq(clientGroup.id, audience.groupId),
+      where: and(
+        eq(clientGroup.id, audience.groupId),
+        userIdInWorld(viewer, clientGroup.createdByUserId),
+      ),
       columns: { id: true, filters: true },
     })
     if (!group) return { ok: false, reason: 'group-not-found' }

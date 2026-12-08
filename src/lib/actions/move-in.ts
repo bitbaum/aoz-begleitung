@@ -3,6 +3,7 @@
 /**
  * Ticking a move-in checklist item (B11). Liegenschaften and Betreuung both
  * hold `placements:write`; the item list is config, a tick is one row.
+ * Only a placement of the acting user's world can be ticked.
  */
 
 import { revalidatePath } from 'next/cache'
@@ -12,6 +13,7 @@ import { requirePermission } from '@/lib/auth'
 import { logAudit } from '@/lib/audit'
 import { idSchema } from '@/lib/validation/schemas'
 import { isMoveInItemId } from '@/lib/config/move-in'
+import { residentIdInWorld } from '@/lib/simulation/world'
 
 export async function setMoveInItem(formData: FormData): Promise<void> {
   const user = await requirePermission('placements:write')
@@ -21,7 +23,11 @@ export async function setMoveInItem(formData: FormData): Promise<void> {
   if (!placementId.success || !isMoveInItemId(item)) return
 
   const exists = await db.query.placement.findFirst({
-    where: and(eq(placement.id, placementId.data), eq(placement.status, 'ACTIVE')),
+    where: and(
+      eq(placement.id, placementId.data),
+      eq(placement.status, 'ACTIVE'),
+      residentIdInWorld(user, placement.residentId),
+    ),
     columns: { id: true, residentId: true },
   })
   if (!exists) return

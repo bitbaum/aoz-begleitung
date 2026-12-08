@@ -333,10 +333,38 @@ interface StaffInviteData {
   staffCode: string
   invitedByName: string
   appUrl: string
+  /**
+   * The colleague's single-use claim link (absolute URL). Present whenever the
+   * account runtime is on: since 2026-12 nobody signs in with a code, so the
+   * mail carries the link that sets their password instead. Absent only on the
+   * legacy rollback runtime, which still signs in by code.
+   */
+  claimUrl?: string
 }
 
 export function staffInviteEmail(data: StaffInviteData): { subject: string; html: string } {
   const subject = `Einladung zu ${BRAND.productName}`
+  if (data.claimUrl) {
+    const html = `
+    <h2 style="${STYLES.header}">Willkommen bei ${BRAND.productName}</h2>
+    <p style="${STYLES.paragraph}">
+      ${escapeHtml(data.invitedByName)} hat Sie zu ${BRAND.productName} eingeladen.
+      Mit dem Knopf unten legen Sie Ihr Passwort fest; danach melden Sie sich mit
+      dieser E-Mail-Adresse und Ihrem Passwort an.
+    </p>
+    <p style="${STYLES.paragraph}">
+      <a href="${escapeHtml(data.claimUrl)}" style="display: inline-block; background-color: ${EMAIL_COLORS.info}; color: ${EMAIL_COLORS.onAccent}; text-decoration: none; padding: 12px 28px; border-radius: 6px; ${FONT} font-size: 14px; font-weight: 600;">
+        Zugang einrichten
+      </a>
+    </p>
+    <p style="${STYLES.paragraph}">
+      Der Link gilt einmal und läuft nach 14 Tagen ab. Ist er abgelaufen, schickt
+      Ihnen die Person, die Sie eingeladen hat, einen neuen.
+    </p>
+    ${emailFooter()}
+  `
+    return { subject, html }
+  }
   const loginUrl = `${data.appUrl}/login?code=${data.staffCode}`
 
   const html = `

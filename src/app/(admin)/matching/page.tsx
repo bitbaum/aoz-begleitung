@@ -30,6 +30,7 @@ import { UnitModePanel } from '@/components/matching/UnitModePanel'
 import { MatchResultsPanel } from '@/components/matching/MatchResultsPanel'
 import { residentName } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
+import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,8 +45,10 @@ interface Props {
 }
 
 export default async function MatchingPage({ searchParams }: Props) {
-  await requirePermission('placements:write')
+  const viewer = await requirePermission('placements:write')
   const params = await searchParams
+  // Matching pairs people and flats of ONE world: the viewer's.
+  const residentInWorld = residentWorldFilter(viewer)
   const residentQuery = (params.q || '').trim().toLowerCase()
 
   // All four queries are independent — fetch in parallel
@@ -60,6 +63,7 @@ export default async function MatchingPage({ searchParams }: Props) {
       // active placement, expressed as a NOT IN subquery.
       where: and(
         eq(resident.status, 'ACTIVE'),
+        residentInWorld,
         notInArray(
           resident.id,
           db
@@ -74,6 +78,7 @@ export default async function MatchingPage({ searchParams }: Props) {
       // `placements: { some: { status: ACTIVE } }` — as an IN subquery.
       where: and(
         eq(resident.status, 'PLACED'),
+        residentInWorld,
         inArray(
           resident.id,
           db
@@ -91,9 +96,9 @@ export default async function MatchingPage({ searchParams }: Props) {
       },
       orderBy: [asc(resident.code)],
     }),
-    db.$count(resident),
+    db.$count(resident, residentInWorld),
     db.query.housingUnit.findMany({
-      where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+      where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(viewer)),
       with: {
         placements: {
           where: eq(placement.status, 'ACTIVE'),
@@ -155,7 +160,7 @@ export default async function MatchingPage({ searchParams }: Props) {
 
   if (params.resident) {
     const foundResident = await db.query.resident.findFirst({
-      where: eq(resident.id, params.resident),
+      where: and(eq(resident.id, params.resident), residentInWorld),
       with: {
         placements: {
           where: eq(placement.status, 'ACTIVE'),
@@ -189,7 +194,7 @@ export default async function MatchingPage({ searchParams }: Props) {
           // Get unit historical metrics
           let unitMetrics = null
           try {
-            unitMetrics = await calculateUnitMetrics(unit.id)
+            unitMetrics = await calculateUnitMetrics(unit.id, viewer)
           } catch (error) {
             logger.warn(`Failed to calculate metrics for unit ${unit.id}`, { unitId: unit.id })
           }
@@ -197,7 +202,11 @@ export default async function MatchingPage({ searchParams }: Props) {
           // Get REAL success rate data from database
           let realSuccessData = null
           try {
-            realSuccessData = await getSimilarPlacementSuccessRate(apartmentFit.fitScore, 10)
+            realSuccessData = await getSimilarPlacementSuccessRate(
+              apartmentFit.fitScore,
+              10,
+              viewer,
+            )
           } catch (error) {
             logger.warn('Failed to get success rate data')
           }

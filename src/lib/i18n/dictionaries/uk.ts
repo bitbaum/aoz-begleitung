@@ -31,7 +31,7 @@ export const uk: Dictionary = {
   'nav.preferences': 'Налаштування',
   'nav.accountSecurity': 'Вхід і безпека',
   'accountSecurity.deletion':
-    'Ваш доступ прив’язаний до вашого особистого коду. Видалити його може лише ваша контактна особа.',
+    'Ваш доступ створила ваша контактна особа. Лише вона може його видалити.',
   'accountSecurity.help': 'Допомога та контакти',
   'nav.profile': 'Профіль',
   'nav.transfer': 'Переїзд',
@@ -135,7 +135,7 @@ export const uk: Dictionary = {
   'demo.title': 'Демо',
   'demo.subtitle':
     'Подивіться, що саме бачить кожна роль, — у змодельованій організації з вигаданими людьми.',
-  'demo.code': 'Код доступу',
+  'demo.accessCode': 'Код доступу',
   'demo.unlock': 'Відкрити',
   'demo.wrongCode': 'Цей код неправильний.',
   'demo.rateLimited': 'Забагато спроб. Будь ласка, зачекайте трохи.',
@@ -997,8 +997,8 @@ export const uk: Dictionary = {
   'profile.bioLabel': 'Про мене',
   'profile.bioPlaceholder': 'напр. Люблю готувати і рано встаю.',
   'profile.codeHint':
-    "Код залишається для входу. Ім'я, фото та текст — добровільно і можна змінити будь-коли.",
-  'profile.codeLabel': 'Ваш код входу',
+    "За цим кодом Ваша контактна особа знаходить Ваш профіль. Ім'я, фото та текст — добровільно і можна змінити будь-коли.",
+  'profile.codeLabel': 'Ваш код',
   'profile.displayNameLabel': "Ім'я",
   'profile.displayNamePlaceholder': 'напр. Георгій',
   'profile.photoHint': 'Звичайне фото — автоматично зменшується.',
@@ -1187,6 +1187,7 @@ export const uk: Dictionary = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Корисні адреси',
   'nav.tandem': 'Тандем',
+  'nav.career': 'Кар’єра',
   'activities.categoryDigital': 'Цифрові навички',
   'activities.costUnder10': 'До 10 франків',
   'activities.costDiscountCard': 'Зі знижковою карткою',
@@ -1578,7 +1579,7 @@ export const uk: Dictionary = {
   'board.sourcesLabel': 'Офіційна інформація',
   'board.sourceZh': 'Кантон Цюрих: робота в сфері притулку',
   'board.sourceSem': 'Державний секретаріат з питань міграції (SEM): питання та відповіді',
-  'board.sourceAozGep': 'AOZ: місця суспільно корисної роботи',
+  'board.sourceAozGep': '«0»: місця суспільно корисної роботи',
   'board.hiddenCount': 'місць приховано, бо з Вашим дозволом вони зазвичай неможливі.',
   'board.showHidden': 'Усе одно показати',
   'board.hideAgain': 'Знову приховати',

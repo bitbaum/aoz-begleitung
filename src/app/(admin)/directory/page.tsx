@@ -19,6 +19,7 @@ import {
 import { db, directoryEntry } from '@/lib/db'
 import { entryAttributes, filterDirectory } from '@/lib/directory/entries'
 import { searchText } from '@/lib/search/text-search'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Adressverzeichnis' }
 export const dynamic = 'force-dynamic'
@@ -31,10 +32,14 @@ type Props = {
  * The directory (B12): one list of the organisations and professionals
  * everyone deals with, instead of the same dentist typed forty times.
  * Search through searchkit, filter by kind and language.
+ *
+ * Shared REAL reference data in both worlds: a /demo persona reads the same
+ * directory, but is not offered (and cannot perform) a write — see
+ * `assertRealWorldWriter` in lib/actions/directory.ts.
  */
 export default async function DirectoryAdminPage({ searchParams }: Props) {
   const viewer = await requirePermission('directory:read')
-  const canWrite = hasPermission(viewer, 'directory:write')
+  const canWrite = hasPermission(viewer, 'directory:write') && !viewerWorld(viewer)
   const params = await searchParams
   const kind = params.kind && isDirectoryKind(params.kind) ? params.kind : undefined
   const language = params.lang && isCommunityLanguage(params.lang) ? params.lang : undefined
@@ -123,7 +128,12 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
           {entries.map((entry) => {
             const attributes = entryAttributes(entry)
             return (
-              <div key={entry.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
+              <div
+                key={entry.id}
+                // An anchor, so a listing linked to this entry can point at it.
+                id={`entry-${entry.id}`}
+                className="flex scroll-mt-24 flex-wrap items-start justify-between gap-3 p-4"
+              >
                 <div className="min-w-0">
                   <p className="font-medium text-ui-text">
                     {entry.name}

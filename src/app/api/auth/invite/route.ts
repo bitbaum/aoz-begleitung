@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/role-policy'
 import { sendEmail } from '@/lib/email/service'
 import { staffInviteEmail } from '@/lib/email/templates'
+import { claimPath, issueClaimInvite } from '@/lib/auth/claim-invites'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { generateStaffCode } from '@/lib/auth/code-generation'
 import { checkRateLimit, recordLoginAttempt, getClientIp } from '@/lib/auth/rate-limit'
@@ -227,11 +228,15 @@ export async function POST(request: NextRequest) {
   // Fire-and-forget email send. The admin caller shouldn't wait on Brevo —
   // the user record is already created. Failures are logged by sendEmail.
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001'
+  // On the account runtime nobody signs in by code: the mail carries the
+  // colleague's single-use claim link instead (@see lib/auth/claim-invites.ts).
+  const claim = sharedAuthEnabled() ? await issueClaimInvite(user.id, currentUser.id) : null
   const { subject, html } = staffInviteEmail({
     recipientEmail: email,
     staffCode: code,
     invitedByName: currentUser.name,
     appUrl,
+    claimUrl: claim?.ok ? `${appUrl}${claimPath(claim.token)}` : undefined,
   })
 
   sendEmail([email], subject, html).catch((err) =>

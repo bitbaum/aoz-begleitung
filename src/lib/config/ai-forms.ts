@@ -193,7 +193,7 @@ export const RESIDENT_INTAKE_FORM: FormTarget = {
  * ------------------------------------------------------------------ */
 
 /**
- * The two fields the assistant may never touch, and why each one.
+ * The fields the assistant may never touch, and why each one.
  *
  * `permitRequirement` is the whole reason `permitRequirementIsStated` exists.
  * Its default, `NONE`, renders to a resident as "Keine Bewilligung nötig" —
@@ -207,8 +207,11 @@ export const RESIDENT_INTAKE_FORM: FormTarget = {
  * `status` decides whether this is a draft or is live in front of residents.
  * Publishing is a decision a person takes, not a value that can be inferred
  * from the prose of an advertisement.
+ *
+ * `directoryEntryId` points at a row of the address directory. The model has
+ * no list of entries and could only invent an id; the coach picks it.
  */
-export const OPPORTUNITY_AI_EXCLUDED = ['permitRequirement', 'status'] as const
+export const OPPORTUNITY_AI_EXCLUDED = ['permitRequirement', 'status', 'directoryEntryId'] as const
 
 /**
  * What the assistant may write into an opportunity, and what it is told.
@@ -331,6 +334,7 @@ export const OPPORTUNITY_FIELDS: readonly FieldSpec[] = [
   })),
   { name: 'permitRequirement', label: 'Bewilligung', type: 'select', aiExcluded: true },
   { name: 'status', label: 'Stand', type: 'select', aiExcluded: true },
+  { name: 'directoryEntryId', label: 'Adressverzeichnis', type: 'select', aiExcluded: true },
 ]
 
 export const OPPORTUNITY_FORM: FormTarget = {

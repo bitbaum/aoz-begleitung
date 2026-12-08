@@ -2,6 +2,11 @@
  * Reads for housing operations. Callers check permission first; the shapes
  * here are already the minimum each screen needs — the inspector's reads carry
  * a unit's code and address and a room's label, and never a person.
+ *
+ * Every staff read takes the viewer and keeps to their world (real staff see
+ * real units only, a /demo persona simulated ones only). The two portal reads
+ * (`upcomingVisitsForUnit`, `moveInForResident`) are keyed by the signed-in
+ * client's own flat/resident and need no filter.
  */
 
 import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm'
@@ -19,6 +24,13 @@ import {
   type InspectionStatusId,
 } from '@/lib/config/inspections'
 import { MOVE_IN_WINDOW_DAYS } from '@/lib/config/move-in'
+import {
+  residentIdInWorld,
+  unitIdInWorld,
+  unitWorldFilter,
+  userWorldFilter,
+  type WorldViewer,
+} from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { periodicDueList, storedQuestions, upcomingVisits } from './inspections'
 import { checklistFor, hasMoveInChecklist, progressOf } from './move-in'
@@ -75,11 +87,15 @@ const LIST_WITH = {
 
 /** The housing manager's queue: open first, then the recent done ones. */
 export async function listInspectionQueue(
+  viewer: WorldViewer,
   statuses: readonly InspectionStatusId[],
   limit = 200,
 ): Promise<InspectionListRow[]> {
   const rows = await db.query.inspection.findMany({
-    where: inArray(inspection.status, [...statuses]),
+    where: and(
+      inArray(inspection.status, [...statuses]),
+      unitIdInWorld(viewer, inspection.housingUnitId),
+    ),
     with: LIST_WITH,
     orderBy: [asc(inspection.scheduledFor), desc(inspection.createdAt)],
     limit,
@@ -88,10 +104,14 @@ export async function listInspectionQueue(
 }
 
 /** An inspector's own visits — booked and done, nothing else. */
-export async function listAssignedInspections(inspectorId: string): Promise<InspectionListRow[]> {
+export async function listAssignedInspections(
+  viewer: WorldViewer,
+  inspectorId: string,
+): Promise<InspectionListRow[]> {
   const rows = await db.query.inspection.findMany({
     where: and(
       eq(inspection.inspectorId, inspectorId),
+      unitIdInWorld(viewer, inspection.housingUnitId),
       inArray(inspection.status, ['SCHEDULED', 'DONE']),
     ),
     with: LIST_WITH,
@@ -101,9 +121,10 @@ export async function listAssignedInspections(inspectorId: string): Promise<Insp
   return rows.map(toListRow)
 }
 
-export async function getInspectionDetail(id: string) {
+/** One inspection, or null when it is unknown or belongs to the other world. */
+export async function getInspectionDetail(viewer: WorldViewer, id: string) {
   const row = await db.query.inspection.findFirst({
-    where: eq(inspection.id, id),
+    where: and(eq(inspection.id, id), unitIdInWorld(viewer, inspection.housingUnitId)),
     with: {
       ...LIST_WITH,
       findings: {
@@ -145,10 +166,10 @@ export async function residentsLivingIn(housingUnitId: string): Promise<number> 
 }
 
 /** Periodic inspections due soon or overdue, with the unit to show. */
-export async function listPeriodicDue(now: Date) {
+export async function listPeriodicDue(viewer: WorldViewer, now: Date) {
   const [units, periodic] = await Promise.all([
     db.query.housingUnit.findMany({
-      where: ne(housingUnit.status, 'CLOSED'),
+      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(viewer)),
       columns: UNIT_COLUMNS,
       orderBy: [asc(housingUnit.code)],
     }),
@@ -186,10 +207,14 @@ export async function upcomingVisitsForUnit(housingUnitId: string, now: Date) {
 }
 
 /** Placements new enough to carry a move-in checklist, with their progress. */
-export async function listMoveIns(now: Date) {
+export async function listMoveIns(viewer: WorldViewer, now: Date) {
   const since = new Date(now.getTime() - MOVE_IN_WINDOW_DAYS * 86_400_000)
   const placements = await db.query.placement.findMany({
-    where: and(eq(placement.status, 'ACTIVE'), gte(placement.startDate, since)),
+    where: and(
+      eq(placement.status, 'ACTIVE'),
+      gte(placement.startDate, since),
+      residentIdInWorld(viewer, placement.residentId),
+    ),
     columns: { id: true, startDate: true, status: true },
     with: {
       resident: { columns: RESIDENT_NAME_SELECT },
@@ -249,17 +274,26 @@ export async function moveInForResident(residentId: string, now: Date) {
 }
 
 /** Active inspectors by id → name; used to validate a scheduling pick. */
-export async function findActiveInspector(id: string) {
+export async function findActiveInspector(viewer: WorldViewer, id: string) {
   return db.query.user.findFirst({
-    where: and(eq(userTable.id, id), eq(userTable.role, 'INSPEKTION'), eq(userTable.active, true)),
+    where: and(
+      eq(userTable.id, id),
+      eq(userTable.role, 'INSPEKTION'),
+      eq(userTable.active, true),
+      userWorldFilter(viewer),
+    ),
     columns: { id: true, name: true },
   })
 }
 
 /** Residents currently placed in a unit — for the "move together" picker. */
-export async function flatmatesOf(housingUnitId: string) {
+export async function flatmatesOf(viewer: WorldViewer, housingUnitId: string) {
   const rows = await db.query.placement.findMany({
-    where: and(eq(placement.housingUnitId, housingUnitId), eq(placement.status, 'ACTIVE')),
+    where: and(
+      eq(placement.housingUnitId, housingUnitId),
+      eq(placement.status, 'ACTIVE'),
+      residentIdInWorld(viewer, placement.residentId),
+    ),
     columns: { id: true },
     with: { resident: { columns: RESIDENT_NAME_SELECT } },
   })

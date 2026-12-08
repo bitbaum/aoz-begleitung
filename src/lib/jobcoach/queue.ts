@@ -5,7 +5,7 @@ import {
   supportLevelRank,
   type CareerSupportLevelId,
 } from '@/lib/config/career'
-import type { TaskMixTaskId } from '@/lib/config/task-mix'
+import { readTaskShare, type TaskMixTaskId, type TaskShareId } from '@/lib/config/task-mix'
 import {
   awaitsAnswer,
   buildCareQueue,
@@ -166,8 +166,12 @@ export const NO_CAREER_PROFILE: JobCareerInput = {
 /** Career facts by resident id. A missing entry means "no profile". */
 export type JobCareerByResident = ReadonlyMap<string, JobCareerInput>
 
-/** Shares that say a task is a real part of the work. */
-const GOAL_SHARES = ['MOST', 'SOME'] as const
+/**
+ * Shares that say a task is a real part of the work: the main thing or also
+ * part of it. Stored values are read through `readTaskShare`, so a listing
+ * written with the old four words (MOST/SOME/LITTLE/NONE) counts the same way.
+ */
+const GOAL_SHARES: readonly TaskShareId[] = ['MAIN', 'ALSO']
 
 function hasLiveApplication(client: JobClientInput): boolean {
   return client.applications.some((a) => LIVE_STAGES.includes(a.stage) && !isAwaitingAnswer(a))
@@ -196,8 +200,8 @@ export function goalNotInContact(client: JobClientInput, career: JobCareerInput)
     const mix = application.taskMix
     if (!mix) return false
     return !career.goalTasks.some((task) => {
-      const share = mix[task]
-      return share !== undefined && (GOAL_SHARES as readonly string[]).includes(share)
+      const share = readTaskShare(mix[task])
+      return share !== undefined && GOAL_SHARES.includes(share)
     })
   })
 }

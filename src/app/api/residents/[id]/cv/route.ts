@@ -9,6 +9,7 @@ import { isCvFormat, isCvLanguage } from '@/lib/config/career'
 import { staffCareerAccess } from '@/lib/career/access'
 import { loadCareerConsent } from '@/lib/career/data'
 import { generateCv } from '@/lib/career/cv'
+import { residentInWorld } from '@/lib/simulation/world'
 
 /**
  * GET /api/residents/:id/cv?format=pdf|docx&lang=de|en|fr
@@ -54,6 +55,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   try {
     if (staff) {
       if (!isStaffRole(staff.role)) return notFound
+      // Another world's client does not exist for this viewer.
+      if (!(await residentInWorld(staff, id))) return notFound
       const access = staffCareerAccess(staff, await loadCareerConsent(id))
       if (!access.cvFiles) return notFound
     } else if (resident!.id !== id) {

@@ -47,7 +47,7 @@ export const tr: Dictionary = {
   'nav.preferences': 'Ayarlar',
   'nav.accountSecurity': 'Giriş ve güvenlik',
   'accountSecurity.deletion':
-    'Erişiminiz kişisel kodunuza bağlıdır. Onu yalnızca irtibat kişiniz kaldırabilir.',
+    'Erişiminizi irtibat kişiniz oluşturdu. Onu yalnızca irtibat kişiniz kaldırabilir.',
   'accountSecurity.help': 'Yardım ve iletişim',
   'nav.profile': 'Profil',
   'nav.transfer': 'Nakil talebi',
@@ -158,7 +158,7 @@ export const tr: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
-  'demo.code': 'Erişim kodu',
+  'demo.accessCode': 'Erişim kodu',
   'demo.unlock': 'Aç',
   'demo.wrongCode': 'Bu kod doğru değil.',
   'demo.rateLimited': 'Çok fazla deneme. Lütfen biraz bekleyin.',
@@ -951,6 +951,7 @@ export const tr: Dictionary = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Önemli adresler',
   'nav.tandem': 'Tandem',
+  'nav.career': 'Kariyer',
   'activities.categoryDigital': 'Dijital beceriler',
   'activities.costUnder10': '10 CHF altı',
   'activities.costDiscountCard': 'İndirim kartıyla',
@@ -1238,8 +1239,8 @@ export const tr: Dictionary = {
   'profile.bioLabel': 'Hakkımda',
   'profile.bioPlaceholder': 'örn. Yemek yapmayı severim ve erken kalkarım.',
   'profile.codeHint':
-    'Kod, giriş bilginiz olarak kalır. Ad, fotoğraf ve metin isteğe bağlıdır ve her zaman değiştirilebilir.',
-  'profile.codeLabel': 'Giriş kodunuz',
+    'İrtibat kişiniz profilinizi bu kodla bulur. Ad, fotoğraf ve metin isteğe bağlıdır ve her zaman değiştirilebilir.',
+  'profile.codeLabel': 'Kodunuz',
   'profile.displayNameLabel': 'Ad',
   'profile.displayNamePlaceholder': 'örn. Ali',
   'profile.photoHint': 'JPG, PNG veya WebP — otomatik olarak küçültülür.',
@@ -1614,7 +1615,7 @@ export const tr: Dictionary = {
   'board.sourcesLabel': 'Resmî bilgiler',
   'board.sourceZh': 'Zürih Kantonu: sığınma alanında çalışma',
   'board.sourceSem': 'Devlet Göç Sekreterliği (SEM): sorular ve cevaplar',
-  'board.sourceAozGep': 'AOZ: kamu yararına çalışma yerleri',
+  'board.sourceAozGep': '«0»: kamu yararına çalışma yerleri',
   'board.hiddenCount': 'yer gizlendi, çünkü izin belgenizle genellikle mümkün değiller.',
   'board.showHidden': 'Yine de göster',
   'board.hideAgain': 'Tekrar gizle',

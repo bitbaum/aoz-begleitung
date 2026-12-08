@@ -50,6 +50,8 @@ vi.mock('@/lib/db', async () => {
     ...actual,
     db: {
       query: {
+        // Two worlds: every client here is real, like the viewer.
+        resident: { findFirst: async () => ({ isSimulated: false }) },
         placement: { findFirst: (...a: unknown[]) => mockPlacementFindFirst(...a) },
         satisfactionCheckIn: { findMany: (...a: unknown[]) => mockCheckInFindMany(...a) },
       },

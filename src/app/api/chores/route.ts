@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db, housingUnit, householdTask } from '@/lib/db'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { requireStaffAuth } from '@/lib/auth'
+import { unitWorldFilter } from '@/lib/simulation/world'
 import { portalCreateTaskSchema, ValidationError, validateFormData } from '@/lib/validation/schemas'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
@@ -72,9 +73,10 @@ export async function POST(request: NextRequest) {
   try {
     // Checked rather than trusted: an id from a form is an id a caller chose,
     // and creating a task against a unit that does not exist would fail with a
-    // foreign-key error rather than a message anybody can act on.
+    // foreign-key error rather than a message anybody can act on. A unit of the
+    // other world answers the same 404: a persona never writes into a real flat.
     const unit = await db.query.housingUnit.findFirst({
-      where: eq(housingUnit.id, unitId),
+      where: and(eq(housingUnit.id, unitId), unitWorldFilter(staff)),
       columns: { id: true, code: true },
     })
     if (!unit) {

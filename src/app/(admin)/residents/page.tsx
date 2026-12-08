@@ -26,7 +26,7 @@ import Link from 'next/link'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { residentScopeFilter } from '@/lib/auth/site-access'
-import { residentWorldFilter } from '@/lib/simulation/world'
+import { residentWorldFilter, userIdInWorld } from '@/lib/simulation/world'
 import {
   NARROWEST_CAPABILITIES,
   hasPermission,
@@ -228,6 +228,8 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         createdByUserId: clientGroup.createdByUserId,
       })
       .from(clientGroup)
+      // A saved group belongs to its author's world (same rule as its actions).
+      .where(userIdInWorld(currentUser, clientGroup.createdByUserId))
       .orderBy(asc(clientGroup.name)),
   ])
 

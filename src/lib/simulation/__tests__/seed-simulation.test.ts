@@ -13,7 +13,16 @@ import {
   type SimulationDb,
 } from '../../../../scripts/db/simulation/context'
 import { seedablePersonas } from '../../../../scripts/db/simulation/core'
-import { SIMULATION_MODULES, SIMULATION_RESET_HOOKS } from '../../../../scripts/db/simulation'
+import {
+  personaUsers,
+  SIMULATION_MODULES,
+  SIMULATION_RESET_HOOKS,
+  SIMULATION_STREAM_RESETS,
+} from '../../../../scripts/db/simulation'
+import { planCommunity, plannedVolunteerKeys } from '../../../../scripts/db/simulation/community'
+import { inspectionIds } from '../../../../scripts/db/simulation/housing-ops'
+import { buildSimulatedInspections } from '@/lib/housing-ops/simulation'
+import { SIMULATED_EMAIL_DOMAIN } from '@/lib/tandem/simulation'
 import { resetSteps } from '../../../../scripts/db/simulation/reset'
 import { ORIGINS, planWorld, SIMULATED_BUILDINGS } from '../../../../scripts/db/simulation/world'
 
@@ -88,6 +97,15 @@ describe('personas', () => {
     expect(skipped.map((p) => p.key)).toContain('inspektion')
     expect(skipped.map((p) => p.key)).toContain('tandem')
   })
+
+  it('seeds all nine personas against the real enum, INSPEKTION and TANDEM included', () => {
+    expect(DEMO_PERSONAS).toHaveLength(9)
+    const { seedable, skipped } = seedablePersonas()
+    expect(skipped).toEqual([])
+    expect(seedable).toHaveLength(8)
+    expect(seedable.map((p) => p.key)).toEqual(expect.arrayContaining(['inspektion', 'tandem']))
+    expect(DEMO_PERSONAS.filter((p) => p.side === 'resident')).toHaveLength(1)
+  })
 })
 
 describe('the registry', () => {
@@ -99,6 +117,181 @@ describe('the registry', () => {
     }
     expect(new Set(SIMULATION_MODULES.map((m) => m.name)).size).toBe(SIMULATION_MODULES.length)
     expect(Array.isArray(SIMULATION_RESET_HOOKS)).toBe(true)
+  })
+
+  it('runs every stream module, in order', () => {
+    expect(SIMULATION_MODULES.map((m) => m.name)).toEqual([
+      'core',
+      'board',
+      'career',
+      'housing-ops',
+      'community',
+    ])
+  })
+
+  it('has a reset hook for every stream and the platform tables', () => {
+    expect(SIMULATION_RESET_HOOKS.map((h) => h.name)).toEqual([
+      'board',
+      'career',
+      'housing-ops',
+      'community',
+      'platform',
+    ])
+    for (const hook of SIMULATION_RESET_HOOKS) expect(typeof hook.run).toBe('function')
+  })
+})
+
+describe('stream reset hooks reach simulated rows only', () => {
+  const steps = SIMULATION_STREAM_RESETS.flatMap((stream) =>
+    stream.steps(mockDb).map((step) => ({ ...step, stream: stream.name })),
+  )
+  const labels = steps.map((step) => step.label)
+
+  it('every step is guarded by isSimulated = true', () => {
+    expect(steps.length).toBeGreaterThan(10)
+    for (const step of steps) {
+      const { sql, params } = step.query.toSQL()
+      expect(sql, step.label).toContain('"isSimulated" = $')
+      expect(params, step.label).toContain(true)
+      expect(params, step.label).not.toContain(false)
+    }
+  })
+
+  it('covers every new table that points at a simulated parent', () => {
+    for (const label of [
+      'inspection findings',
+      'inspections',
+      'move-in checklist ticks',
+      'career profiles',
+      'tandem meetings',
+      'tandems',
+      'tandem requests',
+      'tandem volunteers',
+      'portal tour dismissals',
+      'trial check-ins',
+      'external applications',
+      'client-found listing finders',
+      'notification opt-outs',
+      'notification deliveries',
+      'resident documents',
+    ]) {
+      expect(labels, label).toContain(label)
+    }
+    expect(new Set(labels).size).toBe(labels.length)
+  })
+
+  it('deletes children before parents', () => {
+    const before = (a: string, b: string) =>
+      expect(labels.indexOf(a), `${a} before ${b}`).toBeLessThan(labels.indexOf(b))
+    before('inspection findings', 'inspections')
+    before('tandem meetings', 'tandems')
+    before('tandems', 'tandem requests')
+    before('tandems', 'tandem volunteers')
+    before('listing corrections raised by simulated check-ins', 'trial check-ins')
+    before('trial check-ins', 'opportunity applications')
+  })
+
+  it('removes volunteers by their own flag, mail rows by subject kind', () => {
+    const volunteers = steps.find((s) => s.label === 'tandem volunteers')!.query.toSQL()
+    expect(volunteers.sql).toMatch(
+      /delete from "TandemVolunteer" where "TandemVolunteer"\."isSimulated" = \$1/,
+    )
+    const optOuts = steps.find((s) => s.label === 'notification opt-outs')!.query.toSQL()
+    expect(optOuts.params).toEqual(expect.arrayContaining(['staff', 'resident', true]))
+  })
+
+  it('never deletes a listing, only the finder row', () => {
+    for (const step of steps)
+      expect(step.query.toSQL().sql).not.toMatch(/delete from "Opportunity" /)
+  })
+})
+
+describe('the community module', () => {
+  const plan = planWorld(createRng(SIMULATION_SEED))
+  const client = plan.residents.find((r) => r.persona)!
+  const now = new Date('2026-12-07T10:00:00Z')
+  const input = {
+    residentIds: plan.residents.map((r) => r.id),
+    personaResidentId: client.id,
+    personaResidentName: client.displayName,
+    tandemPersonaUserId: 'sim-staff-tandem',
+    now,
+  }
+
+  it('builds the same rows twice — deterministic ids and emails, so a re-run inserts nothing', () => {
+    const first = planCommunity(input)
+    const second = planCommunity(input)
+    expect(second).toEqual(first)
+    expect(
+      planCommunity({ ...input, now: new Date('2027-01-01T00:00:00Z') }).volunteers.map((v) => [
+        v.id,
+        v.email,
+      ]),
+    ).toEqual(first.volunteers.map((v) => [v.id, v.email]))
+    for (const rows of [first.volunteers, first.requests, first.tandems, first.meetings]) {
+      expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
+      for (const row of rows) expect(row.id).toMatch(/^sim-tandem/)
+    }
+  })
+
+  it('marks every volunteer simulated, on the reserved domain, with unique emails', () => {
+    const { volunteers } = planCommunity(input)
+    expect(volunteers.every((v) => v.isSimulated === true)).toBe(true)
+    expect(volunteers.every((v) => v.email.endsWith(`@${SIMULATED_EMAIL_DOMAIN}`))).toBe(true)
+    expect(new Set(volunteers.map((v) => v.email)).size).toBe(volunteers.length)
+  })
+
+  it('the collision check knows exactly the ids and emails the module writes', () => {
+    const { volunteers } = planCommunity(input)
+    expect(plannedVolunteerKeys()).toEqual(volunteers.map((v) => ({ id: v.id, email: v.email })))
+  })
+
+  it('links the TANDEM persona to an ACTIVE volunteer with a running tandem', () => {
+    const rows = planCommunity(input)
+    const mine = rows.volunteers.find((v) => v.userId === 'sim-staff-tandem')!
+    expect(mine.status).toBe('ACTIVE')
+    const running = rows.tandems.filter((t) => t.volunteerId === mine.id && t.status === 'ACTIVE')
+    expect(running).toHaveLength(1)
+    expect(running[0].residentId).toBe(client.id)
+    expect(running[0].clientAgreedAt && running[0].volunteerAgreedAt).toBeTruthy()
+    expect(rows.meetings.some((m) => m.tandemId === running[0].id)).toBe(true)
+    // One request per resident: the persona's client is not asked twice.
+    const residents = rows.requests.map((r) => r.residentId)
+    expect(new Set(residents).size).toBe(residents.length)
+    // Every other volunteer has no account.
+    expect(rows.volunteers.filter((v) => v.userId !== null)).toHaveLength(1)
+  })
+
+  it('skips the persona tandem when the TANDEM persona was not seeded', () => {
+    const rows = planCommunity({ ...input, tandemPersonaUserId: null })
+    expect(rows.volunteers.some((v) => v.userId)).toBe(false)
+  })
+})
+
+describe('the housing-ops module in the simulated world', () => {
+  const plan = planWorld(createRng(SIMULATION_SEED))
+  const staffByPersona = new Map(
+    DEMO_PERSONAS.filter((p) => p.side === 'staff').map((p) => [p.key, `sim-staff-${p.key}`]),
+  )
+  const users = personaUsers({ staffByPersona })
+  const rows = buildSimulatedInspections({
+    units: plan.units.map((u) => ({ id: u.id })),
+    users,
+    placements: [],
+    now: new Date('2026-12-07T10:00:00Z'),
+  })
+
+  it('gives the INSPEKTION persona booked and done inspections, so /inspections/mine is not empty', () => {
+    const mine = rows.filter((r) => r.values.inspectorId === 'sim-staff-inspektion')
+    expect(mine.some((r) => r.values.status === 'SCHEDULED')).toBe(true)
+    expect(mine.some((r) => r.values.status === 'DONE')).toBe(true)
+  })
+
+  it('numbers inspections deterministically and uniquely', () => {
+    const ids = inspectionIds(rows)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(inspectionIds(rows)).toEqual(ids)
+    for (const id of ids) expect(id).toMatch(/^sim-insp-/)
   })
 })
 

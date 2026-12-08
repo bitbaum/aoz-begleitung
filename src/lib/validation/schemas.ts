@@ -583,6 +583,18 @@ export const OpportunityFieldsSchema = z.object({
   typicalDay: z.string().max(1000).optional().nullable(),
   startsAt: optionalDateSchema,
   endsAt: optionalDateSchema,
+  // Optional link to the organisation's directory entry; '' from the «none»
+  // option is none. The shape is checked here; that the entry EXISTS is
+  // checked by the action against the database. `organisation` stays the
+  // required free text either way.
+  directoryEntryId: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((value) => (value && value.trim() !== '' ? value.trim() : null))
+    .refine((value) => value === null || idSchema.safeParse(value).success, {
+      message: 'Unbekannter Verzeichniseintrag',
+    }),
   // One optional select per task, named as the form posts them. Empty = not
   // known. The action folds them into the `taskMix` column. @see config/task-mix.ts
   ...TASK_MIX_FIELD_SHAPE,

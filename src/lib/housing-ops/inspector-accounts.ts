@@ -21,14 +21,19 @@ import { generateStaffCode } from '@/lib/auth/code-generation'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { attachInvitedEmail } from '@/lib/auth/shared/identity'
 import { CONTRACTOR_ROLE } from '@/lib/auth/role-policy'
+import { userWorldFilter, viewerWorld, type WorldViewer } from '@/lib/simulation/world'
 
 export type ProvisionResult =
   { ok: true; userId: string } | { ok: false; error: 'emailTaken' | 'codeExhausted' }
 
-export async function provisionInspector(input: {
-  name: string
-  email: string
-}): Promise<ProvisionResult> {
+/** `viewer` is who provisions: a /demo persona's contractor stays simulated. */
+export async function provisionInspector(
+  viewer: WorldViewer,
+  input: {
+    name: string
+    email: string
+  },
+): Promise<ProvisionResult> {
   const email = input.email.trim().toLowerCase()
 
   const taken = sharedAuthEnabled()
@@ -64,6 +69,7 @@ export async function provisionInspector(input: {
         // value states that too, for any reader that looks at the row alone.
         siteAccess: 'ASSIGNED_UNITS',
         active: true,
+        isSimulated: viewerWorld(viewer),
       })
       .returning({ id: userTable.id })
     if (!sharedAuthEnabled()) {
@@ -102,10 +108,14 @@ export async function staffEmail(userId: string): Promise<string | null> {
   return row?.email ?? null
 }
 
-/** Active inspectors, for the scheduling picker. Names only. */
-export async function listInspectors(): Promise<{ id: string; name: string }[]> {
+/** Active inspectors of the viewer's world, for the scheduling picker. Names only. */
+export async function listInspectors(viewer: WorldViewer): Promise<{ id: string; name: string }[]> {
   return db.query.user.findMany({
-    where: and(eq(userTable.role, CONTRACTOR_ROLE), eq(userTable.active, true)),
+    where: and(
+      eq(userTable.role, CONTRACTOR_ROLE),
+      eq(userTable.active, true),
+      userWorldFilter(viewer),
+    ),
     columns: { id: true, name: true },
     orderBy: (u, { asc }) => [asc(u.name)],
   })

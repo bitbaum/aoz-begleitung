@@ -11,6 +11,7 @@ import { ResidentDangerZone } from '@/components/residents/ResidentDangerZone'
 import { RESIDENT_EDIT_LABELS } from '@/lib/constants'
 import { residentName } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
+import { inViewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Klient*in bearbeiten' }
 
@@ -21,14 +22,15 @@ interface Props {
 }
 
 export default async function EditResidentPage({ params }: Props) {
-  await requirePermission('residents:write')
+  const staff = await requirePermission('residents:write')
   const { id } = await params
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.id, id),
   })
 
-  if (!resident) {
+  // Another world's file does not exist for this viewer. @see lib/simulation/world.ts
+  if (!resident || !inViewerWorld(staff, resident)) {
     notFound()
   }
 

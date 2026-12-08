@@ -19,7 +19,7 @@ export const en: Dictionary = {
   'nav.preferences': 'Settings',
   'nav.accountSecurity': 'Sign-in & security',
   'accountSecurity.deletion':
-    'Your access belongs to your personal code. Only your contact person can remove it.',
+    'Your access was set up by your contact person. Only they can remove it.',
   'accountSecurity.help': 'Help and contact',
   'nav.profile': 'Profile',
   'nav.transfer': 'Transfer',
@@ -127,7 +127,7 @@ export const en: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'See exactly what each role sees — in a simulated organisation with invented people.',
-  'demo.code': 'Access code',
+  'demo.accessCode': 'Access code',
   'demo.unlock': 'Open',
   'demo.wrongCode': 'This code is not correct.',
   'demo.rateLimited': 'Too many attempts. Please wait a moment.',
@@ -986,8 +986,8 @@ export const en: Dictionary = {
   'profile.bioLabel': 'About me',
   'profile.bioPlaceholder': 'e.g. I like cooking and get up early.',
   'profile.codeHint':
-    'The code stays your login. Name, photo and text are optional and can be changed anytime.',
-  'profile.codeLabel': 'Your login code',
+    'Your contact person finds your profile by this code. Name, photo and text are optional and can be changed anytime.',
+  'profile.codeLabel': 'Your code',
   'profile.displayNameLabel': 'Name',
   'profile.displayNamePlaceholder': 'e.g. Max',
   'profile.photoHint': 'JPG, PNG or WebP — resized automatically.',
@@ -1178,6 +1178,7 @@ export const en: Dictionary = {
   // skills (B14), tandem (B15). Formal address; proper names come from config.
   'nav.directory': 'Useful addresses',
   'nav.tandem': 'Tandem',
+  'nav.career': 'Career',
   'activities.categoryDigital': 'Digital skills',
   'activities.costUnder10': 'Under CHF 10',
   'activities.costDiscountCard': 'With a discount card',
@@ -1571,7 +1572,7 @@ export const en: Dictionary = {
   'board.sourcesLabel': 'Official information',
   'board.sourceZh': 'Canton of Zurich: work in the asylum system',
   'board.sourceSem': 'State Secretariat for Migration (SEM): questions and answers',
-  'board.sourceAozGep': 'AOZ: non-profit placements',
+  'board.sourceAozGep': '«0»: non-profit placements',
   'board.hiddenCount': 'places are hidden because they are usually not possible with your permit.',
   'board.showHidden': 'Show them anyway',
   'board.hideAgain': 'Hide them again',

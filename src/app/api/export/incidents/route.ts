@@ -3,6 +3,7 @@ import { authorizeStaff } from '@/lib/auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { db, incident } from '@/lib/db'
 import { desc } from 'drizzle-orm'
+import { unitIdInWorld } from '@/lib/simulation/world'
 import { generateCSV } from '@/lib/export'
 import { EXPORT_COLUMNS } from '@/lib/export/config'
 
@@ -19,7 +20,9 @@ export async function GET() {
   }
 
   try {
+    // The viewer's world only: an export is a list like any other.
     const data = await db.query.incident.findMany({
+      where: unitIdInWorld(auth.user, incident.housingUnitId),
       orderBy: [desc(incident.date)],
     })
 

@@ -6,9 +6,13 @@
  * inspections (some booked, some done with findings and the repairs they
  * opened) and move-in checklist ticks. All row building is pure and tested in
  * `src/lib/housing-ops/simulation.ts`; this file only inserts.
+ *
+ * Idempotent: inspection, finding and repair ids are deterministic
+ * (`sim-insp-<unit>-<n>`, …) and every insert is `onConflictDoNothing`, so a
+ * second run changes nothing.
  */
 
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, or } from 'drizzle-orm'
 import {
   type db as appDb,
   inspection,
@@ -18,6 +22,21 @@ import {
   placement,
 } from '@/lib/db'
 import { buildSimulatedInspections, buildSimulatedMoveInTicks } from '@/lib/housing-ops/simulation'
+import { simId, type SimulationDb } from './context'
+import { simulatedParents, type ResetStep } from './reset'
+
+/**
+ * Deterministic ids for the inspections a build returns: numbered per unit, so
+ * a change in one unit's rows never shifts another unit's ids.
+ */
+export function inspectionIds(rows: readonly { values: { housingUnitId: string } }[]): string[] {
+  const perUnit = new Map<string, number>()
+  return rows.map((row) => {
+    const n = (perUnit.get(row.values.housingUnitId) ?? 0) + 1
+    perUnit.set(row.values.housingUnitId, n)
+    return simId('insp', row.values.housingUnitId, n)
+  })
+}
 
 export interface HousingOpsSimulationContext {
   db: typeof appDb
@@ -50,35 +69,43 @@ export async function simulateHousingOps(ctx: HousingOpsSimulationContext) {
   const inspections = buildSimulatedInspections(input)
   const ticks = buildSimulatedMoveInTicks(input)
 
+  const ids = inspectionIds(inspections)
+
   let findings = 0
   let repairs = 0
   await ctx.db.transaction(async (tx) => {
-    for (const row of inspections) {
-      const [created] = await tx
+    for (const [index, row] of inspections.entries()) {
+      const inspectionId = ids[index]
+      await tx
         .insert(inspection)
-        .values(row.values)
-        .returning({ id: inspection.id })
-      for (const finding of row.findings) {
+        .values({ ...row.values, id: inspectionId })
+        .onConflictDoNothing()
+      for (const [n, finding] of row.findings.entries()) {
         let maintenanceRequestId: string | null = null
         if (finding.repair) {
-          const [repair] = await tx
+          maintenanceRequestId = simId('repair', inspectionId, n + 1)
+          await tx
             .insert(maintenanceRequest)
             .values({
               ...finding.repair,
-              reporterName: finding.repair.reporterName.replace('simulated', created.id),
+              id: maintenanceRequestId,
+              reporterName: finding.repair.reporterName.replace('simulated', inspectionId),
             })
-            .returning({ id: maintenanceRequest.id })
-          maintenanceRequestId = repair.id
+            .onConflictDoNothing()
           repairs++
         }
-        await tx.insert(inspectionFinding).values({
-          inspectionId: created.id,
-          description: finding.description,
-          location: finding.location,
-          needsRepair: finding.needsRepair,
-          category: finding.category,
-          maintenanceRequestId,
-        })
+        await tx
+          .insert(inspectionFinding)
+          .values({
+            id: simId('finding', inspectionId, n + 1),
+            inspectionId,
+            description: finding.description,
+            location: finding.location,
+            needsRepair: finding.needsRepair,
+            category: finding.category,
+            maintenanceRequestId,
+          })
+          .onConflictDoNothing()
         findings++
       }
     }
@@ -88,4 +115,48 @@ export async function simulateHousingOps(ctx: HousingOpsSimulationContext) {
   })
 
   return { inspections: inspections.length, findings, repairs, checklistTicks: ticks.length }
+}
+
+/**
+ * `--reset` for S3, children first. Everything here also cascades from the
+ * simulated unit or placement; the explicit steps keep the reset correct if a
+ * cascade is ever relaxed. Inspections on REAL units are never touched, even
+ * when a simulated inspector was assigned (that FK is `set null`).
+ */
+export function housingOpsResetSteps(db: SimulationDb): ResetStep[] {
+  const sim = simulatedParents(db)
+  const simInspections = db
+    .select({ id: inspection.id })
+    .from(inspection)
+    .where(inArray(inspection.housingUnitId, sim.units))
+  const simPlacements = db
+    .select({ id: placement.id })
+    .from(placement)
+    .where(
+      or(inArray(placement.residentId, sim.residents), inArray(placement.housingUnitId, sim.units)),
+    )
+  return [
+    {
+      label: 'inspection findings',
+      query: db
+        .delete(inspectionFinding)
+        .where(inArray(inspectionFinding.inspectionId, simInspections)),
+    },
+    {
+      label: 'inspections',
+      query: db.delete(inspection).where(inArray(inspection.housingUnitId, sim.units)),
+    },
+    {
+      label: 'repairs in simulated flats',
+      query: db
+        .delete(maintenanceRequest)
+        .where(inArray(maintenanceRequest.housingUnitId, sim.units)),
+    },
+    {
+      label: 'move-in checklist ticks',
+      query: db
+        .delete(moveInChecklistItem)
+        .where(inArray(moveInChecklistItem.placementId, simPlacements)),
+    },
+  ]
 }

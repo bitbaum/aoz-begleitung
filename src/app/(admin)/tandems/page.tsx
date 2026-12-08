@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { DateInput } from '@/components/ui/DateInput'
 import { requirePermission } from '@/lib/auth'
@@ -23,6 +23,7 @@ import {
 import { db, tandem, tandemRequest, tandemVolunteer } from '@/lib/db'
 import { suggestPairings, type PairingGap, type PairingReason } from '@/lib/tandem/pairing'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
+import { residentIdInWorld, volunteerWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Tandems' }
 export const dynamic = 'force-dynamic'
@@ -65,20 +66,31 @@ const MOVE_LABELS: Record<string, string> = {
  * before anything is shared, and either side can end it at any time.
  */
 export default async function TandemsPage() {
-  await requirePermission('tandem:coordinate')
+  const viewer = await requirePermission('tandem:coordinate')
 
+  // Two worlds: volunteers carry their own flag; requests and tandems belong
+  // to their client's world. So suggestions only ever pair within one world.
   const [volunteers, requests, tandems] = await Promise.all([
     db.query.tandemVolunteer.findMany({
-      where: inArray(tandemVolunteer.status, ['APPLIED', 'VETTED', 'ACTIVE', 'PAUSED']),
+      where: and(
+        inArray(tandemVolunteer.status, ['APPLIED', 'VETTED', 'ACTIVE', 'PAUSED']),
+        volunteerWorldFilter(viewer),
+      ),
       orderBy: [desc(tandemVolunteer.createdAt)],
     }),
     db.query.tandemRequest.findMany({
-      where: eq(tandemRequest.status, 'OPEN'),
+      where: and(
+        eq(tandemRequest.status, 'OPEN'),
+        residentIdInWorld(viewer, tandemRequest.residentId),
+      ),
       orderBy: [desc(tandemRequest.createdAt)],
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
     }),
     db.query.tandem.findMany({
-      where: inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
+      where: and(
+        inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
+        residentIdInWorld(viewer, tandem.residentId),
+      ),
       orderBy: [desc(tandem.createdAt)],
       with: {
         volunteer: { columns: { firstName: true, lastName: true } },

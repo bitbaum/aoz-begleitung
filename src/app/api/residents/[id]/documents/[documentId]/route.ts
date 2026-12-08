@@ -9,6 +9,7 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { safeDownloadName } from '@/lib/config/documents'
 import { documentVisibleToStaff } from '@/lib/career/access'
 import { loadCareerConsent } from '@/lib/career/data'
+import { residentInWorld } from '@/lib/simulation/world'
 
 /**
  * Download one career document.
@@ -60,6 +61,8 @@ export async function GET(
       if (!isStaffRole(staff.role) || !hasPermission(staff, 'documents:read')) {
         return notFound
       }
+      // Another world's client does not exist for this viewer.
+      if (!(await residentInWorld(staff, params.id))) return notFound
     } else if (resident!.id !== params.id) {
       // A resident may read their own file and nobody else's. Roommate
       // visibility, which governs photos, has nothing to do with this.

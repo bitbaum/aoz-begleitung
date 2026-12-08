@@ -9,6 +9,7 @@ import { db, clientHealthContact, clientInsurance, clientPermit } from '@/lib/db
 import { logger } from '@/lib/logger'
 import { getPortalResident } from '@/lib/portal-auth'
 import { seatsForClient, staffViewerFor } from '@/lib/client-facts/access'
+import { residentInWorld } from '@/lib/simulation/world'
 import {
   healthContactInputSchema,
   insuranceInputSchema,
@@ -308,7 +309,8 @@ export async function reviewClientFact(
       .where(eq(table.id, id))
       .limit(1)
     const residentId = row[0]?.residentId
-    if (!residentId) return failure(L.errors.gone)
+    // Another world's client is "gone" for this viewer.
+    if (!residentId || !(await residentInWorld(viewer, residentId))) return failure(L.errors.gone)
 
     const seats = await seatsForClient(viewer.userId, residentId)
     if (!mayReviewFact(kind, { scope: viewer.scope, seatsForClient: seats })) {

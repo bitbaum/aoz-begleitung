@@ -6,6 +6,7 @@ import { PartnerLinkIssuer } from '@/components/opportunities/PartnerLinkIssuer'
 import { partnerLinksOverview } from '@/lib/data/board'
 import { revokePartnerLink } from '@/lib/actions/board'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
+import { viewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: B.partnersTitle }
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,9 @@ function formatDay(value: Date | null): string {
  */
 export default async function PartnerLinksPage() {
   const staff = await requirePermission('opportunities:read')
-  const canWrite = hasPermission(staff, 'opportunities:write')
+  // Partner links are shared REAL reference data (organisations, no people):
+  // a /demo persona sees them but is not offered issuing or revoking one.
+  const canWrite = hasPermission(staff, 'opportunities:write') && !viewerWorld(staff)
   const links = await partnerLinksOverview()
 
   return (

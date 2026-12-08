@@ -12,6 +12,7 @@ import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { getResidentCookie } from '@/lib/portal-auth'
+import { unitInWorld } from '@/lib/simulation/world'
 
 export async function POST(request: NextRequest) {
   const residentCode = await getResidentCookie()
@@ -59,6 +60,16 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  // A wished-for unit must be of the client's own world: a simulated client
+  // never names (or learns the code of) a real flat, and vice versa. Same
+  // answer as an unknown id.
+  if (targetUnitId && !(await unitInWorld(resident, targetUnitId))) {
+    return NextResponse.json(
+      { success: false, error: ERROR_MESSAGES.UNIT_NOT_FOUND },
+      { status: 404 },
+    )
+  }
+
   // Prevent duplicate pending requests
   if (resident.transferRequests.length > 0) {
     return NextResponse.json(
@@ -85,37 +96,40 @@ export async function POST(request: NextRequest) {
       changes: { residentCode: resident.code, reason },
     })
 
-    // Fire-and-forget email notification to staff
-    try {
-      const { notifyStaff, newTransferRequestNotification } = await import('@/lib/email')
+    // Fire-and-forget email notification to staff. A simulated (/demo) client
+    // is nobody real staff serve: no email for them.
+    if (!resident.isSimulated) {
+      try {
+        const { notifyStaff, newTransferRequestNotification } = await import('@/lib/email')
 
-      let currentUnitCode = 'Unbekannt'
-      if (placement.housingUnitId) {
-        const unit = await db.query.housingUnit.findFirst({
-          where: eq(housingUnit.id, placement.housingUnitId),
-          columns: { code: true },
+        let currentUnitCode = 'Unbekannt'
+        if (placement.housingUnitId) {
+          const unit = await db.query.housingUnit.findFirst({
+            where: eq(housingUnit.id, placement.housingUnitId),
+            columns: { code: true },
+          })
+          if (unit) currentUnitCode = unit.code
+        }
+
+        let targetUnitCode: string | undefined
+        if (targetUnitId) {
+          const target = await db.query.housingUnit.findFirst({
+            where: eq(housingUnit.id, targetUnitId),
+            columns: { code: true },
+          })
+          if (target) targetUnitCode = target.code
+        }
+
+        const template = newTransferRequestNotification({
+          residentCode: resident.code,
+          currentUnitCode,
+          reason,
+          targetUnitCode,
         })
-        if (unit) currentUnitCode = unit.code
+        notifyStaff(template.subject, template.html)
+      } catch {
+        // Email failure should not block the response
       }
-
-      let targetUnitCode: string | undefined
-      if (targetUnitId) {
-        const target = await db.query.housingUnit.findFirst({
-          where: eq(housingUnit.id, targetUnitId),
-          columns: { code: true },
-        })
-        if (target) targetUnitCode = target.code
-      }
-
-      const template = newTransferRequestNotification({
-        residentCode: resident.code,
-        currentUnitCode,
-        reason,
-        targetUnitCode,
-      })
-      notifyStaff(template.subject, template.html)
-    } catch {
-      // Email failure should not block the response
     }
 
     return NextResponse.json({ success: true, id: transferRequest.id })

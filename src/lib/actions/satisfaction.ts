@@ -10,6 +10,16 @@ import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
 import { weeksBetween } from '@/lib/utils'
+import { assertInWorld, residentInWorld, type WorldViewer } from '@/lib/simulation/world'
+
+/** Whether this placement's client is in the viewer's world (else: no check-ins). */
+async function placementInWorld(viewer: WorldViewer, placementId: string): Promise<boolean> {
+  const row = await db.query.placement.findFirst({
+    where: eq(placementTable.id, placementId),
+    columns: { residentId: true },
+  })
+  return row !== undefined && (await residentInWorld(viewer, row.residentId))
+}
 
 export async function createCheckInFromForm(formData: FormData): Promise<void> {
   const user = await requirePermission('residents:write')
@@ -23,6 +33,7 @@ export async function createCheckInFromForm(formData: FormData): Promise<void> {
   if (!placement) {
     throw new Error(ERROR_MESSAGES.PLACEMENT_NOT_FOUND)
   }
+  await assertInWorld(user, { residentIds: [placement.residentId] })
 
   try {
     // Calculate week number since placement start
@@ -101,7 +112,8 @@ export async function createCheckInFromForm(formData: FormData): Promise<void> {
  */
 
 export async function getPlacementCheckIns(placementId: string) {
-  await requirePermission('residents:read')
+  const viewer = await requirePermission('residents:read')
+  if (!(await placementInWorld(viewer, placementId))) return []
   return db.query.satisfactionCheckIn.findMany({
     where: eq(satisfactionCheckIn.placementId, placementId),
     orderBy: [desc(satisfactionCheckIn.createdAt)],
@@ -109,7 +121,8 @@ export async function getPlacementCheckIns(placementId: string) {
 }
 
 export async function getPlacementSatisfactionTrend(placementId: string) {
-  await requirePermission('residents:read')
+  const viewer = await requirePermission('residents:read')
+  if (!(await placementInWorld(viewer, placementId))) return []
   const checkIns = await db.query.satisfactionCheckIn.findMany({
     where: eq(satisfactionCheckIn.placementId, placementId),
     orderBy: [asc(satisfactionCheckIn.createdAt)],

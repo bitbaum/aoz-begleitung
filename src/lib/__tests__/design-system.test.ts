@@ -59,6 +59,10 @@ describe('design tokens are defined in exactly one place', () => {
     'src/app/opengraph-image.tsx',
     // The install manifest is JSON a browser reads before any CSS exists.
     'src/app/manifest.ts',
+    // The CV PDF is drawn by react-pdf, which cannot read CSS custom
+    // properties either; its print palette (black on white, not the app's
+    // theme) is confined to this one file.
+    'src/lib/career/print-tokens.ts',
   ]
 
   it('has no hardcoded hex colour outside the token files', () => {

@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { assertInWorld, inViewerWorld, WorldMismatchError } from '@/lib/simulation/world'
 
 /**
  * Answering a complaint.
@@ -23,6 +24,15 @@ export async function respondToComplaint(formData: FormData): Promise<void> {
   if (!complaintId || response.length < 2) {
     throw new Error(ERROR_MESSAGES.INVALID_REQUEST)
   }
+
+  // Same world as the page: the row carries its world (also when anonymous).
+  const target = await db.query.complaint.findFirst({
+    where: eq(complaint.id, complaintId),
+    columns: { residentId: true, isSimulated: true },
+  })
+  if (!target) throw new Error(ERROR_MESSAGES.SAVE_ERROR)
+  if (!inViewerWorld(user, target)) throw new WorldMismatchError()
+  if (target.residentId) await assertInWorld(user, { residentIds: [target.residentId] })
 
   try {
     const [updated] = await db

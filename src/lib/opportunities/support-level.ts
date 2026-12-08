@@ -7,25 +7,21 @@
  * today's model, where the coach proposes. It is what help they ASK for, never
  * a ranking of the person.
  *
- * ## Integration seam (S1 ↔ S2)
- *
- * The level is stored by stream S2 in its career-profile table, which this
- * stream does not own. `getSupportLevel` is the ONE read the board makes.
- * INTEGRATOR: wire it to S2's table (the client's own row) and delete the
- * constant fallback. Until then everyone reads WITH_A_COACH, which is exactly
- * today's behaviour — contact only after acceptance.
+ * The level lives in the client's career profile. Its vocabulary, default and
+ * the one read are owned by the career module (`lib/config/career.ts`,
+ * `lib/career/support-level.ts`); the board only re-exports them and adds the
+ * one board rule below, so there is a single source.
  */
+import { CAREER_SUPPORT_LEVELS, DEFAULT_CAREER_SUPPORT_LEVEL } from '@/lib/config/career'
+import type { CareerSupportLevelId } from '@/lib/config/career'
 
-export const SUPPORT_LEVELS = ['ON_MY_OWN', 'WITH_A_CHECK', 'WITH_A_COACH'] as const
-export type SupportLevel = (typeof SUPPORT_LEVELS)[number]
+export { getSupportLevel } from '@/lib/career/support-level'
+
+export const SUPPORT_LEVELS = CAREER_SUPPORT_LEVELS
+export type SupportLevel = CareerSupportLevelId
 
 /** Today's model, and the answer for anyone who has not chosen. */
-export const DEFAULT_SUPPORT_LEVEL: SupportLevel = 'WITH_A_COACH'
-
-export async function getSupportLevel(_residentId: string): Promise<SupportLevel> {
-  // INTEGRATOR: read S2's career profile for this resident.
-  return DEFAULT_SUPPORT_LEVEL
-}
+export const DEFAULT_SUPPORT_LEVEL: SupportLevel = DEFAULT_CAREER_SUPPORT_LEVEL
 
 /**
  * Whether the open board may show this client a listing's contact and an
