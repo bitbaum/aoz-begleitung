@@ -169,6 +169,12 @@ export const de = {
   'notify.expiry.reason':
     'Sie erhalten diese E-Mail, weil Sie dieses Ablaufdatum in Ihrem Portal erfasst haben.',
   'notify.unsubscribe': 'Diese Erinnerungen abbestellen',
+  'notify.inspection.subject': 'Ein Besuch in Ihrer Wohnung ist geplant',
+  'notify.inspection.preheader': 'Wer kommt, wann und weshalb.',
+  'notify.inspection.action': 'Im Portal ansehen',
+  'notify.inspection.reason':
+    'Sie erhalten diese E-Mail, weil in Ihrer Wohnung ein Besuch geplant wurde.',
+  'notify.inspection.unsubscribe': 'Diese Besuchsankündigungen abbestellen',
   'unsubscribe.title': 'E-Mails abbestellen',
   'unsubscribe.confirm': 'Möchten Sie diese E-Mails nicht mehr erhalten?',
   'unsubscribe.button': 'Abbestellen',

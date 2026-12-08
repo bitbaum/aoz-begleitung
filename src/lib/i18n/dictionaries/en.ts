@@ -145,6 +145,12 @@ export const en: Dictionary = {
   'notify.expiry.reason':
     'You are receiving this email because you entered this expiry date in your portal.',
   'notify.unsubscribe': 'Unsubscribe from these reminders',
+  'notify.inspection.subject': 'A visit to your flat is planned',
+  'notify.inspection.preheader': 'Who is coming, when and why.',
+  'notify.inspection.action': 'View in the portal',
+  'notify.inspection.reason':
+    'You are receiving this email because a visit to your flat has been planned.',
+  'notify.inspection.unsubscribe': 'Unsubscribe from these visit notices',
   'unsubscribe.title': 'Unsubscribe from emails',
   'unsubscribe.confirm': 'Would you like to stop receiving these emails?',
   'unsubscribe.button': 'Unsubscribe',

@@ -177,6 +177,11 @@ export const tr: Dictionary = {
   'notify.expiry.reason':
     'Bu e-postayı, bu bitiş tarihini portalınıza girdiğiniz için alıyorsunuz.',
   'notify.unsubscribe': 'Bu hatırlatmaların aboneliğinden çık',
+  'notify.inspection.subject': 'Dairenize bir ziyaret planlandı',
+  'notify.inspection.preheader': 'Kim, ne zaman ve neden geliyor.',
+  'notify.inspection.action': 'Portalda görüntüle',
+  'notify.inspection.reason': 'Bu e-postayı, dairenizde bir ziyaret planlandığı için alıyorsunuz.',
+  'notify.inspection.unsubscribe': 'Bu ziyaret bildirimlerinin aboneliğinden çık',
   'unsubscribe.title': 'E-posta aboneliğinden çık',
   'unsubscribe.confirm': 'Bu e-postaları artık almak istemiyor musunuz?',
   'unsubscribe.button': 'Abonelikten çık',
