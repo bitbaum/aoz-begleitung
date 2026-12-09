@@ -20,6 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
   return { title: t('nav.overview') }
 }
+import { BRAND } from '@/lib/config/brand'
+import { redactProfile } from '@/lib/privacy/profile-visibility'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { SatisfactionRating } from '@/components/portal/SatisfactionRating'
 import { PortalHousingCard, PortalOnboardingCard } from '@/components/portal/PortalHousingCard'
@@ -75,6 +77,7 @@ export default async function ResidentPortal() {
                       id: true,
                       code: true,
                       displayName: true,
+                      profileVisibility: true,
                       socialStyle: true,
                     },
                     with: {
@@ -135,11 +138,21 @@ export default async function ResidentPortal() {
   const roommates =
     housingUnit?.placements
       .filter((p) => p.residentId !== resident.id)
-      .map((p) => ({ ...p.resident, photoVersion: p.resident.photo?.updatedAt ?? null })) || []
+      .map((p) =>
+        redactProfile(
+          { ...p.resident, photoVersion: p.resident.photo?.updatedAt ?? null },
+          { kind: 'resident', residentId: resident.id, sharesUnit: true },
+        ),
+      ) || []
   const lastCheckIn = currentPlacement?.checkIns?.[0]
   // The full set is merged first so the card knows how many there really are.
   // Slicing before counting is what let the preview claim to be the whole list.
-  const allReports = mergeResidentReports(resident.incidentsReported, resident.maintenanceRequests)
+  const allReports = mergeResidentReports(
+    resident.incidentsReported,
+    resident.maintenanceRequests,
+    undefined,
+    t,
+  )
   const myReports = allReports.slice(0, DISPLAY_LIMITS.portalIncidentPreview)
 
   const now = new Date()
@@ -198,7 +211,9 @@ export default async function ResidentPortal() {
       activeOn: now,
       take: DISPLAY_LIMITS.dashboardItems,
     }),
-    currentPlacement ? getUnitExpenseData(currentPlacement.housingUnitId) : Promise.resolve(null),
+    BRAND.features.householdMoney && currentPlacement
+      ? getUnitExpenseData(currentPlacement.housingUnitId)
+      : Promise.resolve(null),
     getCareTeam(resident.id),
     listUpcomingResidentAppointments(resident.id),
     listMyMarketplacePosts(),
@@ -306,6 +321,7 @@ export default async function ResidentPortal() {
           title={t('care.title')}
           subtitle={t('care.subtitle')}
           empty={t('care.empty')}
+          unassignedLabel={t('care.unassigned')}
           roleLabels={{
             HOUSING: t('care.housing'),
             SOCIAL: t('care.social'),
@@ -335,8 +351,10 @@ export default async function ResidentPortal() {
           <PortalRoommatesCard roommates={roommates} compatibilityScores={compatibilityScores} />
         )}
 
-        {/* Shared expenses balance */}
-        {expenseData && <PortalExpensesCard myBalance={expenseData.balances[resident.id] ?? 0} />}
+        {/* Shared expenses balance — gated on BRAND.features.householdMoney */}
+        {BRAND.features.householdMoney && expenseData && (
+          <PortalExpensesCard myBalance={expenseData.balances[resident.id] ?? 0} />
+        )}
 
         {/* Your own marketplace posts, and whether anyone answered them. The
             board had no way of telling you a claim had happened. */}

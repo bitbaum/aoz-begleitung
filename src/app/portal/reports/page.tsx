@@ -65,7 +65,12 @@ export default async function PortalReportsPage() {
     redirect('/portal?error=account_not_found')
   }
 
-  const reports = mergeResidentReports(resident.incidentsReported, resident.maintenanceRequests)
+  const reports = mergeResidentReports(
+    resident.incidentsReported,
+    resident.maintenanceRequests,
+    undefined,
+    t,
+  )
   const open = reports.filter((report) => !report.isDone)
   const done = reports.filter((report) => report.isDone)
 

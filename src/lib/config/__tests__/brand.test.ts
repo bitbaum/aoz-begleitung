@@ -1,4 +1,4 @@
-import { ALL_CODE_PREFIXES, BRANDS, DEFAULT_BRAND_ID, type BrandId } from '../brand'
+import { ALL_CODE_PREFIXES, BRANDS, DEFAULT_BRAND_ID, isAozSurface, type BrandId } from '../brand'
 
 /**
  * The point of the brand layer is that re-badging is a config change, not a
@@ -9,17 +9,24 @@ import { ALL_CODE_PREFIXES, BRANDS, DEFAULT_BRAND_ID, type BrandId } from '../br
 describe('brand presets', () => {
   const ids = Object.keys(BRANDS) as BrandId[]
 
-  it('offers AOZ and the WG register, and no placeholder badge', () => {
-    // `aozh` was a neutral name nobody recognised; retired 2026-09-26. Another
-    // organisation gets a preset with its own name.
-    expect(ids.sort()).toEqual(['aoz', 'wg'])
+  it('offers AOZ, Caritas, ORS and the WG register, and no placeholder badge', () => {
+    // `aozh` was a neutral name nobody recognised; retired 2026-09-26. Each
+    // institutional organisation gets its own preset with its own name.
+    expect(ids.sort()).toEqual(['aoz', 'caritas', 'ors', 'wg'])
   })
 
-  it.each(['aoz', 'wg'] as const)('%s fills in every field', (id) => {
+  it.each(['aoz', 'caritas', 'ors', 'wg'] as const)('%s fills in every field', (id) => {
     const brand = BRANDS[id]
     for (const [key, value] of Object.entries(brand)) {
       expect(`${key}=${value}`).not.toMatch(/=(undefined|null|)$/)
     }
+  })
+
+  it('classifies every institutional org (AOZ, Caritas, ORS) as institutional surface, never WG', () => {
+    expect(isAozSurface(BRANDS.aoz)).toBe(true)
+    expect(isAozSurface(BRANDS.caritas)).toBe(true)
+    expect(isAozSurface(BRANDS.ors)).toBe(true)
+    expect(isAozSurface(BRANDS.wg)).toBe(false)
   })
 
   it('keys each preset by its own id, so lookups cannot silently cross over', () => {

@@ -546,6 +546,7 @@ export const ar: Dictionary = {
   'care.social': 'العمل الاجتماعي',
   'care.job': 'مدرب العمل',
   'care.volunteering': 'التطوع',
+  'care.unassigned': 'غير معيّن',
   'care.appointments': 'المواعيد',
   'care.appointmentsEmpty': 'لا مواعيد مخططة.',
   'care.statusRequested': 'مطلوب',

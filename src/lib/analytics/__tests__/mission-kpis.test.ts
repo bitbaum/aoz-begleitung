@@ -333,4 +333,19 @@ describe('calculateMissionKPIs', () => {
 
     expect(kpis.trend).toBe('worsening')
   })
+
+  test('an incomplete current month with 0 incidents does not manufacture a false "improving" trend', async () => {
+    // Completed months Dec..Apr all steady at 10 incidents; current month May has 0 so far.
+    mockIncidentFindMany.mockResolvedValue([
+      ...Array(10).fill({ date: d('2025-12-15') }),
+      ...Array(10).fill({ date: d('2026-01-15') }),
+      ...Array(10).fill({ date: d('2026-02-15') }),
+      ...Array(10).fill({ date: d('2026-03-15') }),
+      ...Array(10).fill({ date: d('2026-04-15') }),
+    ])
+
+    const kpis = await calculateMissionKPIs(6, null)
+
+    expect(kpis.trend).toBe('stable')
+  })
 })

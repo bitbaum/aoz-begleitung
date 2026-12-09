@@ -752,6 +752,7 @@ export const tr: Dictionary = {
   'care.social': 'Sosyal çalışma',
   'care.job': 'İş koçu',
   'care.volunteering': 'Gönüllülük',
+  'care.unassigned': 'Atanmadı',
   'care.appointments': 'Randevular',
   'care.appointmentsEmpty': 'Planlanmış randevu yok.',
   'care.statusRequested': 'İstendi',

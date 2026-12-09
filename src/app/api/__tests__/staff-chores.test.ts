@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/chores/route'
 
-const mockRequireStaffAuth = vi.fn()
+const mockAuthorizeStaff = vi.fn()
 vi.mock('@/lib/auth', async () => ({
-  requireStaffAuth: () => mockRequireStaffAuth(),
+  authorizeStaff: (...args: unknown[]) => mockAuthorizeStaff(...args),
 }))
 
 const mockUnitFindFirst = vi.fn()
@@ -51,7 +51,10 @@ const VALID = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockRequireStaffAuth.mockResolvedValue({ id: 'staff-1', name: 'M. Keller', role: 'ADMIN' })
+  mockAuthorizeStaff.mockResolvedValue({
+    ok: true,
+    user: { id: 'staff-1', name: 'M. Keller', role: 'ADMIN' },
+  })
   mockUnitFindFirst.mockResolvedValue({ id: 'unit-1', code: 'DEMO-U05' })
   mockTaskCreate.mockImplementation((values: unknown) =>
     Promise.resolve([{ id: 'task-1', ...(values as object) }]),
@@ -60,11 +63,21 @@ beforeEach(() => {
 
 describe('POST /api/chores (staff)', () => {
   it('refuses without a staff session', async () => {
-    mockRequireStaffAuth.mockRejectedValue(new Error('no session'))
+    mockAuthorizeStaff.mockResolvedValue({ ok: false, status: 401 })
 
     const response = await post(VALID)
 
     expect(response.status).toBe(401)
+    expect(mockTaskCreate).not.toHaveBeenCalled()
+  })
+
+  it('refuses staff lacking housing:write permission', async () => {
+    mockAuthorizeStaff.mockResolvedValue({ ok: false, status: 403 })
+
+    const response = await post(VALID)
+
+    expect(response.status).toBe(403)
+    expect(mockAuthorizeStaff).toHaveBeenCalledWith('housing:write')
     expect(mockTaskCreate).not.toHaveBeenCalled()
   })
 

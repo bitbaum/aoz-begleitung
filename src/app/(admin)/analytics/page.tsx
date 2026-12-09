@@ -86,27 +86,34 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
   const [residents, units, placements, recentPlacements, recentIncidents, checkIns] =
     await Promise.all([
-      db.query.resident.findMany({
-        where: and(
-          inArray(resident.status, ['ACTIVE', 'PLACED']),
-          residentWorldFilter(currentUser),
-        ),
-      }),
-      db.query.housingUnit.findMany({
-        where: unitWorldFilter(currentUser),
-        with: { placements: { where: eq(placement.status, 'ACTIVE') } },
-      }),
-      db.query.placement.findMany({
-        where: and(eq(placement.status, 'ACTIVE'), placementInWorld),
-        with: {
-          resident: true,
-          housingUnit: true,
-          checkIns: {
-            orderBy: [desc(satisfactionCheckIn.createdAt)],
-            limit: 1,
-          },
-        },
-      }),
+      canReadHousing
+        ? db.query.resident.findMany({
+            where: and(
+              inArray(resident.status, ['ACTIVE', 'PLACED']),
+              eq(resident.isPlaceholder, false),
+              residentWorldFilter(currentUser),
+            ),
+          })
+        : Promise.resolve([]),
+      canReadHousing
+        ? db.query.housingUnit.findMany({
+            where: unitWorldFilter(currentUser),
+            with: { placements: { where: eq(placement.status, 'ACTIVE') } },
+          })
+        : Promise.resolve([]),
+      canReadHousing
+        ? db.query.placement.findMany({
+            where: and(eq(placement.status, 'ACTIVE'), placementInWorld),
+            with: {
+              resident: true,
+              housingUnit: true,
+              checkIns: {
+                orderBy: [desc(satisfactionCheckIn.createdAt)],
+                limit: 1,
+              },
+            },
+          })
+        : Promise.resolve([]),
       canReadPlacements
         ? db.query.placement.findMany({
             where: and(gte(placement.startDate, ninetyDaysAgo), placementInWorld),
@@ -119,31 +126,36 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               },
             },
             orderBy: [desc(placement.startDate)],
+            limit: DISPLAY_LIMITS.unitMatches,
           })
         : [],
-      db.query.incident.findMany({
-        where: and(
-          gte(incident.date, periodStart),
-          eq(incident.category, 'INTERPERSONAL'), // Only conflicts, not maintenance
-          unitIdInWorld(currentUser, incident.housingUnitId),
-        ),
-        with: { housingUnit: true },
-      }),
-      db.query.satisfactionCheckIn.findMany({
-        where: and(
-          gte(satisfactionCheckIn.createdAt, periodStart),
-          inArray(
-            satisfactionCheckIn.placementId,
-            db.select({ id: placement.id }).from(placement).where(placementInWorld),
-          ),
-        ),
-        with: {
-          placement: {
-            with: { resident: true, housingUnit: true },
-          },
-        },
-        orderBy: [desc(satisfactionCheckIn.createdAt)],
-      }),
+      canReadHousing
+        ? db.query.incident.findMany({
+            where: and(
+              gte(incident.date, periodStart),
+              eq(incident.category, 'INTERPERSONAL'), // Only conflicts, not maintenance
+              unitIdInWorld(currentUser, incident.housingUnitId),
+            ),
+            with: { housingUnit: true },
+          })
+        : Promise.resolve([]),
+      canReadHousing
+        ? db.query.satisfactionCheckIn.findMany({
+            where: and(
+              gte(satisfactionCheckIn.createdAt, periodStart),
+              inArray(
+                satisfactionCheckIn.placementId,
+                db.select({ id: placement.id }).from(placement).where(placementInWorld),
+              ),
+            ),
+            with: {
+              placement: {
+                with: { resident: true, housingUnit: true },
+              },
+            },
+            orderBy: [desc(satisfactionCheckIn.createdAt)],
+          })
+        : Promise.resolve([]),
     ])
 
   // Get all ended placements for end reason analysis (including conflict analysis fields)
@@ -162,23 +174,25 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
   const [endedPlacements, missionKPIs, algorithmAccuracy, systemConfig, jobKpis, volunteeringKpis] =
     await Promise.all([
-      db.query.placement.findMany({
-        where: and(ne(placement.status, 'ACTIVE'), placementInWorld),
-        columns: {
-          endReason: true,
-          conflictGap: true,
-          wasPredictable: true,
-          compatibilityScore: true,
-        },
-      }),
+      canReadHousing
+        ? db.query.placement.findMany({
+            where: and(ne(placement.status, 'ACTIVE'), placementInWorld),
+            columns: {
+              endReason: true,
+              conflictGap: true,
+              wasPredictable: true,
+              compatibilityScore: true,
+            },
+          })
+        : Promise.resolve([]),
       // Off-brand, this is four queries whose result nothing renders. Gating the
       // JSX alone would still pay for them on every load of the page — which is
       // why the housing check belongs here too, not only around the markup.
       BRAND.features.pilotMeasurement && canReadHousing
         ? calculateMissionKPIs(6, currentUser)
         : null,
-      calculateAlgorithmAccuracy(currentUser),
-      getSystemConfig(),
+      canReadHousing ? calculateAlgorithmAccuracy(currentUser) : null,
+      canReadHousing ? getSystemConfig() : null,
       showJobKpis ? loadJobKpis({ domain: 'JOB', staffId: kpiStaffId, viewer: currentUser }) : null,
       showVolunteeringKpis
         ? loadVolunteeringKpis({
@@ -314,7 +328,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           that may not open /housing has no business reading its occupancy. */}
       {missionKPIs && canReadHousing && (
         <div className="mb-6 sm:mb-8">
-          <MissionKPISection kpis={missionKPIs} baseline={systemConfig} />
+          <MissionKPISection kpis={missionKPIs} baseline={systemConfig ?? undefined} />
         </div>
       )}
 
@@ -516,9 +530,11 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           )}
 
           {/* Algorithm Accuracy */}
-          <div className="mt-6 sm:mt-8">
-            <AlgorithmAccuracySection report={algorithmAccuracy} />
-          </div>
+          {algorithmAccuracy && (
+            <div className="mt-6 sm:mt-8">
+              <AlgorithmAccuracySection report={algorithmAccuracy} />
+            </div>
+          )}
 
           {/* Besonderer Unterbringungsbedarf — aggregate only, no one is named, so
           it sits at the page's own `dashboard:read` like the other summaries.

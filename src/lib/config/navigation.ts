@@ -107,9 +107,9 @@ export const SYSTEM_LINKS: NavItem[] = [
   // horizontal scroll that people do not find. One click away, and the
   // mission areas fit.
   { href: '/ai-assistant', icon: 'bot', label: 'KI-Assistent', permission: 'ai:assist' },
-  // Read-only methodology docs — visible to every staff role that sees a
-  // compatibility score (i.e. all of them), matching the page's own guard.
-  { href: '/algorithm', icon: 'brain', label: 'Algorithmus', permission: 'dashboard:read' },
+  // Read-only methodology docs — housing matching methodology belongs to roles
+  // that work with placements, not Jobcoaches or volunteering coordinators.
+  { href: '/algorithm', icon: 'brain', label: 'Algorithmus', permission: 'placements:read' },
   { href: '/portal/help', icon: 'help', label: 'Hilfe' },
   // Every staff member's own sign-in methods: password, passkeys, second factor.
   { href: '/konto', icon: 'settings', label: 'Anmeldung & Sicherheit' },
@@ -218,13 +218,6 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: 'Übersicht & Dossiers',
         permission: 'residents:read',
       },
-      {
-        href: '/residents/new',
-        icon: 'user-plus',
-        label: 'Neue*r Klient*in',
-        desc: 'Person erfassen',
-        permission: 'residents:write',
-      },
       // Angaben Klient*innen have entered themselves, awaiting a first look.
       {
         href: '/approvals',
@@ -296,13 +289,6 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         label: 'Unterkünfte',
         desc: 'Alle Wohneinheiten',
         permission: 'housing:read',
-      },
-      {
-        href: '/housing/new',
-        icon: 'house-plus',
-        label: 'Neue Unterkunft',
-        desc: 'Einheit hinzufügen',
-        permission: 'housing:write',
       },
       {
         href: '/matching',

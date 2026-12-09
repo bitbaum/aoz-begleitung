@@ -57,6 +57,7 @@ export default async function EditResidentPage({ params }: Props) {
         <ResidentFormFields
           defaultValues={{
             code: resident.code,
+            displayName: resident.displayName,
             ageRange: resident.ageRange,
             gender: resident.gender,
             familyStatus: resident.familyStatus,
@@ -66,7 +67,10 @@ export default async function EditResidentPage({ params }: Props) {
             cleanlinessExpectation: resident.cleanlinessExpectation,
             chaosTolerance: resident.chaosTolerance,
             socialStyle: resident.socialStyle,
+            guestTolerance: resident.guestTolerance,
+            conflictStyle: resident.conflictStyle,
             languages: resident.languages,
+            interpreterNeed: resident.interpreterNeed,
             smokingStatus: resident.smokingStatus,
             dietaryNeeds: resident.dietaryNeeds,
             mobilityNeeds: resident.mobilityNeeds,

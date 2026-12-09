@@ -11,6 +11,19 @@
 
 import type { MaintenanceStatus } from '@/lib/db'
 import { INCIDENT_TYPE_LABELS, MAINTENANCE_CATEGORY_LABELS, getLabel } from '@/lib/constants'
+import type { MessageKey, Translator } from '@/lib/i18n'
+import { maintenanceCategoryLabel } from '@/lib/i18n/resident-labels'
+
+const INCIDENT_TYPE_KEYS: Record<string, MessageKey> = {
+  NOISE_COMPLAINT: 'report.conflictType.NOISE_COMPLAINT',
+  CLEANLINESS_DISPUTE: 'report.conflictType.CLEANLINESS_DISPUTE',
+  SPACE_DISPUTE: 'report.conflictType.SPACE_DISPUTE',
+  SCHEDULE_CONFLICT: 'report.conflictType.SCHEDULE_CONFLICT',
+  PERSONAL_CONFLICT: 'report.conflictType.PERSONAL_CONFLICT',
+  CULTURAL_FRICTION: 'report.conflictType.CULTURAL_FRICTION',
+  SAFETY_CONCERN: 'report.conflictType.SAFETY_CONCERN',
+  OTHER: 'report.conflictType.OTHER',
+}
 
 /**
  * Anchor for the dashboard card that shows this list.
@@ -56,11 +69,12 @@ export interface MaintenanceReportRow {
 /** Terminal maintenance states — nothing further will happen to the request. */
 const CLOSED_MAINTENANCE_STATUSES: MaintenanceStatus[] = ['COMPLETED', 'CANCELLED']
 
-export function fromIncident(row: IncidentReportRow): ResidentReport {
+export function fromIncident(row: IncidentReportRow, t?: Translator): ResidentReport {
+  const key = INCIDENT_TYPE_KEYS[row.type]
   return {
     id: row.id,
     kind: 'INCIDENT',
-    title: getLabel(INCIDENT_TYPE_LABELS, row.type),
+    title: t && key ? t(key) : getLabel(INCIDENT_TYPE_LABELS, row.type),
     description: row.description,
     reportedAt: row.date,
     isDone: row.resolvedAt !== null,
@@ -68,11 +82,13 @@ export function fromIncident(row: IncidentReportRow): ResidentReport {
   }
 }
 
-export function fromMaintenanceRequest(row: MaintenanceReportRow): ResidentReport {
+export function fromMaintenanceRequest(row: MaintenanceReportRow, t?: Translator): ResidentReport {
   return {
     id: row.id,
     kind: 'MAINTENANCE',
-    title: getLabel(MAINTENANCE_CATEGORY_LABELS, row.category),
+    title: t
+      ? maintenanceCategoryLabel(t, row.category)
+      : getLabel(MAINTENANCE_CATEGORY_LABELS, row.category),
     description: row.description,
     reportedAt: row.createdAt,
     isDone: CLOSED_MAINTENANCE_STATUSES.includes(row.status),
@@ -93,13 +109,15 @@ export function mergeResidentReports(
    * report is how a resident ends up unable to find something they filed.
    */
   limit?: number,
+  t?: Translator,
 ): ResidentReport[] {
-  const all = [...incidents.map(fromIncident), ...maintenance.map(fromMaintenanceRequest)].sort(
-    (a, b) => {
-      if (a.isDone !== b.isDone) return a.isDone ? 1 : -1
-      return b.reportedAt.getTime() - a.reportedAt.getTime()
-    },
-  )
+  const all = [
+    ...incidents.map((row) => fromIncident(row, t)),
+    ...maintenance.map((row) => fromMaintenanceRequest(row, t)),
+  ].sort((a, b) => {
+    if (a.isDone !== b.isDone) return a.isDone ? 1 : -1
+    return b.reportedAt.getTime() - a.reportedAt.getTime()
+  })
 
   return limit === undefined ? all : all.slice(0, limit)
 }

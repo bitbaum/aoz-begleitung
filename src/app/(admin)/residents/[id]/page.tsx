@@ -31,6 +31,7 @@ import {
   CareWorkspace,
   ResidentDocumentsCard,
 } from '@/components/residents'
+import { ResidentCardActions } from '@/components/residents/ResidentCardActions'
 import type { UnitCompatibilityData } from '@/components/residents/TransferRecommendations'
 import { calculateCompatibility } from '@/lib/compatibility/scoring'
 import { toResidentProfile } from '@/lib/compatibility/convert'
@@ -50,7 +51,7 @@ import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
 import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
-import { inViewerWorld } from '@/lib/simulation/world'
+import { inViewerWorld, residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 import { getPlacementCheckIns } from '@/lib/actions'
 import {
   getStatusBadgeClass,
@@ -61,7 +62,8 @@ import {
 } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { residentInitials, residentName } from '@/lib/utils/resident-name'
-import { getCurrentUser, hasPermission } from '@/lib/auth'
+import { getCurrentUser, hasPermission, requirePermission } from '@/lib/auth'
+import { canAccessUnit } from '@/lib/auth/site-access'
 import {
   getCareTeam,
   listAssignableStaff,
@@ -80,12 +82,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
+  const staff = await getCurrentUser()
+  if (!staff || !hasPermission(staff, 'residents:read')) return { title: 'Klient*in' }
   const { id } = await params
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.id, id),
-    columns: { code: true, displayName: true },
+    columns: { code: true, displayName: true, isSimulated: true },
   })
-  return { title: resident ? residentName(resident) : 'Klient*in' }
+  return {
+    title: resident && inViewerWorld(staff, resident) ? residentName(resident) : 'Klient*in',
+  }
 }
 
 export const dynamic = 'force-dynamic'
@@ -99,11 +105,12 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const { id } = await params
   const query = await searchParams
 
-  const staff = await getCurrentUser()
+  const staff = await requirePermission('residents:read')
   const canReadHousing = staff ? hasPermission(staff, 'housing:read') : false
   const canWriteResidents = staff ? hasPermission(staff, 'residents:write') : false
   const canWritePlacements = staff ? hasPermission(staff, 'placements:write') : false
   const canReadPlacements = staff ? hasPermission(staff, 'placements:read') : false
+  const canReadIncidents = staff ? hasPermission(staff, 'incidents:read') : false
   const canWriteIncidents = staff ? hasPermission(staff, 'incidents:write') : false
   const canWriteLearning = staff ? hasPermission(staff, 'learning:write') : false
   const canReadDocuments = staff ? hasPermission(staff, 'documents:read') : false
@@ -112,6 +119,17 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const canReadOpportunities = staff ? hasPermission(staff, 'opportunities:read') : false
   // «Platz vorschlagen» — the same verb as «Person zuordnen» on a listing.
   const canWriteOpportunities = staff ? hasPermission(staff, 'opportunities:write') : false
+
+  // Resolve requested tab early so heavy housing-matching queries only run when
+  // the viewer is actually on the housing tab or opening a transfer flow.
+  const requestedTab = resolveDossierTab({
+    tab: query.tab,
+    action: query.action,
+    role: staff.role,
+    visible: DOSSIER_TABS,
+  })
+  const needsHousingMatching =
+    canWritePlacements && (requestedTab === 'housing' || query.action === 'transfer')
 
   // resident and availableUnits are independent — fetch in parallel
   const [
@@ -167,10 +185,10 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         },
       },
     }),
-    // Available units for placement/transfer actions
-    canWritePlacements
+    // Available units for placement/transfer actions — scoped to viewer world and housing tab
+    needsHousingMatching
       ? db.query.housingUnit.findMany({
-          where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+          where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(staff)),
           with: {
             spots: {
               where: and(
@@ -195,7 +213,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // "fetch then hide" is how a payload leaks what the markup conceals.
     canReadDocuments ? listResidentDocuments(id) : Promise.resolve([]),
     // Same rule as documents: fetched only for a viewer who may see them.
-    canReadOpportunities ? listApplicationsForResident(id, staff ?? {}) : Promise.resolve([]),
+    canReadOpportunities ? listApplicationsForResident(id, staff) : Promise.resolve([]),
     // RESIDENT entries only. The client-fact tables log under their own entity
     // names, so this cannot reveal that an insurance entry exists to a viewer
     // who may not read that kind.
@@ -204,14 +222,12 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // approval queue uses. A kind this viewer may not read is a query never
     // issued — the seats are fetched first because the policy takes them as
     // data rather than going to the database itself.
-    staff
-      ? seatsForClient(staff.id, id).then((seats) =>
-          clientFactsForDossier(id, { scope: staff.scope, seatsForClient: seats }),
-        )
-      : Promise.resolve(null),
+    seatsForClient(staff.id, id).then((seats) =>
+      clientFactsForDossier(id, { scope: staff.scope, seatsForClient: seats }),
+    ),
     // Places this viewer could propose: published, on their half of the
     // domain (the same kinds their Eingang answers), not yet attached.
-    staff && canWriteOpportunities
+    canWriteOpportunities
       ? proposableOpportunitiesFor(id, answerableOpportunityKinds(staff), staff)
       : Promise.resolve(null),
   ])
@@ -222,6 +238,9 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   }
 
   const currentPlacement = resident.placements.find((p) => p.status === 'ACTIVE')
+  if (currentPlacement && !canAccessUnit(staff, currentPlacement.housingUnitId)) {
+    notFound()
+  }
   const pastPlacements = resident.placements.filter((p) => p.status !== 'ACTIVE')
 
   // The check-in prefetch that used to live here fed only the always-on
@@ -239,7 +258,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   // Create resident profile for matching calculations
   const residentProfile = toResidentProfile(resident)
 
-  if (currentPlacement) {
+  if (currentPlacement && needsHousingMatching) {
     // Calculate full compatibility data for all available units (for transfer recommendations)
     // This includes: apartment fit score, pairwise compatibility with each resident
     for (const unit of availableUnits) {
@@ -293,38 +312,27 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     }
   }
 
-  if (!currentPlacement && canWritePlacements) {
-    // Both queries depend only on resident.id — fetch in parallel
-    const [unitsWithResidents, otherUnplaced] = await Promise.all([
-      db.query.housingUnit.findMany({
-        where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
-        with: {
-          placements: {
-            where: eq(placement.status, 'ACTIVE'),
-            with: { resident: true },
-          },
-          spots: { where: eq(placementSpot.status, 'AVAILABLE') },
-        },
-      }),
-      db.query.resident.findMany({
-        // `placements: { none: { status: ACTIVE } }` — no active placement,
-        // expressed as a NOT IN subquery.
-        where: and(
-          ne(residentTable.id, resident.id),
-          eq(residentTable.status, 'ACTIVE'),
-          notInArray(
-            residentTable.id,
-            db
-              .select({ residentId: placement.residentId })
-              .from(placement)
-              .where(eq(placement.status, 'ACTIVE')),
-          ),
+  if (!currentPlacement && needsHousingMatching) {
+    // Reuse already-fetched `availableUnits` (world-scoped) and only query
+    // unplaced residents in the viewer's own world.
+    const otherUnplaced = await db.query.resident.findMany({
+      where: and(
+        residentWorldFilter(staff),
+        ne(residentTable.id, resident.id),
+        eq(residentTable.status, 'ACTIVE'),
+        notInArray(
+          residentTable.id,
+          db
+            .select({ residentId: placement.residentId })
+            .from(placement)
+            .where(eq(placement.status, 'ACTIVE')),
         ),
-      }),
-    ])
+      ),
+      limit: QUERY_LIMITS.pageList,
+    })
 
     // Calculate fit for each unit
-    compatibleUnits = unitsWithResidents
+    compatibleUnits = availableUnits
       .filter((u) => u.spots.length > 0) // Has available spots
       .map((unit) => {
         const currentResidents = unit.placements.map((p) => toResidentProfile(p.resident))
@@ -409,6 +417,13 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {RESIDENT_DETAIL_LABELS.editBtn}
             </Link>
           )}
+          {canWriteResidents && (
+            <ResidentCardActions
+              residentId={resident.id}
+              status={resident.status}
+              canWrite={canWriteResidents}
+            />
+          )}
           {/* The only way a real client takes over this profile since login
               codes were retired: a personal, single-use link. Not for a
               simulated profile — nobody is behind it. */}
@@ -482,8 +497,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 residentId={resident.id}
                 seats={careSeats}
                 staffOptions={assignableStaff}
-                canWrite={false}
-                writableDomains={staff ? writableCareDomains(staff) : []}
+                writableDomains={writableCareDomains(staff)}
                 title="Betreuungsteam"
                 empty="Noch niemand zugewiesen."
               />
@@ -737,18 +751,24 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
 
           {dossierTab === 'living' && (
             <>
-              {/* Incidents */}
-              <ResidentIncidents
-                incidentsAsSubject={resident.incidentsAsSubject}
-                incidentsReportedCount={resident.incidentsReported.length}
-                currentPlacement={
-                  currentPlacement
-                    ? { id: currentPlacement.id, housingUnitId: currentPlacement.housingUnitId }
-                    : null
-                }
-                residentId={resident.id}
-                canWriteIncidents={canWriteIncidents}
-              />
+              {/* Incidents — gated on incidents:read */}
+              {canReadIncidents ? (
+                <ResidentIncidents
+                  incidentsAsSubject={resident.incidentsAsSubject}
+                  incidentsReportedCount={resident.incidentsReported.length}
+                  currentPlacement={
+                    currentPlacement
+                      ? { id: currentPlacement.id, housingUnitId: currentPlacement.housingUnitId }
+                      : null
+                  }
+                  residentId={resident.id}
+                  canWriteIncidents={canWriteIncidents}
+                />
+              ) : (
+                <p className="card text-sm text-ui-muted">
+                  Keine Berechtigung zur Einsicht in Vorfälle.
+                </p>
+              )}
             </>
           )}
 

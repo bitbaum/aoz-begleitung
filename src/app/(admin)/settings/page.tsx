@@ -1,26 +1,20 @@
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
 import { requirePermission, hasPermission } from '@/lib/auth'
-import { db, user as userTable } from '@/lib/db'
-import { eq, asc } from 'drizzle-orm'
+import { db, accountIdentity, sharedAuthAccount, sharedAuthUser, user as userTable } from '@/lib/db'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { InviteForm } from './InviteForm'
-import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
-import { ViewAsButton } from '@/components/admin/ViewAsButton'
-import { HandoverForm } from '@/components/admin/HandoverForm'
+import { StaffRosterManager, type StaffRosterRow } from '@/components/admin/StaffRosterManager'
 import { EMAIL_CONFIG } from '@/lib/email/config'
-import {
-  SETTINGS_LABELS,
-  PILOT_BASELINE_LABELS,
-  ROLE_LABELS,
-  SCOPE_LABELS,
-  SYSTEM_ADMIN_LABEL,
-} from '@/lib/constants'
+import { SETTINGS_LABELS, PILOT_BASELINE_LABELS } from '@/lib/constants'
 import { getSystemConfig, saveSystemConfig } from '@/lib/actions/config'
 import { BRAND } from '@/lib/config/brand'
 import { SubmitButton } from '@/components/ui'
 import { PageHeader } from '@/components/ui/Page'
 import { formatDate, formatDateISO } from '@/lib/utils'
 import { deskFor } from '@/lib/config/roles'
+import { userWorldFilter } from '@/lib/simulation/world'
+import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 
 export const metadata: Metadata = { title: 'Einstellungen' }
 
@@ -50,7 +44,7 @@ export default async function SettingsPage() {
 
   const [staffUsers, systemConfig] = await Promise.all([
     db.query.user.findMany({
-      where: eq(userTable.active, true),
+      where: userWorldFilter(currentUser),
       columns: {
         id: true,
         // Deliberately NOT selecting `code`. Even an administrator has no
@@ -63,6 +57,7 @@ export default async function SettingsPage() {
         role: true,
         scope: true,
         isSystemAdmin: true,
+        active: true,
         lastLoginAt: true,
       },
       with: {
@@ -72,6 +67,64 @@ export default async function SettingsPage() {
     }),
     getSystemConfig(),
   ])
+
+  // Under AccountKit (`AUTH_RUNTIME=accountkit`), real email and password status
+  // live on `sharedAuthUser` / `sharedAuthAccount` via `accountIdentity`, not
+  // on the legacy `Account` table. Resolve them in two flat queries (zero N+1).
+  const sharedByStaffId = new Map<string, { email: string | null; hasPassword: boolean }>()
+  if (sharedAuthEnabled() && staffUsers.length > 0) {
+    const mappings = await db
+      .select({
+        staffId: accountIdentity.staffId,
+        sharedUserId: accountIdentity.sharedUserId,
+        email: sharedAuthUser.email,
+      })
+      .from(accountIdentity)
+      .innerJoin(sharedAuthUser, eq(sharedAuthUser.id, accountIdentity.sharedUserId))
+      .where(
+        inArray(
+          accountIdentity.staffId,
+          staffUsers.map((u) => u.id),
+        ),
+      )
+
+    const sharedIds = mappings.map((m) => m.sharedUserId)
+    const passwordUsers = new Set<string>()
+    if (sharedIds.length > 0) {
+      const credAccounts = await db
+        .select({ userId: sharedAuthAccount.userId, password: sharedAuthAccount.password })
+        .from(sharedAuthAccount)
+        .where(inArray(sharedAuthAccount.userId, sharedIds))
+      for (const acc of credAccounts) {
+        if (acc.password) passwordUsers.add(acc.userId)
+      }
+    }
+
+    for (const m of mappings) {
+      if (!m.staffId) continue
+      const realEmail = m.email && !m.email.endsWith('.invalid') ? m.email : null
+      sharedByStaffId.set(m.staffId, {
+        email: realEmail,
+        hasPassword: passwordUsers.has(m.sharedUserId),
+      })
+    }
+  }
+
+  const rosterRows: StaffRosterRow[] = staffUsers.map((u) => {
+    const shared = sharedByStaffId.get(u.id)
+    return {
+      id: u.id,
+      name: u.name,
+      role: u.role,
+      scope: u.scope,
+      isSystemAdmin: u.isSystemAdmin,
+      active: u.active,
+      email: shared ? shared.email : (u.account?.email ?? null),
+      hasPassword: shared ? shared.hasPassword : Boolean(u.account?.passwordHash),
+      lastLoginFormatted: u.lastLoginAt ? formatDate(u.lastLoginAt) : null,
+      deskDescription: deskFor(u.role).description,
+    }
+  })
 
   const emailEnabled = EMAIL_CONFIG.enabled
 
@@ -98,60 +151,8 @@ export default async function SettingsPage() {
         </div>
       )}
 
-      {/* Current team */}
-      <div className="card">
-        <h2 className="text-lg font-semibold text-ui-text mb-4">
-          {SETTINGS_LABELS.teamTitle} ({staffUsers.length})
-        </h2>
-
-        <div className="space-y-2">
-          {staffUsers.map((user) => (
-            <div
-              key={user.id}
-              className="flex items-center justify-between py-3 border-b border-ui-border last:border-0"
-            >
-              <div>
-                <p className="font-medium text-ui-text text-sm">{user.name}</p>
-                <p className="text-xs text-ui-muted">
-                  {ROLE_LABELS[user.role] || user.role} · {SCOPE_LABELS[user.scope] || user.scope}
-                  {user.isSystemAdmin ? ` · ${SYSTEM_ADMIN_LABEL}` : ''} ·{' '}
-                  {user.account?.email || '—'}
-                </p>
-                <p className="text-xs text-ui-muted">{deskFor(user.role).description}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  {user.lastLoginAt ? (
-                    <p className="text-xs text-ui-muted">
-                      {SETTINGS_LABELS.lastSeen} {formatDate(user.lastLoginAt)}
-                    </p>
-                  ) : (
-                    <p className="text-xs text-ui-muted">{SETTINGS_LABELS.neverLoggedIn}</p>
-                  )}
-                </div>
-                {/* Not on your own row: "view as yourself" is the session you
-                    are already in, and the API refuses it. Offering a button
-                    whose only outcome is an error is the dead-end affordance
-                    this codebase keeps a test for. */}
-                {/* Only for someone with no address on file. A colleague who
-                    already signs in with an email does not need handing their
-                    code again, and changing an existing address is a different
-                    act — it moves control of an account to another mailbox —
-                    which this control deliberately does not offer. */}
-                {canInvite && !user.account?.email && (
-                  <HandoverForm userId={user.id} name={user.name} />
-                )}
-                {canInvite && !user.account?.passwordHash && (
-                  <ClaimLinkButton userId={user.id} name={user.name} />
-                )}
-                {canInvite && user.id !== currentUser.id && (
-                  <ViewAsButton userId={user.id} name={user.name} />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Current team — searchable, role-filterable, with inline role/scope/active management */}
+      <StaffRosterManager staff={rosterRows} currentUserId={currentUser.id} canManage={canInvite} />
 
       {/* Pilot Baseline — pilot brands only. @see BrandFeatures.pilotMeasurement */}
       {BRAND.features.pilotMeasurement && (

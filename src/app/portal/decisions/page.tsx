@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { db, resident as residentTable, placement as placementTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
+import { BRAND } from '@/lib/config/brand'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { getRuleBook, getUnitProposals, getUnitResidentIds } from '@/lib/governance/queries'
 import { advanceDueProposals } from '@/lib/governance/lifecycle'
@@ -20,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic'
 
 export default async function PortalDecisionsPage() {
+  if (!BRAND.features.householdVotes) redirect('/portal')
   const residentCode = await requireResidentCookie('/portal')
   const { t } = await getRequestTranslator()
 

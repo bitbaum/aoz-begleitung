@@ -9,6 +9,7 @@
  * to black-box compatibility scores.
  */
 
+import { useId } from 'react'
 import type { KpiValue, RoleKpiDef } from '@/lib/analytics/role-kpis'
 import { LAGGING_TARGETS } from '@/lib/analytics/role-kpis'
 import { ROLE_KPI_LABELS } from '@/lib/constants/labels/role-kpis'
@@ -30,14 +31,15 @@ function formatValue(def: RoleKpiDef, value: number | null): string {
 }
 
 export function RoleKPISection({ title, defs, values, scopeNote, showLaggingTargets }: Props) {
+  const headingId = useId()
   const byId = new Map(values.map((v) => [v.id, v]))
   const sources = new Map(JOB_RESEARCH_SOURCES.map((s) => [s.id, s]))
 
   return (
-    <section className="card" aria-labelledby="role-kpi-title">
+    <section className="card" aria-labelledby={headingId}>
       <div className="mb-4">
         <p className="eyebrow">{ROLE_KPI_LABELS.eyebrow}</p>
-        <h2 id="role-kpi-title" className="text-lg font-semibold text-ui-text">
+        <h2 id={headingId} className="text-lg font-semibold text-ui-text">
           {title}
         </h2>
         <p className="text-sm text-ui-muted mt-1">{scopeNote}</p>

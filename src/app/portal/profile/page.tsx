@@ -96,6 +96,7 @@ export default async function PortalProfilePage() {
           title={t('care.title')}
           subtitle={t('care.subtitle')}
           empty={t('care.empty')}
+          unassignedLabel={t('care.unassigned')}
           roleLabels={{
             HOUSING: t('care.housing'),
             SOCIAL: t('care.social'),

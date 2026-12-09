@@ -6,6 +6,7 @@ import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { PortalUrlFeedback } from '@/components/portal/PortalUrlFeedback'
 import { PortalNav } from '@/components/portal/PortalNav'
 import { DemoBanner } from '@/components/simulation/DemoBanner'
+import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
 import { BRAND } from '@/lib/config/brand'
@@ -91,7 +92,15 @@ export default async function PortalLayout({ children }: { children: React.React
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
         {resident?.isSimulated && (
-          <DemoBanner text={t('demo.banner.client')} endLabel={t('demo.end')} />
+          <DemoBanner
+            text={t('demo.banner.client')}
+            endLabel={t('demo.end')}
+            switchPersonas={DEMO_PERSONAS.map((p) => ({
+              key: p.key,
+              label: `${p.label} (${p.name})`,
+            }))}
+            currentPersonaKey="klient"
+          />
         )}
         <a href="#portal-main" className="skip-link">
           {t('nav.skipToContent')}

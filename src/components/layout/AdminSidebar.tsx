@@ -9,6 +9,7 @@ import {
   MEGAMENU_GROUPS,
   type MegaMenuDropdownItem,
   type MegaMenuGroup,
+  type NavItem,
 } from '@/lib/config/navigation'
 import { activeItemHref, isRouteActive } from '@/components/layout/AdminHeader'
 import { NavBadge } from '@/components/layout/NavBadge'
@@ -35,15 +36,30 @@ import { NavBadge } from '@/components/layout/NavBadge'
  * The group containing the current page opens; the rest start closed, so
  * arriving on /incidents does not present twenty labels at once.
  */
-export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGroup[] }) {
+export function AdminSidebar({
+  groups = MEGAMENU_GROUPS,
+  adminLinks = [],
+  roleSummary,
+}: {
+  groups?: MegaMenuGroup[]
+  adminLinks?: NavItem[]
+  roleSummary?: string
+}) {
   const pathname = usePathname()
 
   return (
     <aside
-      className="hidden lg:block w-60 xl:w-64 shrink-0 border-e border-ui-border bg-ui-surface sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto px-2 py-3"
+      className="hidden lg:flex lg:flex-col w-60 xl:w-64 shrink-0 border-e border-ui-border bg-ui-surface sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto px-2 py-3"
       aria-label="Hauptnavigation"
     >
-      <nav aria-label="Hauptnavigation">
+      {roleSummary && (
+        <div className="px-3 pb-2 mb-2 border-b border-ui-border">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-ui-muted truncate">
+            {roleSummary}
+          </p>
+        </div>
+      )}
+      <nav aria-label="Hauptnavigation" className="flex-1">
         {groups.map((group) =>
           'items' in group ? (
             <SidebarGroup
@@ -69,6 +85,25 @@ export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGr
           ),
         )}
       </nav>
+      {adminLinks.length > 0 && (
+        <div className="mt-4 pt-3 border-t border-ui-border">
+          <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wide text-ui-muted">
+            Verwaltung
+          </p>
+          <ul>
+            {adminLinks.map((link) => (
+              <li key={link.href}>
+                <SidebarLink
+                  href={link.href}
+                  icon={link.icon}
+                  label={link.label}
+                  active={isRouteActive(pathname, link.href)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </aside>
   )
 }

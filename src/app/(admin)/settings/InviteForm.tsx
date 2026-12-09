@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
 import { INVITE_FORM_LABELS, ROLE_LABELS, SCOPE_LABELS } from '@/lib/constants'
 import {
   ASSIGNABLE_STAFF_ROLES,
@@ -17,6 +18,7 @@ interface InviteResult {
 }
 
 export function InviteForm() {
+  const router = useRouter()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<StaffRole>('BETREUUNG')
@@ -50,6 +52,7 @@ export function InviteForm() {
       setEmail('')
       setRole('BETREUUNG')
       setScope('OWN_DOMAIN')
+      router.refresh()
     } catch {
       setState({ status: 'error', message: INVITE_FORM_LABELS.errorNetwork })
     }

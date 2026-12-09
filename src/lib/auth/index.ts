@@ -120,6 +120,7 @@ async function readStaffSession(): Promise<AuthUser | null> {
     where: eq(user.id, payload.sub),
     columns: {
       active: true,
+      role: true,
       scope: true,
       isSystemAdmin: true,
       siteAccess: true,
@@ -138,7 +139,7 @@ async function readStaffSession(): Promise<AuthUser | null> {
     id: payload.sub,
     email: payload.email,
     name: payload.name,
-    role: payload.role,
+    role: row.role ?? payload.role,
     // From the row, never the token — see the AuthUser docstring. Site access
     // belongs in that same sentence: revoking someone's reach must take effect
     // on the next request, not at token expiry, which with sliding refresh is

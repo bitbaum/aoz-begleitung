@@ -48,30 +48,6 @@ const SESSION_IS_ENOUGH = new Set([
   // The dashboard composes from per-area queries that each apply their own
   // boundary; it is the landing page every staff member must reach.
   'page.tsx',
-  'rules/decisions/page.tsx',
-  // REMOVED 2026-09-05. The entry read "Scoped per thread, not per role" — and
-  // that scoping did not exist. `staffInbox()` is a `findMany` over EVERY
-  // thread with no filter, and the thread page took `requireStaffAuth()`, so
-  // any staff member could read every resident's conversation. The exemption
-  // was the alibi: this list records a claim, and nothing checked that the
-  // claim was true. Same shape as the `supportedByUserId` comment that
-  // described a filter which was never written.
-  //
-  // Both pages now require `messages:read`. If a future entry here says a page
-  // is "scoped", open the query and confirm it before believing it.
-  // Maintenance is NOT here any more. It was, on the guess that a repair board
-  // is shared house operations — and walking it in production as a
-  // Sozialarbeiter*in disproved that: the nav gates Wartung on
-  // `maintenance:read`, which that role does not hold, and the page served it the
-  // board anyway with working "Neue Anfrage" / "Zuweisen" / "Abschliessen"
-  // buttons. The permission existed and only the menu honoured it. Both pages
-  // and all three server actions now enforce it.
-  //
-  // Chores creation is reached from the housing board, which is gated.
-  'chores/new/page.tsx',
-  // Resident detail renders each care/housing section behind its own
-  // hasPermission() check rather than one page-level gate.
-  'residents/[id]/page.tsx',
   // One inspection: scoped per ROW, not per role — managers (inspections:manage)
   // and the ONE inspector it is assigned to (mayOpenInspection, tested in
   // housing-ops/__tests__/inspections.test.ts); everyone else gets a 404.

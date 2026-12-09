@@ -20,6 +20,7 @@ export default function PortalError({
 
   return (
     <ErrorBoundaryUI
+      title={t('error.generic')}
       description={t('error.portalMessage')}
       onRetry={reset}
       backHref="/portal"

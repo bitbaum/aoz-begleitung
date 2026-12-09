@@ -8,9 +8,10 @@ import { UserMenu } from '@/components/layout/UserMenu'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
+import { APP_LABELS, ROLE_LABELS, SCOPE_LABELS, SYSTEM_ADMIN_LABEL } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
 import { DemoBanner } from '@/components/simulation/DemoBanner'
+import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import { createTranslator } from '@/lib/i18n'
 import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
@@ -44,6 +45,23 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // @see lib/inbox/waiting.ts
   const megaMenuGroups = withInboxBadge(visibleMegaMenuGroups(user), await waitingBadgeCount(user))
   const systemLinks = visibleSystemLinks(user)
+  const adminSidebarLinks = systemLinks.filter((link) =>
+    ['/settings', '/audit', '/complaints'].includes(link.href),
+  )
+  const roleSummary = user.isSystemAdmin
+    ? `${ROLE_LABELS[user.role] ?? user.role} · ${SYSTEM_ADMIN_LABEL}`
+    : `${ROLE_LABELS[user.role] ?? user.role} · ${SCOPE_LABELS[user.scope] ?? user.scope}`
+  const demoSwitchOptions = user.isSimulated
+    ? DEMO_PERSONAS.map((p) => ({ key: p.key, label: `${p.label} (${p.name})` }))
+    : undefined
+  const currentDemoKey = user.isSimulated
+    ? DEMO_PERSONAS.find(
+        (p) =>
+          p.side === 'staff' &&
+          p.role === user.role &&
+          Boolean(p.isSystemAdmin) === Boolean(user.isSystemAdmin),
+      )?.key
+    : undefined
 
   return (
     <>
@@ -65,6 +83,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             user.isSystemAdmin ? 'Admin' : (ROLE_LABELS[user.role] ?? user.role),
           )}
           endLabel={demoT('demo.end')}
+          switchPersonas={demoSwitchOptions}
+          currentPersonaKey={currentDemoKey}
         />
       )}
       <a href="#admin-main" className="skip-link">
@@ -106,7 +126,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
       <div className="flex min-h-[calc(100vh-56px)]">
         <MobileNav groups={megaMenuGroups} systemLinks={systemLinks} />
-        <AdminSidebar groups={megaMenuGroups} />
+        <AdminSidebar
+          groups={megaMenuGroups}
+          adminLinks={adminSidebarLinks}
+          roleSummary={roleSummary}
+        />
         {/* min-w-0: a flex item defaults to min-width:auto, which means it
             cannot shrink below its content's intrinsic width. Any wide child
             anywhere on an admin page — an unwrapped row, a scrollable tab

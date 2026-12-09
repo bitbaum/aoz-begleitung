@@ -1,6 +1,6 @@
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { Card } from '@/components/ui'
-import { requireStaffAuth } from '@/lib/auth'
+import { requirePermission } from '@/lib/auth'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { tallyVotes } from '@/lib/governance/voting'
 import { ConfirmProposalForm } from './ConfirmProposalForm'
@@ -15,7 +15,7 @@ import { BRAND } from '@/lib/config/brand'
 export const dynamic = 'force-dynamic'
 
 export default async function DecisionsPage() {
-  const user = await requireStaffAuth()
+  const user = await requirePermission('governance:confirm')
 
   const proposals = await getProposalsAwaitingStaff(user)
 

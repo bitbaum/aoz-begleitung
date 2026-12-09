@@ -644,6 +644,7 @@ export const en: Dictionary = {
   'care.social': 'Social work',
   'care.job': 'Job coach',
   'care.volunteering': 'Volunteering',
+  'care.unassigned': 'Not assigned',
   'care.appointments': 'Appointments',
   'care.appointmentsEmpty': 'No appointments planned.',
   'care.statusRequested': 'Requested',

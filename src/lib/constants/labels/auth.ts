@@ -1,7 +1,7 @@
 /**
  * Authentication and role labels
  */
-import { BRAND, type BrandId } from '@/lib/config/brand'
+import { BRAND, brandRegister, type BrandRegister } from '@/lib/config/brand'
 import type { PublicLocaleId } from '@/lib/config/public-locales'
 import { RESIDENT_CODE_PREFIX } from '@/lib/auth/code-prefixes'
 
@@ -150,9 +150,9 @@ export interface LoginCopy {
   help: string
 }
 
-const CLIENT_TERM_PLURAL: Record<'en' | 'fr', Record<BrandId, string>> = {
-  en: { aoz: 'clients', wg: 'flatmates' },
-  fr: { aoz: 'personnes accompagnées', wg: 'colocataires' },
+const CLIENT_TERM_PLURAL: Record<'en' | 'fr', Record<BrandRegister, string>> = {
+  en: { placement: 'clients', household: 'flatmates' },
+  fr: { placement: 'personnes accompagnées', household: 'colocataires' },
 }
 
 export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
@@ -173,7 +173,7 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
   en: {
     title: 'Sign in',
     subtitle: 'Sign in with email and password',
-    audienceHint: `For staff and ${CLIENT_TERM_PLURAL.en[BRAND.id]} — one login, both roles.`,
+    audienceHint: `For staff and ${CLIENT_TERM_PLURAL.en[brandRegister(BRAND)]} — one login, both roles.`,
     emailVerified: 'Email address confirmed. You can sign in now.',
     emailVerifyFailed: 'The confirmation link is invalid or has expired.',
     registerLink: 'Create an account',
@@ -187,7 +187,7 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
   fr: {
     title: 'Se connecter',
     subtitle: 'Se connecter avec e-mail et mot de passe',
-    audienceHint: `Pour le personnel et les ${CLIENT_TERM_PLURAL.fr[BRAND.id]} — un seul compte, les deux rôles.`,
+    audienceHint: `Pour le personnel et les ${CLIENT_TERM_PLURAL.fr[brandRegister(BRAND)]} — un seul compte, les deux rôles.`,
     emailVerified: 'Adresse e-mail confirmée. Vous pouvez maintenant vous connecter.',
     emailVerifyFailed: 'Le lien de confirmation est invalide ou a expiré.',
     registerLink: 'Créer un compte',

@@ -219,12 +219,15 @@ export async function calculateMissionKPIs(
       }
     })
 
-  // Average weekly mediation hours: total minutes in period ÷ weeks in period ÷ 60
-  const totalMediationMinutes = Array.from(mediationMinutesByMonth.values()).reduce(
-    (s, v) => s + v,
-    0,
+  // Average weekly mediation hours over completed months only (matching
+  // avgIncidents/avgRelocations so an incomplete current month never biases the rate).
+  const currentKey = formatMonth(now)
+  const completedMediationEntries = Array.from(mediationMinutesByMonth.entries()).filter(
+    ([month]) => month !== currentKey,
   )
-  const weeksInPeriod = months * 4.33
+  const totalMediationMinutes = completedMediationEntries.reduce((s, [, v]) => s + v, 0)
+  const completedMonthCount = Math.max(completedMediationEntries.length, 1)
+  const weeksInPeriod = completedMonthCount * 4.33
   const avgMediationHoursPerWeek =
     totalMediationMinutes > 0
       ? Math.round((totalMediationMinutes / weeksInPeriod / 60) * 10) / 10
@@ -232,7 +235,6 @@ export async function calculateMissionKPIs(
 
   // ── Current month stats ────────────────────────────────────────────
 
-  const currentKey = formatMonth(now)
   const currentMonthIncidents = incidentsByMonth.get(currentKey) || 0
   const currentMonthRelocations = relocationsByMonth.get(currentKey) || 0
 
@@ -297,9 +299,11 @@ export async function calculateMissionKPIs(
 
   // ── Conflict trend ─────────────────────────────────────────────────
 
-  // Compare last 3 months vs previous 3 months
-  const recentMonths = incidentsPerMonth.slice(-3)
-  const previousMonths = incidentsPerMonth.slice(-6, -3)
+  // Compare COMPLETED months only (excluding the partial current month so the
+  // 1st of a month never manufactures a false "-33% improvement").
+  const halfWindow = Math.max(1, Math.floor(completedMonths.length / 2))
+  const recentMonths = completedMonths.slice(-halfWindow)
+  const previousMonths = completedMonths.slice(-halfWindow * 2, -halfWindow)
 
   const recentAvg =
     recentMonths.length > 0

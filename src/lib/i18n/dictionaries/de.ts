@@ -760,6 +760,7 @@ export const de = {
   'care.social': 'Sozialarbeit',
   'care.job': 'Jobcoach',
   'care.volunteering': 'Freiwilligenarbeit',
+  'care.unassigned': 'Nicht zugewiesen',
   'care.appointments': 'Termine',
   'care.appointmentsEmpty': 'Keine Termine geplant.',
   'care.statusRequested': 'Angefragt',

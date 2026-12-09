@@ -29,7 +29,10 @@
  * brand that wants the default palette adds nothing at all.
  */
 
-export type BrandId = 'aoz' | 'wg'
+export type BrandId = 'aoz' | 'caritas' | 'ors' | 'wg'
+
+/** Which copy/surface register a brand uses — derived from its feature flags, never from its id. */
+export type BrandRegister = 'placement' | 'household'
 
 /**
  * Surfaces that differ between an AOZ Standort and a private WG.
@@ -233,6 +236,43 @@ export const BRANDS: Record<BrandId, Brand> = {
     features: AOZ_FEATURES,
   },
 
+  // Caritas Switzerland preset — same institutional feature flags, distinct
+  // org identity and code prefixes, zero hardcoded AOZ strings.
+  caritas: {
+    id: 'caritas',
+    shortName: 'Caritas',
+    codePrefix: 'CAR-',
+    residentCodePrefix: 'CKL-',
+    clientTerm: 'Klient*in',
+    clientTermPlural: 'Klient*innen',
+    productName: 'Caritas Begleitung',
+    portalName: 'Mein Bereich',
+    portalTitleKey: 'portal.title',
+    tagline: 'Integrationsplattform',
+    metaDescription:
+      'Wohnstabilität sichern, Integrationsfortschritte sichtbar machen und Fachpersonen in einem gemeinsamen Verlauf koordinieren',
+    orgName: 'Caritas',
+    features: AOZ_FEATURES,
+  },
+
+  // ORS Service AG preset — institutional support-org preset ready for white-label deployment.
+  ors: {
+    id: 'ors',
+    shortName: 'ORS',
+    codePrefix: 'ORS-',
+    residentCodePrefix: 'OKL-',
+    clientTerm: 'Klient*in',
+    clientTermPlural: 'Klient*innen',
+    productName: 'ORS Begleitung',
+    portalName: 'Mein Bereich',
+    portalTitleKey: 'portal.title',
+    tagline: 'Integrationsplattform',
+    metaDescription:
+      'Wohnstabilität sichern, Integrationsfortschritte sichtbar machen und Fachpersonen in einem gemeinsamen Verlauf koordinieren',
+    orgName: 'ORS',
+    features: AOZ_FEATURES,
+  },
+
   // Real shared-flat deployments (first: the pilot flat). Same product,
   // different register: nobody in a WG is "placed" by a "system".
   wg: {
@@ -317,7 +357,12 @@ function resolveBrandId(): BrandId {
 /** The brand this deployment runs under. Set `NEXT_PUBLIC_BRAND=aoz` to re-badge. */
 export const BRAND: Brand = BRANDS[resolveBrandId()]
 
-/** The AOZ staff/resident surface, as opposed to a private WG. */
+/** Copy/surface register for a brand (`placement` for support orgs, `household` for a private WG). */
+export function brandRegister(brand: Brand = BRAND): BrandRegister {
+  return brand.features.householdPrimaryNav ? 'household' : 'placement'
+}
+
+/** Institutional support-org surface (AOZ, Caritas, ORS, …), as opposed to a private WG. */
 export function isAozSurface(brand: Brand = BRAND): boolean {
-  return brand.id === 'aoz'
+  return !brand.features.householdPrimaryNav
 }

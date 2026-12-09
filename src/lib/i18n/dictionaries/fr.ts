@@ -566,6 +566,7 @@ export const fr: Dictionary = {
   'care.social': 'Travail social',
   'care.job': 'Job coach',
   'care.volunteering': 'Bénévolat',
+  'care.unassigned': 'Non attribué',
   'care.appointments': 'Rendez-vous',
   'care.appointmentsEmpty': 'Aucun rendez-vous prévu.',
   'care.statusRequested': 'Demandé',

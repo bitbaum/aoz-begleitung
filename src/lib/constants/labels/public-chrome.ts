@@ -12,7 +12,7 @@
  * the reader's language: a French reader looking for "Mentions légales" must be
  * able to find it, and the page then says what it says.
  */
-import { BRAND, type BrandId } from '@/lib/config/brand'
+import { BRAND, brandRegister, type BrandRegister } from '@/lib/config/brand'
 import type { PublicLocaleId } from '@/lib/config/public-locales'
 import { BLOG_LABELS } from './blog'
 
@@ -50,9 +50,9 @@ export interface PublicChromeCopy {
  * the same reason the tagline is a brand field at all: an organisation's
  * integration platform is not a shared flat's "living together".
  */
-const TAGLINE: Record<Exclude<PublicLocaleId, 'de'>, Record<BrandId, string>> = {
-  en: { aoz: 'Integration platform', wg: 'Living together' },
-  fr: { aoz: 'Plateforme d’intégration', wg: 'Vivre ensemble' },
+const TAGLINE: Record<Exclude<PublicLocaleId, 'de'>, Record<BrandRegister, string>> = {
+  en: { placement: 'Integration platform', household: 'Living together' },
+  fr: { placement: 'Plateforme d’intégration', household: 'Vivre ensemble' },
 }
 
 export const PUBLIC_CHROME: Record<PublicLocaleId, PublicChromeCopy> = {
@@ -86,7 +86,7 @@ export const PUBLIC_CHROME: Record<PublicLocaleId, PublicChromeCopy> = {
     navLabel: 'Navigation',
     menu: 'Menu',
     toLogin: 'Sign in',
-    tagline: TAGLINE.en[BRAND.id],
+    tagline: TAGLINE.en[brandRegister(BRAND)],
     footerLabel: 'More pages',
     blogTitle: 'Engineering blog',
     nav: { blog: 'Blog', roadmap: 'Roadmap', changelog: 'Changelog' },
@@ -111,7 +111,7 @@ export const PUBLIC_CHROME: Record<PublicLocaleId, PublicChromeCopy> = {
     navLabel: 'Navigation',
     menu: 'Menu',
     toLogin: 'Se connecter',
-    tagline: TAGLINE.fr[BRAND.id],
+    tagline: TAGLINE.fr[brandRegister(BRAND)],
     footerLabel: 'Autres pages',
     blogTitle: 'Blog technique',
     nav: { blog: 'Blog', roadmap: 'Feuille de route', changelog: 'Nouveautés' },

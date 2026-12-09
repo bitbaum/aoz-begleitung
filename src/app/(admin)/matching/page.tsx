@@ -173,41 +173,50 @@ export default async function MatchingPage({ searchParams }: Props) {
 
     if (foundResident) {
       const filteredUnits = availableUnits.filter((unit) => unit.placements.length < unit.totalBeds)
+      const residentProfile = toResidentProfile(foundResident)
 
-      // Calculate matches with unit metrics (async)
-      matches = await Promise.all(
-        filteredUnits.map(async (unit) => {
+      // Pre-score all candidate units in pure JS first (0 DB queries) so we only
+      // query historical unit metrics for the top 20 candidates instead of firing
+      // ~5 DB queries × every unit in the database (pool exhaustion at 300+ units).
+      const preScored = filteredUnits
+        .map((unit) => {
           const currentResidents = unit.placements.map((p) => p.resident)
-
-          // Calculate apartment aggregate profile
           const apartmentProfile = calculateApartmentProfile(
             currentResidents.map((r) => toResidentProfile(r)),
           )
           apartmentProfile.unitId = unit.id
+          const apartmentFit = calculateApartmentFit(residentProfile, apartmentProfile)
+          return { unit, currentResidents, apartmentProfile, apartmentFit }
+        })
+        .sort((a, b) => b.apartmentFit.fitScore - a.apartmentFit.fitScore)
+        .slice(0, 20)
 
-          // Calculate apartment fit for new resident
-          const apartmentFit = calculateApartmentFit(
-            toResidentProfile(foundResident),
-            apartmentProfile,
-          )
+      // Deduplicate similar-placement success rate lookups by rounded score bucket.
+      const successRateCache = new Map<
+        number,
+        Awaited<ReturnType<typeof getSimilarPlacementSuccessRate>>
+      >()
 
+      // Calculate matches with unit metrics for the top candidates only
+      matches = await Promise.all(
+        preScored.map(async ({ unit, currentResidents, apartmentProfile, apartmentFit }) => {
           // Get unit historical metrics
           let unitMetrics = null
           try {
             unitMetrics = await calculateUnitMetrics(unit.id, viewer)
-          } catch (error) {
+          } catch {
             logger.warn(`Failed to calculate metrics for unit ${unit.id}`, { unitId: unit.id })
           }
 
-          // Get REAL success rate data from database
+          // Get REAL success rate data from database (cached per rounded fitScore)
           let realSuccessData = null
           try {
-            realSuccessData = await getSimilarPlacementSuccessRate(
-              apartmentFit.fitScore,
-              10,
-              viewer,
-            )
-          } catch (error) {
+            const bucket = Math.round(apartmentFit.fitScore)
+            if (!successRateCache.has(bucket)) {
+              successRateCache.set(bucket, await getSimilarPlacementSuccessRate(bucket, 10, viewer))
+            }
+            realSuccessData = successRateCache.get(bucket) ?? null
+          } catch {
             logger.warn('Failed to get success rate data')
           }
 
@@ -216,10 +225,7 @@ export default async function MatchingPage({ searchParams }: Props) {
 
           if (currentResidents.length > 0) {
             currentResidents.forEach((resident) => {
-              const score = calculateCompatibility(
-                toResidentProfile(foundResident),
-                toResidentProfile(resident),
-              )
+              const score = calculateCompatibility(residentProfile, toResidentProfile(resident))
               compatibilityDetails.push({
                 resident,
                 score,

@@ -1,4 +1,4 @@
-import { BRAND, type BrandId } from '@/lib/config/brand'
+import { BRAND, BRANDS, brandRegister, type BrandId } from '@/lib/config/brand'
 import { LOCALES, type Locale } from '@/lib/i18n/locales'
 import {
   PUBLIC_LOCALE_IDS,
@@ -43,10 +43,9 @@ export type { MarketingCopy, MarketingSection, MarketingFeature } from './market
  * The two mechanisms are different because the two constraints are different.
  */
 
-/** Which register this brand speaks. Build-time, one per deployment. */
-const REGISTER_BY_BRAND: Record<BrandId, keyof MarketingRegisters> = {
-  aoz: 'placement',
-  wg: 'household',
+/** Which register this brand speaks — derived from its feature flags so new orgs need zero switch edits. */
+function registerOfBrand(brand: BrandId): keyof MarketingRegisters {
+  return brandRegister(BRANDS[brand])
 }
 
 /**
@@ -91,7 +90,7 @@ const REGISTERS_BY_LOCALE: Record<PublicLocaleId, MarketingRegisters> = {
  * key anywhere, it is just quietly a smaller product.
  */
 export function isPublicCopyComplete(locale: PublicLocaleId, brand: BrandId = BRAND.id): boolean {
-  const register = REGISTER_BY_BRAND[brand]
+  const register = registerOfBrand(brand)
   const base = marketingDe[register]
   const candidate = REGISTERS_BY_LOCALE[locale]?.[register]
 
@@ -135,7 +134,7 @@ export function publicLocales(brand: BrandId = BRAND.id): Locale[] {
 
 /** Landing copy for one language, in this deployment's register. */
 export function marketingCopy(locale: PublicLocaleId, brand: BrandId = BRAND.id): MarketingCopy {
-  const register = REGISTER_BY_BRAND[brand]
+  const register = registerOfBrand(brand)
   // Falls back to German rather than to a blank page. Unreachable through the
   // router — `generateStaticParams` only emits offered locales — but a fallback
   // that renders readable German is the right failure for a public page.
@@ -155,10 +154,9 @@ export function marketingCopy(locale: PublicLocaleId, brand: BrandId = BRAND.id)
 export const MARKETING_COPY: MarketingCopy = marketingCopy(PUBLIC_DEFAULT_LOCALE)
 
 /** Exported for the test that checks every brand has its own complete pitch. */
-export const MARKETING_COPY_BY_BRAND: Record<BrandId, MarketingCopy> = {
-  aoz: marketingDe[REGISTER_BY_BRAND.aoz],
-  wg: marketingDe[REGISTER_BY_BRAND.wg],
-}
+export const MARKETING_COPY_BY_BRAND: Record<BrandId, MarketingCopy> = Object.fromEntries(
+  (Object.keys(BRANDS) as BrandId[]).map((id) => [id, marketingDe[registerOfBrand(id)]]),
+) as Record<BrandId, MarketingCopy>
 
 /** Exported for the test that checks every language says the same thing. */
 export const MARKETING_REGISTERS_BY_LOCALE = REGISTERS_BY_LOCALE

@@ -1,7 +1,7 @@
 'use client'
 
 import { DateInput } from '@/components/ui/DateInput'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 
 import {
   APPOINTMENT_STATUS_LABELS,
@@ -180,12 +180,31 @@ function AttributeForm({
   domain: CareRoleId
   values: Map<string, string>
 }) {
-  async function submit(formData: FormData): Promise<void> {
-    await saveCareAttributes(formData)
+  const [isPending, startTransition] = useTransition()
+  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
+  function submit(formData: FormData): void {
+    setFeedback(null)
+    startTransition(async () => {
+      const result = await saveCareAttributes(formData)
+      if (!result.success) {
+        setFeedback({ kind: 'err', text: result.error || 'Speichern fehlgeschlagen' })
+        return
+      }
+      setFeedback({ kind: 'ok', text: 'Gespeichert.' })
+    })
   }
 
   return (
     <form action={submit} className="space-y-3">
+      {feedback && (
+        <p
+          role={feedback.kind === 'err' ? 'alert' : 'status'}
+          className={`text-xs ${feedback.kind === 'err' ? 'alert-error' : 'alert-success'}`}
+        >
+          {feedback.text}
+        </p>
+      )}
       <input type="hidden" name="residentId" value={residentId} />
       <input type="hidden" name="domain" value={domain} />
       {CARE_ATTRIBUTE_CATALOG[domain].map((def) => {
@@ -224,8 +243,12 @@ function AttributeForm({
           </div>
         )
       })}
-      <button type="submit" className="btn-primary min-h-[44px]">
-        {CARE_LABELS.save}
+      <button
+        type="submit"
+        disabled={isPending}
+        className="btn-primary min-h-[44px] disabled:opacity-50"
+      >
+        {isPending ? 'Speichert…' : CARE_LABELS.save}
       </button>
     </form>
   )

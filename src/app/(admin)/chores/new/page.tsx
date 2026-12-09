@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { db, housingUnit } from '@/lib/db'
 import { and, inArray, asc } from 'drizzle-orm'
-import { getCurrentUser } from '@/lib/auth'
+import { requirePermission } from '@/lib/auth'
 import { unitWorldFilter } from '@/lib/simulation/world'
 import { PageHeader, EmptyState } from '@/components/ui/Page'
 import { StaffChoreForm } from '@/components/housing/StaffChoreForm'
@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic'
  * agreement stayed in their notes and the house never saw it.
  */
 export default async function NewStaffChorePage() {
-  const user = await getCurrentUser()
+  const user = await requirePermission('housing:write')
   // Only flats of the viewer's world are offered (a persona never picks a real one).
   const units = await db.query.housingUnit.findMany({
     where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(user)),

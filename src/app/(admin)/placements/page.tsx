@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, placement, satisfactionCheckIn } from '@/lib/db'
-import { and, eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
+import { and, asc, eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
 import Link from 'next/link'
 import {
   PLACEMENT_STATUS_LABELS,
@@ -53,11 +53,14 @@ export default async function PlacementsListPage({ searchParams }: Props) {
     db.query.placement.findMany({
       where: and(
         inWorld,
-        statusFilter === 'active'
+        overdueOnly
           ? eq(placement.status, 'ACTIVE')
-          : statusFilter === 'ended'
-            ? ne(placement.status, 'ACTIVE')
-            : undefined,
+          : statusFilter === 'active'
+            ? eq(placement.status, 'ACTIVE')
+            : statusFilter === 'ended'
+              ? ne(placement.status, 'ACTIVE')
+              : undefined,
+        conflictsOnly ? eq(placement.endReason, 'CONFLICT') : undefined,
       ),
       columns: {
         id: true,
@@ -86,7 +89,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           },
         },
       },
-      orderBy: [desc(placement.startDate)],
+      orderBy: [overdueOnly ? asc(placement.startDate) : desc(placement.startDate)],
       limit: 200,
     }),
     // Aggregate tab counts by status (single query instead of fetching all rows)

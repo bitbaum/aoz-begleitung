@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { BRAND } from '@/lib/config/brand'
 import { getPortalAuth } from '@/lib/portal-auth'
 import { getUnitExpenseData } from '@/lib/expenses/data'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
@@ -23,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PortalExpensesPage() {
+  if (!BRAND.features.householdMoney) redirect('/portal')
   const auth = await getPortalAuth()
   if (!auth) redirect('/login')
 
@@ -154,6 +156,7 @@ export default async function PortalExpensesPage() {
         statements={monthlyStatements(
           data.expenses,
           data.members.map((m) => m.id),
+          LOCALES[locale].intlTag,
         )}
         nameOf={namesById}
         labels={L}

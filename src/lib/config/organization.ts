@@ -27,6 +27,8 @@ export interface ContactChannel {
   sublabel?: string
 }
 
+const IS_EXTERNAL_ORG = BRAND.id === 'caritas' || BRAND.id === 'ors'
+
 /** Ordered by urgency of the situation, not by organizational hierarchy. */
 export const ORG_CONTACT = {
   /** Life-and-limb emergencies — always first, never behind office hours. */
@@ -34,13 +36,17 @@ export const ORG_CONTACT = {
     police: 'Polizei / Rettung',
     policeNumber: '117 / 144',
     orgLabel: `${BRAND.orgName} Notfall-Nummer`,
-    orgNumber: '044 415 63 30',
+    orgNumber:
+      process.env.NEXT_PUBLIC_ORG_EMERGENCY_PHONE || (IS_EXTERNAL_ORG ? '112' : '044 415 63 30'),
     orgHours: 'Ausserhalb der Bürozeiten',
   },
 
   /** Named primitives — consumers that need ONE number reference these. */
-  maintenancePhone: '044 415 67 31',
-  maintenanceEmail: 'bewirtschaftung@aoz.ch',
+  maintenancePhone:
+    process.env.NEXT_PUBLIC_ORG_MAINTENANCE_PHONE || (IS_EXTERNAL_ORG ? '' : '044 415 67 31'),
+  maintenanceEmail:
+    process.env.NEXT_PUBLIC_ORG_MAINTENANCE_EMAIL ||
+    (IS_EXTERNAL_ORG ? '' : 'bewirtschaftung@aoz.ch'),
   maintenanceHours: 'Bürozeiten: 09:00–11:00 und 14:00–16:00 Uhr',
   /** The two office-hour windows as data — the portal phrases them per language. */
   officeHourWindows: ['09:00–11:00', '14:00–16:00'],

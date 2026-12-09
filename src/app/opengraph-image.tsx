@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { APP_LABELS } from '@/lib/constants/labels'
+import { getAppUrl } from '@/lib/config/app-url'
 
 /**
  * Social preview card (1200x630 — the 1.91:1 size Slack, Telegram and the
@@ -59,7 +60,7 @@ export default function OGImage() {
             maxWidth: 980,
           }}
         >
-          Integrationsplattform für Fachpersonen
+          {APP_LABELS.tagline}
         </div>
         <div style={{ marginTop: 28, fontSize: 32, lineHeight: 1.35, color: MUTED, maxWidth: 900 }}>
           {APP_LABELS.metaDescription}
@@ -68,7 +69,7 @@ export default function OGImage() {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <div style={{ width: 64, height: 5, background: ACCENT, display: 'flex' }} />
-        <div style={{ fontSize: 24, color: MUTED }}>aoz.orangecat.ch</div>
+        <div style={{ fontSize: 24, color: MUTED }}>{new URL(getAppUrl()).host}</div>
       </div>
     </div>,
     { ...size },

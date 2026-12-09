@@ -561,6 +561,7 @@ export const uk: Dictionary = {
   'care.social': 'Соціальна робота',
   'care.job': 'Кар’єрний коуч',
   'care.volunteering': 'Волонтерство',
+  'care.unassigned': 'Не призначено',
   'care.appointments': 'Зустрічі',
   'care.appointmentsEmpty': 'Немає запланованих зустрічей.',
   'care.statusRequested': 'Запитано',

@@ -45,6 +45,9 @@ import {
 
 export async function getTransferRequests(status?: string) {
   const user = await requireStaffAuth()
+  if (!hasPermission(user, 'placements:read')) {
+    throw new Error(ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS)
+  }
   const where = and(
     residentIdInWorld(user, transferRequest.residentId),
     status

@@ -49,11 +49,11 @@ export function monthKeyOf(date: Date): string {
   return `${year}-${month}`
 }
 
-function monthLabelOf(monthKey: string): string {
+function monthLabelOf(monthKey: string, intlTag = 'de-CH'): string {
   const [year, month] = monthKey.split('-').map(Number)
   // Mid-month noon UTC is the same calendar month in every relevant timezone.
   const anchor = new Date(Date.UTC(year, month - 1, 15, 12))
-  return anchor.toLocaleDateString('de-CH', { timeZone: ZURICH, month: 'long', year: 'numeric' })
+  return anchor.toLocaleDateString(intlTag, { timeZone: ZURICH, month: 'long', year: 'numeric' })
 }
 
 /**
@@ -64,6 +64,7 @@ function monthLabelOf(monthKey: string): string {
 export function monthlyStatements(
   expenses: ExpenseForStatement[],
   memberIds: string[] = [],
+  intlTag = 'de-CH',
 ): MonthlyStatement[] {
   const byMonth = new Map<string, ExpenseForStatement[]>()
   for (const expense of expenses) {
@@ -101,7 +102,7 @@ export function monthlyStatements(
 
       return {
         monthKey,
-        monthLabel: monthLabelOf(monthKey),
+        monthLabel: monthLabelOf(monthKey, intlTag),
         totalRappen,
         expenseCount: monthExpenses.length,
         rows,
