@@ -1227,7 +1227,8 @@ export const fr: Dictionary = {
   'profile.visibility.RESIDENTS': 'Tout mon immeuble',
   'profile.visibility.ROOMMATES': 'Mes colocataires',
   'profile.visibilityHint.PRIVATE': 'Personne sauf vous et l’équipe d’accompagnement.',
-  'profile.visibilityHint.RESIDENTS': 'Aussi les personnes d’autres appartements de votre immeuble.',
+  'profile.visibilityHint.RESIDENTS':
+    'Aussi les personnes d’autres appartements de votre immeuble.',
   'profile.visibilityHint.ROOMMATES': 'Les personnes avec qui vous vivez.',
   'profile.visibilityLabel': 'Who can see your profile?',
   'profile.visibilityStaffNote':
@@ -1931,12 +1932,14 @@ export const fr: Dictionary = {
   'whoHelps.property': 'Gérance',
   'documents.legalContacts': 'Contacts juridiques',
   'documents.legalContactsEmpty': 'Personne n’est encore inscrit.',
-  'documents.legalContactsHint': 'Qui vous conseille ou vous représente juridiquement, par exemple une avocate ou un service de conseil juridique. Seulement qui — pas de quoi il s’agit.',
+  'documents.legalContactsHint':
+    'Qui vous conseille ou vous représente juridiquement, par exemple une avocate ou un service de conseil juridique. Seulement qui — pas de quoi il s’agit.',
   'documents.legalRole': 'Fonction',
   'documents.legalRoleHint': 'p. ex. avocate, conseil juridique',
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'E-mail',
-  'documents.legalNoteHint': 'Seulement des informations pratiques, par exemple les horaires. Rien sur votre procédure, s’il vous plaît.',
+  'documents.legalNoteHint':
+    'Seulement des informations pratiques, par exemple les horaires. Rien sur votre procédure, s’il vous plaît.',
   'agenda.interested': 'Intéressé·e',
   'agenda.goingCount': 'Participant·es',
   'agenda.empty': 'Rien n’est prévu pour le moment.',
@@ -1946,13 +1949,17 @@ export const fr: Dictionary = {
   'staffProfile.languages': 'Langues',
   'staffProfile.reachability': 'Disponibilité',
   'roommate.work': 'Travail & compétences',
-  'profile.career.shareHousematesLabel': 'Mes colocataires peuvent voir mon titre et mes compétences',
-  'profile.career.shareHousematesHint': 'Seulement le titre et les compétences, jamais le CV ni les objectifs. Désactivé par défaut.',
+  'profile.career.shareHousematesLabel':
+    'Mes colocataires peuvent voir mon titre et mes compétences',
+  'profile.career.shareHousematesHint':
+    'Seulement le titre et les compétences, jamais le CV ni les objectifs. Désactivé par défaut.',
   'freizeit.kulturlegiTitle': 'KulturLegi : culture, sport et cours moins chers',
-  'freizeit.kulturlegiBody': 'Avec un petit revenu, la KulturLegi vous donne 30 à 70 % de réduction — musées, piscines, cours et bien plus. Demandez à votre équipe si vous voulez de l’aide pour la demande.',
+  'freizeit.kulturlegiBody':
+    'Avec un petit revenu, la KulturLegi vous donne 30 à 70 % de réduction — musées, piscines, cours et bien plus. Demandez à votre équipe si vous voulez de l’aide pour la demande.',
   'freizeit.kulturlegiCta': 'Vers la KulturLegi',
   'freizeit.discoverTitle': 'Découvrir plus',
-  'freizeit.discoverIntro': 'Vous trouvez ici encore plus d’offres à Zurich. Les pages s’ouvrent dans une nouvelle fenêtre.',
+  'freizeit.discoverIntro':
+    'Vous trouvez ici encore plus d’offres à Zurich. Les pages s’ouvrent dans une nouvelle fenêtre.',
   'freizeit.source.maps': 'Culture et loisirs bon marché, en plusieurs langues.',
   'freizeit.source.unbezahlbar': 'Offres gratuites en ville de Zurich.',
   'freizeit.source.localcities': 'Ce qui se passe dans votre quartier et votre commune.',
@@ -1964,9 +1971,11 @@ export const fr: Dictionary = {
   'freizeit.source.tandem': 'Rencontrer des bénévoles et pratiquer l’allemand ensemble.',
   'match.title': 'Pour vous',
   'match.because': 'parce que :',
-  'match.empty': 'Rien qui corresponde pour l’instant. Dites-nous ci-dessous ce que vous aimez faire.',
+  'match.empty':
+    'Rien qui corresponde pour l’instant. Dites-nous ci-dessous ce que vous aimez faire.',
   'match.interestsTitle': 'Qu’aimez-vous faire ?',
-  'match.interestsHint': 'Votre choix sert seulement à vous proposer des offres. Votre équipe ne prend aucune décision avec.',
+  'match.interestsHint':
+    'Votre choix sert seulement à vous proposer des offres. Votre équipe ne prend aucune décision avec.',
   'match.interestsSave': 'Enregistrer',
   'match.reason.interest': 'cela correspond à vos intérêts',
   'match.reason.language': 'c’est dans une de vos langues',

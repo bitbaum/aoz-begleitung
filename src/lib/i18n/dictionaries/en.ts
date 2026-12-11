@@ -1899,12 +1899,14 @@ export const en: Dictionary = {
   'whoHelps.property': 'Property management',
   'documents.legalContacts': 'Legal contacts',
   'documents.legalContactsEmpty': 'Nobody entered yet.',
-  'documents.legalContactsHint': 'Who advises or represents you legally, for example a lawyer or a legal advice office. Only who — not what it is about.',
+  'documents.legalContactsHint':
+    'Who advises or represents you legally, for example a lawyer or a legal advice office. Only who — not what it is about.',
   'documents.legalRole': 'Role',
   'documents.legalRoleHint': 'e.g. lawyer, legal advice',
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'Email',
-  'documents.legalNoteHint': 'Only practical things, for example opening hours. Please nothing about your case.',
+  'documents.legalNoteHint':
+    'Only practical things, for example opening hours. Please nothing about your case.',
   'agenda.interested': 'Interested',
   'agenda.goingCount': 'Coming',
   'agenda.empty': 'Nothing is planned at the moment.',
@@ -1915,12 +1917,15 @@ export const en: Dictionary = {
   'staffProfile.reachability': 'How to reach me',
   'roommate.work': 'Work & skills',
   'profile.career.shareHousematesLabel': 'My housemates may see my headline and my skills',
-  'profile.career.shareHousematesHint': 'Only the headline and skills, never the CV or goals. Off by default.',
+  'profile.career.shareHousematesHint':
+    'Only the headline and skills, never the CV or goals. Off by default.',
   'freizeit.kulturlegiTitle': 'KulturLegi: cheaper culture, sport and courses',
-  'freizeit.kulturlegiBody': 'On a low income, the KulturLegi gives you 30 to 70 percent off — museums, swimming pools, courses and much more. Ask your team if you would like help applying.',
+  'freizeit.kulturlegiBody':
+    'On a low income, the KulturLegi gives you 30 to 70 percent off — museums, swimming pools, courses and much more. Ask your team if you would like help applying.',
   'freizeit.kulturlegiCta': 'Go to KulturLegi',
   'freizeit.discoverTitle': 'Discover more',
-  'freizeit.discoverIntro': 'Here you find even more offers in Zurich. The pages open in a new window.',
+  'freizeit.discoverIntro':
+    'Here you find even more offers in Zurich. The pages open in a new window.',
   'freizeit.source.maps': 'Low-cost culture and leisure, in many languages.',
   'freizeit.source.unbezahlbar': 'Free offers in the city of Zurich.',
   'freizeit.source.localcities': 'What is happening in your neighbourhood and town.',
@@ -1934,7 +1939,8 @@ export const en: Dictionary = {
   'match.because': 'because:',
   'match.empty': 'Nothing that fits yet. Tell us below what you like to do.',
   'match.interestsTitle': 'What do you like to do?',
-  'match.interestsHint': 'Your choice only helps suggest offers to you. Your team makes no decisions with it.',
+  'match.interestsHint':
+    'Your choice only helps suggest offers to you. Your team makes no decisions with it.',
   'match.interestsSave': 'Save',
   'match.reason.interest': 'it matches your interests',
   'match.reason.language': 'it is in one of your languages',

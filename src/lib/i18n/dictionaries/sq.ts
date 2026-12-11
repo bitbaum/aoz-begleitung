@@ -127,12 +127,14 @@ export const sq: Dictionary = {
   'whoHelps.property': 'Administrimi i pronës',
   'documents.legalContacts': 'Kontaktet juridike',
   'documents.legalContactsEmpty': 'Ende askush i regjistruar.',
-  'documents.legalContactsHint': 'Kush ju këshillon ose ju përfaqëson juridikisht, për shembull një avokate ose një zyrë këshillimi juridik. Vetëm kush — jo për çfarë bëhet fjalë.',
+  'documents.legalContactsHint':
+    'Kush ju këshillon ose ju përfaqëson juridikisht, për shembull një avokate ose një zyrë këshillimi juridik. Vetëm kush — jo për çfarë bëhet fjalë.',
   'documents.legalRole': 'Funksioni',
   'documents.legalRoleHint': 'p.sh. avokate, këshillim juridik',
   'documents.legalOrganisation': 'Organizata',
   'documents.contactEmail': 'Email',
-  'documents.legalNoteHint': 'Vetëm gjëra praktike, për shembull oraret. Ju lutemi asgjë për procedurën tuaj.',
+  'documents.legalNoteHint':
+    'Vetëm gjëra praktike, për shembull oraret. Ju lutemi asgjë për procedurën tuaj.',
   'agenda.interested': 'Më intereson',
   'agenda.goingCount': 'Vijnë',
   'agenda.empty': 'Për momentin nuk është planifikuar asgjë.',
@@ -142,13 +144,17 @@ export const sq: Dictionary = {
   'staffProfile.languages': 'Gjuhët',
   'staffProfile.reachability': 'Kur më gjeni',
   'roommate.work': 'Puna & aftësitë',
-  'profile.career.shareHousematesLabel': 'Bashkëbanorët e mi mund të shohin titullin dhe aftësitë e mia',
-  'profile.career.shareHousematesHint': 'Vetëm titulli dhe aftësitë, kurrë CV-ja apo qëllimet. Fikur si parazgjedhje.',
+  'profile.career.shareHousematesLabel':
+    'Bashkëbanorët e mi mund të shohin titullin dhe aftësitë e mia',
+  'profile.career.shareHousematesHint':
+    'Vetëm titulli dhe aftësitë, kurrë CV-ja apo qëllimet. Fikur si parazgjedhje.',
   'freizeit.kulturlegiTitle': 'KulturLegi: kulturë, sport dhe kurse më lirë',
-  'freizeit.kulturlegiBody': 'Me të ardhura të ulëta, KulturLegi ju jep 30 deri 70 përqind zbritje — muze, pishina, kurse dhe shumë më tepër. Pyesni ekipin tuaj nëse doni ndihmë me kërkesën.',
+  'freizeit.kulturlegiBody':
+    'Me të ardhura të ulëta, KulturLegi ju jep 30 deri 70 përqind zbritje — muze, pishina, kurse dhe shumë më tepër. Pyesni ekipin tuaj nëse doni ndihmë me kërkesën.',
   'freizeit.kulturlegiCta': 'Te KulturLegi',
   'freizeit.discoverTitle': 'Zbuloni më shumë',
-  'freizeit.discoverIntro': 'Këtu gjeni edhe më shumë oferta në Cyrih. Faqet hapen në një dritare të re.',
+  'freizeit.discoverIntro':
+    'Këtu gjeni edhe më shumë oferta në Cyrih. Faqet hapen në një dritare të re.',
   'freizeit.source.maps': 'Kulturë dhe kohë e lirë me çmim të ulët, në shumë gjuhë.',
   'freizeit.source.unbezahlbar': 'Oferta falas në qytetin e Cyrihut.',
   'freizeit.source.localcities': 'Çfarë ndodh në lagjen dhe komunën tuaj.',
@@ -162,7 +168,8 @@ export const sq: Dictionary = {
   'match.because': 'sepse:',
   'match.empty': 'Ende asgjë e përshtatshme. Na tregoni më poshtë çfarë ju pëlqen të bëni.',
   'match.interestsTitle': 'Çfarë ju pëlqen të bëni?',
-  'match.interestsHint': "Zgjedhja juaj ndihmon vetëm për t'ju sugjeruar oferta. Ekipi juaj nuk merr vendime me të.",
+  'match.interestsHint':
+    "Zgjedhja juaj ndihmon vetëm për t'ju sugjeruar oferta. Ekipi juaj nuk merr vendime me të.",
   'match.interestsSave': 'Ruaj',
   'match.reason.interest': 'përputhet me interesat tuaja',
   'match.reason.language': 'është në një nga gjuhët tuaja',

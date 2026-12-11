@@ -1855,7 +1855,8 @@ export const ar: Dictionary = {
   'whoHelps.property': 'إدارة العقار',
   'documents.legalContacts': 'جهات الاتصال القانونية',
   'documents.legalContactsEmpty': 'لم يُسجَّل أحد بعد.',
-  'documents.legalContactsHint': 'من يقدّم لك المشورة القانونية أو يمثّلك، مثل محامية أو مكتب استشارات قانونية. فقط من — وليس موضوع القضية.',
+  'documents.legalContactsHint':
+    'من يقدّم لك المشورة القانونية أو يمثّلك، مثل محامية أو مكتب استشارات قانونية. فقط من — وليس موضوع القضية.',
   'documents.legalRole': 'الصفة',
   'documents.legalRoleHint': 'مثلًا: محامية، استشارة قانونية',
   'documents.legalOrganisation': 'الجهة',
@@ -1871,9 +1872,11 @@ export const ar: Dictionary = {
   'staffProfile.reachability': 'أوقات التواصل',
   'roommate.work': 'العمل والمهارات',
   'profile.career.shareHousematesLabel': 'يمكن لشركائي في السكن رؤية عنواني ومهاراتي',
-  'profile.career.shareHousematesHint': 'العنوان والمهارات فقط، وليس السيرة الذاتية أو الأهداف أبدًا. مُطفأ افتراضيًا.',
+  'profile.career.shareHousematesHint':
+    'العنوان والمهارات فقط، وليس السيرة الذاتية أو الأهداف أبدًا. مُطفأ افتراضيًا.',
   'freizeit.kulturlegiTitle': 'بطاقة KulturLegi: ثقافة ورياضة ودورات بسعر أقل',
-  'freizeit.kulturlegiBody': 'إذا كان دخلك منخفضًا تمنحك بطاقة KulturLegi خصمًا من 30 إلى 70 بالمئة — متاحف ومسابح ودورات وغير ذلك. اسأل فريقك إذا أردت مساعدة في الطلب.',
+  'freizeit.kulturlegiBody':
+    'إذا كان دخلك منخفضًا تمنحك بطاقة KulturLegi خصمًا من 30 إلى 70 بالمئة — متاحف ومسابح ودورات وغير ذلك. اسأل فريقك إذا أردت مساعدة في الطلب.',
   'freizeit.kulturlegiCta': 'إلى KulturLegi',
   'freizeit.discoverTitle': 'اكتشف المزيد',
   'freizeit.discoverIntro': 'هنا تجد مزيدًا من العروض في زيورخ. تُفتح الصفحات في نافذة جديدة.',

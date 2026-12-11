@@ -1920,12 +1920,14 @@ export const ru: Dictionary = {
   'whoHelps.property': 'Управление недвижимостью',
   'documents.legalContacts': 'Юридические контакты',
   'documents.legalContactsEmpty': 'Пока никто не внесён.',
-  'documents.legalContactsHint': 'Кто консультирует или представляет вас юридически, например адвокат или юридическая консультация. Только кто — не о чём дело.',
+  'documents.legalContactsHint':
+    'Кто консультирует или представляет вас юридически, например адвокат или юридическая консультация. Только кто — не о чём дело.',
   'documents.legalRole': 'Функция',
   'documents.legalRoleHint': 'например, адвокат, юридическая консультация',
   'documents.legalOrganisation': 'Организация',
   'documents.contactEmail': 'Эл. почта',
-  'documents.legalNoteHint': 'Только практическое, например часы работы. Пожалуйста, ничего о вашем деле.',
+  'documents.legalNoteHint':
+    'Только практическое, например часы работы. Пожалуйста, ничего о вашем деле.',
   'agenda.interested': 'Интересно',
   'agenda.goingCount': 'Придут',
   'agenda.empty': 'Сейчас ничего не запланировано.',
@@ -1936,12 +1938,15 @@ export const ru: Dictionary = {
   'staffProfile.reachability': 'Когда со мной связаться',
   'roommate.work': 'Работа и навыки',
   'profile.career.shareHousematesLabel': 'Мои соседи могут видеть мой заголовок и навыки',
-  'profile.career.shareHousematesHint': 'Только заголовок и навыки, никогда резюме или цели. По умолчанию выключено.',
+  'profile.career.shareHousematesHint':
+    'Только заголовок и навыки, никогда резюме или цели. По умолчанию выключено.',
   'freizeit.kulturlegiTitle': 'Карта для льгот: культура, спорт и курсы дешевле',
-  'freizeit.kulturlegiBody': 'При низком доходе льготная карта даёт скидку от 30 до 70 процентов — музеи, бассейны, курсы и многое другое. Спросите свою команду, если нужна помощь с заявкой.',
+  'freizeit.kulturlegiBody':
+    'При низком доходе льготная карта даёт скидку от 30 до 70 процентов — музеи, бассейны, курсы и многое другое. Спросите свою команду, если нужна помощь с заявкой.',
   'freizeit.kulturlegiCta': 'Перейти к карте',
   'freizeit.discoverTitle': 'Узнать больше',
-  'freizeit.discoverIntro': 'Здесь ещё больше предложений в Цюрихе. Страницы открываются в новом окне.',
+  'freizeit.discoverIntro':
+    'Здесь ещё больше предложений в Цюрихе. Страницы открываются в новом окне.',
   'freizeit.source.maps': 'Недорогая культура и досуг, на многих языках.',
   'freizeit.source.unbezahlbar': 'Бесплатные предложения в городе Цюрих.',
   'freizeit.source.localcities': 'Что происходит в вашем районе и общине.',
@@ -1955,7 +1960,8 @@ export const ru: Dictionary = {
   'match.because': 'потому что:',
   'match.empty': 'Пока ничего подходящего. Расскажите ниже, чем Вы любите заниматься.',
   'match.interestsTitle': 'Чем Вы любите заниматься?',
-  'match.interestsHint': 'Ваш выбор нужен только для того, чтобы предлагать Вам занятия. Команда не принимает по нему решений.',
+  'match.interestsHint':
+    'Ваш выбор нужен только для того, чтобы предлагать Вам занятия. Команда не принимает по нему решений.',
   'match.interestsSave': 'Сохранить',
   'match.reason.interest': 'это подходит к Вашим интересам',
   'match.reason.language': 'это на одном из Ваших языков',

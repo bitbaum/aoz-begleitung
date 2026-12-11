@@ -227,12 +227,14 @@ export const fa: Dictionary = {
   'whoHelps.property': 'مدیریت ساختمان',
   'documents.legalContacts': 'افراد تماس حقوقی',
   'documents.legalContactsEmpty': 'هنوز کسی ثبت نشده است.',
-  'documents.legalContactsHint': 'کسی که به شما مشاوره حقوقی می‌دهد یا وکالت شما را دارد، مثلاً یک وکیل یا دفتر مشاوره حقوقی. فقط چه کسی — نه موضوع پرونده.',
+  'documents.legalContactsHint':
+    'کسی که به شما مشاوره حقوقی می‌دهد یا وکالت شما را دارد، مثلاً یک وکیل یا دفتر مشاوره حقوقی. فقط چه کسی — نه موضوع پرونده.',
   'documents.legalRole': 'سمت',
   'documents.legalRoleHint': 'مثلاً وکیل، مشاوره حقوقی',
   'documents.legalOrganisation': 'سازمان',
   'documents.contactEmail': 'ایمیل',
-  'documents.legalNoteHint': 'فقط نکات عملی، مثلاً ساعات کاری. لطفاً چیزی درباره پرونده‌تان ننویسید.',
+  'documents.legalNoteHint':
+    'فقط نکات عملی، مثلاً ساعات کاری. لطفاً چیزی درباره پرونده‌تان ننویسید.',
   'agenda.interested': 'علاقه‌مندم',
   'agenda.goingCount': 'می‌آیند',
   'agenda.empty': 'در حال حاضر برنامه‌ای نیست.',
@@ -243,12 +245,15 @@ export const fa: Dictionary = {
   'staffProfile.reachability': 'زمان دسترسی',
   'roommate.work': 'کار و مهارت‌ها',
   'profile.career.shareHousematesLabel': 'هم‌خانه‌هایم می‌توانند عنوان و مهارت‌هایم را ببینند',
-  'profile.career.shareHousematesHint': 'فقط عنوان و مهارت‌ها، هرگز رزومه یا اهداف. به‌طور پیش‌فرض خاموش.',
+  'profile.career.shareHousematesHint':
+    'فقط عنوان و مهارت‌ها، هرگز رزومه یا اهداف. به‌طور پیش‌فرض خاموش.',
   'freizeit.kulturlegiTitle': 'کارت KulturLegi: فرهنگ، ورزش و دوره‌ها ارزان‌تر',
-  'freizeit.kulturlegiBody': 'با درآمد کم، کارت KulturLegi به شما ۳۰ تا ۷۰ درصد تخفیف می‌دهد — موزه، استخر، دوره‌ها و خیلی چیزهای دیگر. اگر برای درخواست کمک می‌خواهید از تیم‌تان بپرسید.',
+  'freizeit.kulturlegiBody':
+    'با درآمد کم، کارت KulturLegi به شما ۳۰ تا ۷۰ درصد تخفیف می‌دهد — موزه، استخر، دوره‌ها و خیلی چیزهای دیگر. اگر برای درخواست کمک می‌خواهید از تیم‌تان بپرسید.',
   'freizeit.kulturlegiCta': 'رفتن به KulturLegi',
   'freizeit.discoverTitle': 'بیشتر کشف کنید',
-  'freizeit.discoverIntro': 'اینجا پیشنهادهای بیشتری در زوریخ پیدا می‌کنید. صفحه‌ها در پنجره تازه باز می‌شوند.',
+  'freizeit.discoverIntro':
+    'اینجا پیشنهادهای بیشتری در زوریخ پیدا می‌کنید. صفحه‌ها در پنجره تازه باز می‌شوند.',
   'freizeit.source.maps': 'فرهنگ و تفریح ارزان، به زبان‌های مختلف.',
   'freizeit.source.unbezahlbar': 'پیشنهادهای رایگان در شهر زوریخ.',
   'freizeit.source.localcities': 'آنچه در محله و شهر شما می‌گذرد.',
@@ -262,7 +267,8 @@ export const fa: Dictionary = {
   'match.because': 'چون:',
   'match.empty': 'هنوز چیز مناسبی نیست. پایین بگویید چه کاری را دوست دارید.',
   'match.interestsTitle': 'چه کاری را دوست دارید؟',
-  'match.interestsHint': 'انتخاب شما فقط برای پیشنهاد دادن به شماست. تیم شما با آن تصمیمی نمی‌گیرد.',
+  'match.interestsHint':
+    'انتخاب شما فقط برای پیشنهاد دادن به شماست. تیم شما با آن تصمیمی نمی‌گیرد.',
   'match.interestsSave': 'ذخیره',
   'match.reason.interest': 'با علاقه‌های شما جور است',
   'match.reason.language': 'به یکی از زبان‌های شماست',

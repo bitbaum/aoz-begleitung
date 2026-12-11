@@ -1942,12 +1942,14 @@ export const tr: Dictionary = {
   'whoHelps.property': 'Mülk yönetimi',
   'documents.legalContacts': 'Hukuki irtibat kişileri',
   'documents.legalContactsEmpty': 'Henüz kimse girilmedi.',
-  'documents.legalContactsHint': 'Size hukuki danışmanlık yapan veya sizi temsil eden kişi, örneğin bir avukat veya hukuki danışma bürosu. Sadece kim — konunun ne olduğu değil.',
+  'documents.legalContactsHint':
+    'Size hukuki danışmanlık yapan veya sizi temsil eden kişi, örneğin bir avukat veya hukuki danışma bürosu. Sadece kim — konunun ne olduğu değil.',
   'documents.legalRole': 'Görev',
   'documents.legalRoleHint': 'örn. avukat, hukuki danışma',
   'documents.legalOrganisation': 'Kurum',
   'documents.contactEmail': 'E-posta',
-  'documents.legalNoteHint': 'Sadece pratik bilgiler, örneğin çalışma saatleri. Lütfen davanız hakkında hiçbir şey yazmayın.',
+  'documents.legalNoteHint':
+    'Sadece pratik bilgiler, örneğin çalışma saatleri. Lütfen davanız hakkında hiçbir şey yazmayın.',
   'agenda.interested': 'İlgileniyorum',
   'agenda.goingCount': 'Gelenler',
   'agenda.empty': 'Şu anda planlanmış bir şey yok.',
@@ -1958,12 +1960,15 @@ export const tr: Dictionary = {
   'staffProfile.reachability': 'Bana ne zaman ulaşılır',
   'roommate.work': 'İş & beceriler',
   'profile.career.shareHousematesLabel': 'Ev arkadaşlarım başlığımı ve becerilerimi görebilir',
-  'profile.career.shareHousematesHint': 'Sadece başlık ve beceriler, asla özgeçmiş veya hedefler değil. Varsayılan olarak kapalı.',
+  'profile.career.shareHousematesHint':
+    'Sadece başlık ve beceriler, asla özgeçmiş veya hedefler değil. Varsayılan olarak kapalı.',
   'freizeit.kulturlegiTitle': 'KulturLegi: kültür, spor ve kurslar daha ucuz',
-  'freizeit.kulturlegiBody': 'Geliriniz düşükse KulturLegi size yüzde 30 ile 70 arasında indirim sağlar — müzeler, yüzme havuzları, kurslar ve çok daha fazlası. Başvuruda yardım isterseniz ekibinize sorun.',
+  'freizeit.kulturlegiBody':
+    'Geliriniz düşükse KulturLegi size yüzde 30 ile 70 arasında indirim sağlar — müzeler, yüzme havuzları, kurslar ve çok daha fazlası. Başvuruda yardım isterseniz ekibinize sorun.',
   'freizeit.kulturlegiCta': "KulturLegi'ye git",
   'freizeit.discoverTitle': 'Daha fazlasını keşfedin',
-  'freizeit.discoverIntro': "Burada Zürih'te daha fazla teklif bulursunuz. Sayfalar yeni bir pencerede açılır.",
+  'freizeit.discoverIntro':
+    "Burada Zürih'te daha fazla teklif bulursunuz. Sayfalar yeni bir pencerede açılır.",
   'freizeit.source.maps': 'Uygun fiyatlı kültür ve boş zaman, birçok dilde.',
   'freizeit.source.unbezahlbar': 'Zürih şehrinde ücretsiz teklifler.',
   'freizeit.source.localcities': 'Mahallenizde ve belediyenizde neler oluyor.',
@@ -1977,7 +1982,8 @@ export const tr: Dictionary = {
   'match.because': 'çünkü:',
   'match.empty': 'Henüz uygun bir şey yok. Aşağıda ne yapmaktan hoşlandığınızı bize söyleyin.',
   'match.interestsTitle': 'Ne yapmaktan hoşlanırsınız?',
-  'match.interestsHint': 'Seçiminiz yalnızca size teklif önermeye yardımcı olur. Ekibiniz bununla karar vermez.',
+  'match.interestsHint':
+    'Seçiminiz yalnızca size teklif önermeye yardımcı olur. Ekibiniz bununla karar vermez.',
   'match.interestsSave': 'Kaydet',
   'match.reason.interest': 'ilgi alanlarınıza uyuyor',
   'match.reason.language': 'dillerinizden birinde',

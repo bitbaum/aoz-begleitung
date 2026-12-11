@@ -130,12 +130,14 @@ export const so: Dictionary = {
   'whoHelps.property': 'Maamulka guryaha',
   'documents.legalContacts': 'Xiriirada sharciga',
   'documents.legalContactsEmpty': 'Weli qofna lama gelin.',
-  'documents.legalContactsHint': 'Cidda kula talisa ama kuu matasha xagga sharciga, tusaale qareen ama xafiis talo sharci. Kaliya cidda — ma aha waxa ay ku saabsan tahay.',
+  'documents.legalContactsHint':
+    'Cidda kula talisa ama kuu matasha xagga sharciga, tusaale qareen ama xafiis talo sharci. Kaliya cidda — ma aha waxa ay ku saabsan tahay.',
   'documents.legalRole': 'Doorka',
   'documents.legalRoleHint': 'tusaale qareen, talo sharci',
   'documents.legalOrganisation': "Hay'adda",
   'documents.contactEmail': 'Iimayl',
-  'documents.legalNoteHint': 'Kaliya waxyaabo wax ku ool ah, tusaale saacadaha furitaanka. Fadlan waxba ha ka qorin kiiskaaga.',
+  'documents.legalNoteHint':
+    'Kaliya waxyaabo wax ku ool ah, tusaale saacadaha furitaanka. Fadlan waxba ha ka qorin kiiskaaga.',
   'agenda.interested': 'Waan xiiseynayaa',
   'agenda.goingCount': 'Imanaya',
   'agenda.empty': 'Hadda waxba lama qorsheyn.',
@@ -145,13 +147,17 @@ export const so: Dictionary = {
   'staffProfile.languages': 'Luqadaha',
   'staffProfile.reachability': 'Goorta la i heli karo',
   'roommate.work': 'Shaqo & xirfado',
-  'profile.career.shareHousematesLabel': 'Dadka aan la deggan ahay waxay arki karaan cinwaankayga iyo xirfadahayga',
-  'profile.career.shareHousematesHint': 'Kaliya cinwaanka iyo xirfadaha, weligood CV-ga ama yoolalka. Asal ahaan waa dansan yahay.',
+  'profile.career.shareHousematesLabel':
+    'Dadka aan la deggan ahay waxay arki karaan cinwaankayga iyo xirfadahayga',
+  'profile.career.shareHousematesHint':
+    'Kaliya cinwaanka iyo xirfadaha, weligood CV-ga ama yoolalka. Asal ahaan waa dansan yahay.',
   'freizeit.kulturlegiTitle': 'KulturLegi: dhaqan, isboorti iyo koorsooyin ka jaban',
-  'freizeit.kulturlegiBody': 'Haddii dakhligaagu yar yahay, KulturLegi waxay ku siinaysaa 30 ilaa 70 boqolkiiba qiimo dhimis — matxafyo, barkado dabaal, koorsooyin iyo wax badan. Weydii kooxdaada haddii aad rabto caawimo codsiga.',
+  'freizeit.kulturlegiBody':
+    'Haddii dakhligaagu yar yahay, KulturLegi waxay ku siinaysaa 30 ilaa 70 boqolkiiba qiimo dhimis — matxafyo, barkado dabaal, koorsooyin iyo wax badan. Weydii kooxdaada haddii aad rabto caawimo codsiga.',
   'freizeit.kulturlegiCta': 'U gudub KulturLegi',
   'freizeit.discoverTitle': 'Wax badan ogow',
-  'freizeit.discoverIntro': 'Halkan waxaad ka helaysaa dalabyo kale oo Zürich ah. Boggaggu waxay ka furmayaan daaqad cusub.',
+  'freizeit.discoverIntro':
+    'Halkan waxaad ka helaysaa dalabyo kale oo Zürich ah. Boggaggu waxay ka furmayaan daaqad cusub.',
   'freizeit.source.maps': 'Dhaqan iyo madadaalo jaban, luqado badan.',
   'freizeit.source.unbezahlbar': 'Dalabyo bilaash ah oo magaalada Zürich ah.',
   'freizeit.source.localcities': 'Waxa ka socda xaafaddaada iyo degmadaada.',
@@ -163,9 +169,11 @@ export const so: Dictionary = {
   'freizeit.source.tandem': 'La kulan mutadawiciin oo wada barta Jarmalka.',
   'match.title': 'Adiga kuu habboon',
   'match.because': 'sababtoo ah:',
-  'match.empty': 'Weli wax ku habboon ma jiraan. Hoos noogu sheeg waxa aad jeceshahay inaad samayso.',
+  'match.empty':
+    'Weli wax ku habboon ma jiraan. Hoos noogu sheeg waxa aad jeceshahay inaad samayso.',
   'match.interestsTitle': 'Maxaad jeceshahay inaad samayso?',
-  'match.interestsHint': "Doorashadaadu waxay kaliya caawinaysaa in laguu soo jeediyo dalabyo. Kooxdaadu go'aan kuma gaarto.",
+  'match.interestsHint':
+    "Doorashadaadu waxay kaliya caawinaysaa in laguu soo jeediyo dalabyo. Kooxdaadu go'aan kuma gaarto.",
   'match.interestsSave': 'Kaydi',
   'match.reason.interest': 'waxay ku habboon tahay xiisahaaga',
   'match.reason.language': 'waxay ku jirtaa mid ka mid ah luqadahaaga',

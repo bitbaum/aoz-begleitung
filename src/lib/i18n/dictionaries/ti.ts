@@ -223,7 +223,8 @@ export const ti: Dictionary = {
   'whoHelps.property': 'ምምሕዳር ገዛ',
   'documents.legalContacts': 'ሕጋዊ ተወከስቲ',
   'documents.legalContactsEmpty': 'ክሳብ ሕጂ ዝተመዝገበ የለን።',
-  'documents.legalContactsHint': 'ሕጋዊ ምኽሪ ዝህበካ ወይ ዝውክለካ፡ ንኣብነት ጠበቓ ወይ ቤት ጽሕፈት ሕጋዊ ምኽሪ። መን ጥራይ — እንታይ ከም ዝኾነ ኣይኮነን።',
+  'documents.legalContactsHint':
+    'ሕጋዊ ምኽሪ ዝህበካ ወይ ዝውክለካ፡ ንኣብነት ጠበቓ ወይ ቤት ጽሕፈት ሕጋዊ ምኽሪ። መን ጥራይ — እንታይ ከም ዝኾነ ኣይኮነን።',
   'documents.legalRole': 'ሓላፍነት',
   'documents.legalRoleHint': 'ንኣብነት ጠበቓ፡ ሕጋዊ ምኽሪ',
   'documents.legalOrganisation': 'ትካል',
@@ -241,7 +242,8 @@ export const ti: Dictionary = {
   'profile.career.shareHousematesLabel': 'መሳርሕቲ ገዛይ ኣርእስተይን ክእለታተይን ክርእዩ ይኽእሉ',
   'profile.career.shareHousematesHint': 'ኣርእስትን ክእለታትን ጥራይ፡ ፈጺሙ ሲቪ ወይ ዕላማታት ኣይኮነን። ብንቡር ጠፊኡ ኣሎ።',
   'freizeit.kulturlegiTitle': 'KulturLegi: ባህሊ፡ ስፖርትን ኮርሳትን ብሕሱር',
-  'freizeit.kulturlegiBody': 'ትሑት እቶት እንተለካ፡ KulturLegi ካብ 30 ክሳብ 70 ሚእታዊት ቅናሽ ትህበካ — ቤተ-መዘክራት፡ መሐምበሲ፡ ኮርሳትን ካልእን። ንመመልከቲ ሓገዝ እንተደሊኻ ንጉጅለኻ ሕተት።',
+  'freizeit.kulturlegiBody':
+    'ትሑት እቶት እንተለካ፡ KulturLegi ካብ 30 ክሳብ 70 ሚእታዊት ቅናሽ ትህበካ — ቤተ-መዘክራት፡ መሐምበሲ፡ ኮርሳትን ካልእን። ንመመልከቲ ሓገዝ እንተደሊኻ ንጉጅለኻ ሕተት።',
   'freizeit.kulturlegiCta': 'ናብ KulturLegi',
   'freizeit.discoverTitle': 'ተወሳኺ ርኸብ',
   'freizeit.discoverIntro': 'ኣብዚ ኣብ ዙሪክ ዝያዳ ዕድላት ትረክብ። ገጻት ኣብ ሓድሽ መስኮት ይኽፈቱ።',

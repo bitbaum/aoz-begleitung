@@ -1980,12 +1980,14 @@ export const de = {
   'whoHelps.property': 'Liegenschaft',
   'documents.legalContacts': 'Rechtliche Ansprechpersonen',
   'documents.legalContactsEmpty': 'Noch niemand eingetragen.',
-  'documents.legalContactsHint': 'Wer Sie rechtlich berät oder vertritt, zum Beispiel eine Anwältin oder eine Rechtsberatung. Nur wer — nicht worum es geht.',
+  'documents.legalContactsHint':
+    'Wer Sie rechtlich berät oder vertritt, zum Beispiel eine Anwältin oder eine Rechtsberatung. Nur wer — nicht worum es geht.',
   'documents.legalRole': 'Funktion',
   'documents.legalRoleHint': 'z. B. Anwältin, Rechtsberatung',
   'documents.legalOrganisation': 'Organisation',
   'documents.contactEmail': 'E-Mail',
-  'documents.legalNoteHint': 'Nur Praktisches, zum Beispiel Öffnungszeiten. Bitte nichts zu Ihrem Verfahren.',
+  'documents.legalNoteHint':
+    'Nur Praktisches, zum Beispiel Öffnungszeiten. Bitte nichts zu Ihrem Verfahren.',
   'agenda.interested': 'Interesse',
   'agenda.goingCount': 'Es kommen',
   'agenda.empty': 'Im Moment ist nichts geplant.',
@@ -1995,13 +1997,17 @@ export const de = {
   'staffProfile.languages': 'Sprachen',
   'staffProfile.reachability': 'Erreichbarkeit',
   'roommate.work': 'Arbeit & Können',
-  'profile.career.shareHousematesLabel': 'Meine Mitbewohner*innen dürfen meinen Titel und meine Fähigkeiten sehen',
-  'profile.career.shareHousematesHint': 'Nur Titel und Fähigkeiten, nie Lebenslauf oder Ziele. Standard: aus.',
+  'profile.career.shareHousematesLabel':
+    'Meine Mitbewohner*innen dürfen meinen Titel und meine Fähigkeiten sehen',
+  'profile.career.shareHousematesHint':
+    'Nur Titel und Fähigkeiten, nie Lebenslauf oder Ziele. Standard: aus.',
   'freizeit.kulturlegiTitle': 'KulturLegi: günstiger zu Kultur, Sport und Kursen',
-  'freizeit.kulturlegiBody': 'Mit wenig Einkommen erhalten Sie mit der KulturLegi 30 bis 70 Prozent Rabatt — Museen, Schwimmbad, Kurse und vieles mehr. Fragen Sie Ihr Team, wenn Sie Hilfe beim Antrag möchten.',
+  'freizeit.kulturlegiBody':
+    'Mit wenig Einkommen erhalten Sie mit der KulturLegi 30 bis 70 Prozent Rabatt — Museen, Schwimmbad, Kurse und vieles mehr. Fragen Sie Ihr Team, wenn Sie Hilfe beim Antrag möchten.',
   'freizeit.kulturlegiCta': 'Zur KulturLegi',
   'freizeit.discoverTitle': 'Mehr entdecken',
-  'freizeit.discoverIntro': 'Hier finden Sie noch mehr Angebote in Zürich. Die Seiten öffnen sich in einem neuen Fenster.',
+  'freizeit.discoverIntro':
+    'Hier finden Sie noch mehr Angebote in Zürich. Die Seiten öffnen sich in einem neuen Fenster.',
   'freizeit.source.maps': 'Günstige Kultur und Freizeit, in vielen Sprachen.',
   'freizeit.source.unbezahlbar': 'Kostenlose Angebote in der Stadt Zürich.',
   'freizeit.source.localcities': 'Was in Ihrem Quartier und Ihrer Gemeinde los ist.',
@@ -2015,7 +2021,8 @@ export const de = {
   'match.because': 'weil:',
   'match.empty': 'Noch nichts Passendes. Sagen Sie uns unten, was Sie gerne machen.',
   'match.interestsTitle': 'Was machen Sie gerne?',
-  'match.interestsHint': 'Ihre Auswahl hilft nur, Ihnen Angebote vorzuschlagen. Ihr Team trifft damit keine Entscheidungen.',
+  'match.interestsHint':
+    'Ihre Auswahl hilft nur, Ihnen Angebote vorzuschlagen. Ihr Team trifft damit keine Entscheidungen.',
   'match.interestsSave': 'Speichern',
   'match.reason.interest': 'es passt zu Ihren Interessen',
   'match.reason.language': 'es ist in einer Ihrer Sprachen',
