@@ -30,6 +30,9 @@ export const en: Dictionary = {
   'nav.moreTitle': 'Everything at a glance',
   'nav.closeMore': 'Close menu',
   'nav.accountMenu': 'Account',
+  'nav.views': 'My views',
+  'nav.viewStaff': 'Staff area',
+  'nav.viewCurrent': 'current',
 
   'navGroup.living': 'Home',
   'navGroup.community': 'Free time & people',

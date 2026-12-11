@@ -9,6 +9,7 @@ import { PortalNav } from '@/components/portal/PortalNav'
 import { DemoBanner } from '@/components/simulation/DemoBanner'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
+import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
 import { BRAND } from '@/lib/config/brand'
 import { hasStaffSession } from '@/lib/auth'
 import { getResidentCookie } from '@/lib/portal-auth'
@@ -50,6 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const residentCode = await getResidentCookie()
   const hasStaffAccess = await hasStaffSession()
+  const viewAccess = viewSwitcherAccess({
+    user: null,
+    hasStaffAccess,
+    hasPortalAccess: Boolean(residentCode),
+    current: 'portal',
+    demoEnabled: false,
+  })
   const resident = residentCode
     ? await db.query.resident.findFirst({
         where: eq(residentTable.code, residentCode),
@@ -113,7 +121,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
         <header className="chrome-bar sticky top-0 z-30 h-14">
           <div className="h-full px-4 lg:px-6 flex items-center">
-            <PortalNav hasStaffAccess={hasStaffAccess} />
+            <PortalNav viewAccess={viewAccess} />
           </div>
         </header>
 

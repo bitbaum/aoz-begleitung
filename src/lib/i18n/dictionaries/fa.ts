@@ -33,6 +33,9 @@ export const fa: Dictionary = {
   'nav.moreTitle': 'همه در یک نگاه',
   'nav.closeMore': 'بستن منو',
   'nav.accountMenu': 'حساب',
+  'nav.views': 'نماهای من',
+  'nav.viewStaff': 'بخش کارکنان',
+  'nav.viewCurrent': 'فعلی',
 
   'navGroup.living': 'خانه',
   'navGroup.community': 'اوقات فراغت و مردم',

@@ -49,6 +49,9 @@ export const ru: Dictionary = {
   'nav.moreTitle': 'Всё сразу',
   'nav.closeMore': 'Закрыть меню',
   'nav.accountMenu': 'Аккаунт',
+  'nav.views': 'Мои разделы',
+  'nav.viewStaff': 'Раздел для сотрудников',
+  'nav.viewCurrent': 'текущий',
 
   'navGroup.living': 'Дом',
   'navGroup.community': 'Досуг и люди',

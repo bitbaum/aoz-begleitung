@@ -32,6 +32,9 @@ export const ti: Dictionary = {
   'nav.moreTitle': 'ኩሉ ብሓደ ምልክት',
   'nav.closeMore': 'ዝርዝር ዕጸው',
   'nav.accountMenu': 'ሕሳብ',
+  'nav.views': 'መርኣያታተይ',
+  'nav.viewStaff': 'ክፍሊ ሰራሕተኛታት',
+  'nav.viewCurrent': 'ናይ ሕጂ',
 
   'navGroup.living': 'ገዛ',
   'navGroup.community': 'ናይ ዕረፍቲ ግዜን ሰባትን',

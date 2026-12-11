@@ -84,6 +84,14 @@ vi.mock('@/components/ui/Logo', async () => ({
 import { MobileNav } from '../MobileNav'
 import { UserMenu } from '../UserMenu'
 
+const NO_VIEWS = { views: null, colleagues: false, back: false, demo: false }
+const BOTH_VIEWS = {
+  views: { staff: true, portal: true, current: 'staff' as const },
+  colleagues: false,
+  back: false,
+  demo: false,
+}
+
 // =============================================================================
 // MobileNav
 // =============================================================================
@@ -91,6 +99,20 @@ import { UserMenu } from '../UserMenu'
 describe('MobileNav', () => {
   beforeEach(() => {
     mockPathname = '/'
+  })
+
+  it('carries the view switcher inside the drawer', () => {
+    render(<MobileNav viewAccess={BOTH_VIEWS} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
+    const drawer = document.querySelector('#mobile-nav-drawer')!
+    expect(drawer.querySelector('[data-testid="view-switcher"]')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Mein Bereich/ })).toHaveAttribute('href', '/portal')
+  })
+
+  it('shows no switcher in the drawer without access', () => {
+    render(<MobileNav viewAccess={NO_VIEWS} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
+    expect(screen.queryByTestId('view-switcher')).not.toBeInTheDocument()
   })
 
   it('renders the hamburger button', () => {
@@ -312,25 +334,18 @@ describe('UserMenu', () => {
     expect(screen.queryByText('anna@example.com')).not.toBeInTheDocument()
   })
 
-  it('hides portal link when hasPortalAccess is false', () => {
-    render(<UserMenu user={BASE_USER} hasPortalAccess={false} />)
+  it('shows no view switcher for an account with a single view', () => {
+    render(<UserMenu user={BASE_USER} viewAccess={NO_VIEWS} />)
     fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
+    expect(screen.queryByTestId('view-switcher')).not.toBeInTheDocument()
     expect(screen.queryByText('Zum Portal wechseln')).not.toBeInTheDocument()
   })
 
-  it('shows portal link when hasPortalAccess is true', () => {
-    render(<UserMenu user={BASE_USER} hasPortalAccess />)
+  it('offers both views, marks the current one, and links to /portal', () => {
+    render(<UserMenu user={BASE_USER} viewAccess={BOTH_VIEWS} />)
     fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
-    expect(screen.getByText('Zum Portal wechseln')).toBeInTheDocument()
-  })
-
-  it('portal link points to /portal', () => {
-    render(<UserMenu user={BASE_USER} hasPortalAccess />)
-    fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
-    expect(screen.getByRole('link', { name: 'Zum Portal wechseln' })).toHaveAttribute(
-      'href',
-      '/portal',
-    )
+    expect(screen.getByRole('link', { name: /Mein Bereich/ })).toHaveAttribute('href', '/portal')
+    expect(screen.getByRole('link', { name: /Verwaltung/ })).toHaveAttribute('aria-current', 'true')
   })
 
   it('shows logout button', () => {

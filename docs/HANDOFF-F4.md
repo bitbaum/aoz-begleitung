@@ -176,6 +176,47 @@ covers only this stream. Public repo: roles, never names.
   AOZ for feed access, on-demand activity translation, sources as directory
   rows).
 
+### Done: view switcher
+
+One `ViewSwitcher` (`src/components/layout/ViewSwitcher.tsx`) in the staff user
+menu, the mobile drawer (`MobileNav`) and the portal account menu
+(`PortalNav`). It replaces the old single «Zum Portal» item and
+`nav.switchToAdmin`. What shows is one pure server-side answer,
+`viewSwitcherAccess` (`src/lib/auth/view-switcher.ts`), passed down as `viewAccess`.
+
+- **Meine Ansichten** (Verwaltung / Mein Bereich, current marked
+  `aria-current`): only for an account holding BOTH a staff and a client
+  session. Plain links, no re-login. Portal strings: `nav.views`,
+  `nav.viewStaff`, `nav.viewCurrent` in all 11 dictionaries (the portal name
+  reuses `portal.title`).
+- **Ansicht als Kollege**: gated by the same rule as POST
+  `/api/auth/impersonate` (`users:manage`), so Jobcoach and other care roles
+  never see it and a /demo persona (denied that permission) never lists real
+  people. Loaded lazily from the new `GET /api/auth/impersonate`
+  (`selectViewableColleagues`: active, same world as the caller, not the
+  caller, no volunteers), grouped by role, empty roles disabled «niemand
+  erfasst», search from 9 people. Start/stop calls live in
+  `src/lib/auth/impersonation-client.ts`, shared with the banner and the
+  team-roster `ViewAsButton` (kept).
+- **Zurück zu meiner Ansicht**: in the switcher and the banner. The banner is
+  now a fixed bottom bar on phones (the fixed top bar used to cover it; the
+  admin layout adds a spacer) and the usual strip from `md` up, 44px button.
+- **Demo-Personen** → `/demo` for system admins when `demoEnabled()`; the code
+  is never sent to the client.
+- Tests: `src/lib/auth/__tests__/view-switcher.test.ts`,
+  `src/components/layout/__tests__/ViewSwitcher.test.tsx`,
+  `MobileNavAndUserMenu.test.tsx`.
+
+Gaps (deliberately not invented):
+- **«Als Klient*in ansehen» is not built.** Impersonation only borrows STAFF
+  sessions (`user` rows, read-only at the proxy). A resident view would need a
+  borrowed resident session plus the same read-only proxy rule for the portal
+  cookie; until then the demo persona (/demo) is the way to see the portal.
+- **Volunteers (TANDEM) are not listed**: their area is `/freiwillig`, which has
+  no borrowed-view banner, so the opener would be stranded.
+- The portal switcher has only «Meine Ansichten»; colleague views are opened
+  from the staff chrome.
+
 ## Next steps
 
 All nine steps are done. Left for the integrator / a next stream:

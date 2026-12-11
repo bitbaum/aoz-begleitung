@@ -38,6 +38,9 @@ export const fr: Dictionary = {
   'nav.moreTitle': 'Tout en un coup d’œil',
   'nav.closeMore': 'Fermer le menu',
   'nav.accountMenu': 'Compte',
+  'nav.views': 'Mes vues',
+  'nav.viewStaff': 'Espace équipe',
+  'nav.viewCurrent': 'actuelle',
 
   'navGroup.living': 'Chez moi',
   'navGroup.community': 'Loisirs & rencontres',

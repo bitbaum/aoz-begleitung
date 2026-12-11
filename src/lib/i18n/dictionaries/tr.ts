@@ -59,6 +59,9 @@ export const tr: Dictionary = {
   'nav.moreTitle': 'Her şey bir bakışta',
   'nav.closeMore': 'Menüyü kapat',
   'nav.accountMenu': 'Hesap',
+  'nav.views': 'Görünümlerim',
+  'nav.viewStaff': 'Personel alanı',
+  'nav.viewCurrent': 'geçerli',
 
   // Sections of the "more" sheet
   'navGroup.living': 'Ev',

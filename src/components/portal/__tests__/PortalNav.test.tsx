@@ -31,7 +31,14 @@ vi.mock('next/link', async () => ({
 vi.mock('@/lib/constants/labels', async () => await vi.importActual('@/lib/constants/labels'))
 
 function renderNav(hasStaffAccess?: boolean) {
-  return render(<PortalNav hasStaffAccess={hasStaffAccess} />)
+  // An account with a staff session AND a client session holds both views.
+  const viewAccess = {
+    views: hasStaffAccess ? { staff: true, portal: true, current: 'portal' as const } : null,
+    colleagues: false,
+    back: false,
+    demo: false,
+  }
+  return render(<PortalNav viewAccess={viewAccess} />)
 }
 
 function openAccount() {
@@ -95,16 +102,22 @@ describe('PortalNav', () => {
     expect(screen.getByRole('link', { name: 'Hilfe' })).toHaveAttribute('href', '/portal/help')
   })
 
-  it('hides "Zur Verwaltung" when hasStaffAccess is false', () => {
+  it('shows no view switcher for a client without a staff session', () => {
     renderNav(false)
     openAccount()
-    expect(screen.queryByRole('link', { name: 'Zur Verwaltung' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Verwaltung' })).not.toBeInTheDocument()
   })
 
-  it('links to the staff side when hasStaffAccess is true', () => {
+  it('offers both views to a staff user linked to a resident, portal marked current', () => {
     renderNav(true)
     openAccount()
-    expect(screen.getByRole('link', { name: 'Zur Verwaltung' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Verwaltung' })).toHaveAttribute('href', '/')
+    // The brand link carries the same name; the switcher entry is the marked one.
+    const marked = screen
+      .getAllByRole('link', { name: /Mein Bereich/ })
+      .filter((link) => link.getAttribute('aria-current') === 'true')
+    expect(marked).toHaveLength(1)
+    expect(marked[0]).toHaveAttribute('href', '/portal')
   })
 
   it('renders the logout submit button in the account menu', () => {

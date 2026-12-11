@@ -39,6 +39,9 @@ export const ar: Dictionary = {
   'nav.moreTitle': 'كل شيء في نظرة واحدة',
   'nav.closeMore': 'إغلاق القائمة',
   'nav.accountMenu': 'الحساب',
+  'nav.views': 'طرق عرضي',
+  'nav.viewStaff': 'قسم الموظفين',
+  'nav.viewCurrent': 'الحالي',
 
   'navGroup.living': 'المنزل',
   'navGroup.community': 'وقت الفراغ والناس',

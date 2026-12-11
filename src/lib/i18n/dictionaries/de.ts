@@ -46,6 +46,9 @@ export const de = {
   'nav.moreTitle': 'Alles im Überblick',
   'nav.closeMore': 'Menü schliessen',
   'nav.accountMenu': 'Konto',
+  'nav.views': 'Meine Ansichten',
+  'nav.viewStaff': 'Verwaltung',
+  'nav.viewCurrent': 'aktuell',
 
   // Sections of the "more" sheet
   'navGroup.living': 'Zuhause',
