@@ -889,8 +889,8 @@ export const ru: Dictionary = {
   'dashboard.taskSingular': 'дело',
   'dashboard.taskPlural': 'дел',
   'dashboard.quickPreferences': 'Предпочтения',
-  'dashboard.nothingDue': 'Ничего не открыто',
-  'dashboard.nothingDueDesc': 'Сейчас Вас не ждёт ни одна задача.',
+  'dashboard.nothingDue': 'Нет открытых домашних задач',
+  'dashboard.nothingDueDesc': 'Сейчас для Вас нет открытых домашних задач.',
   'dashboard.quickReport': 'Обратиться',
   'dashboard.quickLearning': 'Курсы',
   'dashboard.now': 'Сейчас',
@@ -1824,8 +1824,6 @@ export const ru: Dictionary = {
   'board.foundErrorBadUrl': 'Ссылка выглядит неправильно. Она начинается с https://',
   'board.foundErrorTooLong': 'Текст слишком длинный. Пожалуйста, сократите его.',
   'board.foundErrorPhotoTooLarge': 'Фото слишком большое. Оно может быть не больше 6 МБ.',
-  'board.foundErrorDemo':
-    'Это демоверсия: ваша находка не сохраняется и никому не приходит. В настоящем портале она попадает к ответственной команде.',
   'board.foundErrorPhotoType': 'Пожалуйста, отправьте фото в формате JPG, PNG или WebP.',
   'board.foundErrorBusy':
     'Вы только что сообщили о нескольких местах. Пожалуйста, попробуйте позже.',

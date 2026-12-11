@@ -2452,6 +2452,8 @@ export const opportunity = pgTable(
     contactPhone: text(),
     website: text(),
     status: opportunityStatus().default('DRAFT').notNull(),
+    /** Simulated offers never appear to real clients or staff. */
+    isSimulated: boolean().default(false).notNull(),
     startsAt: timestamp({ precision: 3, mode: 'date' }),
     endsAt: timestamp({ precision: 3, mode: 'date' }),
     /**

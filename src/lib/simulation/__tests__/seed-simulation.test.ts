@@ -207,9 +207,16 @@ describe('stream reset hooks reach simulated rows only', () => {
     expect(optOuts.params).toEqual(expect.arrayContaining(['staff', 'resident', true]))
   })
 
-  it('never deletes a listing, only the finder row', () => {
-    for (const step of steps)
-      expect(step.query.toSQL().sql).not.toMatch(/delete from "Opportunity" /)
+  it('deletes only explicitly simulated offers and preserves real references', () => {
+    const listingSteps = steps.filter((step) =>
+      step.query.toSQL().sql.startsWith('delete from "Opportunity" '),
+    )
+    expect(listingSteps).toHaveLength(1)
+    const statement = listingSteps[0].query.toSQL()
+    expect(statement.sql).toContain('"Opportunity"."isSimulated" =')
+    expect(statement.sql).toContain('not in')
+    expect(statement.sql).toContain('"Resident"."isSimulated" <>')
+    expect(statement.params).toEqual([true, true])
   })
 })
 

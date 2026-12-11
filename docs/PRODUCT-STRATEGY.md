@@ -476,10 +476,10 @@ Separate what changes for different reasons:
 
 | Layer | Changes when… | Lives in | One source? |
 |---|---|---|---|
-| **Brand** — name, palette, logo, assets | a different organisation puts its name on it | `config/brand.ts`, `globals.css` tokens, `public/` | mostly |
+| **Brand** — name, palette, logo, assets | a different organisation puts its name on it | `src/lib/config/brand.ts`, `globals.css` tokens, `public/` | mostly |
 | **Register** — the words: who the client is, what staff are called, what a unit is | the domain changes (Klient\*in → Student\*in → Bewohner\*in) | partly `brand.ts`; mostly hardcoded | **no** |
 | **Modules** — which capabilities exist (permits, integration, client facts, money, votes, matching) | the domain changes (a student residence has no permits) | 7 feature flags cover a few | **no** |
-| **Operator data** — contacts, house-rule catalogue, partners | the operator changes | `config/organization.ts`, seed catalogues | per file |
+| **Operator data** — contacts, house-rule catalogue, partners | the operator changes | `src/lib/config/organization.ts`, seed catalogues | per file |
 | **Identity of the deployment** — database, service, JWT issuer | never, for users | infrastructure | yes, deliberately not branded |
 
 The target: **a new operator is one preset file and one environment variable; a
@@ -503,7 +503,7 @@ new domain is a register plus a module set.** Nothing else is edited.
   mode, self-serve sign-up and pilot measurement. `isAozSurface()` branches on a
   brand *id* in 4 places, which is a module decision dressed as a brand check.
 - **Operator data.** Real AOZ phone numbers and an aoz.ch address are in
-  `config/organization.ts` (correct for AOZ; must move into the operator preset);
+  `src/lib/config/organization.ts` (correct for AOZ; must move into the operator preset);
   the staff AI prompt says "Asylsuchende"; one env var is named `AOZ_…`.
 - **Roles** are a Postgres enum and a TypeScript union with German names
   (`BETREUUNG`, `JOBCOACH`, `FREIWILLIGENARBEIT`, `LIEGENSCHAFTEN`, …). That is

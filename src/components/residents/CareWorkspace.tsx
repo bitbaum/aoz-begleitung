@@ -367,6 +367,13 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
         </p>
       )}
 
+      {item.staffNote && (
+        <p className="text-sm text-ui-text mt-2 whitespace-pre-wrap bg-ui-subtle p-3">
+          <span className="eyebrow block mb-1">{CARE_LABELS.staffNoteLabel}</span>
+          {item.staffNote}
+        </p>
+      )}
+
       {canWrite && isRequest && (
         <div className="mt-3 flex flex-wrap gap-2">
           <details>

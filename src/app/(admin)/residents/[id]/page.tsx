@@ -200,7 +200,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // "fetch then hide" is how a payload leaks what the markup conceals.
     canReadDocuments ? listResidentDocuments(id) : Promise.resolve([]),
     // Same rule as documents: fetched only for a viewer who may see them.
-    canReadOpportunities ? listApplicationsForResident(id) : Promise.resolve([]),
+    canReadOpportunities ? listApplicationsForResident(id, staff ?? {}) : Promise.resolve([]),
     // RESIDENT entries only. The client-fact tables log under their own entity
     // names, so this cannot reveal that an insurance entry exists to a viewer
     // who may not read that kind.
@@ -217,7 +217,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // Places this viewer could propose: published, on their half of the
     // domain (the same kinds their Eingang answers), not yet attached.
     staff && canWriteOpportunities
-      ? proposableOpportunitiesFor(id, answerableOpportunityKinds(staff))
+      ? proposableOpportunitiesFor(id, answerableOpportunityKinds(staff), staff)
       : Promise.resolve(null),
   ])
 

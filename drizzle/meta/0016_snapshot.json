@@ -1,5 +1,5 @@
 {
-  "id": "13557bf9-f0a4-499c-af63-40108d1f693e",
+  "id": "e65d63cb-5528-49e4-afd4-cb85a73b22d0",
   "prevId": "51d68262-a78b-4df3-8fb6-34565dd2e263",
   "version": "7",
   "dialect": "postgresql",
@@ -5413,6 +5413,13 @@
           "notNull": true,
           "default": "'DRAFT'"
         },
+        "isSimulated": {
+          "name": "isSimulated",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "startsAt": {
           "name": "startsAt",
           "type": "timestamp (3)",
@@ -6630,53 +6637,54 @@
           "type": "AgeRange",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "gender": {
           "name": "gender",
           "type": "Gender",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "familyStatus": {
           "name": "familyStatus",
           "type": "FamilyStatus",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "sleepSchedule": {
           "name": "sleepSchedule",
           "type": "SleepSchedule",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "noiseTolerance": {
           "name": "noiseTolerance",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "cleanlinessPractice": {
           "name": "cleanlinessPractice",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "guestTolerance": {
           "name": "guestTolerance",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 3
         },
         "socialStyle": {
           "name": "socialStyle",
           "type": "SocialStyle",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "languages": {
           "name": "languages",
@@ -6689,14 +6697,15 @@
           "type": "ConflictStyle",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "'COOPERATIVE'"
         },
         "smokingStatus": {
           "name": "smokingStatus",
           "type": "SmokingStatus",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "dietaryNeeds": {
           "name": "dietaryNeeds",
@@ -6709,75 +6718,85 @@
           "type": "MobilityNeed",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "medicalEquipment": {
           "name": "medicalEquipment",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": false
         },
         "petTolerance": {
           "name": "petTolerance",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": true
         },
         "sharedBathroom": {
           "name": "sharedBathroom",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": true
         },
         "sharedKitchen": {
           "name": "sharedKitchen",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": true
         },
         "privacyNeed": {
           "name": "privacyNeed",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "choresContribution": {
           "name": "choresContribution",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 3
         },
         "recyclingKnowledge": {
           "name": "recyclingKnowledge",
           "type": "RecyclingKnowledge",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "'NONE'"
         },
         "roomSharingStatus": {
           "name": "roomSharingStatus",
           "type": "RoomSharingStatus",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "'CAN_SHARE'"
         },
         "hasNightDisturbances": {
           "name": "hasNightDisturbances",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": false
         },
         "needsQuietEnvironment": {
           "name": "needsQuietEnvironment",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": false
         },
         "hasSleepEquipment": {
           "name": "hasSleepEquipment",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": false
         },
         "supportLevel": {
           "name": "supportLevel",
@@ -6792,7 +6811,8 @@
           "type": "InterpreterNeed",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "'NONE'"
         },
         "roommatePreferences": {
           "name": "roommatePreferences",
@@ -6864,13 +6884,15 @@
           "name": "cleanlinessExpectation",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 3
         },
         "chaosTolerance": {
           "name": "chaosTolerance",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 3
         },
         "bio": {
           "name": "bio",
@@ -6897,7 +6919,8 @@
           "type": "LivingSkillsSupport",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "'INDEPENDENT'"
         }
       },
       "indexes": {
@@ -11082,133 +11105,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ResidentLink": {
-      "name": "ResidentLink",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "residentId": {
-          "name": "residentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "linkedResidentId": {
-          "name": "linkedResidentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "createdById": {
-          "name": "createdById",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "ResidentLink_residentId_linkedResidentId_key": {
-          "name": "ResidentLink_residentId_linkedResidentId_key",
-          "columns": [
-            {
-              "expression": "residentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "linkedResidentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ResidentLink_linkedResidentId_idx": {
-          "name": "ResidentLink_linkedResidentId_idx",
-          "columns": [
-            {
-              "expression": "linkedResidentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ResidentLink_residentId_fkey": {
-          "name": "ResidentLink_residentId_fkey",
-          "tableFrom": "ResidentLink",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "residentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ResidentLink_linkedResidentId_fkey": {
-          "name": "ResidentLink_linkedResidentId_fkey",
-          "tableFrom": "ResidentLink",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "linkedResidentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ResidentLink_createdById_fkey": {
-          "name": "ResidentLink_createdById_fkey",
-          "tableFrom": "ResidentLink",
-          "tableTo": "User",
-          "columnsFrom": [
-            "createdById"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.DirectoryEntry": {
       "name": "DirectoryEntry",
       "schema": "",
@@ -11720,133 +11616,6 @@
         "TandemMeeting_note_short": {
           "name": "TandemMeeting_note_short",
           "value": "char_length(\"note\") <= 160"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.TandemMessage": {
-      "name": "TandemMessage",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "tandemId": {
-          "name": "tandemId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "authorResidentId": {
-          "name": "authorResidentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "authorUserId": {
-          "name": "authorUserId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "readAt": {
-          "name": "readAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "TandemMessage_tandemId_createdAt_idx": {
-          "name": "TandemMessage_tandemId_createdAt_idx",
-          "columns": [
-            {
-              "expression": "tandemId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "createdAt",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "TandemMessage_tandemId_fkey": {
-          "name": "TandemMessage_tandemId_fkey",
-          "tableFrom": "TandemMessage",
-          "tableTo": "Tandem",
-          "columnsFrom": [
-            "tandemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "TandemMessage_authorResidentId_fkey": {
-          "name": "TandemMessage_authorResidentId_fkey",
-          "tableFrom": "TandemMessage",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "authorResidentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "TandemMessage_authorUserId_fkey": {
-          "name": "TandemMessage_authorUserId_fkey",
-          "tableFrom": "TandemMessage",
-          "tableTo": "User",
-          "columnsFrom": [
-            "authorUserId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "TandemMessage_one_author": {
-          "name": "TandemMessage_one_author",
-          "value": "(\"authorResidentId\" IS NOT NULL) <> (\"authorUserId\" IS NOT NULL)"
-        },
-        "TandemMessage_body_length": {
-          "name": "TandemMessage_body_length",
-          "value": "char_length(\"body\") <= 4000"
         }
       },
       "isRLSEnabled": false

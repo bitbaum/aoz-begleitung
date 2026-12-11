@@ -80,7 +80,7 @@ describe('residentOpportunityBoard', () => {
     await residentOpportunityBoard('res-1')
 
     const where = (mockDb.opportunity.findMany as Mock).mock.calls[0][0].where
-    expect(whereParts(where)).toEqual({ status: 'PUBLISHED' })
+    expect(whereParts(where)).toEqual({ status: 'PUBLISHED', isSimulated: false })
   })
 
   it('drops listings the resident is already attached to', async () => {

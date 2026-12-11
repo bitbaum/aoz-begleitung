@@ -1,6 +1,6 @@
 {
-  "id": "08d8decb-5260-4f5b-bd9b-eefec689a1ea",
-  "prevId": "27dea0c3-8cc8-4078-9cc7-e39de8100efc",
+  "id": "9abdce2b-f1b7-4c60-8e14-04ae92e3e356",
+  "prevId": "ac36195b-5678-4d6d-bcd9-b9264edbba80",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2036,183 +2036,6 @@
         "ClientInsurance_reviewedBy_fkey": {
           "name": "ClientInsurance_reviewedBy_fkey",
           "tableFrom": "ClientInsurance",
-          "tableTo": "User",
-          "columnsFrom": [
-            "reviewedBy"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ClientLegalContact": {
-      "name": "ClientLegalContact",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "residentId": {
-          "name": "residentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "organisation": {
-          "name": "organisation",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "role": {
-          "name": "role",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "phone": {
-          "name": "phone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "ClientFactStatus",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'PENDING'"
-        },
-        "reviewedBy": {
-          "name": "reviewedBy",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reviewedAt": {
-          "name": "reviewedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "staffNote": {
-          "name": "staffNote",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "directoryEntryId": {
-          "name": "directoryEntryId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "ClientLegalContact_residentId_idx": {
-          "name": "ClientLegalContact_residentId_idx",
-          "columns": [
-            {
-              "expression": "residentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ClientLegalContact_status_idx": {
-          "name": "ClientLegalContact_status_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ClientLegalContact_directoryEntryId_fkey": {
-          "name": "ClientLegalContact_directoryEntryId_fkey",
-          "tableFrom": "ClientLegalContact",
-          "tableTo": "DirectoryEntry",
-          "columnsFrom": [
-            "directoryEntryId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        },
-        "ClientLegalContact_residentId_fkey": {
-          "name": "ClientLegalContact_residentId_fkey",
-          "tableFrom": "ClientLegalContact",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "residentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ClientLegalContact_reviewedBy_fkey": {
-          "name": "ClientLegalContact_reviewedBy_fkey",
-          "tableFrom": "ClientLegalContact",
           "tableTo": "User",
           "columnsFrom": [
             "reviewedBy"
@@ -5614,6 +5437,13 @@
           "notNull": true,
           "default": "'DRAFT'"
         },
+        "isSimulated": {
+          "name": "isSimulated",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "startsAt": {
           "name": "startsAt",
           "type": "timestamp (3)",
@@ -6884,13 +6714,6 @@
           "type": "text[]",
           "primaryKey": false,
           "notNull": false
-        },
-        "interests": {
-          "name": "interests",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
         },
         "conflictStyle": {
           "name": "conflictStyle",
@@ -9578,25 +9401,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "bio": {
-          "name": "bio",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "languages": {
-          "name": "languages",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
-        },
-        "reachability": {
-          "name": "reachability",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -10780,13 +10584,6 @@
           "notNull": true,
           "default": true
         },
-        "shareWithHousemates": {
-          "name": "shareWithHousemates",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "cvName": {
           "name": "cvName",
           "type": "text",
@@ -11448,231 +11245,6 @@
           "tableTo": "User",
           "columnsFrom": [
             "createdById"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ActivityInterest": {
-      "name": "ActivityInterest",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "residentId": {
-          "name": "residentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "activityId": {
-          "name": "activityId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "ActivityInterest_residentId_activityId_key": {
-          "name": "ActivityInterest_residentId_activityId_key",
-          "columns": [
-            {
-              "expression": "residentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "activityId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ActivityInterest_activityId_idx": {
-          "name": "ActivityInterest_activityId_idx",
-          "columns": [
-            {
-              "expression": "activityId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ActivityInterest_residentId_fkey": {
-          "name": "ActivityInterest_residentId_fkey",
-          "tableFrom": "ActivityInterest",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "residentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ActivityInterest_activityId_fkey": {
-          "name": "ActivityInterest_activityId_fkey",
-          "tableFrom": "ActivityInterest",
-          "tableTo": "Activity",
-          "columnsFrom": [
-            "activityId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "ActivityInterest_status_check": {
-          "name": "ActivityInterest_status_check",
-          "value": "\"status\" IN ('GOING', 'INTERESTED')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.ActivityRecommendation": {
-      "name": "ActivityRecommendation",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "residentId": {
-          "name": "residentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "activityId": {
-          "name": "activityId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "recommendedById": {
-          "name": "recommendedById",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "ActivityRecommendation_residentId_activityId_key": {
-          "name": "ActivityRecommendation_residentId_activityId_key",
-          "columns": [
-            {
-              "expression": "residentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "activityId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ActivityRecommendation_residentId_fkey": {
-          "name": "ActivityRecommendation_residentId_fkey",
-          "tableFrom": "ActivityRecommendation",
-          "tableTo": "Resident",
-          "columnsFrom": [
-            "residentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ActivityRecommendation_activityId_fkey": {
-          "name": "ActivityRecommendation_activityId_fkey",
-          "tableFrom": "ActivityRecommendation",
-          "tableTo": "Activity",
-          "columnsFrom": [
-            "activityId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "ActivityRecommendation_recommendedById_fkey": {
-          "name": "ActivityRecommendation_recommendedById_fkey",
-          "tableFrom": "ActivityRecommendation",
-          "tableTo": "User",
-          "columnsFrom": [
-            "recommendedById"
           ],
           "columnsTo": [
             "id"

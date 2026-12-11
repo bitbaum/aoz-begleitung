@@ -1,6 +1,13 @@
 import Link from 'next/link'
 import type { ComponentType } from 'react'
-import { ClipboardCheck, GraduationCap, MessageSquareWarning, Settings2 } from 'lucide-react'
+import {
+  ClipboardCheck,
+  GraduationCap,
+  MessageSquareWarning,
+  MessageSquare,
+  Handshake,
+  Settings2,
+} from 'lucide-react'
 import { getRequestTranslator } from '@/lib/i18n/request'
 
 interface PortalQuickActionsProps {
@@ -41,7 +48,9 @@ export async function PortalQuickActions({ pendingChoresCount }: PortalQuickActi
 
   const PrimaryIcon = primary.icon
   const secondaryActions = [
+    { href: '/portal/messages', label: t('nav.messages'), icon: MessageSquare },
     { href: '/portal/report', label: t('dashboard.quickReport'), icon: MessageSquareWarning },
+    { href: '/portal/opportunities', label: t('nav.opportunities'), icon: Handshake },
     { href: '/portal/learning', label: t('dashboard.quickLearning'), icon: GraduationCap },
     { href: '/portal/preferences', label: t('dashboard.quickPreferences'), icon: Settings2 },
   ].filter((action) => action.href !== primary.href)
@@ -50,7 +59,13 @@ export async function PortalQuickActions({ pendingChoresCount }: PortalQuickActi
     <section className="mb-8 rounded-lg border border-ui-border bg-ui-surface p-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <Link href={primary.href} className="group flex min-w-0 items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-primary text-ui-on-accent">
+          <span
+            className={
+              pendingChoresCount > 0
+                ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-primary text-ui-on-accent'
+                : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ui-subtle text-ui-muted'
+            }
+          >
             <PrimaryIcon className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -89,7 +104,7 @@ function SecondaryAction({
       className="inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-md bg-ui-subtle px-3 py-2 text-sm font-medium text-ui-muted transition-colors hover:bg-ui-border hover:text-ui-text"
     >
       <Icon className="h-4 w-4 shrink-0" />
-      <span className="truncate">{label}</span>
+      <span>{label}</span>
     </Link>
   )
 }

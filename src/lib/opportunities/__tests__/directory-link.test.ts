@@ -6,13 +6,13 @@
  * no directory entry has. `organisation` stays the required free text — the
  * link adds an address book entry, it does not replace the name.
  *
- * Also pinned here: listings are shared REAL reference data, so a /demo
- * persona's save is refused before anything is read or written.
+ * A simulated persona may create its own offers, but cannot edit a real one.
  */
 
 import { OpportunityInputSchema, OpportunityUpdateSchema } from '@/lib/validation'
 import { createOpportunity, updateOpportunity } from '@/lib/actions/opportunities'
 
+const mockOpportunityFindFirst = vi.fn()
 const mockDirectoryFindFirst = vi.fn()
 const mockInsert = vi.fn()
 const mockViewer = vi.fn()
@@ -21,6 +21,7 @@ vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {
     query: {
+      opportunity: { findFirst: (...a: unknown[]) => mockOpportunityFindFirst(...a) },
       directoryEntry: { findFirst: (...a: unknown[]) => mockDirectoryFindFirst(...a) },
     },
     insert: (...a: unknown[]) => mockInsert(...a),
@@ -57,6 +58,7 @@ function form(values: Record<string, string>): FormData {
 beforeEach(() => {
   vi.clearAllMocks()
   mockViewer.mockReturnValue({ id: 'staff-1', role: 'JOBCOACH', isSimulated: false })
+  mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false })
 })
 
 describe('the schema', () => {
@@ -128,13 +130,30 @@ describe('the action', () => {
     expect(mockDirectoryFindFirst).not.toHaveBeenCalled()
   })
 
-  it('refuses a /demo persona before reading or writing — listings are real data', async () => {
+  it('refuses a demo persona editing a real offer before directory access or writing', async () => {
     mockViewer.mockReturnValue({ id: 'persona-1', role: 'JOBCOACH', isSimulated: true })
 
-    const state = await createOpportunity({}, form(listing({ directoryEntryId: 'dir_123' })))
+    const state = await updateOpportunity(
+      {},
+      form({ ...listing({ directoryEntryId: 'dir_123' }), id: 'real-offer' }),
+    )
 
     expect(state.error).toBeTruthy()
     expect(mockDirectoryFindFirst).not.toHaveBeenCalled()
     expect(mockInsert).not.toHaveBeenCalled()
   })
 })
+
+it.each([false, true])(
+  'a new offer takes the authenticated world (%s), not a submitted flag',
+  async (isSimulated) => {
+    mockViewer.mockReturnValue({ id: 'staff-1', role: 'JOBCOACH', isSimulated })
+    mockOpportunityFindFirst.mockResolvedValue(undefined)
+    const values = vi.fn(() => ({ returning: async () => [{ id: 'new-offer' }] }))
+    mockInsert.mockReturnValue({ values })
+    await createOpportunity({}, form({ ...listing(), isSimulated: String(!isSimulated) }))
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ isSimulated, createdByUserId: 'staff-1' }),
+    )
+  },
+)

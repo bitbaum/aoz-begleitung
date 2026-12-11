@@ -45,10 +45,10 @@ export function personaUsers(ctx: Pick<SimulationContext, 'staffByPersona'>) {
 export const SIMULATION_MODULES: SimulationModule[] = [
   { name: 'core', run: simulateCore },
   {
-    // Writes nothing, deliberately: real listings stay real (see board.ts).
+    // Explicitly simulated offers never enter the real board.
     name: 'board',
     run: async (ctx) => {
-      const result = await simulateBoard({ db: ctx.db, residents: [] })
+      const result = await simulateBoard(ctx)
       ctx.log(`board: ${result.written} rows — ${result.reason}`)
     },
   },
