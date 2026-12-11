@@ -32,13 +32,13 @@ function sourceOf(relative: string): string {
 describe('boards of open work open on the open work', () => {
   it('defaults /incidents to open, like its sibling /maintenance', () => {
     const incidents = sourceOf('src/app/(admin)/incidents/page.tsx')
-    expect(incidents).toMatch(/params\.status\s*\|\|\s*'open'/)
-    expect(incidents).not.toMatch(/params\.status\s*\|\|\s*'all'/)
+    expect(incidents).toMatch(/chosen\(listQuery,\s*'status'\)\s*\?\?\s*'open'/)
+    expect(incidents).not.toMatch(/chosen\(listQuery,\s*'status'\)\s*\?\?\s*'all'/)
   })
 
   it('keeps /maintenance on its unresolved default', () => {
     const maintenance = sourceOf('src/app/(admin)/maintenance/page.tsx')
-    expect(maintenance).toMatch(/params\.status\s*\|\|\s*'active'/)
+    expect(maintenance).toMatch(/chosen\(listQuery,\s*'status'\)\s*\?\?\s*'active'/)
   })
 
   /**
@@ -62,7 +62,7 @@ describe('boards of open work open on the open work', () => {
    */
   it('names status=all on the way back, rather than relying on a bare href', () => {
     const incidents = sourceOf('src/app/(admin)/incidents/page.tsx')
-    expect(incidents).toMatch(/\/incidents\?status=all/)
+    expect(incidents).toMatch(/statusHref\('all'\)/)
     expect(incidents).not.toMatch(/href="\/incidents"/)
   })
 })

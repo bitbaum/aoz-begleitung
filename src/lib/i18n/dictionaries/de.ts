@@ -64,7 +64,7 @@ export const de = {
   'reports.empty': 'Sie haben noch nichts gemeldet.',
   'reports.new': 'Neu melden',
   // Beschwerde über die Organisation — nicht über Mitbewohnende.
-  'nav.complaints': 'Beschwerde an AOZ',
+  'nav.complaints': 'Beschwerde',
   'complaints.title': 'Beschwerde über die Betreuung',
   'complaints.intro':
     'Wenn Sie mit der Betreuung, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.',
@@ -1957,7 +1957,7 @@ export const de = {
   'navGroup.health': 'Gesundheit & Recht',
   'navGroup.team': 'Mein Team',
   'navHint.report': 'Etwas ist kaputt oder es gibt Ärger mit Mitbewohnenden.',
-  'navHint.complaints': 'Sie sind mit AOZ oder einem Entscheid nicht einverstanden.',
+  'navHint.complaints': 'Sie sind mit uns oder einem Entscheid nicht einverstanden.',
   'roommates.intro': 'Tippen Sie auf einen Namen, um das Profil zu sehen.',
   'roommates.empty': 'Im Moment wohnt niemand sonst mit Ihnen.',
   'apartment.residents': 'Wer hier wohnt',

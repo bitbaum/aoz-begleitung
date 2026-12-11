@@ -65,7 +65,7 @@ export const ru: Dictionary = {
   'reports.empty': 'Вы ещё ни о чём не сообщали.',
   'reports.new': 'Новое обращение',
   // Жалоба на организацию — не на соседей.
-  'nav.complaints': 'Жалоба в АОЗ',
+  'nav.complaints': 'Жалоба',
   'complaints.title': 'Жалоба на сопровождение',
   'complaints.intro':
     'Если Вы не согласны с сопровождением, жильём или решением, Вы можете сказать об этом здесь. Жалоба не повлияет на Ваше место проживания.',
@@ -1897,7 +1897,7 @@ export const ru: Dictionary = {
   'navGroup.health': 'Здоровье и право',
   'navGroup.team': 'Моя команда',
   'navHint.report': 'Что-то сломалось или есть проблема с соседом.',
-  'navHint.complaints': 'Вы не согласны с АОЗ или с решением.',
+  'navHint.complaints': 'Вы не согласны с нами или с решением.',
   'roommates.intro': 'Нажмите на имя, чтобы увидеть профиль.',
   'roommates.empty': 'Сейчас с вами больше никто не живёт.',
   'apartment.residents': 'Кто здесь живёт',

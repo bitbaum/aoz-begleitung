@@ -49,7 +49,7 @@ export function ImpersonationBanner({ viewingAsName, roleLabel }: ImpersonationB
     // From md up it is the usual strip above the header.
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-[45] flex flex-col gap-2 border-t border-status-warning bg-ui-surface px-4 py-3 text-sm shadow-lg md:static md:z-auto md:flex-row md:items-center md:justify-between md:border-b md:border-t-0 md:bg-status-warning/15 md:py-2 md:shadow-none md:px-6"
+      className="fixed inset-x-0 bottom-0 z-[45] flex flex-col gap-2 border-t border-status-warning bg-ui-surface px-4 py-3 text-sm md:static md:z-auto md:flex-row md:items-center md:justify-between md:border-b md:border-t-0 md:bg-status-warning/15 md:py-2 md:px-6"
     >
       <p className="text-ui-text">
         <span className="eyebrow mr-2">{IMPERSONATION_LABELS.bannerPrefix}</span>

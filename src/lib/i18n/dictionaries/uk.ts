@@ -58,7 +58,7 @@ export const uk: Dictionary = {
   'reports.empty': 'Ви ще нічого не повідомляли.',
   'reports.new': 'Нове звернення',
   // Скарга на організацію — не на сусідів.
-  'nav.complaints': 'Скарга до АОЗ',
+  'nav.complaints': 'Скарга',
   'complaints.title': 'Скарга на супровід',
   'complaints.intro':
     'Якщо Ви не згодні із супроводом, житлом або рішенням, Ви можете сказати про це тут. Скарга не вплине на Ваше місце проживання.',
@@ -1882,7 +1882,7 @@ export const uk: Dictionary = {
   'navGroup.health': 'Здоров’я і право',
   'navGroup.team': 'Моя команда',
   'navHint.report': 'Щось зламалося або є проблема із сусідом.',
-  'navHint.complaints': 'Ви не згодні з АОЗ або з рішенням.',
+  'navHint.complaints': 'Ви не згодні з нами або з рішенням.',
   'roommates.intro': 'Натисніть на ім’я, щоб побачити профіль.',
   'roommates.empty': 'Зараз з вами більше ніхто не живе.',
   'apartment.residents': 'Хто тут живе',

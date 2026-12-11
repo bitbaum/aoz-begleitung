@@ -46,7 +46,7 @@ export const en: Dictionary = {
   'reports.empty': 'You have not reported anything yet.',
   'reports.new': 'New report',
   // Complaint about the organisation — not about a roommate.
-  'nav.complaints': 'Complaint to AOZ',
+  'nav.complaints': 'Complaint',
   'complaints.title': 'Complaint about the support you receive',
   'complaints.intro':
     'If you disagree with the support, the accommodation or a decision, you can say so here. Making a complaint has no consequences for your place.',
@@ -1876,7 +1876,7 @@ export const en: Dictionary = {
   'navGroup.health': 'Health & legal',
   'navGroup.team': 'My team',
   'navHint.report': 'Something is broken, or there is trouble with a flatmate.',
-  'navHint.complaints': 'You disagree with AOZ or with a decision.',
+  'navHint.complaints': 'You disagree with us or with a decision.',
   'roommates.intro': 'Tap a name to see the profile.',
   'roommates.empty': 'Nobody else lives with you at the moment.',
   'apartment.residents': 'Who lives here',

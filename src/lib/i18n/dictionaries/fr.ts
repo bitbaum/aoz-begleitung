@@ -54,7 +54,7 @@ export const fr: Dictionary = {
   'reports.empty': 'Vous n’avez encore rien signalé.',
   'reports.new': 'Nouveau signalement',
   // Réclamation concernant l'organisation — pas un colocataire.
-  'nav.complaints': 'Réclamation à l’AOZ',
+  'nav.complaints': 'Réclamation',
   'complaints.title': "Réclamation concernant l'encadrement",
   'complaints.intro':
     "Si vous n'êtes pas d'accord avec l'encadrement, le logement ou une décision, vous pouvez le dire ici. Une réclamation n'a aucune conséquence sur votre place.",
@@ -1909,7 +1909,7 @@ export const fr: Dictionary = {
   'navGroup.health': 'Santé & droit',
   'navGroup.team': 'Mon équipe',
   'navHint.report': 'Quelque chose est cassé ou il y a un souci avec un·e colocataire.',
-  'navHint.complaints': 'Vous n’êtes pas d’accord avec l’AOZ ou une décision.',
+  'navHint.complaints': 'Vous n’êtes pas d’accord avec nous ou une décision.',
   'roommates.intro': 'Touchez un nom pour voir le profil.',
   'roommates.empty': 'Personne d’autre ne vit avec vous en ce moment.',
   'apartment.residents': 'Qui habite ici',

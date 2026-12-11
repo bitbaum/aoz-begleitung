@@ -77,7 +77,7 @@ export const tr: Dictionary = {
   'reports.showAll': 'Tüm bildirimleri göster',
   'reports.empty': 'Henüz bir şey bildirmediniz.',
   'reports.new': 'Yeni bildirim',
-  'nav.complaints': 'AOZ’ye şikâyet',
+  'nav.complaints': 'Şikâyet',
   'complaints.title': 'Danışmanlık hizmeti hakkında şikâyet',
   'complaints.intro':
     'Danışmanlık ekibinden, konuttan veya bir karardan memnun değilseniz bunu burada söyleyebilirsiniz. Şikâyet etmeniz yerinizi etkilemez.',
@@ -1919,7 +1919,7 @@ export const tr: Dictionary = {
   'navGroup.health': 'Sağlık ve hukuk',
   'navGroup.team': 'Ekibim',
   'navHint.report': 'Bir şey bozuk ya da bir ev arkadaşıyla sorun var.',
-  'navHint.complaints': 'AOZ ile ya da bir kararla aynı fikirde değilsiniz.',
+  'navHint.complaints': 'Bizimle ya da bir kararla aynı fikirde değilsiniz.',
   'roommates.intro': 'Profili görmek için bir isme dokunun.',
   'roommates.empty': 'Şu anda sizinle başka kimse yaşamıyor.',
   'apartment.residents': 'Burada kim yaşıyor',

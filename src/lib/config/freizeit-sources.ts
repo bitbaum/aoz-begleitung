@@ -1,4 +1,5 @@
 import type { MessageKey } from '@/lib/i18n'
+import { BRAND } from './brand'
 
 /**
  * Where free time in Zürich is listed — the sources the AOZ Freizeit page
@@ -32,7 +33,7 @@ export const FREIZEIT_SOURCES: readonly FreizeitSource[] = [
     name: 'MAPS Züri Agenda',
     url: 'https://www.maps-agenda.ch',
     topic: 'agenda',
-    feed: 'API antwortet 403, robots.txt 500 → als gesperrt behandelt. Ein AOZ-Produkt: Zugang bei AOZ anfragen.',
+    feed: `API antwortet 403, robots.txt 500 → als gesperrt behandelt. Ein ${BRAND.orgName}-Produkt: Zugang bei ${BRAND.orgName} anfragen.`,
   },
   {
     id: 'unbezahlbar',
@@ -85,7 +86,7 @@ export const FREIZEIT_SOURCES: readonly FreizeitSource[] = [
   },
   {
     id: 'tandem',
-    name: 'AOZ Tandem',
+    name: `${BRAND.orgName} Tandem`,
     url: 'https://www.aoz.ch',
     topic: 'meet',
     feed: 'Calendly, kein Feed. Im Portal gibt es «Tandem» selbst.',

@@ -55,7 +55,7 @@ export const ar: Dictionary = {
   'reports.empty': 'لم تُبلّغ عن أي شيء بعد.',
   'reports.new': 'بلاغ جديد',
   // شكوى بشأن المنظمة — وليست بشأن شريك السكن.
-  'nav.complaints': 'شكوى إلى AOZ',
+  'nav.complaints': 'شكوى',
   'complaints.title': 'شكوى بشأن الرعاية',
   'complaints.intro':
     'إذا لم تكن موافقًا على الرعاية أو السكن أو قرار ما، يمكنك قول ذلك هنا. الشكوى ليس لها أي تأثير على مكان إقامتك.',
@@ -1832,7 +1832,7 @@ export const ar: Dictionary = {
   'navGroup.health': 'الصحة والقانون',
   'navGroup.team': 'فريقي',
   'navHint.report': 'شيء معطّل أو مشكلة مع أحد شركاء السكن.',
-  'navHint.complaints': 'أنت غير موافق على AOZ أو على قرار ما.',
+  'navHint.complaints': 'أنت غير موافق على ما فعلناه أو على قرار ما.',
   'roommates.intro': 'اضغط على اسم لرؤية الملف الشخصي.',
   'roommates.empty': 'لا يسكن معك أحد آخر حاليًا.',
   'apartment.residents': 'من يسكن هنا',
