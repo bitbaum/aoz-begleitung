@@ -29,7 +29,11 @@ import {
   user,
 } from '@/lib/db'
 import { answerableOpportunityKinds } from '@/lib/inbox/waiting'
-import { optionalResidentIdInWorld, unitIdInWorld } from '@/lib/simulation/world'
+import {
+  opportunityWorldFilter,
+  optionalResidentIdInWorld,
+  unitIdInWorld,
+} from '@/lib/simulation/world'
 import { expiringFacts } from '@/lib/client-facts/renewals'
 import { mayReadFact } from '@/lib/client-facts/policy'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'
@@ -125,6 +129,7 @@ export const DIGEST_SECTIONS: DigestSection[] = [
             inArray(opportunity.kind, [...kinds]),
             gte(clientFoundListing.createdAt, new Date(now.getTime() - WEEK_MS)),
             optionalResidentIdInWorld(null, clientFoundListing.residentId),
+            opportunityWorldFilter(null),
           ),
         )
       return rows.length
@@ -147,6 +152,7 @@ export const DIGEST_SECTIONS: DigestSection[] = [
             eq(opportunity.status, 'DRAFT'),
             inArray(opportunity.kind, [...kinds]),
             gte(partnerListing.createdAt, new Date(now.getTime() - WEEK_MS)),
+            opportunityWorldFilter(null),
           ),
         )
       return rows.length

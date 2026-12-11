@@ -62,6 +62,8 @@ import {
 } from 'drizzle-orm/pg-core'
 // S4: read only inside lazy foreign-key builders. @see schema-community.ts
 import { directoryEntry } from './schema-community'
+// Standing chores: read only inside lazy foreign-key builders. @see schema-chores.ts
+import { choreOccurrence } from './schema-chores'
 
 // Prisma's `Bytes` -> Postgres bytea. drizzle-orm has no built-in bytea type.
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -900,6 +902,18 @@ export const householdTask = pgTable(
     rotationResidentIds: text()
       .array()
       .default(sql`ARRAY[]::TEXT[]`),
+    /**
+     * Standing task: how often it comes round (`lib/chores/engine/schedule.ts`
+     * Frequency, JSON). Null = no automatic turns; `scheduleHuman` stays as
+     * the old free text on rows that have it.
+     */
+    frequency: jsonb(),
+    /** People in the flat who do not take part in this task. Null = everyone does. */
+    excludedResidentIds: text().array(),
+    /** Days after the due date before an undone round counts as missed. Null = default. */
+    graceDays: integer(),
+    /** Deleting a task archives it: history stays, no new rounds. */
+    archivedAt: timestamp({ precision: 3, mode: 'date' }),
   },
   (table) => [
     index('HouseholdTask_housingUnitId_category_idx').using(
@@ -1013,6 +1027,17 @@ export const user = pgTable(
     siteAccess: siteAccess().default('ALL_UNITS').notNull(),
     /** A demo persona of the simulated world: signs in only at /demo, never receives mail. */
     isSimulated: boolean().default(false).notNull(),
+    // F4 staff profile, as clients see it on «Mein Team». Written by the staff
+    // member on their own /konto; nothing here is about a client.
+    /** A few sentences in their own words. */
+    bio: text(),
+    /** Languages they can talk in, as they write them («Deutsch», «Tigrinya»). */
+    languages: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** When and how to reach them («Mo–Do 9–12, Telefon …»). */
+    reachability: text(),
   },
   (table) => [
     index('User_code_idx').using('btree', table.code.asc().nullsLast()),
@@ -1037,6 +1062,8 @@ export const taskRequest = pgTable(
     status: taskRequestStatus().default('PENDING').notNull(),
     responseMessage: text(),
     completionId: text(),
+    /** The round a "Kannst du übernehmen?" is about; accepting moves it. */
+    occurrenceId: text(),
   },
   (table) => [
     index('TaskRequest_requestedResidentId_idx').using(
@@ -1069,6 +1096,13 @@ export const taskRequest = pgTable(
       columns: [table.completionId],
       foreignColumns: [taskCompletion.id],
       name: 'TaskRequest_completionId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.occurrenceId],
+      foreignColumns: [choreOccurrence.id],
+      name: 'TaskRequest_occurrenceId_fkey',
     })
       .onUpdate('cascade')
       .onDelete('set null'),
@@ -1134,32 +1168,49 @@ export const resident = pgTable(
       .$onUpdateFn(() => new Date())
       .notNull(),
     code: text().notNull(),
-    ageRange: ageRange().notNull(),
-    gender: gender().notNull(),
-    familyStatus: familyStatus().notNull(),
-    sleepSchedule: sleepSchedule().notNull(),
-    noiseTolerance: integer().notNull(),
-    cleanlinessPractice: integer().notNull(),
-    guestTolerance: integer().default(3).notNull(),
-    socialStyle: socialStyle().notNull(),
+    /*
+     * Compatibility and intake facts are NULLABLE: null means "noch nicht
+     * bekannt". An intake for a person nobody has met yet must not force a
+     * guess about a real person, and a column default is a guess too. The
+     * matcher treats null as unknown (neither penalty nor reward) and says how
+     * many factors were known. @see lib/compatibility/scoring.ts
+     */
+    ageRange: ageRange(),
+    gender: gender(),
+    familyStatus: familyStatus(),
+    sleepSchedule: sleepSchedule(),
+    noiseTolerance: integer(),
+    cleanlinessPractice: integer(),
+    guestTolerance: integer(),
+    socialStyle: socialStyle(),
     languages: text().array(),
-    conflictStyle: conflictStyle().default('COOPERATIVE').notNull(),
-    smokingStatus: smokingStatus().notNull(),
+    /**
+     * F4: what the client likes to do in free time — ActivityCategory values
+     * they ticked themselves on the agenda. Used only to suggest activities
+     * TO them («Für Sie passend, weil …»), never by staff to select people.
+     * Empty = not said, which the matcher treats as unknown, never as a minus.
+     */
+    interests: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    conflictStyle: conflictStyle(),
+    smokingStatus: smokingStatus(),
     dietaryNeeds: text().array(),
-    mobilityNeeds: mobilityNeed().notNull(),
-    medicalEquipment: boolean().default(false).notNull(),
-    petTolerance: boolean().default(true).notNull(),
-    sharedBathroom: boolean().default(true).notNull(),
-    sharedKitchen: boolean().default(true).notNull(),
-    privacyNeed: integer().notNull(),
-    choresContribution: integer().default(3).notNull(),
-    recyclingKnowledge: recyclingKnowledge().default('NONE').notNull(),
-    roomSharingStatus: roomSharingStatus().default('CAN_SHARE').notNull(),
-    hasNightDisturbances: boolean().default(false).notNull(),
-    needsQuietEnvironment: boolean().default(false).notNull(),
-    hasSleepEquipment: boolean().default(false).notNull(),
+    mobilityNeeds: mobilityNeed(),
+    medicalEquipment: boolean(),
+    petTolerance: boolean(),
+    sharedBathroom: boolean(),
+    sharedKitchen: boolean(),
+    privacyNeed: integer(),
+    choresContribution: integer(),
+    recyclingKnowledge: recyclingKnowledge(),
+    roomSharingStatus: roomSharingStatus(),
+    hasNightDisturbances: boolean(),
+    needsQuietEnvironment: boolean(),
+    hasSleepEquipment: boolean(),
     supportLevel: supportLevel().default('STANDARD').notNull(),
-    interpreterNeed: interpreterNeed().default('NONE').notNull(),
+    interpreterNeed: interpreterNeed(),
     roommatePreferences: text(),
     status: residentStatus().default('ACTIVE').notNull(),
     /**
@@ -1199,12 +1250,12 @@ export const resident = pgTable(
     medicalDocDate: timestamp({ precision: 3, mode: 'date' }),
     medicalDocNotes: text(),
     preferencesCompletedAt: timestamp({ precision: 3, mode: 'date' }),
-    cleanlinessExpectation: integer().default(3).notNull(),
-    chaosTolerance: integer().default(3).notNull(),
+    cleanlinessExpectation: integer(),
+    chaosTolerance: integer(),
     bio: text(),
     displayName: text(),
     profileVisibility: profileVisibility().default('ROOMMATES').notNull(),
-    livingSkillsSupport: livingSkillsSupport().default('INDEPENDENT').notNull(),
+    livingSkillsSupport: livingSkillsSupport(),
   },
   (table) => [
     index('Resident_ageRange_gender_idx').using(
@@ -2917,6 +2968,68 @@ export const clientHealthContact = pgTable(
   ],
 )
 
+/**
+ * F4: a client's own legal contacts — a lawyer, a legal advice office, a
+ * Rechtsberatung. Client-kept like `ClientHealthContact` and following every
+ * path it takes (review, queue, dossier, never an input to a decision).
+ *
+ * WHO to call, never WHAT about: there is deliberately no field for the case,
+ * the procedure or its stage. `note` is for practical things (opening hours,
+ * "ask for Frau X") and the form says so.
+ */
+export const clientLegalContact = pgTable(
+  'ClientLegalContact',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    residentId: text().notNull(),
+    name: text().notNull(),
+    organisation: text(),
+    /** What they are to the client — "Anwältin", "Rechtsberatung". Never the case. */
+    role: text().notNull(),
+    phone: text(),
+    email: text(),
+    note: text(),
+    status: clientFactStatus().default('PENDING').notNull(),
+    reviewedBy: text(),
+    reviewedAt: timestamp({ precision: 3, mode: 'date' }),
+    staffNote: text(),
+    /** Picked from the directory (LEGAL_AID). The free-text columns stay filled. */
+    directoryEntryId: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.directoryEntryId],
+      foreignColumns: [directoryEntry.id],
+      name: 'ClientLegalContact_directoryEntryId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    index('ClientLegalContact_residentId_idx').using('btree', table.residentId.asc().nullsLast()),
+    index('ClientLegalContact_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ClientLegalContact_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.reviewedBy],
+      foreignColumns: [user.id],
+      name: 'ClientLegalContact_reviewedBy_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
 export const clientPermit = pgTable(
   'ClientPermit',
   {
@@ -3128,3 +3241,6 @@ export * from './schema-community'
 
 // ── S6 marketplace ── (photos, reports)
 export * from './schema-marketplace'
+
+// Standing household tasks — rounds, pauses, change history. @see schema-chores.ts
+export * from './schema-chores'

@@ -26,6 +26,8 @@ interface DynamicFormFieldProps {
   onChange?: (next: FormFieldValue) => void
   disabled?: boolean
   aiTouched?: boolean
+  /** Resident facts: show "Noch nicht bekannt" instead of a config default. */
+  allowUnknown?: boolean
 }
 
 export function DynamicFormField({
@@ -34,6 +36,7 @@ export function DynamicFormField({
   onChange,
   disabled,
   aiTouched,
+  allowUnknown,
 }: DynamicFormFieldProps) {
   // Only used when the caller does not lift state. Seeded once, like the
   // `defaultValue` this replaced.
@@ -46,8 +49,13 @@ export function DynamicFormField({
   // Resolve the config default here so every input below receives a concrete
   // value to display, while the store keeps "unanswered" distinct from an
   // answer that happens to equal the default.
-  const shown = factorDisplayValue(factor, current)
-  const chrome = { disabled, aiTouched }
+  // With `allowUnknown` an unanswered fact stays unanswered on screen too: a
+  // pre-selected default would be submitted as an answer nobody gave.
+  const shown =
+    allowUnknown && factor.type !== 'text' && factor.type !== 'multi'
+      ? (current ?? null)
+      : factorDisplayValue(factor, current)
+  const chrome = { disabled, aiTouched, allowUnknown }
 
   switch (factor.type) {
     case 'text':
@@ -66,7 +74,7 @@ export function DynamicFormField({
       return (
         <BooleanField
           factor={factor}
-          value={shown as boolean}
+          value={shown as boolean | null}
           onChange={handleChange}
           {...chrome}
         />

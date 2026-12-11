@@ -24,13 +24,14 @@ import Link from 'next/link'
 import { Card } from '@/components/ui/Card'
 import { ProposePlaceForm } from '@/components/opportunities/ProposePlaceForm'
 import {
-  APPLICATION_STAGE_BADGES,
-  APPLICATION_STAGE_LABELS,
   OPPORTUNITY_KIND_LABELS,
+  STAFF_STAGE_BADGES,
+  STAFF_STAGE_LABELS,
   type ApplicationStageId,
   type OpportunityKindId,
 } from '@/lib/config/opportunities'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
+import { staffStage } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 
 /** Exactly the columns this card reads, so a caller cannot under-select. */
@@ -40,6 +41,8 @@ export interface ResidentThreadRow {
   opportunityId: string
   stage: ApplicationStageId
   createdBy: 'RESIDENT' | 'STAFF'
+  /** The client's answer to a staff proposal — decides «Vorgeschlagen». */
+  residentAnswer: string | null
   supportedByUserId: string | null
   createdAt: Date
   opportunity: {
@@ -91,8 +94,8 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
                     <p className="mt-1 font-medium text-ui-text">{thread.opportunity.title}</p>
                     <p className="text-sm text-ui-muted">{thread.opportunity.organisation}</p>
                   </div>
-                  <span className={APPLICATION_STAGE_BADGES[thread.stage]}>
-                    {APPLICATION_STAGE_LABELS[thread.stage]}
+                  <span className={STAFF_STAGE_BADGES[staffStage(thread)]}>
+                    {STAFF_STAGE_LABELS[staffStage(thread)]}
                   </span>
                 </div>
 

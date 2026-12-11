@@ -54,11 +54,11 @@ describe('PortalSidebar', () => {
     expect(overview?.closest('details')).toBeNull()
   })
 
-  it('does not list apartment, roommates, or account pages', () => {
+  it('does not list redirects or account pages', () => {
     const { container } = render(<PortalSidebar />)
 
-    expect(container.querySelector('a[href="/portal/apartment"]')).not.toBeInTheDocument()
-    expect(container.querySelector('a[href="/portal/roommates"]')).not.toBeInTheDocument()
+    expect(container.querySelector('a[href="/portal/events"]')).not.toBeInTheDocument()
+    expect(container.querySelector('a[href="/portal/activities"]')).not.toBeInTheDocument()
     expect(container.querySelector('a[href="/portal/profile"]')).not.toBeInTheDocument()
   })
 

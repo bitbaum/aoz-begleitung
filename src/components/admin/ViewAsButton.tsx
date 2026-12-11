@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
+import { startView } from '@/lib/auth/impersonation-client'
 
 interface ViewAsButtonProps {
   userId: string
@@ -23,25 +24,15 @@ export function ViewAsButton({ userId, name }: ViewAsButtonProps) {
   async function open() {
     setBusy(true)
     setError(null)
-    try {
-      const response = await fetch('/api/auth/impersonate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId }),
-      })
-      const data = (await response.json()) as { success: boolean; error?: string }
-      if (!response.ok || !data.success) {
-        setError(data.error ?? IMPERSONATION_LABELS.notPermitted)
-        setBusy(false)
-        return
-      }
-      // Hard navigation for the same reason the banner uses one: every server
-      // component cached for the old identity must be thrown away.
-      window.location.assign('/')
-    } catch {
-      setError(IMPERSONATION_LABELS.notPermitted)
+    const failure = await startView(userId)
+    if (failure) {
+      setError(failure)
       setBusy(false)
+      return
     }
+    // Hard navigation for the same reason the banner uses one: every server
+    // component cached for the old identity must be thrown away.
+    window.location.assign('/')
   }
 
   return (

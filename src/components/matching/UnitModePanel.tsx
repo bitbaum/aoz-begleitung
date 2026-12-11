@@ -1,3 +1,4 @@
+import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
 import Link from 'next/link'
 import type { MatchUnit, UnitMatch } from '@/lib/matching/types'
 import { AGE_RANGE_LABELS, LANGUAGE_LABELS, MATCHING_LABELS, getLabel } from '@/lib/constants'
@@ -93,8 +94,13 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`text-lg font-bold ${getScoreColorClass(match.fitScore)}`}>
-                    {match.fitScore}%
+                  <span className="flex flex-col items-end">
+                    <span className={`text-lg font-bold ${getScoreColorClass(match.fitScore)}`}>
+                      {match.fitScore}%
+                    </span>
+                    <span className="text-xs text-ui-muted">
+                      {knownFactorsLabel(match.apartmentFit)}
+                    </span>
                   </span>
                   <Link
                     href={`/matching?resident=${match.resident.id}`}

@@ -2,6 +2,7 @@
 
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { residentName } from '@/lib/utils/resident-name'
+import { PersonLink } from './PersonLink'
 
 /**
  * Replaces the old completion-count leaderboard.
@@ -65,7 +66,15 @@ export function ChoreBalanceSummary({ balances, currentResidentId }: ChoreBalanc
                 <div key={entry.residentId}>
                   <div className="flex items-baseline justify-between gap-3 mb-1">
                     <span className="text-sm font-medium text-ui-text truncate">
-                      {residentName(entry)}
+                      {currentResidentId ? (
+                        <PersonLink
+                          person={{ ...entry, id: entry.residentId }}
+                          viewerId={currentResidentId}
+                          className="text-ui-text hover:underline"
+                        />
+                      ) : (
+                        residentName(entry)
+                      )}
                       {entry.residentId === currentResidentId && (
                         <span className="eyebrow ms-2">{t('chores.balanceYou')}</span>
                       )}

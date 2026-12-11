@@ -31,3 +31,17 @@ export function formatRappen(rappen: number): string {
   const cents = (abs % 100).toString().padStart(2, '0')
   return `${sign}CHF ${francs}.${cents}`
 }
+
+/**
+ * Format Rappen as Swiss francs in the reader's locale — "CHF 0.50" in de-CH,
+ * "0,50 CHF" in fr-CH, Arabic-Indic digits in Arabic. For sentences a resident
+ * reads; formatRappen stays the fixed form for ledgers and exports.
+ */
+export function formatRappenIn(rappen: number, intlTag: string): string {
+  return new Intl.NumberFormat(intlTag, {
+    style: 'currency',
+    currency: 'CHF',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(rappen / 100)
+}

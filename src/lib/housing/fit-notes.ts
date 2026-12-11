@@ -21,13 +21,21 @@
  * with the people concerned, not a button offered by a count.
  */
 
-import { frictionBetween, type CleanlinessProfile } from '@/lib/compatibility/cleanliness'
+import {
+  frictionBetween,
+  knownCleanliness,
+  type CleanlinessProfile,
+} from '@/lib/compatibility/cleanliness'
 
-export interface FitNoteResident extends CleanlinessProfile {
-  sleepSchedule: string
-  smokingStatus: string
-  noiseTolerance: number
-  privacyNeed: number
+/** Null = "noch nicht bekannt": an unknown fact never produces a note. */
+export interface FitNoteResident {
+  sleepSchedule: string | null
+  smokingStatus: string | null
+  noiseTolerance: number | null
+  privacyNeed: number | null
+  cleanlinessPractice: number | null
+  cleanlinessExpectation: number | null
+  chaosTolerance: number | null
 }
 
 export interface FitNoteIncident {
@@ -59,7 +67,8 @@ export const INCIDENT_WINDOW_DAYS = 30
 
 const CONFLICT_CATEGORIES = new Set(['INTERPERSONAL', 'SAFETY'])
 
-function spread(values: number[]): number {
+function spread(all: Array<number | null>): number {
+  const values = all.filter((v): v is number => v !== null)
   return values.length === 0 ? 0 : Math.max(...values) - Math.min(...values)
 }
 
@@ -76,14 +85,17 @@ export function householdFitNotes(
       notes.push({ id: 'SLEEP_RHYTHMS' })
     }
 
-    const smokes = residents.some((r) => r.smokingStatus !== 'NON_SMOKER')
+    const smokes = residents.some(
+      (r) => r.smokingStatus !== null && r.smokingStatus !== 'NON_SMOKER',
+    )
     const doesNot = residents.some((r) => r.smokingStatus === 'NON_SMOKER')
     if (smokes && doesNot) notes.push({ id: 'SMOKING' })
 
     // Directional, as everywhere else: friction is one person's expectation
     // going unmet by another, not the distance between two numbers.
-    const cleanlinessFriction = residents.some((observer, i) =>
-      residents.some(
+    const known = residents.map(knownCleanliness).filter((p): p is CleanlinessProfile => p !== null)
+    const cleanlinessFriction = known.some((observer, i) =>
+      known.some(
         (other, j) =>
           i !== j && frictionBetween(observer, other).score < CLEANLINESS_FRICTION_WORTH_A_NOTE,
       ),

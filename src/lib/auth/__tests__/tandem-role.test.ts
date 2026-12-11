@@ -104,6 +104,7 @@ describe('the volunteer area cannot reach a client record', () => {
       /\bclientPermit\b/,
       /\bclientInsurance\b/,
       /\bclientHealthContact\b/,
+      /\bclientLegalContact\b/,
       /\bplacement\b/,
       /\bhousingUnit\b/,
     ]) {

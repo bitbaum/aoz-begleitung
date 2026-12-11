@@ -14,7 +14,7 @@
 
 import { z } from 'zod'
 
-import { CLIENT_FACT_STATUSES } from '@/lib/client-facts/policy'
+import { CLIENT_FACT_KINDS, CLIENT_FACT_STATUSES } from '@/lib/client-facts/policy'
 import { idSchema } from '@/lib/validation/schemas'
 
 /** An optional `<input type="date">` value, as a Date at UTC midnight. */
@@ -54,6 +54,24 @@ export const healthContactInputSchema = z.object({
 })
 export type HealthContactInput = z.infer<typeof healthContactInputSchema>
 
+/**
+ * F4: a legal contact. WHO, never the case: there is no field for it, and the
+ * note is short on purpose.
+ */
+export const legalContactInputSchema = z.object({
+  id: idSchema.optional(),
+  name: trimmed(120).min(1, 'Bitte den Namen angeben.'),
+  organisation: optionalText(120),
+  role: trimmed(80).min(1, 'Bitte angeben, worum es sich handelt (z. B. Anwältin).'),
+  phone: optionalText(40),
+  email: optionalText(120).refine(
+    (value) => value === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+    { message: 'Bitte eine gültige E-Mail-Adresse angeben.' },
+  ),
+  note: optionalText(300),
+})
+export type LegalContactInput = z.infer<typeof legalContactInputSchema>
+
 export const permitInputSchema = z.object({
   id: idSchema.optional(),
   type: z.enum(PERMIT_TYPES),
@@ -70,7 +88,7 @@ export type PermitInput = z.infer<typeof permitInputSchema>
 export const reviewInputSchema = z
   .object({
     id: idSchema,
-    kind: z.enum(['INSURANCE', 'HEALTH_CONTACT', 'PERMIT']),
+    kind: z.enum(CLIENT_FACT_KINDS),
     decision: z.enum(['CONFIRMED', 'REJECTED']),
     staffNote: optionalText(500),
   })

@@ -27,7 +27,15 @@
  */
 import { eq, inArray, sql, type SQL } from 'drizzle-orm'
 import { QueryBuilder, type PgColumn } from 'drizzle-orm/pg-core'
-import { db, housingUnit, opportunity, resident, tandemVolunteer, user } from '@/lib/db'
+import {
+  db,
+  housingUnit,
+  opportunity,
+  placementSpot,
+  resident,
+  tandemVolunteer,
+  user,
+} from '@/lib/db'
 
 // A standalone builder: these helpers only CONSTRUCT fragments and must not
 // touch the lazy db client (tests and `next build` run without DATABASE_URL).
@@ -212,6 +220,27 @@ export async function assertInWorld(
   }
   for (const id of refs.housingUnitIds ?? []) {
     if (id && !(await unitInWorld(viewer, id))) throw new WorldMismatchError()
+  }
+}
+
+/**
+ * For writes that name a spot (room/bed) next to a unit already asserted with
+ * `assertInWorld`: throw unless every named spot belongs to THAT unit. A spot
+ * has no world of its own, so membership is what keeps it in the world —
+ * without it a ticket for a real flat could point at a /demo room, or a spot
+ * could hang under another flat's parent. Null/empty ids are skipped.
+ */
+export async function assertSpotsOfUnit(
+  housingUnitId: string,
+  spotIds: readonly (string | null | undefined)[],
+): Promise<void> {
+  for (const id of spotIds) {
+    if (!id) continue
+    const row = await db.query.placementSpot.findFirst({
+      where: eq(placementSpot.id, id),
+      columns: { housingUnitId: true },
+    })
+    if (!row || row.housingUnitId !== housingUnitId) throw new WorldMismatchError()
   }
 }
 

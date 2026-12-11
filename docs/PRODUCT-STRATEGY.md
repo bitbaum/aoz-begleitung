@@ -2,7 +2,7 @@
 
 created_date: 2026-12-07
 last_modified_date: 2026-12-08
-last_modified_summary: 2026-12-08 — backlog marked with what shipped (B4–B15, B24–B27), deferrals with reasons (B16–B20, B23), and the owner's decisions (markets, found jobs, task mix, codes retired, demo, simulated world). Earlier: Added five client journeys (honest listings with task mix and trial check-ins, chosen support level, learning the portal, free things to do, a shared directory of organisations and professionals), the market decision (every institution of shared living after AOZ), and the plan phases for them. First version: Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
+last_modified_summary: 2026-12-08 (second) — B16 travel distance decided against (the town filter is enough); B23 treats every machine-assisted language the same; dogfooding findings of 2026-12-08 recorded as fixed (B29–B35). Earlier 2026-12-08 — backlog marked with what shipped (B4–B15, B24–B27), deferrals with reasons (B16–B20, B23), and the owner's decisions (markets, found jobs, task mix, codes retired, demo, simulated world). Earlier: Added five client journeys (honest listings with task mix and trial check-ins, chosen support level, learning the portal, free things to do, a shared directory of organisations and professionals), the market decision (every institution of shared living after AOZ), and the plan phases for them. First version: Measured state of production, user journeys for every person around a client, the value chain from client to taxpayer, a rebrand/repurpose audit with counts, the shared-package position, and a phased plan.
 
 Related: [Roadmap](ROADMAP.md) · [Pitch](AOZ-PITCH.md) · [Offerte](AOZ-OFFERTE.md) · [Integration research framework](INTEGRATION-RESEARCH-FRAMEWORK.md) · [Workflow readiness matrix](WORKFLOW-READINESS-MATRIX.md)
 
@@ -129,7 +129,7 @@ waits.
 | Client brings a listing ("Ich habe etwas gefunden") | **Missing** |
 | Coach is notified of interest | **Missing** (Eingang only, no email) |
 | Next step and practical facts | **Built** |
-| Distance / travel time from the person's unit | **Missing** (geo-kit, section 7) |
+| Distance / travel time from the person's unit | **Decided against** 2026-12-08 — the town filter is enough |
 
 **Should jobs and volunteering share one search?** Yes, for the client: a person
 looking for "something to do on Tuesdays" should not have to know in advance
@@ -341,8 +341,9 @@ language cafés, places that accept discount cards such as KulturLegi. The
 `Activity` table and event replies already exist (no activities have been entered
 yet). Supply comes through the same three doors as listings — staff, client-found
 and partner — plus curated links to the city's own calendars, never scraping.
-Filters: cost (free / under CHF 10 / with a discount card), distance from home
-(geo-kit), and language. *Why it matters to the operator:* participation and
+Filters: cost (free / under CHF 10 / with a discount card), town, and language
+(distance from home was decided against on 2026-12-08: the town filter is
+enough). *Why it matters to the operator:* participation and
 language practice outside the house, and fewer conflicts from having nothing to
 do. *Measure:* replies and attendance per month.
 
@@ -576,6 +577,37 @@ Limits that hold: no background job spends free-tier AI; AI never decides
 eligibility, placement or a permit route; before regular operation with real
 data, AI runs under a data-processing agreement or is switched off (roadmap).
 
+### 6.1 AI where it pays — the portal by life area (F4, 2026-12-08)
+
+The F4 portal stream added an agenda, «Wer hilft», legal contacts, profiles and
+a weekly Freizeit mail. Each was checked against one question: does AI make
+this better for the person, at a cost and a risk worth carrying? The answer is
+mostly no, and that is the design.
+
+Where it pays — always user-invoked, always reviewed by a person:
+
+- **An activity from a link.** No Freizeit source publishes a usable feed
+  (`docs/HANDOFF-F4.md` → Feed research), so offers arrive as links. Staff, or a
+  client via «Aktivität vorschlagen», paste one; the existing AI fill drafts
+  title, place, time and cost; a person reads and publishes. One paste saves
+  ten fields, and nothing is published unread.
+- **An offer in the reader's language.** Activity texts are written in German
+  by the source. The listing translation that already exists can serve them
+  the same way — on demand, cached, marked as machine translation.
+
+Where it does not, and why:
+
+- **Matching** («Für Sie passend, weil …»). Rules: weighted factors, unknown
+  never a minus, a stated reason on every suggestion (`src/lib/match/`). A
+  person must be able to read *why*, and a rule can say it; a model cannot be
+  held to it.
+- **The weekly mail.** A template over the rule results, in the reader's
+  language. No background job spends AI (section 6, limits).
+- **Feeds and imports.** None built; a scraper against a site that did not
+  offer a feed is a cost and a liability, not a feature.
+- **Health and legal contacts, permit dates.** Client-kept, never an input to
+  a decision, never sent to a model.
+
 ---
 
 ## 7. Shared packages — position
@@ -588,7 +620,7 @@ and `/changelog` are rendered by bip-kit from `docs/blog`, `docs/ROADMAP.md` and
 
 | Package | Decision | Why |
 |---|---|---|
-| **geo-kit** | **Adopt** | Distance and travel from a person's unit to a listing; municipality boundaries for aggregate reporting to the Auftraggeber |
+| **geo-kit** | **Later** | Municipality boundaries for aggregate reporting to the Auftraggeber. Not for distance or travel to a listing: decided against 2026-12-08 (the town filter is enough, and nothing needs to store where a client lives) |
 | writingkit | Later | Useful if partners or staff write longer texts (listings, blog); not a gap today |
 | paykit | No | The product never holds money; WG settle-up records debts, it does not move them |
 | speechkit | No | It measures how someone speaks; judging a client's speech conflicts with "no verdicts about people" |
@@ -631,8 +663,8 @@ verified locally first.
 
 - The directory (3.16): `DirectoryEntry`, kinds from the domain configuration,
   links from listings and client facts, free text kept until every row is linked.
-- Freizeit (3.15) on the existing `Activity` table, with cost and distance
-  filters (geo-kit).
+- Freizeit (3.15) on the existing `Activity` table, with cost, town and
+  language filters.
 - Learning the portal (3.14): first-run tour, digital-skills listings, peer
   helpers as a volunteering place.
 - Tandem (3.17): volunteer registration, vetting by the coordination, explainable
@@ -663,7 +695,7 @@ verified locally first.
 
 Already on the roadmap for 2027: hosting in Switzerland, AI under a
 data-processing agreement, CSV exchange with case-management systems, aggregate
-indicators for the Auftraggeber. Plus geo-kit for travel and reporting.
+indicators for the Auftraggeber. Plus geo-kit for municipality reporting.
 
 ### Phase 6 — The presentation kit
 
@@ -710,19 +742,36 @@ decided against (with the reason).
 | B13 | Freizeit catalogue (free and cheap things to do) | 3.15 | 2 | built 2026-12-08 (town, languages, discount cards, under-10 cost; clients suggest activities) |
 | B14 | First-run tour, digital-skills listings, peer helpers | 3.14 | 2 | built 2026-12-08 (first-run tour, DIGITAL activities; peer helpers run as a volunteering listing, no feature) |
 | B15 | Tandem: volunteer registration, vetting, pairing | 3.17 | 2 | built 2026-12-08 (public registration, vetting, explainable pairing, both say yes first) |
-| B16 | Travel distance from home to a listing (geo-kit) | 3.1, 3.15 | 2 | deferred — needs a geocoder and a privacy decision about storing where a client lives |
 | B17 | Operator preset file, register via i18n, fictional-preset ratchet | 5.3 | 3 | deferred — no second operator yet; AOZ comes first (see 9.3) |
 | B18 | Module switches; `isAozSurface()` replaced | 5.3 | 4 | deferred — follows B17 |
 | B19 | Swiss hosting, AI under a data-processing agreement, CSV exchange, aggregate export | 3.11 | 5 | deferred — needs an operator contract and budget; AI stays on free test access until then (privacy statement says so) |
 | B20 | Decks generated from this document | — | 6 | deferred — this document changes too often to freeze into decks yet |
-| B21 | Turkish in the portal (complete, machine-assisted, awaiting a speaker's review) | 3.14 | — | built 2026-12-07 |
+| B21 | Turkish in the portal (complete, machine-assisted) | 3.14 | — | built 2026-12-07 |
 | B22 | No mixed-language pages: portal text only through i18n, with a guard test | 3.14 | — | built 2026-12-07 |
-| B23 | Speaker review of Turkish, Tigrinya and Dari; finish Farsi/Dari, Tigrinya, Albanian, Somali | 3.14 | 2 | deferred — needs native speakers; Turkish shipped machine-assisted and is marked as such |
+| B23 | Machine-assisted languages: all treated the same — marked as machine-assisted in the language picker, reviewed opportunistically whenever a speaker is available; finish the incomplete ones | 3.14 | 2 | ongoing — no language waits for a review before it is offered, and none is reviewed first |
 | B24 | Login codes retired: team and clients get single-use claim links; a code is an internal record number only | 3.9 | — | built 2026-12-08 |
 | B25 | `/demo`: one invented person per role, opened by one access code (`DEMO_ACCESS_CODE`) | 5.4 | — | built 2026-12-08 |
 | B26 | Simulated world: invented flats, people and staff flagged `isSimulated`, excluded from every real list, count and mail, and the only world a demo persona sees | 5.4 | — | built 2026-12-08 |
 | B27 | Housing operations: transfers that finish, inspections with external inspectors, automatic move-out inspections | 3.5 | — | built 2026-12-08 |
 | B28 | Marketplace: sell own goods (max. CHF 500, never services), swap, photos, reach, search, reports, expiry | 3.15 | — | built 2026-12-08 |
+| B29 | Dogfooding 2026-12-08: invented (simulated) people and flats leaked into the scheduled email to real staff | 5.4 | — | fixed 2026-12-08 (second) |
+| B30 | Dogfooding 2026-12-08: intake forced staff to invent facts they did not have (required fields with no "not known") | 3.9 | — | fixed 2026-12-08 (second) |
+| B31 | Dogfooding 2026-12-08: a move that was started but not finished left a person with no flat in any list | 3.4, 3.10 | — | fixed 2026-12-08 (second) |
+| B32 | Dogfooding 2026-12-08: the sign-in page threw a hydration error on every load (a paragraph inside a paragraph); no favicon | 3.9 | — | fixed 2026-12-08 (second) |
+| B33 | Dogfooding 2026-12-08: the sign-in email mixed German and English | 3.9 | — | fixed 2026-12-08 (second) — every account email is German; the shared package's English-only mail text is noted upstream |
+| B34 | One filter bar for every list (search, chips, selects, active filters, clear all, count), working without JavaScript, with a guard test | 3.1, 3.15, 3.16 | — | built 2026-12-08 (second) |
+| B35 | CV as PDF in every script the clients write (Arabic right to left, Cyrillic, Ge'ez, Turkish letters) | 3.13 | — | built 2026-12-08 (second) |
+| B36 | Portal by life area: Zuhause, Gesundheit & Recht, Arbeit & Lernen, Freizeit & Leute, Anliegen, Mein Team; one tab set | 3.5, 3.15 | — | built 2026-12-08 (F4) |
+| B37 | «Wer hilft» per life area, one tap to a message addressed to that person | 3.9 | — | built 2026-12-08 (F4) |
+| B38 | Client-kept legal contacts (who, never the case), same path as health contacts | 3.3 | — | built 2026-12-08 (F4) |
+| B39 | One agenda: house events and activities in one chronological list; «Ich komme» / «Interesse» on activities | 3.15 | — | built 2026-12-08 (F4) |
+| B40 | Profiles: flat, housemates and neighbours («Alle in meiner Unterkunft» = the building), staff («Mein Team») | 3.5 | — | built 2026-12-08 (F4) |
+| B41 | «Mehr entdecken» Freizeit sources and a KulturLegi card | 3.15 | — | built 2026-12-08 (F4) |
+| B42 | Rules-based «Für Sie passend, weil …», client interests, weekly Freizeit mail | 3.15 | — | built 2026-12-08 (F4) |
+| B43 | Staff recommend an activity: «Empfohlen von <Name>» | 3.15 | — | built 2026-12-08 (F4) |
+| B44 | Ask GZ for an API key and AOZ for MAPS Agenda access; build an adapter only for a source that agrees | 3.15 | 2 | open — owner to request |
+| B45 | Activity texts translated on demand like listings (6.1) | 3.15 | 2 | open |
+| B46 | Freizeit sources as DirectoryEntry rows | 3.16 | 2 | open — optional |
 
 **Decisions recorded 2026-12-08 (the owner's):**
 
@@ -737,6 +786,11 @@ decided against (with the reason).
   set their password through a single-use claim link.
 - **Demo with personas behind an access code.** One shared code opens `/demo`;
   without it the page does not exist.
+- **No travel distance (B16 dropped).** The town filter on the board and in
+  Freizeit is enough; nothing needs to store where a client lives.
+- **Machine-assisted languages are all treated alike (B23).** Each is marked as
+  machine-assisted in the language picker and reviewed whenever a speaker
+  happens to be available; none is singled out or held back.
 - **The simulated world is flagged and excluded.** Invented rows never appear to
   real staff, in numbers or in mail, and a persona never sees or changes a real
   row. The address directory, listings and activities stay real and are

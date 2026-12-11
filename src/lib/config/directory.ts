@@ -140,6 +140,7 @@ export const HEALTH_CONTACT_KINDS: readonly DirectoryKindId[] = DIRECTORY_KINDS.
   (k) => k.group === 'HEALTH',
 ).map((k) => k.id)
 export const INSURANCE_KINDS: readonly DirectoryKindId[] = ['INSURER']
+export const LEGAL_CONTACT_KINDS: readonly DirectoryKindId[] = ['LEGAL_AID']
 
 export const CLIENT_VISIBLE_KINDS: readonly DirectoryKindId[] = DIRECTORY_KINDS.filter(
   (k) => k.publicToClients,

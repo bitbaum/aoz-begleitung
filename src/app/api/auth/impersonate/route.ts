@@ -12,6 +12,7 @@ import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getSharedSession, writeSessionCookie } from '@/lib/auth/shared/session'
 import { closeBorrowedSession, openBorrowedSession } from '@/lib/auth/shared/borrowed'
 import { readSessionScope } from '@/lib/auth/shared/identity'
+import { selectViewableColleagues } from '@/lib/auth/view-switcher'
 
 /**
  * Open and close a borrowed staff view. @see lib/auth/impersonation.ts
@@ -31,6 +32,35 @@ const TARGET_COLUMNS = {
   role: true,
   active: true,
 } as const
+
+/**
+ * GET — who could this person open a view as? Feeds the view switcher's
+ * colleague list. Same gate as POST (`users:manage`, no chaining); the list is
+ * filtered to the caller's own world and never includes volunteers.
+ */
+export async function GET() {
+  const currentUser = await getCurrentUser()
+  if (!currentUser) {
+    return NextResponse.json(
+      { success: false, error: ERROR_MESSAGES.AUTH_REQUIRED },
+      { status: 401 },
+    )
+  }
+  if (!hasPermission(currentUser, 'users:manage') || currentUser.impersonatorId) {
+    return NextResponse.json(
+      { success: false, error: IMPERSONATION_LABELS.notPermitted },
+      { status: 403 },
+    )
+  }
+  const rows = await db.query.user.findMany({
+    where: eq(userTable.active, true),
+    columns: { id: true, name: true, role: true, active: true, isSimulated: true },
+  })
+  return NextResponse.json({
+    success: true,
+    colleagues: selectViewableColleagues(rows, currentUser),
+  })
+}
 
 export async function POST(request: NextRequest) {
   const currentUser = await getCurrentUser()

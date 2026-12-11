@@ -209,6 +209,34 @@ export const CompatibilityGapSchema = enumFromKeys<string>(COMPATIBILITY_GAP_LAB
 // Scale validation (1-5)
 const scaleSchema = z.coerce.number().int().min(1).max(5)
 
+/**
+ * "Noch nicht bekannt": a blank answer (FormData '' arrives as undefined) is
+ * stored as null — unknown — never as a default.
+ */
+function unknownable<T extends z.ZodTypeAny>(schema: T) {
+  return schema
+    .optional()
+    .nullable()
+    .transform((value) => (value === undefined ? null : value) as z.output<T> | null)
+}
+
+/**
+ * A yes/no fact that may be unknown. `z.coerce.boolean` turns the string
+ * 'false' into true, and an unticked checkbox into a "no" nobody said, so:
+ * 'true'/'on' → true, 'false' → false, blank → null.
+ */
+export const knownBoolean = z.preprocess(
+  (value) =>
+    value === undefined || value === null || value === ''
+      ? null
+      : value === true || value === 'true' || value === 'on'
+        ? true
+        : value === false || value === 'false'
+          ? false
+          : value,
+  z.boolean().nullable(),
+)
+
 // =============================================================================
 // RESIDENT SCHEMAS
 // =============================================================================
@@ -237,42 +265,43 @@ export const ResidentInputSchema = z.object({
     .max(60)
     .optional()
     .transform((value) => (value ? value : null)),
-  ageRange: AgeRangeSchema,
-  gender: GenderSchema,
-  familyStatus: FamilyStatusSchema,
-  sleepSchedule: SleepScheduleSchema,
-  noiseTolerance: scaleSchema.default(3),
-  cleanlinessPractice: scaleSchema.default(3),
-  cleanlinessExpectation: scaleSchema.default(3),
-  chaosTolerance: scaleSchema.default(3),
-  // guestTolerance and conflictStyle were missing here while the form
-  // collected them, the database stored them and the matching algorithm
-  // weighted them — so zod stripped every answer and every resident was saved
-  // with the column default. The damage was invisible because "nobody
-  // answered" and "answered 3 / COOPERATIVE" look identical in the data, and
-  // it disabled the avoidant-vs-direct conflict check entirely: that clash
-  // cannot occur if everyone is COOPERATIVE.
-  guestTolerance: scaleSchema.default(3),
-  socialStyle: SocialStyleSchema,
-  conflictStyle: ConflictStyleSchema.default('COOPERATIVE' as ConflictStyle),
+  // Every intake fact may be "Noch nicht bekannt": blank → null, never a
+  // default. An intake for a person nobody has met yet must not force a guess
+  // about a real person; the matcher reads null as UNKNOWN.
+  ageRange: unknownable(AgeRangeSchema),
+  gender: unknownable(GenderSchema),
+  familyStatus: unknownable(FamilyStatusSchema),
+  sleepSchedule: unknownable(SleepScheduleSchema),
+  noiseTolerance: unknownable(scaleSchema),
+  cleanlinessPractice: unknownable(scaleSchema),
+  cleanlinessExpectation: unknownable(scaleSchema),
+  chaosTolerance: unknownable(scaleSchema),
+  // guestTolerance and conflictStyle were once missing here while the form
+  // collected them, so zod stripped every answer. They are listed, and like
+  // every other fact they stay null until somebody actually answers.
+  guestTolerance: unknownable(scaleSchema),
+  socialStyle: unknownable(SocialStyleSchema),
+  conflictStyle: unknownable(ConflictStyleSchema),
   languages: z.array(z.string()).default([]),
-  smokingStatus: SmokingStatusSchema,
+  smokingStatus: unknownable(SmokingStatusSchema),
   dietaryNeeds: z.array(z.string()).default([]),
-  mobilityNeeds: MobilityNeedSchema,
-  medicalEquipment: z.coerce.boolean().default(false),
-  petTolerance: z.coerce.boolean().default(true),
-  sharedBathroom: z.coerce.boolean().default(true),
-  sharedKitchen: z.coerce.boolean().default(true),
-  privacyNeed: scaleSchema.default(3),
-  choresContribution: scaleSchema.default(3),
-  recyclingKnowledge: RecyclingKnowledgeSchema.default('NONE' as RecyclingKnowledge),
-  roomSharingStatus: RoomSharingStatusSchema.default('CAN_SHARE' as RoomSharingStatus),
-  hasNightDisturbances: z.coerce.boolean().default(false),
-  needsQuietEnvironment: z.coerce.boolean().default(false),
-  hasSleepEquipment: z.coerce.boolean().default(false),
+  mobilityNeeds: unknownable(MobilityNeedSchema),
+  medicalEquipment: knownBoolean,
+  petTolerance: knownBoolean,
+  sharedBathroom: knownBoolean,
+  sharedKitchen: knownBoolean,
+  privacyNeed: unknownable(scaleSchema),
+  choresContribution: unknownable(scaleSchema),
+  recyclingKnowledge: unknownable(RecyclingKnowledgeSchema),
+  roomSharingStatus: unknownable(RoomSharingStatusSchema),
+  hasNightDisturbances: knownBoolean,
+  needsQuietEnvironment: knownBoolean,
+  hasSleepEquipment: knownBoolean,
+  // The service level drives the check-in rhythm: a staff decision with a
+  // documented default, not a fact about the person.
   supportLevel: SupportLevelSchema.default('STANDARD' as SupportLevel),
-  livingSkillsSupport: LivingSkillsSupportSchema.default('INDEPENDENT' as LivingSkillsSupport),
-  interpreterNeed: InterpreterNeedSchema.default('NONE' as InterpreterNeed),
+  livingSkillsSupport: unknownable(LivingSkillsSupportSchema),
+  interpreterNeed: unknownable(InterpreterNeedSchema),
   hasMedicalDocumentation: z.coerce.boolean().default(false),
   medicalDocType: MedicalDocTypeSchema.optional().nullable(),
   medicalDocDate: z
@@ -694,20 +723,23 @@ export const portalReportSchema = z.object({
   requestMediation: z.coerce.boolean().default(false),
 })
 
+/**
+ * The resident answers their own facts. Every one may stay «Noch nicht
+ * bekannt» (blank → null): a form that pre-filled unknown facts at neutral
+ * values used to store those guesses as answers the moment it was saved.
+ */
 export const portalPreferencesSchema = z.object({
-  sleepSchedule: SleepScheduleSchema,
-  noiseTolerance: scaleSchema,
-  cleanlinessPractice: scaleSchema,
-  // Neutral by default: a resident who has not yet answered these two should
-  // keep a neutral profile, not have their whole preferences form rejected.
-  cleanlinessExpectation: scaleSchema.default(3),
-  chaosTolerance: scaleSchema.default(3),
-  socialStyle: SocialStyleSchema,
-  privacyNeed: scaleSchema,
-  smokingStatus: SmokingStatusSchema,
-  petTolerance: z.coerce.boolean().default(false),
-  sharedBathroom: z.coerce.boolean().default(false),
-  sharedKitchen: z.coerce.boolean().default(false),
+  sleepSchedule: unknownable(SleepScheduleSchema),
+  noiseTolerance: unknownable(scaleSchema),
+  cleanlinessPractice: unknownable(scaleSchema),
+  cleanlinessExpectation: unknownable(scaleSchema),
+  chaosTolerance: unknownable(scaleSchema),
+  socialStyle: unknownable(SocialStyleSchema),
+  privacyNeed: unknownable(scaleSchema),
+  smokingStatus: unknownable(SmokingStatusSchema),
+  petTolerance: knownBoolean,
+  sharedBathroom: knownBoolean,
+  sharedKitchen: knownBoolean,
   languages: z.array(z.string()).default([]),
   dietaryNeeds: z.array(z.string()).default([]),
   preferredAgeRange: z.string().max(50).optional(),

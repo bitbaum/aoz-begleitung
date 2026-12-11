@@ -1,3 +1,4 @@
+import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
 import Link from 'next/link'
 import type { MatchResult, ResidentWithPlacement } from '@/lib/matching/types'
 
@@ -133,6 +134,8 @@ export function MatchResultsPanel({
                                 match.unit.placements.length,
                                 match.unit.totalBeds,
                               )}
+                          {' · '}
+                          {knownFactorsLabel(match.apartmentFit)}
                         </p>
                       </div>
                       {availableSpotId && !hasBlockingConflicts ? (

@@ -47,6 +47,16 @@ export interface PendingTransferRequest {
   daysSinceCreated: number
 }
 
+/** «Umzug nicht abgeschlossen» — moved out, never moved in. */
+export interface UnfinishedMove {
+  residentId: string
+  name: string
+  /** The flat they left; null if unknown. */
+  unitCode: string | null
+  /** Days since that placement ended; null if it has no end date. */
+  daysSince: number | null
+}
+
 export interface ProposalAwaitingStaff {
   id: string
   title: string

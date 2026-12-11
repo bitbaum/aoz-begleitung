@@ -53,11 +53,12 @@ describe('/api/auth/claim', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('greets the person while the link is open', async () => {
-    mockPeek.mockResolvedValue({ name: 'Simon Binder' })
+    mockPeek.mockResolvedValue({ name: 'Simon Binder', email: 'simon@example.ch' })
     const { GET } = await import('../claim/route')
     const res = await GET(req('/api/auth/claim?token=tok'))
     expect(res.status).toBe(200)
-    expect((await res.json()).data.name).toBe('Simon Binder')
+    // The invited address comes along, so the form can fill it in.
+    expect((await res.json()).data).toEqual({ name: 'Simon Binder', email: 'simon@example.ch' })
   })
 
   it('answers 410 for unknown, used, revoked or expired links', async () => {

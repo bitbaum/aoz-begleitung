@@ -16,13 +16,18 @@ import { activeItemHref, isRouteActive } from '@/components/layout/AdminHeader'
 import { APP_LABELS, UI_LABELS } from '@/lib/constants/labels'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { STAFF_VIEW_LABELS, ViewSwitcher } from '@/components/layout/ViewSwitcher'
+import type { ViewSwitcherAccess } from '@/lib/auth/view-switcher'
 
 export function MobileNav({
   groups = MEGAMENU_GROUPS,
   systemLinks = SYSTEM_LINKS,
+  viewAccess,
 }: {
   groups?: MegaMenuGroup[]
   systemLinks?: NavItem[]
+  /** Which views this account can switch between. @see lib/auth/view-switcher.ts */
+  viewAccess?: ViewSwitcherAccess
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
@@ -136,6 +141,15 @@ export function MobileNav({
                 badge={group.badge}
               />
             ),
+          )}
+          {viewAccess && (
+            <div className="mt-3 -mx-3 border-t border-ui-border">
+              <ViewSwitcher
+                access={viewAccess}
+                viewLabels={STAFF_VIEW_LABELS}
+                onNavigate={handleClose}
+              />
+            </div>
           )}
           <div className="mt-3 pt-3 border-t border-ui-border">
             {systemLinks.map((item) => (

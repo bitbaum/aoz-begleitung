@@ -12,7 +12,7 @@ import {
   portalTabItems,
   type PortalNavBadges,
 } from '@/lib/config/navigation'
-import { isPortalPathActive, portalNavMessageKey } from '@/lib/utils/portal-nav'
+import { isPortalPathActive, isPortalTabActive, portalTabMessageKey } from '@/lib/utils/portal-nav'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { PortalNavAccordion } from './PortalSidebar'
 
@@ -61,7 +61,7 @@ export function PortalTabBar({
 
   const tabItems = portalTabItems({ placed })
   const MoreIcon = NAV_ICONS.more
-  const onTabPage = tabItems.some((item) => isPortalPathActive(pathname, item.href))
+  const onTabPage = tabItems.some((item) => isPortalTabActive(pathname, item))
   const onAccountPage = portalAccountItems().some((item) => isPortalPathActive(pathname, item.href))
   const moreActive = moreOpen || (!onTabPage && !onAccountPage)
   // Whatever is waiting behind «Mehr» — the tab items carry their own count.
@@ -102,7 +102,7 @@ export function PortalTabBar({
       <nav className="tab-bar lg:hidden" aria-label={t('nav.mainNavigation')}>
         {tabItems.map((item) => {
           const Icon = NAV_ICONS[item.icon]
-          const active = isPortalPathActive(pathname, item.href)
+          const active = isPortalTabActive(pathname, item)
           return (
             <Link
               key={item.href}
@@ -118,7 +118,7 @@ export function PortalTabBar({
                   </span>
                 )}
               </span>
-              <span>{t(portalNavMessageKey(item))}</span>
+              <span>{t(portalTabMessageKey(item))}</span>
             </Link>
           )
         })}

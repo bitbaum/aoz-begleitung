@@ -11,6 +11,7 @@
 import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import { boardResetSteps, simulateBoard } from './board'
 import { careerResetSteps, simulateCareerInWorld } from './career'
+import { choresResetSteps, simulateChores } from './chores'
 import { communityResetSteps, simulateCommunity } from './community'
 import type {
   SimulationContext,
@@ -85,6 +86,17 @@ export const SIMULATION_MODULES: SimulationModule[] = [
     },
   },
   { name: 'marketplace', run: simulateMarketplace },
+  {
+    // Standing tasks with fair turns: rhythms, rounds, one person away, one swap.
+    name: 'chores',
+    run: async (ctx) => {
+      const result = await simulateChores(ctx)
+      ctx.log(
+        `chores: ${result.tasks} rhythms, ${result.rounds} past rounds, ` +
+          `${result.pauses} away, ${result.swaps} swap`,
+      )
+    },
+  },
 ]
 
 /**
@@ -101,6 +113,7 @@ export const SIMULATION_STREAM_RESETS: {
   { name: 'housing-ops', steps: housingOpsResetSteps },
   { name: 'community', steps: communityResetSteps },
   { name: 'platform', steps: platformResetSteps },
+  { name: 'chores', steps: choresResetSteps },
 ]
 
 /**

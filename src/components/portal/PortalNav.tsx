@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowRightLeft, ChevronDown, LogOut, User } from 'lucide-react'
+import { ChevronDown, LogOut, User } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { NAV_ICONS, portalAccountItems } from '@/lib/config/navigation'
 import { BRAND } from '@/lib/config/brand'
@@ -11,9 +11,12 @@ import { portalNavMessageKey } from '@/lib/utils/portal-nav'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import { useDismissable } from '@/lib/hooks/useDismissable'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { ViewSwitcher } from '@/components/layout/ViewSwitcher'
+import type { ViewSwitcherAccess } from '@/lib/auth/view-switcher'
 
 interface PortalNavProps {
-  hasStaffAccess?: boolean
+  /** Which views this account can switch between. @see lib/auth/view-switcher.ts */
+  viewAccess?: ViewSwitcherAccess
 }
 
 /**
@@ -22,7 +25,7 @@ interface PortalNavProps {
  * Destinations live in the left sidebar (desktop) and the tab bar (phone).
  * This bar is identity — who you are, which language you read, how you leave.
  */
-export function PortalNav({ hasStaffAccess }: PortalNavProps) {
+export function PortalNav({ viewAccess }: PortalNavProps) {
   const t = useT()
 
   return (
@@ -37,13 +40,13 @@ export function PortalNav({ hasStaffAccess }: PortalNavProps) {
       <div className="flex items-center gap-1 sm:gap-2 min-w-0">
         <LanguageSwitcher variant="compact" />
         <ThemeToggle />
-        <AccountMenu hasStaffAccess={hasStaffAccess} label={t('nav.accountMenu')} />
+        <AccountMenu viewAccess={viewAccess} label={t('nav.accountMenu')} />
       </div>
     </div>
   )
 }
 
-function AccountMenu({ hasStaffAccess, label }: { hasStaffAccess?: boolean; label: string }) {
+function AccountMenu({ viewAccess, label }: { viewAccess?: ViewSwitcherAccess; label: string }) {
   const t = useT()
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -66,7 +69,19 @@ function AccountMenu({ hasStaffAccess, label }: { hasStaffAccess?: boolean; labe
       </button>
 
       {isOpen && (
-        <div className="absolute end-0 mt-2 w-56 overlay-panel py-1 z-50">
+        <div className="absolute end-0 mt-2 w-64 max-w-[calc(100vw-1rem)] overlay-panel py-1 z-50">
+          {viewAccess && (
+            <ViewSwitcher
+              access={viewAccess}
+              viewLabels={{
+                heading: t('nav.views'),
+                staff: t('nav.viewStaff'),
+                portal: t(BRAND.portalTitleKey),
+                current: t('nav.viewCurrent'),
+              }}
+              onNavigate={() => setIsOpen(false)}
+            />
+          )}
           {accountItems.map((item) => {
             const Icon = NAV_ICONS[item.icon]
             return (
@@ -82,17 +97,6 @@ function AccountMenu({ hasStaffAccess, label }: { hasStaffAccess?: boolean; labe
               </Link>
             )
           })}
-
-          {hasStaffAccess && (
-            <Link
-              href="/"
-              onClick={() => setIsOpen(false)}
-              className="w-full px-4 py-3 text-start text-sm text-brand-primary hover:bg-brand-primary/10 flex items-center gap-2 min-h-[44px]"
-            >
-              <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
-              {t('nav.switchToAdmin')}
-            </Link>
-          )}
 
           <form action="/api/portal/logout" method="POST">
             <button

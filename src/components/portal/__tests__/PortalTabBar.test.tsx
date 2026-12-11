@@ -5,6 +5,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { PortalTabBar } from '../PortalTabBar'
 import { PORTAL_SIDEBAR_GROUPS, portalSidebarItems, portalTabItems } from '@/lib/config/navigation'
 import { PORTAL_LABELS } from '@/lib/constants/labels'
+import { isPortalTabActive } from '@/lib/utils/portal-nav'
 
 let mockPathname = '/portal'
 
@@ -80,8 +81,10 @@ describe('PortalTabBar', () => {
 
   it('marks "Mehr" when the open page lives in the sheet', () => {
     const tabs = portalTabItems()
+    // A page no tab stands for: not a tab itself, and not inside the life
+    // area a group tab («Zuhause») keeps lit.
     const sheetPage = portalSidebarItems().find(
-      (item) => !tabs.some((tab) => tab.href === item.href),
+      (item) => !tabs.some((tab) => isPortalTabActive(item.href, tab)),
     )
     if (!sheetPage) return
     mockPathname = sheetPage.href
@@ -147,8 +150,9 @@ describe('PortalTabBar', () => {
     const sheet = screen.getByRole('dialog')
 
     expect(sheet.querySelector('a[href="/portal/profile"]')).not.toBeInTheDocument()
-    expect(sheet.querySelector('a[href="/portal/apartment"]')).not.toBeInTheDocument()
-    expect(sheet.querySelector('a[href="/portal/roommates"]')).not.toBeInTheDocument()
+    // Old addresses that only redirect into the agenda.
+    expect(sheet.querySelector('a[href="/portal/events"]')).not.toBeInTheDocument()
+    expect(sheet.querySelector('a[href="/portal/activities"]')).not.toBeInTheDocument()
   })
 
   it('groups the sheet under collapsible headings', () => {

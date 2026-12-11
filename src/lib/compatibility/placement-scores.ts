@@ -31,10 +31,16 @@ export function calculateAverageScores(
   })
 
   return {
-    compatibilityScore: Math.round(scores.reduce((a, s) => a + s.overall, 0) / scores.length),
-    lifestyleScore: Math.round(scores.reduce((a, s) => a + s.lifestyle, 0) / scores.length),
-    socialScore: Math.round(scores.reduce((a, s) => a + s.social, 0) / scores.length),
-    practicalScore: Math.round(scores.reduce((a, s) => a + s.practical, 0) / scores.length),
+    compatibilityScore: meanOfKnown(scores.map((s) => s.overall)),
+    lifestyleScore: meanOfKnown(scores.map((s) => s.lifestyle)),
+    socialScore: meanOfKnown(scores.map((s) => s.social)),
+    practicalScore: meanOfKnown(scores.map((s) => s.practical)),
     riskScore: Math.round(scores.reduce((a, s) => a + s.risk, 0) / scores.length),
   }
+}
+
+/** Mean of the known scores; null when none is known (never a stand-in number). */
+function meanOfKnown(values: Array<number | null>): number | null {
+  const known = values.filter((v): v is number => v !== null)
+  return known.length ? Math.round(known.reduce((a, v) => a + v, 0) / known.length) : null
 }

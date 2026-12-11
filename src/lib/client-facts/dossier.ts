@@ -19,7 +19,13 @@
 
 import { desc, eq } from 'drizzle-orm'
 
-import { clientHealthContact, clientInsurance, clientPermit, db } from '@/lib/db'
+import {
+  clientHealthContact,
+  clientInsurance,
+  clientLegalContact,
+  clientPermit,
+  db,
+} from '@/lib/db'
 
 import { mayReadFact, type FactViewer } from './policy'
 
@@ -42,6 +48,16 @@ export interface DossierHealthContact {
   status: string
 }
 
+export interface DossierLegalContact {
+  id: string
+  name: string
+  organisation: string | null
+  role: string
+  phone: string | null
+  email: string | null
+  status: string
+}
+
 export interface DossierPermit {
   id: string
   type: string
@@ -53,6 +69,7 @@ export interface ClientFactsForDossier {
   /** Null means "you may not see this kind", which is not the same as "empty". */
   insurances: DossierInsurance[] | null
   contacts: DossierHealthContact[] | null
+  legalContacts: DossierLegalContact[] | null
   permit: DossierPermit | null
   /** False when the viewer may read no kind at all — render nothing. */
   anyVisible: boolean
@@ -72,9 +89,10 @@ export async function clientFactsForDossier(
 ): Promise<ClientFactsForDossier> {
   const mayInsurance = mayReadFact('INSURANCE', viewer)
   const mayContacts = mayReadFact('HEALTH_CONTACT', viewer)
+  const mayLegal = mayReadFact('LEGAL_CONTACT', viewer)
   const mayPermit = mayReadFact('PERMIT', viewer)
 
-  const [insurances, contacts, permit] = await Promise.all([
+  const [insurances, contacts, legalContacts, permit] = await Promise.all([
     mayInsurance
       ? db.query.clientInsurance.findMany({
           where: eq(clientInsurance.residentId, residentId),
@@ -104,6 +122,21 @@ export async function clientFactsForDossier(
           orderBy: [desc(clientHealthContact.createdAt)],
         })
       : Promise.resolve(null),
+    mayLegal
+      ? db.query.clientLegalContact.findMany({
+          where: eq(clientLegalContact.residentId, residentId),
+          columns: {
+            id: true,
+            name: true,
+            organisation: true,
+            role: true,
+            phone: true,
+            email: true,
+            status: true,
+          },
+          orderBy: [desc(clientLegalContact.createdAt)],
+        })
+      : Promise.resolve(null),
     mayPermit
       ? db.query.clientPermit.findFirst({
           where: eq(clientPermit.residentId, residentId),
@@ -115,7 +148,8 @@ export async function clientFactsForDossier(
   return {
     insurances,
     contacts,
+    legalContacts,
     permit: permit ?? null,
-    anyVisible: mayInsurance || mayContacts || mayPermit,
+    anyVisible: mayInsurance || mayContacts || mayLegal || mayPermit,
   }
 }

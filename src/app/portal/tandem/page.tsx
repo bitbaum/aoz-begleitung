@@ -3,6 +3,7 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/ui/Page'
 import { MeetingLogForm, TandemRequestForm } from '@/components/tandem/TandemForms'
+import { TandemThread } from '@/components/tandem/TandemThread'
 import { answerTandemForm, endOwnTandemForm, withdrawTandemRequestForm } from '@/lib/actions/tandem'
 import {
   COMMUNITY_LANGUAGES,
@@ -17,6 +18,13 @@ import { tandemOfferLabel, tandemSlotLabel } from '@/lib/i18n/community-labels'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { formatDate } from '@/lib/utils/formatting'
 import { LOCALES } from '@/lib/i18n/locales'
+import { unreadCountFor, type MessageParty } from '@/lib/messaging/thread'
+import {
+  clientViewer,
+  loadTandemMessages,
+  markTandemThreadRead,
+  openThread,
+} from '@/lib/tandem/messages'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,6 +69,24 @@ export default async function PortalTandemPage() {
   ])
   const active = tandems.filter((row) => row.status === 'ACTIVE')
   const proposed = tandems.filter((row) => row.status === 'PROPOSED')
+
+  // The pair thread of each ACTIVE tandem. `openThread` re-checks membership,
+  // status and world; opening the page is reading it, so the other member's
+  // messages are marked read after the "new" count is taken.
+  const self: MessageParty = { kind: 'resident', residentId: me.id }
+  const viewer = await clientViewer(me.id)
+  const threads = new Map(
+    await Promise.all(
+      active.map(async (row) => {
+        const opened = viewer ? await openThread(row.id, viewer) : null
+        if (!opened) return [row.id, null] as const
+        const messages = await loadTandemMessages(row.id)
+        const unread = unreadCountFor(messages, self)
+        if (unread > 0) await markTandemThreadRead(row.id, self)
+        return [row.id, { subject: opened.subject, messages, unread }] as const
+      }),
+    ),
+  )
   const meetingErrors = {
     EMPTY: t('tandem.errorNoteEmpty'),
     TOO_LONG: t('tandem.errorNoteLong'),
@@ -98,6 +124,9 @@ export default async function PortalTandemPage() {
                 </li>
               ))}
             </ul>
+          ) : null}
+          {threads.get(row.id) ? (
+            <TandemThreadSection t={t} intl={intl} self={self} thread={threads.get(row.id)!} />
           ) : null}
           <MeetingLogForm
             tandemId={row.id}
@@ -203,6 +232,52 @@ export default async function PortalTandemPage() {
           />
         </section>
       ) : null}
+    </div>
+  )
+}
+
+function TandemThreadSection({
+  t,
+  intl,
+  self,
+  thread,
+}: {
+  t: Translator
+  intl: string
+  self: MessageParty
+  thread: {
+    subject: { id: string; clientName: string; volunteerName: string }
+    messages: Awaited<ReturnType<typeof loadTandemMessages>>
+    unread: number
+  }
+}) {
+  return (
+    <div className="space-y-2 border-t border-ui-border pt-3">
+      <h3 className="font-semibold text-ui-text flex items-center gap-2">
+        {t('tandem.threadTitle')}
+        {thread.unread > 0 ? (
+          <span className="chip-neutral numeric">
+            {thread.unread} {t('messages.unread')}
+          </span>
+        ) : null}
+      </h3>
+      <p className="text-xs text-ui-muted">{t('tandem.threadHint')}</p>
+      <TandemThread
+        tandemId={thread.subject.id}
+        initialMessages={thread.messages}
+        self={self}
+        side="CLIENT"
+        names={{ client: thread.subject.clientName, volunteer: thread.subject.volunteerName }}
+        intlTag={intl}
+        labels={{
+          empty: t('tandem.threadEmpty'),
+          placeholder: t('messages.placeholder'),
+          send: t('messages.send'),
+          sending: t('messages.sending'),
+          sendFailed: t('messages.sendFailed'),
+          you: t('messages.you'),
+        }}
+      />
     </div>
   )
 }

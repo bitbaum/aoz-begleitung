@@ -21,13 +21,30 @@ const SOURCE_KEYS: Record<(typeof OFFICIAL_PERMIT_SOURCES)[number]['id'], Messag
  * your team before you start. The official pages are one tap away.
  * @see lib/config/work-permits.ts
  */
-export function EligibilityNote({ t, label }: { t: Translator; label: EligibilityLabelId }) {
+export function EligibilityNote({
+  t,
+  label,
+  statement = null,
+}: {
+  t: Translator
+  label: EligibilityLabelId
+  /**
+   * The listing's own permit sentence, shown INSTEAD of the label when the
+   * reader has not chosen a letter — one statement per card, never two
+   * near-identical badges, and the "ask your team" line once.
+   */
+  statement?: { text: string; className: string } | null
+}) {
   return (
     <div className="mt-3 space-y-1">
       <p>
-        <span className={ELIGIBILITY_TONE_CHIPS[ELIGIBILITY_TONE[label]]}>
-          {eligibilityText(t, label)}
-        </span>
+        {statement ? (
+          <span className={statement.className}>{statement.text}</span>
+        ) : (
+          <span className={ELIGIBILITY_TONE_CHIPS[ELIGIBILITY_TONE[label]]}>
+            {eligibilityText(t, label)}
+          </span>
+        )}
       </p>
       <p className="text-xs text-ui-muted">{t('board.checkFirst')}</p>
       <details className="text-xs text-ui-muted">

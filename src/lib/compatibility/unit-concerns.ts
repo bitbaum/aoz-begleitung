@@ -10,11 +10,12 @@
 
 import { PLACEMENT_CONCERN_LABELS } from '@/lib/constants'
 
+/** Null = "noch nicht bekannt": an unknown need raises no concern. */
 interface ResidentFitInput {
-  mobilityNeeds: string
-  smokingStatus: string
-  sharedKitchen?: boolean
-  sharedBathroom?: boolean
+  mobilityNeeds: string | null
+  smokingStatus: string | null
+  sharedKitchen?: boolean | null
+  sharedBathroom?: boolean | null
 }
 
 interface UnitFitInput {
@@ -59,7 +60,11 @@ export function getUnitFitConcerns(
     concerns.push(PLACEMENT_CONCERN_LABELS.groundFloorRequired)
     hasBlockingIssue = true
   }
-  if (resident.smokingStatus !== 'NON_SMOKER' && !unit.smokingAllowed) {
+  if (
+    resident.smokingStatus !== null &&
+    resident.smokingStatus !== 'NON_SMOKER' &&
+    !unit.smokingAllowed
+  ) {
     concerns.push(PLACEMENT_CONCERN_LABELS.smokerInNonSmokingUnit)
   }
 

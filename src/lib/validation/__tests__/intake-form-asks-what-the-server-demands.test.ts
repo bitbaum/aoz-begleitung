@@ -60,10 +60,11 @@ describe('the intake form asks for everything the server demands', () => {
     ).toEqual([])
   })
 
-  it('still counts socialStyle as mandatory — the guard needs something to guard', () => {
-    // Were socialStyle given a default in some later refactor, the test above
-    // would pass while asserting nothing. This pins that it is still demanded.
-    expect(mandatoryKeys()).toContain('socialStyle')
+  it('demands nothing but what a person nobody has met can give', () => {
+    // 2026-12-08: every compatibility fact is optional ("Noch nicht bekannt",
+    // stored as null). The test above now guards an empty set — this pins
+    // that it IS empty, so a fact made mandatory again fails here first.
+    expect(mandatoryKeys()).toEqual([])
     expect(isEssentialFactor(RESIDENT_FACTORS.socialStyle)).toBe(true)
   })
 

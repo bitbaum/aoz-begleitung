@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { DateInput } from '@/components/ui/DateInput'
@@ -198,12 +199,19 @@ export default async function TandemsPage() {
                     : `Vorgeschlagen · Klient*in ${row.clientAgreedAt ? 'Ja' : 'offen'} · Freiwillige*r ${row.volunteerAgreedAt ? 'Ja' : 'offen'}`}
                 </p>
               </div>
-              <form action={endTandemAsCoordinatorForm}>
-                <input type="hidden" name="tandemId" value={row.id} />
-                <button type="submit" className="btn btn-ghost">
-                  Beenden
-                </button>
-              </form>
+              <div className="flex flex-wrap items-center gap-2">
+                {row.status === 'ACTIVE' ? (
+                  <Link href={`/tandems/${row.id}/nachrichten`} className="btn btn-outline">
+                    Nachrichten einsehen
+                  </Link>
+                ) : null}
+                <form action={endTandemAsCoordinatorForm}>
+                  <input type="hidden" name="tandemId" value={row.id} />
+                  <button type="submit" className="btn btn-ghost">
+                    Beenden
+                  </button>
+                </form>
+              </div>
             </div>
           ))
         )}

@@ -23,14 +23,21 @@ import { TextBox } from '@/components/ui/TextBox'
 export function MessageThreadView({
   threadId,
   initialMessages,
+  initialBody = '',
 }: {
   threadId: string
   initialMessages: MessageRow[]
+  /**
+   * Text the compose box opens with. The thread is one per resident, so a
+   * person cannot be chosen as recipient; «Wer hilft» addresses the message
+   * instead («An <Name>: ») and the team reads who it is for.
+   */
+  initialBody?: string
 }) {
   const t = useT()
   const locale = useLocale()
   const [messages, setMessages] = useState(() => mergeMessageRows(threadId, [], initialMessages))
-  const [body, setBody] = useState('')
+  const [body, setBody] = useState(initialBody)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
   const endRef = useRef<HTMLLIElement>(null)

@@ -166,7 +166,7 @@ describe('the mobile tab bar', () => {
     for (const group of groups) {
       if (seen[seen.length - 1] !== group) seen.push(group)
     }
-    expect(seen).toEqual(['living', 'community', 'concerns', 'integration'])
+    expect(seen).toEqual(['living', 'health', 'integration', 'community', 'concerns', 'team'])
   })
 })
 

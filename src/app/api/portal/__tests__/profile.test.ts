@@ -25,6 +25,11 @@ vi.mock('@/lib/portal-auth', async () => ({
 // The photo route asks whether the viewer is staff before it asks anything
 // else. Default: nobody is, so the resident-facing cases are unaffected.
 const mockGetCurrentUser = vi.fn().mockResolvedValue(null)
+// Flat and building now come from one helper (`residentRelation`).
+const mockRelation = vi.fn()
+vi.mock('@/lib/privacy/resident-relation', async () => ({
+  residentRelation: (...args: unknown[]) => mockRelation(...args),
+}))
 vi.mock('@/lib/auth', async () => ({
   getCurrentUser: () => mockGetCurrentUser(),
 }))
@@ -251,7 +256,7 @@ describe('GET /api/portal/residents/[id]/photo', () => {
     const response = await get('emil')
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(mockPlacementFindFirst).not.toHaveBeenCalled()
+    expect(mockRelation).not.toHaveBeenCalled()
   })
 
   it('serves the photo to staff, whatever the resident chose', async () => {
@@ -266,23 +271,32 @@ describe('GET /api/portal/residents/[id]/photo', () => {
 
     expect(response.status).toBe(200)
     // Staff never need a shared-unit lookup — they are not a flatmate.
-    expect(mockPlacementFindFirst).not.toHaveBeenCalled()
+    expect(mockRelation).not.toHaveBeenCalled()
   })
 
   it('404s for a roommate when the resident chose PRIVATE', async () => {
     mockResidentFindFirst.mockResolvedValue({ id: 'hana', profileVisibility: 'PRIVATE' })
-    mockPlacementFindFirst.mockResolvedValue({ id: 'placement-1' })
+    mockRelation.mockResolvedValue({ sharesUnit: true, sharesBuilding: true })
     mockPhotoFindFirst.mockResolvedValue(PHOTO)
 
     expect((await get('hana')).status).toBe(404)
   })
 
-  it('serves a resident of another unit when the setting is RESIDENTS', async () => {
+  it('serves someone from another flat in the same building when the setting is RESIDENTS', async () => {
     mockResidentFindFirst.mockResolvedValue({ id: 'hana', profileVisibility: 'RESIDENTS' })
-    mockPlacementFindFirst.mockResolvedValue(null)
+    mockRelation.mockResolvedValue({ sharesUnit: false, sharesBuilding: true })
     mockPhotoFindFirst.mockResolvedValue(PHOTO)
 
     expect((await get('hana')).status).toBe(200)
+  })
+
+  it('404s for another building even when the setting is RESIDENTS («Alle in meiner Unterkunft»)', async () => {
+    mockResidentFindFirst.mockResolvedValue({ id: 'hana', profileVisibility: 'RESIDENTS' })
+    mockRelation.mockResolvedValue({ sharesUnit: false, sharesBuilding: false })
+    mockPhotoFindFirst.mockResolvedValue(PHOTO)
+
+    expect((await get('hana')).status).toBe(404)
+    expect(mockPhotoFindFirst).not.toHaveBeenCalled()
   })
 
   it('404s for an unknown resident without touching the photo table', async () => {
@@ -295,21 +309,21 @@ describe('GET /api/portal/residents/[id]/photo', () => {
   })
 
   it("serves a roommate's photo when a shared unit exists", async () => {
-    mockPlacementFindFirst.mockResolvedValue({ id: 'placement-1' })
+    mockRelation.mockResolvedValue({ sharesUnit: true, sharesBuilding: true })
     mockPhotoFindFirst.mockResolvedValue(PHOTO)
     const response = await get('hana')
     expect(response.status).toBe(200)
   })
 
   it('404s for residents of other units (no photo-existence leak)', async () => {
-    mockPlacementFindFirst.mockResolvedValue(null)
+    mockRelation.mockResolvedValue({ sharesUnit: false, sharesBuilding: false })
     const response = await get('hana')
     expect(response.status).toBe(404)
     expect(mockPhotoFindFirst).not.toHaveBeenCalled()
   })
 
   it('404s when the roommate has no photo', async () => {
-    mockPlacementFindFirst.mockResolvedValue({ id: 'placement-1' })
+    mockRelation.mockResolvedValue({ sharesUnit: true, sharesBuilding: true })
     mockPhotoFindFirst.mockResolvedValue(null)
     const response = await get('hana')
     expect(response.status).toBe(404)

@@ -7,6 +7,7 @@ import {
   deleteClientFact,
   saveHealthContact,
   saveInsurance,
+  saveLegalContact,
   savePermit,
   type ClientFactFormState,
 } from '@/lib/actions/client-facts'
@@ -56,6 +57,15 @@ interface FactLabels {
   contactPhone: string
   contactAddress: string
   contactNote: string
+  // F4: legal contacts
+  legalContacts: string
+  legalContactsEmpty: string
+  legalContactsHint: string
+  legalRole: string
+  legalRoleHint: string
+  legalOrganisation: string
+  contactEmail: string
+  legalNoteHint: string
   permit: string
   permitHint: string
   permitEmpty: string
@@ -99,6 +109,18 @@ interface ContactRow {
   staffNote: string | null
 }
 
+interface LegalContactRow {
+  id: string
+  name: string
+  organisation: string | null
+  role: string
+  phone: string | null
+  email: string | null
+  note: string | null
+  status: string
+  staffNote: string | null
+}
+
 interface PermitRow {
   id: string
   type: string
@@ -112,10 +134,13 @@ interface Props {
   labels: FactLabels
   insurances: InsuranceRow[]
   contacts: ContactRow[]
+  legalContacts?: LegalContactRow[]
   permit: PermitRow | null
   /** S4: health practices and insurers from the directory, already translated. */
   healthOptions?: DirectoryOption[]
   insurerOptions?: DirectoryOption[]
+  /** F4: legal advice offices from the directory. */
+  legalOptions?: DirectoryOption[]
 }
 
 const EMPTY: ClientFactFormState = {}
@@ -218,9 +243,11 @@ export function ClientFactsBoard({
   labels,
   insurances,
   contacts,
+  legalContacts = [],
   permit,
   healthOptions = [],
   insurerOptions = [],
+  legalOptions = [],
 }: Props) {
   const [contactPick, setContactPick] = useState('')
   const [insurerPick, setInsurerPick] = useState('')
@@ -520,6 +547,8 @@ export function ClientFactsBoard({
         )}
       </section>
 
+      <LegalContactsSection rows={legalContacts} options={legalOptions} labels={labels} />
+
       {/* Aufenthaltsstatus */}
       <section className="card">
         <h2 className="font-semibold text-ui-text">{labels.permit}</h2>
@@ -571,5 +600,155 @@ export function ClientFactsBoard({
 
       <p className="text-xs text-ui-muted">{labels.confirmMeaning}</p>
     </div>
+  )
+}
+
+/**
+ * F4: who represents or advises me legally. WHO, never WHAT about — there is
+ * no field for the case, and the note says to keep it practical.
+ */
+function LegalContactsSection({
+  rows,
+  options,
+  labels,
+}: {
+  rows: LegalContactRow[]
+  options: DirectoryOption[]
+  labels: FactLabels
+}) {
+  const [state, action, pending] = useActionState(saveLegalContact, EMPTY)
+  const [adding, setAdding] = useState(false)
+  const [pickId, setPickId] = useState('')
+  const picked = options.find((option) => option.id === pickId)
+
+  return (
+    <section className="card">
+      <h2 className="font-semibold text-ui-text">{labels.legalContacts}</h2>
+      <p className="mt-1 text-xs text-ui-muted">{labels.legalContactsHint}</p>
+
+      {rows.length === 0 && !adding && (
+        <p className="mt-2 text-sm text-ui-muted">{labels.legalContactsEmpty}</p>
+      )}
+
+      <ul className="mt-3 space-y-3">
+        {rows.map((row) => (
+          <li
+            key={row.id}
+            className="flex items-start justify-between gap-3 border-t border-ui-border pt-3"
+          >
+            <div>
+              <p className="font-medium text-ui-text">{row.name}</p>
+              <p className="text-xs text-ui-muted">
+                {row.role}
+                {row.organisation ? ` · ${row.organisation}` : ''}
+              </p>
+              {row.phone && <p className="numeric text-xs text-ui-muted">{row.phone}</p>}
+              {row.email && <p className="text-xs text-ui-muted">{row.email}</p>}
+              {row.note && <p className="mt-1 text-xs text-ui-muted">{row.note}</p>}
+              {row.staffNote && (
+                <p className="mt-1 text-xs text-ui-muted">
+                  {labels.staffNote}: {row.staffNote}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col items-end gap-2">
+              <StatusChip status={row.status} labels={labels} />
+              <button
+                type="button"
+                className="btn-ghost min-h-[44px] text-status-error-text"
+                onClick={() => deleteClientFact('LEGAL_CONTACT', row.id)}
+              >
+                {labels.remove}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {adding ? (
+        <form action={action} className="mt-3 space-y-2 border-t border-ui-border pt-3">
+          <DirectoryPicker
+            id="legal-directory"
+            options={options}
+            labels={labels}
+            value={pickId}
+            onChange={setPickId}
+          />
+          <label className="block text-xs text-ui-muted" htmlFor="legal-name">
+            {labels.contactName}
+          </label>
+          <input
+            key={`legal-name-${pickId}`}
+            id="legal-name"
+            name="name"
+            defaultValue={picked?.name ?? ''}
+            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            required
+          />
+          <FieldError messages={state.fieldErrors?.name} />
+          <label className="block text-xs text-ui-muted" htmlFor="legal-role">
+            {labels.legalRole}
+          </label>
+          <input
+            key={`legal-role-${pickId}`}
+            id="legal-role"
+            name="role"
+            defaultValue={picked?.kindLabel ?? ''}
+            placeholder={labels.legalRoleHint}
+            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            required
+          />
+          <FieldError messages={state.fieldErrors?.role} />
+          <label className="block text-xs text-ui-muted" htmlFor="legal-organisation">
+            {labels.legalOrganisation}
+          </label>
+          <input
+            key={`legal-organisation-${pickId}`}
+            id="legal-organisation"
+            name="organisation"
+            defaultValue={picked?.name ?? ''}
+            readOnly={Boolean(picked)}
+            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+          />
+          <label className="block text-xs text-ui-muted" htmlFor="legal-phone">
+            {labels.contactPhone}
+          </label>
+          <input
+            key={`legal-phone-${pickId}`}
+            id="legal-phone"
+            name="phone"
+            defaultValue={picked?.phone ?? ''}
+            inputMode="tel"
+            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+          />
+          <label className="block text-xs text-ui-muted" htmlFor="legal-email">
+            {labels.contactEmail}
+          </label>
+          <input
+            id="legal-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+          />
+          <FieldError messages={state.fieldErrors?.email} />
+          <TextBox label={labels.contactNote} id="legal-note" name="note" rows={2} />
+          <p className="text-xs text-ui-muted">{labels.legalNoteHint}</p>
+          <ActionError message={state.error} />
+          <div className="flex gap-2">
+            <button className="btn-primary" disabled={pending}>
+              {labels.save}
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setAdding(false)}>
+              {labels.cancel}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button type="button" className="btn-outline mt-3" onClick={() => setAdding(true)}>
+          {labels.add}
+        </button>
+      )}
+    </section>
   )
 }

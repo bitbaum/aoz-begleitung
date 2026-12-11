@@ -1,7 +1,8 @@
 /**
  * /api/auth/claim — redeem a personal claim link.
  *
- * GET  ?token=…                      → { success, data: { name } } while the link is open
+ * GET  ?token=…                      → { success, data: { name, email } } while the link is open
+ *                                      (email: the invited address, or null)
  * POST { token, email, password }    → claims the account and signs the person in
  *
  * Public and rate-limited. The link is single-use: it is taken atomically
@@ -36,7 +37,10 @@ export async function GET(request: NextRequest) {
     const token = request.nextUrl.searchParams.get('token') ?? ''
     const invite = await peekClaimInvite(token)
     if (!invite) return invalid()
-    return NextResponse.json({ success: true, data: { name: invite.name } })
+    return NextResponse.json({
+      success: true,
+      data: { name: invite.name, email: invite.email },
+    })
   } catch (error) {
     logger.errorWithCause('Claim link lookup failed', error)
     return NextResponse.json(

@@ -37,6 +37,7 @@ const NON_RESIDENT_CODE_HOLDERS = [
   'units',
   'problemUnits',
   'housingUnit',
+  'fromUnit',
   'targetUnit',
   'currentUnit',
   'worstUnit',

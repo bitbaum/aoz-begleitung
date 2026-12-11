@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowRightLeft } from 'lucide-react'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { AdminUrlFeedback } from '@/components/admin/AdminUrlFeedback'
 import { UserMenu } from '@/components/layout/UserMenu'
@@ -18,6 +16,8 @@ import { hasResidentSession } from '@/lib/portal-auth'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
 import { waitingBadgeCount } from '@/lib/inbox/waiting'
+import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
+import { demoEnabled } from '@/lib/simulation/demo-ticket'
 
 export const metadata: Metadata = {
   title: {
@@ -44,6 +44,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // @see lib/inbox/waiting.ts
   const megaMenuGroups = withInboxBadge(visibleMegaMenuGroups(user), await waitingBadgeCount(user))
   const systemLinks = visibleSystemLinks(user)
+  const viewAccess = viewSwitcherAccess({
+    user,
+    hasStaffAccess: true,
+    hasPortalAccess,
+    current: 'staff',
+    demoEnabled: demoEnabled(),
+  })
 
   return (
     <>
@@ -96,7 +103,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <UserMenu
                 user={{ name: user.name, email: user.email, role: user.role }}
                 deskDescription={deskFor(user.role).description}
-                hasPortalAccess={hasPortalAccess}
+                viewAccess={viewAccess}
                 systemLinks={systemLinks}
               />
             </div>
@@ -105,7 +112,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </header>
 
       <div className="flex min-h-[calc(100vh-56px)]">
-        <MobileNav groups={megaMenuGroups} systemLinks={systemLinks} />
+        <MobileNav groups={megaMenuGroups} systemLinks={systemLinks} viewAccess={viewAccess} />
         <AdminSidebar groups={megaMenuGroups} />
         {/* min-w-0: a flex item defaults to min-width:auto, which means it
             cannot shrink below its content's intrinsic width. Any wide child
@@ -119,6 +126,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
 
       <AdminFooter />
+      {/* On a phone the borrowed-view banner is fixed to the bottom (thumb
+          reach, and the fixed top bar would cover it); this keeps the page's
+          last line from hiding behind it. */}
+      {user.impersonatorId && <div className="h-32 md:hidden" aria-hidden="true" />}
     </>
   )
 }

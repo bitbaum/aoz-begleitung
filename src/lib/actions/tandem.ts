@@ -36,6 +36,15 @@ import {
   type TandemState,
 } from '@/lib/tandem/lifecycle'
 import { explainPairing } from '@/lib/tandem/pairing'
+import { isSendableBody, type MessageRow } from '@/lib/messaging/thread'
+import { notifyTandemMessage } from '@/lib/notifications/tandem-messages'
+import {
+  appendTandemMessage,
+  clientViewer,
+  openThread,
+  volunteerViewer,
+} from '@/lib/tandem/messages'
+import { memberParty, type TandemThreadViewer } from '@/lib/tandem/thread'
 import { allowRegistration, parseRegistration, parseTandemRequest } from '@/lib/tandem/registration'
 import {
   assertInWorld,
@@ -422,6 +431,47 @@ export async function logTandemMeeting(
     .values({ tandemId: row.id, metOn, note: note.note, loggedBy: side })
   revalidateAll()
   return { ok: true }
+}
+
+// ── The pair thread ──────────────────────────────────────────────────────────
+
+/** The signed-in member as a thread viewer (their world included), or null. */
+async function threadViewerOf(party: Party): Promise<TandemThreadViewer | null> {
+  if (party.kind === 'CLIENT') return clientViewer(party.residentId)
+  const volunteer = await getCurrentVolunteer()
+  return volunteer ? volunteerViewer(volunteer.id) : null
+}
+
+/**
+ * A message from one member of an ACTIVE tandem to the other. Only the two
+ * members may write; a coordinator reads in the staff area and has no way in
+ * here (`currentParty` resolves only a client or a volunteer). The access rule
+ * also checks the world: a /demo persona cannot reach a real pair, nor the
+ * reverse. Mails the other member at most once a day.
+ */
+export async function sendTandemMessage(
+  side: 'CLIENT' | 'VOLUNTEER',
+  tandemId: string,
+  body: string,
+): Promise<{ ok: true; message: MessageRow } | { ok: false; error: string }> {
+  const party = await currentParty(side)
+  if (!party) return { ok: false, error: 'SIGNED_OUT' }
+  const viewer = await threadViewerOf(party)
+  const author = viewer ? memberParty(viewer) : null
+  if (!viewer || !author) return { ok: false, error: 'SIGNED_OUT' }
+  if (typeof body !== 'string' || !isSendableBody(body)) return { ok: false, error: 'INVALID' }
+
+  const thread = await openThread(String(tandemId), viewer)
+  if (!thread || thread.access !== 'write') return { ok: false, error: 'NOT_YOURS' }
+
+  const message = await appendTandemMessage(thread.subject.id, author, body)
+  // The mail is a courtesy: a failure to send must not fail the message.
+  notifyTandemMessage(thread.subject, side).catch((error) =>
+    logger.errorWithCause('Tandem message mail failed', error, { tandemId: thread.subject.id }),
+  )
+  revalidatePath('/portal/tandem')
+  revalidatePath('/freiwillig')
+  return { ok: true, message }
 }
 
 // ── The client's request ─────────────────────────────────────────────────────

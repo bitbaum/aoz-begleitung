@@ -14,18 +14,19 @@ import {
 } from '@/lib/i18n/resident-labels'
 import { TextBox } from '@/components/ui/TextBox'
 
+/** null = «Noch nicht bekannt»: shown as such, and saved as such unless answered. */
 interface ResidentData {
-  sleepSchedule: string
-  noiseTolerance: number
-  cleanlinessPractice: number
-  cleanlinessExpectation: number
-  chaosTolerance: number
-  socialStyle: string
-  privacyNeed: number
-  smokingStatus: string
-  petTolerance: boolean
-  sharedBathroom: boolean
-  sharedKitchen: boolean
+  sleepSchedule: string | null
+  noiseTolerance: number | null
+  cleanlinessPractice: number | null
+  cleanlinessExpectation: number | null
+  chaosTolerance: number | null
+  socialStyle: string | null
+  privacyNeed: number | null
+  smokingStatus: string | null
+  petTolerance: boolean | null
+  sharedBathroom: boolean | null
+  sharedKitchen: boolean | null
   languages: string[]
   dietaryNeeds: string[]
   roommatePreferences: string | null
@@ -42,14 +43,20 @@ function RatingScale({
   defaultValue,
   lowLabel,
   highLabel,
+  unknownLabel,
 }: {
   name: string
-  defaultValue: number
+  defaultValue: number | null
   lowLabel: string
   highLabel: string
+  unknownLabel: string
 }) {
   return (
     <>
+      <label className="flex items-center gap-2 cursor-pointer min-h-[44px] text-sm text-ui-muted">
+        <input type="radio" name={name} value="" defaultChecked={defaultValue === null} />
+        {unknownLabel}
+      </label>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((level) => (
           <label key={level} className="flex-1 cursor-pointer">
@@ -71,6 +78,37 @@ function RatingScale({
         <span>{highLabel}</span>
       </div>
     </>
+  )
+}
+
+/** A yes/no fact that may stay unknown — a checkbox cannot say «noch nicht bekannt». */
+function YesNoUnknown({
+  name,
+  label,
+  defaultValue,
+  labels,
+}: {
+  name: string
+  label: string
+  defaultValue: boolean | null
+  labels: { unknown: string; yes: string; no: string }
+}) {
+  return (
+    <div>
+      <label className="label" htmlFor={name}>
+        {label}
+      </label>
+      <select
+        id={name}
+        name={name}
+        defaultValue={defaultValue === null ? '' : String(defaultValue)}
+        className="input"
+      >
+        <option value="">{labels.unknown}</option>
+        <option value="true">{labels.yes}</option>
+        <option value="false">{labels.no}</option>
+      </select>
+    </div>
   )
 }
 
@@ -228,9 +266,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <select
                 id="sleepSchedule"
                 name="sleepSchedule"
-                defaultValue={resident.sleepSchedule}
+                defaultValue={resident.sleepSchedule ?? ''}
                 className="input"
               >
+                <option value="">{P.fields.unknown}</option>
                 {(RESIDENT_FACTORS.sleepSchedule as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
                     {preferenceOptionLabel(t, 'sleepSchedule', opt)}
@@ -246,6 +285,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="noiseTolerance"
                 defaultValue={resident.noiseTolerance}
                 lowLabel={preferenceScaleEnds(t, 'noiseTolerance').low}
+                unknownLabel={P.fields.unknown}
                 highLabel={preferenceScaleEnds(t, 'noiseTolerance').high}
               />
             </div>
@@ -261,6 +301,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="cleanlinessPractice"
                 defaultValue={resident.cleanlinessPractice}
                 lowLabel={preferenceScaleEnds(t, 'cleanlinessPractice').low}
+                unknownLabel={P.fields.unknown}
                 highLabel={preferenceScaleEnds(t, 'cleanlinessPractice').high}
               />
             </div>
@@ -272,6 +313,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="cleanlinessExpectation"
                 defaultValue={resident.cleanlinessExpectation}
                 lowLabel={preferenceScaleEnds(t, 'cleanlinessExpectation').low}
+                unknownLabel={P.fields.unknown}
                 highLabel={preferenceScaleEnds(t, 'cleanlinessExpectation').high}
               />
             </div>
@@ -283,6 +325,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="chaosTolerance"
                 defaultValue={resident.chaosTolerance}
                 lowLabel={preferenceScaleEnds(t, 'chaosTolerance').low}
+                unknownLabel={P.fields.unknown}
                 highLabel={preferenceScaleEnds(t, 'chaosTolerance').high}
               />
             </div>
@@ -301,9 +344,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <select
                 id="socialStyle"
                 name="socialStyle"
-                defaultValue={resident.socialStyle}
+                defaultValue={resident.socialStyle ?? ''}
                 className="input"
               >
+                <option value="">{P.fields.unknown}</option>
                 {(RESIDENT_FACTORS.socialStyle as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
                     {preferenceOptionLabel(t, 'socialStyle', opt)}
@@ -319,6 +363,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="privacyNeed"
                 defaultValue={resident.privacyNeed}
                 lowLabel={preferenceScaleEnds(t, 'privacyNeed').low}
+                unknownLabel={P.fields.unknown}
                 highLabel={preferenceScaleEnds(t, 'privacyNeed').high}
               />
             </div>
@@ -364,9 +409,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <select
                 id="smokingStatus"
                 name="smokingStatus"
-                defaultValue={resident.smokingStatus}
+                defaultValue={resident.smokingStatus ?? ''}
                 className="input"
               >
+                <option value="">{P.fields.unknown}</option>
                 {(RESIDENT_FACTORS.smokingStatus as EnumFactorDef).options.map((opt) => (
                   <option key={opt} value={opt}>
                     {preferenceOptionLabel(t, 'smokingStatus', opt)}
@@ -375,36 +421,25 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               </select>
             </div>
 
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 cursor-pointer min-h-[44px] py-2">
-                <input
-                  type="checkbox"
-                  name="petTolerance"
-                  defaultChecked={resident.petTolerance}
-                  className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
-                />
-                <span className="text-sm text-ui-muted">{P.fields.petTolerance}</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer min-h-[44px] py-2">
-                <input
-                  type="checkbox"
-                  name="sharedBathroom"
-                  defaultChecked={resident.sharedBathroom}
-                  className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
-                />
-                <span className="text-sm text-ui-muted">{P.fields.sharedBathroom}</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer min-h-[44px] py-2">
-                <input
-                  type="checkbox"
-                  name="sharedKitchen"
-                  defaultChecked={resident.sharedKitchen}
-                  className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
-                />
-                <span className="text-sm text-ui-muted">{P.fields.sharedKitchen}</span>
-              </label>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <YesNoUnknown
+                name="petTolerance"
+                label={P.fields.petTolerance}
+                defaultValue={resident.petTolerance}
+                labels={P.fields}
+              />
+              <YesNoUnknown
+                name="sharedBathroom"
+                label={P.fields.sharedBathroom}
+                defaultValue={resident.sharedBathroom}
+                labels={P.fields}
+              />
+              <YesNoUnknown
+                name="sharedKitchen"
+                label={P.fields.sharedKitchen}
+                defaultValue={resident.sharedKitchen}
+                labels={P.fields}
+              />
             </div>
 
             <div>

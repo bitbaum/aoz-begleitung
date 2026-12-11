@@ -5,7 +5,9 @@ import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { claimApplication } from '@/lib/actions/opportunities'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
-import { EmptyState, PageHeader, PageShell, Toolbar } from '@/components/ui/Page'
+import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { listkitFilterBar, urlSpec } from '@/components/lists/filter-model'
 import { ApplicationStageControls } from '@/components/opportunities/ApplicationStageControls'
 import {
   INTEGRATION_BOARD_IDS,
@@ -202,48 +204,24 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       />
 
       {listings.length > 0 ? (
-        <Toolbar>
-          <form
-            method="GET"
-            action={APPLICATIONS_REVIEW_PATH}
-            className="grid w-full grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]"
-          >
-            {/* A GET form rebuilds the query from its fields alone; without
-                this, narrowing to a listing would drop the chosen board. */}
-            <input type="hidden" name="board" value={board} />
-            <div>
-              <label htmlFor="review-listing" className="label">
-                {L.reviewListingFilter}
-              </label>
-              <select
-                id="review-listing"
-                name="listing"
-                defaultValue={listing?.id ?? ''}
-                className="input"
-              >
-                <option value="">{L.reviewAllListings}</option>
-                {listings.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-wrap items-end gap-2">
-              <button type="submit" className="btn-primary min-h-[44px]">
-                {L.apply}
-              </button>
-              {listing ? (
-                <Link
-                  href={boardHref(board)}
-                  className="btn-outline min-h-[44px] inline-flex items-center"
-                >
-                  {L.filterReset}
-                </Link>
-              ) : null}
-            </div>
-          </form>
-        </Toolbar>
+        // `board` is carried, not filtered: narrowing to a listing keeps it.
+        <FilterBar
+          labels={STAFF_FILTER_LABELS}
+          view={listkitFilterBar({
+            path: APPLICATIONS_REVIEW_PATH,
+            params,
+            spec: urlSpec([{ key: 'listing', options: listings.map((row) => row.id) }]),
+            facets: [
+              {
+                key: 'listing',
+                label: L.reviewListingFilter,
+                display: 'select',
+                anyLabel: L.reviewAllListings,
+                options: listings.map((row) => ({ value: row.id, label: row.title })),
+              },
+            ],
+          })}
+        />
       ) : null}
 
       {groups.length === 0 ? (

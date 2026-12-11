@@ -9,6 +9,12 @@ const scriptSrc = isDev ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsa
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // The CV PDF reads its fonts from disk (src/lib/career/cv-pdf.tsx); a path
+  // built at runtime is invisible to file tracing, so name the folder here or
+  // the standalone server ships without it and every PDF render throws.
+  outputFileTracingIncludes: {
+    '/api/residents/*/cv': ['./src/lib/career/fonts/**/*'],
+  },
   reactStrictMode: true,
   async redirects() {
     return [

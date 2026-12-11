@@ -252,8 +252,15 @@ test('an invited colleague’s address is attached unverified, and their claim l
   expect(mapped.rows).toEqual([
     { sharedUserId: 'aoz-staff:staff-new', email: 'new@example.test', email_verified: false },
   ])
-  const { POST } = await import('@/app/api/auth/claim/route')
+  const { GET, POST } = await import('@/app/api/auth/claim/route')
   await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
+  // The link knows the address it was sent to: the form fills it in.
+  const peeked = await GET(request('/api/auth/claim?token=new-colleague-link'))
+  expect((await peeked.json()).data).toEqual({ name: 'Synthetic new', email: 'new@example.test' })
+  // An identity with no real address yet (synthetic placeholder) prefills nothing.
+  await insertClaimLink(pg, 'staff', 'staff-code', 'code-colleague-link')
+  const blank = await GET(request('/api/auth/claim?token=code-colleague-link'))
+  expect((await blank.json()).data.email).toBeNull()
   const claimed = await POST(
     request('/api/auth/claim', {
       token: 'new-colleague-link',

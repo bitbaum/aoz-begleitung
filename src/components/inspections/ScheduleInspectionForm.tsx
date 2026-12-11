@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { scheduleInspection, type InspectionActionState } from '@/lib/actions/inspections'
 import { DateInput } from '@/components/ui/DateInput'
 import { INSPECTION_LABELS as L } from '@/lib/constants/labels/housing-ops'
@@ -21,6 +21,18 @@ export function ScheduleInspectionForm({
     {},
   )
 
+  // Controlled, not `defaultValue`: React resets a form after its action runs,
+  // and a reset <select> falls back to the first <option> ("Bitte wählen"),
+  // because React never marks the default option as `defaultSelected`. The
+  // booked inspector must stay chosen when rescheduling (live 2026-12-08).
+  const [inspectorId, setInspectorId] = useState(current.inspectorId ?? '')
+  const [syncedFrom, setSyncedFrom] = useState(current.inspectorId)
+  if (syncedFrom !== current.inspectorId) {
+    // A new booking arrived from the server (after a save): follow it.
+    setSyncedFrom(current.inspectorId)
+    setInspectorId(current.inspectorId ?? '')
+  }
+
   if (inspectors.length === 0) {
     return <p className="alert-info">{L.scheduleNoInspector}</p>
   }
@@ -37,7 +49,8 @@ export function ScheduleInspectionForm({
           id="schedule-inspector"
           name="inspectorId"
           className="input"
-          defaultValue={current.inspectorId ?? ''}
+          value={inspectorId}
+          onChange={(event) => setInspectorId(event.target.value)}
           required
         >
           <option value="" disabled>

@@ -1,0 +1,25 @@
+/**
+ * Staff-side copy for a staff member's own profile on /konto — what clients
+ * see about them on «Mein Team». German, like every staff surface.
+ */
+export const STAFF_PROFILE_LABELS = {
+  title: 'Mein Profil für Klient*innen',
+  intro:
+    'So sehen Ihre Klient*innen Sie unter «Mein Team». Schreiben Sie nichts, was Sie nicht allen zeigen würden, die Sie begleiten.',
+  bio: 'Über mich',
+  bioHint: 'Ein, zwei Sätze — was Sie tun und wobei Sie helfen.',
+  languages: 'Sprachen',
+  languagesHint: 'Mit Komma getrennt, z. B. Deutsch, Englisch, Tigrinya',
+  reachability: 'Erreichbarkeit',
+  reachabilityHint: 'z. B. Mo–Do 9–12 Uhr, am besten über Nachrichten',
+  save: 'Speichern',
+  saved: 'Gespeichert.',
+  errors: {
+    signedOut: 'Die Sitzung ist abgelaufen. Bitte erneut anmelden.',
+    borrowedView:
+      'In einer geliehenen Ansicht kann das Profil nicht geändert werden — nur die Person selbst.',
+    tooLong: 'Bitte kürzer fassen.',
+    saveFailed: 'Speichern hat nicht geklappt. Bitte nochmals versuchen.',
+  },
+  audit: 'Eigenes Profil für Klient*innen geändert',
+} as const

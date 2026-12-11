@@ -16,6 +16,29 @@ type ClaimState =
   | { status: 'success' }
   | { status: 'next'; message: string; toLogin: boolean }
 
+type ClaimPeek = {
+  success: boolean
+  data?: { name: string; email?: string | null }
+  error?: string
+}
+
+/** AccountKit ClaimForm's email field id. */
+export const ACCOUNTKIT_CLAIM_EMAIL = 'acct-claim-email'
+
+/**
+ * Put `value` into a React-controlled input that is not ours: the native
+ * setter plus a bubbling `input` event, which the owning component's onChange
+ * reads, so its state follows. Leaves a field that already holds text alone.
+ */
+export function prefillInput(id: string, value: string): boolean {
+  const input = document.getElementById(id)
+  if (!(input instanceof HTMLInputElement) || input.value) return false
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+  setter?.call(input, value)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  return true
+}
+
 /**
  * /claim?token=… — a colleague takes over the account provisioned for them.
  * The link is personal and single-use; see lib/auth/claim-invites.ts.
@@ -27,6 +50,12 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [state, setState] = useState<ClaimState>({ status: 'checking' })
+  const [invitedEmail, setInvitedEmail] = useState<string | null>(null)
+  // AccountKit's ClaimForm has no initial-email prop (accountkit 0.32), so its
+  // field is filled the way a person would fill it. Only into an empty field.
+  useEffect(() => {
+    if (invitedEmail) prefillInput(ACCOUNTKIT_CLAIM_EMAIL, invitedEmail)
+  }, [invitedEmail, state.status])
 
   useEffect(() => {
     if (!token) {
@@ -36,10 +65,17 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
     let cancelled = false
     fetch(`/api/auth/claim?token=${encodeURIComponent(token)}`)
       .then((response) => response.json())
-      .then((body: { success: boolean; data?: { name: string }; error?: string }) => {
+      .then((body: ClaimPeek) => {
         if (cancelled) return
-        if (body.success && body.data) setState({ status: 'ready', name: body.data.name })
-        else setState({ status: 'invalid', message: body.error || CLAIM_LABELS.invalid })
+        if (body.success && body.data) {
+          setState({ status: 'ready', name: body.data.name })
+          // The invitation went to this address: fill it in, still editable.
+          if (body.data.email) {
+            const invited = body.data.email
+            setInvitedEmail(invited)
+            setEmail((current) => current || invited)
+          }
+        } else setState({ status: 'invalid', message: body.error || CLAIM_LABELS.invalid })
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'invalid', message: LOGIN_LABELS.error.generic })
@@ -88,7 +124,7 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
   }
 
   return (
-    <AuthShell title={CLAIM_LABELS.title} subtitle={CLAIM_LABELS.subtitle}>
+    <AuthShell title={CLAIM_LABELS.title} subtitle={CLAIM_LABELS.subtitle} showAudienceHint={false}>
       {state.status === 'checking' ? (
         <p className="text-center text-sm text-ui-muted" role="status">
           {CLAIM_LABELS.checking}
@@ -142,7 +178,7 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              autoFocus
+              autoFocus={!invitedEmail}
               className="input"
             />
           </div>

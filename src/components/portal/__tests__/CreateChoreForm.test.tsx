@@ -95,11 +95,13 @@ describe('CreateChoreForm', () => {
     expect(screen.getByLabelText(/Dauer/)).toHaveValue(30)
   })
 
-  it('fills in scheduleHuman when template has a schedule', () => {
-    render(<CreateChoreForm />)
+  it('a template with a rhythm makes it a standing task with that rhythm', () => {
+    const { container } = render(<CreateChoreForm />)
     fireEvent.click(screen.getByRole('button', { name: /Badezimmer putzen/i }))
 
-    expect(screen.getByLabelText(/Zeitplan/)).toHaveValue('Wöchentlich')
+    const hidden = container.querySelector('input[name="frequency"]') as HTMLInputElement
+    expect(JSON.parse(hidden.value)).toEqual({ kind: 'perWeek', times: 1 })
+    expect(container.querySelector('input[name="taskType"]')).toHaveValue('RECURRING_SCHEDULED')
   })
 
   it('can switch between templates', () => {
@@ -114,25 +116,22 @@ describe('CreateChoreForm', () => {
 
   // ── Schedule field visibility ────────────────────────────────────────────
 
-  it('shows schedule field when task type starts with RECURRING', () => {
+  it('asks how often only for a regular task', () => {
     render(<CreateChoreForm />)
-    // Default taskType is RECURRING_AS_NEEDED — schedule field should be visible
-    expect(screen.getByLabelText(/Zeitplan/)).toBeInTheDocument()
-  })
-
-  it('hides schedule field when ONE_TIME task type is selected', () => {
-    render(<CreateChoreForm />)
-    fireEvent.click(screen.getByRole('button', { name: /Einmalig/i }))
-    expect(screen.queryByLabelText(/Zeitplan/)).not.toBeInTheDocument()
-  })
-
-  it('shows schedule field again when switching back to RECURRING', () => {
-    render(<CreateChoreForm />)
-    fireEvent.click(screen.getByRole('button', { name: /Einmalig/i }))
-    expect(screen.queryByLabelText(/Zeitplan/)).not.toBeInTheDocument()
+    // Default taskType is RECURRING_AS_NEEDED — no rhythm, no automatic turns.
+    expect(screen.queryByRole('radiogroup', { name: /Wie oft/ })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Regelmässig/i }))
-    expect(screen.getByLabelText(/Zeitplan/)).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: /Wie oft/ })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Einmalig/i }))
+    expect(screen.queryByRole('radiogroup', { name: /Wie oft/ })).not.toBeInTheDocument()
+  })
+
+  it('the old free-text schedule field is gone (the rhythm is structured now)', () => {
+    render(<CreateChoreForm />)
+    fireEvent.click(screen.getByRole('button', { name: /Regelmässig/i }))
+    expect(screen.queryByLabelText(/Zeitplan/)).not.toBeInTheDocument()
   })
 
   // ── Submission ──────────────────────────────────────────────────────────

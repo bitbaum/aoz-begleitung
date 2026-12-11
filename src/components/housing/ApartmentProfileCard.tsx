@@ -37,6 +37,16 @@ interface ProfileMetrics {
   harmonyScore: number
 }
 
+function known(values: Array<number | null>): number[] {
+  return values.filter((v): v is number => v !== null)
+}
+
+/** Mean of the known answers; 0 (shown as no data) when nobody answered. */
+function meanKnown(values: Array<number | null>): number {
+  const k = known(values)
+  return k.length ? k.reduce((a, v) => a + v, 0) / k.length : 0
+}
+
 function calculateProfileMetrics(residents: ResidentHouseholdProfile[]): ProfileMetrics {
   if (residents.length === 0) {
     return {
@@ -54,11 +64,12 @@ function calculateProfileMetrics(residents: ResidentHouseholdProfile[]): Profile
 
   const n = residents.length
 
-  // Calculate averages
-  const avgCleanliness = residents.reduce((sum, r) => sum + r.cleanlinessPractice, 0) / n
-  const avgNoiseTolerance = residents.reduce((sum, r) => sum + r.noiseTolerance, 0) / n
-  const avgPrivacyNeed = residents.reduce((sum, r) => sum + r.privacyNeed, 0) / n
-  const avgChoresContribution = residents.reduce((sum, r) => sum + r.choresContribution, 0) / n
+  // Averages over KNOWN answers only: "noch nicht bekannt" is not a 3.
+  void n
+  const avgCleanliness = meanKnown(residents.map((r) => r.cleanlinessPractice))
+  const avgNoiseTolerance = meanKnown(residents.map((r) => r.noiseTolerance))
+  const avgPrivacyNeed = meanKnown(residents.map((r) => r.privacyNeed))
+  const avgChoresContribution = meanKnown(residents.map((r) => r.choresContribution))
 
   // Count categorical values
   const sleepSchedules: Record<string, number> = {}
@@ -67,9 +78,11 @@ function calculateProfileMetrics(residents: ResidentHouseholdProfile[]): Profile
   const languageCounts: Record<string, number> = {}
 
   for (const r of residents) {
-    sleepSchedules[r.sleepSchedule] = (sleepSchedules[r.sleepSchedule] || 0) + 1
-    socialStyles[r.socialStyle] = (socialStyles[r.socialStyle] || 0) + 1
-    smokingStatuses[r.smokingStatus] = (smokingStatuses[r.smokingStatus] || 0) + 1
+    if (r.sleepSchedule)
+      sleepSchedules[r.sleepSchedule] = (sleepSchedules[r.sleepSchedule] || 0) + 1
+    if (r.socialStyle) socialStyles[r.socialStyle] = (socialStyles[r.socialStyle] || 0) + 1
+    if (r.smokingStatus)
+      smokingStatuses[r.smokingStatus] = (smokingStatuses[r.smokingStatus] || 0) + 1
 
     for (const lang of r.languages || []) {
       languageCounts[lang] = (languageCounts[lang] || 0) + 1
@@ -81,9 +94,9 @@ function calculateProfileMetrics(residents: ResidentHouseholdProfile[]): Profile
     .sort((a, b) => b.count - a.count)
 
   // Calculate harmony score based on standard deviation of scale values
-  const cleanlinessStdDev = calculateStdDev(residents.map((r) => r.cleanlinessPractice))
-  const noiseStdDev = calculateStdDev(residents.map((r) => r.noiseTolerance))
-  const privacyStdDev = calculateStdDev(residents.map((r) => r.privacyNeed))
+  const cleanlinessStdDev = calculateStdDev(known(residents.map((r) => r.cleanlinessPractice)))
+  const noiseStdDev = calculateStdDev(known(residents.map((r) => r.noiseTolerance)))
+  const privacyStdDev = calculateStdDev(known(residents.map((r) => r.privacyNeed)))
 
   // Lower std dev = higher harmony (max std dev for 1-5 scale is ~2)
   const avgStdDev = (cleanlinessStdDev + noiseStdDev + privacyStdDev) / 3
@@ -165,31 +178,39 @@ export function ApartmentProfileCard({ residents, showDetails = true }: Apartmen
             <ScaleMetric
               label={APARTMENT_PROFILE_LABELS.fieldCleanliness}
               value={metrics.avgCleanliness}
-              values={residents.map((r) => ({
-                name: residentName(r),
-                value: r.cleanlinessPractice,
-              }))}
+              values={residents.flatMap((r) =>
+                r.cleanlinessPractice === null
+                  ? []
+                  : [{ name: residentName(r), value: r.cleanlinessPractice }],
+              )}
               factorKey="cleanlinessPractice"
             />
             <ScaleMetric
               label={APARTMENT_PROFILE_LABELS.fieldNoiseTolerance}
               value={metrics.avgNoiseTolerance}
-              values={residents.map((r) => ({ name: residentName(r), value: r.noiseTolerance }))}
+              values={residents.flatMap((r) =>
+                r.noiseTolerance === null
+                  ? []
+                  : [{ name: residentName(r), value: r.noiseTolerance }],
+              )}
               factorKey="noiseTolerance"
             />
             <ScaleMetric
               label={APARTMENT_PROFILE_LABELS.fieldPrivacy}
               value={metrics.avgPrivacyNeed}
-              values={residents.map((r) => ({ name: residentName(r), value: r.privacyNeed }))}
+              values={residents.flatMap((r) =>
+                r.privacyNeed === null ? [] : [{ name: residentName(r), value: r.privacyNeed }],
+              )}
               factorKey="privacyNeed"
             />
             <ScaleMetric
               label={APARTMENT_PROFILE_LABELS.fieldChores}
               value={metrics.avgChoresContribution}
-              values={residents.map((r) => ({
-                name: residentName(r),
-                value: r.choresContribution,
-              }))}
+              values={residents.flatMap((r) =>
+                r.choresContribution === null
+                  ? []
+                  : [{ name: residentName(r), value: r.choresContribution }],
+              )}
               factorKey="choresContribution"
             />
           </div>

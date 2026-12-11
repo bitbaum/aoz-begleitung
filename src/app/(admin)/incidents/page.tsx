@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { db, incident as incidentTable } from '@/lib/db'
 import { eq, and, isNull, isNotNull, desc, count, sql } from 'drizzle-orm'
 import Link from 'next/link'
-import { X, AlertTriangle, Home, Megaphone, User, Clock, Timer } from 'lucide-react'
+import { AlertTriangle, Home, Megaphone, User, Clock, Timer } from 'lucide-react'
 import {
   INCIDENT_TYPE_LABELS,
   INCIDENT_CATEGORY_LABELS,
@@ -18,7 +18,8 @@ import {
 export const metadata: Metadata = { title: 'Vorfälle' }
 import { getSeverityBorderClass, getSeverityDotClass, formatRelativeDate } from '@/lib/utils'
 import { StatCard } from '@/components/ui/Card'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import type { IncidentCategory } from '@/lib/db'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
@@ -30,12 +31,18 @@ import { unitIdInWorld } from '@/lib/simulation/world'
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{ category?: string; status?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([
+  { key: 'status', options: ['open', 'resolved', 'all'] },
+  { key: 'category', options: Object.keys(INCIDENT_CATEGORY_LABELS) },
+])
 
 export default async function IncidentsListPage({ searchParams }: Props) {
   const params = await searchParams
-  const categoryFilter = params.category || 'all'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const categoryFilter = chosen(listQuery, 'category') ?? 'all'
   // Defaults to OPEN, and that is a correctness fix rather than a preference.
   //
   // The board defaulted to 'all' while its sibling `/maintenance` defaulted to
@@ -47,7 +54,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
   // it a few lines below. The conflict ladder is the thing a broken agreement
   // is supposed to escalate through; it cannot escalate off the bottom of a
   // page nobody can reach.
-  const statusFilter = params.status || 'open'
+  const statusFilter = chosen(listQuery, 'status') ?? 'open'
 
   // `incidents:read` opens the board. It does NOT imply either affordance
   // rendered on it, and until JOBCOACH and FREIWILLIGENARBEIT were given
@@ -159,9 +166,6 @@ export default async function IncidentsListPage({ searchParams }: Props) {
     critical: criticalOpenCount,
   }
 
-  // Tab counts reflect the active status filter
-  const tabTotal = statusFilter === 'open' ? stats.open : stats.total
-
   /**
    * One tab per category that actually HAS incidents, derived from the counts
    * rather than a hardcoded pair.
@@ -185,8 +189,40 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           : (categoryCounts[category] ?? 0),
     }))
 
-  // Build query suffix to preserve status filter across tab links
-  const statusQS = statusFilter !== 'all' ? `&status=${statusFilter}` : ''
+  const filterView = listkitFilterBar({
+    path: '/incidents',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    facets: [
+      {
+        key: 'status',
+        label: 'Status',
+        implicit: 'open',
+        options: [
+          { value: 'open', label: UI_LABELS.open, count: stats.open },
+          {
+            value: 'resolved',
+            label: INCIDENT_RESOLVED_LABELS.resolved,
+            count: stats.total - stats.open,
+          },
+          { value: 'all', label: UI_LABELS.all, count: stats.total },
+        ],
+      },
+      {
+        key: 'category',
+        label: 'Kategorie',
+        anyLabel: UI_LABELS.all,
+        options: categoryTabs.map((tab) => ({
+          value: tab.category,
+          label: tab.label,
+          count: tab.count,
+        })),
+      },
+    ],
+  })
+  const statusHref = (value: string) =>
+    filterView.facets[0].options.find((o) => o.value === value)?.href ?? '/incidents'
 
   return (
     <div>
@@ -244,11 +280,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           // bare meant 'all'. With open as the default it would have been a
           // link to the page you are already on — a toggle that visibly does
           // nothing.
-          href={
-            statusFilter === 'open'
-              ? `/incidents?status=all${categoryFilter !== 'all' ? `&category=${categoryFilter}` : ''}`
-              : `/incidents?status=open${categoryFilter !== 'all' ? `&category=${categoryFilter}` : ''}`
-          }
+          href={statusFilter === 'open' ? statusHref('all') : statusHref('open')}
         />
         <StatCard
           label={INCIDENT_SEVERITY_LABELS.CRITICAL}
@@ -259,41 +291,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
         <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />
       </div>
 
-      {/* Active filter indicator */}
-      {statusFilter === 'open' && (
-        <div className="mb-4 flex items-center gap-2">
-          <span className="text-sm text-ui-muted">{INCIDENT_PAGE_LABELS.filterOpen}:</span>
-          <a
-            href={`/incidents${categoryFilter !== 'all' ? `?category=${categoryFilter}` : ''}`}
-            className="chip-info gap-1 hover:bg-status-info/25 transition-colors"
-            aria-label="Filter entfernen"
-          >
-            {UI_LABELS.open}
-            <X className="w-3 h-3" aria-hidden="true" />
-          </a>
-        </div>
-      )}
-
-      {/* Category Tabs - Note: Maintenance requests have their own page (/maintenance) */}
-      <div className="mb-6">
-        <TabLinkGroup label={UI_LABELS.filterNav} variant="underline">
-          <TabLink
-            href={`/incidents${statusQS ? `?${statusQS.slice(1)}` : ''}`}
-            label={UI_LABELS.all}
-            count={tabTotal}
-            active={categoryFilter === 'all'}
-          />
-          {categoryTabs.map((tab) => (
-            <TabLink
-              key={tab.category}
-              href={`/incidents?category=${tab.category}${statusQS}`}
-              label={tab.label}
-              count={tab.count}
-              active={categoryFilter === tab.category}
-            />
-          ))}
-        </TabLinkGroup>
-      </div>
+      <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />
 
       {/* Incidents List */}
       {incidents.length === 0 ? (
@@ -310,7 +308,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           {statusFilter === 'open' ? (
             // Same reason as the stat card: "Filter zurücksetzen" has to name
             // `status=all`, or on the default view it reloads the same list.
-            <Link href="/incidents?status=all" className="btn-outline">
+            <Link href={statusHref('all')} className="btn-outline">
               {INCIDENT_PAGE_LABELS.clearFilter}
             </Link>
           ) : (

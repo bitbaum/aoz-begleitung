@@ -36,7 +36,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
-import { resident, user } from './schema'
+import { activity, resident, user } from './schema'
 
 // ── Directory (B12) ──────────────────────────────────────────────────────────
 
@@ -346,6 +346,66 @@ export const tandemMeeting = pgTable(
   ],
 )
 
+/**
+ * The pair's own conversation: the client (resident) and the volunteer (their
+ * TANDEM account, `authorUserId`). The coordination may READ it for
+ * safeguarding and never writes in it. @see lib/tandem/thread.ts
+ *
+ * Its own table, not `Message`: a `MessageThread` is the ONE resident ↔ team
+ * thread per resident (`MessageThread_residentId_key`), and every one of them
+ * is listed in the staff inbox — a tandem's words there would be read by the
+ * whole team. The columns mirror `Message`, so `lib/messaging/thread.ts` (read
+ * state, own/unread, ThreadKit merge) applies unchanged.
+ */
+export const tandemMessage = pgTable(
+  'TandemMessage',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    tandemId: text().notNull(),
+    authorResidentId: text(),
+    authorUserId: text(),
+    body: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** When the OTHER member opened the thread. A coordinator's read never sets it. */
+    readAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    index('TandemMessage_tandemId_createdAt_idx').using(
+      'btree',
+      table.tandemId.asc().nullsLast(),
+      table.createdAt.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.tandemId],
+      foreignColumns: [tandem.id],
+      name: 'TandemMessage_tandemId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.authorResidentId],
+      foreignColumns: [resident.id],
+      name: 'TandemMessage_authorResidentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.authorUserId],
+      foreignColumns: [user.id],
+      name: 'TandemMessage_authorUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    check(
+      'TandemMessage_one_author',
+      sql`("authorResidentId" IS NOT NULL) <> ("authorUserId" IS NOT NULL)`,
+    ),
+    check('TandemMessage_body_length', sql`char_length("body") <= 4000`),
+  ],
+)
+
 // ── First-run tour (B14) ─────────────────────────────────────────────────────
 
 /** One row per resident who closed the portal tour. Absence = show it. */
@@ -365,5 +425,104 @@ export const portalTourDismissal = pgTable(
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
+  ],
+)
+
+// ── F4 agenda: «Ich komme» / «Interesse» on an activity ─────────────────────
+
+/** What a client says about a published activity. One row per client and activity. */
+export const ACTIVITY_INTEREST_STATUSES = ['GOING', 'INTERESTED'] as const
+
+/**
+ * A client’s own answer to an activity in the agenda. It is theirs: it never
+ * feeds a decision about them, and other clients see only a count, never who.
+ * Withdrawing deletes the row.
+ */
+export const activityInterest = pgTable(
+  'ActivityInterest',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp({ precision: 3, mode: 'date' })
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date())
+      .notNull(),
+    residentId: text().notNull(),
+    activityId: text().notNull(),
+    /** GOING | INTERESTED — ACTIVITY_INTEREST_STATUSES. */
+    status: text().notNull(),
+  },
+  (table) => [
+    uniqueIndex('ActivityInterest_residentId_activityId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.activityId.asc().nullsLast(),
+    ),
+    index('ActivityInterest_activityId_idx').using('btree', table.activityId.asc().nullsLast()),
+    check('ActivityInterest_status_check', sql`"status" IN ('GOING', 'INTERESTED')`),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ActivityInterest_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.activityId],
+      foreignColumns: [activity.id],
+      name: 'ActivityInterest_activityId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+)
+
+// ── F4: a staff member recommends an activity to one client ─────────────────
+
+/**
+ * «Empfohlen von <Name>»: a member of the client's team points them to one
+ * published activity. One row per client and activity; recommending again
+ * just changes who recommended it. Shown only to that client.
+ */
+export const activityRecommendation = pgTable(
+  'ActivityRecommendation',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    residentId: text().notNull(),
+    activityId: text().notNull(),
+    recommendedById: text(),
+  },
+  (table) => [
+    uniqueIndex('ActivityRecommendation_residentId_activityId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.activityId.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ActivityRecommendation_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.activityId],
+      foreignColumns: [activity.id],
+      name: 'ActivityRecommendation_activityId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.recommendedById],
+      foreignColumns: [user.id],
+      name: 'ActivityRecommendation_recommendedById_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
   ],
 )

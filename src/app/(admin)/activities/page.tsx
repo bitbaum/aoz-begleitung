@@ -19,22 +19,26 @@ import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { ACTIVITIES_TAB_ID, catalogueTabs } from '@/lib/config/catalogue'
 import { OPPORTUNITIES_ADMIN_LABELS } from '@/lib/constants/labels/opportunities'
 import { hasPermission } from '@/lib/auth/role-policy'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
 export const metadata: Metadata = { title: ACTIVITIES_ADMIN_LABELS.pageTitle }
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{ status?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([{ key: 'status', options: Object.keys(ACTIVITY_STATUS_LABELS) }])
 
 export default async function ActivitiesAdminPage({ searchParams }: Props) {
   const viewer = await requirePermission('activities:read')
   // Betreuung reads the catalogue but may not add to it; a button that ends at
   // /kein-zugriff is worse than no button.
   const canWrite = hasPermission(viewer, 'activities:write')
-  const { status } = await searchParams
-  const statusFilter =
-    status && status in ACTIVITY_STATUS_LABELS ? (status as ActivityStatus) : undefined
+  const params = await searchParams
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const statusFilter = chosen(listQuery, 'status') as ActivityStatus | undefined
 
   const [total, published, drafts, highlighted, activities] = await Promise.all([
     countActivities(),
@@ -50,9 +54,15 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         title={ACTIVITIES_ADMIN_LABELS.pageTitle}
         description={ACTIVITIES_ADMIN_LABELS.pageDescription}
         actions={
-          canWrite ? (
-            <ButtonLink href="/activities/new">{ACTIVITIES_ADMIN_LABELS.newAction}</ButtonLink>
-          ) : undefined
+          <>
+            {/* Where offers come from: the sources behind «Mehr entdecken». */}
+            <ButtonLink href="/activities/sources" variant="outline">
+              Freizeit-Quellen
+            </ButtonLink>
+            {canWrite ? (
+              <ButtonLink href="/activities/new">{ACTIVITIES_ADMIN_LABELS.newAction}</ButtonLink>
+            ) : null}
+          </>
         }
       />
 
@@ -79,20 +89,27 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         <StatCard label={ACTIVITIES_ADMIN_LABELS.statHighlighted} value={highlighted} />
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <FilterLink href="/activities" active={!statusFilter}>
-          {ACTIVITIES_ADMIN_LABELS.all}
-        </FilterLink>
-        {Object.entries(ACTIVITY_STATUS_LABELS).map(([value, label]) => (
-          <FilterLink
-            key={value}
-            href={`/activities?status=${value}`}
-            active={statusFilter === value}
-          >
-            {label}
-          </FilterLink>
-        ))}
-      </div>
+      <FilterBar
+        labels={STAFF_FILTER_LABELS}
+        result={`${STAFF_FILTER_LABELS.results}: ${activities.length}`}
+        view={listkitFilterBar({
+          path: '/activities',
+          params,
+          spec: LIST_SPEC,
+          query: listQuery,
+          facets: [
+            {
+              key: 'status',
+              label: 'Status',
+              anyLabel: ACTIVITIES_ADMIN_LABELS.all,
+              options: Object.entries(ACTIVITY_STATUS_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            },
+          ],
+        })}
+      />
 
       {activities.length === 0 ? (
         <EmptyState
@@ -158,26 +175,5 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         </ListShell>
       )}
     </PageShell>
-  )
-}
-
-function FilterLink({
-  href,
-  active,
-  children,
-}: {
-  href: string
-  active: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <Link
-      href={href}
-      className={`min-h-[40px] rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-        active ? 'bg-ui-text text-ui-inverse' : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
-      }`}
-    >
-      {children}
-    </Link>
   )
 }

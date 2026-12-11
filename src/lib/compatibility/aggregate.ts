@@ -12,7 +12,13 @@ import type {
   ApartmentConflict,
   SleepSchedule,
 } from './types'
-import { hasDoubleStandard, isHighMaintenance, scoreCleanlinessAgainstGroup } from './cleanliness'
+import {
+  hasDoubleStandard,
+  isHighMaintenance,
+  knownCleanliness,
+  scoreCleanlinessAgainstGroup,
+  type CleanlinessProfile,
+} from './cleanliness'
 import { APARTMENT_THRESHOLDS } from '@/lib/config/apartment-thresholds'
 import { FIT_SCORE_CONFIG } from '@/lib/config/thresholds'
 import {
@@ -21,6 +27,35 @@ import {
   SOCIAL_STYLE_LABELS,
   getLabel,
 } from '@/lib/constants/labels'
+
+/** The comparisons a unit fit makes — the denominator of "x von y Faktoren bekannt". */
+export const FIT_CHECKS = [
+  'cleanliness',
+  'noise',
+  'chores',
+  'sleep',
+  'quiet',
+  'language',
+  'smoking',
+  'social',
+] as const
+export type FitCheck = (typeof FIT_CHECKS)[number]
+
+export const FIT_CHECK_LABELS: Record<FitCheck, string> = {
+  cleanliness: 'Sauberkeit',
+  noise: 'Lärmtoleranz',
+  chores: 'Hausarbeit',
+  sleep: 'Schlafrhythmus',
+  quiet: 'Ruhebedürfnis',
+  language: 'Sprache',
+  smoking: 'Rauchen',
+  social: 'Sozialstil',
+}
+
+/** "6 von 8 Faktoren bekannt" — said wherever a fit score is shown. */
+export function knownFactorsLabel(fit: { knownFactors: number; totalFactors: number }): string {
+  return `${fit.knownFactors} von ${fit.totalFactors} Faktoren bekannt`
+}
 
 /**
  * Calculate apartment aggregate profile from current residents
@@ -54,6 +89,8 @@ export function calculateApartmentProfile(residents: ResidentProfile[]): Apartme
   }
 
   // Numeric averages
+  // Unknown facts ("noch nicht bekannt") are left out of every aggregate:
+  // an unknown is not a 3, and not a vote for any sleep schedule.
   const avgNoiseTolerance = average(residents.map((r) => r.noiseTolerance))
   const avgCleanlinessLevel = average(residents.map((r) => r.cleanlinessPractice))
   const avgPrivacyNeed = average(residents.map((r) => r.privacyNeed))
@@ -89,8 +126,8 @@ export function calculateApartmentProfile(residents: ResidentProfile[]): Apartme
     .sort((a, b) => languageCounts[b] - languageCounts[a])
 
   // Boolean percentages
-  const needsQuietCount = residents.filter((r) => r.needsQuietEnvironment).length
-  const nightDisturbancesCount = residents.filter((r) => r.hasNightDisturbances).length
+  const needsQuietCount = residents.filter((r) => r.needsQuietEnvironment === true).length
+  const nightDisturbancesCount = residents.filter((r) => r.hasNightDisturbances === true).length
   const percentNeedsQuiet = (needsQuietCount / residents.length) * 100
   const percentHasNightDisturbances = (nightDisturbancesCount / residents.length) * 100
 
@@ -100,11 +137,9 @@ export function calculateApartmentProfile(residents: ResidentProfile[]): Apartme
     isEmpty: false,
     avgNoiseTolerance,
     avgCleanlinessLevel,
-    cleanlinessProfiles: residents.map((r) => ({
-      cleanlinessPractice: r.cleanlinessPractice,
-      cleanlinessExpectation: r.cleanlinessExpectation,
-      chaosTolerance: r.chaosTolerance,
-    })),
+    cleanlinessProfiles: residents
+      .map(knownCleanliness)
+      .filter((p): p is CleanlinessProfile => p !== null),
     avgPrivacyNeed,
     avgChoresContribution,
     dominantSleepSchedule,
@@ -127,6 +162,14 @@ export function calculateApartmentFit(
   const conflicts: ApartmentConflict[] = []
   const strengths: string[] = []
   const warnings: string[] = []
+  // Which of the FIT_CHECKS could be compared (both sides known) and which
+  // could not — the display says "x von y Faktoren bekannt".
+  const unknownChecks: string[] = []
+  const comparable = (check: FitCheck, residentKnown: boolean, apartmentKnown: boolean) => {
+    if (residentKnown && apartmentKnown) return true
+    unknownChecks.push(FIT_CHECK_LABELS[check])
+    return false
+  }
 
   // Empty apartment is always a perfect fit
   if (apartmentProfile.isEmpty) {
@@ -136,6 +179,9 @@ export function calculateApartmentFit(
       conflicts: [],
       strengths: ['Erste Person in der Wohnung - keine Konflikte möglich'],
       warnings: [],
+      knownFactors: 0,
+      totalFactors: 0,
+      unknownFactors: [],
     }
   }
 
@@ -143,8 +189,16 @@ export function calculateApartmentFit(
   // how far apart two numbers are. Scored against each current resident
   // individually — the worst pairing is what produces the incidents, and an
   // average would hide it. See lib/compatibility/cleanliness.ts.
-  if (apartmentProfile.cleanlinessProfiles.length > 0) {
-    const fit = scoreCleanlinessAgainstGroup(newResident, apartmentProfile.cleanlinessProfiles)
+  const newCleanliness = knownCleanliness(newResident)
+  if (
+    comparable(
+      'cleanliness',
+      newCleanliness !== null,
+      apartmentProfile.cleanlinessProfiles.length > 0,
+    ) &&
+    newCleanliness
+  ) {
+    const fit = scoreCleanlinessAgainstGroup(newCleanliness, apartmentProfile.cleanlinessProfiles)
 
     const severity =
       fit.score <= APARTMENT_THRESHOLDS.cleanlinessFit.BLOCKING
@@ -160,7 +214,7 @@ export function calculateApartmentFit(
         attribute: 'cleanlinessPractice',
         severity,
         message: fit.note,
-        residentValue: newResident.cleanlinessPractice,
+        residentValue: newCleanliness.cleanlinessPractice,
         apartmentAverage: apartmentProfile.avgCleanlinessLevel ?? 0,
       })
     } else if (fit.score >= APARTMENT_THRESHOLDS.cleanlinessFit.HARMONIOUS) {
@@ -170,7 +224,7 @@ export function calculateApartmentFit(
     // Worth naming even when the score is acceptable: someone who expects more
     // than they contribute tends to produce repeated complaints rather than one
     // clear conflict, which is hard to see from incident reports alone.
-    if (hasDoubleStandard(newResident)) {
+    if (hasDoubleStandard(newCleanliness)) {
       warnings.push(
         'Erwartet mehr Ordnung von anderen, als sie/er selbst hält — Putzplan im Haus früh klären',
       )
@@ -181,7 +235,7 @@ export function calculateApartmentFit(
     // tolerates little is the hardest person to place well, whatever they
     // contribute themselves — and the product has the remedy its own docstring
     // names, so the warning points at it.
-    if (isHighMaintenance(newResident)) {
+    if (isHighMaintenance(newCleanliness)) {
       warnings.push(
         'Hohe Ansprüche bei geringer Toleranz — braucht eine Unterkunft mit klar geregeltem Putzplan',
       )
@@ -189,55 +243,72 @@ export function calculateApartmentFit(
   }
 
   // Check noise tolerance compatibility
-  if (apartmentProfile.avgNoiseTolerance !== null) {
-    const diff = Math.abs(newResident.noiseTolerance - apartmentProfile.avgNoiseTolerance)
+  const noise = newResident.noiseTolerance
+  if (
+    comparable('noise', noise !== null, apartmentProfile.avgNoiseTolerance !== null) &&
+    noise !== null &&
+    apartmentProfile.avgNoiseTolerance !== null
+  ) {
+    const diff = Math.abs(noise - apartmentProfile.avgNoiseTolerance)
 
     if (diff >= APARTMENT_THRESHOLDS.noiseTolerance.HIGH) {
       conflicts.push({
         attribute: 'noiseTolerance',
         severity: 'HIGH',
-        message: `Grosse Lärmtoleranz-Differenz: Person ${newResident.noiseTolerance}/5, Wohnung Ø ${apartmentProfile.avgNoiseTolerance.toFixed(1)}/5`,
-        residentValue: newResident.noiseTolerance,
+        message: `Grosse Lärmtoleranz-Differenz: Person ${noise}/5, Wohnung Ø ${apartmentProfile.avgNoiseTolerance.toFixed(1)}/5`,
+        residentValue: noise,
         apartmentAverage: apartmentProfile.avgNoiseTolerance,
       })
     } else if (diff >= APARTMENT_THRESHOLDS.noiseTolerance.MEDIUM) {
       conflicts.push({
         attribute: 'noiseTolerance',
         severity: 'MEDIUM',
-        message: `Moderate Lärmtoleranz-Differenz: Person ${newResident.noiseTolerance}/5, Wohnung Ø ${apartmentProfile.avgNoiseTolerance.toFixed(1)}/5`,
-        residentValue: newResident.noiseTolerance,
+        message: `Moderate Lärmtoleranz-Differenz: Person ${noise}/5, Wohnung Ø ${apartmentProfile.avgNoiseTolerance.toFixed(1)}/5`,
+        residentValue: noise,
         apartmentAverage: apartmentProfile.avgNoiseTolerance,
       })
     } else if (diff <= 0.5) {
-      strengths.push(`Ähnliche Lärmtoleranz (${newResident.noiseTolerance}/5)`)
+      strengths.push(`Ähnliche Lärmtoleranz (${noise}/5)`)
     }
   }
 
   // Check chores contribution compatibility
-  if (apartmentProfile.avgChoresContribution !== null) {
-    const diff = Math.abs(newResident.choresContribution - apartmentProfile.avgChoresContribution)
+  const chores = newResident.choresContribution
+  if (
+    comparable('chores', chores !== null, apartmentProfile.avgChoresContribution !== null) &&
+    chores !== null &&
+    apartmentProfile.avgChoresContribution !== null
+  ) {
+    const diff = Math.abs(chores - apartmentProfile.avgChoresContribution)
 
     if (diff >= APARTMENT_THRESHOLDS.choresContribution.MEDIUM) {
       conflicts.push({
         attribute: 'choresContribution',
         severity: 'MEDIUM',
-        message: `Unterschiedliche Hausarbeit-Beteiligung: Person ${newResident.choresContribution}/5, Wohnung Ø ${apartmentProfile.avgChoresContribution.toFixed(1)}/5`,
-        residentValue: newResident.choresContribution,
+        message: `Unterschiedliche Hausarbeit-Beteiligung: Person ${chores}/5, Wohnung Ø ${apartmentProfile.avgChoresContribution.toFixed(1)}/5`,
+        residentValue: chores,
         apartmentAverage: apartmentProfile.avgChoresContribution,
       })
     } else if (diff >= APARTMENT_THRESHOLDS.choresContribution.LOW) {
       conflicts.push({
         attribute: 'choresContribution',
         severity: 'LOW',
-        message: `Leichte Hausarbeit-Differenz: Person ${newResident.choresContribution}/5, Wohnung Ø ${apartmentProfile.avgChoresContribution.toFixed(1)}/5`,
-        residentValue: newResident.choresContribution,
+        message: `Leichte Hausarbeit-Differenz: Person ${chores}/5, Wohnung Ø ${apartmentProfile.avgChoresContribution.toFixed(1)}/5`,
+        residentValue: chores,
         apartmentAverage: apartmentProfile.avgChoresContribution,
       })
     }
   }
 
   // Check sleep schedule compatibility
-  if (apartmentProfile.dominantSleepSchedule) {
+  if (
+    comparable(
+      'sleep',
+      newResident.sleepSchedule !== null,
+      apartmentProfile.dominantSleepSchedule !== null,
+    ) &&
+    apartmentProfile.dominantSleepSchedule
+  ) {
     const isConflicting =
       (newResident.sleepSchedule === 'EARLY_BIRD' &&
         apartmentProfile.dominantSleepSchedule === 'NIGHT_OWL') ||
@@ -257,7 +328,7 @@ export function calculateApartmentFit(
           attribute: 'sleepSchedule',
           severity: 'HIGH',
           message: `Schlafrhythmus-Konflikt: ${residentSleepLabel} vs. ${dominantPercent.toFixed(0)}% ${apartmentSleepLabel}`,
-          residentValue: newResident.sleepSchedule,
+          residentValue: newResident.sleepSchedule ?? '',
           apartmentAverage: apartmentProfile.dominantSleepSchedule,
         })
       } else {
@@ -265,7 +336,7 @@ export function calculateApartmentFit(
           attribute: 'sleepSchedule',
           severity: 'MEDIUM',
           message: `Schlafrhythmus-Unterschied: ${residentSleepLabel} vs. ${apartmentSleepLabel}`,
-          residentValue: newResident.sleepSchedule,
+          residentValue: newResident.sleepSchedule ?? '',
           apartmentAverage: apartmentProfile.dominantSleepSchedule,
         })
       }
@@ -277,8 +348,9 @@ export function calculateApartmentFit(
   }
 
   // Check quiet environment needs vs night disturbances
+  comparable('quiet', newResident.needsQuietEnvironment !== null, true)
   if (
-    newResident.needsQuietEnvironment &&
+    newResident.needsQuietEnvironment === true &&
     apartmentProfile.percentHasNightDisturbances >= APARTMENT_THRESHOLDS.nightDisturbances.HIGH
   ) {
     conflicts.push({
@@ -289,24 +361,39 @@ export function calculateApartmentFit(
       apartmentAverage: `${apartmentProfile.percentHasNightDisturbances.toFixed(0)}% Störungen`,
     })
   } else if (
-    newResident.needsQuietEnvironment &&
+    newResident.needsQuietEnvironment === true &&
     apartmentProfile.percentHasNightDisturbances < 20
   ) {
     strengths.push('Ruhige Umgebung vorhanden')
   }
 
   // Check language overlap
-  const sharedLanguages = newResident.languages.filter((lang) =>
-    apartmentProfile.commonLanguages.includes(lang),
-  )
-  if (sharedLanguages.length > 0) {
-    strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
-  } else if (apartmentProfile.commonLanguages.length > 0) {
-    warnings.push('Keine gemeinsame Sprache mit Mehrheit')
+  if (
+    comparable(
+      'language',
+      newResident.languages.length > 0,
+      apartmentProfile.commonLanguages.length > 0,
+    )
+  ) {
+    const sharedLanguages = newResident.languages.filter((lang) =>
+      apartmentProfile.commonLanguages.includes(lang),
+    )
+    if (sharedLanguages.length > 0) {
+      strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
+    } else {
+      warnings.push('Keine gemeinsame Sprache mit Mehrheit')
+    }
   }
 
   // Check smoking compatibility
-  if (apartmentProfile.dominantSmokingStatus) {
+  if (
+    comparable(
+      'smoking',
+      newResident.smokingStatus !== null,
+      apartmentProfile.dominantSmokingStatus !== null,
+    ) &&
+    apartmentProfile.dominantSmokingStatus
+  ) {
     if (
       newResident.smokingStatus === 'NON_SMOKER' &&
       apartmentProfile.dominantSmokingStatus !== 'NON_SMOKER'
@@ -315,7 +402,7 @@ export function calculateApartmentFit(
         attribute: 'smokingStatus',
         severity: 'MEDIUM',
         message: `Nichtraucher in Wohnung mit ${getLabel(SMOKING_STATUS_LABELS, apartmentProfile.dominantSmokingStatus)}`,
-        residentValue: newResident.smokingStatus,
+        residentValue: newResident.smokingStatus ?? '',
         apartmentAverage: apartmentProfile.dominantSmokingStatus,
       })
     } else if (newResident.smokingStatus === apartmentProfile.dominantSmokingStatus) {
@@ -326,7 +413,14 @@ export function calculateApartmentFit(
   }
 
   // Check social style compatibility
-  if (apartmentProfile.dominantSocialStyle) {
+  if (
+    comparable(
+      'social',
+      newResident.socialStyle !== null,
+      apartmentProfile.dominantSocialStyle !== null,
+    ) &&
+    apartmentProfile.dominantSocialStyle
+  ) {
     if (newResident.socialStyle === apartmentProfile.dominantSocialStyle) {
       strengths.push(
         `Ähnlicher Sozialstil (${getLabel(SOCIAL_STYLE_LABELS, newResident.socialStyle)})`,
@@ -341,7 +435,7 @@ export function calculateApartmentFit(
         attribute: 'socialStyle',
         severity: 'LOW',
         message: `Unterschiedlicher Sozialstil: ${getLabel(SOCIAL_STYLE_LABELS, newResident.socialStyle)} vs. ${getLabel(SOCIAL_STYLE_LABELS, apartmentProfile.dominantSocialStyle)}`,
-        residentValue: newResident.socialStyle,
+        residentValue: newResident.socialStyle ?? '',
         apartmentAverage: apartmentProfile.dominantSocialStyle,
       })
     }
@@ -356,6 +450,9 @@ export function calculateApartmentFit(
     conflicts,
     strengths,
     warnings,
+    knownFactors: FIT_CHECKS.length - unknownChecks.length,
+    totalFactors: FIT_CHECKS.length,
+    unknownFactors: unknownChecks,
   }
 }
 
@@ -392,7 +489,8 @@ function calculateFitScore(
 /**
  * Calculate average of numbers
  */
-function average(numbers: number[]): number | null {
+function average(values: Array<number | null>): number | null {
+  const numbers = values.filter((n): n is number => n !== null)
   if (numbers.length === 0) return null
   const sum = numbers.reduce((acc, n) => acc + n, 0)
   return sum / numbers.length
@@ -401,7 +499,8 @@ function average(numbers: number[]): number | null {
 /**
  * Find the most common value (mode) in an array
  */
-function findMode<T extends string>(values: T[]): T | null {
+function findMode<T extends string>(all: Array<T | null>): T | null {
+  const values = all.filter((v): v is T => v !== null)
   if (values.length === 0) return null
 
   const counts: Record<string, number> = {}
@@ -426,7 +525,11 @@ function findMode<T extends string>(values: T[]): T | null {
  * Calculate percentage distribution of enum values.
  * Initializes all known keys to 0 so consumers can rely on all keys being present.
  */
-function distribution<T extends string>(values: T[], allKeys?: readonly T[]): Record<T, number> {
+function distribution<T extends string>(
+  all: Array<T | null>,
+  allKeys?: readonly T[],
+): Record<T, number> {
+  const values = all.filter((v): v is T => v !== null)
   // Initialize all keys to 0 if provided
   const percentages: Record<string, number> = {}
   if (allKeys) {

@@ -16,7 +16,7 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
-import { assertInWorld } from '@/lib/simulation/world'
+import { assertInWorld, assertSpotsOfUnit } from '@/lib/simulation/world'
 
 // Two worlds: a spot belongs to its unit's world. Every write checks the unit
 // is of the acting user's world, and updates/deletes only match spots OF that
@@ -32,6 +32,7 @@ export async function createSpot(formData: FormData): Promise<void> {
   const user = await requirePermission('housing:write')
   const data = validateFormData(SpotInputSchema, formData)
   await assertInWorld(user, { housingUnitIds: [data.housingUnitId] })
+  await assertSpotsOfUnit(data.housingUnitId, [data.parentSpotId])
 
   try {
     await db.insert(placementSpot).values({
@@ -64,6 +65,7 @@ export async function updateSpot(formData: FormData): Promise<void> {
   const data = validateFormData(SpotUpdateSchema, formData)
   const { id, housingUnitId, ...updateData } = data
   await assertInWorld(user, { housingUnitIds: [housingUnitId] })
+  await assertSpotsOfUnit(housingUnitId, [updateData.parentSpotId])
 
   try {
     const [updated] = await db

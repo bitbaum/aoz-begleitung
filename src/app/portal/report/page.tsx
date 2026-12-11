@@ -3,6 +3,7 @@ import { getRequestTranslator } from '@/lib/i18n/request'
 import { db, resident as residentTable, placement } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -77,6 +78,10 @@ export default async function ReportPage() {
       ) : (
         <ReportForm roommates={roommates} />
       )}
+
+      <div className="mt-8">
+        <PortalWhoHelps area="concerns" t={t} />
+      </div>
 
       {/* Emergency Notice */}
       <div className="mt-8 p-4 bg-status-error/8 border border-status-error/25 rounded-lg">

@@ -4,16 +4,19 @@ import { LOCALES } from '@/lib/i18n'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { PortalUrlFeedback } from '@/components/portal/PortalUrlFeedback'
+import { LocalizedValidity } from '@/components/forms/LocalizedValidity'
 import { PortalNav } from '@/components/portal/PortalNav'
 import { DemoBanner } from '@/components/simulation/DemoBanner'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
+import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
 import { BRAND } from '@/lib/config/brand'
 import { hasStaffSession } from '@/lib/auth'
 import { getResidentCookie } from '@/lib/portal-auth'
 import { db, placement as placementTable, resident as residentTable } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
 import { residentUnreadCount } from '@/lib/messaging/queries'
+import { memberUnreadByTandem, totalUnread } from '@/lib/tandem/messages'
 import { pendingProposalCount } from '@/lib/data/opportunities'
 import type { PortalNavBadges } from '@/lib/config/navigation'
 
@@ -48,13 +51,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const residentCode = await getResidentCookie()
   const hasStaffAccess = await hasStaffSession()
+  const viewAccess = viewSwitcherAccess({
+    user: null,
+    hasStaffAccess,
+    hasPortalAccess: Boolean(residentCode),
+    current: 'portal',
+    demoEnabled: false,
+  })
   const resident = residentCode
     ? await db.query.resident.findFirst({
         where: eq(residentTable.code, residentCode),
         columns: { id: true, isSimulated: true },
       })
     : null
-  const [messageUnreadCount, proposalCount, activePlacement] = resident
+  const [messageUnreadCount, proposalCount, activePlacement, tandemUnread] = resident
     ? await Promise.all([
         residentUnreadCount(resident.id),
         // Proposals from the team waiting for the client's answer — the
@@ -67,9 +77,19 @@ export default async function PortalLayout({ children }: { children: React.React
           ),
           columns: { id: true },
         }),
+        // The volunteer's messages in the client's active tandems.
+        memberUnreadByTandem({
+          kind: 'CLIENT',
+          residentId: resident.id,
+          isSimulated: resident.isSimulated,
+        }).then(totalUnread),
       ])
-    : [0, 0, null]
-  const badges: PortalNavBadges = { messages: messageUnreadCount, opportunities: proposalCount }
+    : [0, 0, null, 0]
+  const badges: PortalNavBadges = {
+    messages: messageUnreadCount,
+    opportunities: proposalCount,
+    tandem: tandemUnread,
+  }
   // Same question `/portal/housing` asks before redirecting a placed client.
   const placed = Boolean(activePlacement)
 
@@ -90,6 +110,8 @@ export default async function PortalLayout({ children }: { children: React.React
     >
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
+        {/* Every form's "please fill in" in the reader's language, not the browser's. */}
+        <LocalizedValidity />
         {resident?.isSimulated && (
           <DemoBanner text={t('demo.banner.client')} endLabel={t('demo.end')} />
         )}
@@ -99,7 +121,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
         <header className="chrome-bar sticky top-0 z-30 h-14">
           <div className="h-full px-4 lg:px-6 flex items-center">
-            <PortalNav hasStaffAccess={hasStaffAccess} />
+            <PortalNav viewAccess={viewAccess} />
           </div>
         </header>
 

@@ -25,6 +25,7 @@ import {
   careAssignment,
   clientHealthContact,
   clientInsurance,
+  clientLegalContact,
   clientPermit,
   db,
   user,
@@ -168,6 +169,33 @@ export async function pendingFactQueue(
           createdAt: row.createdAt,
           resident: row.resident,
           summary: `${row.profession} — ${row.name}`,
+          validUntil: null,
+        })),
+      )
+    }
+
+    if (kind === 'LEGAL_CONTACT') {
+      const rows = await db.query.clientLegalContact.findMany({
+        where: residentIds
+          ? and(
+              eq(clientLegalContact.status, 'PENDING'),
+              inArray(clientLegalContact.residentId, residentIds),
+              residentIdInWorld(world, clientLegalContact.residentId),
+            )
+          : and(
+              eq(clientLegalContact.status, 'PENDING'),
+              residentIdInWorld(world, clientLegalContact.residentId),
+            ),
+        columns: { id: true, createdAt: true, name: true, role: true, organisation: true },
+        with: { resident: { columns: RESIDENT_NAME_SELECT } },
+      })
+      items.push(
+        ...rows.map((row) => ({
+          id: row.id,
+          kind,
+          createdAt: row.createdAt,
+          resident: row.resident,
+          summary: [row.role, row.name, row.organisation].filter(Boolean).join(' — '),
           validUntil: null,
         })),
       )

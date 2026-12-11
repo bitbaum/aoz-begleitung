@@ -65,11 +65,13 @@ describe('ResidentInputSchema', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.code).toBe('RES-001')
-      expect(result.data.petTolerance).toBe(true) // default
-      expect(result.data.sharedBathroom).toBe(true) // default
-      expect(result.data.supportLevel).toBe('STANDARD') // default
-      expect(result.data.recyclingKnowledge).toBe('NONE') // default
-      expect(result.data.roomSharingStatus).toBe('CAN_SHARE') // default
+      // Unanswered facts are unknown (null), never a default (2026-12-08).
+      // The service level is a staff decision with a documented default.
+      expect(result.data.petTolerance).toBeNull()
+      expect(result.data.sharedBathroom).toBeNull()
+      expect(result.data.supportLevel).toBe('STANDARD')
+      expect(result.data.recyclingKnowledge).toBeNull()
+      expect(result.data.roomSharingStatus).toBeNull()
     }
   })
 

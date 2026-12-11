@@ -26,10 +26,21 @@ import { describe, expect, it } from 'vitest'
 const ROOT = join(__dirname, '..', '..', '..', '..')
 
 /** The tables holding client-entered admin facts. */
-const FACT_TABLES = ['clientInsurance', 'clientHealthContact', 'clientPermit'] as const
+const FACT_TABLES = [
+  'clientInsurance',
+  'clientHealthContact',
+  // F4: who represents or advises the client legally.
+  'clientLegalContact',
+  'clientPermit',
+] as const
 
 /** The SQL names, for a raw query that bypasses the Drizzle identifiers. */
-const FACT_SQL_NAMES = ['ClientInsurance', 'ClientHealthContact', 'ClientPermit'] as const
+const FACT_SQL_NAMES = [
+  'ClientInsurance',
+  'ClientHealthContact',
+  'ClientLegalContact',
+  'ClientPermit',
+] as const
 
 /**
  * Where these facts must never appear, and why each one matters.

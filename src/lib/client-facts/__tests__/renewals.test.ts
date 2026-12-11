@@ -78,6 +78,7 @@ describe('what the list can contain', () => {
     // future dated fact has to opt in rather than arrive here by accident.
     const source = codeOf('src/lib/client-facts/renewals.ts')
     expect(source).not.toMatch(/clientHealthContact/)
+    expect(source).not.toMatch(/clientLegalContact/)
   })
 
   it('reads both dated tables', () => {

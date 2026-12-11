@@ -19,20 +19,24 @@ import {
   HOUSING_LIST_LABELS,
 } from '@/lib/constants'
 import { HousingList } from '@/components/housing/HousingList'
-import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { ButtonLink } from '@/components/ui/Button'
-import { EmptyState, PageHeader, PageShell, Toolbar } from '@/components/ui/Page'
+import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{ view?: string; q?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([{ key: 'view', options: ['active', 'archived', 'all'] }])
 
 export default async function HousingListPage({ searchParams }: Props) {
   const params = await searchParams
-  const view = params.view || 'active'
-  const q = params.q?.trim() || ''
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const view = chosen(listQuery, 'view') ?? 'active'
+  const q = listQuery.q
 
   const viewer = await requirePermission('housing:read')
 
@@ -135,6 +139,27 @@ export default async function HousingListPage({ searchParams }: Props) {
       ? Math.max(0, Math.min(100, Math.round((stats.occupiedBeds / stats.totalBeds) * 100)))
       : 0
 
+  const filterView = listkitFilterBar({
+    path: '/housing',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    search: { label: 'Suche', placeholder: HOUSING_LIST_LABELS.searchPlaceholder },
+    facets: [
+      {
+        key: 'view',
+        label: 'Status',
+        implicit: 'active',
+        options: [
+          { value: 'active', label: UI_LABELS.active, count: stats.total - stats.archived },
+          { value: 'archived', label: UI_LABELS.archived, count: stats.archived },
+          { value: 'all', label: UI_LABELS.all, count: stats.total },
+        ],
+      },
+    ],
+  })
+  const clearSearchHref = filterView.active.find((a) => a.key === 'q')?.removeHref ?? '/housing'
+
   return (
     <PageShell>
       <PageHeader
@@ -143,39 +168,7 @@ export default async function HousingListPage({ searchParams }: Props) {
         actions={<ButtonLink href="/housing/new">{PAGE_TITLES.newHousing}</ButtonLink>}
       />
 
-      <Toolbar>
-        <form method="GET" action="/housing" className="flex-1">
-          <input type="hidden" name="view" value={view} />
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={HOUSING_LIST_LABELS.searchPlaceholder}
-            className="input w-full md:max-w-sm"
-            autoComplete="off"
-          />
-        </form>
-        <TabLinkGroup label={UI_LABELS.filterNav}>
-          <TabLink
-            href={`/housing?view=active${q ? `&q=${encodeURIComponent(q)}` : ''}`}
-            label={UI_LABELS.active}
-            count={stats.total - stats.archived}
-            active={view === 'active'}
-          />
-          <TabLink
-            href={`/housing?view=archived${q ? `&q=${encodeURIComponent(q)}` : ''}`}
-            label={UI_LABELS.archived}
-            count={stats.archived}
-            active={view === 'archived'}
-          />
-          <TabLink
-            href={`/housing?view=all${q ? `&q=${encodeURIComponent(q)}` : ''}`}
-            label={UI_LABELS.all}
-            count={stats.total}
-            active={view === 'all'}
-          />
-        </TabLinkGroup>
-      </Toolbar>
+      <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard label={HOUSING_STAT_LABELS.total} value={stats.total} />
@@ -199,7 +192,7 @@ export default async function HousingListPage({ searchParams }: Props) {
           }
           action={
             q ? (
-              <ButtonLink href={`/housing?view=${view}`} variant="outline">
+              <ButtonLink href={clearSearchHref} variant="outline">
                 {HOUSING_LIST_LABELS.filterReset}
               </ButtonLink>
             ) : view !== 'archived' ? (

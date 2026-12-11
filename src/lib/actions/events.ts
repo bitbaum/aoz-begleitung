@@ -59,6 +59,7 @@ function parseRsvpStatus(value: FormDataEntryValue | null): EventRsvpStatus | nu
 
 function revalidateEvents() {
   revalidatePath('/portal/events')
+  revalidatePath('/portal/agenda')
   revalidatePath('/events')
 }
 

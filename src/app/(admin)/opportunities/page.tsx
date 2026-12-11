@@ -4,7 +4,9 @@ import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { StatCard } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
-import { EmptyState, ListShell, PageHeader, PageShell, Toolbar } from '@/components/ui/Page'
+import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { catalogueTabs } from '@/lib/config/catalogue'
 import { resolveIntegrationBoard, type IntegrationBoardId } from '@/lib/config/integration-boards'
@@ -31,13 +33,13 @@ export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{
-    status?: string | string[]
-    kind?: string | string[]
-    q?: string | string[]
-    board?: string | string[]
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+const LIST_SPEC = urlSpec([
+  { key: 'kind', options: Object.keys(OPPORTUNITY_KIND_LABELS) },
+  { key: 'status', options: OPPORTUNITY_STATUSES },
+])
 
 function firstParam(value?: string | string[]): string {
   return Array.isArray(value) ? value[0] || '' : value || ''
@@ -50,14 +52,10 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const canWrite = hasPermission(staff, 'opportunities:write') && !viewerWorld(staff)
   const params = await searchParams
 
-  const statusParam = firstParam(params.status)
-  const kindParam = firstParam(params.kind)
-  const query = firstParam(params.q).trim()
-
-  const status = (OPPORTUNITY_STATUSES as readonly string[]).includes(statusParam)
-    ? (statusParam as OpportunityStatusId)
-    : undefined
-  const kind = kindParam in OPPORTUNITY_KIND_LABELS ? (kindParam as OpportunityKindId) : undefined
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const query = listQuery.q
+  const status = chosen(listQuery, 'status') as OpportunityStatusId | undefined
+  const kind = chosen(listQuery, 'kind') as OpportunityKindId | undefined
 
   // No `?board=` means nobody has chosen, so the role answers. The Jobcoach opens on
   // work, the Freiwilligenarbeit coordinator on volunteering, the all-domains Betreuerin on everything — and each of them
@@ -89,6 +87,36 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
     params.set('board', next)
     return `/opportunities?${params.toString()}`
   }
+
+  const filterView = listkitFilterBar({
+    path: '/opportunities',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    search: { label: L.filterSearch, placeholder: L.filterSearchPlaceholder },
+    facets: [
+      {
+        key: 'kind',
+        label: L.filterKind,
+        display: 'select',
+        anyLabel: L.filterAll,
+        options: Object.entries(OPPORTUNITY_KIND_LABELS).map(([value, label]) => ({
+          value,
+          label,
+        })),
+      },
+      {
+        key: 'status',
+        label: L.filterStatus,
+        display: 'select',
+        anyLabel: L.filterAll,
+        options: Object.entries(OPPORTUNITY_STATUS_LABELS).map(([value, label]) => ({
+          value,
+          label,
+        })),
+      },
+    ],
+  })
 
   return (
     <PageShell>
@@ -134,73 +162,9 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         <StatCard label={L.statAwaiting} value={stats.awaitingAnswer} />
       </div>
 
-      <Toolbar>
-        <form
-          method="GET"
-          action="/opportunities"
-          className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]"
-        >
-          {/* A GET form rebuilds the query string from its fields alone, so
-              without this, applying any filter would silently throw the coach
-              back to whichever board their role defaults to. */}
-          <input type="hidden" name="board" value={board} />
-          <div>
-            <label htmlFor="opportunity-search" className="label">
-              {L.filterSearch}
-            </label>
-            <input
-              id="opportunity-search"
-              type="search"
-              name="q"
-              defaultValue={query}
-              placeholder={L.filterSearchPlaceholder}
-              className="input"
-            />
-          </div>
-          <div>
-            <label htmlFor="opportunity-kind" className="label">
-              {L.filterKind}
-            </label>
-            <select id="opportunity-kind" name="kind" defaultValue={kind ?? ''} className="input">
-              <option value="">{L.filterAll}</option>
-              {Object.entries(OPPORTUNITY_KIND_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="opportunity-status" className="label">
-              {L.filterStatus}
-            </label>
-            <select
-              id="opportunity-status"
-              name="status"
-              defaultValue={status ?? ''}
-              className="input"
-            >
-              <option value="">{L.filterAll}</option>
-              {Object.entries(OPPORTUNITY_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-end gap-2">
-            <button type="submit" className="btn-primary min-h-[44px]">
-              {L.apply}
-            </button>
-            <Link
-              href="/opportunities"
-              className="btn-outline min-h-[44px] inline-flex items-center"
-            >
-              {L.filterReset}
-            </Link>
-          </div>
-        </form>
-      </Toolbar>
+      {/* `board` is not a filter: it is where this coach works, so the bar
+          carries it through every change and "clear all" keeps it. */}
+      <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
       {opportunities.length === 0 ? (
         <EmptyState
@@ -208,7 +172,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
           description={hasFilters ? undefined : L.emptyBody}
           action={
             hasFilters ? (
-              <ButtonLink href="/opportunities" variant="outline">
+              <ButtonLink href={filterView.clearHref ?? '/opportunities'} variant="outline">
                 {L.filterReset}
               </ButtonLink>
             ) : canWrite ? (

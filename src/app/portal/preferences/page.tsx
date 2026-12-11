@@ -46,6 +46,9 @@ export default async function PreferencesPage() {
       </div>
 
       <PreferencesForm
+        // The person answers this form THEMSELVES. A fact nobody has recorded
+        // yet (null) shows as «Noch nicht bekannt» and stays unknown when the
+        // form is saved unchanged — never a neutral guess stored as an answer.
         resident={{
           sleepSchedule: resident.sleepSchedule,
           noiseTolerance: resident.noiseTolerance,

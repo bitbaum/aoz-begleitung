@@ -19,7 +19,6 @@ import {
   facetCounts,
   isNarrowed,
   parseQuery,
-  writeQuery,
   type ListQuery,
   type ListSpec,
   type ParamsLike,
@@ -129,26 +128,6 @@ export function filterBoard<T extends FilterableListing>(
     counts,
     narrowed: isNarrowed({ ...query, q: '' }),
   }
-}
-
-/** A link that changes one facet and keeps everything else the reader chose. */
-export function boardFilterHref(
-  current: ParamsLike,
-  spec: ListSpec<FilterableListing>,
-  query: ListQuery,
-  facet: string,
-  value: string | null,
-): string {
-  const next: ListQuery = {
-    ...query,
-    facets: { ...query.facets, [facet]: value ? [value] : [] },
-  }
-  const params = writeQuery(current, next, spec, query)
-  // Outcome banners from a previous action are not part of a filter.
-  params.delete('ok')
-  params.delete('error')
-  const qs = params.toString()
-  return qs ? `/portal/opportunities?${qs}` : '/portal/opportunities'
 }
 
 /** Cookie remembering the letter the reader chose — their preference, their device. */

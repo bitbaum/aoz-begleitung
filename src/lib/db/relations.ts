@@ -21,6 +21,7 @@ import {
   compatibilityAssessment,
   clientHealthContact,
   clientInsurance,
+  clientLegalContact,
   clientPermit,
   complaint,
   conflictAgreement,
@@ -762,6 +763,22 @@ export const clientHealthContactRelations = relations(clientHealthContact, ({ on
   }),
 }))
 
+// F4: a client's own legal contacts — same shape as health contacts.
+export const clientLegalContactRelations = relations(clientLegalContact, ({ one }) => ({
+  resident: one(resident, {
+    fields: [clientLegalContact.residentId],
+    references: [resident.id],
+  }),
+  directoryEntry: one(s4DirectoryEntry, {
+    fields: [clientLegalContact.directoryEntryId],
+    references: [s4DirectoryEntry.id],
+  }),
+  reviewer: one(user, {
+    fields: [clientLegalContact.reviewedBy],
+    references: [user.id],
+  }),
+}))
+
 export const clientPermitRelations = relations(clientPermit, ({ one }) => ({
   resident: one(resident, {
     fields: [clientPermit.residentId],
@@ -920,6 +937,7 @@ import {
   directoryEntry as s4DirectoryEntry,
   tandem as s4Tandem,
   tandemMeeting as s4TandemMeeting,
+  tandemMessage as s4TandemMessage,
   tandemRequest as s4TandemRequest,
   tandemVolunteer as s4TandemVolunteer,
 } from './schema-community'
@@ -944,10 +962,15 @@ export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
     references: [s4TandemVolunteer.id],
   }),
   meetings: many(s4TandemMeeting),
+  messages: many(s4TandemMessage),
 }))
 
 export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({
   tandem: one(s4Tandem, { fields: [s4TandemMeeting.tandemId], references: [s4Tandem.id] }),
+}))
+
+export const tandemMessageRelations = relations(s4TandemMessage, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemMessage.tandemId], references: [s4Tandem.id] }),
 }))
 
 // ── S6 marketplace ── photos and reports (schema-marketplace.ts). drizzle merges
@@ -973,5 +996,37 @@ export const marketplaceReportRelations = relations(marketplaceReport, ({ one })
   reporter: one(resident, {
     fields: [marketplaceReport.reporterId],
     references: [resident.id],
+  }),
+}))
+
+// ── F4 agenda ── a client's «Ich komme» / «Interesse» on an activity.
+import { activityInterest as f4ActivityInterest } from './schema-community'
+
+export const activityInterestRelations = relations(f4ActivityInterest, ({ one }) => ({
+  resident: one(resident, {
+    fields: [f4ActivityInterest.residentId],
+    references: [resident.id],
+  }),
+  activity: one(activity, {
+    fields: [f4ActivityInterest.activityId],
+    references: [activity.id],
+  }),
+}))
+
+// ── F4 ── a staff member's recommendation of an activity to one client.
+import { activityRecommendation as f4ActivityRecommendation } from './schema-community'
+
+export const activityRecommendationRelations = relations(f4ActivityRecommendation, ({ one }) => ({
+  resident: one(resident, {
+    fields: [f4ActivityRecommendation.residentId],
+    references: [resident.id],
+  }),
+  activity: one(activity, {
+    fields: [f4ActivityRecommendation.activityId],
+    references: [activity.id],
+  }),
+  recommendedBy: one(user, {
+    fields: [f4ActivityRecommendation.recommendedById],
+    references: [user.id],
   }),
 }))

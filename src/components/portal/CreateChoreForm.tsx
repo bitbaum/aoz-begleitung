@@ -7,7 +7,7 @@ import {
   TASK_TEMPLATES,
   type TaskTemplate,
 } from '@/lib/config/household-tasks'
-import { useResidentError, useT } from '@/lib/i18n/LocaleProvider'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import {
   CHORE_CATEGORY_IDS,
   CHORE_PRIORITY_IDS,
@@ -20,10 +20,16 @@ import {
   translatedTemplate,
 } from '@/lib/i18n/chore-labels'
 import { TextBox } from '@/components/ui/TextBox'
+import { todayIn } from '@bitbaum/whenkit'
+import { FrequencyPicker } from '@/components/chores/FrequencyPicker'
+import type { Frequency } from '@/lib/chores/engine'
+import { frequencyPickerLabels } from '@/lib/i18n/chore-turn-labels'
+import { FLAT_ZONE } from '@/lib/chores/adapt'
 
 export function CreateChoreForm() {
   const router = useRouter()
   const t = useT()
+  const locale = useLocale()
   const errorText = useResidentError()
   const templates = TASK_TEMPLATES.map((template) => translatedTemplate(t, template))
   const [submitting, setSubmitting] = useState(false)
@@ -35,16 +41,16 @@ export function CreateChoreForm() {
   const [taskType, setTaskType] = useState('RECURRING_AS_NEEDED')
   const [instructions, setInstructions] = useState('')
   const [checklist, setChecklist] = useState('')
-  const [scheduleHuman, setScheduleHuman] = useState('')
+  const [frequency, setFrequency] = useState<Frequency | null>(null)
   const [estimatedMinutes, setEstimatedMinutes] = useState('')
 
   function applyTemplate(template: TaskTemplate) {
     setTitle(template.title)
     setCategory(template.category)
-    setTaskType(template.taskType)
+    setTaskType(template.frequency ? 'RECURRING_SCHEDULED' : template.taskType)
     setInstructions(template.instructions || '')
     setChecklist((template.checklist || []).join('\n'))
-    setScheduleHuman(template.scheduleHuman || '')
+    setFrequency(template.frequency ?? null)
     setEstimatedMinutes(template.estimatedMinutes?.toString() || '')
   }
 
@@ -171,21 +177,15 @@ export function CreateChoreForm() {
           <input type="hidden" name="taskType" value={taskType} />
         </div>
 
-        {/* Schedule (for recurring) */}
-        {taskType.startsWith('RECURRING') && (
-          <div>
-            <label htmlFor="scheduleHuman" className="block text-sm font-medium text-ui-muted mb-1">
-              {t('chores.formSchedule')}
-            </label>
-            <input
-              id="scheduleHuman"
-              name="scheduleHuman"
-              value={scheduleHuman}
-              onChange={(e) => setScheduleHuman(e.target.value)}
-              placeholder={t('chores.formSchedulePlaceholder')}
-              className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
-            />
-          </div>
+        {/* How often — a standing task gets fair automatic turns. */}
+        {taskType === 'RECURRING_SCHEDULED' && (
+          <FrequencyPicker
+            labels={frequencyPickerLabels(t, locale.intlTag)}
+            value={frequency}
+            onChange={setFrequency}
+            name="frequency"
+            today={todayIn(FLAT_ZONE)}
+          />
         )}
 
         {/* Priority */}

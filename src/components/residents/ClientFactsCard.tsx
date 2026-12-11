@@ -70,6 +70,29 @@ export function ClientFactsCard({ facts }: { facts: ClientFactsForDossier }) {
         </section>
       )}
 
+      {facts.legalContacts && (
+        <section className="mt-4 border-t border-ui-border pt-3">
+          <p className="eyebrow">{L.kinds.LEGAL_CONTACT}</p>
+          {facts.legalContacts.length === 0 ? (
+            <p className="mt-1 text-sm text-ui-muted">{L.dossierEmpty}</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {facts.legalContacts.map((row) => (
+                <li key={row.id}>
+                  <p className="text-sm text-ui-text">
+                    {row.name} <span className="text-xs text-ui-muted">· {row.role}</span>
+                  </p>
+                  {row.organisation && <p className="text-xs text-ui-muted">{row.organisation}</p>}
+                  {row.phone && <p className="numeric text-xs text-ui-muted">{row.phone}</p>}
+                  {row.email && <p className="text-xs text-ui-muted">{row.email}</p>}
+                  <StatusLine status={row.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {facts.permit !== undefined && facts.permit !== null && (
         <section className="mt-4 border-t border-ui-border pt-3">
           <p className="eyebrow">{L.kinds.PERMIT}</p>

@@ -67,6 +67,11 @@ export const careerProfile = pgTable(
     supportLevel: careerSupportLevel().default('WITH_A_COACH').notNull(),
     /** "My coaches may see my career profile and CV". Default on; the client can turn it off. */
     shareWithCoaches: boolean().default(true).notNull(),
+    /**
+     * F4: "my flatmates may see my headline and skills". Default OFF — a
+     * flatmate is not a coach, and nobody chose them.
+     */
+    shareWithHousemates: boolean().default(false).notNull(),
     /** Name and contact as the client wants them on a CV — typed for the CV, copied from nowhere. */
     cvName: text(),
     cvEmail: text(),

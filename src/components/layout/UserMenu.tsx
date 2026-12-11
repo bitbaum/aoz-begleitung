@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronDown, LogOut, ArrowRightLeft } from 'lucide-react'
+import { ChevronDown, LogOut } from 'lucide-react'
 import { ROLE_LABELS, UI_LABELS } from '@/lib/constants/labels'
 import { SYSTEM_LINKS, NAV_ICONS, type NavItem } from '@/lib/config/navigation'
 import { useDismissable } from '@/lib/hooks/useDismissable'
+import { STAFF_VIEW_LABELS, ViewSwitcher } from '@/components/layout/ViewSwitcher'
+import type { ViewSwitcherAccess } from '@/lib/auth/view-switcher'
 
 interface UserMenuProps {
   user: {
@@ -16,14 +18,15 @@ interface UserMenuProps {
   }
   /** The one line naming this role's work. @see lib/config/roles.ts */
   deskDescription?: string
-  hasPortalAccess?: boolean
+  /** Which views this account can switch between. @see lib/auth/view-switcher.ts */
+  viewAccess?: ViewSwitcherAccess
   systemLinks?: NavItem[]
 }
 
 export function UserMenu({
   user,
   deskDescription,
-  hasPortalAccess,
+  viewAccess,
   systemLinks = SYSTEM_LINKS,
 }: UserMenuProps) {
   const router = useRouter()
@@ -70,7 +73,7 @@ export function UserMenu({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 overlay-panel py-1 z-50">
+        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1rem)] overlay-panel py-1 z-50">
           {/* User identity panel */}
           <div className="px-4 py-3 border-b border-ui-border">
             <p className="text-sm font-medium text-ui-text">{user.name}</p>
@@ -78,6 +81,14 @@ export function UserMenu({
             <p className="text-xs text-brand-primary mt-1">{ROLE_LABELS[user.role] || user.role}</p>
             {deskDescription && <p className="text-xs text-ui-muted mt-1">{deskDescription}</p>}
           </div>
+
+          {viewAccess && (
+            <ViewSwitcher
+              access={viewAccess}
+              viewLabels={STAFF_VIEW_LABELS}
+              onNavigate={() => setIsOpen(false)}
+            />
+          )}
 
           {/* System destinations — SSOT in lib/config/navigation (SYSTEM_LINKS),
               shared with the mobile drawer's bottom section. */}
@@ -97,17 +108,6 @@ export function UserMenu({
               )
             })}
           </div>
-
-          {hasPortalAccess && (
-            <Link
-              href="/portal"
-              onClick={() => setIsOpen(false)}
-              className="w-full px-4 py-3 text-left text-sm text-ui-muted hover:text-ui-text hover:bg-ui-subtle flex items-center gap-2 min-h-[44px]"
-            >
-              <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
-              {UI_LABELS.switchToPortal}
-            </Link>
-          )}
 
           <button
             onClick={handleLogout}

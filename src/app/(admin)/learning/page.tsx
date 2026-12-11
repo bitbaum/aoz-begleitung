@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { hasPermission, requirePermission } from '@/lib/auth'
 import { listLearningBoard } from '@/lib/actions/learning'
-import { PageHeader, Toolbar } from '@/components/ui/Page'
+import { PageHeader } from '@/components/ui/Page'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { StatCard } from '@/components/ui/Card'
 import { IntegrationBoard } from '@/components/learning/IntegrationBoard'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
@@ -27,15 +29,16 @@ export const metadata: Metadata = { title: LEARNING_AREA_NAME }
 export const dynamic = 'force-dynamic'
 
 interface Props {
-  searchParams: Promise<{
-    board?: string | string[]
-    status?: string | string[]
-    q?: string | string[]
-    mine?: string | string[]
-    source?: string | string[]
-    category?: string | string[]
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+/** `ALL` in an old link is not an option, so it parses as "no filter" — same list. */
+const LIST_SPEC = urlSpec([
+  { key: 'status', options: LEARNING_STATUSES },
+  { key: 'source', options: ['RESIDENT', 'STAFF'] },
+  { key: 'category', options: LEARNING_CATEGORIES },
+  { key: 'mine', options: ['1', '0'] },
+])
 
 function firstParam(value?: string | string[]): string {
   return Array.isArray(value) ? value[0] || '' : value || ''
@@ -52,29 +55,19 @@ export default async function LearningQueuePage({ searchParams }: Props) {
   const params = await searchParams
   const role = staff.role
 
-  const boardParam = firstParam(params.board)
-  const statusParam = firstParam(params.status)
-  const queryParam = firstParam(params.q)
-  const mineParam = firstParam(params.mine)
-  const sourceParam = firstParam(params.source)
-  const categoryParam = firstParam(params.category)
-
-  const board = resolveIntegrationBoard(boardParam, role)
+  const board = resolveIntegrationBoard(firstParam(params.board), role)
   // Keys on SCOPE, not role. It read `role === 'ADMIN'` — a role retired when
   // the three axes landed — so the all-domains Betreuerin (BETREUUNG + ALL_DOMAINS, the shape
   // that replaced ADMIN for oversight) silently defaulted to their own caseload,
   // while the dashboard tile counting the same records keys on scope. That tile
   // and the page it links to reported different numbers.
   const mineDefault = staff.scope === 'ALL_DOMAINS' ? '0' : '1'
-  const mine = mineParam === '0' || mineParam === '1' ? mineParam : mineDefault
-  const status = (LEARNING_STATUSES as readonly string[]).includes(statusParam)
-    ? (statusParam as LearningStatusId)
-    : 'ALL'
-  const query = queryParam.trim()
-  const source = sourceParam === 'RESIDENT' || sourceParam === 'STAFF' ? sourceParam : 'ALL'
-  const category = (LEARNING_CATEGORIES as readonly string[]).includes(categoryParam)
-    ? (categoryParam as LearningCategoryId)
-    : 'ALL'
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const mine = chosen(listQuery, 'mine') ?? mineDefault
+  const status = (chosen(listQuery, 'status') ?? 'ALL') as LearningStatusId | 'ALL'
+  const query = listQuery.q
+  const source = (chosen(listQuery, 'source') ?? 'ALL') as 'RESIDENT' | 'STAFF' | 'ALL'
+  const category = (chosen(listQuery, 'category') ?? 'ALL') as LearningCategoryId | 'ALL'
 
   const hasActiveFilters =
     status !== 'ALL' ||
@@ -107,6 +100,58 @@ export default async function LearningQueuePage({ searchParams }: Props) {
     return `/learning?${next.toString()}`
   }
 
+  const filterView = listkitFilterBar({
+    path: '/learning',
+    params,
+    spec: LIST_SPEC,
+    query: listQuery,
+    search: {
+      label: LEARNING_LABELS.filterSearch,
+      placeholder: LEARNING_LABELS.filterSearchPlaceholder,
+    },
+    facets: [
+      {
+        key: 'status',
+        label: LEARNING_LABELS.filterStatus,
+        display: 'select',
+        anyLabel: 'Alle',
+        options: Object.entries(LEARNING_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+      },
+      {
+        key: 'source',
+        label: LEARNING_LABELS.filterSource,
+        display: 'select',
+        anyLabel: LEARNING_LABELS.sourceAll,
+        options: [
+          { value: 'RESIDENT', label: LEARNING_LABELS.sourceResident },
+          { value: 'STAFF', label: LEARNING_LABELS.sourceStaff },
+        ],
+      },
+      {
+        key: 'category',
+        label: LEARNING_LABELS.filterCategory,
+        display: 'select',
+        anyLabel: 'Alle Bereiche',
+        options: Object.entries(LEARNING_CATEGORY_LABELS).map(([value, label]) => ({
+          value,
+          label,
+        })),
+      },
+      {
+        // Whose records: the default follows the viewer's scope, so it is
+        // implicit — choosing it again keeps the short URL.
+        key: 'mine',
+        label: 'Sicht',
+        display: 'select',
+        implicit: mineDefault,
+        options: [
+          { value: '1', label: LEARNING_LABELS.filterMine },
+          { value: '0', label: LEARNING_LABELS.filterAll },
+        ],
+      },
+    ],
+  })
+
   return (
     <div className="space-y-6">
       <PageHeader title={LEARNING_LABELS.boardTitle} description={LEARNING_LABELS.boardSubtitle} />
@@ -121,89 +166,7 @@ export default async function LearningQueuePage({ searchParams }: Props) {
         }))}
       />
 
-      <Toolbar>
-        <form
-          method="GET"
-          action="/learning"
-          className="grid w-full grid-cols-1 gap-3 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))_auto]"
-        >
-          <input type="hidden" name="board" value={board} />
-          <div>
-            <label htmlFor="learning-search" className="label">
-              {LEARNING_LABELS.filterSearch}
-            </label>
-            <input
-              id="learning-search"
-              type="search"
-              name="q"
-              defaultValue={query}
-              placeholder={LEARNING_LABELS.filterSearchPlaceholder}
-              className="input"
-            />
-          </div>
-          <div>
-            <label htmlFor="learning-status" className="label">
-              {LEARNING_LABELS.filterStatus}
-            </label>
-            <select id="learning-status" name="status" defaultValue={status} className="input">
-              <option value="ALL">Alle</option>
-              {Object.entries(LEARNING_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="learning-source" className="label">
-              {LEARNING_LABELS.filterSource}
-            </label>
-            <select id="learning-source" name="source" defaultValue={source} className="input">
-              <option value="ALL">{LEARNING_LABELS.sourceAll}</option>
-              <option value="RESIDENT">{LEARNING_LABELS.sourceResident}</option>
-              <option value="STAFF">{LEARNING_LABELS.sourceStaff}</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="learning-category" className="label">
-              {LEARNING_LABELS.filterCategory}
-            </label>
-            <select
-              id="learning-category"
-              name="category"
-              defaultValue={category}
-              className="input"
-            >
-              <option value="ALL">Alle Bereiche</option>
-              {Object.entries(LEARNING_CATEGORY_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="learning-mine" className="label">
-              Sicht
-            </label>
-            <select id="learning-mine" name="mine" defaultValue={mine} className="input">
-              <option value="1">{LEARNING_LABELS.filterMine}</option>
-              <option value="0">{LEARNING_LABELS.filterAll}</option>
-            </select>
-          </div>
-          <div className="flex items-end gap-2">
-            <button type="submit" className="btn-primary min-h-[44px]">
-              Anwenden
-            </button>
-            <Link
-              href={`/learning?board=${board}`}
-              className="btn-outline min-h-[44px] inline-flex items-center"
-            >
-              Zurücksetzen
-            </Link>
-          </div>
-        </form>
-      </Toolbar>
+      <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Total" value={stats.total} />
@@ -269,7 +232,7 @@ export default async function LearningQueuePage({ searchParams }: Props) {
           emptyAction={
             hasActiveFilters && records.length === 0 ? (
               <Link
-                href={`/learning?board=${board}`}
+                href={filterView.clearHref ?? '/learning'}
                 className="btn-outline min-h-[44px] inline-flex items-center"
               >
                 {LEARNING_LABELS.filterReset}

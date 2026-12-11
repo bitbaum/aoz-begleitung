@@ -9,6 +9,8 @@ import { MessageThreadView } from '@/components/portal/MessageThread'
 import { getOrCreateThread, loadThreadMessages, markThreadRead } from '@/lib/messaging/queries'
 import { createTranslator, resolveLocale, LOCALE_COOKIE } from '@/lib/i18n'
 import { cookies, headers } from 'next/headers'
+import { allHelpers } from '@/lib/config/who-helps'
+import { loadMyHelpers } from '@/lib/portal/who-helps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -25,7 +27,11 @@ export const dynamic = 'force-dynamic'
  * absence showed up as questions filed as MAINTENANCE reports, because that was
  * the only box on offer.
  */
-export default async function PortalMessagesPage() {
+export default async function PortalMessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ an?: string | string[] }>
+}) {
   const residentCode = await requireResidentCookie('/portal')
 
   const resident = await db.query.resident.findFirst({
@@ -47,6 +53,16 @@ export default async function PortalMessagesPage() {
   })
   const t = createTranslator(locale)
 
+  // «Schreiben» from a «Wer hilft» card: address the message to that person.
+  // Only someone on the reader's own team resolves; any other id is ignored,
+  // so the parameter cannot be used to learn a staff member's name.
+  const { an } = await searchParams
+  const toId = typeof an === 'string' ? an : undefined
+  const helpers = toId ? await loadMyHelpers() : null
+  const addressee =
+    toId && helpers ? allHelpers(helpers).find((h) => h.staffId === toId) : undefined
+  const initialBody = addressee ? `${t('whoHelps.to')} ${addressee.name}: ` : ''
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -55,7 +71,11 @@ export default async function PortalMessagesPage() {
         backHref="/portal"
         backLabel={t('action.back')}
       />
-      <MessageThreadView threadId={thread.id} initialMessages={messages} />
+      <MessageThreadView
+        threadId={thread.id}
+        initialMessages={messages}
+        initialBody={initialBody}
+      />
     </div>
   )
 }

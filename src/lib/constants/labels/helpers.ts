@@ -2,6 +2,7 @@
  * Label helper types and functions
  */
 
+import { UNKNOWN_FACTOR_LABEL } from '@/lib/config/resident-factors'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 
 type FactorWithOptions = {
@@ -27,6 +28,12 @@ export function sinceDaysPhrase(days: number): string {
   return `seit ${days} Tagen`
 }
 
-export function getLabel(labels: Record<string, string>, key: string, fallback?: string): string {
+export function getLabel(
+  labels: Record<string, string>,
+  key: string | null | undefined,
+  fallback?: string,
+): string {
+  // A resident fact may be unknown (null): say so, never print "null".
+  if (key === null || key === undefined) return fallback || UNKNOWN_FACTOR_LABEL
   return labels[key] || fallback || key
 }

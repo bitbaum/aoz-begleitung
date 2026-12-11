@@ -355,6 +355,10 @@ export const RANKING_LABELS = {
     CRITICAL: 'Vorgeschichte: kritisches Risiko',
   } as Record<string, string>,
   factors: {
+    movesTogether: (names: readonly string[], full: boolean) =>
+      `Zieht zusammen mit ${names.length > 0 ? names.join(', ') : 'einer verbundenen Person'}${
+        full ? ' — zurzeit kein freier Platz: Platz schaffen oder gemeinsam umziehen' : ''
+      }`,
     blockingIssue: () => 'Ausschlusskriterium dieser Unterkunft',
     blockingConflicts: (n: number) =>
       n === 1 ? '1 blockierender Konflikt' : `${n} blockierende Konflikte`,

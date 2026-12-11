@@ -13,6 +13,7 @@ import { z } from 'zod'
 import {
   CLIENT_VISIBLE_KINDS,
   HEALTH_CONTACT_KINDS,
+  LEGAL_CONTACT_KINDS,
   INSURANCE_KINDS,
   directoryKind,
   isCommunityLanguage,
@@ -155,7 +156,7 @@ export function filterDirectory<T extends DirectoryEntryRow>(
   })
 }
 
-export type ClientFactKindForDirectory = 'HEALTH_CONTACT' | 'INSURANCE'
+export type ClientFactKindForDirectory = 'HEALTH_CONTACT' | 'INSURANCE' | 'LEGAL_CONTACT'
 
 /** May this entry back this client fact? A dentist is not an insurer. */
 export function entryFitsFact(
@@ -163,7 +164,12 @@ export function entryFitsFact(
   fact: ClientFactKindForDirectory,
 ): boolean {
   if (!entry.active) return false
-  const kinds = fact === 'INSURANCE' ? INSURANCE_KINDS : HEALTH_CONTACT_KINDS
+  const kinds =
+    fact === 'INSURANCE'
+      ? INSURANCE_KINDS
+      : fact === 'LEGAL_CONTACT'
+        ? LEGAL_CONTACT_KINDS
+        : HEALTH_CONTACT_KINDS
   return (kinds as readonly string[]).includes(entry.kind)
 }
 

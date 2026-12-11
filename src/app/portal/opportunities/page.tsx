@@ -40,7 +40,6 @@ import {
   BOARD_PERMIT_COOKIE,
   BOARD_PERMIT_PARAM,
   HOURS_LIMITS,
-  boardFilterHref,
   filterBoard,
   permitLetterFor,
 } from '@/lib/opportunities/board-filters'
@@ -48,12 +47,15 @@ import { getSupportLevel, mayApplyDirectly } from '@/lib/opportunities/support-l
 import { trialCheckInDue } from '@/lib/opportunities/trial'
 import { ListingTaskMix } from '@/components/portal/ListingTaskMix'
 import { EligibilityNote } from '@/components/portal/EligibilityNote'
+import { FilterBar, filterBarLabels } from '@/components/lists/FilterBar'
+import { listkitFilterBar } from '@/components/lists/filter-model'
 import { LOCALES } from '@/lib/i18n/locales'
 import {
   openBoardEmptyState,
   residentContactHint,
   residentNextStep,
 } from '@/lib/opportunities/pipeline'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -153,10 +155,66 @@ export default async function PortalOpportunitiesPage(props: Props) {
   const hidden = letter && !showHidden ? labelled.filter((x) => hiddenByDefault(x.label)) : []
   const shown = labelled.filter((x) => !hidden.includes(x))
 
-  const kindFacet = filtered.query.facets.kind?.[0] ?? null
   const kindsOpen = [...new Set(open.map((o) => o.kind as OpportunityKindId))]
-  const facetHref = (facet: string, value: string | null) =>
-    boardFilterHref(params, filtered.spec, filtered.query, facet, value)
+  const filterLabels = filterBarLabels(t)
+  const filterView = listkitFilterBar({
+    path: '/portal/opportunities',
+    params,
+    spec: filtered.spec,
+    query: filtered.query,
+    // Outcome banners from the last action are not part of a filter. The
+    // permit letter and `show` are not facets either: they ride along.
+    drop: ['ok', 'error'],
+    search: {
+      label: t('opportunities.searchLabel'),
+      placeholder: t('opportunities.searchPlaceholder'),
+      maxLength: BOARD_QUERY_MAX,
+    },
+    facets: [
+      {
+        key: 'kind',
+        label: t('opportunities.filterLabel'),
+        anyLabel: t('opportunities.filterAll'),
+        options: kindsOpen.map((kind) => ({ value: kind, label: opportunityKindLabel(t, kind) })),
+      },
+      {
+        key: 'prog',
+        label: t('board.filterProgramme'),
+        display: 'select',
+        anyLabel: t('board.filterAny'),
+        options: PROGRAMMES.filter((p) => (filtered.counts.prog?.[p] ?? 0) > 0).map((p) => ({
+          value: p,
+          label: programmeLabel(t, p),
+        })),
+      },
+      {
+        key: 'town',
+        label: t('board.filterTown'),
+        display: 'select',
+        anyLabel: t('board.filterAny'),
+        options: Object.keys(filtered.counts.town ?? {}).map((town) => ({
+          value: town,
+          label: town,
+        })),
+      },
+      {
+        key: 'de',
+        label: t('board.filterGerman'),
+        display: 'select',
+        anyLabel: t('board.filterAny'),
+        options: CEFR_LEVELS.map((level) => ({ value: level, label: level })),
+      },
+      {
+        key: 'hours',
+        label: t('board.filterHours'),
+        display: 'select',
+        anyLabel: t('board.filterAny'),
+        options: HOURS_LIMITS.map((limit) => ({ value: limit, label: limit })),
+      },
+    ],
+  })
+  // The search box's own text is the one searchkit read; show it, not a re-parse.
+  if (filterView.search) filterView.search.value = query
   const showHref = (show: boolean) => {
     const next = new URLSearchParams()
     for (const [key, value] of Object.entries(params)) {
@@ -168,7 +226,6 @@ export default async function PortalOpportunitiesPage(props: Props) {
     const qs = next.toString()
     return qs ? `/portal/opportunities?${qs}` : '/portal/opportunities'
   }
-  const narrowed = filtered.narrowed || Boolean(query)
   /** Params carried through the permit chooser, so choosing keeps the filters. */
   const keepParams = Object.entries(params).filter(
     ([key, value]) => !['ok', 'error', BOARD_PERMIT_PARAM].includes(key) && first(value),
@@ -419,149 +476,25 @@ export default async function PortalOpportunitiesPage(props: Props) {
           </div>
         </form>
 
-        <nav aria-label={t('opportunities.filterLabel')} className="mb-4 flex flex-wrap gap-2">
-          {[null, ...kindsOpen].map((kind) => {
-            const active = kind === kindFacet
-            return (
-              <Link
-                key={kind ?? 'all'}
-                href={facetHref('kind', kind)}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium ${
-                  active
-                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
-                    : 'border-ui-border text-ui-muted hover:text-ui-text'
-                }`}
-              >
-                {kind ? opportunityKindLabel(t, kind) : t('opportunities.filterAll')}
-              </Link>
-            )
-          })}
-          {/* Activities are the other half of "places I could go" — the same
-                catalogue on the staff side. One link, so a resident does not
-                have to know the two are stored apart. */}
+        {open.length > 0 ? (
+          <FilterBar
+            className="mb-4"
+            labels={filterLabels}
+            view={filterView}
+            result={`${filterLabels.results}: ${shown.length}`}
+          />
+        ) : null}
+        {/* Activities are the other half of "places I could go" — the same
+            catalogue on the staff side. One link, so a resident does not have
+            to know the two are stored apart. Not a filter: another page. */}
+        <p className="mb-4 text-sm">
           <Link
-            href="/portal/activities"
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-ui-border px-4 text-sm font-medium text-ui-muted hover:text-ui-text"
+            href="/portal/agenda?where=city"
+            className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
           >
             {t('nav.activities')}
           </Link>
-        </nav>
-
-        {open.length > 0 ? (
-          // A plain GET form: works without JavaScript, the URL is shareable,
-          // and the back button returns to the same search and filters.
-          <form
-            method="get"
-            action="/portal/opportunities"
-            role="search"
-            className="mb-4 space-y-3"
-          >
-            {kindFacet ? <input type="hidden" name="kind" value={kindFacet} /> : null}
-            {letter ? <input type="hidden" name={BOARD_PERMIT_PARAM} value={letter} /> : null}
-            <div className="flex flex-wrap gap-2">
-              <label htmlFor="board-search" className="sr-only">
-                {t('opportunities.searchLabel')}
-              </label>
-              <input
-                id="board-search"
-                type="search"
-                name="q"
-                defaultValue={query}
-                maxLength={BOARD_QUERY_MAX}
-                placeholder={t('opportunities.searchPlaceholder')}
-                className="input min-h-[44px] min-w-0 flex-1"
-              />
-              <button type="submit" className="btn-outline">
-                {t('opportunities.searchSubmit')}
-              </button>
-            </div>
-            <details open={filtered.narrowed && !kindFacet ? true : undefined}>
-              <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-sm text-brand-primary">
-                {t('board.filtersTitle')}
-              </summary>
-              <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block space-y-1.5">
-                  <span className="block text-sm text-ui-text">{t('board.filterProgramme')}</span>
-                  <select
-                    name="prog"
-                    defaultValue={filtered.query.facets.prog?.[0] ?? ''}
-                    className="input min-h-[44px]"
-                  >
-                    <option value="">{t('board.filterAny')}</option>
-                    {PROGRAMMES.filter((p) => (filtered.counts.prog?.[p] ?? 0) > 0).map((p) => (
-                      <option key={p} value={p}>
-                        {programmeLabel(t, p)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="block text-sm text-ui-text">{t('board.filterTown')}</span>
-                  <select
-                    name="town"
-                    defaultValue={filtered.query.facets.town?.[0] ?? ''}
-                    className="input min-h-[44px]"
-                  >
-                    <option value="">{t('board.filterAny')}</option>
-                    {Object.keys(filtered.counts.town ?? {}).map((town) => (
-                      <option key={town} value={town}>
-                        {town}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="block text-sm text-ui-text">{t('board.filterGerman')}</span>
-                  <select
-                    name="de"
-                    defaultValue={filtered.query.facets.de?.[0] ?? ''}
-                    className="input min-h-[44px]"
-                  >
-                    <option value="">{t('board.filterAny')}</option>
-                    {CEFR_LEVELS.map((level) => (
-                      <option key={level} value={level}>
-                        {level}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="block text-sm text-ui-text">{t('board.filterHours')}</span>
-                  <select
-                    name="hours"
-                    defaultValue={filtered.query.facets.hours?.[0] ?? ''}
-                    className="input min-h-[44px]"
-                  >
-                    <option value="">{t('board.filterAny')}</option>
-                    {HOURS_LIMITS.map((limit) => (
-                      <option key={limit} value={limit}>
-                        {limit}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="submit" className="btn-outline">
-                  {t('board.filterApply')}
-                </button>
-                {narrowed ? (
-                  <Link
-                    href={
-                      letter
-                        ? `/portal/opportunities?${BOARD_PERMIT_PARAM}=${letter}`
-                        : '/portal/opportunities'
-                    }
-                    className="inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
-                  >
-                    {t('board.filterClear')}
-                  </Link>
-                ) : null}
-              </div>
-            </details>
-          </form>
-        ) : null}
+        </p>
 
         {hidden.length > 0 ? (
           <p className="mb-4 text-sm text-ui-muted">
@@ -590,11 +523,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
               {query ? t('opportunities.searchNoResults') : t('board.filterNoResults')}
             </p>
             <Link
-              href={
-                letter
-                  ? `/portal/opportunities?${BOARD_PERMIT_PARAM}=${letter}`
-                  : '/portal/opportunities'
-              }
+              href={filterView.clearHref ?? '/portal/opportunities'}
               className="mt-2 inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
             >
               {t('board.filterClear')}
@@ -674,18 +603,29 @@ export default async function PortalOpportunitiesPage(props: Props) {
                     </details>
                   ) : null}
 
-                  <p className="mt-3">
-                    {/* Never machine-translated. This sentence is a statement
-                        about what the place requires and is hand-translated per
-                        locale in the dictionaries. @see lib/opportunities/translation.ts */}
-                    <span className={permit.badge}>
-                      {permitStatementLabel(t, opportunity.kind, opportunity.permitRequirement)}
-                    </span>
-                  </p>
-
-                  {/* What usually applies with the reader's own permit — a label,
-                      always with "check with your team first". */}
-                  <EligibilityNote t={t} label={label} />
+                  {/* ONE statement about permits: with a letter chosen, what
+                      usually applies with it; without, what the listing itself
+                      says. Both were shown before, as two near-identical
+                      badges ("Keine Bewilligung nötig" over "Meistens ist
+                      keine Bewilligung nötig."). The listing's sentence is
+                      never machine-translated — hand-translated per locale.
+                      @see lib/opportunities/translation.ts */}
+                  <EligibilityNote
+                    t={t}
+                    label={label}
+                    statement={
+                      letter
+                        ? null
+                        : {
+                            text: permitStatementLabel(
+                              t,
+                              opportunity.kind,
+                              opportunity.permitRequirement,
+                            ),
+                            className: permit.badge,
+                          }
+                    }
+                  />
 
                   <p className="text-xs text-ui-muted mt-2">
                     {[
@@ -750,16 +690,6 @@ export default async function PortalOpportunitiesPage(props: Props) {
             })}
           </ul>
         )}
-
-        <div className="card mt-4">
-          <p className="text-sm text-ui-text">{t('board.foundCtaHint')}</p>
-          <Link
-            href="/portal/opportunities/new"
-            className="mt-2 inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
-          >
-            {t('board.foundCta')}
-          </Link>
-        </div>
       </section>
 
       {/* Applications made anywhere — the coach's record stays complete
@@ -805,6 +735,10 @@ export default async function PortalOpportunitiesPage(props: Props) {
           </div>
         ) : null}
       </section>
+
+      <div className="mt-8">
+        <PortalWhoHelps area="integration" t={t} />
+      </div>
     </div>
   )
 }

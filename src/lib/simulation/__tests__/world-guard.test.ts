@@ -154,6 +154,9 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/portal/chores/[id]/complaint/route.ts': 'the caller’s own household only',
   'src/app/api/portal/chores/[id]/complete/route.ts': 'the caller’s own household only',
   'src/app/api/portal/chores/[id]/request/route.ts': 'the caller’s own household only',
+  'src/app/api/portal/chores/[id]/request/[requestId]/route.ts': 'the caller’s own household only',
+  'src/app/api/portal/chores/[id]/exempt/route.ts': 'the caller’s own round in their own household',
+  'src/app/api/portal/chores/pauses/route.ts': 'the caller’s own pause in their own household',
   'src/app/api/portal/complaints/route.ts': 'the caller’s own resident row only',
   'src/app/api/portal/expenses/route.ts': 'the caller’s own household only',
   'src/app/api/portal/expenses/[id]/route.ts': 'the caller’s own household only',
@@ -168,7 +171,7 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/portal/proposals/vote/route.ts': 'the caller’s own household only',
   'src/app/api/portal/report/route.ts': 'the caller’s own household only',
   'src/app/api/portal/residents/[id]/photo/route.ts':
-    'only housemates of the caller’s own flat (same world by construction)',
+    'only residents of the caller’s own flat or building; residentRelation never crosses worlds',
   'src/app/api/portal/rules/route.ts': 'the caller’s own household only',
   'src/app/api/portal/marketplace/posts/[id]/photos/route.ts':
     'only the poster’s own post (postedById = the caller)',
@@ -182,7 +185,7 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/api/import/residents/route.ts':
     'system:configure only; SIMULATED_WITHHELD denies it to every persona, imports are real',
   'src/app/api/cron/notifications/route.ts':
-    'no viewer: a cron secret, and the notification builders skip simulated subjects',
+    'no viewer (cron secret); its staff-alert queries live in lib/notifications/staff-alerts.ts, pinned real-world by staff-alerts-world.test.ts',
   'src/app/api/partner/[token]/form-assist/route.ts': 'a partner organisation’s own draft only',
   'src/app/(admin)/konto/page.tsx': 'the signed-in account only',
   'src/app/(admin)/settings/page.tsx':

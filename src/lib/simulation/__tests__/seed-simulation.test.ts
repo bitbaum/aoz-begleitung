@@ -127,6 +127,7 @@ describe('the registry', () => {
       'housing-ops',
       'community',
       'marketplace',
+      'chores',
     ])
   })
 
@@ -137,6 +138,7 @@ describe('the registry', () => {
       'housing-ops',
       'community',
       'platform',
+      'chores',
       'marketplace',
     ])
     for (const hook of SIMULATION_RESET_HOOKS) expect(typeof hook.run).toBe('function')
@@ -176,6 +178,9 @@ describe('stream reset hooks reach simulated rows only', () => {
       'notification opt-outs',
       'notification deliveries',
       'resident documents',
+      'chore rounds',
+      'chore pauses',
+      'chore change history',
     ]) {
       expect(labels, label).toContain(label)
     }
