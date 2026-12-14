@@ -1,6 +1,12 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 // storageState from playwright.config handles staff auth
+
+// The status filter is THE FilterBar (src/components/lists/FilterBar.tsx): a
+// labelled region whose chips are links in a group named after the facet.
+function statusChips(page: Page) {
+  return page.getByRole('region', { name: 'Filter' }).getByRole('group', { name: 'Status' })
+}
 
 test.describe('Placement list and management', () => {
   test('placements page loads with stats and tabs', async ({ page }) => {
@@ -9,11 +15,13 @@ test.describe('Placement list and management', () => {
     // Page heading
     await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
 
-    // Status filter bar: these are links that change the URL, not ARIA tabs,
-    // so they live in a labelled <nav> and expose the `link` role.
-    const filters = page.locator('main nav[aria-label]')
-    await expect(filters.first()).toBeVisible()
-    await expect(filters.first().getByRole('link', { name: /Aktiv/i })).toBeVisible()
+    // Status filter chips: links that change the URL, the current one marked.
+    const chips = statusChips(page)
+    await expect(chips).toBeVisible()
+    await expect(chips.getByRole('link', { name: /^Aktiv/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
 
     // "New placement" link should go to matching
     await expect(
@@ -24,45 +32,34 @@ test.describe('Placement list and management', () => {
   test('placement tabs filter correctly', async ({ page }) => {
     await page.goto('/placements')
 
-    // Click "Alle" tab if it exists
-    const alleTab = page.getByRole('button', { name: /Alle/i }).or(page.getByText(/Alle \(/i))
-    const hasAlleTab = await alleTab
-      .first()
-      .isVisible()
-      .catch(() => false)
-
-    if (hasAlleTab) {
-      await alleTab.first().click()
-      // Page should not error
-      await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
-    }
+    // The chip is a plain link (the bar needs no JavaScript), so follow its
+    // href rather than racing a cold dev server's hydration with a click.
+    const alle = statusChips(page).getByRole('link', { name: /^Alle/ })
+    const href = await alle.getAttribute('href')
+    expect(href).toMatch(/[?&]status=all\b/)
+    await page.goto(href!)
+    await expect(statusChips(page).getByRole('link', { name: /^Alle/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
   })
 
   test('placement rows show resident and unit info', async ({ page }) => {
-    await page.goto('/placements')
+    await page.goto('/placements?status=all')
     await page.waitForLoadState('networkidle')
 
     // Wait for the page heading to confirm load
     await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
+    await expect(statusChips(page)).toBeVisible()
 
-    // Check if there are any placement rows, tabs, or empty state
-    const hasRows = await page
-      .locator('a[href*="/residents/"]')
-      .first()
-      .isVisible({ timeout: 5000 })
-      .catch(() => false)
-    const hasTabs = await page
-      .locator('main nav[aria-label]')
-      .first()
-      .isVisible()
-      .catch(() => false)
-    const hasEmptyState = await page
-      .getByText(/Keine.*Platzierung/i)
-      .isVisible()
-      .catch(() => false)
-
-    // Page should have some placement content
-    expect(hasRows || hasTabs || hasEmptyState).toBe(true)
+    // Either placement rows (resident and unit links) or the empty state.
+    const rows = page.locator('main a[href*="/residents/"]')
+    const emptyState = page.getByText(/^Keine Platzierungen/)
+    await expect(rows.first().or(emptyState)).toBeVisible()
+    if ((await rows.count()) > 0) {
+      await expect(page.locator('main a[href*="/housing/"]').first()).toBeVisible()
+    }
   })
 })
 
