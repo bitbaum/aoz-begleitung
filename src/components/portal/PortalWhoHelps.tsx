@@ -34,7 +34,12 @@ export async function PortalWhoHelps({ area, t }: { area: WhoHelpsArea; t: Trans
       {helpers.length === 0 ? (
         <p className="mt-2 text-sm text-ui-muted">
           {t('whoHelps.empty')}{' '}
-          <Link href="/portal/messages" className="text-brand-primary hover:underline">
+          {/* Underlined at rest: inside muted text, colour alone does not mark
+              a link (axe link-in-text-block, WCAG 1.4.1). */}
+          <Link
+            href="/portal/messages"
+            className="text-brand-primary underline underline-offset-2 hover:no-underline"
+          >
             {t('nav.messages')}
           </Link>
         </p>
