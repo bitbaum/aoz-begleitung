@@ -19,7 +19,11 @@ describe('shared satisfaction chart', () => {
     expect(within(rows[2]).getByRole('rowheader')).toHaveTextContent('2/5 Unzufrieden')
     expect(within(rows[5]).getByRole('rowheader')).toHaveTextContent('5/5 Sehr zufrieden')
     expect(within(table).getByRole('columnheader', { name: 'Anzahl' })).toBeInTheDocument()
-    expect(container.querySelector('.ck-bar-fill')).toHaveStyle({ width: '5%' })
+    // chartkit >=0.10 sizes a bar by its ratio to the largest value
+    // (--ck-ratio) and leaves room for the number beside it; the proportion is
+    // the contract, not the inline width.
+    const fill = container.querySelector<HTMLElement>('.ck-bar-fill')
+    expect(fill?.style.getPropertyValue('--ck-ratio')).toBe('0.05')
     expect(container.querySelectorAll('[data-tone="negative"]')).toHaveLength(2)
     expect(container.querySelectorAll('[data-tone="warning"]')).toHaveLength(1)
     expect(container.querySelectorAll('[data-tone="positive"]')).toHaveLength(2)
