@@ -24,4 +24,9 @@ minimumReleaseAgeExclude:
 # these when upstream minimums exclude the vulnerable releases (audit must pass).
 overrides:
   'fast-uri@>=3.0.0 <3.1.9': '^3.1.9'
-  'vite@>=8.0.0 <8.2.4': '^8.2.4'
+  # 2026-12-18: vite >=8.3.0 <8.3.7 (critical: a network-exposed dev server
+  # runs remote code), reached through better-auth's dependency on vitest.
+  'vite@>=8.0.0 <8.3.7': '^8.3.7'
+  # 2026-12-18: DOMPurify <3.5.0, SAFE_FOR_TEMPLATES bypass through a nested
+  # <form> (high). Reached through mermaid, which renders in the browser.
+  'dompurify@<3.5.0': '^3.5.0'
