@@ -163,7 +163,6 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
       await client.locator(`input[name="${name}"][value="${value}"]`).check()
     }
     await client.getByRole('button', { name: 'Tandem wünschen' }).click()
-    await client.goto('/portal/tandem')
     await expect(client.getByText(/Sobald es einen Vorschlag gibt/)).toBeVisible()
   })
 

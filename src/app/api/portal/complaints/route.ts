@@ -1,10 +1,11 @@
 import { db, resident as residentTable, complaint, user } from '@/lib/db'
-import { and, eq, isNotNull } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getAppUrl } from '@/lib/config/app-url'
 import { sendEmail } from '@/lib/email/service'
 import { newComplaintEmail } from '@/lib/email/templates'
+import { accountEmailFor } from '@/lib/notifications/recipients'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { getResidentCookie } from '@/lib/portal-auth'
@@ -86,17 +87,14 @@ export async function POST(request: NextRequest) {
     after(async () => {
       try {
         const leaders = await db
-          .select({ email: user.email })
+          .select({ id: user.id })
           .from(user)
           .where(
-            and(
-              eq(user.isSystemAdmin, true),
-              eq(user.active, true),
-              eq(user.isSimulated, false),
-              isNotNull(user.email),
-            ),
+            and(eq(user.isSystemAdmin, true), eq(user.active, true), eq(user.isSimulated, false)),
           )
-        const addresses = leaders.flatMap((leader) => (leader.email ? [leader.email] : []))
+        const addresses = (
+          await Promise.all(leaders.map(({ id }) => accountEmailFor({ kind: 'staff', id })))
+        ).filter((address) => address !== null)
         const mail = newComplaintEmail(`${getAppUrl()}/complaints`)
         if (addresses.length > 0) await sendEmail(addresses, mail.subject, mail.html)
       } catch (error) {

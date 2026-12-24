@@ -66,7 +66,7 @@ export const TEAM_TASKS: Record<TeamTaskKind, TeamTaskDef> = {
     permission: 'opportunities:write',
     roles: ['JOBCOACH', 'FREIWILLIGENARBEIT'],
     title: 'Plätze zur Prüfung',
-    action: 'Von Klient*innen oder Partnern eingereicht',
+    action: 'Eingereicht, noch nicht veröffentlicht',
     href: '/opportunities?status=DRAFT',
   },
   tandems: {

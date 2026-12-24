@@ -57,7 +57,7 @@ export default async function VolunteerConfirmationPage() {
         </div>
         <p className="text-ui-text">
           {volunteer.firstName} {volunteer.lastName} hat Menschen beim Ankommen in der Schweiz
-          begleitet und sich regelmässig mit ihnen getroffen.
+          freiwillig eins zu eins begleitet.
         </p>
         <ul className="divide-y divide-ui-border">
           {tandems.map((row) => (
