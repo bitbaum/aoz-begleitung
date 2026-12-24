@@ -979,7 +979,6 @@ export const tr: Dictionary = {
   'marketplace.swapWishLabel': 'Karşılığında istenen',
   'marketplace.priceOnRequest': 'Fiyat anlaşmaya göre',
   'marketplace.chipFree': 'Ücretsiz',
-  'marketplace.chipSwap': 'Takas',
   'marketplace.moneyRule':
     'Kendi eşyalarınızı satabilirsiniz. Yardım her zaman ücretsizdir – ücretli işler iş ilanlarındadır.',
   'marketplace.searchLabel': 'Ara',

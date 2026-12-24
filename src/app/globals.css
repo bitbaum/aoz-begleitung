@@ -378,6 +378,18 @@
    for somebody who is learning the language. */
 }
 
+/**
+ * Words a person typed, which are often German on an Arabic page: they read in
+ * their own direction (or the full stop lands on the wrong side), and stay
+ * aligned with the page around them.
+ */
+@utility written {
+  unicode-bidi: plaintext;
+  [dir='rtl'] & {
+    text-align: right;
+  }
+}
+
 @utility eyebrow {
   @apply text-xs font-medium text-ui-muted break-words;
 }

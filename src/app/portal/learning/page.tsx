@@ -198,7 +198,7 @@ export default async function PortalLearningPage() {
             {languageOffers.map((offer) => (
               <li key={offer.id} className="card">
                 <p className="font-medium text-ui-text">{offer.title}</p>
-                <p className="text-sm text-ui-muted mt-1">{offer.description}</p>
+                <p className="written text-sm text-ui-muted mt-1">{offer.description}</p>
                 <p className="text-xs text-ui-muted mt-2">
                   {activityCostLabel(t, offer.cost)}
                   {offer.schedule ? ` · ${offer.schedule}` : ''}

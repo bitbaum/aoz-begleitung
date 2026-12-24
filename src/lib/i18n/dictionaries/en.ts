@@ -873,7 +873,6 @@ export const en: Dictionary = {
   'marketplace.swapWishLabel': 'Wanted in return',
   'marketplace.priceOnRequest': 'Price by arrangement',
   'marketplace.chipFree': 'Free',
-  'marketplace.chipSwap': 'Swap',
   'marketplace.moneyRule':
     'You may sell your own things. Help is always free – paid work is on the job board.',
   'marketplace.searchLabel': 'Search',

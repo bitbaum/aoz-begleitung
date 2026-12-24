@@ -798,7 +798,6 @@ export const ru: Dictionary = {
   'marketplace.swapWishLabel': 'Желательно взамен',
   'marketplace.priceOnRequest': 'Цена по договорённости',
   'marketplace.chipFree': 'Бесплатно',
-  'marketplace.chipSwap': 'Обмен',
   'marketplace.moneyRule':
     'Свои вещи Вы можете продавать. Помощь всегда бесплатна – оплачиваемую работу ищите среди вакансий.',
   'marketplace.searchLabel': 'Поиск',

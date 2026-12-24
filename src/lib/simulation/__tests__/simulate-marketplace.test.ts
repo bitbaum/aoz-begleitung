@@ -16,7 +16,8 @@ import {
 import { SIMULATION_MODULES, SIMULATION_RESET_HOOKS } from '../../../../scripts/db/simulation'
 import {
   buildMarketplaceRows,
-  placeholderPng,
+  MARKETPLACE_TEMPLATES,
+  drawing,
   resetMarketplaceSimulation,
 } from '../../../../scripts/db/simulation/marketplace'
 
@@ -65,7 +66,9 @@ describe('the simulated board', () => {
     for (const photo of rows.photos) {
       expect(sniffImageType(new Uint8Array(photo.data))).toBe('image/png')
     }
-    expect(sniffImageType(new Uint8Array(placeholderPng(3)))).toBe('image/png')
+    for (const { photo } of MARKETPLACE_TEMPLATES) {
+      if (photo) expect(sniffImageType(new Uint8Array(drawing(photo)))).toBe('image/png')
+    }
   })
 
   it('writes nothing when nobody is placed', () => {

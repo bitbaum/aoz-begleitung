@@ -988,7 +988,6 @@ export const de = {
   'marketplace.swapWishLabel': 'Gewünscht im Tausch',
   'marketplace.priceOnRequest': 'Preis nach Absprache',
   'marketplace.chipFree': 'Gratis',
-  'marketplace.chipSwap': 'Tausch',
   'marketplace.moneyRule':
     'Eigene Sachen dürfen Sie verkaufen. Hilfe ist immer gratis – bezahlte Arbeit finden Sie bei den Einsatzplätzen.',
   'marketplace.searchLabel': 'Suchen',

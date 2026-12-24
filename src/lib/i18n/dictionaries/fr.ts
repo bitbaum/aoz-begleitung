@@ -800,7 +800,6 @@ export const fr: Dictionary = {
   'marketplace.swapWishLabel': 'Souhaité en échange',
   'marketplace.priceOnRequest': 'Prix à convenir',
   'marketplace.chipFree': 'Gratuit',
-  'marketplace.chipSwap': 'Échange',
   'marketplace.moneyRule':
     'Vous pouvez vendre vos propres affaires. L’aide est toujours gratuite – le travail rémunéré se trouve dans les offres d’emploi.',
   'marketplace.searchLabel': 'Rechercher',

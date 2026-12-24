@@ -149,7 +149,7 @@ function BackRow() {
   return (
     <>
       <button type="button" onClick={leave} disabled={busy} className={`${ROW} text-action`}>
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
         {IMPERSONATION_LABELS.exit}
       </button>
       {error && (

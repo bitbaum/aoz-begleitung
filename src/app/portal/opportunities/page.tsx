@@ -564,7 +564,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                     {opportunity.organisation}
                     {opportunity.location ? ` · ${opportunity.location}` : ''}
                   </p>
-                  <p className="text-sm text-ui-text mt-2 leading-relaxed">
+                  <p className="written text-sm text-ui-text mt-2 leading-relaxed">
                     {opportunity.description}
                   </p>
 

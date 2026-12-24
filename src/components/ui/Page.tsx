@@ -53,7 +53,7 @@ export function PageHeader({
             href={backHref}
             className="-ml-1 mb-1 inline-flex min-h-[44px] items-center gap-1 pl-1 pr-2 text-sm text-ui-muted transition-colors hover:text-ui-text"
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             {backLabel ?? 'Zurück'}
           </Link>
         ) : null}

@@ -60,7 +60,7 @@ export function ActivityCard({
         </span>
       </div>
 
-      <p className="text-sm text-ui-muted mt-2">{activity.description}</p>
+      <p className="written text-sm text-ui-muted mt-2">{activity.description}</p>
 
       {activity.costNote ? (
         <p className="text-xs text-ui-muted mt-1 italic">{activity.costNote}</p>

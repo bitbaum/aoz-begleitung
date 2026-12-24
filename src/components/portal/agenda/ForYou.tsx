@@ -35,7 +35,7 @@ export function ForYou({
         <ul className="space-y-2">
           {suggestions.map((suggestion) => (
             <li key={`${suggestion.kind}-${suggestion.id}`} className="text-sm">
-              <span className="font-medium text-ui-text">{suggestion.title}</span>
+              <bdi className="font-medium text-ui-text">{suggestion.title}</bdi>
               {suggestion.startsAt ? (
                 <span className="numeric text-ui-muted">
                   {' · '}

@@ -148,9 +148,8 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
     if (MARKETPLACE_KINDS[post.kind].priced && post.priceChf === null) {
       return <span className="chip chip-warning">{t('marketplace.priceOnRequest')}</span>
     }
-    if (MARKETPLACE_KINDS[post.kind].swap) {
-      return <span className="chip chip-info">{t('marketplace.chipSwap')}</span>
-    }
+    // «Tauschen» stands right beside it.
+    if (MARKETPLACE_KINDS[post.kind].swap) return null
     return <span className="chip chip-success">{t('marketplace.chipFree')}</span>
   }
 
@@ -199,8 +198,8 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
           {isPoster ? <span className="chip chip-info">{t('marketplace.mine')}</span> : null}
         </div>
 
-        <h3 className="mt-2 text-base font-semibold text-ui-text">{post.title}</h3>
-        <p className="mt-1 whitespace-pre-line text-sm text-ui-muted">{post.description}</p>
+        <h3 className="written mt-2 text-base font-semibold text-ui-text">{post.title}</h3>
+        <p className="written mt-1 whitespace-pre-line text-sm text-ui-muted">{post.description}</p>
 
         {post.swapWish ? (
           <p className="mt-2 text-sm text-ui-text">

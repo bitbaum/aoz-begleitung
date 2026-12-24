@@ -35,7 +35,7 @@ export function ResidentReportItem({
           the badge beside it squeezed the text into a narrow column. The badge
           now has its own line, so the text gets the card's full width. */}
       <p
-        className={`text-sm text-ui-muted mt-1 whitespace-pre-line ${truncate ? 'line-clamp-2' : ''}`}
+        className={`written text-sm text-ui-muted mt-1 whitespace-pre-line ${truncate ? 'line-clamp-2' : ''}`}
       >
         {report.description}
       </p>

@@ -72,7 +72,7 @@ export function AuthShell({
           href={home}
           className="inline-flex items-center gap-2 min-h-[44px] text-sm text-ui-muted hover:text-ui-text transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
           {PUBLIC_CHROME[locale].backToHome}
         </Link>
 

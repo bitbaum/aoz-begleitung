@@ -768,7 +768,6 @@ export const ar: Dictionary = {
   'marketplace.swapWishLabel': 'المطلوب في المقابل',
   'marketplace.priceOnRequest': 'السعر بالاتفاق',
   'marketplace.chipFree': 'مجاني',
-  'marketplace.chipSwap': 'مقايضة',
   'marketplace.moneyRule':
     'يمكنكم بيع أغراضكم الخاصة. المساعدة مجانية دائمًا – العمل المدفوع موجود في لوحة الوظائف.',
   'marketplace.searchLabel': 'بحث',

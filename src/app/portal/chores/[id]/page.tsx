@@ -207,7 +207,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         {task.description && (
           <div className="mb-3">
             <h3 className="text-sm font-medium text-ui-muted">{t('chores.description')}</h3>
-            <p className="text-sm text-ui-muted mt-1">{task.description}</p>
+            <p className="written text-sm text-ui-muted mt-1">{task.description}</p>
           </div>
         )}
 

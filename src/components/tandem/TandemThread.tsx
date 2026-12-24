@@ -122,7 +122,7 @@ export function TandemThread({
                     {authorName(message)}
                   </p>
                   <p
-                    className={`text-sm mt-1 whitespace-pre-line ${mine ? 'text-on-action' : 'text-ui-text'}`}
+                    className={`written text-sm mt-1 whitespace-pre-line ${mine ? 'text-on-action' : 'text-ui-text'}`}
                   >
                     {message.body}
                   </p>

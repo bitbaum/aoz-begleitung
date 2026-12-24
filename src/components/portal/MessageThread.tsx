@@ -114,7 +114,7 @@ export function MessageThreadView({
                     {mine ? t('messages.you') : t('messages.staff')}
                   </p>
                   <p
-                    className={`text-sm mt-1 whitespace-pre-line ${mine ? 'text-on-action' : 'text-ui-text'}`}
+                    className={`written text-sm mt-1 whitespace-pre-line ${mine ? 'text-on-action' : 'text-ui-text'}`}
                   >
                     {message.body}
                   </p>

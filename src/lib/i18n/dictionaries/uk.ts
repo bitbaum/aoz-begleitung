@@ -788,7 +788,6 @@ export const uk: Dictionary = {
   'marketplace.swapWishLabel': 'Бажано натомість',
   'marketplace.priceOnRequest': 'Ціна за домовленістю',
   'marketplace.chipFree': 'Безкоштовно',
-  'marketplace.chipSwap': 'Обмін',
   'marketplace.moneyRule':
     'Власні речі Ви можете продавати. Допомога завжди безкоштовна – оплачувану роботу шукайте серед вакансій.',
   'marketplace.searchLabel': 'Пошук',
