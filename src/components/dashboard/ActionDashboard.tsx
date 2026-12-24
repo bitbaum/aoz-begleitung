@@ -718,7 +718,9 @@ export function ActionDashboard(props: ActionDashboardProps) {
             {/* For a viewer who may answer, a waiting person comes first;
                 otherwise it is only good to know, and comes last. */}
             {canClaim && waitingSection}
-            <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">{tileRow}</div>
+            <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4 md:[&>*:only-child]:col-span-2">
+              {tileRow}
+            </div>
             {!canClaim && waitingSection}
           </section>
         )}

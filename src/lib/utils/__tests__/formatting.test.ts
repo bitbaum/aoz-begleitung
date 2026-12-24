@@ -40,6 +40,11 @@ describe('formatDate', () => {
 })
 
 describe('formatDateTime', () => {
+  it('says the time on the clock in Zurich, whatever zone the server runs in', () => {
+    expect(formatDateTime(new Date('2026-12-24T13:05:41Z'))).toBe('24.12.2026, 14:05')
+    expect(formatDateTime(new Date('2026-06-30T22:30:00Z'))).toBe('1.7.2026, 00:30')
+  })
+
   it('includes time in output', () => {
     const result = formatDateTime(new Date('2024-06-15T14:30:00'))
     expect(typeof result).toBe('string')

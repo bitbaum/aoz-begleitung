@@ -132,9 +132,6 @@ export const uk: Dictionary = {
   'nav.switchToAdmin': 'До розділу персоналу',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': 'Демо: клієнт (змодельована особа)',
-  'demo.banner.staff': 'Демо: «0» (змодельована особа)',
-  'demo.end': 'Завершити демо',
   'demo.title': 'Демо',
   'demo.subtitle':
     'Подивіться, що саме бачить кожна роль, — у змодельованій організації з вигаданими людьми.',

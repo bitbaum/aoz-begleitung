@@ -124,9 +124,6 @@ export const en: Dictionary = {
   'nav.switchToAdmin': 'Go to staff area',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': 'Demo: client (simulated person)',
-  'demo.banner.staff': 'Demo: «0» (simulated person)',
-  'demo.end': 'End demo',
   'demo.title': 'Demo',
   'demo.subtitle':
     'See exactly what each role sees — in a simulated organisation with invented people.',

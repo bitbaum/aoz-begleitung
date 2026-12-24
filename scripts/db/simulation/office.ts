@@ -1,14 +1,93 @@
 /**
- * What the back office shows in the simulated world: two complaints (one
- * answered), two presentation links and a question. Without them the demo
- * Admin would open an area of empty lists.
+ * What the office receives in the simulated world: messages from clients, two
+ * complaints (one answered), two presentation links and a question. Without
+ * them the demo would open on empty lists.
  */
 import { eq, inArray } from 'drizzle-orm'
-import { complaint, presentationLink, presentationQuestion } from '@/lib/db'
+import { complaint, message, messageThread, presentationLink, presentationQuestion } from '@/lib/db'
 import { daysFrom, simId, type SimulationContext, type SimulationDb } from './context'
 import type { ResetStep } from './reset'
 
-export async function simulateOffice({ db, now, residentIds, staffByPersona }: SimulationContext) {
+/** Who wrote, how many hours ago, and what. The last word decides who is waiting. */
+const CONVERSATIONS: { from: 'client' | 'team'; hoursAgo: number; body: string }[][] = [
+  [
+    { from: 'client', hoursAgo: 52, body: 'Guten Tag, ich habe am Freitag um 9 Uhr einen Termin.' },
+    {
+      from: 'client',
+      hoursAgo: 51,
+      body: 'Können Sie mir sagen, welche Unterlagen ich mitbringen muss?',
+    },
+    {
+      from: 'team',
+      hoursAgo: 47,
+      body: 'Guten Tag. Bitte nehmen Sie Ihren Ausweis und den letzten Brief mit. Ich komme um 8.40 Uhr vorbei, dann gehen wir zusammen.',
+    },
+    { from: 'client', hoursAgo: 46, body: 'Super, vielen Dank!' },
+    { from: 'team', hoursAgo: 45, body: 'Gerne. Bis Freitag!' },
+  ],
+  [
+    {
+      from: 'client',
+      hoursAgo: 5,
+      body: 'Die Heizung in meinem Zimmer ist seit gestern kalt. Können Sie jemanden schicken?',
+    },
+  ],
+  [
+    {
+      from: 'client',
+      hoursAgo: 27,
+      body: 'Gibt es im Januar noch einen freien Platz im Deutschkurs am Abend?',
+    },
+  ],
+]
+
+async function simulateMessages(ctx: SimulationContext) {
+  const team = ctx.staffByPersona.get('betreuung')
+  if (!team) return
+  // Counted back from an afternoon already past, so nobody writes at four in the morning.
+  const afternoon = new Date(ctx.now)
+  afternoon.setUTCHours(14, 20, 0, 0)
+  if (afternoon > ctx.now) afternoon.setUTCDate(afternoon.getUTCDate() - 1)
+  const others = ctx.residentIds.filter((id) => id !== ctx.clientPersonaResidentId)
+  const writers = [ctx.clientPersonaResidentId, others[2], others[7]]
+  for (const [index, lines] of CONVERSATIONS.entries()) {
+    const residentId = writers[index]
+    if (!residentId) continue
+    const at = (hoursAgo: number) => daysFrom(afternoon, -hoursAgo / 24)
+    const updatedAt = at(lines[lines.length - 1].hoursAgo)
+    // One thread per person: the portal may already have opened it.
+    const [thread] = await ctx.db
+      .insert(messageThread)
+      .values({
+        id: simId('thread', index),
+        residentId,
+        createdAt: at(lines[0].hoursAgo),
+        updatedAt,
+      })
+      .onConflictDoUpdate({ target: messageThread.residentId, set: { updatedAt } })
+      .returning({ id: messageThread.id })
+    const answered = lines[lines.length - 1].from === 'team'
+    for (const [line, { from, hoursAgo, body }] of lines.entries()) {
+      const values = {
+        id: simId('message', index, line),
+        threadId: thread.id,
+        authorResidentId: from === 'client' ? residentId : null,
+        authorUserId: from === 'team' ? team : null,
+        body,
+        createdAt: at(hoursAgo),
+        readAt: answered ? at(hoursAgo - 0.5) : null,
+      }
+      await ctx.db
+        .insert(message)
+        .values(values)
+        .onConflictDoUpdate({ target: message.id, set: values })
+    }
+  }
+}
+
+export async function simulateOffice(ctx: SimulationContext) {
+  const { db, now, residentIds, staffByPersona } = ctx
+  await simulateMessages(ctx)
   const admin = staffByPersona.get('admin') ?? null
   const complaints = [
     {

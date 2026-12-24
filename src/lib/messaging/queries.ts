@@ -171,6 +171,7 @@ export async function staffInbox(viewer: InboxViewer) {
   })
 
   return threads
+    .filter((thread) => thread.messages.length > 0) // opened, never written in
     .map((thread) => {
       const waiting = thread.messages.filter(
         (message) => message.authorResidentId !== null && message.readAt === null,

@@ -305,5 +305,6 @@ export const ACCOUNT_SECURITY_LABELS = {
   deletion: (org: string) =>
     `Ihren Zugang hat die ${org}-Verwaltung eingerichtet. Aufheben kann ihn nur sie.`,
   help: 'Hilfe und Kontakt',
+  simulated: 'In der Demo gibt es keine echte Anmeldung. Hier stehen sonst Passwort und Passkeys.',
   unavailable: 'Diese Seite ist nach der Umstellung der Anmeldung verfügbar.',
 } as const

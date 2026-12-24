@@ -247,6 +247,7 @@ test.describe('Full placement flow', () => {
     await expect(
       page.getByRole('region', { name: /Unplatzierte Klient\*innen/i }).getByText(code),
     ).toHaveCount(0, { timeout: 10_000 })
+    await page.locator('summary', { hasText: /^Platzierte/ }).click()
     await expect(
       page.getByRole('region', { name: /Platzierte Klient\*innen/i }).getByText(code),
     ).toBeVisible()

@@ -59,13 +59,13 @@ export function StatCard({ label, value, subtitle, trend = 'neutral', href }: St
     </>
   )
   return (
-    <div className="flex flex-1 shrink-0 flex-col-reverse justify-end whitespace-nowrap px-4">
+    <div className="relative flex flex-1 shrink-0 flex-col-reverse justify-end whitespace-nowrap px-4">
       <dt className="text-xs leading-snug text-ui-muted">{label}</dt>
       <dd>
         {href ? (
           <Link
             href={href}
-            className="tap-target hover:underline"
+            className="after:absolute after:-inset-y-3 after:inset-x-0 hover:underline"
             aria-label={`${label}: ${value}`}
           >
             {figure}

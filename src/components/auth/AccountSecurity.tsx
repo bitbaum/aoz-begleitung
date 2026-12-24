@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { authLabelsFor, isDeliverable } from '@bitbaum/accountkit/auth'
 import { AccountPanel } from '@/components/auth/AuthForms'
+import { ACCOUNT_SECURITY_LABELS } from '@/lib/constants/labels'
 import { aozMethods } from '@/lib/auth/methods'
 import { sharedAuth } from '@/lib/auth/shared/runtime'
 
@@ -17,13 +18,23 @@ export async function AccountSecurity({
   accountPath,
   homePath,
   words,
+  simulated,
 }: {
   locale: string
   accountPath: string
   homePath: string
   /** In the reader's language: staff German, residents their portal language. */
   words: { deletion: string; help: string }
+  /** An invented person has no sign-in to manage; the panel would stand half empty. */
+  simulated: boolean
 }) {
+  if (simulated)
+    return (
+      // German in every language: it speaks to the presenter, like the bar above it.
+      <p lang="de" dir="ltr" className="alert-info">
+        {ACCOUNT_SECURITY_LABELS.simulated}
+      </p>
+    )
   const requestHeaders = await headers()
   const [shared, accounts] = await Promise.all([
     sharedAuth.getSession(),

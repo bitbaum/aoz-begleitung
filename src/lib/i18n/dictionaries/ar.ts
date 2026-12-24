@@ -127,9 +127,6 @@ export const ar: Dictionary = {
   'nav.switchToAdmin': 'الانتقال إلى قسم الموظفين',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': 'عرض تجريبي: عميل (شخص محاكى)',
-  'demo.banner.staff': 'عرض تجريبي: «0» (شخص محاكى)',
-  'demo.end': 'إنهاء العرض التجريبي',
   'demo.title': 'عرض تجريبي',
   'demo.subtitle': 'شاهدوا بالضبط ما يراه كل دور — في منظمة محاكاة بأشخاص مختلَقين.',
   'demo.accessCode': 'رمز الدخول',

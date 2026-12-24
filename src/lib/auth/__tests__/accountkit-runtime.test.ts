@@ -95,9 +95,15 @@ test('a /demo ticket opens only its SIMULATED persona, on its own side', async (
     expect(persona?.staff?.isSimulated).toBe(true)
     expect(persona?.resident).toBeNull()
 
+    // A presentation switches sides far more often than anybody types a password.
+    const { signInAsPersona } = await import('../shared/bridge')
+    const tap = () => signInAsPersona(new Request('https://app.example.test/'), 'jobcoach')
+    for (let i = 0; i < 12; i++) expect((await tap()).status).toBe(200)
+
     // A persona whose row is a REAL person (not simulated) is no door.
     await pg.exec(`UPDATE "User" SET "isSimulated" = false WHERE id = 'persona-jobcoach'`)
     expect((await post('/sign-in/domain', { credential: ticket('jobcoach') })).status).toBe(401)
+    expect((await tap()).status).toBe(401)
     // A forged ticket is no door either.
     expect((await post('/sign-in/domain', { credential: `${ticket('jobcoach')}x` })).status).toBe(
       401,

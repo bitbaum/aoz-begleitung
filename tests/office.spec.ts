@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { BRAND } from '../src/lib/config/brand'
+import { PILOT_BASELINE_LABELS } from '../src/lib/constants/labels'
 import { findAdminNavLink } from './helpers'
 
 // storageState from playwright.config handles staff auth
@@ -59,6 +60,9 @@ test.describe('Back office (/manage)', () => {
   test('the date picker hands the pilot date to the form', async ({ page }) => {
     await page.goto('/manage/impact')
     const date = page.locator('#pilotStartDate')
+    if (!(await date.isVisible())) {
+      await page.getByText(PILOT_BASELINE_LABELS.sectionTitle).click()
+    }
     await date.fill('2026-10-15')
     expect(
       await date.evaluate((input) =>
@@ -92,6 +96,7 @@ test.describe('A presentation, sent by link', () => {
     await guest.goto(address)
     await expect(guest.getByText(`Für ${recipient}`)).toBeVisible({ timeout: 15_000 })
     await guest.getByLabel('Ihre Frage').fill('Wie lange dauert ein Pilot?')
+    await guest.getByLabel('E-Mail für die Antwort').fill('e2e@example.org')
     await guest.getByRole('button', { name: 'Frage senden' }).click()
     await expect(guest.getByText('Ihre Frage ist angekommen')).toBeVisible({ timeout: 15_000 })
 

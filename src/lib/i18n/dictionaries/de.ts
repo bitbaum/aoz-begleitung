@@ -148,9 +148,6 @@ export const de = {
   'nav.switchToAdmin': 'Zur Verwaltung',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': `Demo: ${BRAND.clientTerm} (simulierte Person)`,
-  'demo.banner.staff': 'Demo: «0» (simulierte Person)',
-  'demo.end': 'Demo beenden',
   'demo.title': 'Demo',
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',

@@ -17,6 +17,7 @@ import {
   OCCUPANCY_COLORS,
 } from '@/lib/config/thresholds'
 import { SCORE_TOKENS, HARMONY_TOKENS, HEALTH_TOKENS } from '@/lib/config/ui-tokens'
+import { APP_TIME_ZONE } from '@/lib/utils/local-time'
 
 // =============================================================================
 // DATE FORMATTING
@@ -30,22 +31,37 @@ import { SCORE_TOKENS, HARMONY_TOKENS, HEALTH_TOKENS } from '@/lib/config/ui-tok
  */
 const DATE_LOCALE = 'de-CH'
 
+/**
+ * Every date on screen is a day in Zurich, in the calendar on the wall there.
+ * The server runs on UTC: without the zone a message sent at 14:05 read 12:05,
+ * and `fa` would print the Solar Hijri date.
+ */
+const LOCAL = { timeZone: APP_TIME_ZONE, calendar: 'gregory' } as const
+
 export function formatDate(date: Date | string, locale: string = DATE_LOCALE): string {
-  return new Date(date).toLocaleDateString(locale)
+  return new Date(date).toLocaleDateString(locale, LOCAL)
 }
 
 export function formatDateTime(date: Date | string, locale: string = DATE_LOCALE): string {
-  return new Date(date).toLocaleString(locale)
+  return new Date(date).toLocaleString(locale, {
+    ...LOCAL,
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 /** Short day + short month, e.g. "27. Mai" */
 export function formatDateShort(date: Date | string, locale: string = DATE_LOCALE): string {
-  return new Date(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  return new Date(date).toLocaleDateString(locale, { ...LOCAL, day: 'numeric', month: 'short' })
 }
 
 /** Long form, e.g. "27. Mai 2026" */
 export function formatDateLong(date: Date | string): string {
   return new Date(date).toLocaleDateString(DATE_LOCALE, {
+    ...LOCAL,
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -62,7 +78,7 @@ export function formatDateLong(date: Date | string): string {
  */
 export function formatCalendarDateLong(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number)
-  return formatDateLong(new Date(year, month - 1, day))
+  return formatDateLong(new Date(Date.UTC(year, month - 1, day, 12)))
 }
 
 /** ISO date for CSV export, e.g. "2026-05-27" */
@@ -138,14 +154,11 @@ export function weeksBetween(from: Date | string, to: Date | string | number = D
 }
 
 /**
- * Project-wide timezone (CH operations). Use these helpers for any
- * day/month bucketing — never `date.getMonth()`/`getFullYear()` directly,
- * since the server may run in UTC and would mis-bucket at midnight.
+ * Use these helpers for any day/month bucketing — never `date.getMonth()`/`getFullYear()` directly,
+ * since the server runs on UTC and would mis-bucket at midnight.
  */
-export const APP_TZ = 'Europe/Zurich'
-
 const ZURICH_PARTS_FMT = new Intl.DateTimeFormat('en-CA', {
-  timeZone: APP_TZ,
+  timeZone: APP_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

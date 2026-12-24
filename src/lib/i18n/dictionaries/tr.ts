@@ -155,9 +155,6 @@ export const tr: Dictionary = {
   'nav.switchToAdmin': 'Personel alanına geç',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': 'Demo: danışan (simüle edilmiş kişi)',
-  'demo.banner.staff': 'Demo: «0» (simüle edilmiş kişi)',
-  'demo.end': 'Demoyu bitir',
   'demo.title': 'Demo',
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
