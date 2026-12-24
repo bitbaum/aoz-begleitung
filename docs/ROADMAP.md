@@ -3,8 +3,8 @@
 Related: [Changelog](../CHANGELOG.md) · [Blog](blog/README.md) · [Integration research framework](./INTEGRATION-RESEARCH-FRAMEWORK.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-08
-last_modified_summary: Done list: codes retired, board, career, digest, housing operations, community, demo with a simulated world (2026-12-08). Earlier: Done list matches what shipped (no demo instance; surveys shipped with their real minimum). Earlier: Impressum and privacy statement moved from Next to done. Earlier: Rewritten for the person-centred product and the people who fund and run this work. Investor framing removed; pilot targets are stated as hypotheses the pilot tests; language status corrected (6 offered, 3 speaker-reviewed).
+last_modified_date: 2026-12-24
+last_modified_summary: Redesign, back office, presentations and renaming moved to done. Earlier: Done list: codes retired, board, career, digest, housing operations, community, demo with a simulated world (2026-12-08). Earlier: Done list matches what shipped (no demo instance; surveys shipped with their real minimum). Earlier: Impressum and privacy statement moved from Next to done. Earlier: Rewritten for the person-centred product and the people who fund and run this work. Investor framing removed; pilot targets are stated as hypotheses the pilot tests; language status corrected (6 offered, 3 speaker-reviewed).
 
 ## What this is for
 
@@ -81,6 +81,11 @@ Done:
 - `/demo` with one invented person per role behind an access code; invented
   data is flagged and never shown to real staff or counted.
 - AI use disclosed at `/ki-datenschutz` and wherever staff meet it.
+- The whole product redesigned for phone and computer, with a back office
+  (`/manage`), presentations by personal link, and a one-tap switch between team
+  and client in the demo (2026-12-24).
+- One preset file renames and recolours the product for another organisation
+  (2026-12-24).
 - Impressum (`/impressum`) and privacy statement (`/datenschutz`), with the
   list of subprocessors.
 

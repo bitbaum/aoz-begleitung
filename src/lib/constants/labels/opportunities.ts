@@ -44,7 +44,6 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   awaitingHint:
     'Diese Person hat sich selbst gemeldet. Bis jemand antwortet, gilt das nicht als Arbeitsmarktkontakt — und die Meldung bleibt in der Aufgabenliste.',
   selfReported: 'Selbst gemeldet',
-  filterAwaiting: 'Nur unbeantwortete',
 
   // A client's own threads, on their dossier
   residentThreadsTitle: 'Einsätze & Bewerbungen',
@@ -133,9 +132,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   applicantsEmpty: 'Noch niemand zugeordnet.',
   applicantNote: 'Notiz',
   applicantNotePlaceholder: 'Kurz: was ist der nächste Schritt?',
-  advanceTo: 'Weiter zu',
   decline: 'Absagen',
-  changeStage: 'Stand ändern',
   stageChanged: 'Zuletzt geändert',
   supportedBy: 'Begleitet von',
   supportedByNobody: 'Niemand zugewiesen',
@@ -176,11 +173,9 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   reviewEmptyFiltered: 'Auf diesem Einsatzplatz gibt es noch keine Bewerbungen.',
   reviewSince: sinceDaysPhrase,
   reviewClaim: 'Übernehmen',
-  reviewClosedHint: 'Abgeschlossene Bewerbungen',
   reviewOpenListing: 'Alle Bewerbungen auf diesem Platz',
   evidenceCreated: 'Nachweis erstellt',
   evidenceHint: 'Beim Start entsteht automatisch ein Eintrag in «Lernen & Beruf».',
-  openResident: 'Zum Dossier',
 
   // The assistant bar. Its defaults describe an intake interview, which on
   // this form told a coach to "describe the Aufnahmegespräch" above a box for

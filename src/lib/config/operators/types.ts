@@ -74,6 +74,12 @@ export interface BrandFeatures {
    * kind disappears from the form and is refused on write.
    */
   marketplaceSales: boolean
+  /**
+   * The public blog, roadmap and changelog. They tell how this product was
+   * made with its first organisation, by name, so another operator's site has
+   * no such pages: the links go, the addresses are 404.
+   */
+  productStory: boolean
 }
 
 /** Everything that makes this product one organisation's. One file each. */

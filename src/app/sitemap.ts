@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog/posts'
 import { publicSiteUrl } from '@/lib/config/app-url'
@@ -33,9 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }))
 
   const pages: MetadataRoute.Sitemap = [
-    '/blog',
-    '/roadmap',
-    '/changelog',
+    ...(BRAND.features.productStory ? ['/blog', '/roadmap', '/changelog'] : []),
     AI_DISCLOSURE_HREF,
     PRIVACY_HREF,
     IMPRESSUM_HREF,

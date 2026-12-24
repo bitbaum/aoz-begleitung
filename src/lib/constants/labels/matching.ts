@@ -10,9 +10,6 @@ export const MATCHING_LABELS = {
   details: 'Wohnung und Begründung',
   empty: 'Leer',
   history: 'Verlauf:',
-  conflictFree: 'konfliktfrei)',
-  perMonthAvg: '/Monat Ø',
-  conflictsLast30Days: 'Konflikte letzte 30 Tage',
   apartmentProfile: 'Wohnungs-Profil',
   residents: BRAND.clientTermPlural,
   matching: 'Passend',
@@ -67,7 +64,6 @@ export const MATCHING_LABELS = {
   placedResidents: `Platzierte ${BRAND.clientTermPlural}`,
   selectForAnalysis: `Wählen Sie eine*n ${BRAND.clientTerm} für "Was-wäre-wenn"-Analyse`,
   placed: 'Platziert',
-  compare: 'Vergleichen',
   // Matching page header
   title: 'Matching',
   findMatchingResidents: (address: string) =>
@@ -289,7 +285,6 @@ export const AUDIT_LABELS = {
   filterAll: 'Alle Bereiche',
   filterLabel: 'Bereich',
   systemActor: 'System',
-  impersonationTitle: 'Geliehene Ansichten',
   impersonationHint:
     'Wenn eine Person die Ansicht einer anderen öffnet, steht es hier — und nur hier ist es überprüfbar.',
   actions: {

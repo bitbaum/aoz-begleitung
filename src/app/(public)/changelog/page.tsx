@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { BRAND } from '@/lib/config/brand'
 import { getChangelogDoc } from '@/lib/content/static-docs'
 import 'bip-kit/styles.css'
 import '@/lib/blog/blog.css'
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 }
 
 export default function PublicChangelogPage() {
+  if (!BRAND.features.productStory) notFound()
   const changelog = getChangelogDoc()
 
   return (

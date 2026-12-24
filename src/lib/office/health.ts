@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import type { HealthCheck, HealthSupport } from '@bitbaum/adminkit'
 import { getAIHealth } from '@/lib/ai/health'
-import { hasModule } from '@/lib/config/brand'
+import { BRAND, hasModule } from '@/lib/config/brand'
 import { db } from '@/lib/db'
 import { EMAIL_CONFIG } from '@/lib/email/config'
 import { logger } from '@/lib/logger'
@@ -63,7 +63,7 @@ export async function loadHealth(): Promise<{
     support: {
       errors: [],
       links: [
-        { label: 'Neuerungen', href: '/changelog' },
+        ...(BRAND.features.productStory ? [{ label: 'Neuerungen', href: '/changelog' }] : []),
         { label: 'KI und Datenschutz', href: '/ki-datenschutz' },
       ],
     },

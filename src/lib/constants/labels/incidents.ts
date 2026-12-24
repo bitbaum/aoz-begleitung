@@ -118,10 +118,8 @@ export const INCIDENT_PAGE_LABELS = {
   noIncidents: 'Keine Vorfälle dokumentiert',
   noIncidentsCategory: (category: string) => `Keine ${category} Vorfälle`,
   noIncidentsOpen: 'Keine offenen Vorfälle',
-  filterOpen: 'Nur offene Vorfälle',
   clearFilter: 'Filter aufheben',
   overdue: 'Überfällig',
-  reportedByTitle: 'Gemeldet von',
   subjectTitle: 'Betrifft',
 
   backToList: 'Zurück zur Übersicht',

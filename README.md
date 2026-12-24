@@ -1,8 +1,8 @@
 # AOZ Begleitung
 
 created_date: 2025-06-01
-last_modified_date: 2026-12-08
-last_modified_summary: Team access by claim links only, /demo behind an access code with a flagged simulated world, the board/career/housing/community features of 2026-12-08, and their env vars.
+last_modified_date: 2026-12-24
+last_modified_summary: The redesign: back office, presentations by link, a presenter switch in the demo, renaming for another organisation. Before that: Team access by claim links only, /demo behind an access code with a flagged simulated world, the board/career/housing/community features of 2026-12-08, and their env vars.
 
 A platform for **accompanying people** in refugee accommodation and
 integration work. It is organised around the two questions staff arrive with —
@@ -19,14 +19,15 @@ their own language.
 **Team access:** nobody signs in with a code any more (codes are internal
 record numbers). Each colleague claims their own account through a personal,
 single-use link (valid 14 days) that an administrator issues under
-Einstellungen → Team → «Übernahme-Link»; a client claims their profile the same
+Verwaltung → Team → «Übernahme-Link»; a client claims their profile the same
 way, with a link staff issue from the client's page (needs `residents:write`).
 After that: Google (shared sign-in), email + password, a sign-in link or a
 passkey. There is no public one-click login. **Demo:** `/demo`, opened by one
 access code (`DEMO_ACCESS_CODE` on the box), signs you in as a simulated person
 in each role — Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
 Sozialarbeit, Inspektion, Tandem, Klient\*in — to see exactly what that role
-sees. Everything there is invented (`isSimulated`), kept out of every KPI and
+sees. A strip at the top switches between team and client in one tap and lands
+on the matching page. Everything there is invented (`isSimulated`), kept out of every KPI and
 never shown to real staff.
 **Where AI is used and what it sends:** <https://aoz.orangecat.ch/ki-datenschutz>.
 
@@ -54,6 +55,13 @@ never shown to real staff.
 - **Netzwerk** — a shared address directory and tandems with vetted volunteers.
 - **Weekly digest** to each person's own address: counts and links, never a
   name.
+
+**For whoever runs it** — `/manage`, the back office: what is waiting, questions
+that came in, the team and its rights, usage, the pilot's effect against the
+values before the start, four presentations (for management, for the team, for
+privacy and IT, for other organisations) sent as a personal link that says when
+it was opened and can be closed, the audit log with export, and the state of the
+technology.
 
 **For residents** — a portal in seven languages (German, English and French
 reviewed by speakers; Ukrainian, Russian, Arabic and Turkish complete and marked
@@ -89,6 +97,22 @@ Praktisches 20 %, Anforderungen 20 %** (hard requirements block rather than
 average). Cleanliness is directional (whose expectation goes unmet), and a
 household scores by its worst pairing, never the average. Details and sources:
 `/algorithm` in the product.
+
+## Running it for another organisation
+
+One file and one variable; nothing else is edited.
+
+1. Copy `src/lib/config/operators/muster.ts` (an invented foundation that runs
+   student houses) and fill it in: name, tagline, what clients and the team are
+   called, code prefixes, contact, colours, which modules and features are on.
+2. Add it to `BRANDS` in `src/lib/config/brand.ts` and its colours to the
+   *Operators* block in `src/app/globals.css`, light and dark.
+3. Build with `NEXT_PUBLIC_BRAND=<id>`, a database and secrets of its own.
+
+`operator-preset.test.ts` fails if any text in `src` names an organisation or
+its words outside those files. Two things stay with a person: the legal pages
+(`src/lib/config/legal.ts` states facts about one deployment) and the house
+rules, which are the organisation's own. See it: `NEXT_PUBLIC_BRAND=muster pnpm dev`.
 
 ## Where it runs
 

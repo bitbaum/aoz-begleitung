@@ -9,7 +9,31 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-24
-last_modified_summary: Demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: The whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-24 (second) — The whole product, redesigned
+
+- Every page is new, on the phone and on the computer. On a phone the product
+  works like an app: a bar at the bottom with the places used most, everything
+  else under «Mehr». On a computer the places are in a column on the left.
+- The start page of each role says what comes next, who is waiting, and what is
+  due soon. Long forms are folded into named parts; a part with a missing field
+  opens by itself.
+- New for whoever runs the product: «Verwaltung» (`/manage`), with open
+  questions, the team, usage, the effect of a pilot, presentations, the log and
+  the state of the technology. It replaces «Einstellungen» and «Protokoll»; the
+  old addresses lead there.
+- New: four presentations as pages, one per audience. They are sent as a
+  personal link without an account; the reader can ask a question, and the link
+  can be closed at any time.
+- The demo switches between team and client in one tap and lands on the matching
+  page. A long presentation no longer runs into the sign-in limit.
+- Message times were one or two hours early, because the server's clock is not
+  Zurich's. Every date and time is now said in Zurich time.
+- German text on an Arabic or Farsi page reads correctly, full stops included;
+  the date field speaks every portal language.
+- Another organisation can run the product under its own name, words, colours
+  and modules with one file. A test keeps names out of everything else.
 
 ## 2026-12-24 — Demo and real people kept apart everywhere
 

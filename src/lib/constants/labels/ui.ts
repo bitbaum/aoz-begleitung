@@ -30,14 +30,11 @@ export const UI_LABELS = {
   all: 'Alle',
   ended: 'Beendet',
   archived: 'Archiviert',
-  // Navigation
-  menuOpen: 'Menü öffnen',
   more: 'Mehr',
   mainNavigation: 'Hauptnavigation',
   menuClose: 'Menü schliessen',
   navigation: 'Navigation',
   userMenu: 'Benutzermenü',
-  switchToPortal: 'Zum Portal wechseln',
   switchToAdmin: 'Zur Verwaltung',
   logout: 'Abmelden',
   loggingOut: 'Abmelden...',
@@ -49,7 +46,6 @@ export const UI_LABELS = {
   details: 'Details',
   // AI chat
   aiChatPlaceholder: 'Frage stellen… (Enter zum Senden, Shift+Enter für Zeilenumbruch)',
-  aiChatSend: 'Senden',
   // Error boundaries — shared UI text
   errorTitle: 'Etwas ist schiefgelaufen',
   errorRetry: 'Erneut versuchen',
@@ -179,25 +175,6 @@ export const UNIT_INCIDENT_LABELS = {
   noIncidents: 'Keine Vorfälle dokumentiert',
 } as const
 
-export const SATISFACTION_SURVEY_LABELS = {
-  saveFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.',
-  groupLabel: 'Zufriedenheit',
-  day: 'Tag',
-  days: 'Tagen',
-  ratings: {
-    bad: 'Schlecht',
-    okay: 'Okay',
-    great: 'Super',
-  },
-  commentPrompt: 'Möchten Sie uns mehr erzählen?',
-  optional: '(optional)',
-  commentPlaceholder: 'Was können wir verbessern? Was beschäftigt Sie?',
-  submitting: 'Wird gesendet...',
-  submit: 'Absenden',
-  submitWithoutComment: 'Ohne Kommentar absenden',
-  submitFeedback: 'Feedback absenden',
-} as const
-
 export const TRANSFER_ACTION_LABELS = {
   notesPlaceholder: 'Notiz (optional)',
   approve: 'Genehmigen',
@@ -228,18 +205,9 @@ export const PLACEMENT_LIST_LABELS = {
   emptyAll: 'Keine Platzierungen vorhanden',
   createPlacement: 'Neue Platzierung erstellen',
   since: 'Seit',
-  duration: 'Aufenthalt',
   day: 'Tag',
   days: 'Tage',
-  checkInOverdue: 'Überfällig!',
-  checkInCapture: 'Erfassen',
-  checkInSaved: 'Gespeichert',
-  checkInUpdate: 'Check-in aktualisieren',
-  checkInNone: 'Noch kein Check-in',
-  checkInStart: 'Check-in starten',
   concerns: 'Anliegen:',
-  dateStart: 'Start:',
-  dateEnd: 'Ende:',
 } as const
 
 export const RESIDENT_LIST_LABELS = {
@@ -277,13 +245,10 @@ export const RESIDENT_LIST_LABELS = {
   emptyArchived: `Keine archivierten ${BRAND.clientTermPlural}`,
   emptyFirst: `Erste*n ${BRAND.clientTerm} erfassen`,
   searchPlaceholder: `${BRAND.clientTermPlural} suchen...`,
-  statusFilter: 'Status',
-  allStatus: 'Alle Status',
   emptyDefault: `Noch keine ${BRAND.clientTermPlural} vorhanden`,
   emptyFiltered: `Keine ${BRAND.clientTermPlural} für diese Filter`,
   notPlaced: 'Nicht platziert',
   filterReset: 'Filter zurücksetzen',
-  recentIncidentsSuffix: 'Vorfälle',
 } as const
 
 export const SATISFACTION_HISTORY_LABELS = {
@@ -305,14 +270,11 @@ export const HOUSING_LIST_LABELS = {
   bedsFree: (n: number) => (n === 1 ? '1 Bett frei' : `${n} Betten frei`),
   wheelchair: 'barrierefrei',
   searchPlaceholder: 'Unterkunft suchen...',
-  statusFilter: 'Status',
-  allStatus: 'Alle Status',
   emptyDefault: 'Noch keine Unterkünfte vorhanden',
   emptyFiltered: 'Keine Unterkünfte für diese Filter',
   filterReset: 'Filter zurücksetzen',
   createHousingFirst: 'Erste Unterkunft erfassen',
   occupancy: 'Belegung',
-  wheelchairTitle: 'Rollstuhlgerecht',
   buildingGroup: (code: string) => `Gebäude ${code}`,
   ungroupedBuilding: 'Weitere Unterkünfte',
   /**
@@ -376,18 +338,9 @@ export const PILOT_BASELINE_LABELS = {
   mediationHoursLabel: 'Mediationsstunden pro Woche',
   mediationHoursHint: 'Stunden des ganzen Teams, geschätzt genügt',
   saveButton: 'Speichern',
-  saveSuccess: 'Gespeichert',
-  notSet: 'Nicht erfasst',
-  comparedToBaseline: (pct: number, direction: 'up' | 'down' | 'same') =>
-    direction === 'down'
-      ? `${pct}% weniger als vor dem Start`
-      : direction === 'up'
-        ? `${pct}% mehr als vor dem Start`
-        : 'Gleich wie vor dem Start',
   baselineLabel: 'Vor dem Start',
   currentLabel: 'Aktuell',
   targetLabel: 'Ziel',
-  progressLabel: 'Fortschritt',
   noBaselineHint:
     'Die Werte von vor dem Start fehlen noch. Sie werden in der Verwaltung unter «Wirkung» eingetragen.',
 } as const
@@ -438,7 +391,6 @@ export const RESIDENT_PROFILE_SIDEBAR_LABELS = {
   fieldSmoking: 'Rauchen',
   sectionLanguages: 'Sprachen & Herkunft',
   fieldLanguages: 'Sprachen',
-  fieldRegion: 'Region',
   sectionHousehold: 'Haushalt & Selbständigkeit',
   fieldChores: 'Haushaltsbereitschaft',
   fieldRecycling: 'Recycling',
@@ -508,43 +460,11 @@ export const UNIT_SIDEBAR_LABELS = {
   locationNotNearby: 'nicht in der Nähe',
 } as const
 
-export const QUICK_CHECKIN_LABELS = {
-  satisfactionLabels: [
-    '',
-    'Sehr unzufrieden',
-    'Unzufrieden',
-    'Neutral',
-    'Zufrieden',
-    'Sehr zufrieden',
-  ],
-  roommateLabels: ['', 'Sehr schlecht', 'Schlecht', 'OK', 'Gut', 'Sehr gut'],
-  mainLabel: 'Wie geht es der Person in der Unterkunft?',
-  lastPrefix: 'Letzter: ',
-  savingState: 'Speichern...',
-  roommateLabel: 'Verhältnis zu den Mitbewohnenden',
-  roommateScaleHint: '1 = Sehr schlecht, 5 = Sehr gut',
-  concernsLabel: 'Anliegen / Beobachtungen',
-  concernsPlaceholder: 'Gibt es Probleme, Auffälligkeiten oder besondere Situationen?',
-  fullFormLink: 'Detaillierter Check-in',
-  saveBtn: 'Speichern',
-  successSaved: 'Check-in gespeichert',
-  toastSuccess: 'Check-in erfolgreich gespeichert',
-  errorSaving: 'Fehler beim Speichern',
-  errorGeneric: 'Ein Fehler ist aufgetreten',
-  errorValidation:
-    'Bitte bewerten Sie die Mitbewohner-Beziehung oder beschreiben Sie Ihre Anliegen',
-  statsLine: (week: number, count: number) =>
-    `Woche ${week} · ${count} Check-in${count !== 1 ? 's' : ''} bisher`,
-  detailedLink: 'Detaillierter Check-in',
-} as const
-
 export const HOUSING_NEW_LABELS = {
   backLink: 'Zurück zur Übersicht',
   title: 'Neue Unterkunft erstellen',
   subtitle:
     'Schritt 1 von 2: Grunddaten erfassen. Im nächsten Schritt fügen Sie Zimmer und Betten hinzu.',
-  step1Label: 'Grunddaten',
-  step2Label: 'Zimmer & Betten',
   submit: 'Weiter zu Zimmer & Betten',
 } as const
 
@@ -553,18 +473,7 @@ export const HOUSING_SPOTS_LABELS = {
   titleNew: 'Zimmer & Betten einrichten',
   titleManage: 'Plätze verwalten',
   doneBtn: 'Fertig',
-  welcomeTitle: 'Schritt 2 von 2: Zimmer und Betten einrichten',
-  welcomeDescPre: 'Sie haben das Gebäude ',
-  welcomeDescPost: ' erstellt. Jetzt fügen Sie die Zimmer und Betten hinzu.',
-  hierarchyTitle: 'So funktioniert die Hierarchie:',
-  hierarchyBuilding: 'Gebäude',
-  hierarchyRoom: 'Zimmer',
-  hierarchyBeds: 'Betten',
-  hierarchyRoomDesc: '• Zimmer = gemeinsam genutzter Raum (z.B. Schlafzimmer mit 2-4 Betten)',
-  hierarchyBedDesc: '• Betten = einzelne Schlafplätze in einem Zimmer',
   step1: 'Code eingeben (z.B. ',
-  step1Code: 'Z1',
-  step1Close: ')',
   step2: 'Anzahl Betten wählen',
   step3: '"Zimmer erstellen" klicken',
   addTitleNew: 'Zimmer & Betten erstellen',
@@ -639,7 +548,6 @@ export const RESIDENT_DETAIL_LABELS = {
   changeHistoryHint: 'Wer hat an diesem Dossier etwas geändert, und wann.',
   placementRationale: 'Warum diese Unterkunft',
   placementRationaleHint: 'Aufgezeichnet, als die Platzierung entschieden wurde.',
-  quickCheckin: 'Schnell-Check-in',
   notPlaced: 'Nicht platziert',
   findUnit: 'Passende Unterkunft finden',
   toastPlaced: `${BRAND.clientTerm} erfolgreich platziert`,
@@ -712,8 +620,6 @@ export const RESIDENT_NEW_LABELS = {
   backLink: 'Zurück zur Übersicht',
   title: `Neue*n ${BRAND.clientTerm} erfassen`,
   step1Subtitle: 'Schritt 1 von 2: Profil erfassen. Danach finden wir passende Unterkünfte.',
-  step1Label: 'Profil erfassen',
-  step2Label: 'Unterkunft finden',
   submit: 'Weiter zum Matching',
   cancel: 'Abbrechen',
 } as const
@@ -756,8 +662,6 @@ export const TOP_COMPATIBILITIES_LABELS = {
 
 export const AI_ASSISTANT_LABELS = {
   subtitle: `Stellen Sie Fragen zu ${BRAND.clientTermPlural}, Unterkünften, Vorfällen und Statistiken.`,
-  componentTitle: `KI-Assistent für ${BRAND.productName}`,
-  componentSubtitle: `Stellen Sie Fragen zu ${BRAND.clientTermPlural}, Unterkünften und Vorfällen.`,
 } as const
 
 export const AI_SUGGESTED_QUESTIONS = [

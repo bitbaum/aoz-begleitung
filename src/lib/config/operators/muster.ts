@@ -51,5 +51,6 @@ export const muster: Operator = {
     selfServeHousehold: false,
     pilotMeasurement: false,
     marketplaceSales: true,
+    productStory: false,
   },
 }

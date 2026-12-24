@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ChevronDown, X } from 'lucide-react'
 import { SheetLink } from '@/components/ui/Sheet'
 import { AI_DISCLOSURE_HREF } from '@/lib/config/ai-disclosure'
-import { hasModule } from '@/lib/config/brand'
+import { BRAND, hasModule } from '@/lib/config/brand'
 import { NAV_ICONS } from '@/lib/config/navigation'
 import { productSurfaces } from '@/lib/config/product-surface'
 import { loginPath } from '@/lib/config/public-locales'
@@ -172,7 +172,7 @@ function Reading({ c, locale }: { c: MarketingCopy; locale: PublicLocaleId }) {
               detail={formatCalendarDateLong(post.date)}
             />
           ))}
-        <SheetLink href="/blog" title={c.blogLink} />
+        {BRAND.features.productStory && <SheetLink href="/blog" title={c.blogLink} />}
       </div>
     </section>
   )

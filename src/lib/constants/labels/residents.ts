@@ -18,13 +18,6 @@ export const AGE_RANGE_LABELS: Record<string, string> = {
   SENIOR: '56+',
 }
 
-export const GENDER_LABELS_SHORT: Record<string, string> = {
-  MALE: 'M',
-  FEMALE: 'W',
-  OTHER: 'A',
-  PREFER_NOT_SAY: '-',
-}
-
 export const SLEEP_SCHEDULE_LABELS: Record<string, string> = {
   EARLY_BIRD: 'Frühaufsteher',
   STANDARD: 'Normal',
@@ -105,26 +98,9 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'Englisch',
   fr: 'Französisch',
   ar: 'Arabisch',
-  fa: 'Farsi',
   tr: 'Türkisch',
-  ti: 'Tigrinya',
   uk: 'Ukrainisch',
   ru: 'Russisch',
-  ps: 'Paschtu',
-  es: 'Spanisch',
-  so: 'Somali',
-  am: 'Amharisch',
-  sw: 'Swahili',
-  it: 'Italienisch',
-  pt: 'Portugiesisch',
-  sq: 'Albanisch',
-  sr: 'Serbisch',
-  hr: 'Kroatisch',
-  bs: 'Bosnisch',
-  ku: 'Kurdisch',
-  ha: 'Hausa',
-  om: 'Oromo',
-  rw: 'Kinyarwanda',
   // Uppercase variants for the above additions
   ES: 'Spanisch',
   SO: 'Somali',
@@ -142,25 +118,12 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   RW: 'Kinyarwanda',
   // English full-name aliases (from older import paths)
   German: 'Deutsch',
-  English: 'Englisch',
-  French: 'Französisch',
-  Arabic: 'Arabisch',
-  Spanish: 'Spanisch',
   Turkish: 'Türkisch',
-  Russian: 'Russisch',
-  Ukrainian: 'Ukrainisch',
-  Italian: 'Italienisch',
-  Somali: 'Somali',
-  Amharic: 'Amharisch',
-  Swahili: 'Swahili',
-  Albanian: 'Albanisch',
 }
 
 // Diet labels (includes uppercase from config and lowercase aliases)
 export const DIET_LABELS: Record<string, string> = {
   ...getLabelsFromFactor('dietaryNeeds'),
-  vegetarian: 'Vegetarisch',
-  vegan: 'Vegan',
   none: 'Keine besonderen',
 }
 
@@ -211,8 +174,6 @@ export const CLIENT_BOARD_LABELS = {
  * seats), so a language or age band is named in exactly one place.
  */
 export const CLIENT_FILTER_LABELS = {
-  barLabel: `${BRAND.clientTermPlural} filtern`,
-  toggle: (n: number) => (n === 0 ? 'Filter' : `Filter (${n})`),
   any: 'Alle',
   apply: 'Anwenden',
   unit: 'Wohnung / Haus',

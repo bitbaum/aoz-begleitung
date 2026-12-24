@@ -72,7 +72,6 @@ export const MARKETPLACE_ADMIN_LABELS = {
   unit: 'Einheit',
   reach: reachLabels,
   reachLabel: 'Sichtbar für',
-  price: 'Preis',
   priceOnRequest: 'Preis nach Absprache',
   free: 'Gratis',
   swapWish: 'Im Tausch gewünscht',
@@ -87,7 +86,6 @@ export const MARKETPLACE_ADMIN_LABELS = {
   kind: kindLabels,
   category: categoryLabels,
   nature: natureLabels,
-  natureOf: natureOfKind,
   status: {
     OPEN: 'Offen',
     CLAIMED: 'Übernommen',

@@ -74,10 +74,6 @@ export const MAINTENANCE_PAGE_LABELS = {
   urgentAlertSuffixSingular: 'dringende Anfrage erfordert sofortige Aufmerksamkeit',
   noRequests: 'Keine Wartungsanfragen gefunden',
   createRequest: 'Anfrage erstellen',
-  assignPlaceholder: 'Zuweisen an...',
-  assignBtn: 'Zuweisen',
-  startBtn: 'Starten',
-  completeBtn: 'Abschliessen',
 
   backToList: 'Zurück zur Liste',
   descriptionTitle: 'Beschreibung',

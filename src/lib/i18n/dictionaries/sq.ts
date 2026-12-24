@@ -47,11 +47,6 @@ export const sq: Dictionary = {
   'reports.subtitle': 'Gjithçka që ke raportuar — dhe çfarë thotë ekipi për të.',
   'reports.showAll': 'Shfaq të gjitha raportimet',
   'reports.empty': 'Nuk ke raportuar ende asgjë.',
-  'reports.new': 'Raportim i ri',
-  'reports.open': 'I hapur',
-  'reports.done': 'I zgjidhur',
-  'reports.pending': 'Ekipi po e shqyrton këtë raportim.',
-  'reports.answer': 'Përgjigjja e ekipit',
   'reports.viewYours': 'Shiko raportimet e tua',
 
   'messages.title': 'Mesazhet',

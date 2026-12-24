@@ -21,8 +21,6 @@ export const DASHBOARD_LABELS = {
 
   pageTitle: 'Eingang',
 
-  /** People who asked and are waiting — the section the nav badge counts. */
-  sectionWaiting: 'Wartet auf eine Antwort',
   applicationsTitle: 'Anfragen zu Einsatzplätzen',
   applicationsHint: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Übernehmen Sie eine Anfrage, dann weiss das Team, dass sich jemand kümmert.`,
   applicationsHintReadOnly: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Beantwortet werden die Anfragen von Jobcoaching und Freiwilligenarbeit.`,
@@ -38,9 +36,6 @@ export const DASHBOARD_LABELS = {
   sectionDueSoon: 'Bald fällig',
   sectionAtAGlance: 'Auf einen Blick',
   sectionQuickActions: 'Schnellaktionen',
-  sectionTasks: 'Aufgaben',
-  sectionOccupancy: 'Belegung',
-  sectionHousing: 'Unterkünfte',
 
   statFreeBeds: 'Freie Plätze',
   statCheckIns: 'Check-ins',
@@ -111,7 +106,6 @@ export const DASHBOARD_LABELS = {
   tileMaintenanceOpen: 'Offene Wartungsaufträge',
   tileMaintenanceAction: 'Auftrag zuweisen oder abschliessen.',
   tileMessagesWaiting: 'Nachrichten ohne Antwort',
-  tileMessagesAction: 'Antworten — die Person wartet auf eine Rückmeldung.',
   tileWaitingSinceDays: sinceDaysPhrase,
   tileSincePrefix: 'Seit',
   tileIncidents: 'Vorfälle',
@@ -123,8 +117,6 @@ export const DASHBOARD_LABELS = {
 
   showAllPrefix: 'Alle',
   showAllSuffix: 'anzeigen',
-  showMoreSuffix: 'weitere',
-  showAllLink: 'Alle',
 
   allClearTitle: 'Alles unter Kontrolle!',
   allClearAllDone: 'Alles erledigt!',
@@ -198,7 +190,6 @@ export const DASHBOARD_LABELS = {
   heroProposalsTitle: (n: number) =>
     n === 1 ? '1 Beschluss wartet auf Bestätigung' : `${n} Beschlüsse warten auf Bestätigung`,
   heroReviewProposals: 'Jetzt prüfen',
-  heroPlaceResidentsSuffix: `${BRAND.clientTermPlural} platzieren`,
   /** "1 Klient*innen platzieren" read as a typo; one person is singular. */
   heroPlaceResidentsTitle: (count: number) =>
     count === 1
@@ -239,26 +230,6 @@ export const DASHBOARD_LABELS = {
   alertEdit: 'Bearbeiten',
 
   occupancyOccupied: 'belegt',
-  occupancyOf: 'von',
-  occupancyPlaces: 'Plätzen',
-  occupancyFree: 'frei',
-  occupancyAvailable: 'Verfügbar',
-  occupancyFull: 'Voll belegt',
-  occupancyMaintenance: 'In Wartung',
-  occupancyClosed: 'Geschlossen',
-  occupancyViewAll: 'Alle Unterkünfte',
-
-  taskCriticalOpenSuffix: 'kritische Vorfälle offen',
-  taskNoCritical: 'Keine kritischen Vorfälle',
-  taskCheckInsOverdueSuffix: 'Check-ins überfällig',
-  taskAllCheckInsCurrent: 'Alle Check-ins aktuell',
-  taskWaitingPlacementSuffix: `${BRAND.clientTermPlural} warten auf Platzierung`,
-  taskAllPlaced: `Alle ${BRAND.clientTermPlural} platziert`,
-  taskMaintenanceOverdueSuffix: 'Wartungstickets überfällig',
-  taskMaintenanceCurrent: 'Wartung aktuell',
-  taskWeek: 'Woche',
-  taskDaysAgoPrefix: 'Vor',
-  taskSincePrefix: 'Seit',
 
   // Analytics / placement stat cards
   analyticsOccupancyRate: 'Belegungsrate',
@@ -305,28 +276,6 @@ export const MISSION_KPI_LABELS = {
   trendStable: 'Stabil',
   trendWorsening: 'Verschlechterung',
   nudgeToLog: 'Zeit in Vorfällen eintragen',
-} as const
-
-export const MAINTENANCE_CARD_LABELS = {
-  newTicket: 'Neues Ticket',
-  title: 'Wartung & Service',
-  openSuffix: 'offen',
-  oldestTicket: (days: number) => `Ältestes Ticket: ${days} Tage`,
-  urgentCount: (count: number) => `${count} dringend`,
-  allDone: 'Alles erledigt',
-  viewAll: 'Alle Tickets',
-} as const
-
-export const SYSTEM_HEALTH_LABELS = {
-  title: 'Systemstatus',
-  conflictsThirtyDays: 'Konflikte (30 Tage)',
-  worstUnit: (code: string, count: number) => `${code}: ${count} Konflikte`,
-  noHotspots: 'Keine Brennpunkte',
-  bedsFree: 'Plätze frei',
-  ofTotal: (total: number) => `von ${total} total`,
-  maintenanceOpen: 'Wartung offen',
-  oldest: (days: number) => `Älteste: ${days} Tage`,
-  allDone: 'Alles erledigt',
 } as const
 
 export const ALGORITHM_ACCURACY_LABELS = {

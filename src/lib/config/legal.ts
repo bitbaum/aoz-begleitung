@@ -75,7 +75,7 @@ export const IMPRESSUM_COPY = {
       ],
     },
     {
-      id: 'aoz',
+      id: 'organisation',
       title: `Verhältnis zur ${BRAND.orgName}`,
       paragraphs: [
         `Die Software ist für die Begleitarbeit der ${BRAND.orgName} gebaut und trägt deshalb deren Namen. Betrieben wird diese Website vom oben genannten Betreiber, nicht von der ${BRAND.orgName}; sie ist kein offizieller Auftritt der ${BRAND.orgName}.`,
@@ -107,7 +107,7 @@ export const PRIVACY_COPY = {
       id: 'oeffentlich',
       title: 'Öffentliche Seiten',
       paragraphs: [
-        'Die öffentlichen Seiten (Startseite, Blog, Roadmap, Changelog und die rechtlichen Seiten) sind ohne Konto lesbar. Sie setzen keine Cookies und binden keine Analyse- oder Werbedienste ein. Schriften werden vom eigenen Server geladen, nicht von einem Drittanbieter.',
+        `Die öffentlichen Seiten (${BRAND.features.productStory ? 'Startseite, Blog, Roadmap, Changelog' : 'Startseite'} und die rechtlichen Seiten) sind ohne Konto lesbar. Sie setzen keine Cookies und binden keine Analyse- oder Werbedienste ein. Schriften werden vom eigenen Server geladen, nicht von einem Drittanbieter.`,
         'Beim Aufruf einer Seite erhält der Server technisch bedingt Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Adresse, um die Seite auszuliefern.',
         'Ihre Wahl zwischen heller und dunkler Darstellung wird nur in Ihrem Browser gespeichert.',
       ],

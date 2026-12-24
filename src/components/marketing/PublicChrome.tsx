@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { SiteFooter, SiteMasthead } from '@bitbaum/sitekit/react'
@@ -80,9 +81,13 @@ export function PublicFooter() {
         Link={Link}
         label={copy.footerLabel}
         links={[
-          { href: '/blog', label: copy.nav.blog },
-          { href: '/roadmap', label: copy.nav.roadmap },
-          { href: '/changelog', label: copy.nav.changelog },
+          ...(BRAND.features.productStory
+            ? [
+                { href: '/blog', label: copy.nav.blog },
+                { href: '/roadmap', label: copy.nav.roadmap },
+                { href: '/changelog', label: copy.nav.changelog },
+              ]
+            : []),
           { href: AI_DISCLOSURE_HREF, label: copy.aiLink },
           { href: PRIVACY_HREF, label: copy.privacy },
           { href: IMPRESSUM_HREF, label: copy.impressum },

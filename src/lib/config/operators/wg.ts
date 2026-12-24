@@ -42,5 +42,6 @@ export const wg: Operator = {
     // There is no pilot in a real WG, and no baseline month to compare against.
     pilotMeasurement: false,
     marketplaceSales: true,
+    productStory: true,
   },
 }

@@ -54,8 +54,6 @@ export const COMPLAINT_LABELS = {
   tooShort: 'Bitte beschreiben Sie kurz, worum es geht (mindestens 10 Zeichen).',
   sent: 'Ihre Beschwerde ist eingegangen. Sie sehen die Antwort unter "Ihre Meldungen".',
   sentAnonymous: 'Ihre anonyme Beschwerde ist eingegangen.',
-  /** How it reads in the resident's merged report list. */
-  reportTitle: 'Beschwerde',
 
   // --- Staff side ---
   staffTitle: 'Beschwerden',

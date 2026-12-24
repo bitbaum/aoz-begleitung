@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import { join } from 'path'
 import { readCollection, type CollectionEntry } from 'bip-kit/node'
 
@@ -72,6 +73,7 @@ function toPost(entry: CollectionEntry): BlogPost {
 
 /** Every post, newest first (ties by title). */
 export function getAllPosts(): BlogPost[] {
+  if (!BRAND.features.productStory) return []
   return readCollection(BLOG_DIR).map(toPost)
 }
 

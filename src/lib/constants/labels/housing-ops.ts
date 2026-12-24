@@ -41,7 +41,6 @@ export const INSPECTION_LABELS = {
   inspectorSubmit: 'Erfassen und Link senden',
   inspectorNone: 'Noch keine Inspektor*innen erfasst.',
   colUnit: 'Unterkunft',
-  colKind: 'Art',
   colWhen: 'Termin',
   colInspector: 'Inspektor*in',
   colStatus: 'Status',
@@ -84,8 +83,6 @@ export const INSPECTION_LABELS = {
   findingNeedsRepair: 'Muss repariert werden',
   summaryLabel: 'Abschliessende Bemerkung (optional)',
   submit: 'Inspektion abschliessen',
-  readOnlyDone: 'Diese Inspektion ist abgeschlossen.',
-  readOnlyPlanned: 'Diese Inspektion ist noch nicht eingeplant.',
   cancelled: 'Diese Inspektion wurde abgesagt.',
 } as const
 

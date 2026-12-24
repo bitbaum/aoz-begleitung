@@ -19,7 +19,6 @@ export const SURVEY_STATUS_BADGE = {
 
 export const SURVEY_LABELS = {
   navLabel: 'Umfragen',
-  navDesc: `Anonyme Umfragen an ${BRAND.clientTermPlural}`,
   listTitle: 'Umfragen',
   listDescription: `Anonyme Umfragen an ${BRAND.clientTermPlural}. Sie sehen nur zusammengefasste Ergebnisse — nie, wer was geantwortet hat.`,
   newSurvey: 'Neue Umfrage',
@@ -80,7 +79,6 @@ export const SURVEY_LABELS = {
   otherAnswers: 'Sonstiges (Freitext)',
   freeTextHint: 'Alphabetisch sortiert — die Reihenfolge sagt nichts über Zeitpunkt oder Person.',
   noText: 'Keine Antworten.',
-  questionsTitle: 'Fragen',
 
   errors: {
     templateUnknown: 'Diese Vorlage gibt es nicht.',
