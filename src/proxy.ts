@@ -238,9 +238,12 @@ async function sharedProxy(request: NextRequest) {
     })
     if (destination.kind !== 'staff-dashboard') {
       const target = new URL(destination.to, publicOrigin(request))
-      return destination.kind === 'redirect'
-        ? NextResponse.redirect(target)
-        : NextResponse.rewrite(target)
+      if (destination.kind === 'redirect') return NextResponse.redirect(target)
+      const response = NextResponse.rewrite(target)
+      // Tells the deploy's page check (loki, page-check.mjs) that this is the
+      // password page and not the site with its text gone.
+      if (isPrivate) response.headers.set('X-Access-Gate', 'code')
+      return response
     }
   }
 

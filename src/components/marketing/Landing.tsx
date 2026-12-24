@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import { clsx } from 'clsx'
 import { ChevronDown, X } from 'lucide-react'
 import { SheetLink } from '@/components/ui/Sheet'
 import { AI_DISCLOSURE_HREF } from '@/lib/config/ai-disclosure'
 import { BRAND, hasModule } from '@/lib/config/brand'
 import { NAV_ICONS } from '@/lib/config/navigation'
 import { productSurfaces } from '@/lib/config/product-surface'
+import { PRIVATE_FRONT_ROUTE } from '@/lib/auth/route-boundaries'
 import { loginPath } from '@/lib/config/public-locales'
 import { getAllPosts } from '@/lib/blog/posts'
 import { availableLocales } from '@/lib/i18n'
@@ -39,6 +41,7 @@ export function Landing({ locale }: { locale: PublicLocaleId }) {
       dir={LOCALES[locale].dir}
     >
       <Hero c={c} locale={locale} />
+      <Story c={c} />
       <Side title={c.clientsTitle} lead={c.clientsLead} points={c.forClients} />
       <Languages title={c.languagesTitle} />
       <Side title={c.teamTitle} lead={c.teamLead} points={c.forTeam} />
@@ -58,12 +61,52 @@ function Hero({ c, locale }: { c: MarketingCopy; locale: PublicLocaleId }) {
           {c.headline}
         </h1>
         <p className="mt-5 max-w-md text-lg leading-relaxed text-ui-muted">{c.subline}</p>
-        <Link href={loginPath(locale)} className="btn-primary mt-8 px-8">
-          {c.ctaPrimary}
-        </Link>
-        <p className="mt-3 text-sm text-ui-muted">{c.ctaNote}</p>
+        {BRAND.features.privateFront ? (
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Link href={PRIVATE_FRONT_ROUTE} className="btn-primary px-8">
+              {c.ctaDemo}
+            </Link>
+            <Link href={loginPath(locale)} className="btn-ghost">
+              {c.ctaPrimary}
+            </Link>
+          </div>
+        ) : (
+          <>
+            <Link href={loginPath(locale)} className="btn-primary mt-8 px-8">
+              {c.ctaPrimary}
+            </Link>
+            <p className="mt-3 text-sm text-ui-muted">{c.ctaNote}</p>
+          </>
+        )}
       </div>
       <ProductPreview locale={locale} />
+    </section>
+  )
+}
+
+const SIDE_TONE = {
+  client: { card: 'bg-action text-on-action', quiet: 'opacity-80' },
+  team: { card: 'bg-ui-surface text-ui-text', quiet: 'text-ui-muted' },
+} as const
+
+/** The same matter from both sides, in the order it happens. */
+function Story({ c }: { c: MarketingCopy }) {
+  const sides = { client: c.clientsTitle, team: c.teamTitle }
+  return (
+    <section>
+      <h2 className={HEADING}>{c.storyTitle}</h2>
+      <ol className="mt-8 grid gap-4 md:auto-cols-fr md:grid-flow-col">
+        {c.story.map((step) => {
+          const tone = SIDE_TONE[step.side]
+          return (
+            <li key={step.title} className={clsx('rounded-lg p-6', tone.card)}>
+              <p className={clsx('text-sm', tone.quiet)}>{sides[step.side]}</p>
+              <h3 className="mt-6 text-xl font-semibold text-balance">{step.title}</h3>
+              <p className={clsx('mt-1', tone.quiet)}>{step.body}</p>
+            </li>
+          )
+        })}
+      </ol>
     </section>
   )
 }
@@ -163,6 +206,7 @@ function Reading({ c, locale }: { c: MarketingCopy; locale: PublicLocaleId }) {
       <div className="sheet mt-4">
         <SheetLink href={AI_DISCLOSURE_HREF} title={c.aiLink} />
         {getAllPosts()
+          .filter((post) => post.lang === locale)
           .slice(0, 2)
           .map((post) => (
             <SheetLink

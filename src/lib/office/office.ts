@@ -21,6 +21,11 @@ const defined = defineBackOffice({
       lead: { de: 'Ob sich etwas verbessert, gemessen an den Werten vor dem Start.' },
     },
     {
+      id: 'growth',
+      title: { de: 'Kundschaft' },
+      lead: { de: 'Wen Sie heute anschreiben, und was daraus geworden ist.' },
+    },
+    {
       id: 'presentations',
       title: { de: 'Präsentationen' },
       lead: { de: 'Für jede Zielgruppe eine. Sie verschicken einen persönlichen Link.' },
@@ -44,6 +49,7 @@ const ORDER = [
   'people',
   'numbers',
   'impact',
+  'growth',
   'presentations',
   'product',
   'records',
@@ -56,6 +62,15 @@ const isOn = (id: string) => id !== 'impact' || BRAND.features.pilotMeasurement
 export const OFFICE = {
   ...defined,
   screens: ORDER.filter(isOn).flatMap((id) => defined.screens.filter((s) => s.id === id)),
+}
+
+/** Screens of whoever sells the product. The customer's own administrators never see them. */
+const SELLER_SCREENS: readonly string[] = ['growth']
+
+export function officeFor(seller: boolean) {
+  return seller
+    ? OFFICE
+    : { ...OFFICE, screens: OFFICE.screens.filter((s) => !SELLER_SCREENS.includes(s.id)) }
 }
 
 export const OFFICE_LABELS: LabelOverrides = {

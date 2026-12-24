@@ -26,8 +26,7 @@ export default function PublicRoadmapPage() {
         <p className="eyebrow">Produkt-Roadmap</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{roadmap.title}</h1>
         <p className="mt-3 text-ui-muted max-w-2xl">
-          Die öffentliche Sicht auf Prioritäten, Richtung und die wissenschaftliche Grundlage hinter
-          der Produktentwicklung.
+          Kurz und ehrlich: was funktioniert, was fehlt und was vor dem Start zu klären ist.
         </p>
         {roadmap.lastModified ? (
           <p className="mt-3 text-sm text-ui-muted numeric">

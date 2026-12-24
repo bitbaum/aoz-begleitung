@@ -7,6 +7,7 @@ import { hasPermission } from '@/lib/auth/role-policy'
 import { presentationOf, presentationsFor } from '@/lib/config/presentations'
 import { db, presentationLink } from '@/lib/db'
 import { OFFICE_BASE } from '@/lib/office/office'
+import { isSeller } from '@/lib/office/seller'
 
 export const dynamic = 'force-dynamic'
 // The link is the credential: never indexed, never sent on as a referrer.
@@ -28,7 +29,7 @@ export default async function PresentationPage({ params }: { params: Promise<{ i
   if (own) {
     const viewer = await getCurrentUser()
     if (!viewer || !hasPermission(viewer, 'office:read')) notFound()
-    if (!presentationsFor(viewer).includes(own)) notFound()
+    if (!presentationsFor(await isSeller(viewer)).includes(own)) notFound()
     return <PresentationView presentation={own} backHref={`${OFFICE_BASE}/presentations`} />
   }
 

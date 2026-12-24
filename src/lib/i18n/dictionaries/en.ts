@@ -125,6 +125,7 @@ export const en: Dictionary = {
   'demo.intro': 'See everything here with invented people. The password is in your invitation.',
   'demo.accessCode': 'Password',
   'demo.unlock': 'Open',
+  'demo.about': 'What is this about?',
   'demo.wrongCode': 'This password is not correct.',
   'demo.rateLimited': 'Too many attempts. Please wait a moment.',
   'demo.signInAs': 'Sign in as «0»',

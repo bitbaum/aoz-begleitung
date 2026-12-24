@@ -14,6 +14,26 @@ const PLACEMENT_COPY: MarketingCopy = {
   subline: `Eine App für ${BRAND.clientTermPlural} und das Team, das sie begleitet. Beide sehen denselben Stand.`,
   ctaPrimary: 'Anmelden',
   ctaNote: 'Zugang erhalten Sie mit der Einladung Ihrer Ansprechperson.',
+  ctaDemo: 'Demo öffnen',
+
+  storyTitle: 'Ein Anliegen, zwei Seiten',
+  story: [
+    {
+      side: 'client',
+      title: 'Die Heizung geht nicht',
+      body: 'Sie meldet es auf dem Handy, in ihrer Sprache.',
+    },
+    {
+      side: 'team',
+      title: 'Es liegt im Eingang',
+      body: 'Die zuständige Person sieht es am Morgen und übernimmt.',
+    },
+    {
+      side: 'client',
+      title: 'Neu für Sie',
+      body: 'Sie liest, was daraus geworden ist, ohne nachzufragen.',
+    },
+  ],
 
   clientsTitle: `Für ${BRAND.clientTermPlural}`,
   clientsLead: 'Auf dem Handy, in der eigenen Sprache.',
@@ -38,6 +58,12 @@ const PLACEMENT_COPY: MarketingCopy = {
       title: 'Arbeit, Kurse, Engagement',
       body: 'Einen Platz finden, sich bewerben und sehen, wo die Bewerbung steht.',
       module: 'integration',
+    },
+    {
+      icon: 'volunteer',
+      title: 'Tandem',
+      body: 'Zu zweit üben, was hilft. Beide sagen Ja, bevor etwas geteilt wird.',
+      module: 'tandem',
     },
     {
       icon: 'clipboard',
@@ -112,6 +138,13 @@ const HOUSEHOLD_COPY: MarketingCopy = {
   subline: 'Wer putzt, wer hat bezahlt, was gilt? Alles an einem Ort, für alle gleich.',
   ctaPrimary: 'Anmelden',
   ctaNote: 'Du erhältst Zugang mit dem Einladungslink deiner WG.',
+  ctaDemo: 'Demo öffnen',
+
+  storyTitle: 'Eine Ausgabe, alle wissen es',
+  story: [
+    { side: 'client', title: 'Jemand kauft Putzmittel', body: 'Betrag eintragen, fertig.' },
+    { side: 'team', title: 'Die Anteile stehen da', body: 'Alle sehen, wer wem was schuldet.' },
+  ],
 
   clientsTitle: 'Im Alltag',
   clientsLead: 'Aufschreiben, abmachen, nachschauen.',

@@ -156,6 +156,7 @@ export const tr: Dictionary = {
   'demo.intro': 'Burada her şeyi uydurma kişilerle görebilirsiniz. Parola davetiyenizde yazıyor.',
   'demo.accessCode': 'Parola',
   'demo.unlock': 'Aç',
+  'demo.about': 'Bu ne hakkında?',
   'demo.wrongCode': 'Bu parola doğru değil.',
   'demo.rateLimited': 'Çok fazla deneme. Lütfen biraz bekleyin.',
   'demo.signInAs': '«0» olarak giriş yap',

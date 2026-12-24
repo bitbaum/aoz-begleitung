@@ -9,6 +9,26 @@ const PLACEMENT_COPY: MarketingCopy = {
   subline: `One app for ${clients} and the team that supports them. Both see the same picture.`,
   ctaPrimary: 'Sign in',
   ctaNote: 'You get access with the invitation from your contact person.',
+  ctaDemo: 'Open the demo',
+
+  storyTitle: 'One matter, two sides',
+  story: [
+    {
+      side: 'client',
+      title: 'The heating is off',
+      body: 'She reports it on her phone, in her own language.',
+    },
+    {
+      side: 'team',
+      title: 'It is in the inbox',
+      body: 'The person in charge sees it in the morning and takes it on.',
+    },
+    {
+      side: 'client',
+      title: 'New for you',
+      body: 'She reads what became of it, without having to ask.',
+    },
+  ],
 
   clientsTitle: `For ${clients}`,
   clientsLead: 'On the phone, in their own language.',
@@ -33,6 +53,12 @@ const PLACEMENT_COPY: MarketingCopy = {
       title: 'Work, courses, volunteering',
       body: 'Find a place, apply, and see where the application stands.',
       module: 'integration',
+    },
+    {
+      icon: 'volunteer',
+      title: 'Tandem',
+      body: 'Practise what helps, in pairs. Both say yes before anything is shared.',
+      module: 'tandem',
     },
     {
       icon: 'clipboard',
@@ -107,6 +133,13 @@ const HOUSEHOLD_COPY: MarketingCopy = {
   subline: 'Who cleans, who paid, what goes? All in one place, the same for everyone.',
   ctaPrimary: 'Sign in',
   ctaNote: 'You get access with the invitation link from your flat.',
+  ctaDemo: 'Open the demo',
+
+  storyTitle: 'One expense, everyone knows',
+  story: [
+    { side: 'client', title: 'Somebody buys cleaning supplies', body: 'Enter the amount, done.' },
+    { side: 'team', title: 'The shares are there', body: 'Everyone sees who owes whom what.' },
+  ],
 
   clientsTitle: 'Day to day',
   clientsLead: 'Write it down, agree, look it up.',

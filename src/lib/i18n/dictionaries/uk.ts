@@ -133,6 +133,7 @@ export const uk: Dictionary = {
   'demo.intro': 'Тут усе можна побачити на прикладі вигаданих людей. Пароль є у Вашому запрошенні.',
   'demo.accessCode': 'Пароль',
   'demo.unlock': 'Відкрити',
+  'demo.about': 'Про що це?',
   'demo.wrongCode': 'Цей пароль неправильний.',
   'demo.rateLimited': 'Забагато спроб. Будь ласка, зачекайте трохи.',
   'demo.signInAs': 'Увійти як «0»',

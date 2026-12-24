@@ -7,6 +7,7 @@ Related: [Changelog](../../CHANGELOG.md) · [Roadmap](../ROADMAP.md)
 
 ## Posts
 
+- [2026-12-24 — Was ein Tandem braucht](2026-12-24-was-ein-tandem-braucht.md)
 - [2026-12-08 — Weniger nachfragen, gemeinsam weiterkommen](2026-12-08-begleitung-gemeinsam-erproben.md)
 
 - [2026-08-19 — Stability, Capability, Participation, Guidance](2026-08-19-stability-capability-participation-guidance.md)

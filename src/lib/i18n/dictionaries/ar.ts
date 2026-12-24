@@ -127,6 +127,7 @@ export const ar: Dictionary = {
   'demo.intro': 'شاهدوا كل شيء هنا بأشخاص مختلَقين. تجدون كلمة المرور في دعوتكم.',
   'demo.accessCode': 'كلمة المرور',
   'demo.unlock': 'فتح',
+  'demo.about': 'عمّ يدور هذا؟',
   'demo.wrongCode': 'كلمة المرور غير صحيحة.',
   'demo.rateLimited': 'محاولات كثيرة جدًا. يرجى الانتظار قليلًا.',
   'demo.signInAs': 'تسجيل الدخول بصفة «0»',

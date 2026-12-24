@@ -21,6 +21,9 @@ async function sleep(ms: number): Promise<void> {
 export interface SendExtras {
   text?: string
   headers?: Record<string, string>
+  /** Another sender name than the product's, on the same sending address. */
+  from?: string
+  replyTo?: string
 }
 
 export async function sendEmail(
