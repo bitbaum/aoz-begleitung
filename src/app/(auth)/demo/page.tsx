@@ -1,7 +1,7 @@
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
-import { cookies } from 'next/headers'
 import { connection } from 'next/server'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { and, eq, inArray } from 'drizzle-orm'
 import { ChevronRight } from 'lucide-react'
@@ -11,7 +11,8 @@ import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
 import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
-import { DEMO_UNLOCK_COOKIE, demoEnabled, isUnlocked } from '@/lib/simulation/demo-ticket'
+import { mayOpenDemo } from '@/lib/simulation/demo-access'
+import { demoEnabled } from '@/lib/simulation/demo-ticket'
 
 export const metadata: Metadata = {
   title: 'Demo',
@@ -41,18 +42,18 @@ async function seededPersonas(): Promise<DemoPersona[]> {
 /**
  * /demo — see exactly what each role sees, in the simulated world.
  *
- * For AOZ staff and the owner to test the product themselves. Gated by ONE
- * access code from the box env (DEMO_ACCESS_CODE); without it this page does
- * not exist. Each persona is a simulated person holding the normal
- * permissions of its role, so a Jobcoach persona sees no housing. Nothing on
- * /login links here: real people never get a persona door.
+ * For staff and the owner to test the product themselves. A colleague who may
+ * open the back office walks in; anyone else needs the ONE access code from the
+ * box env (DEMO_ACCESS_CODE), without which this page does not exist. Each persona
+ * is a simulated person holding the normal permissions of its role, so a
+ * Jobcoach persona sees no housing. Nothing on /login links here: real people never get a persona door.
  */
 export default async function DemoPage({ searchParams }: Props) {
   await connection()
   if (!demoEnabled() || !sharedAuthEnabled()) notFound()
   const t = createTranslator('de')
   const { error } = await searchParams
-  const unlocked = isUnlocked((await cookies()).get(DEMO_UNLOCK_COOKIE)?.value)
+  const unlocked = await mayOpenDemo()
   const errorText =
     error === 'rate'
       ? t('demo.rateLimited')
@@ -64,13 +65,21 @@ export default async function DemoPage({ searchParams }: Props) {
 
   if (!unlocked) {
     return (
-      <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')}>
-        <form action="/api/demo/unlock" method="POST" className="flex flex-col gap-4">
-          {errorText && (
-            <div className="alert-error" role="alert">
-              {errorText}
-            </div>
-          )}
+      <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')} showAudienceHint={false}>
+        {errorText && (
+          <div className="alert-error mb-4" role="alert">
+            {errorText}
+          </div>
+        )}
+        <Link href="/login?from=/demo" className="btn-primary w-full">
+          {t('demo.withAccount')}
+        </Link>
+        <p className="mt-2 text-center text-sm text-ui-muted">{t('demo.withAccountHint')}</p>
+        <form
+          action="/api/demo/unlock"
+          method="POST"
+          className="mt-6 flex flex-col gap-4 border-t border-ui-border pt-6"
+        >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="demo-code" className="label">
               {t('demo.accessCode')}
@@ -81,11 +90,10 @@ export default async function DemoPage({ searchParams }: Props) {
               type="password"
               autoComplete="off"
               required
-              autoFocus
               className="input"
             />
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" variant="outline" className="w-full">
             {t('demo.unlock')}
           </Button>
         </form>

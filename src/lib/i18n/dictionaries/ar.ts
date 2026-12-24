@@ -124,7 +124,9 @@ export const ar: Dictionary = {
   // its unsubscribe page (formal address).
   'demo.title': 'عرض تجريبي',
   'demo.subtitle': 'شاهدوا بالضبط ما يراه كل دور — في منظمة محاكاة بأشخاص مختلَقين.',
-  'demo.accessCode': 'رمز الدخول',
+  'demo.withAccount': 'تسجيل الدخول بحسابي',
+  'demo.withAccountHint': 'للإدارة. لن تحتاج عندئذٍ إلى رمز.',
+  'demo.accessCode': 'أو برمز الدخول',
   'demo.unlock': 'فتح',
   'demo.wrongCode': 'هذا الرمز غير صحيح.',
   'demo.rateLimited': 'محاولات كثيرة جدًا. يرجى الانتظار قليلًا.',

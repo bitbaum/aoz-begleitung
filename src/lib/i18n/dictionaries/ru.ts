@@ -136,7 +136,9 @@ export const ru: Dictionary = {
   'demo.title': 'Демо',
   'demo.subtitle':
     'Посмотрите, что именно видит каждая роль, — в смоделированной организации с вымышленными людьми.',
-  'demo.accessCode': 'Код доступа',
+  'demo.withAccount': 'Войти с моей учётной записью',
+  'demo.withAccountHint': 'Для администрации. Код тогда не нужен.',
+  'demo.accessCode': 'Или с кодом доступа',
   'demo.unlock': 'Открыть',
   'demo.wrongCode': 'Этот код неверен.',
   'demo.rateLimited': 'Слишком много попыток. Пожалуйста, подождите немного.',

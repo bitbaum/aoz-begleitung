@@ -122,7 +122,9 @@ export const en: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'See exactly what each role sees — in a simulated organisation with invented people.',
-  'demo.accessCode': 'Access code',
+  'demo.withAccount': 'Sign in with my account',
+  'demo.withAccountHint': 'For the administration. You will not need a code then.',
+  'demo.accessCode': 'Or with an access code',
   'demo.unlock': 'Open',
   'demo.wrongCode': 'This code is not correct.',
   'demo.rateLimited': 'Too many attempts. Please wait a moment.',

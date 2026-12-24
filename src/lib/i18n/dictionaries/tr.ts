@@ -153,7 +153,9 @@ export const tr: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
-  'demo.accessCode': 'Erişim kodu',
+  'demo.withAccount': 'Hesabımla giriş yap',
+  'demo.withAccountHint': 'Yönetim için. O zaman koda ihtiyacınız olmaz.',
+  'demo.accessCode': 'Ya da erişim koduyla',
   'demo.unlock': 'Aç',
   'demo.wrongCode': 'Bu kod doğru değil.',
   'demo.rateLimited': 'Çok fazla deneme. Lütfen biraz bekleyin.',

@@ -146,7 +146,9 @@ export const de = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
-  'demo.accessCode': 'Zugangscode',
+  'demo.withAccount': 'Mit meinem Konto anmelden',
+  'demo.withAccountHint': 'Für die Verwaltung. Sie brauchen dann keinen Code.',
+  'demo.accessCode': 'Oder mit Zugangscode',
   'demo.unlock': 'Öffnen',
   'demo.wrongCode': 'Dieser Code stimmt nicht.',
   'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',

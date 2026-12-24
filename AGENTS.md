@@ -1658,7 +1658,8 @@ This supersedes the code-as-root-identity wording above wherever they disagree.
   rows; `--reset` deletes only them); excluded from every KPI exactly like a
   placeholder (`lib/analytics/real-data.ts`); never mailed; invisible to real
   staff and the only thing a persona sees (`lib/simulation/world.ts`).
-- **`/demo`** (404 unless `DEMO_ACCESS_CODE` is set; rate-limited) signs in as
+- **`/demo`** (404 unless `DEMO_ACCESS_CODE` is set; opened by that code, or
+  without it by a real colleague with `office:read`; rate-limited) signs in as
   one simulated persona per role (`lib/simulation/personas.ts`) through a
   60-second ticket redeemed by AccountKit's `/sign-in/domain` — a normal
   session, marked "Demo: … (simulierte Person)" in the chrome, back to /demo on

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { mayOpen, screenOf } from '@bitbaum/adminkit'
 import { BackOfficeFrame, Health, Inbox, Overview } from '@bitbaum/adminkit/react'
 import { Numbers } from '@bitbaum/adminkit/numbers/react'
+import { DemoDoor } from '@/components/office/DemoDoor'
 import { ImpactScreen } from '@/components/office/ImpactScreen'
 import { PresentationsScreen } from '@/components/office/PresentationsScreen'
 import { ProductScreen } from '@/components/office/ProductScreen'
@@ -47,7 +48,10 @@ const NUMBERS_WORDS = {
 /** One function per screen, so a page reads only what it shows. */
 const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<ReactNode>> = {
   overview: async (viewer, params) => (
-    <Overview {...KIT} {...await loadOverview(viewer)} all={params.all === '1'} />
+    <>
+      <DemoDoor viewer={viewer} />
+      <Overview {...KIT} {...await loadOverview(viewer)} all={params.all === '1'} />
+    </>
   ),
   inbox: async (viewer) => {
     const canAnswer = hasPermission(viewer, 'system:configure')

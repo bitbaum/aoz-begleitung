@@ -26,6 +26,8 @@ last_modified_summary: The whole product redesigned, a back office, presentation
 - New: four presentations as pages, one per audience. They are sent as a
   personal link without an account; the reader can ask a question, and the link
   can be closed at any time.
+- Whoever may open the «Verwaltung» opens the demo from there with one tap,
+  without a code.
 - The demo switches between team and client in one tap and lands on the matching
   page. A long presentation no longer runs into the sign-in limit.
 - Message times were one or two hours early, because the server's clock is not
