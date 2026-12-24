@@ -4,6 +4,7 @@ import { jwtVerify } from 'jose'
 import {
   destinationForRoot,
   isPublicRoute,
+  isShowcaseRoute,
   requiresResidentAuth,
   requiresStaffAuth,
 } from '@/lib/auth/route-boundaries'
@@ -21,6 +22,7 @@ import {
   isImpersonationExempt,
   isReadOnlyMethod,
 } from '@/lib/auth/impersonation'
+import { DEMO_UNLOCK_COOKIE, isUnlocked, siteIsPrivate } from '@/lib/simulation/demo-ticket'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { sharedRequestFor } from '@/lib/auth/shared/session'
 
@@ -213,12 +215,26 @@ async function sharedProxy(request: NextRequest) {
     )
   }
 
+  // A client's site stays private until they agree to be shown. Only here: the
+  // demo and its password need the shared accounts.
+  const isPrivate = siteIsPrivate()
+  if (
+    isPrivate &&
+    isShowcaseRoute(pathname) &&
+    !identities.staff &&
+    !identities.resident &&
+    !isUnlocked(request.cookies.get(DEMO_UNLOCK_COOKIE)?.value)
+  ) {
+    return NextResponse.redirect(new URL('/', publicOrigin(request)))
+  }
+
   if (isPublicRoute(pathname)) return NextResponse.next()
 
   if (pathname === '/') {
     const destination = destinationForRoot({
       hasValidStaffSession: identities.staff !== null,
       hasResidentSession: identities.resident !== null,
+      isPrivate,
     })
     if (destination.kind !== 'staff-dashboard') {
       const target = new URL(destination.to, publicOrigin(request))

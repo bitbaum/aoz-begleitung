@@ -1,7 +1,7 @@
 /**
  * The two signed tokens behind `/demo`, and the access code that opens it.
  *
- * - An UNLOCK token (cookie, 12 h) says "this browser typed DEMO_ACCESS_CODE".
+ * - An UNLOCK token (cookie, 30 days) says "this browser typed DEMO_ACCESS_CODE".
  * - A TICKET (60 s, never leaves the server) says "this browser may now sign
  *   in as persona X"; AccountKit's domain-credential endpoint redeems it for a
  *   normal session (`lib/simulation/demo-credential.ts`).
@@ -14,11 +14,12 @@
  * Pure (node:crypto only) so every rule is a unit test.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { BRAND } from '@/lib/config/brand'
 
 type Env = Record<string, string | undefined>
 
 export const DEMO_UNLOCK_COOKIE = 'aoz_demo'
-export const DEMO_UNLOCK_TTL_MS = 12 * 60 * 60 * 1000
+export const DEMO_UNLOCK_TTL_MS = 30 * 24 * 60 * 60 * 1000
 export const DEMO_TICKET_TTL_MS = 60 * 1000
 /** Prefix of a demo ticket in AccountKit's `/sign-in/domain` credential. */
 export const DEMO_CREDENTIAL_PREFIX = 'demo:'
@@ -40,6 +41,11 @@ function accessCode(env: Env): string {
 /** The demo exists only when its access code is configured (and accounts work). */
 export function demoEnabled(env: Env = process.env): boolean {
   return accessCode(env).length > 0 && Boolean(env.BETTER_AUTH_SECRET?.trim())
+}
+
+/** Whether strangers get the password page instead of the public site. */
+export function siteIsPrivate(env: Env = process.env): boolean {
+  return BRAND.features.privateFront && demoEnabled(env)
 }
 
 function key(env: Env): Buffer {

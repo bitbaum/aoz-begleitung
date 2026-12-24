@@ -43,5 +43,6 @@ export const wg: Operator = {
     pilotMeasurement: false,
     marketplaceSales: true,
     productStory: true,
+    privateFront: false,
   },
 }

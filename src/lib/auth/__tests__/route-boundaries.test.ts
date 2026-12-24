@@ -6,6 +6,8 @@ import {
   requiresStaffAuth,
   destinationForRoot,
   LANDING_ROUTE,
+  PRIVATE_FRONT_ROUTE,
+  isShowcaseRoute,
 } from '@/lib/auth/route-boundaries'
 
 describe('the declared boundary matches the app on disk', () => {
@@ -86,6 +88,24 @@ describe('what the bare domain does', () => {
   test('shows a stranger the landing page', () => {
     expect(at(false, false)).toEqual({ kind: 'rewrite', to: LANDING_ROUTE })
   })
+
+  test('shows a stranger the password page while the site is private, and nobody else', () => {
+    const privately = (hasValidStaffSession: boolean, hasResidentSession: boolean) =>
+      destinationForRoot({ hasValidStaffSession, hasResidentSession, isPrivate: true })
+    expect(privately(false, false)).toEqual({ kind: 'rewrite', to: PRIVATE_FRONT_ROUTE })
+    expect(privately(true, false)).toEqual({ kind: 'staff-dashboard' })
+    expect(privately(false, true)).toEqual({ kind: 'redirect', to: '/portal' })
+  })
+
+  test.each(['/willkommen', '/en/willkommen', '/mitmachen', '/blog/a-post', '/roadmap'])(
+    'a private site closes %s to strangers',
+    (path) => expect(isShowcaseRoute(path)).toBe(true),
+  )
+
+  test.each(['/login', '/en/login', '/claim/x', '/praesentation/x', '/datenschutz', '/demo'])(
+    'a private site keeps %s open',
+    (path) => expect(isShowcaseRoute(path)).toBe(false),
+  )
 
   test('rewrites rather than redirects, so the URL stays the bare domain', () => {
     // A redirect would park every visitor on /willkommen and make each share of

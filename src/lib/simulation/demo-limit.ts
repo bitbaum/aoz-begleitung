@@ -1,13 +1,13 @@
 /**
- * Throttles for /demo. Typing the access code is the guessable step, so it is
- * tight. Switching persona happens after it and guards nothing guessable: it
- * must carry a whole room trying the demo from one office network. Keyed on the LAST X-Forwarded-For hop
+ * Throttles for /demo. Typing the password is the guessable step, but the
+ * right one counts as a try too, and a whole team opening the same invitation
+ * arrives from one office network. Behind it are only invented people. Keyed on the LAST X-Forwarded-For hop
  * (`getClientIp`), never the first, which a caller can choose.
  */
 import { MemoryStore, slidingWindow } from 'limitkit'
 import { getClientIp } from '@/lib/auth/rate-limit'
 
-export const DEMO_UNLOCK_RULE = { limit: 8, windowMs: 15 * 60 * 1000 }
+export const DEMO_UNLOCK_RULE = { limit: 60, windowMs: 15 * 60 * 1000 }
 export const DEMO_SIGN_IN_RULE = { limit: 300, windowMs: 15 * 60 * 1000 }
 
 const unlockLimiter = slidingWindow(DEMO_UNLOCK_RULE, new MemoryStore())

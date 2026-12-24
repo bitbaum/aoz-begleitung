@@ -1,8 +1,8 @@
 /**
  * POST /api/demo/unlock — the access code that opens /demo.
  *
- * Form post (works without JavaScript). Right code: an httpOnly cookie for 12
- * hours and back to /demo. Wrong code or too many tries: back to /demo with
+ * Form post (works without JavaScript). Right code: an httpOnly cookie for 30
+ * days and back to /demo. Wrong code or too many tries: back to /demo with
  * the reason. Without DEMO_ACCESS_CODE the demo does not exist (404).
  */
 import { NextResponse } from 'next/server'

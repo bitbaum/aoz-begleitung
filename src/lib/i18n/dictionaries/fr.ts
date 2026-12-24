@@ -127,11 +127,12 @@ export const fr: Dictionary = {
   'demo.title': 'Démo',
   'demo.subtitle':
     'Voyez exactement ce que voit chaque rôle — dans une organisation simulée aux personnes inventées.',
-  'demo.withAccount': 'Me connecter avec mon compte',
-  'demo.withAccountHint': 'Pour l’administration. Vous n’avez alors pas besoin de code.',
-  'demo.accessCode': 'Ou avec un code d’accès',
+  'demo.withAccount': 'J’ai déjà un compte',
+  'demo.intro':
+    'Découvrez tout ici avec des personnes inventées. Le mot de passe figure dans votre invitation.',
+  'demo.accessCode': 'Mot de passe',
   'demo.unlock': 'Ouvrir',
-  'demo.wrongCode': 'Ce code n’est pas correct.',
+  'demo.wrongCode': 'Ce mot de passe n’est pas correct.',
   'demo.rateLimited': 'Trop de tentatives. Veuillez patienter un instant.',
   'demo.signInAs': 'Se connecter en tant que «0»',
   'demo.simulatedNote':

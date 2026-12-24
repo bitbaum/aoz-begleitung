@@ -49,5 +49,6 @@ export const aoz: Operator = {
     // Owner decision 2026-12-08: selling one's own belongings is a private sale.
     marketplaceSales: true,
     productStory: true,
+    privateFront: true,
   },
 }
