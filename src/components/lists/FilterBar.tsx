@@ -18,7 +18,7 @@
  *    Nothing navigates on `change` — moving through a select with the arrow
  *    keys must not reload the page under the reader (WCAG 3.2.2).
  *  - Every target is at least 44px; a chip row scrolls sideways on a phone
- *    instead of wrapping into a wall; further chip rows, and three or more form
+ *    instead of wrapping into a wall; further chip rows, and two or more form
  *    controls, fold behind one "More filters (n)" disclosure: the list is the page, not the form.
  *  - Each chip row is a labelled group; the selected chip says so with
  *    `aria-current`; every active filter can be removed on its own, by a link
@@ -217,7 +217,7 @@ export function FilterBar({
   // One row of chips is a menu, four are a wall: the rest fold with the controls.
   const chips = allChips.slice(0, MAX_CHIP_ROWS)
   const moreChips = allChips.slice(MAX_CHIP_ROWS)
-  const fold = controls.length >= 3 || moreChips.length > 0
+  const fold = controls.length >= 2 || moreChips.length > 0
   const foldedChips = moreChips.reduce(
     (n, facet) => n + facet.options.filter((option) => option.selected).length,
     0,

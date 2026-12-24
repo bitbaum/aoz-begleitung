@@ -5,7 +5,7 @@ import { ALGORITHM_ACCURACY_LABELS } from '@/lib/constants/labels/dashboard'
 import { daysSinceCeil, formatDate } from '@/lib/utils'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 interface PlacementRow {
   id: string

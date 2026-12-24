@@ -1,6 +1,5 @@
 'use client'
 
-import { Glyph } from '@/components/ui/Glyph'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -8,7 +7,6 @@ import { TextBox } from '@/components/ui/TextBox'
 import { showToast } from '@/components/ui/Toast'
 import { FrequencyPicker } from '@/components/chores/FrequencyPicker'
 import type { Frequency } from '@/lib/chores/engine'
-import { TASK_CATEGORY_ICONS } from '@/lib/config/household-tasks'
 import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import {
   CHORE_CATEGORY_IDS,

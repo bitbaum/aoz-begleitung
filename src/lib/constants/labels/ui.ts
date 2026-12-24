@@ -217,6 +217,7 @@ export const TRANSFER_ACTION_LABELS = {
 } as const
 
 export const PLACEMENT_LIST_LABELS = {
+  checkInDue: 'Check-in fällig',
   title: 'Platzierungen',
   export: 'Exportieren',
   newPlacement: 'Neue Platzierung',
@@ -303,6 +304,9 @@ export const SATISFACTION_HISTORY_LABELS = {
 } as const
 
 export const HOUSING_LIST_LABELS = {
+  bedsTaken: (taken: number, total: number) => `${taken} von ${total} Betten belegt`,
+  bedsFree: (n: number) => (n === 1 ? '1 Bett frei' : `${n} Betten frei`),
+  wheelchair: 'barrierefrei',
   searchPlaceholder: 'Unterkunft suchen...',
   statusFilter: 'Status',
   allStatus: 'Alle Status',

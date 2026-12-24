@@ -17,7 +17,6 @@ import {
 import { eq, ne, and, inArray, notInArray, desc, asc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { getEligibleSpotTypes } from '@/lib/config/placement-spots'
 import {
   PlacementActions,
@@ -57,14 +56,7 @@ import { linksOf } from '@/lib/housing-ops/resident-links'
 import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
-import { getPlacementCheckIns } from '@/lib/actions'
-import {
-  getStatusBadgeClass,
-  getScoreLabel,
-  getScoreColorClass,
-  formatDate,
-  weeksBetween,
-} from '@/lib/utils'
+import { getStatusBadgeClass, getScoreLabel, getScoreColorClass, formatDate } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { RESIDENT_NAME_SELECT, residentInitials, residentName } from '@/lib/utils/resident-name'
 import { getCurrentUser, hasPermission } from '@/lib/auth'
@@ -418,7 +410,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 {getLabel(FAMILY_STATUS_LABELS, resident.familyStatus)} ·{' '}
                 <span className="whitespace-nowrap">{resident.code}</span>
               </p>
-              {resident.status !== 'ACTIVE' && (
+              {resident.status !== 'ACTIVE' && resident.status !== 'PLACED' && (
                 <span className={`badge mt-1.5 ${getStatusBadgeClass(resident.status)}`}>
                   {getLabel(RESIDENT_STATUS_LABELS, resident.status)}
                 </span>
@@ -642,11 +634,6 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                           </p>
                           {currentPlacement.spot && (
                             <p className="text-sm text-ui-muted">
-                              {
-                                SPOT_TYPE_ICONS[
-                                  currentPlacement.spot.type as keyof typeof SPOT_TYPE_ICONS
-                                ]
-                              }{' '}
                               {currentPlacement.spot.label || currentPlacement.spot.code}
                             </p>
                           )}

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { HousingFormFields } from '@/components/forms'
@@ -16,27 +17,12 @@ export default async function NewHousingPage() {
   return (
     <div>
       <div className="mb-6">
-        <Link
-          href="/housing"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
-        >
-          {HOUSING_NEW_LABELS.backLink}
-        </Link>
-        <h1 className="page-title">{HOUSING_NEW_LABELS.title}</h1>
-        <p className="text-ui-muted">{HOUSING_NEW_LABELS.subtitle}</p>
-      </div>
-
-      {/* Process Indicator */}
-      <div className="mb-6 flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className="avatar-sm">1</div>
-          <span className="text-sm font-medium text-ui-text">{HOUSING_NEW_LABELS.step1Label}</span>
-        </div>
-        <div className="flex-1 h-0.5 bg-ui-border" />
-        <div className="flex items-center gap-2">
-          <div className="avatar-sm bg-ui-border text-ui-muted">2</div>
-          <span className="text-sm text-ui-muted">{HOUSING_NEW_LABELS.step2Label}</span>
-        </div>
+        <PageHeader
+          backHref="/housing"
+          backLabel={HOUSING_NEW_LABELS.backLink}
+          title={HOUSING_NEW_LABELS.title}
+          description={HOUSING_NEW_LABELS.subtitle}
+        />
       </div>
 
       <form action={createHousingUnit} className="space-y-3">

@@ -72,7 +72,7 @@ export function ResolutionLadder({
         nicht, dass jemand schuld ist.
       </p>
 
-      <ol className="space-y-2">
+      <ol className="space-y-1">
         {RESOLUTION_LADDER.filter((def) => def.stage !== 'CLOSED').map((def) => {
           const isCurrent = def.stage === currentStage
           const isDone = def.rung < currentRung
@@ -80,13 +80,11 @@ export function ResolutionLadder({
           return (
             <li
               key={def.stage}
-              className={`rounded-md border p-3 ${
-                isCurrent ? 'border-action bg-action/5' : 'border-ui-border'
-              }`}
+              className={`rounded-md px-3 py-2 ${isCurrent ? 'bg-action-soft' : ''}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium text-ui-text">
-                  {isDone && <Glyph name="check" />}
+                  {isDone && <Glyph name="check" className="me-1.5 inline h-4 w-4" />}
                   {def.label}
                   {isCurrent && (
                     <span className={`ml-2 badge ${RESOLUTION_STAGE_COLORS[def.stage]}`}>
@@ -98,7 +96,9 @@ export function ResolutionLadder({
                   {RESOLUTION_OWNER_LABELS[def.owner]} · {def.targetDays} Tage
                 </span>
               </div>
-              <p className="mt-1 text-sm leading-6 text-ui-muted">{def.description}</p>
+              {isCurrent && (
+                <p className="mt-1 text-sm leading-6 text-ui-muted">{def.description}</p>
+              )}
             </li>
           )
         })}
@@ -149,7 +149,7 @@ export function ResolutionLadder({
               type="button"
               onClick={() => moveTo('CLOSED')}
               disabled={isPending}
-              className="btn-primary min-h-[44px]"
+              className={recommendation.shouldEscalate ? 'btn-outline' : 'btn-primary'}
             >
               Konflikt abschliessen
             </button>

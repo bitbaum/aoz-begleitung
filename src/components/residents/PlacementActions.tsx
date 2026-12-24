@@ -83,7 +83,9 @@ export function PlacementActions({
         {PLACEMENT_ACTIONS_LABELS.actionsTitle}
       </h3>
       {canWritePlacement && (
-        <p className="text-xs text-ui-muted mb-3">{PLACEMENT_ACTIONS_LABELS.shortcutHint}</p>
+        <p className="mb-3 hidden text-xs text-ui-muted lg:block">
+          {PLACEMENT_ACTIONS_LABELS.shortcutHint}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         {canWriteCheckIn && (

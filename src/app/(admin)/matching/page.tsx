@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger'
 
 export const metadata: Metadata = { title: 'Matching' }
 import Link from 'next/link'
-import { EMPTY_STATE_LABELS, PLACEMENT_CONCERN_LABELS, MATCHING_LABELS } from '@/lib/constants'
+import { EMPTY_STATE_LABELS, MATCHING_LABELS } from '@/lib/constants'
 import { BRAND } from '@/lib/config/brand'
 import { calculateCompatibility, getUnitFitConcerns } from '@/lib/compatibility'
 import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'

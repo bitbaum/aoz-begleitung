@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
@@ -83,33 +84,31 @@ export default async function MaintenanceDetailPage({ params }: Props) {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/maintenance"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
-        >
-          {MAINTENANCE_PAGE_LABELS.backToList}
-        </Link>
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mt-2">
-          <div className="flex items-center gap-4">
-            <Glyph name={categoryIcon} className="h-6 w-6 text-action" />
-            <div>
-              <h1 className="page-title">{request.title}</h1>
-              <p className="text-ui-muted">
-                {getLabel(MAINTENANCE_CATEGORY_LABELS, request.category)} ·{' '}
-                {request.housingUnit.code}
-                {request.location && ` · ${request.location}`}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className={`text-sm px-3 py-1 rounded-sm ${priorityClass}`}>
-              {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
-            </span>
-            <span className={`badge ${statusClass}`}>
-              {getLabel(MAINTENANCE_STATUS_LABELS, request.status)}
-            </span>
-          </div>
-        </div>
+        <PageHeader
+          backHref="/maintenance"
+          backLabel={MAINTENANCE_PAGE_LABELS.backToList}
+          leading={<Glyph name={categoryIcon} className="h-6 w-6 text-action" />}
+          title={request.title}
+          description={[
+            getLabel(MAINTENANCE_CATEGORY_LABELS, request.category),
+            request.housingUnit.code,
+            request.location,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          chips={
+            <>
+              <span className={`badge ${statusClass}`}>
+                {getLabel(MAINTENANCE_STATUS_LABELS, request.status)}
+              </span>
+              {request.priority !== 'NORMAL' && (
+                <span className={`chip ${priorityClass}`}>
+                  {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
+                </span>
+              )}
+            </>
+          }
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

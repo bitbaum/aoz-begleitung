@@ -1,5 +1,6 @@
 'use client'
 
+import { showToast } from '@/components/ui/Toast'
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { ActionMenu } from '@/components/ui/ActionMenu'
@@ -23,7 +24,7 @@ export function HousingCardActions({ housingId, status }: HousingCardActionsProp
         : await archiveHousingUnit(housingId)
 
       if (!result.success) {
-        alert(result.error || 'Aktion fehlgeschlagen')
+        showToast('error', result.error || 'Aktion fehlgeschlagen')
         return
       }
 

@@ -370,6 +370,9 @@ export const CHORE_LABELS = {
   admin: {
     pageTitle: 'Haushaltsaufgaben',
     perUnitTitle: 'Aufgaben pro Unterkunft',
+    perUnitHint: (n: number) => `${n} Unterkünfte`,
+    unitLine: (code: string, people: number, tasks: number) =>
+      `${code} · ${people} ${people === 1 ? 'Person' : 'Personen'} · ${tasks} aktive Aufgaben`,
     noUnits: 'Keine Unterkünfte mit Aufgaben gefunden',
     attention: 'Achtung',
     colUnit: 'Unterkunft',

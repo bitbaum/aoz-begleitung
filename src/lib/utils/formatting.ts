@@ -76,7 +76,9 @@ export function formatRelativeDate(date: Date | string): string {
   const diff = now.getTime() - d.getTime()
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
-  if (days === 0) return 'Heute'
+  // A date still ahead is said as a date: «Vor -1 Tagen» was on the repairs list.
+  if (days < -1) return formatDate(date)
+  if (days <= 0) return 'Heute'
   if (days === 1) return 'Gestern'
   if (days < 7) return `Vor ${days} Tagen`
   const weeks = Math.floor(days / 7)

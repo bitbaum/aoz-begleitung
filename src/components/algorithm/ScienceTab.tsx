@@ -9,12 +9,7 @@ import {
   getSourceById,
   type ResearchSource,
 } from '@/lib/config/algorithm-docs'
-import {
-  SOURCE_COUNT,
-  getFactorsByDimension,
-  EvidenceStrengthBadge,
-  EvidenceStrengthBar,
-} from './shared'
+import { getFactorsByDimension, EvidenceStrengthBadge, EvidenceStrengthBar } from './shared'
 import { ResearchSourceTable } from './ResearchSourceTable'
 import { RESEARCH_SOURCES } from '@/lib/config/algorithm-docs'
 import { SCIENCE_TAB_LABELS } from '@/lib/constants'

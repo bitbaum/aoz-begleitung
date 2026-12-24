@@ -1,4 +1,5 @@
-import { getOccupancyColorClass, getDateDaysAgo } from '@/lib/utils'
+import { StatCard, StatStrip } from '@/components/ui/Card'
+import { getDateDaysAgo } from '@/lib/utils'
 
 interface Props {
   occupancy: number
@@ -19,46 +20,30 @@ export function UnitOverviewCards({
   interpersonalIncidents,
   maintenanceIncidents,
 }: Props) {
-  const occupancyPercent = Math.round((occupancy / totalBeds) * 100)
   const thirtyDaysAgo = getDateDaysAgo(30)
+  const recentConflicts = interpersonalIncidents.filter((i) => new Date(i.date) > thirtyDaysAgo)
+  const openRepairs = maintenanceIncidents.filter((i) => !i.resolvedAt).length
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-      <div className="card">
-        <p className="text-sm text-ui-muted">Belegung</p>
-        <p className="text-xl sm:text-2xl font-bold text-ui-text">
-          {occupancy} / {totalBeds}
-        </p>
-        <div className="meter-lg mt-2">
-          <div
-            className={`meter-fill ${getOccupancyColorClass(occupancyPercent)}`}
-            style={{ width: `${occupancyPercent}%` }}
-          />
-        </div>
-      </div>
-      <div className="card">
-        <p className="text-sm text-ui-muted">Zimmer</p>
-        <p className="text-xl sm:text-2xl font-bold text-ui-text">{totalRooms}</p>
-        <p className="text-sm text-ui-muted mt-1">
-          {privateRooms} privat, {sharedRooms} geteilt
-        </p>
-      </div>
-      <div className="card">
-        <p className="text-sm text-ui-muted">Konflikte (30 Tage)</p>
-        <p className="text-xl sm:text-2xl font-bold text-ui-text">
-          {interpersonalIncidents.filter((i) => new Date(i.date) > thirtyDaysAgo).length}
-        </p>
-        <p className="text-sm text-ui-muted mt-1">
-          {interpersonalIncidents.filter((i) => !i.resolvedAt).length} offen
-        </p>
-      </div>
-      <div className="card">
-        <p className="text-sm text-ui-muted">Wartung</p>
-        <p className="text-xl sm:text-2xl font-bold text-ui-text">
-          {maintenanceIncidents.filter((i) => !i.resolvedAt).length}
-        </p>
-        <p className="text-sm text-ui-muted mt-1">offene Meldungen</p>
-      </div>
+    <div className="mb-6">
+      <StatStrip>
+        <StatCard label="Betten belegt" value={`${occupancy} / ${totalBeds}`} />
+        <StatCard
+          label="Zimmer"
+          value={totalRooms}
+          subtitle={`${privateRooms} privat, ${sharedRooms} geteilt`}
+        />
+        <StatCard
+          label="Konflikte (30 Tage)"
+          value={recentConflicts.length}
+          trend={recentConflicts.length > 0 ? 'warning' : 'neutral'}
+        />
+        <StatCard
+          label="Offene Reparaturen"
+          value={openRepairs}
+          trend={openRepairs > 0 ? 'warning' : 'neutral'}
+        />
+      </StatStrip>
     </div>
   )
 }

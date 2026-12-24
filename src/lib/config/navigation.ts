@@ -38,12 +38,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { BRAND, type BrandFeatures } from '@/lib/config/brand'
-import {
-  hasPermission,
-  type StaffCapabilities,
-  type StaffPermission,
-  type StaffRole,
-} from '@/lib/auth/role-policy'
+import { hasPermission, type StaffCapabilities, type StaffPermission } from '@/lib/auth/role-policy'
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
   home: Home,

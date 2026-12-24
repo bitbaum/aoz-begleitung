@@ -59,7 +59,7 @@ export function StatCard({ label, value, subtitle, trend = 'neutral', href }: St
     </>
   )
   return (
-    <div className="flex min-w-[6.5rem] flex-1 shrink-0 flex-col-reverse justify-end px-4">
+    <div className="flex flex-1 shrink-0 flex-col-reverse justify-end whitespace-nowrap px-4">
       <dt className="text-xs leading-snug text-ui-muted">{label}</dt>
       <dd>
         {href ? (

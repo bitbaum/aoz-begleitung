@@ -272,7 +272,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           <h2 className="text-lg font-semibold text-ui-text mb-4">
             {INCIDENT_PAGE_LABELS.sectionSeverity}
           </h2>
-          <div className="flex gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Object.entries(INCIDENT_SEVERITY_LABELS).map(([key, label]) => (
               <label key={key} className="flex-1 cursor-pointer">
                 <input

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ResidentFormFields } from '@/components/forms'
@@ -28,27 +29,12 @@ export default async function NewResidentPage() {
   return (
     <div>
       <div className="mb-6">
-        <Link
-          href="/residents"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
-        >
-          {RESIDENT_NEW_LABELS.backLink}
-        </Link>
-        <h1 className="page-title">{RESIDENT_NEW_LABELS.title}</h1>
-        <p className="text-ui-muted">{RESIDENT_NEW_LABELS.step1Subtitle}</p>
-      </div>
-
-      {/* Process Indicator */}
-      <div className="mb-6 flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className="avatar-sm">1</div>
-          <span className="text-sm font-medium text-ui-text">{RESIDENT_NEW_LABELS.step1Label}</span>
-        </div>
-        <div className="flex-1 h-0.5 bg-ui-border" />
-        <div className="flex items-center gap-2">
-          <div className="avatar-sm bg-ui-border text-ui-muted">2</div>
-          <span className="text-sm text-ui-muted">{RESIDENT_NEW_LABELS.step2Label}</span>
-        </div>
+        <PageHeader
+          backHref="/residents"
+          backLabel={RESIDENT_NEW_LABELS.backLink}
+          title={RESIDENT_NEW_LABELS.title}
+          description={RESIDENT_NEW_LABELS.step1Subtitle}
+        />
       </div>
 
       <form action={createResident} className="space-y-3">

@@ -7,7 +7,7 @@ import {
   UNIT_INCIDENT_LABELS,
 } from '@/lib/constants'
 import { getSeverityBorderClass, formatRelativeDate } from '@/lib/utils'
-import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 
 interface Incident {
   id: string

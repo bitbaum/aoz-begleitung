@@ -25,7 +25,7 @@ interface Props {
 
 export function UnitSidebar({ unit }: Props) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Facilities */}
       <div className="card">
         <h2 className="text-lg font-semibold text-ui-text mb-4">
@@ -113,8 +113,8 @@ export function UnitSidebar({ unit }: Props) {
 function RuleItem({ label, allowed }: { label: string; allowed: boolean }) {
   return (
     <div className="flex items-center gap-2 text-ui-muted">
-      <span className={allowed ? 'text-status-success-text' : 'text-status-error-text'}>
-        {allowed ? 'check' : 'x'}
+      <span className={allowed ? 'text-status-success-text' : 'text-ui-muted'}>
+        <Glyph name={allowed ? 'check' : 'x'} className="h-4 w-4" />
       </span>
       {label} {allowed ? UNIT_SIDEBAR_LABELS.ruleAllowed : UNIT_SIDEBAR_LABELS.ruleNotAllowed}
     </div>
@@ -125,7 +125,7 @@ function LocationItem({ label, available }: { label: string; available: boolean 
   return (
     <div className={`flex items-center gap-2 ${available ? 'text-ui-muted' : 'text-ui-muted'}`}>
       <span className={available ? 'text-status-success-text' : 'text-ui-muted'}>
-        {available ? 'check' : 'circle'}
+        <Glyph name={available ? 'check' : 'circle'} className="h-4 w-4" />
       </span>
       {label}{' '}
       {available ? UNIT_SIDEBAR_LABELS.locationNearby : UNIT_SIDEBAR_LABELS.locationNotNearby}

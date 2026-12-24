@@ -5,7 +5,7 @@ import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
 import { INCIDENT_SIDEBAR_LABELS } from '@/lib/constants'
-import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {

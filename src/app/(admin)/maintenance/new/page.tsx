@@ -1,4 +1,3 @@
-import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, housingUnit, placementSpot, resident } from '@/lib/db'
 import { and, ne, inArray, asc } from 'drizzle-orm'
@@ -10,7 +9,6 @@ import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 export const metadata: Metadata = { title: 'Neue Wartungsanfrage' }
 import {
   MAINTENANCE_CATEGORY_LABELS,
-  MAINTENANCE_CATEGORY_ICONS,
   MAINTENANCE_PRIORITY_LABELS,
   MAINTENANCE_PAGE_LABELS,
   UI_LABELS,

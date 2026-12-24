@@ -1,9 +1,5 @@
-'use client'
-
-import Link from 'next/link'
-import { Accessibility, BedDouble, Home, ShieldAlert } from 'lucide-react'
-import { getOccupancyColorClass } from '@/lib/utils'
-import { HousingCardActions } from '@/components/housing/HousingCardActions'
+import { SheetLink } from '@/components/ui/Sheet'
+import { Home } from 'lucide-react'
 import { HOUSING_STATUS_LABELS } from '@/lib/constants/labels/housing'
 import { HOUSING_LIST_LABELS } from '@/lib/constants/labels'
 import { unitLabel } from '@/lib/utils/unit-name'
@@ -85,77 +81,39 @@ export function HousingList({ units }: { units: HousingListItem[] }) {
 }
 
 function UnitRow({ unit }: { unit: HousingListItem }) {
-  const occupancy = unit.placementCount
-  const totalBeds = Math.max(unit.totalBeds, 0)
-  const occupancyPercent =
-    totalBeds > 0 ? Math.max(0, Math.min(100, Math.round((occupancy / totalBeds) * 100))) : 0
-  const recentConflicts = unit.incidentCount
-
-  const statusConfig: Record<string, { label: string; class: string }> = {
-    AVAILABLE: { label: HOUSING_STATUS_LABELS.AVAILABLE, class: 'badge-active' },
-    FULL: { label: HOUSING_STATUS_LABELS.FULL, class: 'badge-pending' },
-    MAINTENANCE: { label: HOUSING_STATUS_LABELS.MAINTENANCE, class: 'badge-alert' },
-    CLOSED: { label: HOUSING_STATUS_LABELS.CLOSED, class: 'badge-ended' },
-  }
-  const statusInfo = statusConfig[unit.status] || statusConfig.AVAILABLE
+  const free = Math.max(unit.totalBeds - unit.placementCount, 0)
+  const isOpen = unit.status === 'AVAILABLE' || unit.status === 'FULL'
 
   return (
-    <div className="group grid gap-4 px-4 py-4 transition-colors hover:bg-ui-subtle/70 md:grid-cols-[minmax(260px,1.4fr)_minmax(180px,1fr)_minmax(160px,0.8fr)_auto] md:items-center">
-      <Link href={`/housing/${unit.id}`} className="min-w-0">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center tile text-ui-muted">
-            <Home className="h-4 w-4" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate font-semibold text-ui-text group-hover:text-action">
-              {unitLabel(unit)}
+    <SheetLink
+      href={`/housing/${unit.id}`}
+      leading={<Home className="h-5 w-5 shrink-0 text-action" aria-hidden="true" />}
+      title={unitLabel(unit)}
+      detail={[
+        unit.address,
+        HOUSING_LIST_LABELS.bedsTaken(unit.placementCount, Math.max(unit.totalBeds, 0)),
+        unit.wheelchairAccess ? HOUSING_LIST_LABELS.wheelchair : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      trailing={
+        <span className="flex gap-1.5">
+          {unit.incidentCount > 0 && (
+            <span className="badge badge-pending">
+              {HOUSING_LIST_LABELS.conflictCount(unit.incidentCount)}
             </span>
-            <span className="block truncate text-sm text-ui-muted">{unit.address}</span>
-          </span>
-        </div>
-      </Link>
-
-      <div className="min-w-0">
-        <div className="mb-1 flex justify-between gap-3 text-sm">
-          <span className="inline-flex items-center gap-2 text-ui-muted">
-            <BedDouble className="h-4 w-4" />
-            {HOUSING_LIST_LABELS.occupancy}
-          </span>
-          <span className="font-medium text-ui-text">
-            {occupancy}/{totalBeds}
-          </span>
-        </div>
-        <div className="meter">
-          <div
-            className={`meter-fill ${getOccupancyColorClass(occupancyPercent)}`}
-            style={{ width: `${occupancyPercent}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 text-sm text-ui-muted">
-        <span>{unit.totalRooms} Zimmer</span>
-        {unit.wheelchairAccess ? (
-          <span
-            className="inline-flex items-center gap-1"
-            title={HOUSING_LIST_LABELS.wheelchairTitle}
-          >
-            <Accessibility className="h-4 w-4" />
-            Barrierefrei
-          </span>
-        ) : null}
-        {recentConflicts > 0 ? (
-          <span className="inline-flex items-center gap-1 text-status-warning-text">
-            <ShieldAlert className="h-4 w-4" />
-            {HOUSING_LIST_LABELS.conflictCount(recentConflicts)}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="flex items-center justify-between gap-3 md:justify-end">
-        <span className={`badge ${statusInfo.class}`}>{statusInfo.label}</span>
-        <HousingCardActions housingId={unit.id} status={unit.status} />
-      </div>
-    </div>
+          )}
+          {/* A full flat is a flat doing its job; only a free bed or a flat out
+              of use is worth a chip. */}
+          {!isOpen ? (
+            <span className="badge badge-ended">
+              {HOUSING_STATUS_LABELS[unit.status as keyof typeof HOUSING_STATUS_LABELS]}
+            </span>
+          ) : free > 0 ? (
+            <span className="badge badge-active">{HOUSING_LIST_LABELS.bedsFree(free)}</span>
+          ) : null}
+        </span>
+      }
+    />
   )
 }

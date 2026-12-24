@@ -139,6 +139,15 @@ function personaKeyOf(code: string, personas: readonly DemoPersona[]): string {
   return personas.find((persona) => personaCode(persona) === code)?.key ?? code
 }
 
+/** Some households have named their home, most have not — as in real life. */
+const HOME_NAMES = ['Sonnenblick', 'Zum Kirschbaum', 'Casa Harmonie', 'Morgenrot', 'Die Bunte']
+function homeName(unitCode: string): string | null {
+  const index = Number(unitCode.slice(-2)) - 1
+  return index % 3 === 0
+    ? (HOME_NAMES[(unitCode.charCodeAt(unitCode.length - 3) + index) % 5] ?? null)
+    : null
+}
+
 export interface Foundation {
   staffByPersona: Map<string, string>
   placementByResident: Map<string, string>
@@ -158,11 +167,11 @@ export async function writeFoundation(
       code: unit.code,
       address: unit.address,
       buildingCode: unit.buildingCode,
-      nickname: `Simulierte Wohnung ${unit.code}`,
+      nickname: homeName(unit.code),
       totalBeds: unit.beds,
       totalRooms: unit.rooms,
       sharedRooms: unit.spots.filter((spot) => spot.type === 'BED').length / 2,
-      privateRooms: unit.spots.filter((spot) => spot.type === 'ROOM' && spot.placeable).length,
+      privateRooms: unit.spots.filter((spot) => spot.type === 'PRIVATE_ROOM').length,
       sharedBathrooms: unit.rooms > 3 ? 2 : 1,
       privateBathrooms: 0,
       groundFloor: unit.groundFloor,
@@ -188,7 +197,10 @@ export async function writeFoundation(
           floor: unit.floor,
           status: 'AVAILABLE',
         })
-        .onConflictDoNothing()
+        .onConflictDoUpdate({
+          target: placementSpot.id,
+          set: { type: spot.type, label: spot.label },
+        })
     }
   }
 

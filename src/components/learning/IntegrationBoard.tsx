@@ -44,8 +44,7 @@ interface IntegrationBoardProps {
 function statusBadge(status: string): string {
   if (status === 'COMPLETED') return 'badge badge-active'
   if (status === 'IN_PROGRESS') return 'badge badge-pending'
-  if (status === 'PLANNED') return 'badge'
-  return 'badge badge-inactive'
+  return 'badge badge-ended'
 }
 
 export function IntegrationBoard({

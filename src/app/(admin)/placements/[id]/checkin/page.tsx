@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { db, placement as placementTable, satisfactionCheckIn } from '@/lib/db'
 import { and, eq, desc } from 'drizzle-orm'
@@ -64,19 +65,18 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
     <div className="max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href={`/residents/${placement.residentId}`}
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
-        >
-          {CHECKIN_FORM_LABELS.backLink(residentName(placement.resident))}
-        </Link>
-        <h1 className="page-title">{CHECKIN_FORM_LABELS.title}</h1>
-        <p className="text-ui-muted">
-          {residentName(placement.resident)} in {placement.housingUnit.code}
-          {placement.spot && ` (${placement.spot.label || placement.spot.code})`}
-          {' • '}
-          {CHECKIN_FORM_LABELS.week(weeksSinceStart)}
-        </p>
+        <PageHeader
+          backHref={`/residents/${placement.residentId}`}
+          backLabel={residentName(placement.resident)}
+          title={CHECKIN_FORM_LABELS.title}
+          description={[
+            residentName(placement.resident),
+            [placement.housingUnit.code, placement.spot?.label || placement.spot?.code]
+              .filter(Boolean)
+              .join(', '),
+            CHECKIN_FORM_LABELS.week(weeksSinceStart),
+          ].join(' · ')}
+        />
       </div>
 
       {/* Previous Check-ins Summary */}
@@ -90,7 +90,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
               <div key={checkIn.id} className="flex items-center justify-between text-sm">
                 <span className="text-ui-muted">
                   {CHECK_IN_TYPE_LABELS[checkIn.checkInType] || checkIn.checkInType}
-                  {' • '}
+                  {' · '}
                   {CHECKIN_FORM_LABELS.week(checkIn.weekNumber ?? 0)}
                 </span>
                 <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
@@ -51,7 +52,7 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
               }`}
             >
               <span className="text-xl" aria-hidden="true">
-                {task.turn ? 'brush' : 'alert'}
+                <Glyph name={task.turn ? 'brush' : 'alert'} className="h-5 w-5" />
               </span>
               <div>
                 <p className="font-medium text-ui-text text-sm">{task.title}</p>

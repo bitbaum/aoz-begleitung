@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, resident, placement, incident, satisfactionCheckIn, clientGroup } from '@/lib/db'
-import { eq, and, or, gte, notInArray, isNotNull, desc, asc, count } from 'drizzle-orm'
+import { eq, and, gte, isNotNull, desc, asc, count } from 'drizzle-orm'
 import { EMPTY_STATE_LABELS, RESIDENT_LIST_LABELS } from '@/lib/constants'
 
 export const metadata: Metadata = { title: 'Klient*innen' }

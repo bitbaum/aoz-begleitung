@@ -165,9 +165,9 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
 const STATUS_BADGE: Record<string, string> = {
   PENDING: 'badge badge-pending',
   APPROVED: 'badge badge-active',
-  DENIED: 'badge badge-inactive',
+  DENIED: 'badge badge-ended',
   COMPLETED: 'badge badge-active',
-  CANCELLED: 'badge badge-inactive',
+  CANCELLED: 'badge badge-ended',
 }
 
 const STATUS_LABEL = TRANSFER_REQUEST_STATUS_LABELS

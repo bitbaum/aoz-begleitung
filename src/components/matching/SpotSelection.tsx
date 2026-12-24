@@ -9,7 +9,7 @@ import {
   getEligibleSpotTypes,
 } from '@/lib/config/placement-spots'
 import { MATCHING_LABELS } from '@/lib/constants'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 type SpotWithPlacements = PlacementSpot & { placements: Placement[] }
 

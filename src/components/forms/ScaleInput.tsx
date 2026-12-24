@@ -24,7 +24,6 @@ export function ScaleInput({
   onChange,
 }: ScaleInputProps) {
   const levels = Array.from({ length: max - min + 1 }, (_, i) => min + i)
-  const currentValue = value ?? defaultValue
 
   const descriptionId = minLabel || maxLabel ? `${name}-scale-desc` : undefined
 

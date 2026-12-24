@@ -11,7 +11,7 @@ import {
   TRANSFER_RECOMMENDATIONS_LABELS,
   PLACEMENT_ACTIONS_LABELS,
 } from '@/lib/constants'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 // =============================================================================
 // TYPES - What data do we need to make an informed transfer decision?

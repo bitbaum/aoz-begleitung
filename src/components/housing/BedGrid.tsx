@@ -6,7 +6,7 @@ import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { BED_GRID_LABELS } from '@/lib/constants'
 import type { HousingSpot } from './types'
 import { getActivePlacement, ResidentBedPopover } from './ResidentBedPopover'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentInitials } from '@/lib/utils/resident-name'
 
 interface BedGridProps {
   spots: HousingSpot[]
@@ -70,7 +70,6 @@ export function BedGrid({
 
   const gridSize = 'w-11 h-11'
   const fontSize = compact ? 'text-xs' : 'text-sm'
-  const iconSize = compact ? 'text-sm' : 'text-base'
 
   const handleBedClick = (spot: HousingSpot, event: React.MouseEvent) => {
     const status = getBedStatus(spot)

@@ -7,8 +7,8 @@ import type { InspectionListRow } from '@/lib/housing-ops/queries'
 const STATUS_BADGE: Record<InspectionListRow['status'], string> = {
   TO_SCHEDULE: 'badge badge-pending',
   SCHEDULED: 'badge badge-active',
-  DONE: 'badge badge-inactive',
-  CANCELLED: 'badge badge-inactive',
+  DONE: 'badge badge-ended',
+  CANCELLED: 'badge badge-ended',
 }
 
 /**

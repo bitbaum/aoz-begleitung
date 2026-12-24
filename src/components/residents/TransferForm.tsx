@@ -1,11 +1,10 @@
 'use client'
 
-import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { transferPlacement } from '@/lib/actions'
 import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import { SubmitButton } from '@/components/ui'
-import { SPOT_TYPE_LABELS, SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
+import { SPOT_TYPE_LABELS } from '@/lib/config/placement-spots'
 import {
   END_REASON_LABELS,
   END_REASON_DESCRIPTIONS,

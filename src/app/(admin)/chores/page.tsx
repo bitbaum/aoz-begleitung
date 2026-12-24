@@ -1,3 +1,6 @@
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
+import { SheetLink } from '@/components/ui/Sheet'
+import { FoldSection } from '@/components/ui/FoldSection'
 import type { Metadata } from 'next'
 import {
   db,
@@ -28,7 +31,13 @@ const C = CHORE_LABELS.admin
 
 export const dynamic = 'force-dynamic'
 
-export default async function AdminChoresPage() {
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export default async function AdminChoresPage({ searchParams }: Props) {
+  const params = await searchParams
+  const shown = shownRows(params)
   const user = await requirePermission('housing:read')
   // Overall stats — only the viewer's world's flats count.
   const taskInWorld = unitIdInWorld(user, householdTask.housingUnitId)
@@ -140,146 +149,62 @@ export default async function AdminChoresPage() {
       </div>
 
       {openRounds.length > 0 && (
-        <div className="card mb-6">
-          <h2 className="font-semibold text-ui-text mb-4">{de('chores.turnsTitle')}</h2>
-          <ul className="divide-y divide-ui-border">
-            {openRounds.map((round) => {
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-semibold text-ui-text">{de('chores.turnsTitle')}</h2>
+          <div className="sheet">
+            {openRounds.slice(0, shown).map((round) => {
               const when = roundWhenText(de, round, today, 'de-CH')
+              const who =
+                round.residentId && round.residentCode
+                  ? residentName({
+                      code: round.residentCode,
+                      displayName: round.residentDisplayName,
+                    })
+                  : de('chores.turnNobody')
               return (
-                <li
+                <SheetLink
                   key={round.id}
-                  className="py-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm"
-                >
-                  <Link
-                    href={`/chores/${round.taskId}`}
-                    className="font-medium text-action hover:underline"
-                  >
-                    {round.title}
-                  </Link>
-                  <Link href={`/housing/${round.unitId}`} className="text-ui-muted hover:underline">
-                    {round.unitCode}
-                  </Link>
-                  {round.residentId && round.residentCode ? (
-                    <Link
-                      href={`/residents/${round.residentId}`}
-                      className="text-action hover:underline"
-                    >
-                      {residentName({
-                        code: round.residentCode,
-                        displayName: round.residentDisplayName,
-                      })}
-                    </Link>
-                  ) : (
-                    <span className="text-ui-muted">{de('chores.turnNobody')}</span>
-                  )}
-                  <span className={when.overdue ? 'text-status-warning-text' : 'text-ui-muted'}>
-                    {when.text}
-                  </span>
-                </li>
+                  href={`/chores/${round.taskId}`}
+                  title={`${who} · ${round.title}`}
+                  detail={[round.unitCode, when.overdue ? null : when.text]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  trailing={
+                    when.overdue ? (
+                      <span className="badge badge-pending">{when.text}</span>
+                    ) : undefined
+                  }
+                />
               )
             })}
-          </ul>
-        </div>
+          </div>
+          <ShowMore path="/chores" params={params} shown={shown} total={openRounds.length} />
+        </section>
       )}
 
-      {/* Unit table */}
-      <div className="card">
-        <h2 className="font-semibold text-ui-text mb-4">{C.perUnitTitle}</h2>
-
+      <FoldSection title={C.perUnitTitle} hint={C.perUnitHint(unitSummaries.length)} className="">
         {unitSummaries.length === 0 ? (
-          <p className="text-ui-muted text-center py-8">{C.noUnits}</p>
+          <p className="py-6 text-center text-ui-muted">{C.noUnits}</p>
         ) : (
-          <>
-            {/* Mobile cards */}
-            <div className="md:hidden space-y-3">
-              {unitSummaries.map((unit) => (
-                <div key={unit.id} className="tile p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <Link
-                        href={`/housing/${unit.id}`}
-                        className="text-action hover:underline font-medium"
-                      >
-                        {unit.code}
-                      </Link>
-                      <p className="text-sm text-ui-muted mt-1">{unit.address}</p>
-                    </div>
-                    {unit.attentionTasks > 0 ? (
-                      <span className="chip-warning">
-                        {unit.attentionTasks} {C.attention}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 mt-3 text-xs">
-                    <div className="bg-ui-subtle rounded p-2 text-center">
-                      <p className="text-ui-muted">{C.colResidents}</p>
-                      <p className="font-semibold text-ui-text">{unit.residents}</p>
-                    </div>
-                    <div className="bg-ui-subtle rounded p-2 text-center">
-                      <p className="text-ui-muted">{C.colTasks}</p>
-                      <p className="font-semibold text-ui-text">{unit.totalTasks}</p>
-                    </div>
-                    <div className="bg-ui-subtle rounded p-2 text-center">
-                      <p className="text-ui-muted">{C.colActive}</p>
-                      <p className="font-semibold text-ui-text">{unit.activeTasks}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-ui-border">
-                    <th scope="col" className="text-left py-3 px-2 font-medium text-ui-muted">
-                      {C.colUnit}
-                    </th>
-                    <th scope="col" className="text-left py-3 px-2 font-medium text-ui-muted">
-                      {C.colAddress}
-                    </th>
-                    <th scope="col" className="text-center py-3 px-2 font-medium text-ui-muted">
-                      {C.colResidents}
-                    </th>
-                    <th scope="col" className="text-center py-3 px-2 font-medium text-ui-muted">
-                      {C.colTasks}
-                    </th>
-                    <th scope="col" className="text-center py-3 px-2 font-medium text-ui-muted">
-                      {C.colActive}
-                    </th>
-                    <th scope="col" className="text-center py-3 px-2 font-medium text-ui-muted">
-                      {C.attention}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unitSummaries.map((unit) => (
-                    <tr key={unit.id} className="border-b border-ui-border hover:bg-ui-subtle">
-                      <td className="py-3 px-2 font-medium">
-                        <Link href={`/housing/${unit.id}`} className="text-action hover:underline">
-                          {unit.code}
-                        </Link>
-                      </td>
-                      <td className="py-3 px-2 text-ui-muted">{unit.address}</td>
-                      <td className="py-3 px-2 text-center">{unit.residents}</td>
-                      <td className="py-3 px-2 text-center">{unit.totalTasks}</td>
-                      <td className="py-3 px-2 text-center">{unit.activeTasks}</td>
-                      <td className="py-3 px-2 text-center">
-                        {unit.attentionTasks > 0 ? (
-                          <span className="chip-warning">{unit.attentionTasks}</span>
-                        ) : (
-                          <span className="text-ui-muted">0</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+          <div className="-mx-4 divide-y divide-ui-border sm:-mx-5">
+            {unitSummaries.map((unit) => (
+              <SheetLink
+                key={unit.id}
+                href={`/housing/${unit.id}`}
+                title={unit.address}
+                detail={C.unitLine(unit.code, unit.residents, unit.activeTasks)}
+                trailing={
+                  unit.attentionTasks > 0 ? (
+                    <span className="badge badge-pending">
+                      {unit.attentionTasks} {C.attention}
+                    </span>
+                  ) : undefined
+                }
+              />
+            ))}
+          </div>
         )}
-      </div>
+      </FoldSection>
     </div>
   )
 }

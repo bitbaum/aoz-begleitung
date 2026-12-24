@@ -127,9 +127,9 @@ export interface PlannedSpot {
   id: string
   code: string
   label: string
-  type: 'ROOM' | 'BED'
+  type: 'ROOM' | 'PRIVATE_ROOM' | 'BED'
   parentId: string | null
-  /** Beds a person can be placed on: a ROOM without beds, or a BED. */
+  /** Beds a person can be placed on: a PRIVATE_ROOM, or a BED in a shared ROOM. */
   placeable: boolean
 }
 
@@ -206,7 +206,8 @@ function planUnit(rng: Rng, building: PlannedBuilding, index: number): PlannedUn
       id: roomId,
       code: `R${room}`,
       label: `Zimmer ${room}`,
-      type: 'ROOM',
+      // A single room IS the place; only a shared room contains beds.
+      type: shared ? 'ROOM' : 'PRIVATE_ROOM',
       parentId: null,
       placeable: !shared,
     })

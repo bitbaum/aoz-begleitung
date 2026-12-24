@@ -66,6 +66,7 @@ export const MAINTENANCE_STAT_LABELS = {
 } as const
 
 export const MAINTENANCE_PAGE_LABELS = {
+  nobodyYet: 'noch niemand zugewiesen',
   title: 'Wartungsanfragen',
   newRequest: 'Neue Anfrage',
   urgentAlertSuffix: 'dringende Anfragen erfordern sofortige Aufmerksamkeit',

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, housingUnit, placement, placementSpot } from '@/lib/db'
@@ -67,98 +68,73 @@ export default async function SpotManagementPage({ params, searchParams }: Props
   return (
     <div>
       <div className="mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <Link
-              href={`/housing/${id}`}
-              className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
-            >
-              {HOUSING_SPOTS_LABELS.backLink}
-            </Link>
-            <h1 className="page-title">
-              {isNewUnit ? HOUSING_SPOTS_LABELS.titleNew : HOUSING_SPOTS_LABELS.titleManage}:{' '}
-              {unit.code}
-            </h1>
-            <p className="text-ui-muted">{unit.address}</p>
-          </div>
-          {isNewUnit && unit.spots.length > 0 && (
-            <Link
-              href={`/housing/${id}`}
-              className="btn-primary min-h-[44px] inline-flex items-center justify-center w-full sm:w-auto"
-            >
-              {HOUSING_SPOTS_LABELS.doneBtn}
-            </Link>
-          )}
-        </div>
+        <PageHeader
+          backHref={`/housing/${id}`}
+          backLabel={HOUSING_SPOTS_LABELS.backLink}
+          title={isNewUnit ? HOUSING_SPOTS_LABELS.titleNew : HOUSING_SPOTS_LABELS.titleManage}
+          description={`${unit.code} · ${unit.address}`}
+          actions={
+            isNewUnit && unit.spots.length > 0 ? (
+              <Link href={`/housing/${id}`} className="btn-primary">
+                {HOUSING_SPOTS_LABELS.doneBtn}
+              </Link>
+            ) : undefined
+          }
+        />
       </div>
 
-      {/* Welcome Banner for new units */}
-      {isNewUnit && unit.spots.length === 0 && (
-        <div className="mb-6 p-5 bg-status-info/8 border-2 border-status-info/40 rounded-lg">
-          <div className="flex items-start gap-4">
-            <Glyph name="building" className="h-8 w-8" />
-            <div className="flex-1">
-              <h2 className="font-bold text-status-info-text text-lg mb-2">
-                {HOUSING_SPOTS_LABELS.welcomeTitle}
-              </h2>
-              <p className="text-sm text-status-info-text mb-4">
-                {HOUSING_SPOTS_LABELS.welcomeDescPre}
-                <strong>{unit.code}</strong>
-                {HOUSING_SPOTS_LABELS.welcomeDescPost}
-              </p>
+      {/* Existing Spots */}
+      <div className="card mb-6">
+        <h2 className="text-lg font-semibold text-ui-text mb-4">
+          {HOUSING_SPOTS_LABELS.existingTitle} ({unit.spots.length})
+        </h2>
 
-              {/* Hierarchy Explanation */}
-              <div className="bg-ui-surface p-4 rounded-lg border border-status-info/25 mb-4">
-                <p className="text-sm font-semibold text-ui-muted mb-2">
-                  {HOUSING_SPOTS_LABELS.hierarchyTitle}
-                </p>
-                <div className="flex items-center gap-2 text-sm text-ui-muted">
-                  <span className="px-2 py-1 bg-status-info/15 text-status-info-text rounded font-medium">
-                    {HOUSING_SPOTS_LABELS.hierarchyBuilding}
-                  </span>
-                  <span>→</span>
-                  <span className="px-2 py-1 bg-status-success/15 text-status-success-text rounded font-medium">
-                    {HOUSING_SPOTS_LABELS.hierarchyRoom}
-                  </span>
-                  <span>→</span>
-                  <span className="px-2 py-1 bg-status-warning/15 text-status-warning-text rounded font-medium">
-                    {HOUSING_SPOTS_LABELS.hierarchyBeds}
-                  </span>
-                </div>
-                <p className="text-xs text-ui-muted mt-2">
-                  {HOUSING_SPOTS_LABELS.hierarchyRoomDesc}
-                  <br />
-                  {HOUSING_SPOTS_LABELS.hierarchyBedDesc}
-                </p>
-              </div>
-
-              {/* Quick Start Steps */}
-              <div className="flex flex-wrap gap-3 text-sm">
-                <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">1</span>
-                  <span className="text-status-info-text">
-                    {HOUSING_SPOTS_LABELS.step1}
-                    <code className="bg-ui-surface px-1 rounded">
-                      {HOUSING_SPOTS_LABELS.step1Code}
-                    </code>
-                    {HOUSING_SPOTS_LABELS.step1Close}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">2</span>
-                  <span className="text-status-info-text">{HOUSING_SPOTS_LABELS.step2}</span>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">3</span>
-                  <span className="text-status-info-text">
-                    &quot;{HOUSING_SPOTS_LABELS.createRoomBtn}&quot; klicken
-                  </span>
-                </div>
-              </div>
-            </div>
+        {unit.spots.length === 0 ? (
+          <div className="text-center py-8 text-ui-muted">
+            <Glyph name="box" className="h-8 w-8 mb-2 block" />
+            {HOUSING_SPOTS_LABELS.emptySpots}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="space-y-4">
+            {/* Rooms with beds */}
+            {rooms.map((room) => (
+              <div key={room.id} className="tile overflow-hidden">
+                <div className="bg-ui-subtle px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <Glyph name={SPOT_TYPE_ICONS.ROOM} className="h-5 w-5 text-action" />
+                    <div>
+                      <h4 className="font-medium text-ui-text">{room.label || room.code}</h4>
+                      <p className="text-sm text-ui-muted">
+                        {room.squareMeters && `${room.squareMeters}m² · `}
+                        {room.childSpots?.length || 0} Betten
+                        {room.floor !== null && ` · ${room.floor}. Stock`}
+                      </p>
+                    </div>
+                  </div>
+                  <SpotActions spot={room} housingUnitId={id} />
+                </div>
+                <div className={room.childSpots?.length ? 'space-y-2 p-4' : 'hidden'}>
+                  {room.childSpots?.map((bed) => (
+                    <SpotRow key={bed.id} spot={bed} housingUnitId={id} compact />
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {/* Standalone spots */}
+            {standaloneSpots.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-ui-muted ">
+                  {HOUSING_SPOTS_LABELS.standaloneSection}
+                </h3>
+                {standaloneSpots.map((spot) => (
+                  <SpotRow key={spot.id} spot={spot} housingUnitId={id} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Quick Add Section */}
       <div className="card mb-6">
@@ -316,59 +292,6 @@ export default async function SpotManagementPage({ params, searchParams }: Props
           </div>
         </div>
       </div>
-
-      {/* Existing Spots */}
-      <div className="card">
-        <h2 className="text-lg font-semibold text-ui-text mb-4">
-          {HOUSING_SPOTS_LABELS.existingTitle} ({unit.spots.length})
-        </h2>
-
-        {unit.spots.length === 0 ? (
-          <div className="text-center py-8 text-ui-muted">
-            <Glyph name="box" className="h-8 w-8 mb-2 block" />
-            {HOUSING_SPOTS_LABELS.emptySpots}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {/* Rooms with beds */}
-            {rooms.map((room) => (
-              <div key={room.id} className="tile overflow-hidden">
-                <div className="bg-ui-subtle px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <Glyph name={SPOT_TYPE_ICONS.ROOM} className="h-5 w-5 text-action" />
-                    <div>
-                      <h4 className="font-medium text-ui-text">{room.label || room.code}</h4>
-                      <p className="text-sm text-ui-muted">
-                        {room.squareMeters && `${room.squareMeters}m² · `}
-                        {room.childSpots?.length || 0} Betten
-                        {room.floor !== null && ` · ${room.floor}. Stock`}
-                      </p>
-                    </div>
-                  </div>
-                  <SpotActions spot={room} housingUnitId={id} />
-                </div>
-                <div className="p-4 space-y-2">
-                  {room.childSpots?.map((bed) => (
-                    <SpotRow key={bed.id} spot={bed} housingUnitId={id} compact />
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {/* Standalone spots */}
-            {standaloneSpots.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium text-ui-muted ">
-                  {HOUSING_SPOTS_LABELS.standaloneSection}
-                </h3>
-                {standaloneSpots.map((spot) => (
-                  <SpotRow key={spot.id} spot={spot} housingUnitId={id} />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   )
 }
@@ -399,11 +322,9 @@ function SpotRow({
   return (
     <div
       className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg border ${
-        isOccupied
-          ? 'bg-status-info/8 border-status-info/25'
-          : spot.status === 'AVAILABLE'
-            ? 'bg-status-success/10 border-status-success/25'
-            : 'bg-ui-subtle border-ui-border'
+        isOccupied || spot.status === 'AVAILABLE'
+          ? 'border-ui-border'
+          : 'border-ui-border bg-ui-subtle'
       } ${compact ? 'py-2' : ''}`}
     >
       <div className="flex items-center gap-3">
@@ -420,7 +341,7 @@ function SpotRow({
           {isOccupied ? (
             <Link
               href={`/residents/${activePlacement.resident.id}`}
-              className="text-sm text-status-info-text hover:underline"
+              className="text-sm text-action hover:underline"
             >
               {residentName(activePlacement.resident)}
             </Link>
@@ -434,7 +355,7 @@ function SpotRow({
 
       <div className="flex items-center gap-2 self-end sm:self-auto">
         {isOccupied ? (
-          <span className="badge badge-info text-xs">{HOUSING_SPOTS_LABELS.occupied}</span>
+          <span className="badge badge-ended">{HOUSING_SPOTS_LABELS.occupied}</span>
         ) : spot.status === 'AVAILABLE' ? (
           <span className="badge badge-success text-xs">{HOUSING_SPOTS_LABELS.available}</span>
         ) : (

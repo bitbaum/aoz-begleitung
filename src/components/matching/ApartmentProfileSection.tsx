@@ -87,7 +87,11 @@ export function ApartmentProfileSection({
                     : 'text-status-warning-text'
                 }`}
               >
-                {conflict.severity === 'BLOCKING' ? 'ban' : 'alert'} {conflict.message}
+                <Glyph
+                  name={conflict.severity === 'BLOCKING' ? 'ban' : 'alert'}
+                  className="me-1 inline h-4 w-4"
+                />
+                {conflict.message}
               </p>
             ))}
         </div>

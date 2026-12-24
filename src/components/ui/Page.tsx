@@ -23,9 +23,13 @@ export function PageShell({ children, className }: PageShellProps) {
 
 type PageHeaderProps = {
   title: string
-  description?: string
+  description?: React.ReactNode
   eyebrow?: string
   actions?: React.ReactNode
+  /** An icon or avatar in front of the title. */
+  leading?: React.ReactNode
+  /** State chips under the title — only states worth reading. */
+  chips?: React.ReactNode
   /** Optional back-link rendered above the title (use for nested detail/edit/new pages). */
   backHref?: string
   backLabel?: string
@@ -36,6 +40,8 @@ export function PageHeader({
   description,
   eyebrow,
   actions,
+  leading,
+  chips,
   backHref,
   backLabel,
 }: PageHeaderProps) {
@@ -51,13 +57,19 @@ export function PageHeader({
             {backLabel ?? 'Zurück'}
           </Link>
         ) : null}
-        {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
-        <h1 className="page-title">{title}</h1>
-        {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ui-muted sm:text-base">
-            {description}
-          </p>
-        ) : null}
+        <div className="flex items-center gap-4">
+          {leading ? <div className="shrink-0">{leading}</div> : null}
+          <div className="min-w-0">
+            {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
+            <h1 className="page-title">{title}</h1>
+            {description ? (
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ui-muted sm:text-base">
+                {description}
+              </p>
+            ) : null}
+            {chips ? <div className="mt-2 flex flex-wrap gap-2">{chips}</div> : null}
+          </div>
+        </div>
       </div>
       {actions ? (
         <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">
