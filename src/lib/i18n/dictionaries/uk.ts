@@ -130,7 +130,9 @@ export const uk: Dictionary = {
   'demo.title': 'Демо',
   'demo.subtitle':
     'Подивіться, що саме бачить кожна роль, — у змодельованій організації з вигаданими людьми.',
-  'demo.accessCode': 'Код доступу',
+  'demo.withAccount': 'Увійти з моїм обліковим записом',
+  'demo.withAccountHint': 'Для адміністрації. Код тоді не потрібен.',
+  'demo.accessCode': 'Або з кодом доступу',
   'demo.unlock': 'Відкрити',
   'demo.wrongCode': 'Цей код неправильний.',
   'demo.rateLimited': 'Забагато спроб. Будь ласка, зачекайте трохи.',
