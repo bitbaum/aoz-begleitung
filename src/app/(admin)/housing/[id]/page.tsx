@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { inViewerWorld } from '@/lib/simulation/world'
+import { inViewerWorld, residentWorldFilter } from '@/lib/simulation/world'
 import {
   db,
   housingUnit,
@@ -191,6 +191,7 @@ export default async function HousingDetailPage({ params }: Props) {
     const unplacedResidents = await db.query.resident.findMany({
       where: and(
         eq(residentTable.status, 'ACTIVE'),
+        residentWorldFilter(viewer),
         notInArray(
           residentTable.id,
           db

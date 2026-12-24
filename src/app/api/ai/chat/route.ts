@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const answer = await runStaffChat(messages, signal)
+        const answer = await runStaffChat(messages, user, signal)
         if (signal.aborted) return
 
         // Stream in chunks so the UI shows progress (WhatsApp-like responsiveness).
