@@ -11,6 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 import { PreferencesForm } from './PreferencesForm'
 import { requireResidentCookie } from '@/lib/portal-auth'
+import { loadCareerProfile } from '@/lib/career/data'
+import { knownLanguages } from '@/lib/client-facts/languages'
 import { PageHeader } from '@/components/ui/Page'
 
 const LANGUAGE_OPTIONS = (
@@ -33,6 +35,8 @@ export default async function PreferencesPage() {
   if (!resident) {
     redirect('/portal?error=account_not_found')
   }
+
+  const { profile: career } = await loadCareerProfile(resident.id)
 
   return (
     <div>
@@ -61,7 +65,10 @@ export default async function PreferencesPage() {
           petTolerance: resident.petTolerance,
           sharedBathroom: resident.sharedBathroom,
           sharedKitchen: resident.sharedKitchen,
-          languages: resident.languages ?? [],
+          // Not ticked here yet, but written in the CV: start from that.
+          languages: resident.languages?.length
+            ? resident.languages
+            : knownLanguages(null, career.languages),
           dietaryNeeds: resident.dietaryNeeds ?? [],
           roommatePreferences: resident.roommatePreferences,
         }}

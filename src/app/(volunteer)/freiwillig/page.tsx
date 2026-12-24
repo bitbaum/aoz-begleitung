@@ -125,8 +125,10 @@ export default async function VolunteerHomePage() {
               <>
                 <p className="text-sm text-ui-muted">
                   Seit {row.startsOn ? formatDate(row.startsOn, 'de-CH') : '—'} · erster Rückblick{' '}
-                  {row.reviewOn ? formatDate(row.reviewOn, 'de-CH') : '—'}. Das erste Treffen
-                  vereinbart die Koordination mit Ihnen beiden.
+                  {row.reviewOn ? formatDate(row.reviewOn, 'de-CH') : '—'}.
+                  {row.meetings.length === 0
+                    ? ' Das erste Treffen vereinbart die Koordination mit Ihnen beiden.'
+                    : ''}
                 </p>
                 <Link
                   href={`/freiwillig/tandem/${row.id}`}
@@ -169,9 +171,7 @@ export default async function VolunteerHomePage() {
                   <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-ui-muted">
                     Tandem beenden …
                   </summary>
-                  <p className="mb-2 text-sm text-ui-muted">
-                    Sie müssen nichts begründen. Die Koordination sagt es der anderen Person.
-                  </p>
+                  <p className="mb-2 text-sm text-ui-muted">Sie müssen keinen Grund nennen.</p>
                   <form action={endOwnTandemForm}>
                     <input type="hidden" name="side" value="VOLUNTEER" />
                     <input type="hidden" name="tandemId" value={row.id} />

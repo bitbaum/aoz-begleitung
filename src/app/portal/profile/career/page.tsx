@@ -7,6 +7,7 @@ import { requireResidentCookie } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 import { careerTranslator } from '@/lib/i18n/career-labels'
+import { knownLanguages } from '@/lib/client-facts/languages'
 import { listCvFiles, loadCareerProfile } from '@/lib/career/data'
 import { PhotoUploader } from '@/components/portal/PhotoUploader'
 import { CareerProfileForm } from '@/components/portal/career/CareerProfileForm'
@@ -32,7 +33,7 @@ export default async function PortalCareerPage() {
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
-    columns: { id: true, code: true, displayName: true },
+    columns: { id: true, code: true, displayName: true, languages: true },
     with: { photo: { columns: { updatedAt: true, mimeType: true } } },
   })
   if (!resident) redirect('/login')
@@ -41,6 +42,8 @@ export default async function PortalCareerPage() {
     loadCareerProfile(resident.id),
     listCvFiles(resident.id),
   ])
+  // A first visit starts with the name we already have; the client can change it.
+  const initial = exists ? profile : { ...profile, cvName: resident.displayName ?? null }
   const photoUsableOnCv =
     resident.photo?.mimeType === 'image/jpeg' || resident.photo?.mimeType === 'image/png'
 
@@ -76,7 +79,8 @@ export default async function PortalCareerPage() {
 
       <CareerProfileForm
         residentId={resident.id}
-        initial={profile}
+        initial={initial}
+        knownLanguages={knownLanguages(resident.languages)}
         saved={exists}
         hasPhoto={photoUsableOnCv}
         cvFiles={files.map((file) => ({

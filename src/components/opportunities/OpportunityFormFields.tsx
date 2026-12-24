@@ -96,6 +96,8 @@ type Props = {
   aiEndpoint?: string
   /** Fixed organisation (partner links post for themselves only). */
   fixedOrganisation?: string
+  /** What a new listing usually is on this desk. */
+  defaultKind?: OpportunityKindId
   /**
    * Directory entries the coach may link the organisation to, sorted by name.
    * Staff only; a partner form never offers the directory.
@@ -116,7 +118,7 @@ function numberInputValue(value?: number | null) {
  *
  * `null` everywhere for a new listing, and that is load-bearing rather than
  * tidy: the hook infers fill-vs-refine from whether ANY value has content, so
- * seeding `kind: 'VOLUNTEERING'` and `status: 'DRAFT'` — the defaults the
+ * seeding a `kind` and `status: 'DRAFT'` — the defaults the
  * selects display — would make the very first instruction a refine, and a
  * refine cannot fill an empty form. The selects show those defaults by falling
  * back at render time instead, so what a coach sees is unchanged.
@@ -150,6 +152,7 @@ export function OpportunityFormFields({
   aiEndpoint,
   fixedOrganisation,
   directoryEntries,
+  defaultKind = 'VOLUNTEERING',
 }: Props) {
   const isStaff = audience === 'staff'
   const form = useAiForm({
@@ -188,7 +191,7 @@ export function OpportunityFormFields({
     if (!text('location').trim() && entry.town) form.setValue('location', entry.town)
   }
 
-  const kind = (text('kind') || 'VOLUNTEERING') as OpportunityKindId
+  const kind = (text('kind') || defaultKind) as OpportunityKindId
   const permitRequirement = (text('permitRequirement') || 'NONE') as PermitRequirementId
   const permitOpen = !permitRequirementIsStated(kind, permitRequirement)
   /** A saved listing keeps its state on save; the page has publish and archive. */
@@ -242,7 +245,7 @@ export function OpportunityFormFields({
             <span className="text-sm font-medium text-ui-text">{L.kindField}</span>
             <select
               name="kind"
-              value={text('kind') || 'VOLUNTEERING'}
+              value={kind}
               onChange={set('kind')}
               className={`input${touched('kind')}`}
             >
@@ -434,7 +437,12 @@ export function OpportunityFormFields({
           a client decides on this before a trial, and a task left on «Nicht
           bekannt» is shown to them as not known — never as "not part of it".
           @see lib/config/task-mix.ts */}
-      <FoldSection title={B.taskMixTitle} hint={B.taskMixHint} defaultOpen={needsLook(TASK_FIELDS)}>
+      <FoldSection
+        title={B.taskMixTitle}
+        hint={L.sectionTasksHint}
+        defaultOpen={needsLook(TASK_FIELDS)}
+      >
+        <p className="text-sm text-ui-muted">{B.taskMixHint}</p>
         <div className="grid gap-4 md:grid-cols-2">
           {TASK_MIX_TASKS.map((task) => {
             const name = taskMixFieldName(task)

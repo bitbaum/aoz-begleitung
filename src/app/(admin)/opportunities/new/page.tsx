@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: L.createTitle }
 export const dynamic = 'force-dynamic'
 
 export default async function NewOpportunityPage() {
-  await requirePermission('opportunities:write')
+  const staff = await requirePermission('opportunities:write')
   const directoryEntries = await directoryEntryOptions()
 
   return (
@@ -31,6 +31,7 @@ export default async function NewOpportunityPage() {
         action={createOpportunity}
         cancelHref="/opportunities"
         directoryEntries={directoryEntries}
+        defaultKind={staff.role === 'JOBCOACH' ? 'EMPLOYMENT' : undefined}
       />
     </div>
   )

@@ -87,6 +87,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   sectionWhen: 'Zeiten und Plätze',
   sectionWhenHint: 'Tage, Beginn, Ende, Anzahl',
   sectionRequirementsHint: 'Deutsch, Programm, Hinweis',
+  sectionTasksHint: 'Aufgaben, ein typischer Tag',
   sectionContactHint: 'Wer Auskunft gibt',
   sectionRequirements: 'Voraussetzungen',
   sectionContact: 'Kontakt',

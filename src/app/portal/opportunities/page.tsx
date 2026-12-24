@@ -288,18 +288,6 @@ export default async function PortalOpportunitiesPage(props: Props) {
             result={`${filterLabels.results}: ${shown.length}`}
           />
         ) : null}
-        {/* Activities are the other half of "places I could go" — the same
-            catalogue on the staff side. One link, so a resident does not have
-            to know the two are stored apart. Not a filter: another page. */}
-        <p className="mb-4 text-sm">
-          <Link
-            href="/portal/agenda?where=city"
-            className="inline-flex min-h-[44px] items-center text-action hover:underline"
-          >
-            {t('nav.activities')}
-          </Link>
-        </p>
-
         {hidden.length > 0 ? (
           <p className="mb-4 text-sm text-ui-muted">
             {hidden.length} {t('board.hiddenCount')}{' '}
@@ -356,6 +344,17 @@ export default async function PortalOpportunitiesPage(props: Props) {
             ))}
           </ul>
         )}
+        {/* Activities are the other half of "places I could go" — the same
+            catalogue on the staff side. One link, so a resident does not have
+            to know the two are stored apart. Not a filter: another page. */}
+        <p className="mt-4 text-sm">
+          <Link
+            href="/portal/agenda?where=city"
+            className="inline-flex min-h-[44px] items-center text-action hover:underline"
+          >
+            {t('nav.activities')}
+          </Link>
+        </p>
       </section>
 
       <AppliedElsewhere external={external} t={t} intlTag={intlTag} />
