@@ -20,7 +20,7 @@ import {
   getLabel,
 } from '@/lib/constants'
 import { formatRelativeDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
@@ -178,19 +178,21 @@ export default async function MaintenancePage({ searchParams }: Props) {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard
-          label={MAINTENANCE_STATUS_LABELS.OPEN}
-          value={stats.open}
-          trend={stats.open > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={MAINTENANCE_STATUS_LABELS.IN_PROGRESS} value={stats.inProgress} />
-        <StatCard
-          label={MAINTENANCE_PRIORITY_LABELS.URGENT}
-          value={stats.urgent}
-          trend={stats.urgent > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard
+            label={MAINTENANCE_STATUS_LABELS.OPEN}
+            value={stats.open}
+            trend={stats.open > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={MAINTENANCE_STATUS_LABELS.IN_PROGRESS} value={stats.inProgress} />
+          <StatCard
+            label={MAINTENANCE_PRIORITY_LABELS.URGENT}
+            value={stats.urgent}
+            trend={stats.urgent > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
+        </StatStrip>
       </div>
 
       <FilterBar

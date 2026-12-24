@@ -7,6 +7,7 @@
  * Add a new factor to config → it automatically appears in the form.
  */
 
+import { FoldSection } from '@/components/ui/FoldSection'
 import { DynamicFormField } from './DynamicFormField'
 import type { FormFieldValue } from './DynamicFormField'
 import { HOUSING_FORM_SECTIONS, getHousingFactorsBySection } from '@/lib/config/housing-factors'
@@ -22,7 +23,7 @@ export function HousingFormFields({ defaultValues = {}, isEdit = false }: Housin
 
   return (
     <>
-      {sections.map((section) => {
+      {sections.map((section, index) => {
         const factors = getHousingFactorsBySection(section.id)
 
         // Skip empty sections
@@ -34,12 +35,12 @@ export function HousingFormFields({ defaultValues = {}, isEdit = false }: Housin
         const isBasicSection = section.id === 'basic'
 
         return (
-          <div key={section.id} className="card">
-            <h2 className="text-lg font-semibold text-ui-text mb-4">{section.label}</h2>
-            {section.description && (
-              <p className="text-sm text-ui-muted mb-4">{section.description}</p>
-            )}
-
+          <FoldSection
+            key={section.id}
+            title={section.label}
+            hint={section.description}
+            defaultOpen={!isEdit || index === 0}
+          >
             {hasOnlyBooleans ? (
               // Horizontal layout for boolean-only sections
               <div className="flex flex-wrap gap-6">
@@ -131,7 +132,7 @@ export function HousingFormFields({ defaultValues = {}, isEdit = false }: Housin
                 )}
               </div>
             )}
-          </div>
+          </FoldSection>
         )
       })}
     </>

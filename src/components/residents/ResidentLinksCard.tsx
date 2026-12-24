@@ -48,7 +48,6 @@ export function ResidentLinksCard({
         <h2 id="resident-links" className="text-lg font-semibold text-ui-text">
           {L.title}
         </h2>
-        <p className="text-sm text-ui-muted">{L.desc}</p>
       </div>
 
       {links.length === 0 ? (
@@ -84,43 +83,48 @@ export function ResidentLinksCard({
       )}
 
       {canWrite && options.length > 0 && (
-        <form action={addAction} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
-          <input type="hidden" name="residentId" value={residentId} />
-          <div>
-            <label htmlFor="link-person" className="label">
-              {L.person}
-            </label>
-            <select
-              id="link-person"
-              name="linkedResidentId"
-              className="input"
-              required
-              defaultValue=""
-            >
-              <option value="" disabled>
-                {L.pick}
-              </option>
-              {options.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
+        <details>
+          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-sm font-medium text-action [&::-webkit-details-marker]:hidden">
+            {L.add}
+          </summary>
+          <form action={addAction} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+            <input type="hidden" name="residentId" value={residentId} />
+            <div>
+              <label htmlFor="link-person" className="label">
+                {L.person}
+              </label>
+              <select
+                id="link-person"
+                name="linkedResidentId"
+                className="input"
+                required
+                defaultValue=""
+              >
+                <option value="" disabled>
+                  {L.pick}
                 </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="link-kind" className="label">
-              {L.kind}
-            </label>
-            <select id="link-kind" name="kind" className="input" defaultValue="PARTNER">
-              {RESIDENT_LINK_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {L.kinds[kind]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <SubmitButton className="btn-outline min-h-[44px]">{L.add}</SubmitButton>
-        </form>
+                {options.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="link-kind" className="label">
+                {L.kind}
+              </label>
+              <select id="link-kind" name="kind" className="input" defaultValue="PARTNER">
+                {RESIDENT_LINK_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {L.kinds[kind]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <SubmitButton className="btn-outline min-h-[44px]">{L.add}</SubmitButton>
+          </form>
+        </details>
       )}
 
       {error && (

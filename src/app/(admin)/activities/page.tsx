@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
 import {
@@ -78,7 +78,7 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         })}
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <StatStrip>
         <StatCard label={ACTIVITIES_ADMIN_LABELS.statTotal} value={total} />
         <StatCard
           label={ACTIVITIES_ADMIN_LABELS.statLive}
@@ -87,7 +87,7 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         />
         <StatCard label={ACTIVITIES_ADMIN_LABELS.statDrafts} value={drafts} />
         <StatCard label={ACTIVITIES_ADMIN_LABELS.statHighlighted} value={highlighted} />
-      </div>
+      </StatStrip>
 
       <FilterBar
         labels={STAFF_FILTER_LABELS}

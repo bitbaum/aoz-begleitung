@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
@@ -151,7 +151,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         })}
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
+      <StatStrip>
         <StatCard label={L.statTotal} value={stats.total} />
         <StatCard label={L.statPublished} value={stats.published} />
         <StatCard label={L.statDrafts} value={stats.drafts} />
@@ -160,7 +160,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         {/* The only one of these six where a person, not a process, is
             waiting. @see lib/jobcoach/queue.ts */}
         <StatCard label={L.statAwaiting} value={stats.awaitingAnswer} />
-      </div>
+      </StatStrip>
 
       {/* `board` is not a filter: it is where this coach works, so the bar
           carries it through every change and "clear all" keeps it. */}

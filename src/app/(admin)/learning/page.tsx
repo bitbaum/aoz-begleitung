@@ -1,3 +1,6 @@
+import { FoldSection } from '@/components/ui/FoldSection'
+import { SheetLink } from '@/components/ui/Sheet'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { hasPermission, requirePermission } from '@/lib/auth'
@@ -5,7 +8,7 @@ import { listLearningBoard } from '@/lib/actions/learning'
 import { PageHeader } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { IntegrationBoard } from '@/components/learning/IntegrationBoard'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import {
@@ -54,6 +57,7 @@ export default async function LearningQueuePage({ searchParams }: Props) {
   const staff = await requirePermission('learning:read')
   const params = await searchParams
   const role = staff.role
+  const shown = shownRows(params)
 
   const board = resolveIntegrationBoard(firstParam(params.board), role)
   // Keys on SCOPE, not role. It read `role === 'ADMIN'` — a role retired when
@@ -168,66 +172,42 @@ export default async function LearningQueuePage({ searchParams }: Props) {
 
       <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <StatStrip>
         <StatCard label="Total" value={stats.total} />
         <StatCard label={LEARNING_LABELS.planned} value={stats.planned} />
         <StatCard label={LEARNING_LABELS.inProgress} value={stats.inProgress} />
         <StatCard label="Abgeschlossen" value={stats.completed} />
         <StatCard label="Selbst eingetragen" value={stats.residentLogged} />
-      </div>
+      </StatStrip>
 
       {board !== 'volunteering' && missingGerman.length > 0 && (
-        <section className="card border border-status-warning/30 bg-status-warning/5">
-          <h2 className="text-lg font-semibold text-ui-text mb-1">
-            {LEARNING_LABELS.germanMissing}
-          </h2>
-          <p className="text-sm text-ui-muted mb-4">{LEARNING_LABELS.noGermanHint}</p>
-          <ul className="space-y-3">
-            {missingGerman.slice(0, 8).map((resident) => (
-              <li
-                key={resident.id}
-                className="flex items-center justify-between gap-3 rounded-lg bg-ui-surface p-3"
-              >
-                <div className="min-w-0">
-                  <Link
-                    href={`/residents/${resident.id}`}
-                    className="tap-target font-medium text-ui-text hover:underline"
-                  >
-                    {residentName(resident)}
-                  </Link>
-                  {/* resident-code-intentional — staff queue, they look people up by login code */}
-                  <p className="text-xs text-ui-muted font-mono">
-                    {/* resident-code-intentional */}
-                    {resident.code}
-                    {resident.placements[0]?.housingUnit.code
-                      ? ` · ${resident.placements[0].housingUnit.code}`
-                      : ''}
-                  </p>
-                </div>
-                <Link
-                  href={`/residents/${resident.id}`}
-                  className="btn-outline text-sm min-h-[44px] inline-flex items-center"
-                >
-                  {LEARNING_LABELS.add}
-                </Link>
+        <FoldSection
+          title={LEARNING_LABELS.germanMissing}
+          hint={LEARNING_LABELS.noGermanHint}
+          className="space-y-0"
+        >
+          <ul className="-mx-4 divide-y divide-ui-border sm:-mx-5">
+            {missingGerman.map((person) => (
+              <li key={person.id}>
+                <SheetLink
+                  href={`/residents/${person.id}?tab=integration`}
+                  title={residentName(person)}
+                  detail={person.placements[0]?.housingUnit.code}
+                />
               </li>
             ))}
           </ul>
-        </section>
+        </FoldSection>
       )}
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ui-text">{boardTitle(board)}</h2>
-          <p className="text-sm text-ui-muted">
-            {records.length < stats.total
-              ? `${records.length} von ${stats.total}`
-              : `${stats.total} Einträge`}
-          </p>
+          <p className="text-sm text-ui-muted">{stats.total} Einträge</p>
         </div>
         <IntegrationBoard
           canWrite={hasPermission(staff, 'learning:write')}
-          records={records}
+          records={records.slice(0, shown)}
           emptyLabel={mine !== '0' ? LEARNING_LABELS.noMine : LEARNING_LABELS.noResults}
           emptyAction={
             hasActiveFilters && records.length === 0 ? (
@@ -240,6 +220,7 @@ export default async function LearningQueuePage({ searchParams }: Props) {
             ) : undefined
           }
         />
+        <ShowMore path="/learning" params={params} shown={shown} total={records.length} />
       </section>
     </div>
   )

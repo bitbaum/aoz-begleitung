@@ -41,7 +41,7 @@ export default async function RulesPage() {
         actions={<SyncCatalogButton />}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <StatStrip>
         <StatCard label={`${BRAND.orgName}-Regeln`} value={activeOrgRules.length} />
         <StatCard
           label="Davon vom Haus gestaltbar"
@@ -54,7 +54,7 @@ export default async function RulesPage() {
           href="/rules/decisions"
           trend={awaitingStaff.length > 0 ? 'warning' : 'neutral'}
         />
-      </div>
+      </StatStrip>
 
       <Card>
         <h2 className="mb-2 font-semibold text-ui-text">Wie die zwei Ebenen zusammenspielen</h2>

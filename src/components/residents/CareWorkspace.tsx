@@ -107,6 +107,8 @@ function DomainPanel({
   const past = appointments.filter(
     (item) => item.status !== 'SCHEDULED' && item.status !== 'REQUESTED',
   )
+  // Something is coming up or waiting: that domain is what the visit is about.
+  const isOpen = requests.length > 0 || upcoming.length > 0
   const hasContent = attributes.some((item) => item.value?.trim()) || appointments.length > 0
 
   return (
@@ -114,7 +116,7 @@ function DomainPanel({
     // inputs, the page is ~2500px of form for a person with no care notes yet
     // — so an empty domain collapses to its heading and opens on demand,
     // while a domain with real content stays open.
-    <details open={hasContent || undefined} className="group tile">
+    <details open={isOpen || undefined} className="group tile">
       <summary className="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <h3 className="font-semibold text-ui-text">{CARE_ROLE_LABELS[domain]}</h3>
         <span className="flex items-center gap-2 text-xs text-ui-muted">

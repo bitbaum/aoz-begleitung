@@ -34,29 +34,48 @@ interface StatCardProps {
   href?: string
 }
 
-export function StatCard({ label, value, subtitle, trend = 'neutral', href }: StatCardProps) {
-  // Apply trend color to value if no subtitle, otherwise to subtitle
-  const valueColor = !subtitle && trend !== 'neutral' ? getTrendColorClass(trend) : 'text-ui-text'
+/**
+ * The figures of a list page, on one quiet line above the list. They used to
+ * be a grid of big tiles that pushed the work itself off a phone screen; a
+ * figure is context for the list, not the page.
+ */
+export function StatStrip({ children }: { children: React.ReactNode }) {
+  return (
+    <dl className="scroll-fade flex divide-x divide-ui-border rounded-lg bg-ui-surface py-3">
+      {children}
+    </dl>
+  )
+}
 
-  const content = (
+/** One figure in a `StatStrip`. */
+export function StatCard({ label, value, subtitle, trend = 'neutral', href }: StatCardProps) {
+  const valueColor = trend === 'neutral' ? 'text-ui-text' : getTrendColorClass(trend)
+  const figure = (
     <>
-      <p className="eyebrow hyphens-auto">{label}</p>
-      {/* `.metric` sets the number in mono with tabular figures — a row of
-          stat cards has to line up, and proportional digits will not. */}
-      <p className={`metric mt-3 ${valueColor}`}>{value}</p>
-      {subtitle && <p className={`mt-2 text-sm ${getTrendColorClass(trend)}`}>{subtitle}</p>}
+      <span className={`block text-xl font-semibold leading-tight tabular-nums ${valueColor}`}>
+        {value}
+        {subtitle && <span className="ms-1.5 text-sm font-normal text-ui-muted">{subtitle}</span>}
+      </span>
     </>
   )
-
-  if (href) {
-    return (
-      <Link href={href} className="card-hover">
-        {content}
-      </Link>
-    )
-  }
-
-  return <div className="card">{content}</div>
+  return (
+    <div className="flex min-w-[6.5rem] flex-1 shrink-0 flex-col-reverse justify-end px-4">
+      <dt className="text-xs leading-snug text-ui-muted">{label}</dt>
+      <dd>
+        {href ? (
+          <Link
+            href={href}
+            className="tap-target hover:underline"
+            aria-label={`${label}: ${value}`}
+          >
+            {figure}
+          </Link>
+        ) : (
+          figure
+        )}
+      </dd>
+    </div>
+  )
 }
 
 // =============================================================================

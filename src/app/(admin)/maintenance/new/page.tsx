@@ -199,16 +199,11 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
           </div>
 
           {/* Submit */}
-          <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 z-20">
-            <Link
-              href="/maintenance"
-              className="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center"
-            >
+          <div className="save-bar flex flex-wrap items-center gap-3">
+            <Link href="/maintenance" className="btn-ghost">
               {UI_LABELS.cancel}
             </Link>
-            <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
-              {MAINTENANCE_PAGE_LABELS.submit}
-            </SubmitButton>
+            <SubmitButton className="btn-primary">{MAINTENANCE_PAGE_LABELS.submit}</SubmitButton>
           </div>
         </form>
       </div>

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import type { LearningRecord } from '@/lib/db'
 import {
@@ -63,116 +64,85 @@ export function IntegrationBoard({
   }
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <ul className="sheet">
       {records.map((record) => {
         const unitCode = record.resident.placements[0]?.housingUnit.code
+        const facts: [string, string | number][] = []
+        if (record.provider) facts.push([LEARNING_LABELS.provider, record.provider])
+        if (record.category)
+          facts.push([
+            LEARNING_LABELS.category,
+            LEARNING_CATEGORY_LABELS[record.category as LearningCategoryId] || record.category,
+          ])
+        if (record.cefrLevel)
+          facts.push([
+            LEARNING_LABELS.cefr,
+            [record.languageCode, record.cefrLevel].filter(Boolean).join(' '),
+          ])
+        if (record.hours != null) facts.push([LEARNING_LABELS.hours, record.hours])
+        if (record.startedAt) facts.push([LEARNING_LABELS.startedAt, formatDate(record.startedAt)])
+        if (record.completedAt)
+          facts.push([LEARNING_LABELS.completedAt, formatDate(record.completedAt)])
+
         return (
-          <article
-            key={record.id}
-            className="card flex flex-col gap-3 border border-ui-border hover:border-action/30 transition-colors"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className={`text-xs ${statusBadge(record.status)}`}>
+          <li key={record.id}>
+            {/* One line per entry; everything recorded about it is a tap away. */}
+            <details className="group">
+              <summary className="sheet-row cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-x-3 gap-y-1.5 sm:flex-row sm:items-center">
+                  <span className="w-full min-w-0 flex-1">
+                    <span className="block font-medium leading-snug text-ui-text">
+                      {record.title}
+                    </span>
+                    <span className="block text-sm leading-snug text-ui-muted">
+                      {residentName(record.resident)} ·{' '}
+                      {LEARNING_KIND_LABELS[record.kind as LearningKindId]}
+                    </span>
+                  </span>
+                  <span className={statusBadge(record.status)}>
                     {LEARNING_STATUS_LABELS[record.status as LearningStatusId]}
                   </span>
-                  <span className="chip chip-neutral text-xs">
-                    {LEARNING_KIND_LABELS[record.kind as LearningKindId]}
-                  </span>
-                  <span className="chip chip-neutral text-xs">
-                    {learningAttribution(record, record.recordedByUser, ROLE_LABELS)}
-                  </span>
-                </div>
-                <h3 className="font-semibold text-ui-text truncate">{record.title}</h3>
-                <p className="text-sm text-ui-muted mt-1">
-                  <Link
-                    href={`/residents/${record.resident.id}`}
-                    className="tap-target font-medium hover:underline text-ui-text"
-                  >
-                    {residentName(record.resident)}
-                  </Link>{' '}
-                  {/* resident-code-intentional — staff often identify dossiers by login code */}
-                  <span className="ml-1 font-mono text-xs">{record.resident.code}</span>
-                  {unitCode ? ` · ${unitCode}` : ` · ${LEARNING_LABELS.unitUnknown}`}
+                </span>
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-ui-border-strong transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="space-y-3 px-4 pb-4 sm:px-5">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                  {facts.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-xs text-ui-muted">{label}</dt>
+                      <dd className="text-ui-text">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {record.notes && (
+                  <p className="whitespace-pre-wrap text-sm text-ui-text">{record.notes}</p>
+                )}
+                <p className="text-xs text-ui-muted">
+                  {learningAttribution(record, record.recordedByUser, ROLE_LABELS)}
+                  {record.fromApplication ? ` · ${LEARNING_LABELS.generatedFromOpportunity}` : ''}
                 </p>
+                <Link href={`/residents/${record.resident.id}`} className="btn-soft">
+                  {residentName(record.resident)}
+                  {unitCode ? ` · ${unitCode}` : ''}
+                </Link>
+                {canWrite ? (
+                  <LearningRecordActions
+                    record={record}
+                    formCopy={STAFF_LEARNING_FORM_COPY}
+                    copy={STAFF_LEARNING_ACTION_COPY}
+                    audience="staff"
+                    updateAction={updateLearningRecord}
+                    deleteAction={deleteLearningRecord}
+                  />
+                ) : null}
               </div>
-              <Link
-                href={`/residents/${record.resident.id}`}
-                className="btn-outline text-sm min-h-[44px] inline-flex items-center shrink-0"
-              >
-                {LEARNING_LABELS.openResident}
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-              {record.provider && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.provider}</p>
-                  <p className="text-ui-text">{record.provider}</p>
-                </div>
-              )}
-              {record.category && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.category}</p>
-                  <p className="text-ui-text">
-                    {LEARNING_CATEGORY_LABELS[record.category as LearningCategoryId] ||
-                      record.category}
-                  </p>
-                </div>
-              )}
-              {record.cefrLevel && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.cefr}</p>
-                  <p className="text-ui-text">
-                    {record.languageCode || '—'} {record.cefrLevel}
-                  </p>
-                </div>
-              )}
-              {record.hours != null && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.hours}</p>
-                  <p className="text-ui-text">{record.hours}</p>
-                </div>
-              )}
-              {record.startedAt && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.startedAt}</p>
-                  <p className="text-ui-text">{formatDate(record.startedAt)}</p>
-                </div>
-              )}
-              {record.completedAt && (
-                <div>
-                  <p className="text-xs text-ui-muted">{LEARNING_LABELS.completedAt}</p>
-                  <p className="text-ui-text">{formatDate(record.completedAt)}</p>
-                </div>
-              )}
-            </div>
-
-            {record.notes && (
-              <div className="rounded-lg bg-ui-subtle p-3">
-                <p className="text-xs text-ui-muted mb-1">{LEARNING_LABELS.notes}</p>
-                <p className="text-sm text-ui-text whitespace-pre-wrap">{record.notes}</p>
-              </div>
-            )}
-
-            {record.fromApplication ? (
-              <p className="text-xs text-ui-muted">{LEARNING_LABELS.generatedFromOpportunity}</p>
-            ) : null}
-
-            {canWrite ? (
-              <LearningRecordActions
-                record={record}
-                formCopy={STAFF_LEARNING_FORM_COPY}
-                copy={STAFF_LEARNING_ACTION_COPY}
-                audience="staff"
-                updateAction={updateLearningRecord}
-                deleteAction={deleteLearningRecord}
-              />
-            ) : null}
-          </article>
+            </details>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }

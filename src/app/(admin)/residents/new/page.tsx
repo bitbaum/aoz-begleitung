@@ -51,7 +51,7 @@ export default async function NewResidentPage() {
         </div>
       </div>
 
-      <form action={createResident} className="space-y-6">
+      <form action={createResident} className="space-y-3">
         <ResidentFormFields />
 
         {people.length > 0 && (
@@ -92,14 +92,9 @@ export default async function NewResidentPage() {
         )}
 
         {/* Actions */}
-        <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 z-20">
-          <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
-            {RESIDENT_NEW_LABELS.submit}
-          </SubmitButton>
-          <Link
-            href="/residents"
-            className="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center"
-          >
+        <div className="save-bar flex flex-wrap items-center gap-3">
+          <SubmitButton className="btn-primary">{RESIDENT_NEW_LABELS.submit}</SubmitButton>
+          <Link href="/residents" className="btn-ghost">
             {RESIDENT_NEW_LABELS.cancel}
           </Link>
         </div>

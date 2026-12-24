@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { TabLink, TabLinkGroup } from '@/components/ui/Tabs'
 
 /**
  * "Which half of my domain am I looking at" — one definition, shared by
@@ -6,9 +6,7 @@ import Link from 'next/link'
  *
  * Both pages split the integration domain the same way, so they must LOOK the
  * same way too: a coach who learns the control on one page has learned it on
- * the other. It was inline markup on `/learning` only, in `rounded-full` — the
- * shape this design system reserves for true circles, because a rounded cap on
- * something with padding reads as a pill rather than a state.
+ * the other.
  */
 
 export interface BoardSwitcherItem {
@@ -26,24 +24,10 @@ interface Props {
 
 export function BoardSwitcher({ items, current, label }: Props) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
-      {items.map((item) => {
-        const active = item.id === current
-        return (
-          <Link
-            key={item.id}
-            href={item.href}
-            aria-current={active ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium transition-colors ${
-              active
-                ? 'border-action bg-action/10 text-action'
-                : 'border-ui-border text-ui-muted hover:border-action/30 hover:text-ui-text'
-            }`}
-          >
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
+    <TabLinkGroup label={label}>
+      {items.map((item) => (
+        <TabLink key={item.id} href={item.href} label={item.label} active={item.id === current} />
+      ))}
+    </TabLinkGroup>
   )
 }

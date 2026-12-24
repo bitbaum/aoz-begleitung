@@ -21,7 +21,7 @@ import { PlacementCheckInStatus } from '@/components/placements/PlacementCheckIn
 
 export const metadata: Metadata = { title: 'Platzierungen' }
 import { daysSinceCeil, getStatusBadgeClass, formatDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
@@ -212,22 +212,24 @@ export default async function PlacementsListPage({ searchParams }: Props) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard label={UI_LABELS.active} value={stats.active} />
-        <StatCard label={UI_LABELS.ended} value={stats.ended} />
-        <StatCard
-          label={DASHBOARD_LABELS.analyticsAvgSatisfaction}
-          value={
-            stats.avgSatisfaction
-              ? `${SATISFACTION_EMOJIS[stats.avgSatisfaction - 1]} ${stats.avgSatisfaction}/5`
-              : '-'
-          }
-        />
-        <StatCard
-          label={DASHBOARD_LABELS.analyticsConflictEnded}
-          value={stats.conflictEnds}
-          trend={stats.conflictEnds > 0 ? 'warning' : 'neutral'}
-        />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard label={UI_LABELS.active} value={stats.active} />
+          <StatCard label={UI_LABELS.ended} value={stats.ended} />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsAvgSatisfaction}
+            value={
+              stats.avgSatisfaction
+                ? `${SATISFACTION_EMOJIS[stats.avgSatisfaction - 1]} ${stats.avgSatisfaction}/5`
+                : '-'
+            }
+          />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsConflictEnded}
+            value={stats.conflictEnds}
+            trend={stats.conflictEnds > 0 ? 'warning' : 'neutral'}
+          />
+        </StatStrip>
       </div>
 
       <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />

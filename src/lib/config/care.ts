@@ -266,6 +266,7 @@ export function writableCareDomains(viewer: StaffCapabilities): CareRoleId[] {
 }
 
 export const CARE_LABELS = {
+  changeSeats: 'Zuständigkeiten ändern',
   title: 'Betreuungsteam',
   workspaceTitle: 'Begleitung',
   /**

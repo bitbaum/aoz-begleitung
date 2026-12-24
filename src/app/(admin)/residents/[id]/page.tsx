@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { DOSSIER_TABS, DOSSIER_TAB_LABELS, resolveDossierTab } from '@/lib/config/dossier'
@@ -395,76 +396,78 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
 
   return (
     <div>
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <Link href="/residents" className="text-ui-muted hover:text-ui-muted">
-              {RESIDENT_DETAIL_LABELS.breadcrumb}
-            </Link>
-            <span className="text-ui-muted">/</span>
-            {/* The login code IS the identity here — staff read it out
-                loud to residents. resident-code-intentional */}
-            <span className="text-ui-text">{resident.code}</span>
-          </div>
-          <div className="flex items-center gap-4 mt-2">
-            <div className="avatar-lg font-semibold">{residentInitials(resident)}</div>
+      <header className="mb-6">
+        <Link
+          href="/residents"
+          className="-ml-1 mb-1 inline-flex min-h-[44px] items-center gap-1 pl-1 pr-2 text-sm text-ui-muted transition-colors hover:text-ui-text"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          {RESIDENT_DETAIL_LABELS.breadcrumb}
+        </Link>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="avatar-lg shrink-0 font-semibold">{residentInitials(resident)}</div>
             <div className="min-w-0">
               <h1 className="page-title">{residentName(resident)}</h1>
-              <p className="text-ui-muted">
+              {/* The login code is read out loud to residents.
+                  resident-code-intentional */}
+              <p className="text-sm text-ui-muted">
                 {getLabel(AGE_RANGE_LABELS, resident.ageRange)} ·{' '}
                 {getLabel(GENDER_LABELS, resident.gender)} ·{' '}
-                {getLabel(FAMILY_STATUS_LABELS, resident.familyStatus)}
+                {getLabel(FAMILY_STATUS_LABELS, resident.familyStatus)} ·{' '}
+                <span className="whitespace-nowrap">{resident.code}</span>
               </p>
+              {resident.status !== 'ACTIVE' && (
+                <span className={`badge mt-1.5 ${getStatusBadgeClass(resident.status)}`}>
+                  {getLabel(RESIDENT_STATUS_LABELS, resident.status)}
+                </span>
+              )}
             </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className={`badge ${getStatusBadgeClass(resident.status)}`}>
-            {getLabel(RESIDENT_STATUS_LABELS, resident.status)}
-          </span>
-          {/* This page already computed the permission flags; these three
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+            {/* This page already computed the permission flags; these three
               header buttons were the ones still ignoring them, so a Jobcoach
               was offered Verlegen / Bearbeiten / Platzieren and got a generic
               crash on click. */}
-          {canWritePlacements && currentPlacement && (
-            <Link
-              href={`/residents/${resident.id}?tab=housing&action=transfer#placement-actions`}
-              className="btn-primary"
-            >
-              {RESIDENT_DETAIL_LABELS.transferBtn}
-            </Link>
-          )}
-          {canWriteResidents && (
-            <Link href={`/residents/${resident.id}/edit`} className="btn-outline">
-              {RESIDENT_DETAIL_LABELS.editBtn}
-            </Link>
-          )}
-          {/* The only way a real client takes over this profile since login
+            {canWritePlacements && currentPlacement && (
+              <Link
+                href={`/residents/${resident.id}?tab=housing&action=transfer#placement-actions`}
+                className="btn-primary"
+              >
+                {RESIDENT_DETAIL_LABELS.transferBtn}
+              </Link>
+            )}
+            {canWriteResidents && (
+              <Link href={`/residents/${resident.id}/edit`} className="btn-outline">
+                {RESIDENT_DETAIL_LABELS.editBtn}
+              </Link>
+            )}
+            {/* The only way a real client takes over this profile since login
               codes were retired: a personal, single-use link. Not for a
               simulated profile — nobody is behind it. */}
-          {canWriteResidents && !resident.isSimulated && (
-            <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
-          )}
-          {canWritePlacements && !currentPlacement && unfinishedMove && (
-            <Link
-              href={`/transfer-requests/complete?resident=${resident.id}`}
-              className="btn-primary"
-            >
-              {UNFINISHED_MOVE_LABELS.finish}
-            </Link>
-          )}
-          {canWritePlacements && !currentPlacement && !unfinishedMove && (
-            <Link href={`/matching?resident=${resident.id}`} className="btn-primary">
-              {RESIDENT_DETAIL_LABELS.placeBtn}
-            </Link>
-          )}
+            {canWriteResidents && !resident.isSimulated && (
+              <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
+            )}
+            {canWritePlacements && !currentPlacement && unfinishedMove && (
+              <Link
+                href={`/transfer-requests/complete?resident=${resident.id}`}
+                className="btn-primary"
+              >
+                {UNFINISHED_MOVE_LABELS.finish}
+              </Link>
+            )}
+            {canWritePlacements && !currentPlacement && !unfinishedMove && (
+              <Link href={`/matching?resident=${resident.id}`} className="btn-primary">
+                {RESIDENT_DETAIL_LABELS.placeBtn}
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column: Profile details */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           {/* The dossier in sections — the person first, then the places they
               could go, their roof, living together, their papers. It was one
               column of ten cards in the order they were added.
@@ -618,11 +621,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 </h2>
                 {currentPlacement ? (
                   <div className="space-y-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 bg-status-success/10 rounded-lg">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 bg-ui-subtle rounded-lg">
                       <div className="flex items-center gap-4 min-w-0">
-                        <div className="w-10 h-10 shrink-0 bg-status-success text-ui-on-accent rounded-lg flex items-center justify-center">
-                          {'\u{1F3E0}'}
-                        </div>
                         <div className="min-w-0">
                           {canReadHousing ? (
                             <Link

@@ -18,7 +18,7 @@ import {
 
 export const metadata: Metadata = { title: 'Vorfälle' }
 import { getSeverityBorderClass, getSeverityDotClass, formatRelativeDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
@@ -271,25 +271,27 @@ export default async function IncidentsListPage({ searchParams }: Props) {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard
-          label={UI_LABELS.open}
-          value={stats.open}
-          trend={stats.open > 0 ? 'warning' : 'neutral'}
-          // The way BACK is now explicit. This used to point at bare
-          // `/incidents` to mean "show everything", which worked only while
-          // bare meant 'all'. With open as the default it would have been a
-          // link to the page you are already on — a toggle that visibly does
-          // nothing.
-          href={statusFilter === 'open' ? statusHref('all') : statusHref('open')}
-        />
-        <StatCard
-          label={INCIDENT_SEVERITY_LABELS.CRITICAL}
-          value={stats.critical}
-          trend={stats.critical > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL} value={stats.interpersonal} />
-        <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard
+            label={UI_LABELS.open}
+            value={stats.open}
+            trend={stats.open > 0 ? 'warning' : 'neutral'}
+            // The way BACK is now explicit. This used to point at bare
+            // `/incidents` to mean "show everything", which worked only while
+            // bare meant 'all'. With open as the default it would have been a
+            // link to the page you are already on — a toggle that visibly does
+            // nothing.
+            href={statusFilter === 'open' ? statusHref('all') : statusHref('open')}
+          />
+          <StatCard
+            label={INCIDENT_SEVERITY_LABELS.CRITICAL}
+            value={stats.critical}
+            trend={stats.critical > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL} value={stats.interpersonal} />
+          <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />
+        </StatStrip>
       </div>
 
       <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />

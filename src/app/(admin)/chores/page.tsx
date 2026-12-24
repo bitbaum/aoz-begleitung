@@ -10,7 +10,7 @@ import {
 } from '@/lib/db'
 import { and, eq, inArray, asc, isNull } from 'drizzle-orm'
 import Link from 'next/link'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
@@ -126,15 +126,17 @@ export default async function AdminChoresPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard label={CHORE_LABELS.statTotal} value={totalTasks} />
-        <StatCard label={CHORE_LABELS.statActive} value={activeTasks} />
-        <StatCard
-          label={CHORE_LABELS.statNeedsAttention}
-          value={attentionTasks}
-          trend={attentionTasks > 0 ? 'warning' : 'good'}
-        />
-        <StatCard label={CHORE_LABELS.statCompletions} value={totalCompletions} />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard label={CHORE_LABELS.statTotal} value={totalTasks} />
+          <StatCard label={CHORE_LABELS.statActive} value={activeTasks} />
+          <StatCard
+            label={CHORE_LABELS.statNeedsAttention}
+            value={attentionTasks}
+            trend={attentionTasks > 0 ? 'warning' : 'good'}
+          />
+          <StatCard label={CHORE_LABELS.statCompletions} value={totalCompletions} />
+        </StatStrip>
       </div>
 
       {openRounds.length > 0 && (
