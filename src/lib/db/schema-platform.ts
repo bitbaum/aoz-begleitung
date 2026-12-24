@@ -9,7 +9,16 @@
  */
 import { createId } from '@paralleldrive/cuid2'
 import { sql } from 'drizzle-orm'
-import { foreignKey, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
 import { resident, user } from './schema'
 
 /**
@@ -119,5 +128,70 @@ export const notificationDelivery = pgTable(
       table.list.asc().nullsLast(),
       table.periodKey.asc().nullsLast(),
     ),
+  ],
+)
+
+/**
+ * A presentation given to one person by link. The id IS the credential (an
+ * unguessable cuid2 in the address): a presentation holds no personal data,
+ * and an owner has to be able to copy the same link again later.
+ *
+ * Opening it counts here and nowhere else: how often and when last. No
+ * address, no device, no reading time.
+ */
+export const presentationLink = pgTable(
+  'PresentationLink',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** Id of a presentation in `lib/config/presentations.ts`. */
+    presentation: text().notNull(),
+    /** Who it is for, as the sender wrote it. Shown on the first page. */
+    recipient: text().notNull(),
+    createdById: text(),
+    isSimulated: boolean().default(false).notNull(),
+    revokedAt: timestamp({ precision: 3, mode: 'date' }),
+    openedCount: integer().default(0).notNull(),
+    lastOpenedAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    index('PresentationLink_createdAt_idx').using('btree', table.createdAt.desc().nullsLast()),
+    foreignKey({
+      columns: [table.createdById],
+      foreignColumns: [user.id],
+      name: 'PresentationLink_createdById_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)
+
+/** A question somebody asked from their presentation. Answered in the back office. */
+export const presentationQuestion = pgTable(
+  'PresentationQuestion',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    linkId: text().notNull(),
+    body: text().notNull(),
+    /** Where the answer goes; null when the person left none. */
+    email: text(),
+    doneAt: timestamp({ precision: 3, mode: 'date' }),
+    reply: text(),
+    repliedAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    index('PresentationQuestion_linkId_idx').using('btree', table.linkId.asc().nullsLast()),
+    foreignKey({
+      columns: [table.linkId],
+      foreignColumns: [presentationLink.id],
+      name: 'PresentationQuestion_linkId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
   ],
 )

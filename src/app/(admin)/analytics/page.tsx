@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { db, resident, housingUnit, placement, incident, satisfactionCheckIn } from '@/lib/db'
 import { eq, ne, and, inArray, gte, desc } from 'drizzle-orm'
-import Link from 'next/link'
+import { Download } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Statistiken' }
 import {
@@ -15,6 +15,9 @@ import {
 import { daysSinceCeil, getDateDaysAgo } from '@/lib/utils'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
+import { PageHeader, PageShell } from '@/components/ui/Page'
+import { StatCard, StatStrip } from '@/components/ui/Card'
+import { SheetLink } from '@/components/ui/Sheet'
 import { PeriodSelector } from '@/components/ui/PeriodSelector'
 import { SatisfactionChart } from '@/components/analytics/SatisfactionChart'
 import { ConflictAnalysisSection } from '@/components/analytics/ConflictAnalysisSection'
@@ -292,91 +295,81 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     .slice(0, DISPLAY_LIMITS.problemUnits)
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{PAGE_TITLES.analytics}</h1>
-          <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsPageSubtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href="/api/export/satisfaction"
-            className="min-h-[44px] rounded-lg border border-ui-border bg-ui-surface px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle inline-flex items-center"
-          >
-            {FORM_LABELS.export}
-          </a>
-          <PeriodSelector currentDays={days} />
-        </div>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={PAGE_TITLES.analytics}
+        description={DASHBOARD_LABELS.analyticsPageSubtitle}
+        actions={
+          <>
+            <PeriodSelector currentDays={days} />
+            <a href="/api/export/satisfaction" className="btn-ghost">
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {FORM_LABELS.export}
+            </a>
+          </>
+        }
+      />
+
+      {canReadHousing ? (
+        <StatStrip>
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsOccupancyRate}
+            value={`${occupancyRate}%`}
+            subtitle={DASHBOARD_LABELS.analyticsBedSubtitle(occupiedBeds, totalBeds)}
+          />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsOverdueCheckIns}
+            value={overdueCheckIns.length}
+            subtitle={DASHBOARD_LABELS.analyticsActiveSuffix(placements.length)}
+            href="/placements?status=active&overdue=1"
+          />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsConflictsTitle(days)}
+            value={recentIncidents.length}
+            subtitle={DASHBOARD_LABELS.analyticsUnresolved(unresolvedIncidents.length)}
+            href="/incidents?category=INTERPERSONAL"
+          />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsConflictEnded}
+            value={`${conflictRate}%`}
+            subtitle={DASHBOARD_LABELS.analyticsEndingSubtitle(
+              conflictEnds,
+              endedPlacements.length,
+            )}
+          />
+        </StatStrip>
+      ) : null}
 
       {/* Mission KPIs — pilot brands only (@see BrandFeatures.pilotMeasurement),
           and housing readers only. These four ARE the housing numbers; a role
           that may not open /housing has no business reading its occupancy. */}
       {missionKPIs && canReadHousing && (
-        <div className="mb-6 sm:mb-8">
-          <MissionKPISection kpis={missionKPIs} baseline={systemConfig} />
-        </div>
+        <MissionKPISection kpis={missionKPIs} baseline={systemConfig} />
       )}
 
       {/* Per-domain KPIs. Housing is absent on purpose — MissionKPISection
           above already owns those four numbers, and a second rendering would
           be a second definition of them. */}
       {jobKpis && (
-        <div className="mb-6 sm:mb-8">
-          <RoleKPISection
-            title={ROLE_KPI_LABELS.jobTitle}
-            defs={JOB_KPI_DEFS}
-            values={jobKpis}
-            scopeNote={seesAllDomains ? ROLE_KPI_LABELS.scopeAll : ROLE_KPI_LABELS.scopeOwn}
-            showLaggingTargets
-          />
-        </div>
+        <RoleKPISection
+          title={ROLE_KPI_LABELS.jobTitle}
+          defs={JOB_KPI_DEFS}
+          values={jobKpis}
+          scopeNote={seesAllDomains ? ROLE_KPI_LABELS.scopeAll : ROLE_KPI_LABELS.scopeOwn}
+          showLaggingTargets
+        />
       )}
       {volunteeringKpis && (
-        <div className="mb-6 sm:mb-8">
-          <RoleKPISection
-            title={ROLE_KPI_LABELS.volunteeringTitle}
-            defs={VOLUNTEERING_KPI_DEFS}
-            values={volunteeringKpis}
-            scopeNote={seesAllDomains ? ROLE_KPI_LABELS.scopeAll : ROLE_KPI_LABELS.scopeOwn}
-          />
-        </div>
+        <RoleKPISection
+          title={ROLE_KPI_LABELS.volunteeringTitle}
+          defs={VOLUNTEERING_KPI_DEFS}
+          values={volunteeringKpis}
+          scopeNote={seesAllDomains ? ROLE_KPI_LABELS.scopeAll : ROLE_KPI_LABELS.scopeOwn}
+        />
       )}
 
       {canReadHousing && (
         <>
-          {/* Key Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-            <MetricCard
-              label={DASHBOARD_LABELS.analyticsOccupancyRate}
-              value={`${occupancyRate}%`}
-              subtitle={DASHBOARD_LABELS.analyticsBedSubtitle(occupiedBeds, totalBeds)}
-            />
-            <MetricCard
-              label={DASHBOARD_LABELS.analyticsOverdueCheckIns}
-              value={overdueCheckIns.length}
-              subtitle={DASHBOARD_LABELS.analyticsActiveSuffix(placements.length)}
-              href="/placements?status=active&overdue=1"
-              highlight={overdueCheckIns.length > 0}
-            />
-            <MetricCard
-              label={DASHBOARD_LABELS.analyticsConflictsTitle(days)}
-              value={recentIncidents.length}
-              subtitle={DASHBOARD_LABELS.analyticsUnresolved(unresolvedIncidents.length)}
-              href="/incidents?category=INTERPERSONAL"
-              highlight={unresolvedIncidents.length > 0}
-            />
-            <MetricCard
-              label={DASHBOARD_LABELS.analyticsConflictEnded}
-              value={`${conflictRate}%`}
-              subtitle={DASHBOARD_LABELS.analyticsEndingSubtitle(
-                conflictEnds,
-                endedPlacements.length,
-              )}
-              highlight={conflictRate > 20}
-            />
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Satisfaction Chart */}
             <SatisfactionChart
@@ -389,35 +382,25 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
             {/* Conflict Hotspots */}
             <div className="card">
-              <h2 className="text-lg font-semibold text-ui-text mb-4">
+              <h2 className="mb-4 text-lg font-semibold text-ui-text">
                 {DASHBOARD_LABELS.analyticsHotspotTitle(days)}
               </h2>
               {hotspotUnits.length === 0 ? (
-                <div className="text-center py-8">
-                  <span className="text-3xl mb-2 block" aria-hidden="true">
-                    ✓
-                  </span>
-                  <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsNoHotspots}</p>
-                </div>
+                <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsNoHotspots}</p>
               ) : (
-                <div className="space-y-3">
+                <div className="-mx-5 -mb-5 divide-y divide-ui-border">
                   {hotspotUnits.map(({ unit, count }) => (
-                    <Link
+                    <SheetLink
                       key={unit.id}
                       href={`/housing/${unit.id}`}
-                      className="flex items-center justify-between p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle transition-colors"
-                    >
-                      <div>
-                        <p className="font-medium text-ui-text">{unit.code}</p>
-                        <p className="text-sm text-ui-muted">{unit.address}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-status-warning-text">{count}</p>
-                        <p className="text-xs text-ui-muted">
-                          {DASHBOARD_LABELS.analyticsConflictCountLabel}
-                        </p>
-                      </div>
-                    </Link>
+                      title={unit.code}
+                      detail={unit.address}
+                      trailing={
+                        <span className="text-sm tabular-nums text-ui-text">
+                          {count} {DASHBOARD_LABELS.analyticsConflictCountLabel}
+                        </span>
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -425,13 +408,11 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
             {/* Conflict Types */}
             <div className="card">
-              <h2 className="text-lg font-semibold text-ui-text mb-4">
+              <h2 className="mb-4 text-lg font-semibold text-ui-text">
                 {DASHBOARD_LABELS.analyticsConflictTypesTitle(days)}
               </h2>
               {topIncidentTypes.length === 0 ? (
-                <p className="text-ui-muted text-center py-8">
-                  {DASHBOARD_LABELS.analyticsNoConflictTypes}
-                </p>
+                <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsNoConflictTypes}</p>
               ) : (
                 <div className="space-y-3">
                   {topIncidentTypes.map(([type, count]) => (
@@ -460,13 +441,11 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
             {/* Placement End Reasons */}
             <div className="card">
-              <h2 className="text-lg font-semibold text-ui-text mb-4">
+              <h2 className="mb-4 text-lg font-semibold text-ui-text">
                 {DASHBOARD_LABELS.analyticsEndReasonsTitle}
               </h2>
               {endedPlacements.length === 0 ? (
-                <p className="text-ui-muted text-center py-8">
-                  {DASHBOARD_LABELS.analyticsNoEndedPlacements}
-                </p>
+                <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsNoEndedPlacements}</p>
               ) : (
                 <div className="space-y-3">
                   {Object.entries(endsByReason)
@@ -484,13 +463,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
                           </div>
                           <div className="meter-lg">
                             <div
-                              className={`meter-fill ${
-                                reason === 'CONFLICT'
-                                  ? 'bg-status-error'
-                                  : reason === 'NATURAL'
-                                    ? 'bg-status-success'
-                                    : 'bg-status-warning'
-                              }`}
+                              className="meter-fill"
                               style={{
                                 width: `${(count / endedPlacements.length) * 100}%`,
                               }}
@@ -516,58 +489,18 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           )}
 
           {/* Algorithm Accuracy */}
-          <div className="mt-6 sm:mt-8">
-            <AlgorithmAccuracySection report={algorithmAccuracy} />
-          </div>
+          <AlgorithmAccuracySection report={algorithmAccuracy} />
 
           {/* Besonderer Unterbringungsbedarf — aggregate only, no one is named, so
           it sits at the page's own `dashboard:read` like the other summaries.
           @see lib/vulnerability/ for why this is derived and never stored. */}
-          <div className="mt-6 sm:mt-8">
-            <VulnerabilitySection summary={vulnerability} />
-          </div>
+          <VulnerabilitySection summary={vulnerability} />
         </>
       )}
 
       {/* Recent Placements — identified resident + satisfaction data, so this
           follows the same boundary as /placements rather than dashboard:read. */}
       {canReadPlacements && <RecentPlacementsTable placements={recentPlacements} />}
-    </div>
+    </PageShell>
   )
-}
-
-function MetricCard({
-  label,
-  value,
-  subtitle,
-  href,
-  highlight = false,
-}: {
-  label: string
-  value: string | number
-  subtitle?: string
-  href?: string
-  highlight?: boolean
-}) {
-  const content = (
-    <div className={href ? 'card-hover' : 'card'}>
-      <p className="text-sm text-ui-muted">{label}</p>
-      <p
-        className={`text-3xl font-bold mt-1 ${highlight ? 'text-status-warning-text' : 'text-ui-text'}`}
-      >
-        {value}
-      </p>
-      {subtitle && (
-        <p className={`text-sm mt-2 ${highlight ? 'text-status-warning-text' : 'text-ui-muted'}`}>
-          {subtitle}
-        </p>
-      )}
-    </div>
-  )
-
-  if (href) {
-    return <Link href={href}>{content}</Link>
-  }
-
-  return content
 }

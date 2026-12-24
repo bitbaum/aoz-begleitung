@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { transferPlacement } from '@/lib/actions'
 import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import { SubmitButton } from '@/components/ui'
-import { SPOT_TYPE_LABELS, SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
+import { SPOT_TYPE_LABELS } from '@/lib/config/placement-spots'
 import {
   END_REASON_LABELS,
   END_REASON_DESCRIPTIONS,
@@ -70,9 +70,9 @@ export function TransferForm({
       {/* Moving with flatmates, or into a unit not yet in the system. */}
       <Link
         href={`/transfer-requests/complete?placement=${placementId}`}
-        className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+        className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
       >
-        {COMPLETE_TRANSFER_LABELS.fromPlacement} →
+        {COMPLETE_TRANSFER_LABELS.fromPlacement}
       </Link>
 
       {eligibleUnits.length === 0 && (
@@ -102,8 +102,8 @@ export function TransferForm({
           </option>
           {spotsForSelectedUnit.map((spot) => (
             <option key={spot.id} value={spot.id}>
-              {SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]} {spot.label || spot.code}{' '}
-              ({SPOT_TYPE_LABELS[spot.type as keyof typeof SPOT_TYPE_LABELS]})
+              {spot.label || spot.code} (
+              {SPOT_TYPE_LABELS[spot.type as keyof typeof SPOT_TYPE_LABELS]})
             </option>
           ))}
         </select>

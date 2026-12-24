@@ -72,7 +72,7 @@ export async function ChoreTurnsBoard({
             return (
               <li
                 key={round.id}
-                className={`p-3 rounded-lg ${mine ? 'bg-brand-primary/8 border border-brand-primary/30' : 'bg-ui-subtle'}`}
+                className={`p-3 rounded-lg ${mine ? 'bg-action/8 border border-action/30' : 'bg-ui-subtle'}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <Link

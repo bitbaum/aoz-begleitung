@@ -140,6 +140,19 @@
         }
       ]
     },
+    "back-office": {
+      "package": "@bitbaum/adminkit",
+      "bindings": [
+        {
+          "file": "src/lib/office/office.ts",
+          "symbols": ["defineBackOffice"]
+        },
+        {
+          "file": "src/lib/office/usage.ts",
+          "symbols": ["usageReport"]
+        }
+      ]
+    },
     "messages": {
       "package": "threadkit",
       "bindings": [

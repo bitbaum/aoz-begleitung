@@ -1,0 +1,100 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { Eye, X } from 'lucide-react'
+import { PRESENTER_ROLES } from '@/lib/simulation/presenter'
+import type { PersonaSide } from '@/lib/simulation/personas'
+import { BRAND } from '@/lib/config/brand'
+
+/**
+ * The strip above every /demo session: one tap between the two sides.
+ *
+ * NOT part of the product, and it looks like it: inverted, above the shell,
+ * absent for every real account (both layouts render it for a simulated
+ * session only). It always says the data is invented, so a screenshot of a
+ * demo screen can never pass for a real person's file.
+ *
+ * Plain forms: switching is a full navigation on purpose, because every
+ * server component on the page was rendered for somebody else. German in
+ * every language of the portal — it speaks to the presenter, not the client.
+ */
+export function PresenterBar({ side, role }: { side: PersonaSide; role?: string }) {
+  const pathname = usePathname()
+  const sides = [
+    { id: 'staff', label: 'Team' },
+    { id: 'resident', label: BRAND.clientTerm },
+  ] as const
+
+  return (
+    <div
+      data-testid="demo-banner"
+      data-presenter
+      lang="de"
+      dir="ltr"
+      className="sticky top-0 z-[45] flex h-[var(--presenter-height)] items-center gap-2 bg-ui-text px-3 text-sm text-ui-inverse sm:gap-3 sm:px-5"
+    >
+      <p className="flex min-w-0 items-center gap-2 text-xs sm:text-sm" role="status">
+        <Eye className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
+        <span className="font-semibold">Demo</span>
+        <span className="hidden truncate opacity-75 md:inline">Alle Personen sind erfunden</span>
+        <span className="sr-only md:hidden">Alle Personen sind erfunden</span>
+      </p>
+
+      <form
+        action="/api/demo/sign-in"
+        method="POST"
+        role="group"
+        aria-label="Ansicht"
+        className="ms-auto flex rounded-full bg-ui-inverse/15 p-0.5"
+      >
+        <input type="hidden" name="from" value={pathname} />
+        {sides.map(({ id, label }) => {
+          const current = id === side
+          return (
+            <button
+              key={id}
+              type={current ? 'button' : 'submit'}
+              name="side"
+              value={id}
+              aria-pressed={current}
+              className={`min-h-[44px] rounded-full px-3 font-medium transition-colors sm:min-h-[36px] sm:px-4 ${
+                current ? 'bg-ui-inverse text-ui-text' : 'hover:bg-ui-inverse/15'
+              }`}
+            >
+              {label}
+            </button>
+          )
+        })}
+      </form>
+
+      {side === 'staff' && (
+        <form action="/api/demo/sign-in" method="POST" className="min-w-0">
+          <input type="hidden" name="from" value={pathname} />
+          <select
+            name="persona"
+            aria-label="Rolle"
+            value={role ?? ''}
+            onChange={(event) => event.currentTarget.form?.requestSubmit()}
+            className="min-h-[44px] w-full max-w-[7.5rem] truncate rounded-full border-0 bg-ui-inverse/15 px-3 text-sm font-medium text-ui-inverse sm:min-h-[36px] sm:max-w-none"
+          >
+            {PRESENTER_ROLES.map(({ key, label }) => (
+              <option key={key} value={key} className="bg-ui-elevated text-ui-text">
+                {label}
+              </option>
+            ))}
+          </select>
+        </form>
+      )}
+
+      <form action="/api/demo/sign-out" method="POST" className="flex">
+        <button
+          type="submit"
+          aria-label="Demo beenden"
+          className="inline-flex min-h-[44px] min-w-[36px] items-center justify-center rounded-full hover:bg-ui-inverse/15"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </form>
+    </div>
+  )
+}

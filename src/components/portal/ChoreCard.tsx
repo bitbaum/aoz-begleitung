@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import {
   TASK_CATEGORY_ICONS,
@@ -37,7 +38,7 @@ interface ChoreCardProps {
 export function ChoreCard({ task, onQuickComplete, isCompleting, viewerId }: ChoreCardProps) {
   const t = useT()
   const locale = useLocale()
-  const icon = TASK_CATEGORY_ICONS[task.category] || '📋'
+  const icon = TASK_CATEGORY_ICONS[task.category] || 'clipboard'
   const statusColor = TASK_STATUS_COLORS[task.currentStatus] || TASK_STATUS_COLORS.IDLE
   const statusLabel = choreStatusLabel(t, task.currentStatus)
   const lastCompletion = task.completions[0]
@@ -49,12 +50,12 @@ export function ChoreCard({ task, onQuickComplete, isCompleting, viewerId }: Cho
       {/* Icon + Content. Only the title row is the link to the task, so the
           name below can link to the person who did it. */}
       <div className="flex items-start gap-3 flex-1 min-w-0">
-        <span className="text-2xl shrink-0" aria-hidden="true">
-          {icon}
+        <span className="icon-container shrink-0" aria-hidden="true">
+          <Glyph name={icon} className="h-5 w-5" />
         </span>
         <div className="flex-1 min-w-0">
           <Link href={`/portal/chores/${task.id}`} className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-semibold text-ui-text truncate hover:underline">{task.title}</h3>
+            <h3 className="font-semibold text-ui-text hover:underline">{task.title}</h3>
             {task.currentStatus !== 'IDLE' && (
               <span className={`chip ${statusColor}`}>{statusLabel}</span>
             )}
@@ -94,7 +95,7 @@ export function ChoreCard({ task, onQuickComplete, isCompleting, viewerId }: Cho
         (needsDecision ? (
           <Link
             href={`/portal/chores/${task.id}`}
-            className="min-h-[44px] px-3 py-2 bg-status-warning/10 text-status-warning-text hover:bg-status-warning/15 rounded-lg text-sm font-medium transition-colors flex items-center"
+            className="btn-soft shrink-0"
             title={t('chores.openTaskAction')}
           >
             {t('chores.details')}
@@ -103,7 +104,7 @@ export function ChoreCard({ task, onQuickComplete, isCompleting, viewerId }: Cho
           <button
             onClick={() => onQuickComplete(task.id)}
             disabled={isCompleting}
-            className="min-h-[44px] px-3 py-2 bg-status-success/10 text-status-success-text hover:bg-status-success/15 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
+            className="btn-soft shrink-0"
             title={t('chores.markDoneDirectly')}
           >
             {isCompleting ? '...' : t('chores.done')}

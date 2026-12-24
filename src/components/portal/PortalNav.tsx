@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, LogOut, User } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { NAV_ICONS, portalAccountItems } from '@/lib/config/navigation'
 import { BRAND } from '@/lib/config/brand'
@@ -19,34 +19,48 @@ interface PortalNavProps {
   viewAccess?: ViewSwitcherAccess
 }
 
-/**
- * Portal header: brand, language, account.
- *
- * Destinations live in the left sidebar (desktop) and the tab bar (phone).
- * This bar is identity — who you are, which language you read, how you leave.
- */
-export function PortalNav({ viewAccess }: PortalNavProps) {
+/** The portal's own name, linking home. In the phone bar and atop the rail. */
+export function PortalTitle() {
   const t = useT()
-
   return (
-    <div className="flex items-center justify-between gap-3 w-full">
-      <Link
-        href="/portal"
-        className="inline-flex min-h-[44px] items-center text-base font-semibold tracking-tight text-brand-primary transition-opacity hover:opacity-70 sm:text-lg shrink-0"
-      >
-        {t(BRAND.portalTitleKey)}
-      </Link>
+    <Link
+      href="/portal"
+      className="tap-target min-w-0 truncate text-lg font-semibold tracking-heading text-ui-text transition-opacity hover:opacity-70"
+    >
+      {t(BRAND.portalTitleKey)}
+    </Link>
+  )
+}
 
-      <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+/**
+ * Who you are, which language you read, how you leave. Destinations are the
+ * tab bar's (phone) and the rail's (desktop) business, never this one's.
+ */
+export function PortalNav({
+  viewAccess,
+  placement = 'topbar',
+}: PortalNavProps & { placement?: 'topbar' | 'rail' }) {
+  const t = useT()
+  return (
+    <div className={`flex items-center gap-1 ${placement === 'rail' ? 'justify-between' : ''}`}>
+      <AccountMenu viewAccess={viewAccess} label={t('nav.accountMenu')} placement={placement} />
+      <div className="flex items-center">
         <LanguageSwitcher variant="compact" />
         <ThemeToggle />
-        <AccountMenu viewAccess={viewAccess} label={t('nav.accountMenu')} />
       </div>
     </div>
   )
 }
 
-function AccountMenu({ viewAccess, label }: { viewAccess?: ViewSwitcherAccess; label: string }) {
+function AccountMenu({
+  viewAccess,
+  label,
+  placement,
+}: {
+  viewAccess?: ViewSwitcherAccess
+  label: string
+  placement: 'topbar' | 'rail'
+}) {
   const t = useT()
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -58,18 +72,23 @@ function AccountMenu({ viewAccess, label }: { viewAccess?: ViewSwitcherAccess; l
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-ui-subtle transition-colors min-h-[44px]"
+        className="flex min-h-[44px] items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-action-soft/70"
         aria-label={label}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <User className="w-5 h-5 text-ui-muted" aria-hidden="true" />
-        <span className="hidden sm:inline text-sm text-ui-muted">{label}</span>
-        <ChevronDown className="w-4 h-4 text-ui-muted" aria-hidden="true" />
+        <span className="avatar-sm">
+          <User className="h-4 w-4" aria-hidden="true" />
+        </span>
+        {placement === 'rail' && <span className="text-sm font-medium">{label}</span>}
       </button>
 
       {isOpen && (
-        <div className="absolute end-0 mt-2 w-64 max-w-[calc(100vw-1rem)] overlay-panel py-1 z-50">
+        <div
+          className={`absolute z-50 w-64 max-w-[calc(100vw-1rem)] overlay-panel py-1 ${
+            placement === 'rail' ? 'bottom-full start-0 mb-2' : 'end-0 mt-2'
+          }`}
+        >
           {viewAccess && (
             <ViewSwitcher
               access={viewAccess}

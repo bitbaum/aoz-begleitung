@@ -51,7 +51,7 @@ export function IntegrationTab() {
             const style = STATUS_STYLE[principle.status]
             const Icon = style.icon
             return (
-              <li key={principle.id} className="rounded-lg border border-ui-border p-4">
+              <li key={principle.id} className="tile p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h4 className="font-medium text-ui-text">{principle.title}</h4>
                   <span className="flex shrink-0 items-center gap-1 text-2xs text-ui-muted">

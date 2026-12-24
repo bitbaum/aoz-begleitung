@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
@@ -13,7 +14,7 @@ import { residentName } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
 import { inViewerWorld } from '@/lib/simulation/world'
 
-export const metadata: Metadata = { title: 'Klient*in bearbeiten' }
+export const metadata: Metadata = { title: `${BRAND.clientTerm} bearbeiten` }
 
 export const dynamic = 'force-dynamic'
 
@@ -41,7 +42,7 @@ export default async function EditResidentPage({ params }: Props) {
           title={RESIDENT_EDIT_LABELS.title(residentName(resident))}
           description={RESIDENT_EDIT_LABELS.subtitle}
           backHref={`/residents/${id}`}
-          backLabel={RESIDENT_EDIT_LABELS.backLink.replace(/^← /, '')}
+          backLabel={RESIDENT_EDIT_LABELS.backLink}
         />
       </div>
 
@@ -96,14 +97,9 @@ export default async function EditResidentPage({ params }: Props) {
         />
 
         {/* Actions */}
-        <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 z-20">
-          <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
-            {RESIDENT_EDIT_LABELS.submit}
-          </SubmitButton>
-          <Link
-            href={`/residents/${id}`}
-            className="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center"
-          >
+        <div className="save-bar flex flex-wrap items-center gap-3">
+          <SubmitButton className="btn-primary">{RESIDENT_EDIT_LABELS.submit}</SubmitButton>
+          <Link href={`/residents/${id}`} className="btn-ghost">
             {RESIDENT_EDIT_LABELS.cancel}
           </Link>
         </div>

@@ -93,8 +93,8 @@ describe('the two labels that were wrong on production', () => {
   })
 
   it('says "3 Vorfälle", not "3 Vorfallfälle"', () => {
-    expect(CLIENT_BOARD_LABELS.incidentCount(1)).toBe('1 Vorfall (30T)')
-    expect(CLIENT_BOARD_LABELS.incidentCount(3)).toBe('3 Vorfälle (30T)')
+    expect(CLIENT_BOARD_LABELS.incidentCount(1)).toBe('1 Vorfall')
+    expect(CLIENT_BOARD_LABELS.incidentCount(3)).toBe('3 Vorfälle')
   })
 
   it('keeps the umlaut the stem change requires', () => {

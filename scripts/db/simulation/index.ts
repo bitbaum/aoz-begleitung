@@ -8,6 +8,7 @@
  * `onConflictDoNothing` so re-runs change nothing. Streams that were written
  * against their own context are adapted here, without changing their rules.
  */
+import { officeResetSteps, simulateOffice } from './office'
 import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import { boardResetSteps, simulateBoard } from './board'
 import { careerResetSteps, simulateCareerInWorld } from './career'
@@ -86,6 +87,7 @@ export const SIMULATION_MODULES: SimulationModule[] = [
     },
   },
   { name: 'marketplace', run: simulateMarketplace },
+  { name: 'office', run: simulateOffice },
   {
     // Standing tasks with fair turns: rhythms, rounds, one person away, one swap.
     name: 'chores',
@@ -114,6 +116,7 @@ export const SIMULATION_STREAM_RESETS: {
   { name: 'community', steps: communityResetSteps },
   { name: 'platform', steps: platformResetSteps },
   { name: 'chores', steps: choresResetSteps },
+  { name: 'office', steps: officeResetSteps },
 ]
 
 /**

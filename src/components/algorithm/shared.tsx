@@ -102,24 +102,6 @@ export function EvidenceStrengthBar({ strength }: { strength: EvidenceStrength }
   )
 }
 
-export function FactStat({
-  icon,
-  value,
-  label,
-}: {
-  icon: React.ReactNode
-  value: string
-  label: string
-}) {
-  return (
-    <div className="bg-ui-inverse/10 rounded-lg p-4">
-      <div className="flex items-center gap-2 text-ui-inverse/70 mb-1">{icon}</div>
-      <div className="text-2xl md:text-3xl font-bold">{value}</div>
-      <div className="text-sm text-ui-inverse/80">{label}</div>
-    </div>
-  )
-}
-
 export function ProcessStep({
   number,
   title,
@@ -132,47 +114,14 @@ export function ProcessStep({
   icon: React.ReactNode
 }) {
   return (
-    <div className="text-center">
-      <div className="icon-container-lg mb-4 bg-brand-primary/10 text-brand-primary ring-0">
-        {icon}
+    <div className="flex gap-3 sm:flex-col">
+      <div className="mt-0.5 shrink-0 text-action">{icon}</div>
+      <div>
+        <h3 className="font-medium text-ui-text">
+          {number}. {title}
+        </h3>
+        <p className="text-sm text-ui-muted">{description}</p>
       </div>
-      <div className="flex items-center justify-center gap-2 mb-2">
-        <span className="avatar-sm h-6 w-6 text-2xs">{number}</span>
-        <h3 className="font-semibold text-ui-text">{title}</h3>
-      </div>
-      <p className="text-sm text-ui-muted">{description}</p>
-    </div>
-  )
-}
-
-export function DimensionCard({
-  name,
-  weight,
-  color,
-  description,
-  factorCount,
-}: {
-  name: string
-  weight: number
-  color: 'purple' | 'blue' | 'green' | 'orange'
-  description: string
-  factorCount: number
-}) {
-  const colorClasses = {
-    purple: 'bg-brand-secondary/8 border-brand-secondary/25 text-brand-secondary',
-    blue: 'bg-status-info/8 border-status-info/25 text-status-info-text',
-    green: 'bg-status-success/10 border-status-success/25 text-status-success-text',
-    orange: 'bg-status-warning/10 border-status-warning/25 text-status-warning-text',
-  }
-
-  return (
-    <div className={`rounded-lg border p-4 ${colorClasses[color]}`}>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-2xl font-bold">{weight}%</span>
-        <span className="text-xs opacity-70">{factorCount} Faktoren</span>
-      </div>
-      <h3 className="font-semibold mb-1">{name}</h3>
-      <p className="text-sm opacity-80">{description}</p>
     </div>
   )
 }
@@ -196,16 +145,8 @@ export function ScoreLevel({
     red: 'bg-score-critical',
   }
 
-  const bgClasses = {
-    green: 'bg-score-excellent/8 border-score-excellent/25',
-    emerald: 'bg-score-good/8 border-score-good/25',
-    yellow: 'bg-score-medium/8 border-score-medium/25',
-    orange: 'bg-score-low/8 border-score-low/25',
-    red: 'bg-score-critical/8 border-score-critical/25',
-  }
-
   return (
-    <div className={`rounded-lg border p-3 text-center ${bgClasses[color]}`}>
+    <div className="tile p-3">
       <div className={`w-full h-2 rounded-sm ${colorClasses[color]} mb-2`} />
       <div className="font-bold text-ui-text">{score}</div>
       <div className="text-sm font-medium text-ui-muted">{label}</div>

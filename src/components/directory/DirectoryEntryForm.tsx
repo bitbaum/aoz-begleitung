@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import { useActionState, useState } from 'react'
 import { TextBox } from '@/components/ui/TextBox'
 import { saveDirectoryEntry, type DirectoryFormState } from '@/lib/actions/directory'
@@ -135,7 +136,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
                 name="languages"
                 value={code}
                 defaultChecked={entry?.languages.includes(code) ?? false}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {COMMUNITY_LANGUAGE_ENDONYMS[code]}
             </label>
@@ -153,7 +154,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
                 name="attributes"
                 value={key}
                 defaultChecked={entry?.kind === kind && entry.attributes[key] === true}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {DIRECTORY_ATTRIBUTE_LABELS[key] ?? key}
             </label>
@@ -162,7 +163,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
       ) : null}
 
       <TextBox
-        label="Notiz für Mitarbeitende (nie für Klient*innen sichtbar)"
+        label={`Notiz für Mitarbeitende (nie für ${BRAND.clientTermPlural} sichtbar)`}
         name="staffNote"
         defaultValue={entry?.staffNote ?? ''}
         maxLength={1000}

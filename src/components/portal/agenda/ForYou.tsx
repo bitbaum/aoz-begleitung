@@ -26,7 +26,7 @@ export function ForYou({
   return (
     <section className="card space-y-3" aria-labelledby="for-you">
       <h2 id="for-you" className="flex items-center gap-2 text-lg font-semibold text-ui-text">
-        <Sparkles className="h-5 w-5 text-brand-primary" aria-hidden="true" />
+        <Sparkles className="h-5 w-5 text-action" aria-hidden="true" />
         {t('match.title')}
       </h2>
       {suggestions.length === 0 ? (
@@ -35,7 +35,7 @@ export function ForYou({
         <ul className="space-y-2">
           {suggestions.map((suggestion) => (
             <li key={`${suggestion.kind}-${suggestion.id}`} className="text-sm">
-              <span className="font-medium text-ui-text">{suggestion.title}</span>
+              <bdi className="font-medium text-ui-text">{suggestion.title}</bdi>
               {suggestion.startsAt ? (
                 <span className="numeric text-ui-muted">
                   {' · '}
@@ -52,7 +52,7 @@ export function ForYou({
       )}
 
       <details>
-        <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-brand-primary">
+        <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-action">
           {t('match.interestsTitle')}
         </summary>
         <form action={saveInterests} className="mt-2 space-y-3">

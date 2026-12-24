@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { asc, eq } from 'drizzle-orm'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
@@ -152,7 +151,7 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
                   <p className="font-medium text-ui-text">
                     {entry.name}
                     {!entry.active ? (
-                      <span className="badge badge-inactive ms-2">Archiviert</span>
+                      <span className="badge badge-ended ms-2">Archiviert</span>
                     ) : null}
                   </p>
                   <p className="text-xs text-ui-muted">

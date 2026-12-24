@@ -125,7 +125,7 @@ export function CvAssist({
           <TextBox label={c('ai.pasteLabel')} value={text} onValueChange={setText} rows={5} />
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-primary"
             disabled={busy || text.trim().length === 0}
             onClick={() => ask({ text })}
           >
@@ -139,7 +139,7 @@ export function CvAssist({
                   <li key={file.id}>
                     <button
                       type="button"
-                      className="text-sm text-brand-primary underline disabled:opacity-50"
+                      className="text-sm text-action underline disabled:opacity-50"
                       disabled={busy}
                       onClick={() => ask({ documentId: file.id })}
                     >
@@ -281,7 +281,7 @@ function Pick({
 }) {
   return (
     <li>
-      <label className="flex items-start gap-3 rounded-lg border border-ui-border p-3">
+      <label className="flex items-start gap-3 tile p-3">
         <input type="checkbox" className="mt-1" checked={checked} onChange={onChange} />
         <span className="min-w-0">
           <span className="block text-sm font-medium text-ui-text">{title}</span>

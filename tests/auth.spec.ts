@@ -66,7 +66,7 @@ test.describe('Authentication flow', () => {
     await page.locator('button[type="submit"]').click()
 
     // Should show error message
-    await expect(page.locator('[role="alert"]')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('form [role="alert"]')).toBeVisible({ timeout: 10000 })
   })
 
   test('shows success and redirects on valid staff login', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('Authentication flow', () => {
     await page.locator('#password').fill('definitely-wrong')
     await page.locator('button[type="submit"]').click()
 
-    await expect(page.locator('[role="alert"]')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('form [role="alert"]')).toBeVisible({ timeout: 10000 })
   })
 
   test('register page renders the claim-your-code form', async ({ page }) => {

@@ -77,7 +77,7 @@ export default async function PortalReportsPage() {
         backHref="/portal"
         backLabel={t('action.back')}
         actions={
-          <Link href="/portal/report" className="btn-secondary">
+          <Link href="/portal/report" className="btn-primary">
             {t('dashboard.newReport')}
           </Link>
         }
@@ -87,7 +87,7 @@ export default async function PortalReportsPage() {
         <EmptyState
           title={t('reports.empty')}
           action={
-            <Link href="/portal/report" className="btn-secondary">
+            <Link href="/portal/report" className="btn-primary">
               {t('reports.emptyAction')}
             </Link>
           }

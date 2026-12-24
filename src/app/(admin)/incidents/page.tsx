@@ -1,9 +1,11 @@
+import { SheetLink } from '@/components/ui/Sheet'
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 // `incident` is aliased: the row-mapping callbacks below use the same name.
 import { db, incident as incidentTable } from '@/lib/db'
 import { eq, and, isNull, isNotNull, desc, count, sql } from 'drizzle-orm'
 import Link from 'next/link'
-import { AlertTriangle, Home, Megaphone, User, Clock, Timer } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import {
   INCIDENT_TYPE_LABELS,
   INCIDENT_CATEGORY_LABELS,
@@ -16,8 +18,8 @@ import {
 } from '@/lib/constants'
 
 export const metadata: Metadata = { title: 'Vorfälle' }
-import { getSeverityBorderClass, getSeverityDotClass, formatRelativeDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { formatRelativeDate } from '@/lib/utils'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
@@ -232,10 +234,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           actions={
             <>
               {canExport && (
-                <a
-                  href="/api/export/incidents"
-                  className="min-h-[44px] rounded-md border border-ui-border-strong bg-ui-surface px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle inline-flex items-center"
-                >
+                <a href="/api/export/incidents" className="btn-ghost">
                   {INCIDENT_PAGE_LABELS.export}
                 </a>
               )}
@@ -270,25 +269,27 @@ export default async function IncidentsListPage({ searchParams }: Props) {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard
-          label={UI_LABELS.open}
-          value={stats.open}
-          trend={stats.open > 0 ? 'warning' : 'neutral'}
-          // The way BACK is now explicit. This used to point at bare
-          // `/incidents` to mean "show everything", which worked only while
-          // bare meant 'all'. With open as the default it would have been a
-          // link to the page you are already on — a toggle that visibly does
-          // nothing.
-          href={statusFilter === 'open' ? statusHref('all') : statusHref('open')}
-        />
-        <StatCard
-          label={INCIDENT_SEVERITY_LABELS.CRITICAL}
-          value={stats.critical}
-          trend={stats.critical > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL} value={stats.interpersonal} />
-        <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard
+            label={UI_LABELS.open}
+            value={stats.open}
+            trend={stats.open > 0 ? 'warning' : 'neutral'}
+            // The way BACK is now explicit. This used to point at bare
+            // `/incidents` to mean "show everything", which worked only while
+            // bare meant 'all'. With open as the default it would have been a
+            // link to the page you are already on — a toggle that visibly does
+            // nothing.
+            href={statusFilter === 'open' ? statusHref('all') : statusHref('open')}
+          />
+          <StatCard
+            label={INCIDENT_SEVERITY_LABELS.CRITICAL}
+            value={stats.critical}
+            trend={stats.critical > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL} value={stats.interpersonal} />
+          <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />
+        </StatStrip>
       </div>
 
       <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />
@@ -322,7 +323,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="sheet">
           {incidents.map((incident) => (
             <IncidentRow key={incident.id} incident={incident} />
           ))}
@@ -350,97 +351,44 @@ interface IncidentRowData {
 }
 
 function IncidentRow({ incident }: { incident: IncidentRowData }) {
-  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || '💬'
+  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || 'message'
   const isOverdue =
     incident.nextFollowUpDate &&
     new Date(incident.nextFollowUpDate) < new Date() &&
     !incident.resolvedAt
 
+  const people = [incident.reportedBy, incident.subject].filter((p) => p !== null)
   return (
-    <Link
+    <SheetLink
       href={`/incidents/${incident.id}`}
-      className={`card p-4 border-l-4 ${getSeverityBorderClass(
-        incident.severity,
-      )} block transition-colors`}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-4 min-w-0">
-          <span
-            className="text-2xl shrink-0"
-            role="img"
-            aria-label={INCIDENT_CATEGORY_LABELS[incident.category] || 'Vorfall'}
-          >
-            {categoryIcon}
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-semibold text-ui-text">
-                {getLabel(INCIDENT_TYPE_LABELS, incident.type)}
-              </h3>
-              <span
-                className={`w-2 h-2 rounded-full ${getSeverityDotClass(incident.severity)}`}
-                title={getLabel(INCIDENT_SEVERITY_LABELS, incident.severity)}
-              />
-              {isOverdue && (
-                <span className="chip-error inline-flex items-center gap-1">
-                  <Clock className="w-3 h-3" aria-hidden="true" /> {INCIDENT_PAGE_LABELS.overdue}
-                </span>
-              )}
-              {incident._count?.followUps > 0 && (
-                <span className="text-xs text-ui-muted">
-                  {incident._count.followUps} Follow-ups
-                </span>
-              )}
-              {incident.category === 'INTERPERSONAL' &&
-                !incident.resolvedAt &&
-                !incident.mediationMinutes && (
-                  <span className="chip-info inline-flex items-center gap-1">
-                    <Timer className="w-3 h-3" aria-hidden="true" /> Mediationszeit fehlt
-                  </span>
-                )}
-            </div>
-            <p className="text-sm text-ui-muted mt-1 line-clamp-2">{incident.description}</p>
-            <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-ui-muted">
-              <span className="hover:text-brand-primary inline-flex items-center gap-1">
-                <Home className="w-3.5 h-3.5" aria-hidden="true" /> {incident.housingUnit.code}
-              </span>
-              {incident.reportedBy && (
-                <span
-                  className="hover:text-brand-primary inline-flex items-center gap-1"
-                  title={INCIDENT_PAGE_LABELS.reportedByTitle}
-                >
-                  <Megaphone className="w-3.5 h-3.5" aria-hidden="true" />{' '}
-                  {residentName(incident.reportedBy)}
-                </span>
-              )}
-              {incident.subject && (
-                <span
-                  className="hover:text-brand-primary font-medium inline-flex items-center gap-1"
-                  title={INCIDENT_PAGE_LABELS.subjectTitle}
-                >
-                  <User className="w-3.5 h-3.5" aria-hidden="true" />{' '}
-                  {residentName(incident.subject)}
-                </span>
-              )}
-              <span>{formatRelativeDate(incident.date)}</span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 shrink-0">
-          {incident.resolvedAt ? (
-            <span className="badge badge-active">{INCIDENT_RESOLVED_LABELS.resolved}</span>
-          ) : (
-            <span className="badge badge-pending">{INCIDENT_RESOLVED_LABELS.open}</span>
+      leading={<Glyph name={categoryIcon} className="h-5 w-5 shrink-0 text-action" />}
+      title={getLabel(INCIDENT_TYPE_LABELS, incident.type)}
+      detail={
+        <>
+          <span className="line-clamp-1">{incident.description}</span>
+          {[
+            incident.housingUnit.code,
+            people.map((person) => residentName(person)).join(', '),
+            formatRelativeDate(incident.date),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </>
+      }
+      trailing={
+        <span className="flex gap-1.5">
+          {(incident.severity === 'HIGH' || incident.severity === 'CRITICAL') && (
+            <span className="badge badge-alert">
+              {getLabel(INCIDENT_SEVERITY_LABELS, incident.severity)}
+            </span>
           )}
-        </div>
-      </div>
-      {incident.resolution && (
-        <div className="mt-3 pt-3 border-t border-ui-border ml-12">
-          <p className="text-sm text-ui-muted">
-            <span className="font-medium">{UI_LABELS.solution}</span> {incident.resolution}
-          </p>
-        </div>
-      )}
-    </Link>
+          {incident.resolvedAt ? (
+            <span className="badge badge-ended">{INCIDENT_RESOLVED_LABELS.resolved}</span>
+          ) : isOverdue ? (
+            <span className="badge badge-alert">{INCIDENT_PAGE_LABELS.overdue}</span>
+          ) : null}
+        </span>
+      }
+    />
   )
 }

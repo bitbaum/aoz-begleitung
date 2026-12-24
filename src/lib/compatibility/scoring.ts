@@ -15,6 +15,7 @@
  * fires only on facts that are known.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type {
   ResidentProfile,
   CompatibilityScore,
@@ -23,6 +24,7 @@ import type {
   FactorResult,
   ConflictStyle,
 } from './types'
+import { LANGUAGE_LABELS, getLabel } from '@/lib/constants'
 import { knownCleanliness, scoreCleanlinessPair } from './cleanliness'
 import {
   LIFESTYLE_SCALES,
@@ -215,7 +217,7 @@ function calculateSocialCompatibility(r1: ResidentProfile, r2: ResidentProfile):
         languageScore < 50
           ? 'Kommunikation könnte schwierig sein'
           : languageScore === 100
-            ? `Gemeinsame Sprache: ${sharedLanguages.join(', ')}`
+            ? `Gemeinsame Sprache: ${sharedLanguages.map((code) => getLabel(LANGUAGE_LABELS, code)).join(', ')}`
             : undefined,
     })
   } else factors.push(unknownFactor('language', DIMENSION_WEIGHTS.social.language))
@@ -603,7 +605,9 @@ function generateInsights(
   if (langs) {
     const sharedLanguages = langs[0].filter((l) => langs[1].includes(l))
     if (sharedLanguages.length > 0) {
-      strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
+      strengths.push(
+        `Gemeinsame Sprache: ${sharedLanguages.map((code) => getLabel(LANGUAGE_LABELS, code)).join(', ')}`,
+      )
     } else {
       concerns.push('Keine gemeinsame Sprache - Kommunikation schwierig')
       recommendations.push('Bildmaterial für Hausregeln bereitstellen')
@@ -669,7 +673,7 @@ function generateInsights(
   }
 
   if (r1.supportLevel === 'INTENSIVE' || r2.supportLevel === 'INTENSIVE') {
-    recommendations.push('Intensive Betreuung einplanen')
+    recommendations.push(`Intensive ${BRAND.careTeam} einplanen`)
   }
 
   // Chores insights

@@ -241,10 +241,10 @@ describe('MatchCard', () => {
       expect(screen.getByText('Teststrasse 1, 8000 Zuerich')).toBeInTheDocument()
     })
 
-    it('shows occupancy count', () => {
+    it('says «Leer» rather than counting to zero', () => {
       render(<MatchCard match={makeMatch()} resident={mockResident} />)
 
-      expect(screen.getByText('0/4 belegt')).toBeInTheDocument()
+      expect(screen.queryByText(/0\/4/)).not.toBeInTheDocument()
     })
 
     it('shows "Leer" label for empty units', () => {
@@ -268,20 +268,8 @@ describe('MatchCard', () => {
       expect(screen.getByText('Top Empfehlung')).toBeInTheDocument()
     })
 
-    it('shows "Top 2" for rank 2', () => {
+    it('names only the first: the order says the rest', () => {
       render(<MatchCard match={makeMatch()} resident={mockResident} rank={2} />)
-
-      expect(screen.getByText('Top 2')).toBeInTheDocument()
-    })
-
-    it('shows "Top 3" for rank 3', () => {
-      render(<MatchCard match={makeMatch()} resident={mockResident} rank={3} />)
-
-      expect(screen.getByText('Top 3')).toBeInTheDocument()
-    })
-
-    it('does not show rank badge for rank > 3', () => {
-      render(<MatchCard match={makeMatch()} resident={mockResident} rank={4} />)
 
       expect(screen.queryByText(/Top/)).not.toBeInTheDocument()
     })
@@ -357,7 +345,7 @@ describe('MatchCard', () => {
       render(<MatchCard match={matchWithRoommate} resident={mockResident} />)
 
       // RES-002 has 'DE', resident has ['DE', 'EN'] — shared language
-      expect(screen.getByText(/Gemeinsame Sprache/)).toBeInTheDocument()
+      expect(screen.getAllByText(/Gemeinsame Sprache/).length).toBeGreaterThan(0)
     })
 
     it('shows strengths from compatibility details', () => {
@@ -474,7 +462,7 @@ describe('MatchCard', () => {
 
       const concern = screen.getByText(new RegExp(PLACEMENT_CONCERN_LABELS.wheelchairRequired))
       expect(concern.className).toContain('text-status-error-text')
-      expect((container.firstChild as HTMLElement).className).toContain('border-status-error')
+      expect(container.querySelector('.badge-alert')).toHaveTextContent('Blockiert')
     })
 
     it('leaves a non-blocking concern in warning colours', () => {

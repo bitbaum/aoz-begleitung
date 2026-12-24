@@ -52,9 +52,9 @@ export default async function EditActivityPage({ params }: Props) {
         />
       </div>
 
-      <form action={updateActivity} className="card space-y-6">
+      <form action={updateActivity} className="space-y-4">
         <ActivityFormFields activity={activity} />
-        <div className="flex flex-wrap gap-3">
+        <div className="save-bar">
           <button type="submit" className="btn btn-primary">
             {ACTIVITIES_ADMIN_LABELS.save}
           </button>

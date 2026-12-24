@@ -14,6 +14,42 @@
    1. v4 defaults border/divide colour to currentColor; v3 used a light gray.
       The system hairline is ui-border, so a bare `border` keeps meaning that.
    2. v4 defaults buttons to cursor:default; v3 used pointer. */
+/* ── Operators ──────────────────────────────────────────────────────────────
+   Another operator's colours are one block for light and one for dark; every
+   component follows because it only knows the names. `muster` is the fictional
+   buyer in lib/config/operators/muster.ts. */
+:root[data-brand='muster'] {
+  --color-ui-canvas: 244 243 248;
+  --color-ui-subtle: 243 242 249;
+  --color-ui-border: 224 221 235;
+  --color-action: 59 47 128;
+  --color-action-strong: 40 31 92;
+  --color-action-soft: 230 226 246;
+  --color-brand-primary: 91 63 168;
+  --color-brand-primary-light: 117 92 188;
+  --color-brand-primary-dark: 72 48 140;
+  --color-brand-primary-darker: 55 36 110;
+  --color-brand-secondary: 59 47 128;
+  --color-brand-secondary-light: 88 75 160;
+  --color-brand-secondary-dark: 40 31 92;
+}
+:root[data-brand='muster'][data-theme='dark'] {
+  --color-ui-canvas: 14 12 20;
+  --color-action: 188 176 240;
+  --color-action-strong: 208 199 246;
+  --color-action-soft: 45 38 74;
+  --color-on-action: 24 16 54;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-brand='muster']:not([data-theme='light']) {
+    --color-ui-canvas: 14 12 20;
+    --color-action: 188 176 240;
+    --color-action-strong: 208 199 246;
+    --color-action-soft: 45 38 74;
+    --color-on-action: 24 16 54;
+  }
+}
+
 @layer base {
   *,
   ::after,
@@ -29,45 +65,47 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   AOZ DESIGN SYSTEM — the single source of truth for every design token.
+   THE DESIGN SYSTEM — paper, sheets, and one ink.
 
-   Design language: technical, flat, high-contrast. Structure is drawn with
-   1px hairlines and near-square corners rather than shadows and soft radii,
-   headings are set tight, and anything numeric is set in mono with tabular
-   figures so columns of data line up. Colour is rationed: the brand red marks
-   the one action that matters on a screen and nothing else, which is what lets
-   the status colours (warning, error) still read as signals in a tool whose
-   whole job is surfacing conflict.
+   The people using this are between two appointments, or reading a language
+   they are still learning. So the page is quiet: a soft paper canvas, white
+   sheets WITHOUT outlines lying on it, sentence case everywhere, and one
+   working colour (`action`) for "you can press this" and "you are here".
 
-   Two rules keep this a system rather than a coat of paint:
-     1. Every value below is a CSS custom property. `tailwind.config.ts` maps
-        utilities onto these vars and holds zero literals, so re-theming or
-        re-badging is an edit to this file alone.
-     2. Components only ever use semantic classes (`.card`, `.btn-*`, `bg-ui-*`).
-        Enforced by `src/lib/__tests__/design-system.test.ts`.
-
-   What lives here: colour, radius, tracking, shadow — the values a re-theme
-   would change. What does not: the font-size and spacing scales, which are
-   structural and brand-invariant, so they stay on Tailwind's defaults.
+     1. Every value is a CSS custom property. `tailwind.config.ts` maps
+        utilities onto them and holds zero literals: re-theming or re-badging
+        is an edit to this file alone.
+     2. Components use semantic classes only (`.card`, `.tile`, `.btn-*`,
+        `bg-action`). `brand-*` colours are for the operator's MARK, nothing
+        else — an operator whose logo is red must not make every link look
+        like an error. Enforced by `src/lib/__tests__/design-system.test.ts`.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
   color-scheme: light;
 
   /* ── Surfaces & text ──────────────────────────────────────────────────────
-     Canvas and surface are both pure white: cards are separated by their
-     border, not by floating above a tinted background. That is the single
-     biggest visual difference from the old theme. */
-  --color-ui-canvas: 255 255 255;
+     Sheets separate from the canvas by being whiter than it, not by an
+     outline. `subtle` is the third step: a tile lying inside a sheet. */
+  --color-ui-canvas: 242 245 244;
   --color-ui-surface: 255 255 255;
   --color-ui-elevated: 255 255 255;
-  --color-ui-subtle: 246 246 246;
-  --color-ui-border: 226 226 226;
-  --color-ui-border-strong: 168 168 168;
-  --color-ui-text: 10 10 10;
-  --color-ui-muted: 112 112 112;
+  --color-ui-subtle: 241 245 244;
+  --color-ui-border: 220 228 226;
+  --color-ui-border-strong: 138 153 150;
+  --color-ui-text: 17 30 30;
+  --color-ui-muted: 84 99 97;
   --color-ui-inverse: 255 255 255;
   --color-ui-on-accent: 255 255 255;
+
+  /* ── Action ───────────────────────────────────────────────────────────────
+     The ONE working colour. It points at the operator's calm brand colour; a
+     preset re-points it, components never change. `soft` is the tint behind a
+     selected thing, `on-action` the text on a filled one. */
+  --color-action: 25 82 82;
+  --color-action-strong: 17 55 55;
+  --color-action-soft: 221 236 234;
+  --color-on-action: 255 255 255;
 
   /* ── Brand palette ────────────────────────────────────────────────────────
      THE ORIGINAL AOZ PALETTE, BYTE-FOR-BYTE. Do not edit these values.
@@ -92,39 +130,60 @@
   --color-brand-surface: 255 255 255;
 
   /* ── Geometry ─────────────────────────────────────────────────────────────
-     Near-square. `rounded-lg` is the workhorse across the app (200+ uses), so
-     pinning it at 4px re-skins the entire product from this one line. */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
+     sm: chips and marks · md: anything you press or type in · lg: sheets ·
+     xl/2xl: things that slide over the page. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
 
-  /* ── Typography ───────────────────────────────────────────────────────────
-     Display copy is set tight; micro-labels are set wide and uppercase. The
-     gap between the two is what makes the hierarchy read as deliberate. */
-  --tracking-display: -0.032em;
-  --tracking-heading: -0.02em;
-  --tracking-tight: -0.01em;
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --tracking-display: -0.022em;
+  --tracking-heading: -0.014em;
+  --tracking-tight: -0.006em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.02em;
-  --tracking-label: 0.08em;
-  --tracking-eyebrow: 0.14em;
+  --tracking-wide: 0.01em;
+  --tracking-label: 0em;
+  --tracking-eyebrow: 0em;
+
+  /* ── Motion ───────────────────────────────────────────────────────────────
+     Slow enough to follow, short enough not to wait for. */
+  --ease-calm: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --speed-calm: 240ms;
+
+  /* ── Back office (@bitbaum/adminkit) ──────────────────────────────────────
+     Its screens read these; mapped once, they follow every palette and theme. */
+  --adk-bg: rgb(var(--color-ui-surface));
+  --adk-raised: rgb(var(--color-ui-surface));
+  --adk-fg: rgb(var(--color-ui-text));
+  --adk-fg-2: rgb(var(--color-ui-muted));
+  --adk-fg-3: rgb(var(--color-ui-muted));
+  --adk-line: rgb(var(--color-ui-border));
+  --adk-line-strong: rgb(var(--color-ui-border-strong));
+  --adk-action: rgb(var(--color-action));
+  --adk-on-action: rgb(var(--color-on-action));
+  --adk-link: rgb(var(--color-action));
+  --adk-danger: rgb(var(--color-status-error-text));
+  --adk-focus: rgb(var(--color-focus));
+  --adk-radius: 0.75rem;
+  --adk-font: inherit;
+  --adk-measure: 100%;
+
+  /* ── Shell ────────────────────────────────────────────────────────────── */
+  --presenter-height: 3rem;
+  --shell-top: 0px;
 
   /* ── Focus ────────────────────────────────────────────────────────────────
-     Deliberately NOT the brand colour. The AOZ brand red (230 57 70) and the
-     error red (239 68 68) are practically the same hue, so a red ring around a
-     focused input is indistinguishable from a failed validation — the field
-     looks broken the moment you click into it. Focus follows the text colour
-     instead: maximum contrast in both themes, and it keeps red meaning
-     "something is wrong" everywhere it appears. */
+     Follows the text colour: maximum contrast in both themes, and never a
+     colour that could be mistaken for a failed validation. */
   --color-focus: var(--color-ui-text);
 
   /* ── Depth ────────────────────────────────────────────────────────────────
      Flat by default: in-page surfaces get no shadow, ever. The single
      exception is content that genuinely floats over other content (menus,
      dialogs), where a border alone cannot say "this is on top". */
-  --shadow-overlay: 0 8px 24px -6px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.06);
+  --shadow-overlay: 0 24px 60px -20px rgb(10 30 30 / 0.32), 0 0 0 1px rgb(10 30 30 / 0.05);
 
   /* ── Compatibility score (5-tier) ─────────────────────────────────────── */
   --color-score-excellent: 34 197 94;
@@ -154,27 +213,33 @@
   --color-status-info: 59 130 246;
 
   --color-status-success-text: 21 128 61;
-  --color-status-warning-text: 180 83 9;
+  --color-status-warning-text: 154 70 8;
   --color-status-error-text: 185 28 28;
   --color-status-info-text: 29 78 216;
 }
 
 /* ── Dark theme ─────────────────────────────────────────────────────────────
-   True black canvas. The brand red holds 5.0:1 against it, so it stays as-is
-   and the palette needs no per-theme hue shift — only the surfaces move. */
+   The same paper at night: green-black, never pure black, so a sheet can still
+   be lighter than what it lies on. `action` flips to its light tint, because
+   the daylight teal is unreadable here. */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-ui-canvas: 0 0 0;
-  --color-ui-surface: 10 10 10;
-  --color-ui-elevated: 20 20 20;
-  --color-ui-subtle: 20 20 20;
-  --color-ui-border: 38 38 38;
-  --color-ui-border-strong: 82 82 82;
-  --color-ui-text: 250 250 250;
-  --color-ui-muted: 161 161 161;
-  --color-ui-inverse: 10 10 10;
+  --color-ui-canvas: 11 16 16;
+  --color-ui-surface: 21 28 28;
+  --color-ui-elevated: 30 39 39;
+  --color-ui-subtle: 31 40 40;
+  --color-ui-border: 46 58 57;
+  --color-ui-border-strong: 104 122 119;
+  --color-ui-text: 233 240 238;
+  --color-ui-muted: 157 173 170;
+  --color-ui-inverse: 12 20 20;
   --color-ui-on-accent: 255 255 255;
+
+  --color-action: 134 204 196;
+  --color-action-strong: 168 222 215;
+  --color-action-soft: 28 54 53;
+  --color-on-action: 8 28 28;
 
   --color-brand-background: 0 0 0;
   --color-brand-surface: 10 10 10;
@@ -201,16 +266,21 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --color-ui-canvas: 0 0 0;
-    --color-ui-surface: 10 10 10;
-    --color-ui-elevated: 20 20 20;
-    --color-ui-subtle: 20 20 20;
-    --color-ui-border: 38 38 38;
-    --color-ui-border-strong: 82 82 82;
-    --color-ui-text: 250 250 250;
-    --color-ui-muted: 161 161 161;
-    --color-ui-inverse: 10 10 10;
+    --color-ui-canvas: 11 16 16;
+    --color-ui-surface: 21 28 28;
+    --color-ui-elevated: 30 39 39;
+    --color-ui-subtle: 31 40 40;
+    --color-ui-border: 46 58 57;
+    --color-ui-border-strong: 104 122 119;
+    --color-ui-text: 233 240 238;
+    --color-ui-muted: 157 173 170;
+    --color-ui-inverse: 12 20 20;
     --color-ui-on-accent: 255 255 255;
+
+    --color-action: 134 204 196;
+    --color-action-strong: 168 222 215;
+    --color-action-soft: 28 54 53;
+    --color-on-action: 8 28 28;
 
     --color-brand-background: 0 0 0;
     --color-brand-surface: 10 10 10;
@@ -273,6 +343,10 @@
   }
 }
 
+:root:has([data-presenter]) {
+  --shell-top: var(--presenter-height);
+}
+
 /* Respect prefers-reduced-motion across the entire app (WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -286,7 +360,7 @@
 }
 
 ::selection {
-  background: rgb(var(--color-brand-primary) / 0.18);
+  background: rgb(var(--color-action) / 0.2);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -299,27 +373,39 @@
 @layer components {
   /* ── Typographic primitives ─────────────────────────────────────────────── */
 
-  /* Uppercase micro-label. The signature move of this design language: it marks
-   what a number or section IS, without competing with the value itself. */
+  /* The small label above a value: says what it IS, in the same voice as the
+   rest of the page. Sentence case — capitals are slower to read, and hardest
+   for somebody who is learning the language. */
+}
+
+/**
+ * Words a person typed, which are often German on an Arabic page: they read in
+ * their own direction (or the full stop lands on the wrong side), and stay
+ * aligned with the page around them.
+ */
+@utility written {
+  unicode-bidi: plaintext;
+  [dir='rtl'] & {
+    text-align: right;
+  }
 }
 
 @utility eyebrow {
-  @apply text-2xs font-semibold uppercase tracking-eyebrow text-ui-muted break-words;
+  @apply text-xs font-medium text-ui-muted break-words;
 }
 
 @layer components {
-  /* Anything the eye has to compare down a column: counts, scores, codes, dates.
-   Mono + tabular figures keep digits aligned; tight tracking keeps it compact. */
+  /* Anything the eye compares down a column: counts, scores, codes, dates. */
 }
 
 @utility numeric {
-  @apply font-mono tabular-nums tracking-tight;
+  @apply tabular-nums;
 }
 
 @layer components {
   /* Big number in a stat block — the one place type gets to be loud. */
   .metric {
-    @apply numeric text-3xl font-semibold leading-none text-ui-text;
+    @apply numeric text-[1.75rem] font-semibold leading-none tracking-display text-ui-text;
   }
 
   /* ── Surfaces ───────────────────────────────────────────────────────────── */
@@ -331,20 +417,55 @@
 }
 
 @utility card {
-  @apply bg-ui-surface text-ui-text rounded-lg border border-ui-border p-4 sm:p-5 min-w-0;
+  /* The transparent border is a slot: `border-status-error/40` on a card that
+     needs a signal still works, and every other card shows no line at all. */
+  @apply bg-ui-surface text-ui-text rounded-lg border border-transparent p-4 sm:p-6 min-w-0;
+}
+
+/* A block lying IN a sheet (a person in a list, a choice, a quoted fact). On a
+   sheet it is a soft fill; straight on the canvas it is a small sheet itself.
+   One class for what 100+ places drew as an outlined box in an outlined box. */
+@utility tile {
+  @apply rounded-md bg-ui-surface text-ui-text min-w-0;
+  .card &,
+  .sheet &,
+  .overlay-panel & {
+    background-color: rgb(var(--color-ui-subtle));
+  }
+  &:is(a, button, summary) {
+    transition: background-color 200ms;
+    &:hover {
+      background-color: rgb(var(--color-action-soft));
+    }
+  }
 }
 
 @layer components {
-  /* Hover affordance is a border and fill change, never a shadow — a card must
-   not appear to lift off a flat surface. */
+  /* Hover is a tint, never a shadow: a sheet does not lift off the paper. */
   .card-hover {
-    @apply card block hover:border-ui-border-strong hover:bg-ui-subtle transition-colors duration-150 cursor-pointer;
+    @apply card block cursor-pointer transition-colors duration-200 hover:bg-action-soft/60;
+  }
+
+  /* Rows on one sheet, separated by a hairline that starts at the text: the
+     shape of every list. Rows are .sheet-row; the sheet clips them. */
+  .sheet {
+    @apply overflow-hidden rounded-lg bg-ui-surface text-ui-text;
+  }
+  .sheet > * + * {
+    @apply border-t border-ui-border/70;
+  }
+  .sheet-row {
+    @apply flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-start sm:px-5;
+  }
+  a.sheet-row,
+  button.sheet-row {
+    @apply transition-colors duration-200 hover:bg-action-soft/50 focus-visible:bg-action-soft/50;
   }
 
   /* Content that genuinely floats above other content (menus, popovers,
    dialogs). The only place a shadow is allowed. */
   .overlay-panel {
-    @apply bg-ui-elevated border border-ui-border rounded-lg shadow-overlay;
+    @apply bg-ui-elevated rounded-lg shadow-overlay;
   }
 
   /* The dimming layer behind a modal or drawer. One definition — it used to be
@@ -353,7 +474,7 @@
    Callers add their own z-index; stacking is the caller's concern, not the
    scrim's. */
   .scrim {
-    @apply fixed inset-0 bg-black/50;
+    @apply fixed inset-0 bg-black/40 backdrop-blur-[2px];
   }
 
   /* Full-bleed app chrome: hairline underline over a blurred translucent fill.
@@ -361,10 +482,13 @@
    while the mobile bar is fixed, and baking one in would force callers to
    fight it with a competing position utility (whichever Tailwind happens to
    emit last would win, which is not a thing to rely on). */
-  .chrome-bar {
-    @apply bg-ui-canvas/85 backdrop-blur-md border-b border-ui-border z-40;
-  }
+}
 
+@utility chrome-bar {
+  @apply bg-ui-canvas/85 backdrop-blur-xl z-40;
+}
+
+@layer components {
   /* A row whose content length is config-driven (nav groups, filter chips) must
    never be the reason the chrome around it breaks — same principle as
    a bip-kit article table: it scrolls inside its own frame instead of
@@ -382,71 +506,69 @@
   }
 
   /* ── Buttons ────────────────────────────────────────────────────────────────
-   NOTE on naming (historical, do not "fix" without a sweep): `.btn-primary` is
-   the NEUTRAL near-black button used as the default action everywhere, and
-   `.btn-secondary` is the BRAND-COLOURED one used for emphasis. 121 files rely
-   on this. */
+   primary: the one thing to do here · soft: a good second · outline: a plain
+   alternative · ghost: a way out · danger: cannot be undone. */
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md
-         text-sm font-medium tracking-tight min-h-[44px]
-         transition-colors duration-150
-         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-ui-canvas
-         disabled:opacity-40 disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md
+         text-sm font-semibold tracking-tight text-center min-h-[44px]
+         transition-colors duration-200
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ui-canvas
+         disabled:opacity-45 disabled:pointer-events-none;
 }
 
 @layer components {
   .btn-primary {
-    @apply btn bg-ui-text text-ui-inverse hover:bg-ui-text/85 focus:ring-ui-text/30;
+    @apply btn bg-action text-on-action hover:bg-action-strong focus-visible:ring-action/50;
   }
 
-  .btn-secondary {
-    @apply btn bg-brand-primary-dark text-ui-on-accent hover:bg-brand-primary-darker focus:ring-brand-primary/40;
+  .btn-soft {
+    @apply btn bg-action-soft text-action hover:bg-action-soft/70 focus-visible:ring-action/40;
   }
 
   .btn-outline {
     @apply btn border border-ui-border bg-ui-surface text-ui-text
-         hover:bg-ui-subtle hover:border-ui-border-strong focus:ring-ui-text/25;
+         hover:border-action/50 hover:text-action focus-visible:ring-action/40;
   }
 
   .btn-ghost {
-    @apply btn text-ui-muted hover:bg-ui-subtle hover:text-ui-text focus:ring-ui-text/25;
+    @apply btn px-3 text-action hover:bg-action-soft/70 focus-visible:ring-action/40;
   }
 
   .btn-danger {
-    @apply btn bg-status-error text-ui-on-accent hover:bg-status-error/90 focus:ring-status-error/40;
+    /* The text shade as the fill: white on the bright status red is under AA. */
+    @apply btn bg-status-error-text text-ui-inverse hover:opacity-90 focus-visible:ring-status-error/40;
   }
 
   .btn-warning {
-    @apply btn bg-status-warning text-ui-on-accent hover:bg-status-warning/90 focus:ring-status-warning/40;
+    @apply btn bg-status-warning-text text-ui-inverse hover:opacity-90 focus-visible:ring-status-warning/40;
   }
 
   /* Icon-only square — keeps the 44px target without text-sized padding. */
   .btn-icon {
     @apply inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-md
-         text-ui-muted hover:bg-ui-subtle hover:text-ui-text
-         focus:outline-none focus:ring-2 focus:ring-ui-text/25 transition-colors;
+         text-ui-muted hover:bg-action-soft/70 hover:text-action
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-action/40 transition-colors duration-200;
   }
 
   /* ── Forms ──────────────────────────────────────────────────────────────── */
 
   .input {
-    @apply w-full px-3 py-2.5 min-h-[44px] rounded-md
+    /* 16px on a phone: anything smaller makes iOS zoom the page on focus. */
+    @apply w-full px-3.5 py-2.5 min-h-[48px] rounded-md text-base sm:text-sm
          border border-ui-border bg-ui-surface text-ui-text
-         placeholder:text-ui-muted/60
-         focus:outline-none focus:border-ui-text focus:ring-1 focus:ring-ui-text
-         transition-colors duration-150;
+         placeholder:text-ui-muted/70
+         hover:border-ui-border-strong/60
+         focus:outline-none focus:border-action focus:ring-2 focus:ring-action/20
+         transition-colors duration-200;
   }
 
   .label {
-    @apply block text-xs font-medium tracking-wide text-ui-muted mb-1.5;
+    @apply block text-sm font-medium text-ui-text mb-1.5;
   }
 
-  /* ── Navigation ─────────────────────────────────────────────────────────────
-   Shared by the desktop megamenu, the mobile drawer and the portal nav. The
-   active state is a brand-coloured marker, not a filled pill — colour marks
-   position, it does not decorate. */
+  /* ── Navigation ───────────────────────────────────────────────────────────── */
 }
 
 /* A text link that is a tap target in its own right — a name in a list, a
@@ -458,28 +580,23 @@
 }
 
 @utility nav-item {
-  @apply inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium
-         text-ui-muted hover:text-ui-text hover:bg-ui-subtle
-         transition-colors duration-150 whitespace-nowrap;
+  @apply inline-flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium
+         text-ui-muted hover:text-ui-text hover:bg-ui-surface/70
+         transition-colors duration-200 whitespace-nowrap;
 }
 
 @layer components {
   .nav-item-active {
-    @apply nav-item text-ui-text bg-ui-subtle;
+    @apply nav-item bg-action-soft font-semibold text-action hover:bg-action-soft hover:text-action;
   }
 
-  /* ── Bottom tab bar (portal, mobile) ────────────────────────────────────────
-   A phone needs its main destinations permanently on screen. Behind a
-   hamburger, every move costs a tap to open, a list to read and a tap to
-   choose — so residents stopped looking and the pages may as well not exist.
-
-   The active tab is marked by a rule along the TOP edge plus full-strength
-   text, not by a filled pill: the bar sits under the thumb on every screen, so
-   a filled brand block would put the loudest colour in the product permanently
-   in view and leave nothing to say "this is the action that matters". */
+  /* ── Bottom tab bar (phone, both sides) ─────────────────────────────────────
+   The main destinations stay under the thumb. Position is a soft pill behind
+   the icon plus the label in the action colour: two cues, neither of them
+   colour alone. */
   .tab-bar {
     @apply fixed inset-x-0 bottom-0 z-40 flex items-stretch
-         border-t border-ui-border bg-ui-surface/95 backdrop-blur;
+         border-t border-ui-border/60 bg-ui-surface/90 px-1 backdrop-blur-xl;
     /* Clears the iOS home indicator — without it the last row of tabs sits under
      the gesture bar and the taps land on the OS instead of the app. */
     padding-bottom: env(safe-area-inset-bottom);
@@ -487,14 +604,40 @@
 }
 
 @utility tab-item {
-  @apply flex-1 flex flex-col items-center justify-center gap-1 min-h-[56px] px-1 py-2
-         text-2xs font-medium text-ui-muted transition-colors duration-150
-         border-t-2 border-transparent;
+  @apply flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 min-h-[60px] py-1.5
+         text-2xs font-medium text-ui-muted transition-colors duration-200;
 }
 
 @layer components {
   .tab-item-active {
-    @apply tab-item text-ui-text border-t-brand-primary;
+    @apply tab-item font-semibold text-action;
+  }
+  .tab-icon {
+    @apply relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200;
+  }
+  .tab-item-active .tab-icon {
+    @apply bg-action-soft;
+  }
+
+  /* The two shells (staff, portal). Everything that sticks to the top sticks
+   below the presenter strip when there is one; --shell-top is the only place
+   that knows its height. */
+  .shell-rail {
+    @apply sticky hidden w-64 shrink-0 flex-col self-start px-3 pb-3 pt-5 lg:flex;
+    top: var(--shell-top);
+    height: calc(100dvh - var(--shell-top));
+  }
+  .shell-topbar {
+    @apply chrome-bar sticky flex h-14 items-center justify-between gap-2 px-4 lg:hidden;
+    top: var(--shell-top);
+  }
+
+  /* The sheet that slides up from the bottom on a phone. */
+  .bottom-sheet {
+    @apply fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto overscroll-contain
+         rounded-t-xl bg-ui-elevated text-ui-text shadow-overlay;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    animation: slide-up var(--speed-calm) var(--ease-calm);
   }
 
   /* ── Tables ─────────────────────────────────────────────────────────────── */
@@ -504,22 +647,20 @@
   }
 
   .table th {
-    @apply px-4 py-3 bg-ui-subtle text-left eyebrow;
+    @apply px-4 py-3 text-left eyebrow;
   }
 
   .table td {
     @apply px-4 py-4 whitespace-nowrap text-sm text-ui-text;
   }
 
-  /* ── Badges (outline) & chips (tinted fill) ─────────────────────────────────
-   Both are near-square now; the fill is what distinguishes them, not the
-   corner radius. Uppercase micro-type makes them read as machine states
-   rather than prose. */
+  /* ── Badges & chips ─────────────────────────────────────────────────────────
+   A state in one or two words, tinted, sentence case. One look: "outline
+   badge" and "filled chip" were two ways to say the same thing. */
 }
 
 @utility badge {
-  @apply inline-flex items-center px-1.5 py-0.5 rounded-sm text-2xs font-semibold
-         uppercase tracking-label ring-1 bg-ui-surface;
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium whitespace-nowrap;
 }
 
 @layer components {
@@ -527,45 +668,44 @@
    is green" must have exactly one definition, and the *-text tokens already
    carry the readable dark-mode shade, so no `dark:` variant is needed here. */
   .badge-active {
-    @apply badge text-status-success-text ring-status-success/40;
+    @apply badge bg-status-success/12 text-status-success-text;
   }
   .badge-success {
-    @apply badge text-status-success-text ring-status-success/40;
+    @apply badge bg-status-success/12 text-status-success-text;
   }
   .badge-pending {
-    @apply badge text-status-warning-text ring-status-warning/40;
+    @apply badge bg-status-warning/12 text-status-warning-text;
   }
   .badge-info {
-    @apply badge text-status-info-text ring-status-info/40;
+    @apply badge bg-status-info/12 text-status-info-text;
   }
   .badge-ended {
-    @apply badge text-ui-muted ring-ui-border;
+    @apply badge bg-ui-subtle text-ui-muted;
   }
   .badge-alert {
-    @apply badge text-status-error-text ring-status-error/40;
+    @apply badge bg-status-error/12 text-status-error-text;
   }
 }
 
 @utility chip {
-  @apply inline-flex items-center px-1.5 py-0.5 rounded-sm text-2xs font-semibold
-         uppercase tracking-label;
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium;
 }
 
 @layer components {
   .chip-success {
-    @apply chip bg-status-success/15 text-status-success-text;
+    @apply chip bg-status-success/12 text-status-success-text;
   }
   .chip-warning {
-    @apply chip bg-status-warning/15 text-status-warning-text;
+    @apply chip bg-status-warning/12 text-status-warning-text;
   }
   .chip-error {
-    @apply chip bg-status-error/15 text-status-error-text;
+    @apply chip bg-status-error/12 text-status-error-text;
   }
   .chip-info {
-    @apply chip bg-status-info/15 text-status-info-text;
+    @apply chip bg-status-info/12 text-status-info-text;
   }
   .chip-neutral {
-    @apply chip bg-ui-subtle text-ui-muted ring-1 ring-ui-border;
+    @apply chip bg-ui-subtle text-ui-muted;
   }
 
   /* ── Alerts ─────────────────────────────────────────────────────────────── */
@@ -577,64 +717,62 @@
    that matters on the screen. A removable active filter is quiet and sentence
    case: it repeats what the reader said, it is not a machine state. */
 @utility filter-chip {
-  @apply inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md
-         border border-ui-border bg-ui-surface px-3 text-sm font-medium text-ui-muted
-         transition-colors duration-150 hover:border-ui-border-strong hover:text-ui-text
-         focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-text/30;
+  @apply inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full
+         bg-ui-surface px-4 text-sm font-medium text-ui-muted
+         transition-colors duration-200 hover:text-action
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-action/40;
 }
 
 @layer components {
   .filter-chip-on {
-    @apply filter-chip border-ui-text bg-ui-text text-ui-inverse hover:text-ui-inverse;
+    @apply filter-chip bg-action text-on-action hover:text-on-action;
   }
   .filter-active {
-    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-ui-subtle px-3 text-sm
-         text-ui-text ring-1 ring-ui-border hover:ring-ui-border-strong
-         focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-text/30;
-  }
-}
-
-/* Three or more form filters fold behind one "More filters (n)" button on a
-   phone, and are simply shown from `sm` up. Only where the browser can style a
-   disclosure's content: elsewhere the button stays, so nothing is unreachable. */
-@supports selector(::details-content) {
-  @media (min-width: 640px) {
-    .filter-more > summary {
-      display: none;
-    }
-    .filter-more::details-content {
-      content-visibility: visible;
-      display: contents;
-    }
+    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-action-soft px-4 text-sm
+         text-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action/40;
   }
 }
 
 @utility alert {
-  @apply p-3 rounded-md text-sm flex items-start gap-2 ring-1;
+  @apply p-4 rounded-md text-sm flex items-start gap-2.5;
 }
 
 @layer components {
   .alert-error {
-    @apply alert bg-status-error/10 text-status-error-text ring-status-error/25;
+    @apply alert bg-status-error/10 text-status-error-text;
   }
   .alert-success {
-    @apply alert bg-status-success/10 text-status-success-text ring-status-success/25;
+    @apply alert bg-status-success/10 text-status-success-text;
   }
   .alert-warning {
-    @apply alert bg-status-warning/10 text-status-warning-text ring-status-warning/25;
+    @apply alert bg-status-warning/10 text-status-warning-text;
   }
   .alert-info {
-    @apply alert bg-status-info/10 text-status-info-text ring-status-info/25;
+    @apply alert bg-status-info/10 text-status-info-text;
   }
 
-  /* ── Avatars ────────────────────────────────────────────────────────────────
-   Square, not circular — the geometry of the system is square, and initials
-   are data like any other. */
+  /* ── Avatars ──────────────────────────────────────────────────────────────── */
+}
+
+/* The save button of a long form: always in reach, above the phone's tabs. */
+@utility save-bar {
+  @apply sticky z-20 -mx-4 bg-ui-canvas/95 px-4 py-3 backdrop-blur sm:-mx-0 sm:px-0;
+  bottom: calc(3.75rem + env(safe-area-inset-bottom));
+
+  @media (width >= 64rem) {
+    bottom: 0;
+  }
+}
+
+/* The one heading a screen has. `PageHeader` uses it; so does every page that
+   sets a name or an address as its title. */
+@utility page-title {
+  @apply text-[1.625rem] font-semibold leading-tight text-ui-text text-balance sm:text-3xl;
 }
 
 @utility avatar {
-  @apply inline-flex items-center justify-center w-10 h-10 rounded-md
-         bg-brand-primary text-ui-on-accent font-semibold text-sm select-none;
+  @apply inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-full
+         bg-action-soft text-action font-semibold text-sm select-none;
 }
 
 @layer components {
@@ -646,13 +784,11 @@
   }
 
   /* ── Meters ─────────────────────────────────────────────────────────────────
-   Occupancy, capacity, score and fairness bars. Square-ended, because a
-   rounded cap misreports the value at both ends — at 3% the pill is all cap
-   and reads as more than nothing. Used with an inner `.meter-fill`. */
+   Occupancy, capacity, score. Used with an inner `.meter-fill`. */
 }
 
 @utility meter {
-  @apply relative w-full h-1.5 rounded-sm bg-ui-border overflow-hidden;
+  @apply relative w-full h-2 rounded-full bg-ui-border/70 overflow-hidden;
 }
 
 @layer components {
@@ -660,15 +796,15 @@
     @apply meter h-2.5;
   }
   .meter-fill {
-    @apply h-full rounded-sm bg-brand-primary transition-[width] duration-300;
+    @apply h-full rounded-full bg-action transition-[width] duration-500;
   }
 
   /* ── Icon containers ────────────────────────────────────────────────────── */
 }
 
 @utility icon-container {
-  @apply inline-flex items-center justify-center w-10 h-10 rounded-md
-         bg-ui-subtle text-ui-muted ring-1 ring-ui-border;
+  @apply inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-md
+         bg-action-soft text-action;
 }
 
 @layer components {
@@ -706,7 +842,7 @@
 
   .explainable-number {
     @apply cursor-pointer underline decoration-dotted underline-offset-4
-         decoration-ui-muted/60 hover:decoration-brand-primary;
+         decoration-ui-muted/60 hover:decoration-action;
   }
 }
 
@@ -716,9 +852,8 @@
   top: 0;
   left: 0;
   padding: 0.5rem 0.75rem;
-  /* primary-dark, not primary: white on the brand red is 4.17:1, under AA. */
-  background: rgb(var(--color-brand-primary-dark));
-  color: rgb(var(--color-ui-on-accent));
+  background: rgb(var(--color-action));
+  color: rgb(var(--color-on-action));
   border-radius: 0 0 var(--radius-md) 0;
   font-weight: 600;
   transform: translateY(-200%);
@@ -768,7 +903,7 @@
 @keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -777,7 +912,7 @@
 }
 
 .animate-slide-up {
-  animation: slide-up 0.2s ease-out;
+  animation: slide-up var(--speed-calm) var(--ease-calm);
 }
 
 /* One chat renderer, this product's palette. */
@@ -797,20 +932,24 @@
 :root {
   --ck-ink: rgb(var(--color-ui-text));
   --ck-ink-muted: rgb(var(--color-ui-muted));
-  --ck-accent: rgb(var(--color-brand-primary));
+  --ck-accent: rgb(var(--color-action));
   --ck-up: rgb(var(--color-status-success));
   --ck-warning: rgb(var(--color-status-warning));
   --ck-down: rgb(var(--color-status-error));
 }
 
-/* Shared shell and date controls inherit AOZ's semantic theme in both modes. */
-.wk-input {
+/* Shared shell and date controls inherit the product's theme in both modes. On
+   the root, not on one class: chips and pickers read the same variables. */
+:root {
   --wk-bg: rgb(var(--color-ui-surface));
   --wk-fg: rgb(var(--color-ui-text));
   --wk-muted: rgb(var(--color-ui-muted));
   --wk-line: rgb(var(--color-ui-border));
   --wk-line-2: rgb(var(--color-ui-border-strong));
-  --wk-accent: rgb(var(--color-ui-text));
+  --wk-raised: rgb(var(--color-ui-subtle));
+  --wk-fg-2: rgb(var(--color-ui-muted));
+  --wk-accent: rgb(var(--color-action));
+  --wk-on-accent: rgb(var(--color-on-action));
   --wk-danger: rgb(var(--color-status-error-text));
   --wk-radius: var(--radius-md);
   --wk-font: var(--font-inter), sans-serif;
@@ -823,12 +962,12 @@
   --sk-raised: rgb(var(--color-ui-surface));
   --sk-line: rgb(var(--color-ui-border));
   --sk-font: var(--font-inter), sans-serif;
-  --sk-width: 48rem;
+  --sk-width: 68rem;
   --sk-gutter: 1rem;
   --sk-radius: var(--radius-md);
   --sk-header-height: 3.5rem;
   --sk-mobile-header-height: 3.5rem;
-  --bb-frame-max: 48rem;
+  --bb-frame-max: 68rem;
   --bb-gutter: 1rem;
 }
 
@@ -837,4 +976,13 @@
     --sk-gutter: 1.5rem;
     --bb-gutter: 1.5rem;
   }
+}
+
+/* A presentation prints as slides; everything else stays upright. */
+@page slides {
+  size: A4 landscape;
+  margin: 0;
+}
+.slides {
+  page: slides;
 }

@@ -58,14 +58,14 @@ export default async function InspectionsPage() {
         <h2 id="to-schedule" className="text-lg font-semibold text-ui-text">
           {L.queueToSchedule} <span className="numeric text-ui-muted">{toSchedule.length}</span>
         </h2>
-        <InspectionList rows={toSchedule} />
+        <InspectionList rows={toSchedule} showStatus={false} />
       </section>
 
       <section aria-labelledby="scheduled" className="space-y-3">
         <h2 id="scheduled" className="text-lg font-semibold text-ui-text">
           {L.queueScheduled} <span className="numeric text-ui-muted">{scheduled.length}</span>
         </h2>
-        <InspectionList rows={scheduled} />
+        <InspectionList rows={scheduled} showStatus={false} />
       </section>
 
       <section aria-labelledby="due" className="space-y-3">
@@ -129,7 +129,7 @@ export default async function InspectionsPage() {
         <h2 id="done" className="text-lg font-semibold text-ui-text">
           {L.queueDone}
         </h2>
-        <InspectionList rows={done} />
+        <InspectionList rows={done} showStatus={false} />
       </section>
 
       <section aria-labelledby="inspectors" className="card space-y-4 p-4">

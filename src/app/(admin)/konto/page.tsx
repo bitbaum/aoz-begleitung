@@ -42,6 +42,7 @@ export default async function StaffAccountPage() {
             deletion: ACCOUNT_SECURITY_LABELS.deletion(BRAND.shortName),
             help: ACCOUNT_SECURITY_LABELS.help,
           }}
+          simulated={me.isSimulated === true}
         />
       ) : (
         <p className="alert-info">{ACCOUNT_SECURITY_LABELS.unavailable}</p>

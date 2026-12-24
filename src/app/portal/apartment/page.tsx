@@ -86,13 +86,7 @@ export default async function PortalApartmentPage() {
     <PageShell>
       <PageHeader title={t('nav.apartment')} />
 
-      {placement ? (
-        <PortalHousingCard
-          placement={placement}
-          housingUnit={unit}
-          roommatesCount={Math.max(members.length - 1, 0)}
-        />
-      ) : null}
+      {placement ? <PortalHousingCard placement={placement} housingUnit={unit} /> : null}
 
       {/* Only the NEXT visit: the page is about the flat, not a calendar. */}
       <PortalVisitNoticeCard
@@ -132,7 +126,7 @@ export default async function PortalApartmentPage() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="flex min-h-[48px] items-center font-medium text-brand-primary hover:underline"
+                className="flex min-h-[48px] items-center font-medium text-action hover:underline"
               >
                 {link.label}
               </Link>

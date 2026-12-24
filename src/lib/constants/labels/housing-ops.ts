@@ -4,6 +4,8 @@
  * the dictionaries (`housing.inspection.*`, `housing.moveIn.*`).
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const INSPECTION_LABELS = {
   pageTitle: 'Inspektionen',
   pageDesc:
@@ -39,7 +41,6 @@ export const INSPECTION_LABELS = {
   inspectorSubmit: 'Erfassen und Link senden',
   inspectorNone: 'Noch keine Inspektor*innen erfasst.',
   colUnit: 'Unterkunft',
-  colKind: 'Art',
   colWhen: 'Termin',
   colInspector: 'Inspektor*in',
   colStatus: 'Status',
@@ -63,7 +64,7 @@ export const INSPECTION_LABELS = {
   cancelTitle: 'Absagen',
   cancelReason: 'Grund (optional)',
   cancelSubmit: 'Inspektion absagen',
-  notified: 'Klient*innen in der Wohnung informiert am',
+  notified: `${BRAND.clientTermPlural} in der Wohnung informiert am`,
   resultsTitle: 'Ergebnis',
   summary: 'Bemerkung der Inspektor*in',
   findingsTitle: 'Befunde',
@@ -82,8 +83,6 @@ export const INSPECTION_LABELS = {
   findingNeedsRepair: 'Muss repariert werden',
   summaryLabel: 'Abschliessende Bemerkung (optional)',
   submit: 'Inspektion abschliessen',
-  readOnlyDone: 'Diese Inspektion ist abgeschlossen.',
-  readOnlyPlanned: 'Diese Inspektion ist noch nicht eingeplant.',
   cancelled: 'Diese Inspektion wurde abgesagt.',
 } as const
 
@@ -163,7 +162,7 @@ export const RESIDENT_LINK_LABELS = {
   errors: {
     self: 'Eine Person kann nicht mit sich selbst verbunden werden.',
     kind: 'Bitte eine Art der Verbindung wählen.',
-    world: 'Klient*in nicht gefunden.',
+    world: `${BRAND.clientTerm} nicht gefunden.`,
     duplicate: 'Diese Verbindung ist bereits erfasst.',
     invalid: 'Die Angaben sind unvollständig.',
   },

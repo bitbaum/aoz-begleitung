@@ -6,9 +6,10 @@
  */
 
 import { db, auditLog, user } from '@/lib/db'
-import { and, eq, desc } from 'drizzle-orm'
+import { and, eq, desc, isNull, or } from 'drizzle-orm'
 import { getCurrentUser } from '@/lib/auth'
 import { logger } from '@/lib/logger'
+import { viewerWorld, type WorldViewer } from '@/lib/simulation/world'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 
 export type AuditAction =
@@ -173,7 +174,16 @@ export interface AuditEntry {
  * `ON DELETE SET NULL`, so a null actor is a real state and not an error —
  * the entry survives the account, which is the point of keeping it.
  */
-export async function getRecentAuditLogs(limit = 100, entity?: AuditEntity): Promise<AuditEntry[]> {
+export async function getRecentAuditLogs(
+  viewer: WorldViewer,
+  limit = 100,
+  entity?: AuditEntity,
+): Promise<AuditEntry[]> {
+  // An entry belongs to the world of whoever acted. System entries name nobody
+  // and are about real files, so a demo persona does not get them.
+  const world = viewerWorld(viewer)
+    ? eq(user.isSimulated, true)
+    : or(isNull(user.isSimulated), eq(user.isSimulated, false))
   const rows = await db
     .select({
       id: auditLog.id,
@@ -186,7 +196,7 @@ export async function getRecentAuditLogs(limit = 100, entity?: AuditEntity): Pro
     })
     .from(auditLog)
     .leftJoin(user, eq(auditLog.userId, user.id))
-    .where(entity ? eq(auditLog.entity, entity) : undefined)
+    .where(and(world, entity ? eq(auditLog.entity, entity) : undefined))
     .orderBy(desc(auditLog.createdAt))
     .limit(limit)
 

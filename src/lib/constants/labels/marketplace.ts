@@ -12,6 +12,7 @@
  * rather than a missing translation.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { de } from '@/lib/i18n/dictionaries/de'
 import {
   MARKETPLACE_KINDS,
@@ -59,8 +60,7 @@ const reportReasonLabels = Object.fromEntries(
 
 export const MARKETPLACE_ADMIN_LABELS = {
   pageTitle: 'Marktplatz',
-  pageDescription:
-    'Sachen und Hilfe unter Klient*innen — verschenken, tauschen, verkaufen, verleihen, suchen, helfen. Gemeldete Inserate stehen oben.',
+  pageDescription: `Sachen und Hilfe unter ${BRAND.clientTermPlural}. Gemeldete Inserate stehen oben.`,
   emptyTitle: 'Noch keine Meldungen.',
   hide: 'Ausblenden',
   unhide: 'Wieder einblenden',
@@ -72,7 +72,6 @@ export const MARKETPLACE_ADMIN_LABELS = {
   unit: 'Einheit',
   reach: reachLabels,
   reachLabel: 'Sichtbar für',
-  price: 'Preis',
   priceOnRequest: 'Preis nach Absprache',
   free: 'Gratis',
   swapWish: 'Im Tausch gewünscht',
@@ -87,7 +86,6 @@ export const MARKETPLACE_ADMIN_LABELS = {
   kind: kindLabels,
   category: categoryLabels,
   nature: natureLabels,
-  natureOf: natureOfKind,
   status: {
     OPEN: 'Offen',
     CLAIMED: 'Übernommen',

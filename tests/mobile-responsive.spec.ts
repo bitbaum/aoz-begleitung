@@ -40,17 +40,15 @@ test.describe('Mobile Responsiveness', () => {
     }
   })
 
-  test('navigation hamburger works on mobile', async ({ page }) => {
+  test('the tab bar opens every place on mobile', async ({ page }) => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    // Mobile menu trigger has aria-label="Menü öffnen"
-    const menuTrigger = page.locator('button[aria-label="Menü öffnen"]')
+    const menuTrigger = page.locator('.tab-bar').getByRole('button', { name: 'Mehr' })
 
     await expect(menuTrigger).toBeVisible({ timeout: 5000 })
     await menuTrigger.click()
 
-    // Navigation links should become visible in the drawer
     await expect(page.locator('[role="dialog"] a[href="/residents"]')).toBeVisible({
       timeout: 5000,
     })

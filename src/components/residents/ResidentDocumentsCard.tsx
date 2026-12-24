@@ -58,7 +58,7 @@ export function ResidentDocumentsCard({
           {documents.map((document) => (
             <li
               key={document.id}
-              className="flex flex-wrap items-start justify-between gap-3 border border-ui-border rounded-md p-3"
+              className="flex flex-wrap items-start justify-between gap-3 tile p-3"
             >
               <div className="min-w-0">
                 <p className="font-medium text-ui-text break-words">{document.title}</p>
@@ -98,7 +98,7 @@ export function ResidentDocumentsCard({
 
       {canWrite && (
         <details className="mt-4">
-          <summary className="btn-secondary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+          <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
             {DOCUMENT_LABELS.add}
           </summary>
           <form action={submitUpload} className="mt-3 space-y-3">

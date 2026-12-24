@@ -1,9 +1,9 @@
 /** Photos are judged by their bytes, never by what the browser claims. */
 import { checkPhotoBatch, sniffImageType, MARKETPLACE_PHOTO_LIMITS } from '../photos'
-import { placeholderPng } from '../../../../scripts/db/simulation/marketplace'
+import { drawing } from '../../../../scripts/db/simulation/marketplace'
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])
-const PNG = new Uint8Array(placeholderPng(0))
+const PNG = new Uint8Array(drawing('book'))
 const WEBP = new Uint8Array([...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBPVP8 ')])
 const HTML = new Uint8Array(Buffer.from('<html><script>alert(1)</script>'))
 const GIF = new Uint8Array(Buffer.from('GIF89a......'))

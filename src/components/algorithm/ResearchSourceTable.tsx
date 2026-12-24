@@ -55,7 +55,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
                         href={source.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-brand-primary shrink-0"
+                        className="text-action shrink-0"
                       >
                         <ExternalLink className="w-3 h-3" />
                       </a>
@@ -65,7 +65,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
                 <td className="py-2 pr-3 whitespace-nowrap">
                   {source.region === 'CH' && '🇨🇭 Schweiz'}
                   {source.region === 'DE' && '🇩🇪 Deutschland'}
-                  {source.region === 'INT' && '🌍 International'}
+                  {source.region === 'INT' && 'International'}
                 </td>
                 <td className="py-2 pr-3 text-ui-muted">{source.year || '-'}</td>
                 <td className="py-2 pr-3 text-ui-muted max-w-[200px] truncate">
@@ -82,7 +82,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
 
       <div className="md:hidden space-y-3">
         {sources.map((source) => (
-          <div key={source.id} className="border border-ui-border rounded-lg p-3">
+          <div key={source.id} className="tile p-3">
             <div className="flex items-start justify-between gap-2 mb-2">
               <h4 className="text-sm font-medium text-ui-text">{source.title}</h4>
               {source.url && (
@@ -90,7 +90,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-brand-primary shrink-0"
+                  className="text-action shrink-0"
                 >
                   <ExternalLink className="w-3 h-3" />
                 </a>
@@ -100,7 +100,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
               <span>
                 {source.region === 'CH' && '🇨🇭 Schweiz'}
                 {source.region === 'DE' && '🇩🇪 Deutschland'}
-                {source.region === 'INT' && '🌍 International'}
+                {source.region === 'INT' && 'International'}
               </span>
               {source.year && <span>{source.year}</span>}
               <EvidenceStrengthBadge strength={source.evidenceStrength} />

@@ -65,8 +65,8 @@ into this file.
 <!-- fleet:rules:end -->
 
 created_date: 2025-06-01
-last_modified_date: 2026-10-01
-last_modified_summary: Staff desks — one role definition (config/roles.ts) drives dashboard order, hero, dossier tab and board; sysadmin holds every permission; Liegenschaften does intake. Earlier: Site is fully real — demo world and nightly reset removed; the one-click quick access into staff accounts was replaced by single-use claim links. Earlier: two repo-wide rules from posting the first real listing — a server action must RETURN what the user has to act on (a throw reaches the error boundary and destroys the form), and ids use idSchema rather than a shape assertion that the cuid2 migration invalidated for 96% of rows.
+last_modified_date: 2026-12-24
+last_modified_summary: Navigation, back office and operator presets as rebuilt 2026-12-24. Earlier: Staff desks — one role definition (config/roles.ts) drives dashboard order, hero, dossier tab and board; sysadmin holds every permission; Liegenschaften does intake. Earlier: Site is fully real — demo world and nightly reset removed; the one-click quick access into staff accounts was replaced by single-use claim links. Earlier: two repo-wide rules from posting the first real listing — a server action must RETURN what the user has to act on (a throw reaches the error boundary and destroys the form), and ids use idSchema rather than a shape assertion that the cuid2 migration invalidated for 96% of rows.
 
 Org rules are [bitbaum/fleet AGENTS.md](https://github.com/bitbaum/fleet/blob/main/AGENTS.md): packages by default (say why if you skip one), search through `@bitbaum/searchkit`, chat through `@bitbaum/chatkit`, shared names and the identity contract. Read that file. Do not restate it here.
 
@@ -98,7 +98,8 @@ Full table: `docs/INFRASTRUCTURE.md`.
 ### Languages
 
 `src/lib/i18n/` is the **resident portal**. Staff UI (`(admin)`, megamenu,
-matching) stays German. Admins speak Swiss state languages plus English;
+sidebar, tab bar,
+matching, back office) stays German. Admins speak Swiss state languages plus English;
 Tigrinya, Arabic, Farsi and the other origin languages stay off the staff
 side. `LanguageSwitcher` / `LocaleProvider` live only under `src/app/portal/`.
 
@@ -282,7 +283,10 @@ src/
 ├── components/
 │   ├── ui/               # Generic UI (Card, Badge, Tabs)
 │   ├── forms/            # Config-driven form components
-│   ├── layout/           # MobileNav, headers
+│   ├── layout/           # Staff sidebar, tab bar, «Mehr» sheet
+│   ├── office/           # Back office screens (/manage, on @bitbaum/adminkit)
+│   ├── presentation/     # Presentations sent by link (/praesentation)
+│   ├── simulation/       # The presenter's strip in the demo, never in the product
 │   ├── dashboard/        # Dashboard widgets
 │   ├── housing/          # Housing-specific components
 │   ├── portal/           # Portal-specific components
@@ -309,13 +313,15 @@ src/
 
 **Decided 2026-09-26: the product is AOZ's, built for AOZ, and branded AOZ.**
 It stays usable by another organisation (ORS or anyone else) if AOZ does not
-take it — that organisation gets a preset with ITS OWN name in `brand.ts`,
+take it — that organisation gets a preset with ITS OWN name in
+`src/lib/config/operators/` (steps: README, "Running it for another organisation"),
 never a neutral placeholder. The `aozh` badge was exactly that placeholder, a
 third name nobody recognised, and it is retired. No fork; presets only.
 
 ```bash
 NEXT_PUBLIC_BRAND=aoz    # DEFAULT (`DEFAULT_BRAND_ID`), and what the live
                          # instance runs — verified on the box 2026-08-31.
+NEXT_PUBLIC_BRAND=muster # an invented buyer: shows and tests the renaming.
 NEXT_PUBLIC_BRAND=wg     # real shared-flat deployments — "WG Wohnen /
                          # Gemeinsam wohnen", no placement-system register.
 ```
@@ -498,8 +504,8 @@ black, so the palette needs no per-theme hue shift — only the surfaces move.
 ```
 The naming is historical and 121 files depend on it: **primary ≠ brand colour.**
 
-**Navigation** — one definition of "where am I", shared by the admin megamenu,
-the mobile drawer and the portal nav.
+**Navigation** — one definition of "where am I", shared by the staff sidebar,
+the «Mehr» sheet and the portal nav.
 ```
 .nav-item / .nav-item-active
 ```

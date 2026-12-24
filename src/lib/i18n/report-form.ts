@@ -1,7 +1,7 @@
+import type { GlyphName } from '@/lib/config/glyphs'
 import type { MessageKey } from './dictionaries/de'
 import type { Translator } from './index'
 import {
-  MAINTENANCE_SEVERITY_ICONS,
   REPORT_CONFLICT_SEVERITIES,
   REPORT_CONFLICT_TYPES,
   REPORT_LOCATIONS,
@@ -9,6 +9,12 @@ import {
   REPORT_MAINTENANCE_TYPES,
   REPORT_TEMPLATES,
 } from '@/lib/config/portal-report'
+
+const TEMPLATE_ICONS: Record<(typeof REPORT_TEMPLATES)[number]['key'], GlyphName> = {
+  'maintenance-urgent': 'wrench',
+  noise: 'noise',
+  safety: 'siren',
+}
 
 function key(id: string): MessageKey {
   return id as MessageKey
@@ -79,7 +85,6 @@ export function buildReportFormLabels(t: Translator) {
       MAINTENANCE: REPORT_MAINTENANCE_SEVERITIES.map((value) => ({
         value,
         label: t(key(`report.severity.maintenance.${value}`)),
-        icon: MAINTENANCE_SEVERITY_ICONS[value],
       })),
       INTERPERSONAL: REPORT_CONFLICT_SEVERITIES.map((value) => ({
         value,
@@ -89,7 +94,7 @@ export function buildReportFormLabels(t: Translator) {
     },
     templates: REPORT_TEMPLATES.map((template) => ({
       ...template,
-      icon: template.key === 'maintenance-urgent' ? '🔧' : template.key === 'noise' ? '🔊' : '🚨',
+      icon: TEMPLATE_ICONS[template.key],
       label: t(key(template.labelKey)),
       description: t(key(template.descriptionKey)),
     })),

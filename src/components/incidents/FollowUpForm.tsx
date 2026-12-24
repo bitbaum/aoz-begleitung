@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import Link from 'next/link'
 import { addFollowUp } from '@/lib/actions'
@@ -46,7 +47,7 @@ export function FollowUpForm({
 }: Props) {
   return (
     <div className="mt-6 pt-6 border-t border-ui-border space-y-4">
-      <div className="p-3 rounded-lg border border-ui-border bg-ui-subtle">
+      <div className="p-3 tile">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h3 className="font-medium text-ui-text">{FOLLOW_UP_FORM_LABELS.quickTemplates}</h3>
@@ -70,9 +71,9 @@ export function FollowUpForm({
               outcome: FOLLOW_UP_FORM_LABELS.templates.deescalation.outcome,
               followUpPriority: 'MEDIUM',
             })}
-            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'deescalation' ? 'bg-brand-primary/10 border-brand-primary/40 text-brand-primary' : ''}`}
+            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'deescalation' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            🗣️ {FOLLOW_UP_FORM_LABELS.templates.deescalation.label}
+            <Glyph name="message" /> {FOLLOW_UP_FORM_LABELS.templates.deescalation.label}
           </Link>
           <Link
             href={templateHref(incidentId, {
@@ -82,9 +83,9 @@ export function FollowUpForm({
               outcome: FOLLOW_UP_FORM_LABELS.templates.safety.outcome,
               followUpPriority: 'HIGH',
             })}
-            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'safety-check' ? 'bg-brand-primary/10 border-brand-primary/40 text-brand-primary' : ''}`}
+            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'safety-check' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            🚨 {FOLLOW_UP_FORM_LABELS.templates.safety.label}
+            <Glyph name="siren" /> {FOLLOW_UP_FORM_LABELS.templates.safety.label}
           </Link>
           <Link
             href={templateHref(incidentId, {
@@ -94,9 +95,9 @@ export function FollowUpForm({
               outcome: FOLLOW_UP_FORM_LABELS.templates.houseRules.outcome,
               followUpPriority: 'LOW',
             })}
-            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'house-rules' ? 'bg-brand-primary/10 border-brand-primary/40 text-brand-primary' : ''}`}
+            className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'house-rules' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            📋 {FOLLOW_UP_FORM_LABELS.templates.houseRules.label}
+            <Glyph name="clipboard" /> {FOLLOW_UP_FORM_LABELS.templates.houseRules.label}
           </Link>
         </div>
       </div>
@@ -175,7 +176,7 @@ export function FollowUpForm({
           </div>
         </div>
 
-        <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
+        <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
           {FOLLOW_UP_FORM_LABELS.submit}
         </SubmitButton>
       </form>

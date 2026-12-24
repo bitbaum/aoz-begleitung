@@ -1,8 +1,9 @@
+import { SheetLink } from '@/components/ui/Sheet'
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { eq, and, inArray, notInArray, asc, desc, count, type SQL } from 'drizzle-orm'
 import Link from 'next/link'
-import { updateMaintenanceStatus, assignMaintenanceRequest } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
 
@@ -19,13 +20,13 @@ import {
   getLabel,
 } from '@/lib/constants'
 import { formatRelativeDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import type { MaintenanceStatus } from '@/lib/db'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
-import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { RESIDENT_NAME_SELECT, type NamedResident } from '@/lib/utils/resident-name'
 
 export const dynamic = 'force-dynamic'
 
@@ -163,7 +164,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
       {stats.urgent > 0 && (
         <div className="mb-6 p-4 bg-status-error/8 border border-status-error/25 rounded-lg">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🚨</span>
+            <Glyph name="siren" className="h-6 w-6" />
             <div>
               <p className="font-semibold text-status-error-text">
                 {stats.urgent}{' '}
@@ -177,19 +178,21 @@ export default async function MaintenancePage({ searchParams }: Props) {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard
-          label={MAINTENANCE_STATUS_LABELS.OPEN}
-          value={stats.open}
-          trend={stats.open > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={MAINTENANCE_STATUS_LABELS.IN_PROGRESS} value={stats.inProgress} />
-        <StatCard
-          label={MAINTENANCE_PRIORITY_LABELS.URGENT}
-          value={stats.urgent}
-          trend={stats.urgent > 0 ? 'warning' : 'neutral'}
-        />
-        <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard
+            label={MAINTENANCE_STATUS_LABELS.OPEN}
+            value={stats.open}
+            trend={stats.open > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={MAINTENANCE_STATUS_LABELS.IN_PROGRESS} value={stats.inProgress} />
+          <StatCard
+            label={MAINTENANCE_PRIORITY_LABELS.URGENT}
+            value={stats.urgent}
+            trend={stats.urgent > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
+        </StatStrip>
       </div>
 
       <FilterBar
@@ -234,7 +237,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="sheet">
           {requests.map((request) => (
             <RequestRow key={request.id} request={request} />
           ))}
@@ -262,106 +265,38 @@ interface RequestRowData {
 }
 
 function RequestRow({ request }: { request: RequestRowData }) {
-  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || '🔧'
-  const priorityClass = MAINTENANCE_PRIORITY_COLORS[request.priority] || ''
-  const statusClass = MAINTENANCE_STATUS_COLORS[request.status] || 'badge'
-
+  const place = request.spot?.label || request.spot?.code || request.location
   return (
-    <div className="card p-4">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div className="flex items-start gap-4">
-          <span className="text-2xl">{categoryIcon}</span>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href={`/maintenance/${request.id}`}
-                className="inline-flex items-center py-2 -my-2 font-semibold text-ui-text hover:text-brand-primary"
-              >
-                {request.title}
-              </Link>
-              <span className={`chip ${priorityClass}`}>
-                {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
-              </span>
-            </div>
-            <p className="text-sm text-ui-muted mt-1 line-clamp-2">{request.description}</p>
-            <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-ui-muted">
-              <Link
-                href={`/housing/${request.housingUnitId}`}
-                className="inline-flex items-center py-2 -my-2 hover:text-brand-primary"
-              >
-                🏠 {request.housingUnit.code}
-              </Link>
-              {request.spot && <span>{request.spot.label || request.spot.code}</span>}
-              {request.location && <span>📍 {request.location}</span>}
-              {request.reportedBy && (
-                <Link
-                  href={`/residents/${request.reportedById}`}
-                  className="inline-flex items-center py-2 -my-2 hover:text-brand-primary"
-                >
-                  👤 {residentName(request.reportedBy)}
-                </Link>
-              )}
-              {request.assignedTo && (
-                <span className="text-status-info-text">🔧 {request.assignedTo}</span>
-              )}
-              <span>{formatRelativeDate(request.createdAt)}</span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`badge ${statusClass}`}>
+    <SheetLink
+      href={`/maintenance/${request.id}`}
+      leading={
+        <Glyph
+          name={MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'}
+          className="h-5 w-5 shrink-0 text-action"
+        />
+      }
+      title={request.title}
+      detail={[
+        request.housingUnit.code,
+        place,
+        request.assignedTo ??
+          (request.status === 'OPEN' ? MAINTENANCE_PAGE_LABELS.nobodyYet : null),
+        formatRelativeDate(request.createdAt),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      trailing={
+        <span className="flex gap-1.5">
+          {(request.priority === 'URGENT' || request.priority === 'HIGH') && (
+            <span className={`chip ${MAINTENANCE_PRIORITY_COLORS[request.priority] || ''}`}>
+              {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
+            </span>
+          )}
+          <span className={`badge ${MAINTENANCE_STATUS_COLORS[request.status] || 'badge-ended'}`}>
             {getLabel(MAINTENANCE_STATUS_LABELS, request.status)}
           </span>
-          <QuickActions request={request} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function QuickActions({ request }: { request: Pick<RequestRowData, 'id' | 'status'> }) {
-  if (request.status === 'COMPLETED' || request.status === 'CANCELLED') {
-    return null
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      {request.status === 'OPEN' && (
-        <form
-          action={assignMaintenanceRequest}
-          className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"
-        >
-          <input type="hidden" name="requestId" value={request.id} />
-          <input
-            type="text"
-            name="assignedTo"
-            placeholder={MAINTENANCE_PAGE_LABELS.assignPlaceholder}
-            className="input text-sm flex-1 sm:flex-initial sm:w-32"
-            required
-          />
-          <button type="submit" className="btn-outline text-sm">
-            {MAINTENANCE_PAGE_LABELS.assignBtn}
-          </button>
-        </form>
-      )}
-      {(request.status === 'ASSIGNED' || request.status === 'ON_HOLD') && (
-        <form action={updateMaintenanceStatus}>
-          <input type="hidden" name="requestId" value={request.id} />
-          <input type="hidden" name="status" value="IN_PROGRESS" />
-          <button type="submit" className="btn-outline text-sm">
-            {MAINTENANCE_PAGE_LABELS.startBtn}
-          </button>
-        </form>
-      )}
-      {request.status === 'IN_PROGRESS' && (
-        <form action={updateMaintenanceStatus}>
-          <input type="hidden" name="requestId" value={request.id} />
-          <input type="hidden" name="status" value="COMPLETED" />
-          <button type="submit" className="btn-primary text-sm">
-            {MAINTENANCE_PAGE_LABELS.completeBtn}
-          </button>
-        </form>
-      )}
-    </div>
+        </span>
+      }
+    />
   )
 }

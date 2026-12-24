@@ -39,37 +39,32 @@ export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGr
   const pathname = usePathname()
 
   return (
-    <aside
-      className="hidden lg:block w-60 xl:w-64 shrink-0 border-e border-ui-border bg-ui-surface sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto px-2 py-3"
-      aria-label="Hauptnavigation"
-    >
-      <nav aria-label="Hauptnavigation">
-        {groups.map((group) =>
-          'items' in group ? (
-            <SidebarGroup
-              key={group.label}
-              label={group.label}
-              items={group.items}
-              pathname={pathname}
-            />
-          ) : (
-            // Single destinations (Dashboard, Nachrichten) are not groups, and
-            // wrapping them in a one-item accordion would be a link wearing a
-            // hat — the same rule the portal nav gates with a ≥2-item check.
-            <SidebarLink
-              key={group.href}
-              href={group.href}
-              icon={group.icon}
-              label={group.label}
-              active={[group.href, ...(group.activeFor ?? [])].some((href) =>
-                isRouteActive(pathname, href),
-              )}
-              badge={group.badge}
-            />
-          ),
-        )}
-      </nav>
-    </aside>
+    <nav aria-label="Hauptnavigation" className="scroll-fade -mx-1 flex-1 overflow-y-auto px-1">
+      {groups.map((group) =>
+        'items' in group ? (
+          <SidebarGroup
+            key={group.label}
+            label={group.label}
+            items={group.items}
+            pathname={pathname}
+          />
+        ) : (
+          // Single destinations (Dashboard, Nachrichten) are not groups, and
+          // wrapping them in a one-item accordion would be a link wearing a
+          // hat — the same rule the portal nav gates with a ≥2-item check.
+          <SidebarLink
+            key={group.href}
+            href={group.href}
+            icon={group.icon}
+            label={group.label}
+            active={[group.href, ...(group.activeFor ?? [])].some((href) =>
+              isRouteActive(pathname, href),
+            )}
+            badge={group.badge}
+          />
+        ),
+      )}
+    </nav>
   )
 }
 
@@ -100,7 +95,7 @@ function SidebarGroup({
       onToggle={(event) => setOpen(event.currentTarget.open)}
       className="group mt-2 first:mt-0"
     >
-      <summary className="flex items-center justify-between gap-2 min-h-[44px] px-3 cursor-pointer list-none rounded-md hover:bg-ui-subtle text-xs font-semibold uppercase tracking-wide text-ui-muted [&::-webkit-details-marker]:hidden">
+      <summary className="flex items-center justify-between gap-2 min-h-[44px] px-3 cursor-pointer list-none rounded-md hover:bg-ui-subtle text-xs font-medium text-ui-muted [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown
           className="w-4 h-4 shrink-0 transition-transform group-open:rotate-180"
@@ -143,10 +138,7 @@ function SidebarLink({
       aria-current={active ? 'page' : undefined}
       className={`w-full min-h-[44px] ${active ? 'nav-item-active' : 'nav-item'}`}
     >
-      <Icon
-        className={`w-4 h-4 shrink-0 ${active ? 'text-brand-primary' : ''}`}
-        aria-hidden="true"
-      />
+      <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
       <span className="min-w-0 truncate">{label}</span>
       <NavBadge count={badge} />
     </Link>

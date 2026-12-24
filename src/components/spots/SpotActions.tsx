@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useRef } from 'react'
 import { updateSpot, deleteSpot } from '@/lib/actions'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -41,7 +42,7 @@ export function SpotActions({ spot, housingUnitId }: SpotActionsProps) {
             title={SPOT_ACTIONS_LABELS.setMaintenance}
             aria-label={SPOT_ACTIONS_LABELS.setMaintenance}
           >
-            <span aria-hidden="true">🔧</span>
+            <Glyph name="wrench" />
           </button>
         </form>
       )}
@@ -57,7 +58,7 @@ export function SpotActions({ spot, housingUnitId }: SpotActionsProps) {
             title={SPOT_ACTIONS_LABELS.setAvailable}
             aria-label={SPOT_ACTIONS_LABELS.setAvailable}
           >
-            <span aria-hidden="true">✓</span>
+            <Glyph name="check" />
           </button>
         </form>
       )}
@@ -83,7 +84,7 @@ export function SpotActions({ spot, housingUnitId }: SpotActionsProps) {
               title={UI_LABELS.delete}
               aria-label={UI_LABELS.delete}
             >
-              <span aria-hidden="true">🗑️</span>
+              <Glyph name="trash" />
             </button>
           </ConfirmDialog>
         </>

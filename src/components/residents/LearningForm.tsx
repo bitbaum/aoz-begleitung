@@ -116,7 +116,7 @@ export function LearningForm({
       )}
 
       {residentMode && !initial && (
-        <div className="rounded-lg border border-ui-border bg-ui-subtle p-3">
+        <div className="tile p-3">
           <p className="text-sm text-ui-text mb-2">{copy.evidenceHelp}</p>
           <div className="flex flex-wrap gap-2">
             {QUICK_KINDS.map((quick) => (
@@ -126,8 +126,8 @@ export function LearningForm({
                 aria-pressed={kind === quick}
                 className={`min-h-[44px] rounded-lg border px-4 text-sm ${
                   kind === quick
-                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
-                    : 'border-ui-border text-ui-text hover:border-brand-primary/30'
+                    ? 'border-action bg-action/10 text-action'
+                    : 'border-ui-border text-ui-text hover:border-action/30'
                 }`}
                 onClick={() => setKind(quick)}
               >

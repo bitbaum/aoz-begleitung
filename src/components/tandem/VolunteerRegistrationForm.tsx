@@ -18,7 +18,7 @@ function Choices({ name, legend, options }: { name: string; legend: string; opti
               type="checkbox"
               name={name}
               value={option.value}
-              className="h-4 w-4 accent-brand-primary"
+              className="h-4 w-4 accent-action"
             />
             {option.label}
           </label>
@@ -113,7 +113,7 @@ export function VolunteerRegistrationForm({
           type="checkbox"
           name="codeOfConduct"
           required
-          className="mt-1 h-4 w-4 accent-brand-primary"
+          className="mt-1 h-4 w-4 accent-action"
         />
         {copy.codeOfConduct}
       </label>

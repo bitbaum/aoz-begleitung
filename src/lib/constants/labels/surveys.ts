@@ -3,6 +3,8 @@
  * dictionaries (`survey.*`), because residents read it in their language.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const SURVEY_STATUS_LABELS = {
   DRAFT: 'Entwurf',
   OPEN: 'Offen',
@@ -17,14 +19,11 @@ export const SURVEY_STATUS_BADGE = {
 
 export const SURVEY_LABELS = {
   navLabel: 'Umfragen',
-  navDesc: 'Anonyme Umfragen an Klient*innen',
   listTitle: 'Umfragen',
-  listDescription:
-    'Anonyme Umfragen an Klient*innen. Sie sehen nur zusammengefasste Ergebnisse — nie, wer was geantwortet hat.',
+  listDescription: `Anonyme Umfragen an ${BRAND.clientTermPlural}. Sie sehen nur zusammengefasste Ergebnisse — nie, wer was geantwortet hat.`,
   newSurvey: 'Neue Umfrage',
   emptyTitle: 'Noch keine Umfragen',
-  emptyDescription:
-    'Erstellen Sie eine Umfrage aus einer Vorlage und senden Sie sie an eine gespeicherte Gruppe oder an einzelne Klient*innen.',
+  emptyDescription: `Erstellen Sie eine Umfrage aus einer Vorlage und senden Sie sie an eine gespeicherte Gruppe oder an einzelne ${BRAND.clientTermPlural}.`,
   invited: 'Eingeladen',
   answered: 'Geantwortet',
   status: 'Status',
@@ -49,20 +48,18 @@ export const SURVEY_LABELS = {
 
   // Detail — audience
   audienceTitle: 'Empfänger*innen',
-  audienceDescription:
-    'Wählen Sie eine gespeicherte Gruppe oder einzelne Klient*innen. Die Gruppe wird jetzt, mit Ihren Rechten, aufgelöst. Platzhalter-Profile und ausgetretene Klient*innen werden nie eingeladen.',
+  audienceDescription: `Wählen Sie eine gespeicherte Gruppe oder einzelne ${BRAND.clientTermPlural}. Die Gruppe wird jetzt, mit Ihren Rechten, aufgelöst. Platzhalter-Profile und ausgetretene ${BRAND.clientTermPlural} werden nie eingeladen.`,
   audienceGroup: 'Gespeicherte Gruppe',
-  audienceIndividuals: 'Einzelne Klient*innen',
+  audienceIndividuals: `Einzelne ${BRAND.clientTermPlural}`,
   chooseGroup: 'Gruppe wählen',
-  noGroups: 'Noch keine gespeicherten Gruppen — legen Sie eine unter «Alle Klient*innen» an.',
+  noGroups: `Noch keine gespeicherten Gruppen — legen Sie eine unter «Alle ${BRAND.clientTermPlural}» an.`,
   groupCount: (n: number | null) =>
     n === null ? 'ungültig' : n === 1 ? '1 Person' : `${n} Personen`,
-  chooseIndividuals: 'Klient*innen wählen',
+  chooseIndividuals: `${BRAND.clientTermPlural} wählen`,
   selectedCount: (n: number) => (n === 1 ? '1 ausgewählt' : `${n} ausgewählt`),
   open: 'Öffnen und einladen',
   inviteMore: 'Weitere einladen',
-  openConfirm:
-    'Umfrage jetzt öffnen? Die gewählten Klient*innen sehen sie sofort in ihrem Portal. Die Fragen können danach nicht mehr geändert werden.',
+  openConfirm: `Umfrage jetzt öffnen? Die gewählten ${BRAND.clientTermPlural} sehen sie sofort in ihrem Portal. Die Fragen können danach nicht mehr geändert werden.`,
   invitedNow: (n: number) =>
     n === 1 ? '1 Person neu eingeladen.' : `${n} Personen neu eingeladen.`,
   close: 'Umfrage schliessen',
@@ -82,7 +79,6 @@ export const SURVEY_LABELS = {
   otherAnswers: 'Sonstiges (Freitext)',
   freeTextHint: 'Alphabetisch sortiert — die Reihenfolge sagt nichts über Zeitpunkt oder Person.',
   noText: 'Keine Antworten.',
-  questionsTitle: 'Fragen',
 
   errors: {
     templateUnknown: 'Diese Vorlage gibt es nicht.',

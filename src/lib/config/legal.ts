@@ -75,7 +75,7 @@ export const IMPRESSUM_COPY = {
       ],
     },
     {
-      id: 'aoz',
+      id: 'organisation',
       title: `Verhältnis zur ${BRAND.orgName}`,
       paragraphs: [
         `Die Software ist für die Begleitarbeit der ${BRAND.orgName} gebaut und trägt deshalb deren Namen. Betrieben wird diese Website vom oben genannten Betreiber, nicht von der ${BRAND.orgName}; sie ist kein offizieller Auftritt der ${BRAND.orgName}.`,
@@ -107,7 +107,7 @@ export const PRIVACY_COPY = {
       id: 'oeffentlich',
       title: 'Öffentliche Seiten',
       paragraphs: [
-        'Die öffentlichen Seiten (Startseite, Blog, Roadmap, Changelog und die rechtlichen Seiten) sind ohne Konto lesbar. Sie setzen keine Cookies und binden keine Analyse- oder Werbedienste ein. Schriften werden vom eigenen Server geladen, nicht von einem Drittanbieter.',
+        `Die öffentlichen Seiten (${BRAND.features.productStory ? 'Startseite, Blog, Roadmap, Changelog' : 'Startseite'} und die rechtlichen Seiten) sind ohne Konto lesbar. Sie setzen keine Cookies und binden keine Analyse- oder Werbedienste ein. Schriften werden vom eigenen Server geladen, nicht von einem Drittanbieter.`,
         'Beim Aufruf einer Seite erhält der Server technisch bedingt Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Adresse, um die Seite auszuliefern.',
         'Ihre Wahl zwischen heller und dunkler Darstellung wird nur in Ihrem Browser gespeichert.',
       ],
@@ -125,8 +125,8 @@ export const PRIVACY_COPY = {
       title: 'Angemeldeter Bereich',
       paragraphs: [
         'Ein Konto können Sie mit E-Mail und Passwort, mit einem Anmeldelink per E-Mail, mit einem Passkey, mit einer Lightning-Wallet oder über Google, GitHub oder OrangeCat anlegen. Zugang zu Angaben über Personen erhält ein Konto erst, wenn es über einen persönlichen Einladungslink mit einer Fachperson oder einer Klientin bzw. einem Klienten verbunden ist.',
-        'Bearbeitet werden die Angaben zum Konto (E-Mail-Adresse oder Code, bei Anmeldung über Google, GitHub oder OrangeCat auch der dort hinterlegte Name; das Passwort nur als nicht umkehrbarer Hashwert) und die Angaben, die Fachpersonen und Klient*innen für die Begleitung erfassen: zum Wohnen, zum Alltag im Haus, zu Lernen und Arbeit sowie Nachrichten und Meldungen.',
-        'Dazu gehören auch besonders schützenswerte Angaben, soweit sie für Wohnen und Begleitung gebraucht werden: Unterstützungsbedarf und gesundheitsbezogene Angaben wie medizinische Geräte, Schlafgeräte, Mobilität oder eine ärztliche Bestätigung für ein Einzelzimmer; Kontakte zu Fachpersonen der Gesundheit; die Krankenversicherung; sowie Art und Ablaufdatum des Aufenthaltsausweises, wenn Klient*innen sie selbst eintragen.',
+        `Bearbeitet werden die Angaben zum Konto (E-Mail-Adresse oder Code, bei Anmeldung über Google, GitHub oder OrangeCat auch der dort hinterlegte Name; das Passwort nur als nicht umkehrbarer Hashwert) und die Angaben, die Fachpersonen und ${BRAND.clientTermPlural} für die Begleitung erfassen: zum Wohnen, zum Alltag im Haus, zu Lernen und Arbeit sowie Nachrichten und Meldungen.`,
+        `Dazu gehören auch besonders schützenswerte Angaben, soweit sie für Wohnen und Begleitung gebraucht werden: Unterstützungsbedarf und gesundheitsbezogene Angaben wie medizinische Geräte, Schlafgeräte, Mobilität oder eine ärztliche Bestätigung für ein Einzelzimmer; Kontakte zu Fachpersonen der Gesundheit; die Krankenversicherung; sowie Art und Ablaufdatum des Aufenthaltsausweises, wenn ${BRAND.clientTermPlural} sie selbst eintragen.`,
         'Nicht erfasst werden medizinische Diagnosen, Religion, politische Überzeugung und Einzelheiten des Asylverfahrens.',
         'Im angemeldeten Bereich werden ausschliesslich technisch notwendige Cookies gesetzt: für die Anmeldung und, im Portal, für die gewählte Sprache.',
       ],

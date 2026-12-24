@@ -1,3 +1,5 @@
+import { HousingCardActions } from '@/components/housing/HousingCardActions'
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { inViewerWorld, residentWorldFilter } from '@/lib/simulation/world'
 import {
@@ -51,7 +53,7 @@ import { getUnitFitConcerns } from '@/lib/compatibility'
 import { hasPermission, requirePermission } from '@/lib/auth'
 import { getEntityAuditLog } from '@/lib/audit'
 import { AuditTrail } from '@/components/admin/AuditTrail'
-import type { Resident, CompatibilityAssessment } from '@/lib/db'
+import type { CompatibilityAssessment } from '@/lib/db'
 import type { ApartmentConflict } from '@/lib/compatibility/types'
 import type { HousingSpot } from '@/components/housing/types'
 import { hasResidentName, unitName, UNIT_NAME_SELECT } from '@/lib/utils/unit-name'
@@ -255,35 +257,35 @@ export default async function HousingDetailPage({ params }: Props) {
   return (
     <div>
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <Link href="/housing" className="text-ui-muted hover:text-ui-muted">
-              {PAGE_TITLES.housing}
-            </Link>
-            <span className="text-ui-muted">/</span>
-            <span className="text-ui-text">{unit.code}</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">{unit.address}</h1>
-          {/* The name the residents chose for their own home. Staff saw only
-              the code, so the two groups who talk about this flat daily had no
-              shared word for it. @see lib/utils/unit-name.ts */}
-          {hasResidentName(unit) && (
-            <p className="text-ui-muted mt-1">
-              <span className="eyebrow">{HOUSING_LABELS.residentChosenName}</span>{' '}
-              <span className="text-ui-text">{unitName(unit)}</span>
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <HarmonyBadge status={harmonyStatus} />
-          <StatusBadge status={unit.status} />
-          {canEditHousing && (
-            <Link href={`/housing/${unit.id}/edit`} className="btn-outline">
-              {FORM_LABELS.edit}
-            </Link>
-          )}
-        </div>
+      <div className="mb-6">
+        <PageHeader
+          backHref="/housing"
+          backLabel={PAGE_TITLES.housing}
+          title={unit.address}
+          description={
+            // The name the residents chose for their own home, beside the code
+            // staff use, so both groups share a word for it.
+            hasResidentName(unit)
+              ? `${unit.code} · ${HOUSING_LABELS.residentChosenName} ${unitName(unit)}`
+              : unit.code
+          }
+          chips={
+            <>
+              <HarmonyBadge status={harmonyStatus} />
+              <StatusBadge status={unit.status} />
+            </>
+          }
+          actions={
+            canEditHousing ? (
+              <>
+                <Link href={`/housing/${unit.id}/edit`} className="btn-outline">
+                  {FORM_LABELS.edit}
+                </Link>
+                <HousingCardActions housingId={unit.id} status={unit.status} />
+              </>
+            ) : undefined
+          }
+        />
       </div>
 
       {/* Overview Cards */}
@@ -406,7 +408,7 @@ export default async function HousingDetailPage({ params }: Props) {
           />
 
           <details className="card">
-            <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-brand-secondary">
+            <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-action">
               {RESIDENT_DETAIL_LABELS.changeHistory}
             </summary>
             <p className="mt-1 text-xs text-ui-muted">{RESIDENT_DETAIL_LABELS.changeHistoryHint}</p>
@@ -499,7 +501,7 @@ function ResidentCard({
         )}
         <Link
           href={`/residents/${placement.residentId}`}
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
         >
           {HOUSING_DETAIL_LABELS.details}
         </Link>

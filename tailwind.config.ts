@@ -36,6 +36,13 @@ const config: Config = {
           background: 'rgb(var(--color-brand-background) / <alpha-value>)',
           surface: 'rgb(var(--color-brand-surface) / <alpha-value>)',
         },
+        // The one working colour. @see globals.css "Action"
+        action: {
+          DEFAULT: 'rgb(var(--color-action) / <alpha-value>)',
+          strong: 'rgb(var(--color-action-strong) / <alpha-value>)',
+          soft: 'rgb(var(--color-action-soft) / <alpha-value>)',
+        },
+        'on-action': 'rgb(var(--color-on-action) / <alpha-value>)',
         ui: {
           canvas: 'rgb(var(--color-ui-canvas) / <alpha-value>)',
           surface: 'rgb(var(--color-ui-surface) / <alpha-value>)',

@@ -16,6 +16,7 @@
  * What the model must NOT touch is listed in AI_EXCLUDED_FACTOR_IDS below.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { type FieldSpec, type FormTarget } from '@fleet/ai-forms'
 import { RESIDENT_FACTORS, getFactorsBySection, RESIDENT_FORM_SECTIONS } from './resident-factors'
 import { isTextareaFactor } from './factor-fields'
@@ -176,7 +177,7 @@ export function residentIntakeInitialValues(
 
 export const RESIDENT_INTAKE_FORM: FormTarget = {
   key: 'resident-intake',
-  name: 'Klient*innen-Aufnahme',
+  name: `${BRAND.clientTermPlural}-Aufnahme`,
   fields: RESIDENT_INTAKE_FIELDS,
   instructions: [
     'Die Eingabe sind die Notizen einer Fallarbeiterin oder eines Fallarbeiters aus einem Aufnahmegespräch. Übertrage nur, was dort tatsächlich steht.',

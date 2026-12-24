@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import {
   db,
@@ -100,7 +101,7 @@ export default async function TransferPage() {
       ) : pendingRequest ? (
         <div className="card">
           <div className="text-center py-8">
-            <div className="text-4xl mb-4">📋</div>
+            <Glyph name="clipboard" className="mx-auto mb-4 h-8 w-8 text-action" />
             <h2 className="text-lg font-semibold text-ui-text mb-2">{L.pendingTitle}</h2>
             <p className="text-ui-muted max-w-md mx-auto">{L.pendingMessage}</p>
           </div>

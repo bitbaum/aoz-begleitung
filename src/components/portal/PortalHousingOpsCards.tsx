@@ -30,7 +30,7 @@ export function PortalVisitNoticeCard({
       <p className="text-ui-muted">{labels.intro}</p>
       <ul className="space-y-3">
         {visits.map((visit) => (
-          <li key={visit.id} className="rounded-lg border border-ui-border p-3">
+          <li key={visit.id} className="tile p-3">
             <dl className="space-y-1">
               <div>
                 <dt className="inline font-medium text-ui-text">{labels.when}</dt>{' '}

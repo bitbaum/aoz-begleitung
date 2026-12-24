@@ -108,5 +108,5 @@ export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {
 export const ACTIVITY_STATUS_BADGES: Record<ActivityStatus, string> = {
   DRAFT: 'badge-pending',
   PUBLISHED: 'badge-active',
-  ARCHIVED: 'badge-inactive',
+  ARCHIVED: 'badge-ended',
 }

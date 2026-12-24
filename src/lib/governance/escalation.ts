@@ -9,6 +9,7 @@
  * formal procedure?" deserves a better answer than "the system said so".
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type {
   AgreementStatus,
   IncidentCategory,
@@ -58,7 +59,7 @@ export function determineEntryStage(incident: {
     return {
       stage,
       reason:
-        'Bei einer Sicherheitsmeldung übernimmt immer zuerst die Betreuung. ' +
+        `Bei einer Sicherheitsmeldung übernimmt immer zuerst die ${BRAND.careTeam}. ` +
         'Niemand muss ein solches Thema selbst mit der anderen Person klären.',
     }
   }
@@ -73,7 +74,7 @@ export function determineEntryStage(incident: {
   if (incident.severity === 'HIGH') {
     return {
       stage: 'STAFF_MEDIATION',
-      reason: 'Schwerer Vorfall — die Betreuung vermittelt direkt.',
+      reason: `Schwerer Vorfall — die ${BRAND.careTeam} vermittelt direkt.`,
     }
   }
 
@@ -81,7 +82,7 @@ export function determineEntryStage(incident: {
     stage: bySeverity,
     reason:
       'Konflikte lösen sich am schnellsten, wenn die Beteiligten früh selbst miteinander sprechen. ' +
-      'Die Betreuung unterstützt auf Wunsch.',
+      `Die ${BRAND.careTeam} unterstützt auf Wunsch.`,
   }
 }
 

@@ -142,7 +142,7 @@ export default async function RoommatePage({ params }: { params: Promise<{ id: s
                 <li key={round.id} className="flex flex-wrap justify-between gap-2 text-sm">
                   <Link
                     href={`/portal/chores/${round.taskId}`}
-                    className="font-medium text-brand-primary hover:underline"
+                    className="font-medium text-action hover:underline"
                   >
                     {round.taskTitle}
                   </Link>

@@ -40,7 +40,7 @@ export function LearningRecordsCard({ residentId, records, canWrite }: Props) {
         <h2 className="text-lg font-semibold text-ui-text">{LEARNING_LABELS.boardTitle}</h2>
         <Link
           href="/learning"
-          className="text-sm text-brand-primary hover:underline min-h-[44px] inline-flex items-center"
+          className="text-sm text-action hover:underline min-h-[44px] inline-flex items-center"
         >
           {LEARNING_LABELS.subtitle.split('—')[0]}
         </Link>
@@ -51,7 +51,7 @@ export function LearningRecordsCard({ residentId, records, canWrite }: Props) {
       ) : (
         <ul className="space-y-3 mb-6">
           {records.map((record) => (
-            <li key={record.id} className="border border-ui-border rounded-lg p-3">
+            <li key={record.id} className="tile p-3">
               <p className="font-medium text-ui-text">{record.title}</p>
               <p className="text-sm text-ui-muted">
                 {LEARNING_KIND_LABELS[record.kind as LearningKindId]}
@@ -93,7 +93,7 @@ export function LearningRecordsCard({ residentId, records, canWrite }: Props) {
 
       {canWrite && (
         <details className="group">
-          <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-brand-primary list-none">
+          <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-action list-none">
             {LEARNING_LABELS.add}
           </summary>
           <div className="mt-4">

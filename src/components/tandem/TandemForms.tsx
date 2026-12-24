@@ -34,7 +34,7 @@ function Checkboxes({
               type="checkbox"
               name={name}
               value={option.value}
-              className="h-4 w-4 accent-brand-primary"
+              className="h-4 w-4 accent-action"
             />
             {option.label}
           </label>

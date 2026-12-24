@@ -50,8 +50,8 @@ export const CATEGORY_DECISION_MODE: Record<RuleCategory, DecisionMode> = {
 
 export const DECISION_MODE_LABELS: Record<DecisionMode, string> = {
   RESIDENT_BINDING: 'Das Haus entscheidet',
-  RESIDENT_ADVISORY: 'Haus entscheidet, Betreuung bestätigt',
-  STAFF_ONLY: 'Die Betreuung entscheidet',
+  RESIDENT_ADVISORY: `Haus entscheidet, ${BRAND.careTeam} bestätigt`,
+  STAFF_ONLY: `Die ${BRAND.careTeam} entscheidet`,
 }
 
 /**
@@ -70,7 +70,7 @@ export const DECISION_MODE_IS_VOTED: Record<DecisionMode, boolean> = {
 
 export const DECISION_MODE_DESCRIPTIONS: Record<DecisionMode, string> = {
   RESIDENT_BINDING: 'Die Bewohnenden stimmen ab. Das Ergebnis gilt direkt als Hausregel.',
-  RESIDENT_ADVISORY: `Die Bewohnenden stimmen ab. Die Betreuung prüft danach nur, ob das Ergebnis mit den ${BRAND.orgName}-Regeln und dem Mietrecht vereinbar ist.`,
+  RESIDENT_ADVISORY: `Die Bewohnenden stimmen ab. Die ${BRAND.careTeam} prüft danach nur, ob das Ergebnis mit den ${BRAND.orgName}-Regeln und dem Mietrecht vereinbar ist.`,
   STAFF_ONLY:
     'Bei Sicherheit und Respekt wird nicht abgestimmt — diese Regeln schützen Einzelne und dürfen nicht überstimmt werden. Vorschläge sind trotzdem willkommen und werden beantwortet.',
 }
@@ -176,17 +176,17 @@ export const VOTE_CHOICE_REQUIRES_REASON: Record<VoteChoice, boolean> = {
 export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
   DISCUSSION: 'In Diskussion',
   VOTING: 'Abstimmung läuft',
-  NEEDS_STAFF_CONFIRMATION: 'Wartet auf Betreuung',
+  NEEDS_STAFF_CONFIRMATION: `Wartet auf ${BRAND.careTeam}`,
   ACCEPTED: 'Angenommen',
   REJECTED: 'Abgelehnt',
   WITHDRAWN: 'Zurückgezogen',
-  VETOED: 'Von der Betreuung abgelehnt',
+  VETOED: `Von der ${BRAND.careTeam} abgelehnt`,
   EXPIRED: 'Abgelaufen (zu wenige Stimmen)',
 }
 
 export const PROPOSAL_STATUS_COLORS: Record<ProposalStatus, string> = {
   DISCUSSION: 'bg-status-info/15 text-status-info-text',
-  VOTING: 'bg-brand-primary/10 text-brand-primary',
+  VOTING: 'bg-action/10 text-action',
   NEEDS_STAFF_CONFIRMATION: 'bg-status-warning/15 text-status-warning-text',
   ACCEPTED: 'bg-status-success/15 text-status-success-text',
   REJECTED: 'bg-ui-subtle text-ui-muted',

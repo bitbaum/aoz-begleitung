@@ -485,6 +485,11 @@ Separate what changes for different reasons:
 The target: **a new operator is one preset file and one environment variable; a
 new domain is a register plus a module set.** Nothing else is edited.
 
+**Done for the name, the words, the colours and the modules (2026-12-24):** see
+README, "Running it for another organisation", and the preset `muster`. Open:
+one installation for several operators, and rule books per operator. The audit
+below is what it started from.
+
 ### 5.2 Measured gap (audit of 2026-12-07)
 
 - **Brand** is about 70% there. `brand.ts` has 12 fields, 7 feature flags and two

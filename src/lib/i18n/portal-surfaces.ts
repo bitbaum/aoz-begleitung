@@ -5,7 +5,7 @@ export function formatMarkPaidConfirm(t: Translator, amount: string, name: strin
   return t('expenses.markPaidConfirm').replace('«0»', amount).replace('«1»', name)
 }
 
-/** Expense page labels — mirrors former PORTAL_LABELS.expenses shape. */
+/** Expense page labels. */
 export function buildExpenseLabels(t: Translator) {
   return {
     title: t('expenses.title'),

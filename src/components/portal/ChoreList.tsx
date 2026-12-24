@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChoreCard } from './ChoreCard'
@@ -88,11 +89,8 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`min-h-[44px] px-4 py-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors ${
-              !activeCategory
-                ? 'bg-brand-primary text-ui-on-accent'
-                : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
-            }`}
+            className={activeCategory ? 'filter-chip' : 'filter-chip-on'}
+            aria-pressed={!activeCategory}
           >
             {t('chores.filterAll')}
           </button>
@@ -100,13 +98,10 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
             <button
               key={cat}
               onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}
-              className={`min-h-[44px] px-4 py-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors ${
-                activeCategory === cat
-                  ? 'bg-brand-primary text-ui-on-accent'
-                  : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
-              }`}
+              className={activeCategory === cat ? 'filter-chip-on' : 'filter-chip'}
+              aria-pressed={activeCategory === cat}
             >
-              {TASK_CATEGORY_ICONS[cat]} {choreCategoryLabel(t, cat)}
+              <Glyph name={TASK_CATEGORY_ICONS[cat]} /> {choreCategoryLabel(t, cat)}
             </button>
           ))}
         </div>
@@ -114,8 +109,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
 
       {/* Task list */}
       {activeTasks.length === 0 && completedTasks.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-xl mb-2">📋</p>
+        <div className="card py-12 text-center">
           <p className="font-medium text-ui-text">{t('chores.emptyTitle')}</p>
           <p className="text-sm text-ui-muted mt-1">{t('chores.emptyMessage')}</p>
         </div>
@@ -155,7 +149,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
 
           {completedTasks.length > 0 && (
             <>
-              <p className="text-sm text-ui-muted pt-4">{t('chores.done')}</p>
+              <p className="pt-4 text-lg font-semibold text-ui-text">{t('chores.done')}</p>
               {completedTasks.map((task) => (
                 <ChoreCard
                   key={task.id}

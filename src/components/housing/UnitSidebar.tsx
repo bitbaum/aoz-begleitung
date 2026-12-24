@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { DetailRow } from '@/components/ui/Card'
 import { UNIT_SIDEBAR_LABELS } from '@/lib/constants/labels'
 
@@ -24,7 +25,7 @@ interface Props {
 
 export function UnitSidebar({ unit }: Props) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Facilities */}
       <div className="card">
         <h2 className="text-lg font-semibold text-ui-text mb-4">
@@ -70,9 +71,7 @@ export function UnitSidebar({ unit }: Props) {
           <RuleItem label={UNIT_SIDEBAR_LABELS.petsLabel} allowed={unit.petsAllowed} />
           {unit.quietHours && (
             <div className="flex items-center gap-2 text-ui-muted">
-              <span className="text-status-info-text" aria-hidden="true">
-                🌙
-              </span>
+              <Glyph name="moon" className="h-4 w-4 text-status-info-text" />
               {UNIT_SIDEBAR_LABELS.quietHoursPrefix}
               {unit.quietHours}
             </div>
@@ -114,8 +113,8 @@ export function UnitSidebar({ unit }: Props) {
 function RuleItem({ label, allowed }: { label: string; allowed: boolean }) {
   return (
     <div className="flex items-center gap-2 text-ui-muted">
-      <span className={allowed ? 'text-status-success-text' : 'text-status-error-text'}>
-        {allowed ? '✓' : '✗'}
+      <span className={allowed ? 'text-status-success-text' : 'text-ui-muted'}>
+        <Glyph name={allowed ? 'check' : 'x'} className="h-4 w-4" />
       </span>
       {label} {allowed ? UNIT_SIDEBAR_LABELS.ruleAllowed : UNIT_SIDEBAR_LABELS.ruleNotAllowed}
     </div>
@@ -126,7 +125,7 @@ function LocationItem({ label, available }: { label: string; available: boolean 
   return (
     <div className={`flex items-center gap-2 ${available ? 'text-ui-muted' : 'text-ui-muted'}`}>
       <span className={available ? 'text-status-success-text' : 'text-ui-muted'}>
-        {available ? '✓' : '○'}
+        <Glyph name={available ? 'check' : 'circle'} className="h-4 w-4" />
       </span>
       {label}{' '}
       {available ? UNIT_SIDEBAR_LABELS.locationNearby : UNIT_SIDEBAR_LABELS.locationNotNearby}

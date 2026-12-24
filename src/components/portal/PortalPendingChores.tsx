@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
@@ -25,12 +26,12 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
   const dashboard = buildDashboardReportLabels(t)
 
   return (
-    <div className="card mb-6">
+    <div className="card">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-ui-text">{pending.title}</h2>
         <Link
           href="/portal/chores"
-          className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-sm text-action hover:underline"
         >
           {dashboard.showAll}
         </Link>
@@ -46,12 +47,12 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
               href={`/portal/chores/${task.id}`}
               className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
                 task.turn && !when?.overdue
-                  ? 'bg-brand-primary/8 hover:bg-brand-primary/10'
+                  ? 'bg-action/8 hover:bg-action/10'
                   : 'bg-status-warning/10 hover:bg-status-warning/15'
               }`}
             >
               <span className="text-xl" aria-hidden="true">
-                {task.turn ? '🧹' : '⚠️'}
+                <Glyph name={task.turn ? 'brush' : 'alert'} className="h-5 w-5" />
               </span>
               <div>
                 <p className="font-medium text-ui-text text-sm">{task.title}</p>

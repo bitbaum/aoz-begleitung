@@ -1,9 +1,10 @@
+import { PageHeader } from '@/components/ui/Page'
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 // `incident` is aliased: the fetched row below is also named `incident`.
 import { db, incident as incidentTable, incidentFollowUp, conflictAgreement } from '@/lib/db'
 import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import { clearFollowUpReminder } from '@/lib/actions'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
@@ -15,7 +16,6 @@ import {
   FOLLOW_UP_PRIORITY_LABELS,
   FOLLOW_UP_PRIORITY_COLORS,
   INCIDENT_RESOLVED_LABELS,
-  INCIDENT_PAGE_LABELS,
   INCIDENT_DETAIL_LABELS,
   getLabel,
 } from '@/lib/constants'
@@ -38,7 +38,6 @@ export async function generateMetadata({
   }
 }
 import { getSeverityBorderClass, formatRelativeDate, formatDate } from '@/lib/utils'
-import { SuccessToast } from '@/components/ui/SuccessToast'
 import { FollowUpTimeline } from '@/components/incidents/FollowUpTimeline'
 import { FollowUpForm } from '@/components/incidents/FollowUpForm'
 import { ResolutionLadder } from '@/components/governance/ResolutionLadder'
@@ -147,40 +146,29 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/incidents"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
-        >
-          {INCIDENT_DETAIL_LABELS.backLink}
-        </Link>
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mt-2">
-          <div className="flex items-center gap-4">
-            <span
-              className="text-3xl"
-              role="img"
-              aria-label={getLabel(INCIDENT_CATEGORY_LABELS, incident.category)}
-            >
-              {INCIDENT_CATEGORY_ICONS[incident.category] || '💬'}
+        <PageHeader
+          backHref="/incidents"
+          backLabel={INCIDENT_DETAIL_LABELS.backLink}
+          leading={
+            <Glyph
+              name={INCIDENT_CATEGORY_ICONS[incident.category] || 'message'}
+              className="h-6 w-6 text-action"
+            />
+          }
+          title={getLabel(INCIDENT_TYPE_LABELS, incident.type)}
+          description={[
+            getLabel(INCIDENT_CATEGORY_LABELS, incident.category),
+            getLabel(INCIDENT_SEVERITY_LABELS, incident.severity),
+            formatDate(incident.date),
+          ].join(' · ')}
+          chips={
+            <span className={`badge ${incident.resolvedAt ? 'badge-active' : 'badge-pending'}`}>
+              {incident.resolvedAt
+                ? INCIDENT_RESOLVED_LABELS.resolved
+                : INCIDENT_RESOLVED_LABELS.open}
             </span>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-ui-text">
-                {getLabel(INCIDENT_TYPE_LABELS, incident.type)}
-              </h1>
-              <p className="text-ui-muted">
-                {getLabel(INCIDENT_CATEGORY_LABELS, incident.category)} ·{' '}
-                {getLabel(INCIDENT_SEVERITY_LABELS, incident.severity)} ·{' '}
-                {formatDate(incident.date)}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            {incident.resolvedAt ? (
-              <span className="badge badge-active">{INCIDENT_RESOLVED_LABELS.resolved}</span>
-            ) : (
-              <span className="badge badge-pending">{INCIDENT_RESOLVED_LABELS.open}</span>
-            )}
-          </div>
-        </div>
+          }
+        />
       </div>
 
       {/* Follow-up Reminder Banner */}
@@ -189,7 +177,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-2xl" role="img" aria-label={INCIDENT_DETAIL_LABELS.overdueAria}>
-                ⏰
+                <Glyph name="clock" />
               </span>
               <div>
                 <p className="font-semibold text-status-error-text">
@@ -219,7 +207,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
         <div className="mb-6 p-4 bg-status-info/8 border border-status-info/25 rounded-lg">
           <div className="flex items-center gap-3">
             <span className="text-2xl" role="img" aria-label={INCIDENT_DETAIL_LABELS.scheduledAria}>
-              📅
+              <Glyph name="calendar" />
             </span>
             <div>
               <p className="font-semibold text-status-info-text">

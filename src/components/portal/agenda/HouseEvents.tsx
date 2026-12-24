@@ -65,7 +65,7 @@ export function HouseEventCard({
         </p>
       ) : null}
 
-      <p className="mt-1 text-sm text-ui-muted">{event.description}</p>
+      <p className="written mt-1 text-sm text-ui-muted">{event.description}</p>
 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ui-muted">
         <span className="numeric">{formatZurichDateTime(event.startsAt, intlTag)}</span>
@@ -98,7 +98,7 @@ export function HouseEventCard({
                 aria-pressed={myRsvp?.status === status}
                 className={
                   myRsvp?.status === status
-                    ? 'btn-secondary min-h-[44px] px-4'
+                    ? 'btn-primary min-h-[44px] px-4'
                     : 'btn-outline min-h-[44px] px-4'
                 }
               >

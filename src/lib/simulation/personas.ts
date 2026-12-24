@@ -49,7 +49,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'betreuung',
     side: 'staff',
-    label: 'Betreuung',
+    label: BRAND.careTeam,
     description: 'Begleitet den Alltag in den Wohnungen.',
     name: 'Lea Brunner',
     role: 'BETREUUNG',
@@ -59,7 +59,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     key: 'jobcoach',
     side: 'staff',
     label: 'Jobcoach',
-    description: 'Arbeit, Ausbildung und Lebenslauf der eigenen Klient*innen.',
+    description: `Arbeit, Ausbildung und Lebenslauf der eigenen ${BRAND.clientTermPlural}.`,
     name: 'Marco Huber',
     role: 'JOBCOACH',
     scope: 'OWN_DOMAIN',
@@ -112,7 +112,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'klient',
     side: 'resident',
-    label: 'Klient*in',
+    label: BRAND.clientTerm,
     description: 'Das Portal, wie es eine Klientin sieht.',
     name: 'Selam Tesfaye',
   },

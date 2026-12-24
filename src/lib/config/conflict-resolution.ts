@@ -16,6 +16,7 @@
  *     did not hold — it says nothing about who was at fault.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { IncidentCategory, IncidentSeverity, ResolutionStage, AgreementStatus } from '@/lib/db'
 
 // =============================================================================
@@ -40,8 +41,7 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
     stage: 'REPORTED',
     rung: 0,
     label: 'Gemeldet',
-    description:
-      'Der Konflikt ist erfasst. Die Betreuung schaut ihn an und entscheidet, wie es weitergeht.',
+    description: `Der Konflikt ist erfasst. Die ${BRAND.careTeam} schaut ihn an und entscheidet, wie es weitergeht.`,
     owner: 'STAFF',
     targetDays: 2,
   },
@@ -49,8 +49,7 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
     stage: 'SELF_RESOLUTION',
     rung: 1,
     label: 'Direktes Gespräch',
-    description:
-      'Die Beteiligten sprechen zuerst selbst miteinander. Die Betreuung hilft auf Wunsch bei der Vorbereitung — zum Beispiel mit Dolmetschung oder einem ruhigen Raum.',
+    description: `Die Beteiligten sprechen zuerst selbst miteinander. Die ${BRAND.careTeam} hilft auf Wunsch bei der Vorbereitung — zum Beispiel mit Dolmetschung oder einem ruhigen Raum.`,
     owner: 'RESIDENTS',
     targetDays: 7,
   },
@@ -66,9 +65,8 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
   {
     stage: 'STAFF_MEDIATION',
     rung: 3,
-    label: 'Vermittlung durch die Betreuung',
-    description:
-      'Die Betreuung führt ein moderiertes Gespräch mit allen Beteiligten und hält die Abmachung schriftlich fest.',
+    label: `Vermittlung durch die ${BRAND.careTeam}`,
+    description: `Die ${BRAND.careTeam} führt ein moderiertes Gespräch mit allen Beteiligten und hält die Abmachung schriftlich fest.`,
     owner: 'STAFF',
     targetDays: 14,
   },
@@ -104,8 +102,8 @@ export const RESOLUTION_STAGE_LABELS: Record<ResolutionStage, string> = RESOLUTI
 
 export const RESOLUTION_STAGE_COLORS: Record<ResolutionStage, string> = {
   REPORTED: 'bg-status-info/15 text-status-info-text',
-  SELF_RESOLUTION: 'bg-brand-primary/10 text-brand-primary',
-  PEER_MEDIATION: 'bg-brand-primary/10 text-brand-primary',
+  SELF_RESOLUTION: 'bg-action/10 text-action',
+  PEER_MEDIATION: 'bg-action/10 text-action',
   STAFF_MEDIATION: 'bg-status-warning/15 text-status-warning-text',
   FORMAL_MEASURE: 'bg-status-error/15 text-status-error-text',
   CLOSED: 'bg-status-success/15 text-status-success-text',
@@ -114,7 +112,7 @@ export const RESOLUTION_STAGE_COLORS: Record<ResolutionStage, string> = {
 export const RESOLUTION_OWNER_LABELS: Record<ResolutionStageDef['owner'], string> = {
   RESIDENTS: 'Die Beteiligten',
   PEERS: 'Das Haus',
-  STAFF: 'Betreuung',
+  STAFF: BRAND.careTeam,
 }
 
 // =============================================================================
@@ -160,7 +158,7 @@ export const AGREEMENT_STATUS_LABELS: Record<AgreementStatus, string> = {
 
 export const AGREEMENT_STATUS_COLORS: Record<AgreementStatus, string> = {
   PROPOSED: 'bg-status-info/15 text-status-info-text',
-  ACCEPTED: 'bg-brand-primary/10 text-brand-primary',
+  ACCEPTED: 'bg-action/10 text-action',
   HELD: 'bg-status-success/15 text-status-success-text',
   BROKEN: 'bg-status-error/15 text-status-error-text',
   EXPIRED: 'bg-status-warning/15 text-status-warning-text',

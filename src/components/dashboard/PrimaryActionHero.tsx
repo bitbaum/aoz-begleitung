@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { AlertTriangle, Hand, Home, AlertCircle, Sparkles, ArrowRight, Vote } from 'lucide-react'
-import { URGENCY_BADGE_CLASS, URGENCY_BORDER_CLASS, type Urgency } from '@/lib/config/urgency'
+import { AlertTriangle, Hand, Home, AlertCircle, Sparkles, ArrowRight, Vote, X } from 'lucide-react'
 import { VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
 import { fallbackCta, heroOrder, type HeroSource } from '@/lib/config/dashboard'
 import type { JobQueueItem } from '@/lib/jobcoach/queue'
@@ -350,16 +349,6 @@ export function determinePrimaryAction(data: HeroData): PrimaryActionType {
 // HeroAction
 // =============================================================================
 
-/** What each kind of primary action means, for the shared urgency mapping. */
-const HERO_URGENCY: Record<PrimaryActionType['type'], Urgency> = {
-  critical: 'critical',
-  checkin: 'attention',
-  proposal: 'attention',
-  place: 'neutral',
-  problem: 'attention',
-  allclear: 'ok',
-}
-
 export function HeroAction({ action }: { action: PrimaryActionType }) {
   const icons = {
     critical: AlertTriangle,
@@ -371,30 +360,25 @@ export function HeroAction({ action }: { action: PrimaryActionType }) {
   }
 
   const IconComponent = icons[action.type]
-  const urgency = HERO_URGENCY[action.type]
 
   return (
-    // This block used to be a full-bleed slab of saturated colour, a different
-    // hue per type — a hand-sized orange rectangle for a routine check-in.
-    // It is now a normal surface whose BUTTON is brand red, which is the whole
-    // point of the component: it names the single action that matters most
-    // right now, and brand red is reserved for exactly that.
-    <section className={`card ${URGENCY_BORDER_CLASS[urgency]} p-5 sm:p-6`}>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+    // The one filled block on the page: it names the single thing to do now.
+    <section className="rounded-lg bg-action-soft p-5 sm:p-7">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
-          <span className={`icon-container shrink-0 ${URGENCY_BADGE_CLASS[urgency]}`}>
-            <IconComponent className="w-5 h-5" aria-hidden="true" />
+          <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ui-surface text-action">
+            <IconComponent className="h-5 w-5" aria-hidden="true" />
           </span>
-          <div>
-            <p className="eyebrow">{DASHBOARD_LABELS.heroEyebrow}</p>
-            <h2 className="text-xl sm:text-2xl font-semibold tracking-heading text-ui-text mt-1 text-balance">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-action">{DASHBOARD_LABELS.heroEyebrow}</p>
+            <h2 className="text-xl font-semibold leading-snug text-ui-text text-balance sm:text-2xl">
               {action.title}
             </h2>
-            <p className="text-ui-muted mt-1">{action.description}</p>
+            <p className="mt-0.5 text-ui-muted">{action.description}</p>
           </div>
         </div>
 
-        <Link href={action.href} className="btn-secondary shrink-0 self-start sm:self-auto">
+        <Link href={action.href} className="btn-primary w-full shrink-0 sm:w-auto">
           {action.buttonText}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
@@ -416,38 +400,35 @@ export function CriticalAlertBanner({ incidents }: { incidents: CriticalIncident
 
   return (
     // Saturated red is earned here and nowhere else on this page: this is the
-    // one banner that means somebody may be unsafe. It no longer pulses —
-    // continuous motion on a red bar is an accessibility problem for
-    // vestibular and attention disorders, and it made the page feel alarmed
-    // rather than making THIS item stand out.
+    // one banner that means somebody may be unsafe. It does not pulse.
     <div
       role="alert"
-      className="bg-status-error text-ui-on-accent px-4 py-3 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      className="flex flex-col gap-3 rounded-lg bg-status-error-text px-5 py-4 text-ui-inverse sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="flex items-center gap-3">
-        <AlertTriangle className="w-6 h-6 shrink-0" />
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div>
-          <span className="font-bold">
+          <p className="font-semibold">
             {incidents.length} {DASHBOARD_LABELS.alertCriticalAttentionSuffix}
-          </span>
-          <span className="ml-2 opacity-80">
-            • {incidentLabel} in {incidents[0].unitCode}
-          </span>
+          </p>
+          <p className="text-sm opacity-90">
+            {incidentLabel} in {incidents[0].unitCode}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-2 self-end sm:self-auto">
         <Link
           href={`/incidents/${incidents[0].id}`}
-          className="px-3 py-1 bg-ui-surface text-status-error rounded font-medium hover:bg-status-error/8"
+          className="tap-target rounded-md bg-ui-surface px-4 text-sm font-semibold text-status-error-text"
         >
           {DASHBOARD_LABELS.alertEdit}
         </Link>
         <button
           onClick={() => setDismissed(true)}
-          className="p-1 hover:bg-status-error/80 rounded"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md hover:bg-ui-inverse/15"
           aria-label={UI_LABELS.close}
         >
-          ✕
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>

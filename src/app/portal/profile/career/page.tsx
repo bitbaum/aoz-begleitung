@@ -1,8 +1,7 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { eq } from 'drizzle-orm'
-import { ArrowLeft } from 'lucide-react'
 import { db, resident as residentTable } from '@/lib/db'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -46,7 +45,7 @@ export default async function PortalCareerPage() {
     resident.photo?.mimeType === 'image/jpeg' || resident.photo?.mimeType === 'image/png'
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <SuccessToast
         triggers={[
           { param: 'saved', message: c('savedToast') },
@@ -56,16 +55,13 @@ export default async function PortalCareerPage() {
           { param: 'photoRemoved', message: P.photoRemovedToast },
         ]}
       />
-      <Link
-        href="/portal/profile"
-        className="inline-flex items-center gap-1 text-sm text-ui-muted hover:text-ui-text"
-      >
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
-        {c('back')}
-      </Link>
-      <div className="mb-6 mt-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{c('title')}</h1>
-        <p className="text-ui-muted mt-1">{c('subtitle')}</p>
+      <div className="mb-6">
+        <PageHeader
+          title={c('title')}
+          description={c('subtitle')}
+          backHref="/portal/profile"
+          backLabel={c('back')}
+        />
       </div>
 
       <div className="card mb-6">

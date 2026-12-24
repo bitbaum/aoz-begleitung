@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { PLACEMENT_ACTIONS_LABELS } from '@/lib/constants'
@@ -82,7 +83,9 @@ export function PlacementActions({
         {PLACEMENT_ACTIONS_LABELS.actionsTitle}
       </h3>
       {canWritePlacement && (
-        <p className="text-xs text-ui-muted mb-3">{PLACEMENT_ACTIONS_LABELS.shortcutHint}</p>
+        <p className="mb-3 hidden text-xs text-ui-muted lg:block">
+          {PLACEMENT_ACTIONS_LABELS.shortcutHint}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         {canWriteCheckIn && (
@@ -90,7 +93,7 @@ export function PlacementActions({
             href={`/placements/${placementId}/checkin`}
             className="btn-primary inline-flex items-center gap-2"
           >
-            <span>📋</span>
+            <Glyph name="clipboard" />
             {PLACEMENT_ACTIONS_LABELS.checkinBtn}
           </Link>
         )}
@@ -99,14 +102,14 @@ export function PlacementActions({
             <button
               type="button"
               className={`btn-outline inline-flex items-center gap-2 ${
-                showTransfer ? 'ring-2 ring-brand-secondary/40 bg-brand-secondary/8' : ''
+                showTransfer ? 'ring-2 ring-action/40 bg-action/8' : ''
               }`}
               onClick={() => {
                 setShowTransfer(!showTransfer)
                 setShowEnd(false)
               }}
             >
-              <span>🔄</span>
+              <Glyph name="swap" />
               {PLACEMENT_ACTIONS_LABELS.transferToggleBtn}
             </button>
             <button
@@ -121,7 +124,7 @@ export function PlacementActions({
                 setShowTransfer(false)
               }}
             >
-              <span>⏹️</span>
+              <Glyph name="x" />
               {PLACEMENT_ACTIONS_LABELS.endToggleBtn}
             </button>
           </>

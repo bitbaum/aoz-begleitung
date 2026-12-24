@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import {
   SLEEP_SCHEDULE_LABELS,
   SOCIAL_STYLE_LABELS,
@@ -266,7 +267,7 @@ export function ApartmentProfileCard({ residents, showDetails = true }: Apartmen
           {/* Smoking Warning */}
           {!hasNonSmokers && (
             <div className="mt-4 p-2 bg-status-warning/10 border border-status-warning/25 rounded text-sm text-status-warning-text">
-              ⚠️ {APARTMENT_PROFILE_LABELS.smokerWarning}
+              <Glyph name="alert" /> {APARTMENT_PROFILE_LABELS.smokerWarning}
               {Object.entries(metrics.smokingStatuses)
                 .filter(([k]) => k !== 'NON_SMOKER')
                 .map(([k, v]) => `${v}x ${getLabel(SMOKING_STATUS_LABELS, k)}`)
@@ -306,7 +307,7 @@ function ScaleMetric({ label, value, values, factorKey }: ScaleMetricProps) {
               className="text-xs text-status-warning-text"
               title={`${APARTMENT_PROFILE_LABELS.deviationPrefix}${outliers.map((o) => o.name).join(', ')}`}
             >
-              ⚠️ {outliers.map((o) => o.name).join(', ')}
+              <Glyph name="alert" /> {outliers.map((o) => o.name).join(', ')}
             </span>
           )}
         </div>
@@ -314,7 +315,7 @@ function ScaleMetric({ label, value, values, factorKey }: ScaleMetricProps) {
       <div className="meter-lg">
         {/* Average indicator */}
         <div
-          className="absolute h-full bg-brand-primary rounded-sm transition-all"
+          className="absolute h-full bg-action rounded-sm transition-all"
           style={{ width: `${percentage}%` }}
         />
         {/* Individual value markers */}
@@ -324,7 +325,7 @@ function ScaleMetric({ label, value, values, factorKey }: ScaleMetricProps) {
           return (
             <div
               key={i}
-              className={`absolute top-0 w-1 h-2 rounded-sm ${isOutlier ? 'bg-status-warning' : 'bg-brand-primary-dark'}`}
+              className={`absolute top-0 w-1 h-2 rounded-sm ${isOutlier ? 'bg-status-warning' : 'bg-action-strong'}`}
               style={{ left: `${pos}%`, transform: 'translateX(-50%)' }}
               title={`${v.name}: ${v.value}`}
             />

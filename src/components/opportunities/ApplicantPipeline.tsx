@@ -73,7 +73,7 @@ export function ApplicantPipeline({
                 44px target itself — as inline text it measured 24px. */}
             <Link
               href={`/residents/${application.resident.id}`}
-              className="inline-flex min-h-[44px] items-center font-medium text-ui-text hover:text-brand-primary"
+              className="inline-flex min-h-[44px] items-center font-medium text-ui-text hover:text-action"
             >
               {residentName(application.resident)}
             </Link>

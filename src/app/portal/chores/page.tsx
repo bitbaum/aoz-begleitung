@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import {
@@ -49,7 +50,7 @@ export default async function ChoresPage() {
   if (!placement) {
     return (
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mb-2">{t('chores.title')}</h1>
+        <h1 className="page-title">{t('chores.title')}</h1>
         <p className="text-ui-muted">{t('chores.noPlacement')}</p>
       </div>
     )
@@ -92,17 +93,16 @@ export default async function ChoresPage() {
 
   return (
     <div>
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{t('chores.title')}</h1>
-          <p className="text-ui-muted mt-1">{t('chores.subtitle')}</p>
-        </div>
-        <Link
-          href="/portal/chores/new"
-          className="btn-primary min-h-[44px] px-4 flex items-center gap-2"
-        >
-          + {t('chores.create')}
-        </Link>
+      <div className="mb-6">
+        <PageHeader
+          title={t('chores.title')}
+          description={t('chores.subtitle')}
+          actions={
+            <Link href="/portal/chores/new" className="btn-primary">
+              + {t('chores.create')}
+            </Link>
+          }
+        />
       </div>
 
       <ChoreTurnsBoard

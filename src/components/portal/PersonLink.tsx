@@ -14,7 +14,7 @@ export function personHref(personId: string, viewerId: string): string {
 export function PersonLink({
   person,
   viewerId,
-  className = 'font-medium text-brand-primary hover:underline',
+  className = 'font-medium text-action hover:underline',
 }: {
   person: NamedResident & { id: string }
   viewerId: string

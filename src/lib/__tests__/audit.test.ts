@@ -7,8 +7,11 @@
 
 import { logAudit, getEntityAuditLog, getRecentAuditLogs } from '../audit'
 import { auditLog } from '@/lib/db'
-import { desc } from 'drizzle-orm'
+import { desc, type SQL } from 'drizzle-orm'
+import { PgDialect } from 'drizzle-orm/pg-core'
 import { whereParts } from '@/test-utils/drizzle-where'
+
+const sqlOf = (where: unknown) => new PgDialect().sqlToQuery(where as SQL).sql
 
 // =============================================================================
 // MOCKS
@@ -257,25 +260,27 @@ describe('getEntityAuditLog', () => {
 // =============================================================================
 
 describe('getRecentAuditLogs', () => {
+  const REAL = { isSimulated: false }
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockSelectRows.mockReturnValue([])
   })
 
   test('orders results by createdAt descending', async () => {
-    await getRecentAuditLogs()
+    await getRecentAuditLogs(REAL)
 
     expect(mockOrderBy).toHaveBeenCalledWith(desc(auditLog.createdAt))
   })
 
   test('defaults to limit 100', async () => {
-    await getRecentAuditLogs()
+    await getRecentAuditLogs(REAL)
 
     expect(mockLimit).toHaveBeenCalledWith(100)
   })
 
   test('respects custom limit', async () => {
-    await getRecentAuditLogs(25)
+    await getRecentAuditLogs(REAL, 25)
 
     expect(mockLimit).toHaveBeenCalledWith(25)
   })
@@ -283,7 +288,7 @@ describe('getRecentAuditLogs', () => {
   test('joins the acting account so the row carries a name', () => {
     // Without this the page shows an id, and "who made the decision" — which
     // CLAUDE.md promises for every placement — is recorded but unreadable.
-    return getRecentAuditLogs().then(() => {
+    return getRecentAuditLogs(REAL).then(() => {
       expect(mockLeftJoin).toHaveBeenCalled()
       expect(mockSelectColumns).toHaveBeenCalledWith(
         expect.objectContaining({ actorName: expect.anything() }),
@@ -292,23 +297,28 @@ describe('getRecentAuditLogs', () => {
   })
 
   test('narrows to one entity when asked', async () => {
-    await getRecentAuditLogs(50, 'STAFF_USER')
+    await getRecentAuditLogs(REAL, 50, 'STAFF_USER')
 
     // The borrowed-view entries have to be findable on their own; in a flat
     // feed the other write sites drown them.
     expect(whereParts(mockWhere.mock.calls[0]?.[0]).entity).toBe('STAFF_USER')
   })
 
-  test('applies no filter when no entity is given', async () => {
-    await getRecentAuditLogs()
+  test('shows each world its own entries, never the other', async () => {
+    await getRecentAuditLogs(REAL)
+    await getRecentAuditLogs({ isSimulated: true })
 
-    expect(mockWhere).toHaveBeenCalledWith(undefined)
+    const [real, demo] = mockWhere.mock.calls.map(([where]) => sqlOf(where))
+    expect(demo).toMatch(/"isSimulated" = \$1/)
+    // A system entry has no actor: it is about real files, so it stays here.
+    expect(real).toMatch(/"isSimulated" is null/)
+    expect(real).not.toBe(demo)
   })
 
   test('returns the rows the query hands back', async () => {
     const rows = [{ id: 'log-1', action: 'UPDATE', actorName: 'Anna Muster' }]
     mockSelectRows.mockReturnValue(rows)
 
-    await expect(getRecentAuditLogs()).resolves.toEqual(rows)
+    await expect(getRecentAuditLogs(REAL)).resolves.toEqual(rows)
   })
 })

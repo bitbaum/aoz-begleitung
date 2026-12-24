@@ -284,7 +284,7 @@ describe('saveSystemConfig', () => {
 
     await saveSystemConfig(new FormData())
 
-    expect(revalidatePath).toHaveBeenCalledWith('/settings')
+    expect(revalidatePath).toHaveBeenCalledWith('/manage/impact')
     expect(revalidatePath).toHaveBeenCalledWith('/analytics')
   })
 

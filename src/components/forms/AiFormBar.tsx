@@ -36,7 +36,7 @@ interface AiFormBarProps {
 }
 
 const CLASS_NAMES = {
-  root: 'card border-brand-primary/30',
+  root: 'card bg-action-soft',
   header: 'flex flex-wrap items-baseline justify-between gap-2 mb-1',
   title: 'text-lg font-semibold text-ui-text',
   hint: 'text-sm text-ui-muted mb-3',

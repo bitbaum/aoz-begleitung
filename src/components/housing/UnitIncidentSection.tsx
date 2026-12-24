@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import {
   INCIDENT_TYPE_LABELS,
@@ -6,7 +7,7 @@ import {
   UNIT_INCIDENT_LABELS,
 } from '@/lib/constants'
 import { getSeverityBorderClass, formatRelativeDate } from '@/lib/utils'
-import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
+import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 
 interface Incident {
   id: string
@@ -72,7 +73,7 @@ export function UnitIncidentSection({
 }
 
 function IncidentCard({ incident }: { incident: Incident }) {
-  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || '💬'
+  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || 'message'
 
   return (
     <div
@@ -81,7 +82,7 @@ function IncidentCard({ incident }: { incident: Incident }) {
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3">
           <span className="text-lg" aria-hidden="true">
-            {categoryIcon}
+            <Glyph name={categoryIcon} className="h-5 w-5" />
           </span>
           <div>
             <p className="font-medium text-ui-text">
@@ -120,7 +121,7 @@ function TabButton({ children, active = false }: { children: React.ReactNode; ac
     <button
       className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
         active
-          ? 'border-brand-primary text-brand-primary'
+          ? 'border-action text-action'
           : 'border-transparent text-ui-muted hover:text-ui-muted'
       }`}
     >

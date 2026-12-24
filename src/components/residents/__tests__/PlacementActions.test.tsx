@@ -214,7 +214,7 @@ describe('PlacementActions', () => {
   test('clicking Verlegen again toggles form off', () => {
     render(<PlacementActions {...DEFAULT_PROPS} />)
 
-    const verlegenBtn = screen.getByRole('button', { name: /^🔄\s?Verlegen$/i })
+    const verlegenBtn = screen.getByRole('button', { name: /^Verlegen$/i })
     fireEvent.click(verlegenBtn)
     expect(screen.getByText(/Bewohner verlegen/i)).toBeInTheDocument()
 

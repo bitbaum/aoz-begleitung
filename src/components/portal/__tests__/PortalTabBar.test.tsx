@@ -4,7 +4,6 @@ import type { MessageKey } from '@/lib/i18n/dictionaries/de'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { PortalTabBar } from '../PortalTabBar'
 import { PORTAL_SIDEBAR_GROUPS, portalSidebarItems, portalTabItems } from '@/lib/config/navigation'
-import { PORTAL_LABELS } from '@/lib/constants/labels'
 import { isPortalTabActive } from '@/lib/utils/portal-nav'
 
 let mockPathname = '/portal'
@@ -39,7 +38,7 @@ function renderBar() {
 }
 
 function openSheet() {
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(PORTAL_LABELS.nav.more) }))
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(de['nav.more']) }))
 }
 
 describe('PortalTabBar', () => {
@@ -90,7 +89,7 @@ describe('PortalTabBar', () => {
     mockPathname = sheetPage.href
     renderBar()
 
-    const more = screen.getByRole('button', { name: new RegExp(PORTAL_LABELS.nav.more) })
+    const more = screen.getByRole('button', { name: new RegExp(de['nav.more']) })
     expect(more.className).toContain('tab-item-active')
   })
 
@@ -98,7 +97,7 @@ describe('PortalTabBar', () => {
     mockPathname = portalTabItems()[0]?.href ?? '/portal'
     renderBar()
 
-    const more = screen.getByRole('button', { name: new RegExp(PORTAL_LABELS.nav.more) })
+    const more = screen.getByRole('button', { name: new RegExp(de['nav.more']) })
     expect(more.className).toBe('tab-item')
   })
 
@@ -106,29 +105,29 @@ describe('PortalTabBar', () => {
     mockPathname = '/portal/profile'
     renderBar()
 
-    const more = screen.getByRole('button', { name: new RegExp(PORTAL_LABELS.nav.more) })
+    const more = screen.getByRole('button', { name: new RegExp(de['nav.more']) })
     expect(more.className).toBe('tab-item')
   })
 
   it('keeps the sheet closed until asked', () => {
     renderBar()
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('opens and closes the sheet', () => {
     renderBar()
     openSheet()
-    expect(screen.getByRole('dialog')).not.toHaveAttribute('hidden')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: PORTAL_LABELS.nav.closeMore }))
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    fireEvent.click(screen.getByRole('button', { name: de['nav.closeMore'] }))
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('closes the sheet on Escape', () => {
     renderBar()
     openSheet()
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('offers every sidebar destination in the sheet', () => {

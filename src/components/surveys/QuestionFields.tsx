@@ -27,7 +27,7 @@ export interface QuestionFieldLabels {
 }
 
 const CHOICE_ROW =
-  'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-ui-border px-3 py-2 text-ui-text hover:border-ui-border-strong has-[:checked]:border-ui-text has-[:checked]:bg-ui-subtle'
+  'flex min-h-[44px] cursor-pointer items-center gap-3 tile px-3 py-2 text-ui-text hover:border-ui-border-strong has-[:checked]:border-ui-text has-[:checked]:bg-ui-subtle'
 
 export function QuestionFields({
   questions,

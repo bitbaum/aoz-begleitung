@@ -9,17 +9,17 @@
  *    anyone who arrived at /login — including everyone bounced here by an
  *    expired session — could not reach the product's own homepage again
  *    without editing the URL bar. The logo is now the way back.
- * 2. A PAGE THAT EXPLAINS NOTHING. A lone form on an empty canvas asks a
- *    stranger to identify themselves before telling them what this is. The
- *    aside answers that, and it reads from the landing copy rather than
- *    restating the pitch, so the login page can never contradict the landing
- *    page it sits behind.
+ * 2. A PAGE THAT EXPLAINS NOTHING. A lone form asks a stranger to identify
+ *    themselves before saying what this is. On a wide screen the landing
+ *    page's sentence and picture stand beside it; on a phone the form is
+ *    alone, because there it would only push the button away.
  */
 
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { ProductPreview } from '@/components/marketing/ProductPreview'
 import { LegalLinks } from '@/components/marketing/LegalLinks'
 import { LOGIN_COPY, PUBLIC_CHROME, marketingCopy } from '@/lib/constants/labels'
 import { BRAND } from '@/lib/config/brand'
@@ -62,50 +62,26 @@ export function AuthShell({
   // other languages go to their own landing rather than back to German.
   const home = locale === PUBLIC_DEFAULT_LOCALE ? '/' : landingPath(locale)
   return (
-    // Mobile-first: one column, form first. The aside is supporting context,
-    // so on a phone it follows the card instead of pushing it below the fold.
-    <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center gap-8 lg:gap-12">
+    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center gap-8 lg:gap-16">
       <div className="fixed right-4 top-4 z-10">
         <ThemeToggle labels={PUBLIC_CHROME[locale].theme} />
       </div>
 
-      <section className="order-2 lg:order-1 min-w-0">
+      <section className="order-2 lg:order-1 min-w-0 text-center lg:text-start">
         <Link
           href={home}
           className="inline-flex items-center gap-2 min-h-[44px] text-sm text-ui-muted hover:text-ui-text transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
           {PUBLIC_CHROME[locale].backToHome}
         </Link>
 
-        <h2 className="mt-4 text-2xl sm:text-3xl font-semibold tracking-heading text-ui-text text-balance">
+        <h2 className="mt-4 hidden text-3xl font-semibold tracking-heading text-ui-text text-balance lg:block">
           {pitch.headline}
         </h2>
-        <p className="mt-3 text-ui-muted max-w-prose">{pitch.subline}</p>
-
-        {/*
-          TITLES ONLY, AND ALL OF THEM.
-
-          This list used to render `features.slice(0, 4)` WITH each feature's
-          body — roughly two hundred words of dense German beside a login form,
-          which nobody reads and which buries the form it is meant to support.
-
-          The slice made it worse than merely long: features 5 and 6 are the two
-          that are not about housing ("Antworten, die ankommen",
-          "Nachvollziehbar für alle"), so the cut-off silently rendered the
-          product as more room-focused than it is. A fixed slice over a list that
-          grows drops whatever was added last, without failing.
-
-          Titles carry the breadth in a glance; the landing page is one click
-          away for anyone who wants the bodies.
-        */}
-        <ul className="mt-6 flex flex-wrap gap-x-2 gap-y-2">
-          {pitch.features.map((feature) => (
-            <li key={feature.title} className="chip-neutral">
-              {feature.title}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 hidden lg:block">
+          <ProductPreview locale={locale} />
+        </div>
       </section>
 
       <div className="order-1 lg:order-2 w-full max-w-md mx-auto lg:mx-0">

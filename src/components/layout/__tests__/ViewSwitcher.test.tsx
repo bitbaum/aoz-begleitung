@@ -44,7 +44,7 @@ describe('ViewSwitcher visibility', () => {
     const portal = screen.getByRole('link', { name: /Mein Bereich/ })
     expect(portal).toHaveAttribute('aria-current', 'true')
     expect(portal).toHaveTextContent('aktuell')
-    const staff = screen.getByRole('link', { name: /Verwaltung/ })
+    const staff = screen.getByRole('link', { name: /Team-Ansicht/ })
     expect(staff).toHaveAttribute('href', '/')
     expect(staff).not.toHaveAttribute('aria-current')
   })

@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { ComplaintStatus, ComplaintSubject } from '@/lib/db'
 
 /**
@@ -34,9 +35,8 @@ export const COMPLAINT_STATUS_BADGES: Record<ComplaintStatus, string> = {
 export const COMPLAINT_LABELS = {
   // --- Resident side ---
   navLabel: 'Beschwerde',
-  title: 'Beschwerde über die Betreuung',
-  intro:
-    'Wenn Sie mit der Betreuung, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.',
+  title: `Beschwerde über die ${BRAND.careTeam}`,
+  intro: `Wenn Sie mit der ${BRAND.careTeam}, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.`,
   /**
    * Says who does NOT read it. That is the fact that makes the channel usable:
    * a complaint read by the person it is about is not a complaint.
@@ -54,13 +54,10 @@ export const COMPLAINT_LABELS = {
   tooShort: 'Bitte beschreiben Sie kurz, worum es geht (mindestens 10 Zeichen).',
   sent: 'Ihre Beschwerde ist eingegangen. Sie sehen die Antwort unter "Ihre Meldungen".',
   sentAnonymous: 'Ihre anonyme Beschwerde ist eingegangen.',
-  /** How it reads in the resident's merged report list. */
-  reportTitle: 'Beschwerde',
 
   // --- Staff side ---
   staffTitle: 'Beschwerden',
-  staffSubtitle:
-    'Beschwerden über die Organisation. Nicht sichtbar für die Betreuung — auch nicht mit Einsicht in alle Bereiche.',
+  staffSubtitle: `Beschwerden über die Organisation. Nicht sichtbar für die ${BRAND.careTeam} — auch nicht mit Einsicht in alle Bereiche.`,
   staffEmpty: 'Keine Beschwerden eingegangen.',
   anonymousMarker: 'Anonym',
   respondLabel: 'Antwort',

@@ -59,6 +59,11 @@ describe('design tokens are defined in exactly one place', () => {
     'src/app/opengraph-image.tsx',
     // The install manifest is JSON a browser reads before any CSS exists.
     'src/app/manifest.ts',
+    // An operator's three colours, the only ones a re-badge states. The SSOT
+    // for everything a browser draws before or without CSS (icons, manifest).
+    'src/lib/config/operators/aoz.ts',
+    'src/lib/config/operators/muster.ts',
+    'src/lib/config/operators/wg.ts',
     // The CV PDF is drawn by react-pdf, which cannot read CSS custom
     // properties either; its print palette (black on white, not the app's
     // theme) is confined to this one file.
@@ -206,8 +211,11 @@ describe('the organisation name is never hardcoded in UI copy', () => {
     .split('\n')
     .filter(Boolean)
     .filter((f) => !f.includes('__tests__'))
-    // brand.ts is where the acronym is legitimately spelled out.
-    .filter((f) => f !== 'src/lib/config/brand.ts')
+    // The operator's own preset is where the acronym is spelled out.
+    .filter((f) => f !== 'src/lib/config/operators/aoz.ts')
+    // Outside services by their own names: «AOZ Tandem» is called that
+    // whoever runs this product.
+    .filter((f) => f !== 'src/lib/config/freizeit-sources.ts')
 
   it.each(files)('%s mentions AOZ only in comments', (file) => {
     const code = stripComments(readFileSync(file, 'utf8'))

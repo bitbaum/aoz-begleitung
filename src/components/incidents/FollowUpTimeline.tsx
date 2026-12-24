@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { IncidentFollowUp } from '@/lib/db'
 import { formatRelativeDate, formatDate } from '@/lib/utils'
 import { INCIDENT_DETAIL_LABELS } from '@/lib/constants'
@@ -25,7 +26,7 @@ export function FollowUpTimeline({ followUps }: Props) {
               }`}
             >
               {/* Timeline dot */}
-              <div className="absolute -left-2 top-0 w-4 h-4 bg-brand-primary rounded-full border-2 border-ui-surface" />
+              <div className="absolute -left-2 top-0 w-4 h-4 bg-action rounded-full border-2 border-ui-surface" />
 
               <div className="bg-ui-subtle rounded-lg p-4">
                 <div className="flex items-start justify-between mb-2">
@@ -44,10 +45,14 @@ export function FollowUpTimeline({ followUps }: Props) {
                 )}
 
                 <div className="flex items-center gap-4 mt-2 text-xs text-ui-muted">
-                  {followUp.staffName && <span>👤 {followUp.staffName}</span>}
+                  {followUp.staffName && (
+                    <span>
+                      <Glyph name="person" /> {followUp.staffName}
+                    </span>
+                  )}
                   {followUp.scheduledNextDate && (
                     <span>
-                      📅 {INCIDENT_DETAIL_LABELS.nextScheduledPrefix}{' '}
+                      <Glyph name="calendar" /> {INCIDENT_DETAIL_LABELS.nextScheduledPrefix}{' '}
                       {formatDate(followUp.scheduledNextDate)}
                     </span>
                   )}

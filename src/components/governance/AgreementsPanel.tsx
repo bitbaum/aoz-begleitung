@@ -99,7 +99,7 @@ export function AgreementsPanel({
       ) : (
         <ul className="space-y-3">
           {agreements.map((agreement) => (
-            <li key={agreement.id} className="rounded-md border border-ui-border p-3">
+            <li key={agreement.id} className="tile p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="whitespace-pre-line text-sm leading-6 text-ui-text">
                   {agreement.terms}
@@ -127,7 +127,7 @@ export function AgreementsPanel({
                     type="button"
                     onClick={() => review(agreement.id, 'HELD')}
                     disabled={isPending}
-                    className="btn-secondary min-h-[44px]"
+                    className="btn-primary min-h-[44px]"
                   >
                     Hat gehalten
                   </button>
@@ -135,7 +135,7 @@ export function AgreementsPanel({
                     type="button"
                     onClick={() => review(agreement.id, 'BROKEN')}
                     disabled={isPending}
-                    className="btn-secondary min-h-[44px]"
+                    className="btn-primary min-h-[44px]"
                   >
                     Nicht eingehalten
                   </button>
@@ -187,7 +187,7 @@ export function AgreementsPanel({
               {candidates.map((candidate) => (
                 <label
                   key={candidate.id}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-ui-border px-3"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 tile px-3"
                 >
                   <input
                     type="checkbox"
@@ -221,7 +221,7 @@ export function AgreementsPanel({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="btn-secondary min-h-[44px]"
+              className="btn-primary min-h-[44px]"
             >
               Abbrechen
             </button>

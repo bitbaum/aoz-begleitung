@@ -2,10 +2,11 @@
  * Incident display components
  */
 
+import { Glyph } from '@/components/ui/Glyph'
 import { INCIDENT_TYPE_LABELS, UI_LABELS } from '@/lib/constants/labels'
 import { formatRelativeDate, getSeverityBorderClass } from '@/lib/utils/formatting'
 import { Badge } from './Badge'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 interface IncidentCardProps {
   incident: {
@@ -32,7 +33,11 @@ export function IncidentCard({
   compact = false,
 }: IncidentCardProps) {
   const categoryIcon =
-    incident.category === 'MAINTENANCE' ? '🔧' : incident.category === 'SAFETY' ? '⚠️' : '💬'
+    incident.category === 'MAINTENANCE'
+      ? 'wrench'
+      : incident.category === 'SAFETY'
+        ? 'alert'
+        : 'message'
 
   const typeLabel = INCIDENT_TYPE_LABELS[incident.type] || incident.type
 
@@ -69,7 +74,7 @@ export function IncidentCard({
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3">
-          <span className="text-lg">{categoryIcon}</span>
+          <Glyph name={categoryIcon} className="h-5 w-5 shrink-0 text-action" />
           <div>
             <p className="font-medium text-ui-text">{typeLabel}</p>
             <p className="text-sm text-ui-muted mt-1">{incident.description}</p>

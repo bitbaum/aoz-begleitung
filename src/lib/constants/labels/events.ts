@@ -24,9 +24,12 @@ const categoryLabels = Object.fromEntries(
 
 export const EVENTS_ADMIN_LABELS = {
   pageTitle: 'Veranstaltungen',
-  pageDescription: 'Hausversammlungen und gemeinsame Anlässe — für alle Einheiten.',
+  pageDescription: 'Hausversammlungen und gemeinsame Anlässe in den Einheiten.',
   emptyTitle: 'Noch keine Veranstaltungen geplant.',
   newAction: 'Veranstaltung',
+  noneUpcoming: 'Nichts geplant',
+  pastTitle: (count: number) => `Vergangene (${count})`,
+  createTitle: 'Neue Veranstaltung',
   formTitle: 'Titel',
   formDescription: 'Beschreibung',
   formLocation: 'Ort',

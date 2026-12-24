@@ -66,7 +66,7 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
   const tag = 'de-CH'
 
   const personLink = (p: { id: string; code: string; displayName: string | null }) => (
-    <Link href={`/residents/${p.id}`} className="text-brand-primary hover:underline">
+    <Link href={`/residents/${p.id}`} className="text-action hover:underline">
       {residentName(p)}
     </Link>
   )
@@ -78,10 +78,7 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
       <div className="card space-y-2">
         <p className="text-sm text-ui-muted">
           {CHORE_LABELS.admin.colUnit}:{' '}
-          <Link
-            href={`/housing/${task.housingUnit.id}`}
-            className="text-brand-primary hover:underline"
-          >
+          <Link href={`/housing/${task.housingUnit.id}`} className="text-action hover:underline">
             {unitLabel(task.housingUnit)}
           </Link>
         </p>
@@ -93,7 +90,7 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
           // A task from before standing rhythms: no rounds until a rhythm is set.
           <p className="text-sm text-ui-muted">
             {de('chores.noRhythmHint')}{' '}
-            <a href="#rhythmus" className="text-brand-primary hover:underline">
+            <a href="#rhythmus" className="text-action hover:underline">
               {de('chores.setRhythm')}
             </a>
           </p>

@@ -8,6 +8,7 @@
  * different versions of the rules.
  */
 
+import { Glyph } from '@/components/ui/Glyph'
 import { Card } from '@/components/ui'
 import { RULE_CATEGORY_ICONS } from '@/lib/config/house-rules'
 import type { RuleBook, RuleLike } from '@/lib/governance/rules'
@@ -57,7 +58,7 @@ export function RuleBookView({
             id={`rules-${section.category}`}
             className="mb-3 flex items-center gap-2 text-lg font-semibold text-ui-text"
           >
-            <span aria-hidden="true">{RULE_CATEGORY_ICONS[section.category]}</span>
+            <Glyph name={RULE_CATEGORY_ICONS[section.category]} className="h-5 w-5 text-action" />
             {ruleCategoryLabel(t, section.category)}
           </h2>
 
@@ -83,12 +84,12 @@ export function RuleBookView({
                 {renderRuleActions?.(entry.orgRule)}
 
                 {entry.unitRules.length > 0 && (
-                  <ul className="mt-4 space-y-3 border-l-2 border-brand-primary/30 pl-4">
+                  <ul className="mt-4 space-y-3 border-l-2 border-action/30 pl-4">
                     {entry.unitRules.map((rule) => (
                       <li key={rule.id}>
                         <p className="text-sm font-medium text-ui-text">
                           {rule.title}
-                          <span className="ms-2 badge bg-brand-primary/10 text-brand-primary">
+                          <span className="ms-2 badge bg-action/10 text-action">
                             {t('governance.houseRule')}
                           </span>
                         </p>

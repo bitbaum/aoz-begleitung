@@ -34,7 +34,7 @@ export function ListingTaskMix({
   const sameShare = entries.length > 1 && entries.every((e) => e.share === entries[0].share)
 
   return (
-    <div className="mt-3 rounded-lg border border-ui-border p-3">
+    <div className="mt-3 tile p-3">
       <p className="eyebrow">{t('opportunities.taskMixTitle')}</p>
       {entries.length === 0 ? (
         <p className="mt-1 text-sm text-ui-muted">{t('opportunities.taskMixUnknown')}</p>

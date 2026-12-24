@@ -39,7 +39,7 @@ export function UnassignedWorkspaceState() {
           </div>
         </div>
 
-        <Link href="/residents" className="btn-secondary shrink-0 self-start sm:self-auto">
+        <Link href="/residents" className="btn-primary shrink-0 self-start sm:self-auto">
           {DASHBOARD_LABELS.unassignedCta}
         </Link>
       </div>

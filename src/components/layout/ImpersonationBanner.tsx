@@ -44,18 +44,17 @@ export function ImpersonationBanner({ viewingAsName, roleLabel }: ImpersonationB
   }
 
   return (
-    // Phone: a bar fixed to the BOTTOM — within thumb reach, and clear of the
-    // fixed top bar that would otherwise cover it (the layout adds a spacer).
-    // From md up it is the usual strip above the header.
+    // Phone: just above the tab bar, within thumb reach (the layout adds a
+    // spacer). Desktop: a strip above the shell.
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-[45] flex flex-col gap-2 border-t border-status-warning bg-ui-surface px-4 py-3 text-sm md:static md:z-auto md:flex-row md:items-center md:justify-between md:border-b md:border-t-0 md:bg-status-warning/15 md:py-2 md:px-6"
+      className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[39] flex flex-col gap-2 border-t border-status-warning bg-ui-surface px-4 py-3 text-sm lg:static lg:z-auto lg:flex-row lg:items-center lg:justify-between lg:border-b lg:border-t-0 lg:bg-status-warning/15 lg:py-2 lg:px-6"
     >
       <p className="text-ui-text">
         <span className="eyebrow mr-2">{IMPERSONATION_LABELS.bannerPrefix}</span>
         <strong className="font-semibold">{viewingAsName}</strong>
         <span className="text-ui-muted"> · {roleLabel}</span>
-        <span className="block text-xs text-ui-muted md:ml-2 md:inline md:text-sm">
+        <span className="block text-xs text-ui-muted lg:ml-2 lg:inline lg:text-sm">
           {IMPERSONATION_LABELS.readOnly}
         </span>
       </p>
@@ -68,7 +67,7 @@ export function ImpersonationBanner({ viewingAsName, roleLabel }: ImpersonationB
         type="button"
         onClick={exit}
         disabled={leaving}
-        className="btn-outline min-h-[44px] w-full md:w-auto"
+        className="btn-outline min-h-[44px] w-full lg:w-auto"
       >
         {IMPERSONATION_LABELS.exit}
       </button>

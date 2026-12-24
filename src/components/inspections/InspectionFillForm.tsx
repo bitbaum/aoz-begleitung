@@ -79,7 +79,7 @@ export function InspectionFillForm({
         </h2>
         <p className="text-sm text-ui-muted">{L.findingsHint}</p>
         {findings.map((finding) => (
-          <div key={finding.key} className="space-y-3 rounded-lg border border-ui-border p-3">
+          <div key={finding.key} className="space-y-3 tile p-3">
             <TextBox
               label={L.findingDescription}
               value={finding.description}

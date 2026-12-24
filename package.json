@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@bitbaum/accountkit": "^0.38.0",
+    "@bitbaum/adminkit": "0.8.0",
     "@bitbaum/ai-kit": "^1.39.1",
     "@bitbaum/chartkit": "^0.10.2",
     "@bitbaum/chatkit": "^0.56.0",
@@ -52,7 +53,7 @@
     "lucide-react": "^1.68.0",
     "mermaid": "^12.3.0",
     "next": "^16.4.5",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

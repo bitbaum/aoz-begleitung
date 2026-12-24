@@ -53,12 +53,12 @@ test.describe('Placement list and management', () => {
     await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
     await expect(statusChips(page)).toBeVisible()
 
-    // Either placement rows (resident and unit links) or the empty state.
+    // Either placement rows (one link each, naming the flat) or the empty state.
     const rows = page.locator('main a[href*="/residents/"]')
     const emptyState = page.getByText(/^Keine Platzierungen/)
     await expect(rows.first().or(emptyState)).toBeVisible()
     if ((await rows.count()) > 0) {
-      await expect(page.locator('main a[href*="/housing/"]').first()).toBeVisible()
+      await expect(rows.first()).toContainText(/ZH-\d{3}/)
     }
   })
 })

@@ -1,25 +1,22 @@
 /**
  * POST /api/demo/sign-in — one tap: become a simulated persona.
  *
- * Needs the /demo unlock cookie. Signs a 60-second ticket for the persona and
- * redeems it through AccountKit's own `/sign-in/domain`, so the result is a
+ * Needs the /demo unlock cookie. `signInAsPersona` redeems a 60-second ticket
+ * through AccountKit's own `/sign-in/domain`, so the result is a
  * NORMAL shared session (cookies, idle limit, sign-out) — scoped to the
- * persona's side, holding exactly its role's permissions. Only simulated rows
+ * persona's side, holding exactly its role's permissions. The presenter bar
+ * posts `side` (the other half of the story) and `from` (the page it was on),
+ * and lands on the counterpart page. Only simulated rows
  * can be reached this way (`lib/simulation/demo-credential.ts`).
  */
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
-import { callShared } from '@/lib/auth/shared/bridge'
+import { signInAsPersona } from '@/lib/auth/shared/bridge'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { personaByKey } from '@/lib/simulation/personas'
-import {
-  DEMO_CREDENTIAL_PREFIX,
-  DEMO_UNLOCK_COOKIE,
-  demoEnabled,
-  isUnlocked,
-  signTicket,
-} from '@/lib/simulation/demo-ticket'
+import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
+import { DEMO_UNLOCK_COOKIE, demoEnabled, isUnlocked } from '@/lib/simulation/demo-ticket'
 import { allowDemoSignIn } from '@/lib/simulation/demo-limit'
 
 function to(path: string): NextResponse {
@@ -28,19 +25,30 @@ function to(path: string): NextResponse {
 
 export async function POST(request: Request) {
   if (!demoEnabled() || !sharedAuthEnabled()) return new NextResponse(null, { status: 404 })
-  if (!isUnlocked((await cookies()).get(DEMO_UNLOCK_COOKIE)?.value)) return to('/demo')
+  const jar = await cookies()
+  if (!isUnlocked(jar.get(DEMO_UNLOCK_COOKIE)?.value)) return to('/demo')
   if (!allowDemoSignIn(request)) return to('/demo?error=rate')
   const form = await request.formData().catch(() => null)
-  const persona = personaByKey(String(form?.get('persona') ?? ''))
+  const side = form?.get('side')
+  const persona =
+    side === 'staff' || side === 'resident'
+      ? personaForSide(side, jar.get(PRESENTER_COOKIE)?.value)
+      : personaByKey(String(form?.get('persona') ?? ''))
   if (!persona) return to('/demo')
 
-  const answer = await callShared(request, '/sign-in/domain', {
-    credential: `${DEMO_CREDENTIAL_PREFIX}${signTicket(persona.key)}`,
-  })
-  if (answer.status === 429) return to('/demo?error=rate')
+  const answer = await signInAsPersona(request, persona.key)
   if (answer.status !== 200) return to('/demo?error=persona')
 
-  const response = to(persona.side === 'resident' ? '/portal' : '/')
+  const response = to(presenterLanding(persona, String(form?.get('from') ?? '')))
+  if (persona.side === 'staff') {
+    response.cookies.set(PRESENTER_COOKIE, persona.key, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: getAppUrl().startsWith('https'),
+      path: '/api/demo',
+    })
+  }
+  // Last: `response.cookies.set` rewrites the header and would drop these.
   for (const cookie of answer.cookies) response.headers.append('set-cookie', cookie)
   return response
 }

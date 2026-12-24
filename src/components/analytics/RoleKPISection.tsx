@@ -9,6 +9,7 @@
  * to black-box compatibility scores.
  */
 
+import { ChevronDown } from 'lucide-react'
 import type { KpiValue, RoleKpiDef } from '@/lib/analytics/role-kpis'
 import { LAGGING_TARGETS } from '@/lib/analytics/role-kpis'
 import { ROLE_KPI_LABELS } from '@/lib/constants/labels/role-kpis'
@@ -36,22 +37,21 @@ export function RoleKPISection({ title, defs, values, scopeNote, showLaggingTarg
   return (
     <section className="card" aria-labelledby="role-kpi-title">
       <div className="mb-4">
-        <p className="eyebrow">{ROLE_KPI_LABELS.eyebrow}</p>
         <h2 id="role-kpi-title" className="text-lg font-semibold text-ui-text">
           {title}
         </h2>
         <p className="text-sm text-ui-muted mt-1">{scopeNote}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {defs.map((def) => {
           const row = byId.get(def.id)
           const value = row?.value ?? null
           const denominator = row?.denominator ?? 0
 
           return (
-            <div key={def.id} className="rounded-lg border border-ui-border p-4">
-              <p className="eyebrow">{def.label}</p>
+            <div key={def.id} className="tile min-w-0 p-3 sm:p-4">
+              <p className="text-sm leading-snug text-ui-muted">{def.label}</p>
               <p className="metric mt-1">{formatValue(def, value)}</p>
               <p className="text-xs text-ui-muted mt-1">
                 {def.format === 'days' ? ROLE_KPI_LABELS.unitDays : ''}
@@ -59,11 +59,20 @@ export function RoleKPISection({ title, defs, values, scopeNote, showLaggingTarg
                     of one reads like a result. */}
                 {value === null ? def.emptyHint : ROLE_KPI_LABELS.denominator(denominator)}
               </p>
-              <p className="text-xs text-ui-muted mt-2 leading-relaxed">{def.help}</p>
-              <p className="text-2xs text-ui-muted mt-2">
-                {ROLE_KPI_LABELS.basis}{' '}
-                {def.sourceIds.map((id) => sources.get(id)?.title ?? id).join(' · ')}
-              </p>
+              <details className="group mt-1">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1 text-xs font-medium text-action [&::-webkit-details-marker]:hidden">
+                  {ROLE_KPI_LABELS.explain}
+                  <ChevronDown
+                    className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="text-xs leading-relaxed text-ui-muted">{def.help}</p>
+                <p className="mt-2 text-2xs text-ui-muted">
+                  {ROLE_KPI_LABELS.basis}{' '}
+                  {def.sourceIds.map((id) => sources.get(id)?.title ?? id).join(' · ')}
+                </p>
+              </details>
             </div>
           )
         })}

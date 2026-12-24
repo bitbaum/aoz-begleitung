@@ -82,7 +82,7 @@ export default async function FoundListingPage(props: {
           {t('board.foundAi')}{' '}
           <Link
             href={AI_DISCLOSURE_HREF}
-            className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-action hover:underline"
           >
             {t('board.foundAiMore')}
           </Link>

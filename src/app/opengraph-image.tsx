@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { BRAND } from '@/lib/config/brand'
 import { APP_LABELS } from '@/lib/constants/labels'
 
 /**
@@ -16,14 +17,13 @@ export const alt = APP_LABELS.metaTitle
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// Mirrors --color-ui-text / --color-ui-muted / --color-brand-primary /
-// --color-ui-canvas in globals.css. A deliberate copy, not a drifted one:
+// Mirrors --color-ui-text / --color-ui-muted in globals.css. A deliberate copy, not a drifted one:
 // Satori cannot read CSS custom properties, so like email (lib/email/tokens.ts)
 // this file is an allowlisted literal-hex site in design-system.test.ts.
 const INK = '#0A0A0A'
 const MUTED = '#707070'
-const ACCENT = '#E63946'
-const CANVAS = '#FFFFFF'
+const ACCENT = BRAND.colors.mark
+const CANVAS = BRAND.colors.canvas
 
 export default function OGImage() {
   return new ImageResponse(

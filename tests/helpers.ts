@@ -90,19 +90,15 @@ export function portalLocaleCookie(locale = 'de') {
  * ":visible" is, and the fix is to open the groups rather than to click through
  * them one at a time hoping the right one appears.
  *
- * Scoped to *visible* chrome on purpose: MobileNav renders a second `<header>`
- * plus the full link list into the DOM at every viewport and merely hides them
- * with CSS, so an unscoped locator matches a hidden element and the assertion
- * fails on visibility rather than on reachability.
+ * Scoped to *visible* chrome on purpose: the phone's tab bar is in the DOM at
+ * every width and merely hidden by CSS, so an unscoped locator would match a
+ * hidden element and fail on visibility rather than on reachability.
  */
 export async function findAdminNavLink(page: Page, href: string): Promise<Locator> {
-  // Desktop chrome only. MobileNav renders a second `header.chrome-bar` that
-  // stays in the DOM at every viewport (`md:hidden`), so an unscoped `header`
-  // match is two elements and Playwright strict-mode assertions fail.
-  const chrome = page.locator('aside, header.sticky, footer')
+  const chrome = page.locator('aside, footer')
   const selector = `a[href="${href}"]:visible`
 
-  await expect(page.locator('header.sticky')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('aside')).toBeVisible({ timeout: 15_000 })
 
   if ((await chrome.locator(selector).count()) === 0) {
     // Expand every sidebar group. Only the group holding the current page
@@ -121,7 +117,7 @@ export async function findAdminNavLink(page: Page, href: string): Promise<Locato
   }
 
   if ((await chrome.locator(selector).count()) === 0) {
-    // System destinations (Einstellungen, Algorithmus, Hilfe) live in the user
+    // System destinations (Verwaltung, Algorithmus, Hilfe) live in the user
     // menu, which is a popover rather than a group.
     await page.getByRole('button', { name: 'Benutzermenü' }).click()
     await chrome

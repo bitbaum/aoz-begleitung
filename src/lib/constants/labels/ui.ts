@@ -30,12 +30,11 @@ export const UI_LABELS = {
   all: 'Alle',
   ended: 'Beendet',
   archived: 'Archiviert',
-  // Navigation
-  menuOpen: 'Menü öffnen',
+  more: 'Mehr',
+  mainNavigation: 'Hauptnavigation',
   menuClose: 'Menü schliessen',
   navigation: 'Navigation',
   userMenu: 'Benutzermenü',
-  switchToPortal: 'Zum Portal wechseln',
   switchToAdmin: 'Zur Verwaltung',
   logout: 'Abmelden',
   loggingOut: 'Abmelden...',
@@ -47,7 +46,6 @@ export const UI_LABELS = {
   details: 'Details',
   // AI chat
   aiChatPlaceholder: 'Frage stellen… (Enter zum Senden, Shift+Enter für Zeilenumbruch)',
-  aiChatSend: 'Senden',
   // Error boundaries — shared UI text
   errorTitle: 'Etwas ist schiefgelaufen',
   errorRetry: 'Erneut versuchen',
@@ -56,8 +54,7 @@ export const UI_LABELS = {
   errorGenericDesc: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.',
   errorHousingDesc:
     'Beim Laden der Unterkunftsdaten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
-  errorResidentsDesc:
-    'Beim Laden der Klient*innen-Daten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
+  errorResidentsDesc: `Beim Laden der ${BRAND.clientTermPlural}-Daten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.`,
   errorIncidentsDesc:
     'Beim Laden der Vorfälle ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorMaintenanceDesc:
@@ -102,7 +99,7 @@ export const FOLLOW_UP_FORM_LABELS = {
     },
   },
   actionLabel: 'Aktion/Massnahme *',
-  actionPlaceholder: 'z.B. Gespräch mit Klient*in geführt',
+  actionPlaceholder: `z.B. Gespräch mit ${BRAND.clientTerm} geführt`,
   notesLabel: 'Notizen',
   notesPlaceholder: 'Details zur Massnahme...',
   outcomeLabel: 'Ergebnis',
@@ -121,7 +118,7 @@ export const INCIDENT_SIDEBAR_LABELS = {
   reportedBy: 'Gemeldet von',
   subject: 'Betrifft',
   otherInvolved: 'Weitere Beteiligte',
-  noResidentsAssigned: 'Keine Klient*innen zugeordnet',
+  noResidentsAssigned: `Keine ${BRAND.clientTermPlural} zugeordnet`,
   actions: 'Aktionen',
   resolution: 'Lösung',
   resolutionPlaceholder: 'Wie wurde der Vorfall gelöst?',
@@ -140,10 +137,8 @@ export const INCIDENT_SIDEBAR_LABELS = {
 
 export const DANGER_ZONE_LABELS = {
   title: 'Danger Zone — Hard-Delete',
-  description:
-    'Nur für Test-/Demo-Klient*innen. Diese Aktion ist endgültig und entfernt den Datensatz.',
-  notTestResident:
-    'Dieser Klient*innen-Code ist nicht als Test/Demo markiert. Hard-Delete ist gesperrt.',
+  description: `Nur für Test-/Demo-${BRAND.clientTermPlural}. Diese Aktion ist endgültig und entfernt den Datensatz.`,
+  notTestResident: `Dieser ${BRAND.clientTermPlural}-Code ist nicht als Test/Demo markiert. Hard-Delete ist gesperrt.`,
   blockerReport: 'Blocker-Report:',
   noDetails: 'Keine Details',
   copiedToClipboard: 'Blocker-Report in Zwischenablage kopiert',
@@ -151,7 +146,7 @@ export const DANGER_ZONE_LABELS = {
   confirmLabel: 'Bestätigung: DELETE',
   reasonLabel: 'Grund (mind. 10 Zeichen)',
   deleteFailed: 'Hard-Delete fehlgeschlagen',
-  deleteSuccess: 'Klient*in wurde endgültig gelöscht',
+  deleteSuccess: `${BRAND.clientTerm} wurde endgültig gelöscht`,
   deleteButton: 'Endgültig löschen',
   blockers: {
     placements: 'Platzierungen',
@@ -180,25 +175,6 @@ export const UNIT_INCIDENT_LABELS = {
   noIncidents: 'Keine Vorfälle dokumentiert',
 } as const
 
-export const SATISFACTION_SURVEY_LABELS = {
-  saveFailed: 'Speichern fehlgeschlagen. Bitte erneut versuchen.',
-  groupLabel: 'Zufriedenheit',
-  day: 'Tag',
-  days: 'Tagen',
-  ratings: {
-    bad: 'Schlecht',
-    okay: 'Okay',
-    great: 'Super',
-  },
-  commentPrompt: 'Möchten Sie uns mehr erzählen?',
-  optional: '(optional)',
-  commentPlaceholder: 'Was können wir verbessern? Was beschäftigt Sie?',
-  submitting: 'Wird gesendet...',
-  submit: 'Absenden',
-  submitWithoutComment: 'Ohne Kommentar absenden',
-  submitFeedback: 'Feedback absenden',
-} as const
-
 export const TRANSFER_ACTION_LABELS = {
   notesPlaceholder: 'Notiz (optional)',
   approve: 'Genehmigen',
@@ -215,10 +191,11 @@ export const TRANSFER_ACTION_LABELS = {
 } as const
 
 export const PLACEMENT_LIST_LABELS = {
+  checkInDue: 'Check-in fällig',
   title: 'Platzierungen',
   export: 'Exportieren',
   newPlacement: 'Neue Platzierung',
-  searchPlaceholder: 'Suchen: Klient*innen, Unterkunft, Adresse',
+  searchPlaceholder: `Suchen: ${BRAND.clientTermPlural}, Unterkunft, Adresse`,
   filterOverdue: 'Nur überfällige Check-ins',
   filterConflicts: 'Nur konfliktbedingt beendet',
   filterApply: 'Filter anwenden',
@@ -228,24 +205,17 @@ export const PLACEMENT_LIST_LABELS = {
   emptyAll: 'Keine Platzierungen vorhanden',
   createPlacement: 'Neue Platzierung erstellen',
   since: 'Seit',
-  duration: 'Aufenthalt',
   day: 'Tag',
   days: 'Tage',
-  checkInOverdue: 'Überfällig!',
-  checkInCapture: 'Erfassen →',
-  checkInSaved: 'Gespeichert ✓',
-  checkInUpdate: 'Check-in aktualisieren',
-  checkInNone: 'Noch kein Check-in',
-  checkInStart: 'Check-in starten',
-  concerns: '⚠️ Anliegen:',
-  dateStart: 'Start:',
-  dateEnd: 'Ende:',
+  concerns: 'Anliegen:',
 } as const
 
 export const RESIDENT_LIST_LABELS = {
-  title: 'Klient*innen',
+  summary: (total: number, unplaced: number) =>
+    `${total === 1 ? '1 Person' : `${total} Personen`}${unplaced > 0 ? ` · ${unplaced} ohne Platz` : ''}`,
+  title: BRAND.clientTermPlural,
   export: 'Exportieren',
-  addResident: '+ Klient*in',
+  addResident: `+ ${BRAND.clientTerm}`,
   /**
    * A seeded profile nobody has claimed yet.
    *
@@ -268,20 +238,17 @@ export const RESIDENT_LIST_LABELS = {
   viewCurrent: 'Aktuell',
   unplacedBanner: (count: number) =>
     count === 1
-      ? '1 Klient*in wartet auf Platzierung'
-      : `${count} Klient*innen warten auf Platzierung`,
+      ? `1 ${BRAND.clientTerm} wartet auf Platzierung`
+      : `${count} ${BRAND.clientTermPlural} warten auf Platzierung`,
   unplacedBannerDesc: 'Starten Sie den Matching-Prozess um passende Unterkünfte zu finden',
   startMatching: 'Matching starten',
-  emptyArchived: 'Keine archivierten Klient*innen',
-  emptyFirst: 'Erste*n Klient*in erfassen',
-  searchPlaceholder: 'Klient*innen suchen...',
-  statusFilter: 'Status',
-  allStatus: 'Alle Status',
-  emptyDefault: 'Noch keine Klient*innen vorhanden',
-  emptyFiltered: 'Keine Klient*innen für diese Filter',
+  emptyArchived: `Keine archivierten ${BRAND.clientTermPlural}`,
+  emptyFirst: `Erste*n ${BRAND.clientTerm} erfassen`,
+  searchPlaceholder: `${BRAND.clientTermPlural} suchen...`,
+  emptyDefault: `Noch keine ${BRAND.clientTermPlural} vorhanden`,
+  emptyFiltered: `Keine ${BRAND.clientTermPlural} für diese Filter`,
   notPlaced: 'Nicht platziert',
   filterReset: 'Filter zurücksetzen',
-  recentIncidentsSuffix: 'Vorfälle',
 } as const
 
 export const SATISFACTION_HISTORY_LABELS = {
@@ -299,15 +266,15 @@ export const SATISFACTION_HISTORY_LABELS = {
 } as const
 
 export const HOUSING_LIST_LABELS = {
+  bedsTaken: (taken: number, total: number) => `${taken} von ${total} Betten belegt`,
+  bedsFree: (n: number) => (n === 1 ? '1 Bett frei' : `${n} Betten frei`),
+  wheelchair: 'barrierefrei',
   searchPlaceholder: 'Unterkunft suchen...',
-  statusFilter: 'Status',
-  allStatus: 'Alle Status',
   emptyDefault: 'Noch keine Unterkünfte vorhanden',
   emptyFiltered: 'Keine Unterkünfte für diese Filter',
   filterReset: 'Filter zurücksetzen',
   createHousingFirst: 'Erste Unterkunft erfassen',
   occupancy: 'Belegung',
-  wheelchairTitle: 'Rollstuhlgerecht',
   buildingGroup: (code: string) => `Gebäude ${code}`,
   ungroupedBuilding: 'Weitere Unterkünfte',
   /**
@@ -322,7 +289,7 @@ export const BED_GRID_LABELS = {
   noSpots: 'Keine Plätze definiert',
   age: 'Alter',
   languages: 'Sprachen',
-  showProfile: 'Profil anzeigen →',
+  showProfile: 'Profil anzeigen',
   freeSuffix: 'frei',
   ariaOccupied: (spot: string, resident: string) => `Platz ${spot}: belegt von ${resident}`,
   ariaAvailable: (spot: string) => `Platz ${spot}: verfügbar`,
@@ -333,10 +300,10 @@ export const BED_GRID_LABELS = {
 } as const
 
 export const PLACEMENT_PANEL_LABELS = {
-  title: 'Klient*in platzieren',
-  noResidents: 'Keine unplatzierten Klient*innen verfügbar',
-  addResident: 'Neue*n Klient*in erfassen',
-  foundSuffix: 'passende Klient*innen gefunden, nach Kompatibilität sortiert',
+  title: `${BRAND.clientTerm} platzieren`,
+  noResidents: `Keine unplatzierten ${BRAND.clientTermPlural} verfügbar`,
+  addResident: `Neue*n ${BRAND.clientTerm} erfassen`,
+  foundSuffix: `passende ${BRAND.clientTermPlural} gefunden, nach Kompatibilität sortiert`,
   advancedMatching: 'Erweitertes Matching',
   placing: 'Wird platziert...',
   place: 'Platzieren',
@@ -360,51 +327,29 @@ export const COMPATIBILITY_MATRIX_LABELS = {
 } as const
 
 export const PILOT_BASELINE_LABELS = {
-  sectionTitle: 'Pilot-Baseline',
-  sectionDesc: 'Erfassen Sie die Werte von vor dem System-Einsatz, um den Fortschritt zu messen.',
-  startDateLabel: 'Pilot-Startdatum',
-  startDateHint: 'Ab wann wird das System für alle Platzzuweisungen verwendet?',
-  incidentsLabel: 'Konflikte pro Monat (vor System)',
-  incidentsHint: 'Durchschnittliche Anzahl Zimmerkonflikte pro Monat (Phase 1)',
-  relocationsLabel: 'Konflikt-Umzüge pro Monat (vor System)',
-  relocationsHint: 'Durchschnittliche Anzahl Umzüge wegen Unverträglichkeit pro Monat (Phase 1)',
-  mediationHoursLabel: 'Mediationsstunden pro Woche (vor System)',
-  mediationHoursHint:
-    'Durchschnittlich aufgewendete Stunden für Konfliktmediation pro Woche (Phase 1)',
-  saveButton: 'Baseline speichern',
-  saveSuccess: 'Baseline gespeichert',
-  notSet: 'Nicht erfasst',
-  comparedToBaseline: (pct: number, direction: 'up' | 'down' | 'same') =>
-    direction === 'down'
-      ? `${pct}% weniger als Baseline`
-      : direction === 'up'
-        ? `${pct}% mehr als Baseline`
-        : 'Unverändert zur Baseline',
-  baselineLabel: 'Baseline',
+  sectionTitle: 'Werte vor dem Start',
+  sectionDesc: 'Ohne sie lässt sich später nicht zeigen, was sich verändert hat.',
+  startDateLabel: 'Start des Pilots',
+  startDateHint: 'Ab wann werden alle Plätze mit dem Produkt vergeben?',
+  incidentsLabel: 'Konflikte pro Monat',
+  incidentsHint: 'Durchschnitt der letzten Monate vor dem Start',
+  relocationsLabel: 'Umzüge wegen Konflikten pro Monat',
+  relocationsHint: 'Durchschnitt der letzten Monate vor dem Start',
+  mediationHoursLabel: 'Mediationsstunden pro Woche',
+  mediationHoursHint: 'Stunden des ganzen Teams, geschätzt genügt',
+  saveButton: 'Speichern',
+  baselineLabel: 'Vor dem Start',
   currentLabel: 'Aktuell',
   targetLabel: 'Ziel',
-  progressLabel: 'Fortschritt',
   noBaselineHint:
-    'Keine Baseline konfiguriert. Gehen Sie zu Einstellungen, um Vorher-Werte einzutragen.',
+    'Die Werte von vor dem Start fehlen noch. Sie werden in der Verwaltung unter «Wirkung» eingetragen.',
 } as const
 
-export const SETTINGS_LABELS = {
-  title: 'Einstellungen',
-  subtitle: 'Teamverwaltung und Systemkonfiguration',
-  inviteTitle: 'Mitarbeiter einladen',
-  inviteSubtitle: 'Erstellt einen Zugangscode und sendet eine Einladungs-E-Mail.',
+export const TEAM_LABELS = {
   emailWarning:
-    'E-Mail nicht konfiguriert (kein RESEND_API_KEY). Der Code wird nach dem Senden angezeigt — bitte manuell übermitteln.',
-  teamTitle: 'Team',
+    'E-Mail ist nicht eingerichtet. Der Zugangscode erscheint nach dem Senden, bitte geben Sie ihn persönlich weiter.',
   lastSeen: 'Zuletzt:',
   neverLoggedIn: 'Noch nie angemeldet',
-  emailConfigTitle: 'E-Mail-Konfiguration',
-  brevoConnected: 'Resend API: Verbunden',
-  brevoNotConfigured: 'Resend API: Nicht konfiguriert',
-  senderPrefix: 'Absender:',
-  notificationsPrefix: 'Benachrichtigungen:',
-  noRecipients: 'Keine Empfänger konfiguriert',
-  addBrevoHint: 'Fügen Sie RESEND_API_KEY zur .env-Datei hinzu, um E-Mails zu aktivieren.',
 } as const
 
 export const INVITE_FORM_LABELS = {
@@ -429,8 +374,8 @@ export const INVITE_FORM_LABELS = {
 export const RESIDENT_PROFILE_SIDEBAR_LABELS = {
   authCardTitle: 'Unterkunftsberechtigung',
   authDocLabel: 'Ärztliche Dokumentation',
-  authDocPresent: '✓ Vorhanden',
-  authDocAbsent: '✗ Keine',
+  authDocPresent: 'Vorhanden',
+  authDocAbsent: 'Keine',
   authForLabel: 'Berechtigung für',
   roomSharingLabel: 'Zimmerteilung',
   eligibleTypesLabel: 'Erlaubte Platztypen',
@@ -446,7 +391,6 @@ export const RESIDENT_PROFILE_SIDEBAR_LABELS = {
   fieldSmoking: 'Rauchen',
   sectionLanguages: 'Sprachen & Herkunft',
   fieldLanguages: 'Sprachen',
-  fieldRegion: 'Region',
   sectionHousehold: 'Haushalt & Selbständigkeit',
   fieldChores: 'Haushaltsbereitschaft',
   fieldRecycling: 'Recycling',
@@ -467,9 +411,9 @@ export const RESIDENT_PROFILE_SIDEBAR_LABELS = {
 
 export const APARTMENT_PROFILE_LABELS = {
   title: 'Wohnungsprofil',
-  emptyState: 'Keine Klient*innen - Profil wird erstellt wenn Klient*innen platziert werden',
+  emptyState: `Keine ${BRAND.clientTermPlural} - Profil wird erstellt wenn ${BRAND.clientTermPlural} platziert werden`,
   harmonyLabel: 'Harmonie',
-  residentsSuffix: ' Klient*innen',
+  residentsSuffix: ` ${BRAND.clientTermPlural}`,
   nonSmokers: ' · Nichtraucher',
   smokerWarning: 'Raucher in der Wohnung: ',
   deviationPrefix: 'Abweichung: ',
@@ -516,63 +460,20 @@ export const UNIT_SIDEBAR_LABELS = {
   locationNotNearby: 'nicht in der Nähe',
 } as const
 
-export const QUICK_CHECKIN_LABELS = {
-  satisfactionLabels: [
-    '',
-    'Sehr unzufrieden',
-    'Unzufrieden',
-    'Neutral',
-    'Zufrieden',
-    'Sehr zufrieden',
-  ],
-  roommateLabels: ['', 'Sehr schlecht', 'Schlecht', 'OK', 'Gut', 'Sehr gut'],
-  mainLabel: 'Wie geht es der Person in der Unterkunft?',
-  lastPrefix: 'Letzter: ',
-  savingState: 'Speichern...',
-  roommateLabel: 'Verhältnis zu den Mitbewohnenden',
-  roommateScaleHint: '1 = Sehr schlecht, 5 = Sehr gut',
-  concernsLabel: 'Anliegen / Beobachtungen',
-  concernsPlaceholder: 'Gibt es Probleme, Auffälligkeiten oder besondere Situationen?',
-  fullFormLink: 'Detaillierter Check-in →',
-  saveBtn: 'Speichern',
-  successSaved: 'Check-in gespeichert',
-  toastSuccess: 'Check-in erfolgreich gespeichert',
-  errorSaving: 'Fehler beim Speichern',
-  errorGeneric: 'Ein Fehler ist aufgetreten',
-  errorValidation:
-    'Bitte bewerten Sie die Mitbewohner-Beziehung oder beschreiben Sie Ihre Anliegen',
-  statsLine: (week: number, count: number) =>
-    `Woche ${week} · ${count} Check-in${count !== 1 ? 's' : ''} bisher`,
-  detailedLink: 'Detaillierter Check-in →',
-} as const
-
 export const HOUSING_NEW_LABELS = {
-  backLink: '← Zurück zur Übersicht',
+  backLink: 'Zurück zur Übersicht',
   title: 'Neue Unterkunft erstellen',
   subtitle:
     'Schritt 1 von 2: Grunddaten erfassen. Im nächsten Schritt fügen Sie Zimmer und Betten hinzu.',
-  step1Label: 'Grunddaten',
-  step2Label: 'Zimmer & Betten',
-  submit: 'Weiter zu Zimmer & Betten →',
+  submit: 'Weiter zu Zimmer & Betten',
 } as const
 
 export const HOUSING_SPOTS_LABELS = {
-  backLink: '← Zurück zur Unterkunft',
+  backLink: 'Zurück zur Unterkunft',
   titleNew: 'Zimmer & Betten einrichten',
   titleManage: 'Plätze verwalten',
-  doneBtn: 'Fertig →',
-  welcomeTitle: 'Schritt 2 von 2: Zimmer und Betten einrichten',
-  welcomeDescPre: 'Sie haben das Gebäude ',
-  welcomeDescPost: ' erstellt. Jetzt fügen Sie die Zimmer und Betten hinzu.',
-  hierarchyTitle: 'So funktioniert die Hierarchie:',
-  hierarchyBuilding: '🏢 Gebäude',
-  hierarchyRoom: '🚪 Zimmer',
-  hierarchyBeds: '🛏️ Betten',
-  hierarchyRoomDesc: '• Zimmer = gemeinsam genutzter Raum (z.B. Schlafzimmer mit 2-4 Betten)',
-  hierarchyBedDesc: '• Betten = einzelne Schlafplätze in einem Zimmer',
+  doneBtn: 'Fertig',
   step1: 'Code eingeben (z.B. ',
-  step1Code: 'Z1',
-  step1Close: ')',
   step2: 'Anzahl Betten wählen',
   step3: '"Zimmer erstellen" klicken',
   addTitleNew: 'Zimmer & Betten erstellen',
@@ -621,7 +522,7 @@ export const RESIDENT_FORM_LABELS = {
 export const RESIDENT_DETAIL_LABELS = {
   /** Accessible name of the dossier's section tabs. @see config/dossier.ts */
   sectionsLabel: 'Bereich im Dossier',
-  breadcrumb: 'Klient*innen',
+  breadcrumb: BRAND.clientTermPlural,
   transferBtn: 'Verlegen',
   editBtn: 'Bearbeiten',
   placeBtn: 'Platzieren',
@@ -647,10 +548,9 @@ export const RESIDENT_DETAIL_LABELS = {
   changeHistoryHint: 'Wer hat an diesem Dossier etwas geändert, und wann.',
   placementRationale: 'Warum diese Unterkunft',
   placementRationaleHint: 'Aufgezeichnet, als die Platzierung entschieden wurde.',
-  quickCheckin: 'Schnell-Check-in',
   notPlaced: 'Nicht platziert',
   findUnit: 'Passende Unterkunft finden',
-  toastPlaced: 'Klient*in erfolgreich platziert',
+  toastPlaced: `${BRAND.clientTerm} erfolgreich platziert`,
   toastCheckin: 'Check-in erfolgreich gespeichert',
   toastTransferred: 'Platzierung erfolgreich verlegt',
   toastEnded: 'Platzierung erfolgreich beendet',
@@ -689,24 +589,20 @@ export const CHECKIN_FORM_LABELS = {
 } as const
 
 export const MATCH_RESULTS_LABELS = {
-  heading: (code: string) => `Matches für ${code}`,
+  heading: (name: string) => `Passende Unterkünfte für ${name}`,
+  modeLabel: 'Ansicht',
   modeStandard: 'Ausführlich',
-  modeFast: 'Kurzliste',
+  modeFast: 'Top 5',
   cancel: 'Abbrechen',
-  quickActionDesc: (code: string, score: number) =>
-    `Schnellaktion: Bestes Match ist ${code} (${score}%). Top-Empfehlungen sind unten hervorgehoben.`,
-  quickActionBtn: 'Bestes Match platzieren',
-  fastModeTitle: 'Kurzliste · Top 5',
-  fastModeSubtitle: 'Die fünf besten Unterkünfte auf einen Blick',
   fitInfo: (score: number, current: number, total: number) =>
-    `Fit: ${score}% · Belegung: ${current}/${total}`,
-  topMatchesTitle: 'Top Empfehlungen',
-  topMatchesSubtitle: 'Schnellste sichere Auswahl',
+    `${score}% passend · ${current} von ${total} Betten belegt`,
+  emptyUnit: (beds: number) => `Leer · ${beds} ${beds === 1 ? 'Bett' : 'Betten'}`,
+  topMatchesTitle: 'Am besten passend',
   otherMatchesTitle: 'Weitere Optionen',
 } as const
 
 export const INCIDENT_DETAIL_LABELS = {
-  backLink: '← Zurück zur Liste',
+  backLink: 'Zurück zur Liste',
   overdueAria: 'Überfällig',
   overdueTitle: (date: string) => `Follow-up überfällig seit ${date}`,
   priorityPrefix: 'Priorität: ',
@@ -721,25 +617,23 @@ export const INCIDENT_DETAIL_LABELS = {
 } as const
 
 export const RESIDENT_NEW_LABELS = {
-  backLink: '← Zurück zur Übersicht',
-  title: 'Neue*n Klient*in erfassen',
+  backLink: 'Zurück zur Übersicht',
+  title: `Neue*n ${BRAND.clientTerm} erfassen`,
   step1Subtitle: 'Schritt 1 von 2: Profil erfassen. Danach finden wir passende Unterkünfte.',
-  step1Label: 'Profil erfassen',
-  step2Label: 'Unterkunft finden',
-  submit: 'Weiter zum Matching →',
+  submit: 'Weiter zum Matching',
   cancel: 'Abbrechen',
 } as const
 
 export const RESIDENT_EDIT_LABELS = {
-  backLink: '← Zurück zum Profil',
+  backLink: 'Zurück zum Profil',
   title: (code: string) => `${code} bearbeiten`,
-  subtitle: 'Aktualisieren Sie die Informationen der Klient*in',
+  subtitle: `Aktualisieren Sie die Informationen der ${BRAND.clientTerm}`,
   submit: 'Änderungen speichern',
   cancel: 'Abbrechen',
 } as const
 
 export const HOUSING_EDIT_LABELS = {
-  backLink: '← Zurück zur Übersicht',
+  backLink: 'Zurück zur Übersicht',
   title: (code: string) => `${code} bearbeiten`,
   subtitle: 'Aktualisieren Sie die Informationen der Unterkunft',
   statusLabel: 'Status',
@@ -755,11 +649,11 @@ export const FORM_VALIDATION_UX_LABELS = {
 } as const
 
 export const COMPATIBLE_MATCHES_LABELS = {
-  desc: 'Diese Klient*innen könnten zusammen platziert werden.',
+  desc: `Diese ${BRAND.clientTermPlural} könnten zusammen platziert werden.`,
   unitsTitle: 'Beste Unterkünfte',
   residentsTitle: 'Passende Mitbewohner (unplatziert)',
   emptyUnit: 'Leer',
-  residentCount: (count: number) => `${count} Klient*innen`,
+  residentCount: (count: number) => `${count} ${BRAND.clientTermPlural}`,
 } as const
 
 export const TOP_COMPATIBILITIES_LABELS = {
@@ -767,13 +661,11 @@ export const TOP_COMPATIBILITIES_LABELS = {
 } as const
 
 export const AI_ASSISTANT_LABELS = {
-  subtitle: 'Stellen Sie Fragen zu Klient*innen, Unterkünften, Vorfällen und Statistiken.',
-  componentTitle: `KI-Assistent für ${BRAND.productName}`,
-  componentSubtitle: 'Stellen Sie Fragen zu Klient*innen, Unterkünften und Vorfällen.',
+  subtitle: `Stellen Sie Fragen zu ${BRAND.clientTermPlural}, Unterkünften, Vorfällen und Statistiken.`,
 } as const
 
 export const AI_SUGGESTED_QUESTIONS = [
-  'Wie viele Klient*innen sind aktuell im System?',
+  `Wie viele ${BRAND.clientTermPlural} sind aktuell im System?`,
   'Welche Einheiten haben noch freie Plätze?',
   'Zeige mir die letzten offenen Vorfälle.',
   'Was ist die aktuelle Belegungsrate?',

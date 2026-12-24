@@ -23,7 +23,7 @@ vi.mock('next/link', async () => ({
 }))
 
 vi.mock('@/lib/config/placement-spots', async () => ({
-  SPOT_TYPE_ICONS: { BED: '🛏️', PRIVATE_ROOM: '🚪', STUDIO: '🏠', ROOM: '🚿' },
+  SPOT_TYPE_ICONS: { BED: 'bed', PRIVATE_ROOM: 'door', STUDIO: 'home', ROOM: 'shower' },
   SPOT_STATUS_LABELS: {
     AVAILABLE: 'Verfügbar',
     OCCUPIED: 'Belegt',
@@ -166,13 +166,13 @@ describe('RoomVisualization', () => {
     })
     const bed2 = makeSpot({ id: 'b2', type: 'BED', parentSpotId: 'r1', placements: [] })
     render(<RoomVisualization spots={[room, bed1, bed2]} housingUnitId={UNIT_ID} />)
-    expect(screen.getByText(/1\/2 belegt/)).toBeInTheDocument()
+    expect(screen.getByText(/1 von 2 belegt/)).toBeInTheDocument()
   })
 
-  it('shows "Keine Betten definiert" for empty room', () => {
+  it('shows an empty room as empty', () => {
     const room = makeSpot({ id: 'r1', type: 'ROOM' })
     render(<RoomVisualization spots={[room]} housingUnitId={UNIT_ID} />)
-    expect(screen.getByText('Keine Betten definiert')).toBeInTheDocument()
+    expect(screen.getByText('Noch keine Betten erfasst')).toBeInTheDocument()
   })
 
   it('renders BedGrid for room children when useBedGrid=true (default)', () => {

@@ -1,5 +1,6 @@
 'use client'
 
+import { FoldSection } from '@/components/ui/FoldSection'
 import { DateInput } from '@/components/ui/DateInput'
 
 /**
@@ -65,7 +66,11 @@ export function ResidentFormFields({
     allowUnknown: true,
   })
 
-  function renderSection(section: (typeof sections)[number], essentialOnly: boolean) {
+  function renderSection(
+    section: (typeof sections)[number],
+    essentialOnly: boolean,
+    defaultOpen = false,
+  ) {
     const factors = getFactorsBySection(section.id).filter((factor) =>
       essentialOnly ? isEssentialFactor(factor) : !isEssentialFactor(factor),
     )
@@ -73,13 +78,14 @@ export function ResidentFormFields({
 
     const isGridSection = section.id === 'basic'
     const isBooleanGroupSection = ['preferences'].includes(section.id)
-    const heading = essentialOnly ? section.label : section.label
 
     return (
-      <div key={`${section.id}-${essentialOnly ? 'ess' : 'det'}`} className="card">
-        <h2 className="text-lg font-semibold text-ui-text mb-4">{heading}</h2>
-        {section.description && <p className="text-sm text-ui-muted mb-4">{section.description}</p>}
-
+      <FoldSection
+        key={`${section.id}-${essentialOnly ? 'ess' : 'det'}`}
+        title={section.label}
+        hint={section.description}
+        defaultOpen={defaultOpen}
+      >
         {isGridSection ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {factors.map((factor) => (
@@ -115,7 +121,7 @@ export function ResidentFormFields({
             )}
           </div>
         )}
-      </div>
+      </FoldSection>
     )
   }
 
@@ -126,7 +132,7 @@ export function ResidentFormFields({
         Nur ein Name ist nötig. Was Sie noch nicht wissen, bleibt «Noch nicht bekannt» — das
         Matching zählt es weder für noch gegen die Person.
       </p>
-      {sections.map((section) => renderSection(section, true))}
+      {sections.map((section, index) => renderSection(section, true, !isEdit || index === 0))}
       <MedicalDocumentationSection defaultValues={defaultValues} />
 
       {!showDetails ? (
@@ -153,11 +159,11 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
   const [hasDoc, setHasDoc] = useState(!!defaultValues.hasMedicalDocumentation)
 
   return (
-    <div className="card">
-      <h2 className="text-lg font-semibold text-ui-text mb-4">
-        {RESIDENT_FORM_LABELS.medDocTitle}
-      </h2>
-      <p className="text-sm text-ui-muted mb-4">{RESIDENT_FORM_LABELS.medDocDesc}</p>
+    <FoldSection
+      title={RESIDENT_FORM_LABELS.medDocTitle}
+      hint={RESIDENT_FORM_LABELS.medDocDesc}
+      defaultOpen={hasDoc}
+    >
       <div className="space-y-4">
         <label className="flex items-center gap-3 cursor-pointer">
           <input
@@ -166,7 +172,7 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
             value="true"
             checked={hasDoc}
             onChange={(e) => setHasDoc(e.target.checked)}
-            className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+            className="w-5 h-5 rounded border-ui-border-strong text-action focus:ring-action"
           />
           <div>
             <span className="text-sm font-medium text-ui-muted">
@@ -188,7 +194,7 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
                       name="medicalDocType"
                       value={key}
                       defaultChecked={defaultValues.medicalDocType === key}
-                      className="w-4 h-4 border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+                      className="w-4 h-4 border-ui-border-strong text-action focus:ring-action"
                     />
                     <span className="text-sm text-ui-muted">{label}</span>
                   </label>
@@ -227,6 +233,6 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
           </div>
         )}
       </div>
-    </div>
+    </FoldSection>
   )
 }

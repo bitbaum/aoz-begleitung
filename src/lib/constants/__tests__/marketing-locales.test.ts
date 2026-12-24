@@ -101,7 +101,7 @@ describe('completeness is measured, not declared', () => {
       ...MARKETING_REGISTERS_BY_LOCALE.fr,
       placement: {
         ...MARKETING_REGISTERS_BY_LOCALE.fr.placement,
-        features: MARKETING_REGISTERS_BY_LOCALE.fr.placement.features.slice(0, -1),
+        forTeam: MARKETING_REGISTERS_BY_LOCALE.fr.placement.forTeam.slice(0, -1),
       },
     }
 
@@ -158,20 +158,14 @@ describe('every language describes the SAME product', () => {
       expect({
         locale,
         register,
-        features: other.features.length,
-        problems: other.problems.length,
-        steps: other.steps.length,
-        science: other.science.length,
-        docs: other.docs.length,
+        forClients: other.forClients.length,
+        forTeam: other.forTeam.length,
         neverTracked: other.neverTracked.length,
       }).toEqual({
         locale,
         register,
-        features: de.features.length,
-        problems: de.problems.length,
-        steps: de.steps.length,
-        science: de.science.length,
-        docs: de.docs.length,
+        forClients: de.forClients.length,
+        forTeam: de.forTeam.length,
         neverTracked: de.neverTracked.length,
       })
     }
@@ -182,8 +176,11 @@ describe('every language describes the SAME product', () => {
     // undefined component and a section that renders without its icon —
     // silently, because the landing page guards on `Icon &&`.
     for (const register of REGISTERS) {
-      const de = MARKETING_REGISTERS_BY_LOCALE.de[register].features.map((f) => f.icon)
-      const other = MARKETING_REGISTERS_BY_LOCALE[locale][register].features.map((f) => f.icon)
+      // The module too: an area the operator lacks must be absent in every language.
+      const keys = ({ forClients, forTeam }: MarketingCopy) =>
+        [...forClients, ...forTeam].map((point) => [point.icon, point.module])
+      const de = keys(MARKETING_REGISTERS_BY_LOCALE.de[register])
+      const other = keys(MARKETING_REGISTERS_BY_LOCALE[locale][register])
 
       expect({ locale, register, icons: other }).toEqual({ locale, register, icons: de })
     }
@@ -234,22 +231,6 @@ describe('no language invents evidence the German page does not claim', () => {
       })
     }
   })
-
-  it.each(PUBLIC_LOCALE_IDS)(
-    '%s quotes the factor and source counts from config',
-    async (locale) => {
-      // Both numbers are interpolated in every language. If a translator typed
-      // one as a literal it would keep the value it had on the day they typed it,
-      // which is the drift the German page already guards against.
-      const { FACTOR_COUNT, SOURCE_COUNT } = await vi.importActual<
-        typeof import('@/lib/constants/labels/marketing-types')
-      >('@/lib/constants/labels/marketing-types')
-
-      const placement = MARKETING_REGISTERS_BY_LOCALE[locale].placement
-      expect(placement.scienceTitle).toContain(String(FACTOR_COUNT))
-      expect(placement.scienceBody).toContain(String(SOURCE_COUNT))
-    },
-  )
 })
 
 describe('Swiss German spelling holds in the German copy', () => {

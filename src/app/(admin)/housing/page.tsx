@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { db, housingUnit, placement, incident } from '@/lib/db'
 import { searchText } from '@/lib/search/text-search'
 import { and, eq, inArray, gte, asc } from 'drizzle-orm'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { getDateDaysAgo } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
 import { placeableBeds } from '@/lib/config/capacity'
@@ -170,7 +170,7 @@ export default async function HousingListPage({ searchParams }: Props) {
 
       <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <StatStrip>
         <StatCard label={HOUSING_STAT_LABELS.total} value={stats.total} />
         <StatCard label={HOUSING_STATUS_LABELS.AVAILABLE} value={stats.available} />
         <StatCard label={HOUSING_STATUS_LABELS.FULL} value={stats.full} />
@@ -179,7 +179,7 @@ export default async function HousingListPage({ searchParams }: Props) {
           value={`${stats.occupiedBeds}/${stats.totalBeds}`}
           subtitle={`${occupancyPercent}%`}
         />
-      </div>
+      </StatStrip>
 
       {units.length === 0 ? (
         <EmptyState

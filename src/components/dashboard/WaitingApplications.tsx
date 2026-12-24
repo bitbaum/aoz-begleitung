@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useTransition } from 'react'
-import { Handshake } from 'lucide-react'
 import { claimApplication } from '@/lib/actions/opportunities'
 import { DASHBOARD_LABELS as L } from '@/lib/constants/labels'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
@@ -39,13 +38,12 @@ export function WaitingApplications({
   return (
     <section className="card" aria-labelledby="waiting-applications-title">
       <div className="flex items-center gap-2">
-        <Handshake className="w-5 h-5 text-brand-primary" aria-hidden="true" />
         {/* The heading leads to the one place every application is reviewed,
             so "and the rest?" is a click rather than a listing-by-listing hunt. */}
         <h3 id="waiting-applications-title" className="text-base font-semibold text-ui-text">
           <Link
             href={APPLICATIONS_REVIEW_PATH}
-            className="inline-flex min-h-[44px] items-center hover:text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center hover:text-action hover:underline"
           >
             {L.applicationsTitle}
           </Link>
@@ -56,20 +54,20 @@ export function WaitingApplications({
         {canClaim ? L.applicationsHint : L.applicationsHintReadOnly}
       </p>
 
-      <ul className="mt-3 divide-y divide-ui-border">
+      <ul className="mt-3 divide-y divide-ui-border/70">
         {shown.map((row) => (
           <li
             key={row.applicationId}
             className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-64">
               <Link
                 href={`/residents/${row.residentId}`}
-                className="font-medium text-ui-text hover:underline"
+                className="tap-target font-medium text-ui-text hover:text-action"
               >
                 {row.name}
               </Link>
-              <p className="text-sm text-ui-muted truncate">
+              <p className="text-sm text-ui-muted">
                 {L.applicationInterest(row.opportunityTitle)} ·{' '}
                 {L.applicationSince(calendarDaysSince(row.since))}
               </p>
@@ -81,7 +79,7 @@ export function WaitingApplications({
                   <button
                     type="submit"
                     disabled={pending}
-                    className="btn-secondary min-h-[44px] px-4 text-sm disabled:opacity-60"
+                    className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-60"
                   >
                     {L.applicationClaim}
                   </button>
@@ -99,7 +97,7 @@ export function WaitingApplications({
       </ul>
       {hidden > 0 && (
         <p className="mt-3 text-sm">
-          <Link href={APPLICATIONS_REVIEW_PATH} className="text-brand-primary hover:underline">
+          <Link href={APPLICATIONS_REVIEW_PATH} className="text-action hover:underline">
             {L.applicationsMore(hidden)}
           </Link>
         </p>

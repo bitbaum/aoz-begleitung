@@ -2,6 +2,7 @@
  * Incident-related labels: types, categories, severity, follow-up
  */
 
+import type { GlyphName } from '@/lib/config/glyphs'
 export const INCIDENT_TYPE_LABELS: Record<string, string> = {
   // Interpersonal
   NOISE_COMPLAINT: 'Lärmbeschwerde',
@@ -32,11 +33,11 @@ export const INCIDENT_CATEGORY_LABELS: Record<string, string> = {
   WELLBEING: 'Wohlbefinden',
 }
 
-export const INCIDENT_CATEGORY_ICONS: Record<string, string> = {
-  INTERPERSONAL: '💬',
-  MAINTENANCE: '🔧',
-  SAFETY: '⚠️',
-  WELLBEING: '😟',
+export const INCIDENT_CATEGORY_ICONS: Record<string, GlyphName> = {
+  INTERPERSONAL: 'message',
+  MAINTENANCE: 'wrench',
+  SAFETY: 'alert',
+  WELLBEING: 'heart',
 }
 
 export const INCIDENT_TYPES_BY_CATEGORY: Record<string, string[]> = {
@@ -117,24 +118,22 @@ export const INCIDENT_PAGE_LABELS = {
   noIncidents: 'Keine Vorfälle dokumentiert',
   noIncidentsCategory: (category: string) => `Keine ${category} Vorfälle`,
   noIncidentsOpen: 'Keine offenen Vorfälle',
-  filterOpen: 'Nur offene Vorfälle',
   clearFilter: 'Filter aufheben',
   overdue: 'Überfällig',
-  reportedByTitle: 'Gemeldet von',
   subjectTitle: 'Betrifft',
 
-  backToList: '← Zurück zur Übersicht',
+  backToList: 'Zurück zur Übersicht',
   newSubtitle: 'Dokumentieren Sie einen neuen Vorfall',
   quickCapture: 'Schnellerfassung',
   quickSubtitle: 'Typische Vorfälle mit einem Klick vorbefüllen',
   resetPreset: 'Preset zurücksetzen',
   presets: {
-    noiseLabel: '🔊 Lärmkonflikt',
+    noiseLabel: 'Lärmkonflikt',
     noiseDesc: 'Lärmbeschwerde: Zeitpunkt, beteiligte Personen und Sofortmassnahmen dokumentieren.',
-    escalationLabel: '⚠️ Eskalation',
+    escalationLabel: 'Eskalation',
     escalationDesc:
       'Eskalation/verbaler Konflikt: Verlauf, Deeskalation und Sicherheitslage festhalten.',
-    safetyLabel: '🚨 Sicherheit',
+    safetyLabel: 'Sicherheit',
     safetyDesc:
       'Sicherheitsbedenken: Risiko, Betroffene, sofortige Schutzmassnahmen und nächste Schritte notieren.',
   },

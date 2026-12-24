@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import {
@@ -157,7 +158,7 @@ function ResidentRow({
           <div className="min-w-0">
             <Link
               href={`/residents/${resident.id}`}
-              className="font-medium text-ui-text hover:text-brand-primary truncate block"
+              className="font-medium text-ui-text hover:text-action truncate block"
             >
               {residentName(resident)}
             </Link>
@@ -203,10 +204,14 @@ function ResidentRow({
 
       {/* Concerns or strengths */}
       {concerns.length > 0 && !hasBlockingConcerns && (
-        <p className="text-xs text-status-warning-text mt-2">⚠️ {concerns[0]}</p>
+        <p className="text-xs text-status-warning-text mt-2">
+          <Glyph name="alert" /> {concerns[0]}
+        </p>
       )}
       {concerns.length === 0 && strengths.length > 0 && (
-        <p className="text-xs text-status-success-text mt-2">✓ {strengths[0]}</p>
+        <p className="text-xs text-status-success-text mt-2">
+          <Glyph name="check" /> {strengths[0]}
+        </p>
       )}
     </div>
   )

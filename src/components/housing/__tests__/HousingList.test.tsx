@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import { HousingList, HousingListItem } from '../HousingList'
+import { HOUSING_LIST_LABELS } from '@/lib/constants/labels'
 
 // --- Mocks ---
 
@@ -19,17 +20,6 @@ vi.mock('next/link', async () => ({
       {children}
     </a>
   ),
-}))
-
-vi.mock('@/components/housing/HousingCardActions', async () => ({
-  HousingCardActions: ({ housingId, status }: { housingId: string; status: string }) => (
-    <div data-testid={`actions-${housingId}`} data-status={status} />
-  ),
-}))
-
-vi.mock('@/lib/utils', async () => ({
-  getOccupancyColorClass: (percent: number) =>
-    percent >= 90 ? 'bg-status-error' : percent >= 70 ? 'bg-status-warning' : 'bg-status-success',
 }))
 
 /*
@@ -102,7 +92,7 @@ describe('HousingList', () => {
     const units = [makeUnit({ id: 'u1', code: 'A01', address: 'Bahnhofstr. 5' })]
     render(<HousingList units={units} />)
     expect(screen.getByText('A01')).toBeInTheDocument()
-    expect(screen.getByText('Bahnhofstr. 5')).toBeInTheDocument()
+    expect(screen.getByText(/Bahnhofstr\. 5/)).toBeInTheDocument()
   })
 
   it('links each unit card to /housing/<id>', () => {
@@ -117,36 +107,31 @@ describe('HousingList', () => {
     expect(screen.getByText('In Wartung')).toBeInTheDocument()
   })
 
-  it('shows room count', () => {
-    const units = [makeUnit({ id: 'u1', totalRooms: 3 })]
-    render(<HousingList units={units} />)
-    expect(screen.getByText(/3 Zimmer/)).toBeInTheDocument()
-  })
-
-  it('shows wheelchair icon when wheelchairAccess is true', () => {
+  it('says so when wheelchairAccess is true', () => {
     const units = [makeUnit({ id: 'u1', wheelchairAccess: true })]
     render(<HousingList units={units} />)
-    expect(screen.getByText('Barrierefrei')).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(HOUSING_LIST_LABELS.wheelchair))).toBeInTheDocument()
   })
 
-  it('hides wheelchair icon when wheelchairAccess is false', () => {
+  it('says nothing when wheelchairAccess is false', () => {
     const units = [makeUnit({ id: 'u1', wheelchairAccess: false })]
     render(<HousingList units={units} />)
-    expect(screen.queryByText('Barrierefrei')).not.toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(HOUSING_LIST_LABELS.wheelchair))).not.toBeInTheDocument()
   })
 
-  it('shows occupancy as placementCount/totalBeds', () => {
-    const units = [makeUnit({ id: 'u1', placementCount: 3, totalBeds: 5 })]
-    render(<HousingList units={units} />)
-    expect(screen.getByText('3/5')).toBeInTheDocument()
+  it('says how many beds are taken and how many are free', () => {
+    render(<HousingList units={[makeUnit({ id: 'u1', placementCount: 3, totalBeds: 5 })]} />)
+    expect(screen.getByText(new RegExp(HOUSING_LIST_LABELS.bedsTaken(3, 5)))).toBeInTheDocument()
+    expect(screen.getByText(HOUSING_LIST_LABELS.bedsFree(2))).toBeInTheDocument()
   })
 
-  it('renders HousingCardActions for each unit with correct props', () => {
-    const units = [makeUnit({ id: 'unit-7', status: 'FULL' })]
-    render(<HousingList units={units} />)
-    const actions = screen.getByTestId('actions-unit-7')
-    expect(actions).toBeInTheDocument()
-    expect(actions).toHaveAttribute('data-status', 'FULL')
+  it('gives a full flat no chip: it is doing its job', () => {
+    const { container } = render(
+      <HousingList
+        units={[makeUnit({ id: 'u1', status: 'FULL', placementCount: 4, totalBeds: 4 })]}
+      />,
+    )
+    expect(container.querySelector('.badge')).not.toBeInTheDocument()
   })
 
   // ── Conflict indicator ────────────────────────────────────────────────────
@@ -171,10 +156,5 @@ describe('HousingList', () => {
     const units = [makeUnit({ id: 'u1', incidentCount: 0 })]
     render(<HousingList units={units} />)
     expect(screen.queryByText(/Konflikte/)).not.toBeInTheDocument()
-  })
-
-  it('applies success harmony colour when incidentCount === 0', () => {
-    const { container } = render(<HousingList units={[makeUnit({ id: 'u1', incidentCount: 0 })]} />)
-    expect(container.querySelector('.bg-status-success')).toBeInTheDocument()
   })
 })

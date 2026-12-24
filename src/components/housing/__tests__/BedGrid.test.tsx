@@ -16,10 +16,10 @@ vi.mock('next/link', async () => {
 
 vi.mock('@/lib/config/placement-spots', async () => ({
   SPOT_TYPE_ICONS: {
-    BED: 'bed-icon',
-    PRIVATE_ROOM: 'room-icon',
-    STUDIO: 'studio-icon',
-    ROOM: 'room-container-icon',
+    BED: 'bed',
+    PRIVATE_ROOM: 'door',
+    STUDIO: 'home',
+    ROOM: 'shower',
   },
 }))
 
@@ -125,19 +125,17 @@ describe('BedGrid', () => {
   describe('rendering spots', () => {
     it('renders all spots', () => {
       const spots = [makeSpot(), makeOccupiedSpot(), makeUnavailableSpot()]
-      render(<BedGrid spots={spots} />)
+      const { container } = render(<BedGrid spots={spots} />)
 
-      // Each spot renders the spot type icon
-      const icons = screen.getAllByText('bed-icon')
-      expect(icons).toHaveLength(3)
+      expect(container.querySelectorAll('.lucide-bed-double')).toHaveLength(3)
     })
 
     it('renders spot type icon for each spot', () => {
       const spots = [makeSpot({ type: 'BED' }), makeSpot({ id: 'spot-2', type: 'PRIVATE_ROOM' })]
-      render(<BedGrid spots={spots} />)
+      const { container } = render(<BedGrid spots={spots} />)
 
-      expect(screen.getByText('bed-icon')).toBeInTheDocument()
-      expect(screen.getByText('room-icon')).toBeInTheDocument()
+      expect(container.querySelector('.lucide-bed-double')).toBeInTheDocument()
+      expect(container.querySelector('.lucide-door-open')).toBeInTheDocument()
     })
 
     it('shows resident code suffix on occupied spots when showLabels is true', () => {

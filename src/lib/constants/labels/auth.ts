@@ -1,7 +1,7 @@
 /**
  * Authentication and role labels
  */
-import { BRAND, type BrandId } from '@/lib/config/brand'
+import { BRAND } from '@/lib/config/brand'
 import type { PublicLocaleId } from '@/lib/config/public-locales'
 import { RESIDENT_CODE_PREFIX } from '@/lib/auth/code-prefixes'
 
@@ -25,7 +25,7 @@ export const ROLE_LABELS: Record<string, string> = {
   // rank for the one role that does not confer it, and quietly undercut the
   // three-axis split that exists precisely to avoid a LEITUNG enum value.
   ADMIN: 'Systemadministration',
-  BETREUUNG: 'Betreuung',
+  BETREUUNG: BRAND.careTeam,
   SOZIALARBEIT: 'Sozialarbeit',
   JOBCOACH: 'Jobcoach',
   FREIWILLIGENARBEIT: 'Freiwilligenarbeit',
@@ -114,7 +114,7 @@ export const LOGIN_LABELS = {
   submitting: 'Anmelden...',
   success: {
     staff: 'Admin-Zugang aktiviert',
-    resident: 'Klient*innen-Zugang aktiviert',
+    resident: `${BRAND.clientTermPlural}-Zugang aktiviert`,
     redirecting: 'Weiterleitung...',
   },
   error: {
@@ -150,11 +150,6 @@ export interface LoginCopy {
   help: string
 }
 
-const CLIENT_TERM_PLURAL: Record<'en' | 'fr', Record<BrandId, string>> = {
-  en: { aoz: 'clients', wg: 'flatmates' },
-  fr: { aoz: 'personnes accompagnées', wg: 'colocataires' },
-}
-
 export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
   de: {
     title: LOGIN_LABELS.title,
@@ -173,7 +168,7 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
   en: {
     title: 'Sign in',
     subtitle: 'Sign in with email and password',
-    audienceHint: `For staff and ${CLIENT_TERM_PLURAL.en[BRAND.id]} — one login, both roles.`,
+    audienceHint: `For staff and ${BRAND.abroad.en.clients} — one login, both roles.`,
     emailVerified: 'Email address confirmed. You can sign in now.',
     emailVerifyFailed: 'The confirmation link is invalid or has expired.',
     registerLink: 'Create an account',
@@ -187,7 +182,7 @@ export const LOGIN_COPY: Record<PublicLocaleId, LoginCopy> = {
   fr: {
     title: 'Se connecter',
     subtitle: 'Se connecter avec e-mail et mot de passe',
-    audienceHint: `Pour le personnel et les ${CLIENT_TERM_PLURAL.fr[BRAND.id]} — un seul compte, les deux rôles.`,
+    audienceHint: `Pour le personnel et les ${BRAND.abroad.fr.clients} — un seul compte, les deux rôles.`,
     emailVerified: 'Adresse e-mail confirmée. Vous pouvez maintenant vous connecter.',
     emailVerifyFailed: 'Le lien de confirmation est invalide ou a expiré.',
     registerLink: 'Créer un compte',
@@ -220,8 +215,7 @@ export const REGISTER_LABELS = {
   // Linking a second role is the same form, so it needs saying out loud —
   // otherwise nobody discovers that one login can hold both sides.
   linkTitle: 'Zwei Rollen, ein Login',
-  linkHint:
-    'Sie haben bereits ein Konto und einen zweiten Code — etwa als Klient*in und in der Verwaltung? Registrieren Sie den zweiten Code mit derselben E-Mail-Adresse und Ihrem bestehenden Passwort. Beide Rollen liegen danach auf einem Login.',
+  linkHint: `Sie haben bereits ein Konto und einen zweiten Code — etwa als ${BRAND.clientTerm} und in der Verwaltung? Registrieren Sie den zweiten Code mit derselben E-Mail-Adresse und Ihrem bestehenden Passwort. Beide Rollen liegen danach auf einem Login.`,
   successBothRoles: 'Codes verknüpft — Sie sind für beide Rollen angemeldet.',
   hasAccount: 'Bereits ein Konto?',
   loginLink: 'Anmelden',
@@ -311,5 +305,6 @@ export const ACCOUNT_SECURITY_LABELS = {
   deletion: (org: string) =>
     `Ihren Zugang hat die ${org}-Verwaltung eingerichtet. Aufheben kann ihn nur sie.`,
   help: 'Hilfe und Kontakt',
+  simulated: 'In der Demo gibt es keine echte Anmeldung. Hier stehen sonst Passwort und Passkeys.',
   unavailable: 'Diese Seite ist nach der Umstellung der Anmeldung verfügbar.',
 } as const

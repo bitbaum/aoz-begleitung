@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
 import Link from 'next/link'
 import type { MatchUnit, UnitMatch } from '@/lib/matching/types'
@@ -25,18 +26,15 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
             {freeSpots} {MATCHING_LABELS.freeSpots(freeSpots)}
           </p>
         </div>
-        <Link
-          href="/matching"
-          className="inline-flex items-center min-h-[44px] px-1 text-sm text-ui-muted hover:text-ui-muted"
-        >
+        <Link href="/matching" className="btn-ghost shrink-0">
           {MATCHING_LABELS.back}
         </Link>
       </div>
 
       {/* Current residents in unit */}
       {selectedUnit.placements.length > 0 && (
-        <div className="mb-4 p-3 bg-ui-subtle rounded-lg">
-          <p className="text-xs font-semibold text-ui-muted uppercase mb-2">
+        <div className="mb-4 tile p-3">
+          <p className="text-xs font-semibold text-ui-muted mb-2">
             {MATCHING_LABELS.currentResidents}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -44,11 +42,8 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
               <Link
                 key={p.id}
                 href={`/residents/${p.residentId}`}
-                className="inline-flex items-center gap-1.5 px-2 py-1 bg-ui-surface rounded-lg border border-ui-border text-sm hover:border-brand-primary"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full bg-ui-surface px-3 text-sm hover:text-action"
               >
-                <span className="w-5 h-5 bg-brand-primary text-ui-on-accent rounded-sm flex items-center justify-center text-xs">
-                  {residentInitials(p.resident).slice(0, 1)}
-                </span>
                 {residentName(p.resident)}
               </Link>
             ))}
@@ -65,22 +60,15 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
         </div>
       ) : (
         <div className="space-y-3">
-          {unitMatches.slice(0, DISPLAY_LIMITS.unitMatches).map((match) => (
-            <div
-              key={match.resident.id}
-              className={`p-3 border rounded-lg ${
-                match.concerns.length > 0
-                  ? 'border-score-low/25 bg-score-low/8'
-                  : 'border-ui-border'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="avatar">{residentInitials(match.resident)}</div>
+          {unitMatches.slice(0, DISPLAY_LIMITS.unitMatches).map((match, index) => (
+            <div key={match.resident.id} className="tile p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="avatar shrink-0">{residentInitials(match.resident)}</div>
                   <div>
                     <Link
                       href={`/residents/${match.resident.id}`}
-                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
                     >
                       {residentName(match.resident)}
                     </Link>
@@ -94,27 +82,30 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="flex flex-col items-end">
-                    <span className={`text-lg font-bold ${getScoreColorClass(match.fitScore)}`}>
-                      {match.fitScore}%
+                  {/* An empty flat has nobody to compare with: no figure. */}
+                  {match.apartmentFit.totalFactors > 0 ? (
+                    <span className="flex flex-col items-end">
+                      <span className={`text-lg font-bold ${getScoreColorClass(match.fitScore)}`}>
+                        {match.fitScore}%
+                      </span>
+                      <span className="text-xs text-ui-muted">
+                        {knownFactorsLabel(match.apartmentFit)}
+                      </span>
                     </span>
-                    <span className="text-xs text-ui-muted">
-                      {knownFactorsLabel(match.apartmentFit)}
-                    </span>
-                  </span>
+                  ) : null}
                   <Link
                     href={`/matching?resident=${match.resident.id}`}
-                    className="btn-primary text-sm px-4 py-2 min-h-[44px]"
+                    className={index === 0 ? 'btn-primary' : 'btn-outline'}
                   >
                     {MATCHING_LABELS.place}
                   </Link>
                 </div>
               </div>
               {match.concerns.length > 0 && (
-                <div className="mt-2 pt-2 border-t border-status-warning/30">
+                <div className="mt-2 pt-2 border-t border-ui-border">
                   {match.concerns.map((c: string, i: number) => (
                     <p key={i} className="text-xs text-status-warning-text">
-                      ⚠️ {c}
+                      <Glyph name="alert" /> {c}
                     </p>
                   ))}
                 </div>
@@ -125,7 +116,7 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                     .slice(0, DISPLAY_LIMITS.matchStrengths)
                     .map((s: string, i: number) => (
                       <p key={i} className="text-xs text-status-success-text">
-                        ✓ {s}
+                        <Glyph name="check" /> {s}
                       </p>
                     ))}
                 </div>

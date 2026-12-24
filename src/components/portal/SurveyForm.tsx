@@ -74,7 +74,7 @@ export function SurveyForm({
         </p>
       )}
 
-      <button type="submit" className="btn-secondary w-full sm:w-auto" disabled={pending}>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
         {pending ? labels.sending : labels.submit}
       </button>
     </form>

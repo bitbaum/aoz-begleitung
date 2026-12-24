@@ -8,6 +8,7 @@
  * Domain configuration: another operator lists its own most-used pages.
  */
 
+import { isAvailable } from './brand'
 import type { MessageKey } from '@/lib/i18n/dictionaries/de'
 
 export interface TourStep {
@@ -18,7 +19,7 @@ export interface TourStep {
   href: string
 }
 
-export const PORTAL_TOUR_STEPS: readonly TourStep[] = [
+const STEPS: readonly TourStep[] = [
   { id: 'messages', icon: 'message', textKey: 'tour.stepMessages', href: '/portal/messages' },
   { id: 'report', icon: 'alert', textKey: 'tour.stepReport', href: '/portal/report' },
   {
@@ -31,3 +32,6 @@ export const PORTAL_TOUR_STEPS: readonly TourStep[] = [
   { id: 'documents', icon: 'clipboard', textKey: 'tour.stepDocuments', href: '/portal/unterlagen' },
   { id: 'help', icon: 'help', textKey: 'tour.stepHelp', href: '/portal/help' },
 ]
+
+/** The tour never points at a module this operator does not have. */
+export const PORTAL_TOUR_STEPS = STEPS.filter((step) => isAvailable(step.href))

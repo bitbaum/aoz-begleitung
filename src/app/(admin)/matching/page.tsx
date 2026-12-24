@@ -6,7 +6,9 @@ import { logger } from '@/lib/logger'
 
 export const metadata: Metadata = { title: 'Matching' }
 import Link from 'next/link'
-import { EMPTY_STATE_LABELS, PLACEMENT_CONCERN_LABELS, MATCHING_LABELS } from '@/lib/constants'
+import { PageHeader, PageShell } from '@/components/ui/Page'
+import { SheetLink } from '@/components/ui/Sheet'
+import { EMPTY_STATE_LABELS, LANGUAGE_LABELS, MATCHING_LABELS, getLabel } from '@/lib/constants'
 import { BRAND } from '@/lib/config/brand'
 import { calculateCompatibility, getUnitFitConcerns } from '@/lib/compatibility'
 import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'
@@ -331,91 +333,46 @@ export default async function MatchingPage({ searchParams }: Props) {
   const filteredUnplacedResidents = [
     ...searchText(unplacedResidents, residentQuery, [
       ...residentSearchFields((r: (typeof unplacedResidents)[number]) => r),
-      { name: 'languages', get: (r) => r.languages ?? [] },
+      {
+        name: 'languages',
+        get: (r) => (r.languages ?? []).map((code) => getLabel(LANGUAGE_LABELS, code)),
+      },
     ]),
   ]
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">
-          {isUnitMode
+    <PageShell>
+      <PageHeader
+        title={
+          isUnitMode
             ? MATCHING_LABELS.whoFitsIn(selectedUnit?.code ?? '')
             : isNewResident
               ? MATCHING_LABELS.findUnit
-              : MATCHING_LABELS.title}
-        </h1>
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-ui-muted min-w-0">
-            {isUnitMode
-              ? MATCHING_LABELS.findMatchingResidents(selectedUnit?.address ?? '')
-              : isNewResident
-                ? MATCHING_LABELS.step2SelectUnit(
-                    selectedResident ? residentName(selectedResident) : '',
-                  )
-                : MATCHING_LABELS.findOptimalPlacement}
-          </p>
-          <Link
-            href="/algorithm"
-            className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-secondary hover:underline whitespace-nowrap shrink-0 sm:ml-4"
-          >
+              : MATCHING_LABELS.title
+        }
+        description={
+          isUnitMode
+            ? MATCHING_LABELS.findMatchingResidents(selectedUnit?.address ?? '')
+            : isNewResident
+              ? MATCHING_LABELS.step2SelectUnit(
+                  selectedResident ? residentName(selectedResident) : '',
+                )
+              : selectedResident && selectedResident.placements.length > 0
+                ? `${MATCHING_LABELS.whatIfCurrentPlacement(selectedResident.placements[0]?.housingUnit?.code ?? '')} ${MATCHING_LABELS.whatIfDesc}`
+                : MATCHING_LABELS.findOptimalPlacement
+        }
+        actions={
+          <Link href="/algorithm" className="btn-ghost">
             {EMPTY_STATE_LABELS.algorithmLink}
           </Link>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Step indicator for new residents */}
       {isNewResident && (
-        <div className="mb-6 flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="avatar-sm bg-status-success">✓</div>
-            <span className="text-sm text-ui-muted">{MATCHING_LABELS.profileCaptured}</span>
-          </div>
-          <div className="flex-1 h-0.5 bg-status-success" />
-          <div className="flex items-center gap-2">
-            <div className="avatar-sm">2</div>
-            <span className="text-sm font-medium text-ui-text">{MATCHING_LABELS.findUnit}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Welcome banner for new residents */}
-      {isNewResident && (
-        <div className="mb-6 p-4 bg-status-success/10 border border-status-success/25 rounded-lg">
-          <div className="flex items-start gap-3">
-            <span className="text-2xl">👤</span>
-            <div>
-              <h2 className="font-semibold text-status-success-text">
-                {MATCHING_LABELS.residentCreated(
-                  selectedResident ? residentName(selectedResident) : '',
-                )}
-              </h2>
-              <p className="text-sm text-status-success-text mt-1">
-                {MATCHING_LABELS.newResidentBannerDesc}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Info banner for already-placed residents */}
-      {selectedResident && selectedResident.placements.length > 0 && !isNewResident && (
-        <div className="mb-6 p-4 bg-status-info/8 border border-status-info/25 rounded-lg">
-          <div className="flex items-start gap-3">
-            <span className="text-xl">ℹ️</span>
-            <div>
-              <h2 className="font-semibold text-status-info-text">
-                {MATCHING_LABELS.whatIfTitle(residentName(selectedResident))}
-              </h2>
-              <p className="text-sm text-status-info-text mt-1">
-                {MATCHING_LABELS.whatIfCurrentPlacement(
-                  selectedResident.placements[0]?.housingUnit?.code ?? '',
-                )}{' '}
-                {MATCHING_LABELS.whatIfDesc}
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="alert-success" role="status">
+          {MATCHING_LABELS.residentCreated(selectedResident ? residentName(selectedResident) : '')}{' '}
+          {MATCHING_LABELS.newResidentBannerDesc}
+        </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -453,38 +410,31 @@ export default async function MatchingPage({ searchParams }: Props) {
                 )}
               </h2>
               <p className="text-sm text-ui-muted mb-4">{MATCHING_LABELS.orSelectUnit}</p>
-              <div className="space-y-2">
+              <div className="-mx-5 -mb-5 divide-y divide-ui-border border-t border-ui-border">
                 {availableUnits
                   .filter((u) => u.placements.length < u.totalBeds)
-                  .map((u) => {
-                    const freeBeds = u.totalBeds - u.placements.length
-                    return (
-                      <Link
-                        key={u.id}
-                        href={`/matching?unit=${u.id}`}
-                        className="flex items-center justify-between p-3 rounded-lg border border-ui-border hover:border-brand-primary hover:bg-brand-accent transition-colors"
-                      >
-                        <div>
-                          <p className="font-medium text-ui-text">{u.code}</p>
-                          <p className="text-xs text-ui-muted">{u.address}</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium text-brand-secondary">
-                            {MATCHING_LABELS.freeBeds(freeBeds, u.totalBeds)}
-                          </p>
-                          {u.wheelchairAccess && <span className="text-xs text-ui-muted">♿</span>}
-                        </div>
-                      </Link>
-                    )
-                  })}
+                  .map((u) => (
+                    <SheetLink
+                      key={u.id}
+                      href={`/matching?unit=${u.id}`}
+                      title={u.code}
+                      detail={
+                        u.wheelchairAccess
+                          ? `${u.address} · ${MATCHING_LABELS.wheelchair}`
+                          : u.address
+                      }
+                      trailing={
+                        <span className="chip chip-success">
+                          {MATCHING_LABELS.freeBeds(u.totalBeds - u.placements.length, u.totalBeds)}
+                        </span>
+                      }
+                    />
+                  ))}
               </div>
-              <p className="text-xs text-ui-muted mt-4 text-center">
-                {MATCHING_LABELS.selectResidentForMatches}
-              </p>
             </>
           )}
         </div>
       </div>
-    </div>
+    </PageShell>
   )
 }

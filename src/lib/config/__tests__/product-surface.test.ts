@@ -75,11 +75,10 @@ describe('the landing page describes the product it ships with', () => {
     // the contents are derived, so they cannot drift per brand either.
     for (const id of Object.keys(BRANDS) as BrandId[]) {
       const copy = MARKETING_COPY_BY_BRAND[id]
-      expect({ id, hasFrame: Boolean(copy.surfaceTitle && copy.surfaceBody) }).toEqual({
+      expect({ id, hasFrame: Boolean(copy.surfaceTitle) }).toEqual({
         id,
         hasFrame: true,
       })
-      expect(copy.docs).toHaveLength(3)
     }
   })
 

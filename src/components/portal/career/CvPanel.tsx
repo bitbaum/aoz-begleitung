@@ -180,7 +180,7 @@ export function CvPanel({
                 <FileText className="h-5 w-5 shrink-0 text-ui-muted" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <a
-                    className="block truncate text-sm text-brand-primary underline"
+                    className="block truncate text-sm text-action underline"
                     href={`/api/residents/${residentId}/documents/${file.id}`}
                   >
                     {file.fileName}

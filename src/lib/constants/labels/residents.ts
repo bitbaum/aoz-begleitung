@@ -2,6 +2,7 @@
  * Resident-related labels: factor labels, status, health/support, languages, diet, satisfaction
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { getLabelsFromFactor } from './helpers'
 
 // Full labels derived from config
@@ -15,13 +16,6 @@ export const AGE_RANGE_LABELS: Record<string, string> = {
   ADULT: '26-40',
   MIDDLE_AGED: '41-55',
   SENIOR: '56+',
-}
-
-export const GENDER_LABELS_SHORT: Record<string, string> = {
-  MALE: 'M',
-  FEMALE: 'W',
-  OTHER: 'A',
-  PREFER_NOT_SAY: '-',
 }
 
 export const SLEEP_SCHEDULE_LABELS: Record<string, string> = {
@@ -104,26 +98,9 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'Englisch',
   fr: 'Französisch',
   ar: 'Arabisch',
-  fa: 'Farsi',
   tr: 'Türkisch',
-  ti: 'Tigrinya',
   uk: 'Ukrainisch',
   ru: 'Russisch',
-  ps: 'Paschtu',
-  es: 'Spanisch',
-  so: 'Somali',
-  am: 'Amharisch',
-  sw: 'Swahili',
-  it: 'Italienisch',
-  pt: 'Portugiesisch',
-  sq: 'Albanisch',
-  sr: 'Serbisch',
-  hr: 'Kroatisch',
-  bs: 'Bosnisch',
-  ku: 'Kurdisch',
-  ha: 'Hausa',
-  om: 'Oromo',
-  rw: 'Kinyarwanda',
   // Uppercase variants for the above additions
   ES: 'Spanisch',
   SO: 'Somali',
@@ -141,25 +118,12 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   RW: 'Kinyarwanda',
   // English full-name aliases (from older import paths)
   German: 'Deutsch',
-  English: 'Englisch',
-  French: 'Französisch',
-  Arabic: 'Arabisch',
-  Spanish: 'Spanisch',
   Turkish: 'Türkisch',
-  Russian: 'Russisch',
-  Ukrainian: 'Ukrainisch',
-  Italian: 'Italienisch',
-  Somali: 'Somali',
-  Amharic: 'Amharisch',
-  Swahili: 'Swahili',
-  Albanian: 'Albanisch',
 }
 
 // Diet labels (includes uppercase from config and lowercase aliases)
 export const DIET_LABELS: Record<string, string> = {
   ...getLabelsFromFactor('dietaryNeeds'),
-  vegetarian: 'Vegetarisch',
-  vegan: 'Vegan',
   none: 'Keine besonderen',
 }
 
@@ -168,6 +132,25 @@ export const RESIDENT_STAT_LABELS = {
 } as const
 
 export const CLIENT_BOARD_LABELS = {
+  notPlaced: 'Nicht platziert',
+  noCheckIn: 'Noch kein Check-in',
+  daysWithoutCheckIn: (days: number) => `${days} Tage ohne Check-in`,
+  checkInDueIn: (days: number) =>
+    days === 0 ? 'Heute fällig' : days === 1 ? 'Morgen fällig' : `In ${days} Tagen fällig`,
+  nothingYet: 'Noch keine Angaben',
+  noNextStep: 'Kein nächster Schritt erfasst',
+  workStatus: {
+    searching: 'Jobsuche',
+    course: 'Kurs / Qualifikation',
+    employed: 'Erwerbstätig',
+    other: 'Anderes',
+  } as Record<string, string>,
+  engagementStatus: {
+    interested: 'Interessiert',
+    matched: 'Vermittelt',
+    active: 'Aktiv engagiert',
+    paused: 'Pausiert',
+  } as Record<string, string>,
   /**
    * German plurals are not suffixes.
    *
@@ -182,7 +165,7 @@ export const CLIENT_BOARD_LABELS = {
    * `(30T)` is the window the count covers, kept because the number is
    * meaningless without it.
    */
-  incidentCount: (n: number) => (n === 1 ? '1 Vorfall (30T)' : `${n} Vorfälle (30T)`),
+  incidentCount: (n: number) => (n === 1 ? '1 Vorfall' : `${n} Vorfälle`),
 } as const
 
 /**
@@ -191,8 +174,6 @@ export const CLIENT_BOARD_LABELS = {
  * seats), so a language or age band is named in exactly one place.
  */
 export const CLIENT_FILTER_LABELS = {
-  barLabel: 'Klient*innen filtern',
-  toggle: (n: number) => (n === 0 ? 'Filter' : `Filter (${n})`),
   any: 'Alle',
   apply: 'Anwenden',
   unit: 'Wohnung / Haus',
@@ -200,7 +181,7 @@ export const CLIENT_FILTER_LABELS = {
   stand: 'Stand',
   ageRange: 'Altersgruppe',
   seat: 'Zuständig',
-  seatMine: 'Meine Klient*innen',
+  seatMine: `Meine ${BRAND.clientTermPlural}`,
   /** A care seat nobody holds — the gap staff most often go looking for. */
   seatOpen: (role: string) => `Unbesetzt: ${role}`,
   movedIn: 'Eingezogen',
@@ -222,7 +203,7 @@ export const CLIENT_GROUP_LABELS = {
   rename: 'Umbenennen',
   renameSubmit: 'Speichern',
   delete: 'Löschen',
-  deleteConfirm: 'Gruppe wirklich löschen? Die Klient*innen selbst bleiben unverändert.',
+  deleteConfirm: `Gruppe wirklich löschen? Die ${BRAND.clientTermPlural} selbst bleiben unverändert.`,
   cancel: 'Abbrechen',
   invalidFilters:
     'Diese Gruppe enthält Filter, die es nicht mehr gibt. Bitte speichern Sie sie neu.',
@@ -230,8 +211,7 @@ export const CLIENT_GROUP_LABELS = {
     nameRequired: 'Bitte geben Sie der Gruppe einen Namen.',
     nameTooLong: 'Der Name darf höchstens 80 Zeichen lang sein.',
     descriptionTooLong: 'Die Beschreibung darf höchstens 280 Zeichen lang sein.',
-    noFilters:
-      'Ohne Filter wäre die Gruppe einfach alle Klient*innen. Wählen Sie zuerst mindestens einen Filter.',
+    noFilters: `Ohne Filter wäre die Gruppe einfach alle ${BRAND.clientTermPlural}. Wählen Sie zuerst mindestens einen Filter.`,
     invalidFilters: 'Diese Filter sind ungültig. Bitte laden Sie die Seite neu.',
     notFound: 'Diese Gruppe gibt es nicht mehr.',
     notYours:

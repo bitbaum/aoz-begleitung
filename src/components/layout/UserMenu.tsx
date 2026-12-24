@@ -21,6 +21,8 @@ interface UserMenuProps {
   /** Which views this account can switch between. @see lib/auth/view-switcher.ts */
   viewAccess?: ViewSwitcherAccess
   systemLinks?: NavItem[]
+  /** `rail`: at the foot of the desktop rail, name shown, opening upward. */
+  placement?: 'topbar' | 'rail'
 }
 
 export function UserMenu({
@@ -28,6 +30,7 @@ export function UserMenu({
   deskDescription,
   viewAccess,
   systemLinks = SYSTEM_LINKS,
+  placement = 'topbar',
 }: UserMenuProps) {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
@@ -54,31 +57,37 @@ export function UserMenu({
     .toUpperCase()
     .slice(0, 2)
 
+  const inRail = placement === 'rail'
+
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className={`relative ${inRail ? 'min-w-0 flex-1' : ''}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-ui-subtle transition-colors min-h-[44px]"
+        className="flex w-full min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-start transition-colors hover:bg-action-soft/70 min-h-[44px]"
         aria-label={UI_LABELS.userMenu}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        {/* Identity tile — not a brand avatar; uses neutral surface so it
-            doesn't compete with the brand-coloured nav links. */}
-        <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-ui-text text-ui-inverse text-sm font-medium select-none">
-          {initials}
-        </span>
-        <span className="hidden lg:block text-sm text-ui-muted">{user.name}</span>
+        <span className="avatar-sm">{initials}</span>
+        {inRail && (
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ui-text">
+            {user.name}
+          </span>
+        )}
         <ChevronDown className="w-4 h-4 text-ui-muted" aria-hidden="true" />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1rem)] overlay-panel py-1 z-50">
+        <div
+          className={`absolute z-50 max-h-[70dvh] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overlay-panel py-1 ${
+            inRail ? 'bottom-full start-0 mb-2' : 'end-0 mt-2'
+          }`}
+        >
           {/* User identity panel */}
           <div className="px-4 py-3 border-b border-ui-border">
             <p className="text-sm font-medium text-ui-text">{user.name}</p>
             {user.email && <p className="text-xs text-ui-muted truncate">{user.email}</p>}
-            <p className="text-xs text-brand-primary mt-1">{ROLE_LABELS[user.role] || user.role}</p>
+            <p className="text-xs text-action mt-1">{ROLE_LABELS[user.role] || user.role}</p>
             {deskDescription && <p className="text-xs text-ui-muted mt-1">{deskDescription}</p>}
           </div>
 

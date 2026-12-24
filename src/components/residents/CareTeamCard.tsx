@@ -40,21 +40,26 @@ export function CareTeamCard({
       <h2 className="text-lg font-semibold text-ui-text">{title}</h2>
       {subtitle && <p className="text-sm text-ui-muted mt-1 mb-4">{subtitle}</p>}
 
-      {residentId && writable.size > 0 ? (
-        <ul className="space-y-3">
-          {CARE_ROLES.map((role) => {
-            const seat = seats.find((item) => item.role === role)
-            if (!writable.has(role)) {
-              return (
-                <li key={role} className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-ui-muted">{roleLabels[role]}</span>
-                  <span className="text-sm font-medium text-ui-text">
-                    {seat?.staffName || CARE_LABELS.unassigned}
-                  </span>
-                </li>
-              )
-            }
-            return (
+      {filled.length === 0 ? (
+        <p className="mt-3 text-sm text-ui-muted">{empty}</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {filled.map((seat) => (
+            <li key={seat.role} className="flex items-baseline justify-between gap-3">
+              <span className="text-sm text-ui-muted">{roleLabels[seat.role]}</span>
+              <span className="text-right text-sm font-medium text-ui-text">{seat.staffName}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {residentId && writable.size > 0 && (
+        <details className="mt-2">
+          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-sm font-medium text-action [&::-webkit-details-marker]:hidden">
+            {CARE_LABELS.changeSeats}
+          </summary>
+          <ul className="space-y-3 pt-1">
+            {CARE_ROLES.filter((role) => writable.has(role)).map((role) => (
               <li key={role}>
                 <form
                   action={submitSeat}
@@ -69,7 +74,7 @@ export function CareTeamCard({
                     id={`care-${role}`}
                     name="staffId"
                     className="input"
-                    defaultValue={seat?.staffId ?? ''}
+                    defaultValue={seats.find((item) => item.role === role)?.staffId ?? ''}
                     onChange={(event) => event.currentTarget.form?.requestSubmit()}
                   >
                     <option value="">{CARE_LABELS.unassigned}</option>
@@ -87,22 +92,9 @@ export function CareTeamCard({
                   </select>
                 </form>
               </li>
-            )
-          })}
-        </ul>
-      ) : filled.length === 0 ? (
-        <p className="text-sm text-ui-muted mt-3">{empty}</p>
-      ) : (
-        <ul className="space-y-3 mt-3">
-          {seats.map((seat) => (
-            <li key={seat.role} className="flex items-baseline justify-between gap-3">
-              <span className="text-sm text-ui-muted">{roleLabels[seat.role]}</span>
-              <span className="text-sm font-medium text-ui-text">
-                {seat.staffName || CARE_LABELS.unassigned}
-              </span>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   )

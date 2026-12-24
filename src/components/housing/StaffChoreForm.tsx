@@ -146,7 +146,7 @@ export function StaffChoreForm({ units }: { units: UnitOption[] }) {
         </div>
       )}
 
-      <button type="submit" disabled={status === 'saving'} className="btn-secondary">
+      <button type="submit" disabled={status === 'saving'} className="btn-primary">
         {status === 'saving' ? CHORE_LABELS.actions.completing : CHORE_LABELS.actions.create}
       </button>
     </form>

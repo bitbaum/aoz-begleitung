@@ -106,6 +106,7 @@ export function buildSimulatedInspections(input: SimulationInput): SimulatedInsp
     // A periodic check, done some months ago.
     const kind: InspectionKindId = pick(rand, PERIODIC_INSPECTION_KINDS)
     const doneAt = new Date(input.now.getTime() - Math.floor(60 + rand() * 300) * DAY)
+    doneAt.setUTCHours(9 + (rows.length % 6), 0, 0, 0)
     const base = newInspectionValues({ kind, housingUnitId: unit.id, createdById: manager })
     const findings: SimulatedInspection['findings'] = []
     if (rand() < 0.5) {

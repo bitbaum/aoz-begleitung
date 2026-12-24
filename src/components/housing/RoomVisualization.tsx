@@ -1,11 +1,12 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { SPOT_TYPE_ICONS, SPOT_STATUS_LABELS } from '@/lib/config/placement-spots'
 import { HOUSING_SPOTS_LABELS, PLACEMENT_PANEL_LABELS } from '@/lib/constants/labels'
 import { BedGrid, BedGridSummary } from './BedGrid'
 import type { HousingSpot } from './types'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 interface RoomVisualizationProps {
   spots: HousingSpot[]
@@ -105,16 +106,18 @@ function RoomContainer({
   }
 
   return (
-    <div className="border border-ui-border rounded-lg overflow-hidden">
+    <div className="tile overflow-hidden">
       {/* Room header */}
       <div className="bg-ui-subtle px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-xl">{SPOT_TYPE_ICONS.ROOM}</span>
+          <Glyph name={SPOT_TYPE_ICONS.ROOM} className="h-5 w-5 text-action" />
           <div>
             <h4 className="font-medium text-ui-text">{room.label || room.code}</h4>
             <p className="text-sm text-ui-muted">
               {room.squareMeters && `${room.squareMeters}m² · `}
-              {occupiedCount}/{childSpots.length} belegt
+              {childSpots.length > 0
+                ? `${occupiedCount} von ${childSpots.length} belegt`
+                : 'Noch keine Betten erfasst'}
             </p>
           </div>
         </div>
@@ -130,10 +133,8 @@ function RoomContainer({
       </div>
 
       {/* Beds in this room */}
-      <div className="p-4">
-        {childSpots.length === 0 ? (
-          <p className="text-sm text-ui-muted text-center py-2">Keine Betten definiert</p>
-        ) : useBedGrid ? (
+      <div className={childSpots.length === 0 ? 'hidden' : 'p-4'}>
+        {useBedGrid ? (
           <BedGrid spots={childSpots} onBedClick={handleBedClick} />
         ) : (
           <div className="space-y-2">
@@ -160,21 +161,17 @@ function SpotCard({
   const isOccupied = !!activePlacement
   const isAvailable = spot.status === 'AVAILABLE' && !isOccupied
 
-  const icon = SPOT_TYPE_ICONS[spot.type] || '📍'
+  const icon = SPOT_TYPE_ICONS[spot.type] || 'pin'
   const statusLabel = SPOT_STATUS_LABELS[spot.status]
 
   return (
     <div
       className={`flex items-center justify-between p-3 rounded-lg border ${
-        isOccupied
-          ? 'bg-status-info/8 border-status-info/25'
-          : isAvailable
-            ? 'bg-status-success/10 border-status-success/25'
-            : 'bg-ui-subtle border-ui-border'
+        isOccupied || isAvailable ? 'border-ui-border' : 'border-ui-border bg-ui-subtle'
       } ${compact ? 'py-2' : ''}`}
     >
       <div className="flex items-center gap-3">
-        <span className={compact ? 'text-lg' : 'text-xl'}>{icon}</span>
+        <Glyph name={icon} className="h-5 w-5 text-action" />
         <div>
           <div className="flex items-center gap-2">
             <span className={`font-medium ${compact ? 'text-sm' : ''} text-ui-text`}>
@@ -192,7 +189,7 @@ function SpotCard({
           {isOccupied && activePlacement ? (
             <Link
               href={`/residents/${activePlacement.resident.id}`}
-              className="text-sm text-status-info-text hover:underline"
+              className="text-sm text-action hover:underline"
             >
               {residentName(activePlacement.resident)}
             </Link>
@@ -204,7 +201,7 @@ function SpotCard({
 
       <div className="flex items-center gap-2">
         {isOccupied ? (
-          <span className="badge badge-info text-xs">{HOUSING_SPOTS_LABELS.occupied}</span>
+          <span className="badge badge-ended">{HOUSING_SPOTS_LABELS.occupied}</span>
         ) : isAvailable ? (
           <>
             <span className="badge badge-success text-xs">{HOUSING_SPOTS_LABELS.available}</span>
@@ -231,7 +228,7 @@ function OccupancyIndicator({ occupied, total }: { occupied: number; total: numb
         <div
           className={`h-full rounded-sm ${
             percentage === 100
-              ? 'bg-brand-primary'
+              ? 'bg-action'
               : percentage > 0
                 ? 'bg-status-success'
                 : 'bg-ui-border-strong'

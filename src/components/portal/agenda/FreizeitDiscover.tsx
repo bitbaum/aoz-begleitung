@@ -11,9 +11,9 @@ import { FREIZEIT_SOURCES, KULTURLEGI, freizeitSourceKey } from '@/lib/config/fr
 export function FreizeitDiscover({ t }: { t: Translator }) {
   return (
     <section className="space-y-4" aria-labelledby="freizeit-discover">
-      <div className="card border-2 border-brand-primary">
+      <div className="card">
         <div className="flex items-start gap-3">
-          <Ticket className="h-6 w-6 shrink-0 text-brand-primary" aria-hidden="true" />
+          <Ticket className="h-6 w-6 shrink-0 text-action" aria-hidden="true" />
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-ui-text">{t('freizeit.kulturlegiTitle')}</h2>
             <p className="mt-1 text-sm text-ui-text">{t('freizeit.kulturlegiBody')}</p>
@@ -41,9 +41,9 @@ export function FreizeitDiscover({ t }: { t: Translator }) {
               href={source.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="card flex h-full min-h-[44px] flex-col gap-1 hover:border-brand-primary"
+              className="card flex h-full min-h-[44px] flex-col gap-1 hover:border-action"
             >
-              <span className="flex items-center gap-2 font-medium text-brand-primary">
+              <span className="flex items-center gap-2 font-medium text-action">
                 {source.name}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </span>

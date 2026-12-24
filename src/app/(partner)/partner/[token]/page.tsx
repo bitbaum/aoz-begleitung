@@ -103,10 +103,7 @@ export default async function PartnerPage({ params, searchParams }: Props) {
                 </p>
 
                 {listing.started.map((started) => (
-                  <div
-                    key={started.applicationId}
-                    className="mt-3 rounded-lg border border-ui-border p-3"
-                  >
+                  <div key={started.applicationId} className="mt-3 tile p-3">
                     <p className="text-sm font-medium text-ui-text">
                       {B.partnerStartedOn} {formatDay(started.startedAt)}
                     </p>

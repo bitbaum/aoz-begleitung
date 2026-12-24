@@ -19,13 +19,10 @@ export function ConflictAnalysisSection({
   const totalPredictability = predictableCount + unpredictableCount
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mt-4 sm:mt-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
       {/* Conflict Gap Breakdown */}
-      <div className="card border-l-4 border-status-warning">
+      <div className="card">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-status-warning-text text-xl" aria-hidden="true">
-            📊
-          </span>
           <h2 className="text-lg font-semibold text-ui-text">
             {ALGORITHM_ACCURACY_LABELS.conflictCausesTitle}
           </h2>
@@ -68,11 +65,8 @@ export function ConflictAnalysisSection({
       </div>
 
       {/* Predictability Insights */}
-      <div className="card border-l-4 border-status-info">
+      <div className="card">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-status-info-text text-xl" aria-hidden="true">
-            🔮
-          </span>
           <h2 className="text-lg font-semibold text-ui-text">
             {ALGORITHM_ACCURACY_LABELS.algorithmInsightsTitle}
           </h2>
@@ -84,22 +78,26 @@ export function ConflictAnalysisSection({
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-3 bg-status-success/10 rounded-lg text-center">
-                <p className="text-2xl font-bold text-status-success">{predictableCount}</p>
-                <p className="text-xs text-status-success-text">
+              <div className="tile p-3 text-center">
+                <p className="text-2xl font-semibold tabular-nums text-ui-text">
+                  {predictableCount}
+                </p>
+                <p className="text-xs text-ui-muted">
                   {ALGORITHM_ACCURACY_LABELS.predictableLabel}
                 </p>
               </div>
-              <div className="p-3 bg-status-error/8 rounded-lg text-center">
-                <p className="text-2xl font-bold text-status-error">{unpredictableCount}</p>
-                <p className="text-xs text-status-error-text">
+              <div className="tile p-3 text-center">
+                <p className="text-2xl font-semibold tabular-nums text-ui-text">
+                  {unpredictableCount}
+                </p>
+                <p className="text-xs text-ui-muted">
                   {ALGORITHM_ACCURACY_LABELS.unpredictableLabel}
                 </p>
               </div>
             </div>
 
             {totalPredictability > 0 && (
-              <div className="p-3 bg-ui-subtle rounded-lg">
+              <div className="tile p-3">
                 <p className="text-sm text-ui-muted">
                   <strong>{Math.round((predictableCount / totalPredictability) * 100)}%</strong>{' '}
                   {ALGORITHM_ACCURACY_LABELS.predictabilityRateSuffix}
@@ -108,11 +106,11 @@ export function ConflictAnalysisSection({
             )}
 
             {lowScoreCount > 0 && (
-              <div className="p-3 bg-status-warning/10 rounded-lg border border-status-warning/25">
-                <p className="text-sm text-status-warning-text">
+              <div className="tile p-3">
+                <p className="text-sm text-ui-muted">
                   <strong>{lowScoreCount}</strong> {ALGORITHM_ACCURACY_LABELS.lowScoreWarningPrefix}
                 </p>
-                <p className="text-xs text-status-warning-text mt-1">
+                <p className="text-xs text-ui-muted mt-1">
                   {ALGORITHM_ACCURACY_LABELS.lowScoreHint}
                 </p>
               </div>

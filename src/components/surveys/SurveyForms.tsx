@@ -107,7 +107,7 @@ export function NewSurveyForm({
         </span>
       </label>
       <FormError error={state.error} />
-      <button type="submit" className="btn-secondary w-full sm:w-auto" disabled={pending}>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
         {L.create}
       </button>
     </form>
@@ -224,7 +224,7 @@ export function SendSurveyForm({
           {Array.from(picked).map((id) => (
             <input key={id} type="hidden" name="residentIds" value={id} />
           ))}
-          <ul className="max-h-80 overflow-y-auto rounded-lg border border-ui-border">
+          <ul className="max-h-80 overflow-y-auto tile">
             {visibleClients.map((client) => (
               <li key={client.id} className="border-b border-ui-border last:border-b-0">
                 <label className="flex min-h-[44px] cursor-pointer items-center gap-3 px-3 py-2">
@@ -248,7 +248,7 @@ export function SendSurveyForm({
         </p>
       )}
       <FormError error={state.error} />
-      <button type="submit" className="btn-secondary w-full sm:w-auto" disabled={pending}>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
         {isDraft ? L.open : L.inviteMore}
       </button>
     </form>

@@ -7,7 +7,6 @@ import { TextBox } from '@/components/ui/TextBox'
 import { showToast } from '@/components/ui/Toast'
 import { FrequencyPicker } from '@/components/chores/FrequencyPicker'
 import type { Frequency } from '@/lib/chores/engine'
-import { TASK_CATEGORY_ICONS } from '@/lib/config/household-tasks'
 import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import {
   CHORE_CATEGORY_IDS,
@@ -119,7 +118,7 @@ export function EditChoreForm({
     router.refresh()
   }
 
-  const inputClass = 'w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]'
+  const inputClass = 'input'
 
   return (
     <div className="space-y-6">
@@ -164,7 +163,7 @@ export function EditChoreForm({
                     }
                     className={`min-h-[44px] px-3 rounded-lg text-sm font-medium border-2 ${
                       on
-                        ? 'bg-brand-primary/10 text-brand-primary border-brand-primary'
+                        ? 'bg-action/10 text-action border-action'
                         : 'bg-ui-subtle text-ui-muted border-transparent line-through'
                     }`}
                   >
@@ -224,7 +223,7 @@ export function EditChoreForm({
             >
               {CHORE_CATEGORY_IDS.map((key) => (
                 <option key={key} value={key}>
-                  {TASK_CATEGORY_ICONS[key]} {choreCategoryLabel(t, key)}
+                  {choreCategoryLabel(t, key)}
                 </option>
               ))}
             </select>
@@ -286,7 +285,7 @@ export function EditChoreForm({
           variant="danger"
           onConfirm={archive}
         >
-          <button type="button" className="btn-secondary min-h-[44px]">
+          <button type="button" className="btn-primary min-h-[44px]">
             {t('chores.archive')}
           </button>
         </ConfirmDialog>

@@ -1,5 +1,4 @@
 export const EXPORT_LABELS = {
-  exportButton: 'Exportieren',
   importButton: 'Importieren',
   downloadTemplate: 'Vorlage herunterladen',
   importing: 'Importiere...',
@@ -9,8 +8,6 @@ export const EXPORT_LABELS = {
   skipped: 'übersprungen',
   errors: 'Fehler',
   row: 'Zeile',
-  noFile: 'Keine Datei hochgeladen',
-  parseFailed: 'CSV-Parsing fehlgeschlagen',
   selectFile: 'CSV-Datei wählen',
 } as const
 

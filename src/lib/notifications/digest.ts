@@ -74,7 +74,7 @@ export interface DigestSection {
 export const DIGEST_SECTIONS: DigestSection[] = [
   {
     key: 'interest',
-    label: 'Neues Interesse Ihrer Klient*innen an Angeboten',
+    label: `Neues Interesse Ihrer ${BRAND.clientTermPlural} an Angeboten`,
     href: '/opportunities',
     appliesTo: (reader) => hasPermission(reader, 'opportunities:read'),
     async count(reader, now) {
@@ -113,7 +113,7 @@ export const DIGEST_SECTIONS: DigestSection[] = [
   // kinds this reader's desk answers (Jobcoach: work, Freiwilligenarbeit: the rest).
   {
     key: 'client-found',
-    label: 'Von Klient*innen gemeldete Plätze, die auf Prüfung warten',
+    label: `Von ${BRAND.clientTermPlural} gemeldete Plätze, die auf Prüfung warten`,
     href: '/opportunities?status=DRAFT',
     appliesTo: (reader) => hasPermission(reader, 'opportunities:write'),
     async count(reader, now) {

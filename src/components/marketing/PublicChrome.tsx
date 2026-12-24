@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { SiteFooter, SiteMasthead } from '@bitbaum/sitekit/react'
@@ -62,10 +63,6 @@ export function PublicMasthead() {
         brand={<Logo size="md" />}
         actions={<Link href={loginPath(locale)}>{copy.toLogin}</Link>}
       />
-      <div className="bb-frame flex items-center justify-end gap-1">
-        <PublicLanguageSwitcher />
-        <ThemeToggle labels={copy.theme} />
-      </div>
     </>
   )
 }
@@ -73,20 +70,30 @@ export function PublicMasthead() {
 export function PublicFooter() {
   const copy = PUBLIC_CHROME[usePublicLocale()]
   return (
-    <SiteFooter
-      appearance="application"
-      chrome={chromeSpec(copy)}
-      Link={Link}
-      label={copy.footerLabel}
-      links={[
-        { href: '/blog', label: copy.nav.blog },
-        { href: '/roadmap', label: copy.nav.roadmap },
-        { href: '/changelog', label: copy.nav.changelog },
-        { href: AI_DISCLOSURE_HREF, label: copy.aiLink },
-        { href: PRIVACY_HREF, label: copy.privacy },
-        { href: IMPRESSUM_HREF, label: copy.impressum },
-      ]}
-    />
+    <>
+      <div className="bb-frame flex items-center justify-between gap-1 py-2">
+        <PublicLanguageSwitcher />
+        <ThemeToggle labels={copy.theme} />
+      </div>
+      <SiteFooter
+        appearance="application"
+        chrome={chromeSpec(copy)}
+        Link={Link}
+        label={copy.footerLabel}
+        links={[
+          ...(BRAND.features.productStory
+            ? [
+                { href: '/blog', label: copy.nav.blog },
+                { href: '/roadmap', label: copy.nav.roadmap },
+                { href: '/changelog', label: copy.nav.changelog },
+              ]
+            : []),
+          { href: AI_DISCLOSURE_HREF, label: copy.aiLink },
+          { href: PRIVACY_HREF, label: copy.privacy },
+          { href: IMPRESSUM_HREF, label: copy.impressum },
+        ]}
+      />
+    </>
   )
 }
 

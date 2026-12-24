@@ -69,7 +69,7 @@ export async function PortalAppointmentsCard({
               </span>
 
               {item.staffNote && (
-                <p className="text-sm text-ui-text bg-ui-subtle border border-ui-border rounded-md p-2 mt-1">
+                <p className="text-sm text-ui-text bg-ui-subtle tile p-2 mt-1">
                   <span className="eyebrow block mb-0.5">{t('care.requestAnswer')}</span>
                   {item.staffNote}
                 </p>
@@ -81,7 +81,7 @@ export async function PortalAppointmentsCard({
 
       {canRequest && (
         <details className="mt-4">
-          <summary className="btn-secondary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+          <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
             {t('care.requestAsk')}
           </summary>
           <form action={submitRequest} className="mt-3 space-y-3">

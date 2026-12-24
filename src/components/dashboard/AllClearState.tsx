@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Plus, RefreshCw, FileText, Wrench } from 'lucide-react'
@@ -22,7 +23,7 @@ export function AllClearState({
 }) {
   return (
     <div className="card bg-status-success/10 border-status-success/25 text-center py-12">
-      <div className="text-6xl mb-4">🎉</div>
+      <Glyph name="sparkles" className="h-10 w-10 mb-4" />
       <h2 className="text-2xl font-bold text-status-success-text mb-2">
         {DASHBOARD_LABELS.allClearTitle}
       </h2>
@@ -64,7 +65,7 @@ export function QuickActionsBar({
   return (
     <div className="card">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-        <h2 className="text-sm font-semibold text-ui-muted uppercase tracking-wide">
+        <h2 className="text-sm font-semibold text-ui-muted ">
           {DASHBOARD_LABELS.sectionQuickActions}
         </h2>
         {freeBeds > 0 && (
@@ -97,13 +98,13 @@ export function QuickActionsBar({
           href="/incidents/new"
           icon={<FileText className="w-4 h-4" />}
           label={DASHBOARD_LABELS.actionReportIncident}
-          variant="secondary"
+          variant="primary"
         />
         <QuickActionButton
           href="/maintenance/new"
           icon={<Wrench className="w-4 h-4" />}
           label={DASHBOARD_LABELS.actionMaintenanceTicket}
-          variant="secondary"
+          variant="primary"
         />
       </div>
     </div>
@@ -128,9 +129,9 @@ function QuickActionButton({
   badge?: number
 }) {
   const variantStyles = {
-    primary: 'bg-brand-primary text-ui-on-accent hover:bg-brand-primary-dark',
+    primary: 'bg-action text-on-action hover:bg-action-strong',
     secondary: 'bg-ui-subtle text-ui-muted hover:bg-ui-border',
-    highlight: 'bg-brand-secondary text-ui-on-accent hover:bg-brand-secondary-dark',
+    highlight: 'bg-action text-on-action hover:bg-action-strong',
   }
 
   return (

@@ -1,3 +1,5 @@
+import { SheetLink } from '@/components/ui/Sheet'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, placement, satisfactionCheckIn } from '@/lib/db'
@@ -8,20 +10,16 @@ import {
   PLACEMENT_LIST_LABELS,
   END_REASON_LABELS,
   SATISFACTION_EMOJIS,
-  SATISFACTION_SURVEY_LABELS,
-  SUPPORT_LEVEL_LABELS,
   DASHBOARD_LABELS,
   UI_LABELS,
   getLabel,
 } from '@/lib/constants'
 
-import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
-import { PlacementCheckInStatus } from '@/components/placements/PlacementCheckInStatus'
 
 export const metadata: Metadata = { title: 'Platzierungen' }
-import { daysSinceCeil, getStatusBadgeClass, formatDate } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
+import { daysSinceCeil, formatDate } from '@/lib/utils'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
@@ -49,6 +47,7 @@ const LIST_SPEC = urlSpec([
 export default async function PlacementsListPage({ searchParams }: Props) {
   const params = await searchParams
   const viewer = await requirePermission('placements:read')
+  const shown = shownRows(params)
   // A placement belongs to its resident's world; list and counters keep to the viewer's.
   const inWorld = residentIdInWorld(viewer, placement.residentId)
   const listQuery = parseListQuery(params, LIST_SPEC)
@@ -197,10 +196,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           title={PLACEMENT_LIST_LABELS.title}
           actions={
             <>
-              <a
-                href="/api/export/placements"
-                className="min-h-[44px] rounded-md border border-ui-border-strong bg-ui-surface px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle inline-flex items-center"
-              >
+              <a href="/api/export/placements" className="btn-ghost">
                 {PLACEMENT_LIST_LABELS.export}
               </a>
               <Link href="/matching" className="btn-primary">
@@ -212,22 +208,24 @@ export default async function PlacementsListPage({ searchParams }: Props) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <StatCard label={UI_LABELS.active} value={stats.active} />
-        <StatCard label={UI_LABELS.ended} value={stats.ended} />
-        <StatCard
-          label={DASHBOARD_LABELS.analyticsAvgSatisfaction}
-          value={
-            stats.avgSatisfaction
-              ? `${SATISFACTION_EMOJIS[stats.avgSatisfaction - 1]} ${stats.avgSatisfaction}/5`
-              : '-'
-          }
-        />
-        <StatCard
-          label={DASHBOARD_LABELS.analyticsConflictEnded}
-          value={stats.conflictEnds}
-          trend={stats.conflictEnds > 0 ? 'warning' : 'neutral'}
-        />
+      <div className="mb-6">
+        <StatStrip>
+          <StatCard label={UI_LABELS.active} value={stats.active} />
+          <StatCard label={UI_LABELS.ended} value={stats.ended} />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsAvgSatisfaction}
+            value={
+              stats.avgSatisfaction
+                ? `${SATISFACTION_EMOJIS[stats.avgSatisfaction - 1]} ${stats.avgSatisfaction}/5`
+                : '-'
+            }
+          />
+          <StatCard
+            label={DASHBOARD_LABELS.analyticsConflictEnded}
+            value={stats.conflictEnds}
+            trend={stats.conflictEnds > 0 ? 'warning' : 'neutral'}
+          />
+        </StatStrip>
       </div>
 
       <FilterBar className="mb-6" labels={STAFF_FILTER_LABELS} view={filterView} />
@@ -256,11 +254,19 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredPlacements.map((placement) => (
-            <PlacementRow key={placement.id} placement={placement} />
-          ))}
-        </div>
+        <>
+          <div className="sheet">
+            {filteredPlacements.slice(0, shown).map((placement) => (
+              <PlacementRow key={placement.id} placement={placement} />
+            ))}
+          </div>
+          <ShowMore
+            path="/placements"
+            params={params}
+            shown={shown}
+            total={filteredPlacements.length}
+          />
+        </>
       )}
     </div>
   )
@@ -286,9 +292,6 @@ interface PlacementRowData {
 
 function PlacementRow({ placement }: { placement: PlacementRowData }) {
   const daysSinceStart = daysSinceCeil(placement.startDate)
-  const totalDuration = placement.endDate
-    ? daysSinceCeil(placement.startDate, placement.endDate)
-    : daysSinceStart
 
   // Check-in status for active placements
   const lastCheckIn = placement.checkIns?.[0]
@@ -303,120 +306,34 @@ function PlacementRow({ placement }: { placement: PlacementRowData }) {
       ? daysSinceStart > checkInIntervalDays
       : daysSinceCheckIn > checkInIntervalDays)
 
+  const isActive = placement.status === 'ACTIVE'
   return (
-    <div
-      className={`card p-4 ${placement.status !== 'ACTIVE' ? 'opacity-75' : ''} ${
-        isCheckInOverdue ? 'border-l-4 border-l-status-warning' : ''
-      }`}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-4 min-w-0">
-          {/* Resident */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="avatar shrink-0">{residentInitials(placement.resident)}</div>
-            <div className="min-w-0">
-              <Link
-                href={`/residents/${placement.residentId}`}
-                className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
-              >
-                {residentName(placement.resident)}
-              </Link>
-              {supportLevel !== 'STANDARD' && (
-                <p className="text-xs text-status-warning-text">
-                  {getLabel(SUPPORT_LEVEL_LABELS, supportLevel)}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <span className="text-ui-muted hidden sm:inline">→</span>
-
-          {/* Housing */}
-          <div className="min-w-0">
-            <Link
-              href={`/housing/${placement.housingUnitId}`}
-              className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
-            >
-              {placement.housingUnit.code}
-            </Link>
-            <p className="text-sm text-ui-muted">{placement.housingUnit.address}</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 shrink-0">
-          {/* Duration */}
-          <div className="text-left sm:text-right">
-            <p className="text-xs text-ui-muted">
-              {placement.status === 'ACTIVE'
-                ? PLACEMENT_LIST_LABELS.since
-                : PLACEMENT_LIST_LABELS.duration}
-            </p>
-            <p className="font-medium text-ui-text">
-              {totalDuration}{' '}
-              {totalDuration === 1 ? PLACEMENT_LIST_LABELS.day : PLACEMENT_LIST_LABELS.days}
-            </p>
-          </div>
-
-          {/* Check-in Status for Active Placements */}
-          {placement.status === 'ACTIVE' && (
-            <PlacementCheckInStatus
-              placementId={placement.id}
-              isOverdue={isCheckInOverdue}
-              daysSinceCheckIn={daysSinceCheckIn}
-              lastSatisfaction={lastCheckIn?.overallSatisfaction ?? null}
-            />
-          )}
-
-          {/* Last satisfaction for ended placements */}
-          {placement.status !== 'ACTIVE' && placement.satisfactionRating && (
-            <div className="text-left sm:text-right">
-              <p className="text-xs text-ui-muted">{SATISFACTION_SURVEY_LABELS.groupLabel}</p>
-              <p className="text-lg">{SATISFACTION_EMOJIS[placement.satisfactionRating - 1]}</p>
-            </div>
-          )}
-
-          {/* Status / End Reason */}
-          <div className="text-left sm:text-right">
-            {placement.status === 'ACTIVE' ? (
-              <span className={`badge ${getStatusBadgeClass(placement.status)}`}>
-                {getLabel(PLACEMENT_STATUS_LABELS, placement.status)}
-              </span>
-            ) : (
-              <div>
-                <span className={`badge ${getStatusBadgeClass(placement.status)}`}>
-                  {getLabel(PLACEMENT_STATUS_LABELS, placement.status)}
-                </span>
-                {placement.endReason && (
-                  <p className="text-xs text-ui-muted mt-1">
-                    {getLabel(END_REASON_LABELS, placement.endReason)}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Concerns Alert */}
-      {lastCheckIn?.concerns && (
-        <div className="mt-3 p-2 bg-status-warning/10 rounded text-sm text-status-warning-text border-t border-status-warning/15">
-          {PLACEMENT_LIST_LABELS.concerns}{' '}
-          {lastCheckIn.concerns.slice(0, DISPLAY_LIMITS.emailSummary)}
-          {lastCheckIn.concerns.length > DISPLAY_LIMITS.emailSummary ? '...' : ''}
-        </div>
-      )}
-
-      {/* Dates */}
-      <div className="flex items-center gap-4 mt-3 text-sm text-ui-muted border-t border-ui-border pt-3">
-        <span>
-          {PLACEMENT_LIST_LABELS.dateStart} {formatDate(placement.startDate)}
+    <SheetLink
+      href={`/residents/${placement.residentId}?tab=housing`}
+      leading={
+        <span className="avatar shrink-0" aria-hidden="true">
+          {residentInitials(placement.resident)}
         </span>
-        {placement.endDate && (
-          <span>
-            {PLACEMENT_LIST_LABELS.dateEnd} {formatDate(placement.endDate)}
+      }
+      title={residentName(placement.resident)}
+      detail={[
+        placement.housingUnit.code,
+        isActive
+          ? `${PLACEMENT_LIST_LABELS.since} ${formatDate(placement.startDate)}`
+          : `${formatDate(placement.startDate)} – ${placement.endDate ? formatDate(placement.endDate) : ''}`,
+        placement.endReason ? getLabel(END_REASON_LABELS, placement.endReason) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      trailing={
+        isCheckInOverdue ? (
+          <span className="badge badge-pending">{PLACEMENT_LIST_LABELS.checkInDue}</span>
+        ) : !isActive ? (
+          <span className="badge badge-ended">
+            {getLabel(PLACEMENT_STATUS_LABELS, placement.status)}
           </span>
-        )}
-      </div>
-    </div>
+        ) : undefined
+      }
+    />
   )
 }

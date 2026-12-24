@@ -35,7 +35,7 @@ export async function PortalMarketplaceCard({ posts }: PortalMarketplaceCardProp
         <h2 className="text-lg font-semibold text-ui-text">{t('marketplace.yoursTitle')}</h2>
         <Link
           href="/portal/marketplace"
-          className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-sm text-action hover:underline"
         >
           {t('marketplace.title')}
         </Link>
@@ -48,7 +48,7 @@ export async function PortalMarketplaceCard({ posts }: PortalMarketplaceCardProp
             <li key={post.id}>
               <Link
                 href="/portal/marketplace"
-                className="block rounded-lg border border-ui-border p-3 hover:border-ui-border-strong hover:bg-ui-subtle"
+                className="block tile p-3 hover:border-ui-border-strong hover:bg-ui-subtle"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="font-medium text-ui-text">{post.title}</span>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function AiDisclosurePage() {
   return (
-    <article className="max-w-none space-y-10">
+    <article className="mx-auto max-w-3xl space-y-10">
       <header>
         <p className="eyebrow">Transparenz</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{C.pageTitle}</h1>

@@ -63,14 +63,14 @@ export const ERROR_MESSAGES = {
   TRANSFER_ERROR: 'Fehler bei der Verlegung',
 
   // ─── Resident ──────────────────────────────────────────────────
-  RESIDENT_NOT_FOUND: 'Klient*in nicht gefunden',
+  RESIDENT_NOT_FOUND: `${BRAND.clientTerm} nicht gefunden`,
   /** With trailing period — used inside matching transaction */
-  RESIDENT_NOT_FOUND_P: 'Klient*in nicht gefunden.',
-  RESIDENT_CREATE_ERROR: 'Fehler beim Erstellen der Klient*in',
-  RESIDENT_UPDATE_ERROR: 'Fehler beim Aktualisieren der Klient*in',
-  RESIDENT_HAS_ACTIVE_PLACEMENT: 'Klient*in hat bereits eine aktive Platzierung',
-  RESIDENT_HAS_ACTIVE_PLACEMENTS: 'Klient*in hat noch aktive Platzierungen. Bitte zuerst beenden.',
-  RESIDENT_ALREADY_PLACED: 'Klient*in ist bereits platziert.',
+  RESIDENT_NOT_FOUND_P: `${BRAND.clientTerm} nicht gefunden.`,
+  RESIDENT_CREATE_ERROR: `Fehler beim Erstellen der ${BRAND.clientTerm}`,
+  RESIDENT_UPDATE_ERROR: `Fehler beim Aktualisieren der ${BRAND.clientTerm}`,
+  RESIDENT_HAS_ACTIVE_PLACEMENT: `${BRAND.clientTerm} hat bereits eine aktive Platzierung`,
+  RESIDENT_HAS_ACTIVE_PLACEMENTS: `${BRAND.clientTerm} hat noch aktive Platzierungen. Bitte zuerst beenden.`,
+  RESIDENT_ALREADY_PLACED: `${BRAND.clientTerm} ist bereits platziert.`,
   RESIDENT_ARCHIVE_BLOCKED: 'Archivieren nicht möglich: aktive Platzierung vorhanden',
   RESIDENT_CODE_EXISTS: 'Code ist bereits vergeben',
 
@@ -156,13 +156,11 @@ export const ERROR_MESSAGES = {
   PROPOSAL_NOT_OPEN: 'Über diesen Vorschlag kann nicht mehr abgestimmt werden',
   PROPOSAL_NOT_VOTING: 'Die Abstimmung hat noch nicht begonnen',
   PROPOSAL_ALREADY_DECIDED: 'Dieser Vorschlag wurde bereits entschieden',
-  PROPOSAL_STAFF_ONLY:
-    'Über dieses Thema wird nicht abgestimmt — es schützt Einzelne. Die Betreuung nimmt Ihr Anliegen entgegen.',
+  PROPOSAL_STAFF_ONLY: `Über dieses Thema wird nicht abgestimmt — es schützt Einzelne. Die ${BRAND.careTeam} nimmt Ihr Anliegen entgegen.`,
   VOTE_SAVE_ERROR: 'Stimme konnte nicht gespeichert werden',
   VOTE_REASON_REQUIRED: 'Bitte begründen Sie Ihr Veto, damit darüber gesprochen werden kann',
   VOTE_NOT_ELIGIBLE: 'Nur Bewohnende dieses Hauses können abstimmen',
-  UNIT_TOO_SMALL_FOR_VOTE:
-    'In diesem Haus wohnen zu wenige Personen für eine Abstimmung. Die Betreuung legt die Hausregeln gemeinsam mit Ihnen fest.',
+  UNIT_TOO_SMALL_FOR_VOTE: `In diesem Haus wohnen zu wenige Personen für eine Abstimmung. Die ${BRAND.careTeam} legt die Hausregeln gemeinsam mit Ihnen fest.`,
 
   // ─── Conflict resolution ───────────────────────────────────────
   AGREEMENT_NOT_FOUND: 'Abmachung nicht gefunden',

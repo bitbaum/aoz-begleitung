@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/ui/Page'
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
@@ -73,7 +75,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
     notFound()
   }
 
-  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || '🔧'
+  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'
   const priorityClass = MAINTENANCE_PRIORITY_COLORS[request.priority] || ''
   const statusClass = MAINTENANCE_STATUS_COLORS[request.status] || 'badge'
   const isActive = !['COMPLETED', 'CANCELLED'].includes(request.status)
@@ -82,33 +84,31 @@ export default async function MaintenanceDetailPage({ params }: Props) {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/maintenance"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
-        >
-          {MAINTENANCE_PAGE_LABELS.backToList}
-        </Link>
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mt-2">
-          <div className="flex items-center gap-4">
-            <span className="text-3xl">{categoryIcon}</span>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{request.title}</h1>
-              <p className="text-ui-muted">
-                {getLabel(MAINTENANCE_CATEGORY_LABELS, request.category)} ·{' '}
-                {request.housingUnit.code}
-                {request.location && ` · ${request.location}`}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className={`text-sm px-3 py-1 rounded-sm ${priorityClass}`}>
-              {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
-            </span>
-            <span className={`badge ${statusClass}`}>
-              {getLabel(MAINTENANCE_STATUS_LABELS, request.status)}
-            </span>
-          </div>
-        </div>
+        <PageHeader
+          backHref="/maintenance"
+          backLabel={MAINTENANCE_PAGE_LABELS.backToList}
+          leading={<Glyph name={categoryIcon} className="h-6 w-6 text-action" />}
+          title={request.title}
+          description={[
+            getLabel(MAINTENANCE_CATEGORY_LABELS, request.category),
+            request.housingUnit.code,
+            request.location,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          chips={
+            <>
+              <span className={`badge ${statusClass}`}>
+                {getLabel(MAINTENANCE_STATUS_LABELS, request.status)}
+              </span>
+              {request.priority !== 'NORMAL' && (
+                <span className={`chip ${priorityClass}`}>
+                  {getLabel(MAINTENANCE_PRIORITY_LABELS, request.priority)}
+                </span>
+              )}
+            </>
+          }
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -202,7 +202,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                   </div>
                 </div>
 
-                <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
+                <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
                   {MAINTENANCE_PAGE_LABELS.updateStatusBtn}
                 </SubmitButton>
               </form>
@@ -237,7 +237,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
               href={`/housing/${request.housingUnitId}`}
               className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
             >
-              <span className="text-xl">🏠</span>
+              <Glyph name="home" className="h-5 w-5" />
               <div>
                 <p className="font-medium text-ui-text">{request.housingUnit.code}</p>
                 <p className="text-sm text-ui-muted">{request.housingUnit.address}</p>
@@ -269,7 +269,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                 href={`/residents/${request.reportedById}`}
                 className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
               >
-                <span className="text-xl">👤</span>
+                <Glyph name="person" className="h-5 w-5" />
                 <p className="font-medium text-ui-text">{residentName(request.reportedBy)}</p>
               </Link>
             ) : request.reporterName ? (
@@ -289,7 +289,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
               </h2>
               <div className="p-3 bg-status-info/8 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">🔧</span>
+                  <Glyph name="wrench" className="h-5 w-5" />
                   <p className="font-medium text-ui-text">{request.assignedTo}</p>
                 </div>
                 {request.assignedAt && (

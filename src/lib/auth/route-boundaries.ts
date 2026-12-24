@@ -30,7 +30,6 @@ export const STAFF_ROUTES = [
   '/algorithm',
   '/analytics',
   '/approvals',
-  '/audit',
   '/chores',
   '/complaints',
   '/events',
@@ -46,6 +45,7 @@ export const STAFF_ROUTES = [
   '/konto',
   '/learning',
   '/maintenance',
+  '/manage',
   '/marketplace',
   '/matching',
   '/messages',
@@ -54,7 +54,6 @@ export const STAFF_ROUTES = [
   '/placements',
   '/residents',
   '/rules',
-  '/settings',
   '/surveys',
   '/transfer-requests',
   // S4 community: the directory and the tandem coordination (staff), and the
@@ -141,6 +140,8 @@ export const PUBLIC_ROUTES = [
   // resolve it themselves and answer an unknown or revoked one alike.
   '/partner',
   '/api/partner',
+  // A presentation given by personal link; the id in the path is the credential.
+  '/praesentation',
   '/api/auth',
   '/api/health',
   '/api/cron',

@@ -2,6 +2,7 @@
  * Staff dashboard labels
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { LEARNING_AREA_NAME, LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { sinceDaysPhrase } from './helpers'
 
@@ -20,13 +21,9 @@ export const DASHBOARD_LABELS = {
 
   pageTitle: 'Eingang',
 
-  /** People who asked and are waiting — the section the nav badge counts. */
-  sectionWaiting: 'Wartet auf eine Antwort',
   applicationsTitle: 'Anfragen zu Einsatzplätzen',
-  applicationsHint:
-    'Klient*innen haben im Portal «Ich habe Interesse» gedrückt. Übernehmen Sie eine Anfrage, dann weiss das Team, dass sich jemand kümmert.',
-  applicationsHintReadOnly:
-    'Klient*innen haben im Portal «Ich habe Interesse» gedrückt. Beantwortet werden die Anfragen von Jobcoaching und Freiwilligenarbeit.',
+  applicationsHint: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Übernehmen Sie eine Anfrage, dann weiss das Team, dass sich jemand kümmert.`,
+  applicationsHintReadOnly: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Beantwortet werden die Anfragen von Jobcoaching und Freiwilligenarbeit.`,
   applicationInterest: (title: string) => `Interesse an «${title}»`,
   applicationSince: sinceDaysPhrase,
   applicationClaim: 'Übernehmen',
@@ -37,10 +34,8 @@ export const DASHBOARD_LABELS = {
 
   sectionOpenTasks: 'Offene Aufgaben',
   sectionDueSoon: 'Bald fällig',
+  sectionAtAGlance: 'Auf einen Blick',
   sectionQuickActions: 'Schnellaktionen',
-  sectionTasks: 'Aufgaben',
-  sectionOccupancy: 'Belegung',
-  sectionHousing: 'Unterkünfte',
 
   statFreeBeds: 'Freie Plätze',
   statCheckIns: 'Check-ins',
@@ -75,13 +70,13 @@ export const DASHBOARD_LABELS = {
     n === 1 ? '1 Konto war noch nie angemeldet' : `${n} Konten waren noch nie angemeldet`,
 
   tileCheckIns: 'Check-ins durchführen',
-  tilePlaceResidents: 'Klient*innen platzieren',
+  tilePlaceResidents: `${BRAND.clientTermPlural} platzieren`,
   tileConflictUnits: 'Einheiten mit Konflikten',
   tileConflictUnitsDesc: 'Wiederholte Vorfälle in den letzten 30 Tagen',
   tileTransferRequests: 'Verlegungsanfragen prüfen',
-  tileTransferRequestsDesc: 'Klient*innen warten auf eine Antwort',
+  tileTransferRequestsDesc: `${BRAND.clientTermPlural} warten auf eine Antwort`,
   tileProposals: 'Beschlüsse bestätigen',
-  tileProposalsDesc: 'Häuser warten auf eine Antwort der Betreuung',
+  tileProposalsDesc: `Häuser warten auf eine Antwort der ${BRAND.careTeam}`,
   tileCheckInsThisWeek: 'Check-ins diese Woche',
   tilePlanProactively: 'Proaktiv planen',
   tileWaitingLongestSuffix: 'wartet am längsten',
@@ -111,7 +106,6 @@ export const DASHBOARD_LABELS = {
   tileMaintenanceOpen: 'Offene Wartungsaufträge',
   tileMaintenanceAction: 'Auftrag zuweisen oder abschliessen.',
   tileMessagesWaiting: 'Nachrichten ohne Antwort',
-  tileMessagesAction: 'Antworten — die Person wartet auf eine Rückmeldung.',
   tileWaitingSinceDays: sinceDaysPhrase,
   tileSincePrefix: 'Seit',
   tileIncidents: 'Vorfälle',
@@ -123,13 +117,11 @@ export const DASHBOARD_LABELS = {
 
   showAllPrefix: 'Alle',
   showAllSuffix: 'anzeigen',
-  showMoreSuffix: 'weitere',
-  showAllLink: 'Alle',
 
   allClearTitle: 'Alles unter Kontrolle!',
   allClearAllDone: 'Alles erledigt!',
   allClearConflictFreeSuffix: 'Tage ohne Konflikte.',
-  allClearBedsReadySuffix: 'Plätze für neue Klient*innen bereit.',
+  allClearBedsReadySuffix: `Plätze für neue ${BRAND.clientTermPlural} bereit.`,
   allClearAllOccupied: 'Alle Plätze belegt.',
   allClearNoDringend: 'Keine dringenden Aufgaben',
   allClearBedsFreeSuffix: 'Plätze frei',
@@ -142,8 +134,7 @@ export const DASHBOARD_LABELS = {
    */
   emptyTitle: 'Noch keine Daten erfasst',
   emptySummary: 'Noch nichts erfasst.',
-  emptyBody:
-    'Diese Übersicht zeigt Aufgaben, sobald es Klient*innen gibt. Zurzeit ist die Datenbank leer — das ist kein Fehler, sondern der Startpunkt.',
+  emptyBody: `Diese Übersicht zeigt Aufgaben, sobald es ${BRAND.clientTermPlural} gibt. Zurzeit ist die Datenbank leer — das ist kein Fehler, sondern der Startpunkt.`,
   /**
    * For roles that may not create anything: no button, just the reason.
    *
@@ -157,10 +148,9 @@ export const DASHBOARD_LABELS = {
    * this line must stay generic enough to be true for whatever the org
    * structure is, on this deployment or the next rebrand.
    */
-  emptyNoSetupRights:
-    'Sobald jemand mit Zugriff auf Unterkünfte oder Klient*innen die ersten Daten erfasst hat, erscheint hier Ihre Arbeit.',
+  emptyNoSetupRights: `Sobald jemand mit Zugriff auf Unterkünfte oder ${BRAND.clientTermPlural} die ersten Daten erfasst hat, erscheint hier Ihre Arbeit.`,
   setupCreateHousing: 'Erste Unterkunft erfassen',
-  setupCreateResident: 'Erste*n Klient*in erfassen',
+  setupCreateResident: `Erste*n ${BRAND.clientTerm} erfassen`,
 
   /**
    * A specialist whose seat holds nobody yet. Deliberately NOT celebratory,
@@ -170,17 +160,16 @@ export const DASHBOARD_LABELS = {
    * seat is assigned on the client's own page and nothing said so.
    */
   unassignedSummary: 'Ihnen ist noch niemand zugewiesen.',
-  unassignedTitle: 'Noch keine Klient*innen zugewiesen',
-  unassignedBody:
-    'Ihre Übersicht bleibt leer, bis Ihnen Klient*innen zugewiesen sind — das ist kein Fehler. Öffnen Sie eine Person und tragen Sie sich im Betreuungsteam für Ihren Bereich ein.',
-  unassignedCta: 'Klient*innen öffnen',
+  unassignedTitle: `Noch keine ${BRAND.clientTermPlural} zugewiesen`,
+  unassignedBody: `Ihre Übersicht bleibt leer, bis Ihnen ${BRAND.clientTermPlural} zugewiesen sind — das ist kein Fehler. Öffnen Sie eine Person und tragen Sie sich im Betreuungsteam für Ihren Bereich ein.`,
+  unassignedCta: `${BRAND.clientTermPlural} öffnen`,
 
-  actionNewResident: 'Neue*r Klient*in',
+  actionNewResident: `Neue*r ${BRAND.clientTerm}`,
   actionNewUnit: 'Neue Einheit',
   actionStartMatching: 'Matching starten',
   actionReportIncident: 'Vorfall melden',
   actionMaintenanceTicket: 'Wartungsticket',
-  actionCreateResident: 'Neue*n Klient*in erfassen',
+  actionCreateResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   actionOpenLearning: `${LEARNING_AREA_NAME} öffnen`,
   // A specialist's own board. The generic list would send anyone holding
   // learning:write to Lernen & Beruf, which is the Jobcoach's home and not
@@ -201,10 +190,11 @@ export const DASHBOARD_LABELS = {
   heroProposalsTitle: (n: number) =>
     n === 1 ? '1 Beschluss wartet auf Bestätigung' : `${n} Beschlüsse warten auf Bestätigung`,
   heroReviewProposals: 'Jetzt prüfen',
-  heroPlaceResidentsSuffix: 'Klient*innen platzieren',
   /** "1 Klient*innen platzieren" read as a typo; one person is singular. */
   heroPlaceResidentsTitle: (count: number) =>
-    count === 1 ? '1 Klient*in platzieren' : `${count} Klient*innen platzieren`,
+    count === 1
+      ? `1 ${BRAND.clientTerm} platzieren`
+      : `${count} ${BRAND.clientTermPlural} platzieren`,
   heroFreeBedsAvailableSuffix: 'freie Plätze verfügbar',
   heroOpenConflictsSuffix: 'offene Konflikte',
   heroMainProblemPrefix: 'Hauptproblem:',
@@ -240,26 +230,6 @@ export const DASHBOARD_LABELS = {
   alertEdit: 'Bearbeiten',
 
   occupancyOccupied: 'belegt',
-  occupancyOf: 'von',
-  occupancyPlaces: 'Plätzen',
-  occupancyFree: 'frei',
-  occupancyAvailable: 'Verfügbar',
-  occupancyFull: 'Voll belegt',
-  occupancyMaintenance: 'In Wartung',
-  occupancyClosed: 'Geschlossen',
-  occupancyViewAll: 'Alle Unterkünfte',
-
-  taskCriticalOpenSuffix: 'kritische Vorfälle offen',
-  taskNoCritical: 'Keine kritischen Vorfälle',
-  taskCheckInsOverdueSuffix: 'Check-ins überfällig',
-  taskAllCheckInsCurrent: 'Alle Check-ins aktuell',
-  taskWaitingPlacementSuffix: 'Klient*innen warten auf Platzierung',
-  taskAllPlaced: 'Alle Klient*innen platziert',
-  taskMaintenanceOverdueSuffix: 'Wartungstickets überfällig',
-  taskMaintenanceCurrent: 'Wartung aktuell',
-  taskWeek: 'Woche',
-  taskDaysAgoPrefix: 'Vor',
-  taskSincePrefix: 'Seit',
 
   // Analytics / placement stat cards
   analyticsOccupancyRate: 'Belegungsrate',
@@ -299,38 +269,18 @@ export const MISSION_KPI_LABELS = {
   mediationHoursPerWeek: 'Mediationsstunden / Woche',
   mediationMonthlyChart: 'Mediationszeit pro Monat',
   hoursUnit: 'Std.',
-  sectionTitle: 'Missions-KPIs',
+  sectionTitle: 'Wohnen im Pilot',
   sectionDesc: (months: number) =>
-    `Letzte ${months} Monate — Ziel: weniger Konflikte, schnellere Platzierung`,
+    `Letzte ${months} Monate. Ziel: weniger Konflikte, schnellere Platzierung.`,
   trendImproving: 'Verbesserung',
   trendStable: 'Stabil',
   trendWorsening: 'Verschlechterung',
-  nudgeToLog: '→ Zeit in Vorfällen eintragen',
-} as const
-
-export const MAINTENANCE_CARD_LABELS = {
-  newTicket: 'Neues Ticket',
-  title: 'Wartung & Service',
-  openSuffix: 'offen',
-  oldestTicket: (days: number) => `Ältestes Ticket: ${days} Tage`,
-  urgentCount: (count: number) => `${count} dringend`,
-  allDone: 'Alles erledigt',
-  viewAll: 'Alle Tickets →',
-} as const
-
-export const SYSTEM_HEALTH_LABELS = {
-  title: 'Systemstatus',
-  conflictsThirtyDays: 'Konflikte (30 Tage)',
-  worstUnit: (code: string, count: number) => `${code}: ${count} Konflikte →`,
-  noHotspots: 'Keine Brennpunkte',
-  bedsFree: 'Plätze frei',
-  ofTotal: (total: number) => `von ${total} total`,
-  maintenanceOpen: 'Wartung offen',
-  oldest: (days: number) => `Älteste: ${days} Tage →`,
-  allDone: 'Alles erledigt',
+  nudgeToLog: 'Zeit in Vorfällen eintragen',
 } as const
 
 export const ALGORITHM_ACCURACY_LABELS = {
+  recentPlacementsTitle: 'Neueste Platzierungen (90 Tage)',
+  recentPlacementsEmpty: 'Keine neuen Platzierungen',
   sectionTitle: 'Algorithmus-Genauigkeit',
   empty: 'Noch keine beendeten Platzierungen mit Kompatibilitätsbewertung vorhanden.',
   subtitle: (count: number) =>
@@ -355,7 +305,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   // DashboardMetrics
   statFreeBeds: 'Freie Plätze',
   statCheckInsOverdue: 'Check-ins überfällig',
-  statResidents: 'Klient*innen',
+  statResidents: BRAND.clientTermPlural,
   statWaitingForPlacement: (count: number) => `${count} warten auf Platzierung`,
   statAllPlaced: 'Alle platziert',
   statOfTotal: (total: number) => `von ${total} total`,
@@ -371,20 +321,12 @@ export const ALGORITHM_ACCURACY_LABELS = {
   conflictCardOccupied: 'belegt',
   conflictCardConflictCount: (count: number) => `${count} Konflikte`,
   conflictCardLast7Days: 'Letzte 7 Tage',
-  conflictCardNoneNew: '✓ Keine neuen',
+  conflictCardNoneNew: 'Keine neuen',
   conflictCardNewCount: (count: number) => `${count} neue`,
   conflictCardAllClear: 'Keine aktiven Konflikte',
-  conflictCardViewAll: 'Alle Vorfälle →',
+  conflictCardViewAll: 'Alle Vorfälle',
   // RecentPlacementsTable
   checkInOverdueBadge: 'Check-in überfällig',
-  checkInPendingBadge: 'Check-in ausstehend',
-  tableOverdue: 'Überfällig',
-  tablePending: 'Ausstehend',
-  tableColDate: 'Datum',
-  tableColResident: 'Klient*in',
-  tableColUnit: 'Unterkunft',
-  tableColLastCheckIn: 'Letzter Check-in',
-  tableColStatus: 'Status',
   // ConflictAnalysisSection
   conflictCausesTitle: 'Konfliktursachen',
   conflictCausesEmpty: 'Noch keine detaillierten Konfliktdaten erfasst.',
@@ -395,5 +337,5 @@ export const ALGORITHM_ACCURACY_LABELS = {
   unpredictableLabel: 'Nicht vorhersehbar',
   predictabilityRateSuffix: 'der Konflikte waren laut Fallarbeitern vorhersehbar.',
   lowScoreWarningPrefix: 'Konflikte hatten einen Kompatibilitäts-Score unter 60% bei Platzierung.',
-  lowScoreHint: '→ Erwägen Sie höhere Schwellenwerte für Platzierungen',
+  lowScoreHint: 'Erwägen Sie höhere Schwellenwerte für Platzierungen',
 } as const

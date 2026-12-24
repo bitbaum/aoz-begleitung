@@ -23,7 +23,7 @@ export async function PortalReportsCard({ reports, totalCount }: PortalReportsCa
         <h2 className="text-lg font-semibold text-ui-text">{t('dashboard.myReports')}</h2>
         <Link
           href="/portal/report"
-          className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-sm text-action hover:underline"
         >
           {t('dashboard.newReport')}
         </Link>
@@ -43,7 +43,7 @@ export async function PortalReportsCard({ reports, totalCount }: PortalReportsCa
               report unreachable from anywhere in the product. */}
           <Link
             href="/portal/reports"
-            className="mt-4 inline-flex items-center min-h-[44px] text-sm text-brand-primary hover:underline"
+            className="mt-4 inline-flex items-center min-h-[44px] text-sm text-action hover:underline"
           >
             {hasMore ? `${t('reports.showAllCount')} (${totalCount})` : t('reports.showAll')}
           </Link>

@@ -1,5 +1,6 @@
 'use client'
 
+import { FoldSection } from '@/components/ui/FoldSection'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
@@ -163,7 +164,7 @@ export function CareerProfileForm({
   }
 
   return (
-    <form onSubmit={save} className="space-y-6" noValidate>
+    <form onSubmit={save} className="space-y-3" noValidate>
       {/* Support level — first, because it is the question that decides
           how the rest of the help is given. */}
       <section className="card">
@@ -176,7 +177,7 @@ export function CareerProfileForm({
                 key={level}
                 className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                   profile.supportLevel === level
-                    ? 'border-brand-primary bg-ui-subtle'
+                    ? 'border-action bg-action-soft'
                     : 'border-ui-border hover:border-ui-border-strong'
                 }`}
               >
@@ -233,8 +234,7 @@ export function CareerProfileForm({
           and that everything can be typed by hand — the form works either way. */}
       <CvAssist current={current} cvFiles={cvFiles} onApply={replaceProfile} />
 
-      <section className="card space-y-4">
-        <h2 className="text-lg font-semibold text-ui-text">{c('aboutTitle')}</h2>
+      <FoldSection title={c('aboutTitle')}>
         <label className="block">
           <span className="label">{c('headlineLabel')}</span>
           <input
@@ -253,10 +253,9 @@ export function CareerProfileForm({
           maxLength={CAREER_LIMITS.summary}
           rows={4}
         />
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-4">
-        <h2 className="text-lg font-semibold text-ui-text">{c('goalsTitle')}</h2>
+      <FoldSection title={c('goalsTitle')}>
         <fieldset>
           <legend className="label">{c('goalTasksLabel')}</legend>
           <p className="text-sm text-ui-muted">{c('goalTasksHint')}</p>
@@ -268,7 +267,7 @@ export function CareerProfileForm({
                   key={task}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm cursor-pointer ${
                     on
-                      ? 'border-brand-primary bg-ui-subtle text-ui-text'
+                      ? 'border-action bg-ui-subtle text-ui-text'
                       : 'border-ui-border text-ui-muted'
                   }`}
                 >
@@ -305,11 +304,9 @@ export function CareerProfileForm({
           onValueChange={setSkillsText}
           rows={4}
         />
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-3">
-        <h2 className="text-lg font-semibold text-ui-text">{c('languagesTitle')}</h2>
-        <p className="text-sm text-ui-muted">{c('levelHint')}</p>
+      <FoldSection title={c('languagesTitle')} hint={c('levelHint')}>
         {profile.languages.map((lang, i) => (
           <div key={i} className="flex flex-wrap items-end gap-2">
             <label className="min-w-0 flex-1">
@@ -378,15 +375,11 @@ export function CareerProfileForm({
             }}
           />
         )}
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold text-ui-text">{c('experienceTitle')}</h2>
-          <p className="text-sm text-ui-muted">{c('experienceHint')}</p>
-        </div>
+      <FoldSection title={c('experienceTitle')} hint={c('experienceHint')}>
         {profile.experience.map((job, i) => (
-          <div key={i} className="rounded-lg border border-ui-border p-3 space-y-3">
+          <div key={i} className="tile p-3 space-y-3">
             <div className="flex items-start gap-2">
               <label className="block min-w-0 flex-1">
                 <span className="label">{c('roleLabel')}</span>
@@ -474,12 +467,11 @@ export function CareerProfileForm({
             onClick={() => set('experience', [...profile.experience, emptyJob()])}
           />
         )}
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-4">
-        <h2 className="text-lg font-semibold text-ui-text">{c('educationTitle')}</h2>
+      <FoldSection title={c('educationTitle')}>
         {profile.education.map((entry, i) => (
-          <div key={i} className="rounded-lg border border-ui-border p-3 space-y-3">
+          <div key={i} className="tile p-3 space-y-3">
             <div className="flex items-start gap-2">
               <label className="block min-w-0 flex-1">
                 <span className="label">{c('whatLabel')}</span>
@@ -575,10 +567,9 @@ export function CareerProfileForm({
             onClick={() => set('education', [...profile.education, emptyEducation()])}
           />
         )}
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-4">
-        <h2 className="text-lg font-semibold text-ui-text">{c('furtherTitle')}</h2>
+      <FoldSection title={c('furtherTitle')}>
         <fieldset>
           <legend className="label">{c('drivingLabel')}</legend>
           <div className="mt-2 flex flex-wrap gap-3">
@@ -627,13 +618,9 @@ export function CareerProfileForm({
             />
           </label>
         </div>
-      </section>
+      </FoldSection>
 
-      <section className="card space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold text-ui-text">{c('cvTitle')}</h2>
-          <p className="text-sm text-ui-muted">{c('cvContactHint')}</p>
-        </div>
+      <FoldSection title={c('cvTitle')} hint={c('cvContactHint')}>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextInput
             label={c('cvNameLabel')}
@@ -678,10 +665,10 @@ export function CareerProfileForm({
             )}
           </span>
         </label>
-      </section>
+      </FoldSection>
 
       {/* Sticky on a phone: a long form must not hide its only Save button. */}
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-ui-border bg-ui-surface px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
+      <div className="save-bar">
         {errorText && (
           <div role="alert" className="alert-error mb-3">
             {errorText}

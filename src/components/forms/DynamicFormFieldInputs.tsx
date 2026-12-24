@@ -26,7 +26,7 @@ function AiMarker({ show }: { show?: boolean }) {
   return (
     <span
       title={AI_FORM_LABELS.aiMarkerTitle}
-      className="ml-2 align-middle rounded px-1.5 py-0.5 text-xs font-medium bg-brand-primary/10 text-brand-primary ring-1 ring-brand-primary/25"
+      className="ml-2 align-middle rounded px-1.5 py-0.5 text-xs font-medium bg-action/10 text-action ring-1 ring-action/25"
     >
       {AI_FORM_LABELS.aiMarker}
     </span>
@@ -229,7 +229,7 @@ export function ScaleField({
                 disabled={disabled}
                 aria-label={ariaLabel}
               />
-              <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors">
+              <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors">
                 {level}
               </div>
             </label>
@@ -246,7 +246,7 @@ export function ScaleField({
               className="sr-only peer"
               disabled={disabled}
             />
-            <div className="py-3 px-2 text-center text-sm rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors">
+            <div className="py-3 px-2 text-center text-sm rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors">
               {UNKNOWN_FACTOR_LABEL}
             </div>
           </label>
@@ -305,7 +305,7 @@ export function BooleanField({
         value="true"
         checked={value ?? false}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+        className="w-5 h-5 rounded border-ui-border-strong text-action focus:ring-action"
         disabled={disabled}
       />
       <span className="text-sm text-ui-muted">{factor.label}</span>
@@ -351,7 +351,7 @@ export function MultiField({
               disabled={disabled}
               aria-label={factor.optionLabels[opt]}
             />
-            <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm">
+            <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors text-sm">
               {factor.optionLabels[opt]}
             </div>
           </label>

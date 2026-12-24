@@ -75,13 +75,13 @@ describe('ChoreCard', () => {
   // ── Category icon ─────────────────────────────────────────────────────────
 
   it('renders the category icon for CLEANING', () => {
-    renderCard({ category: 'CLEANING' })
-    expect(screen.getByText('🧹')).toBeInTheDocument()
+    const { container } = renderCard({ category: 'CLEANING' })
+    expect(container.querySelector('.lucide-brush')).toBeInTheDocument()
   })
 
   it('falls back to OTHER icon for unknown category', () => {
-    renderCard({ category: 'UNKNOWN_CAT' })
-    expect(screen.getByText('📋')).toBeInTheDocument()
+    const { container } = renderCard({ category: 'UNKNOWN_CAT' })
+    expect(container.querySelector('.lucide-clipboard-list')).toBeInTheDocument()
   })
 
   // ── Status badge ──────────────────────────────────────────────────────────

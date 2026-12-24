@@ -14,6 +14,7 @@
  * SSOT for rule *content* (staff edit it in the admin UI); this file stays the
  * SSOT for the *vocabulary* — categories, delegation semantics, labels.
  */
+import type { GlyphName } from '@/lib/config/glyphs'
 import { BRAND } from './brand'
 
 import type { RuleCategory, RuleDelegation, RuleScope, RuleStatus } from '@/lib/db'
@@ -85,18 +86,18 @@ export const RULE_CATEGORY_LABELS: Record<RuleCategory, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const RULE_CATEGORY_ICONS: Record<RuleCategory, string> = {
-  SAFETY: '🛟',
-  RESPECT: '🤝',
-  NOISE: '🔇',
-  CLEANLINESS: '🧽',
-  KITCHEN: '🍳',
-  BATHROOM: '🚿',
-  GUESTS: '👥',
-  SHARED_SPACES: '🛋️',
-  COSTS: '💡',
-  COMMUNICATION: '💬',
-  OTHER: '📋',
+export const RULE_CATEGORY_ICONS: Record<RuleCategory, GlyphName> = {
+  SAFETY: 'lifebuoy',
+  RESPECT: 'handshake',
+  NOISE: 'quiet',
+  CLEANLINESS: 'sparkles',
+  KITCHEN: 'utensils',
+  BATHROOM: 'shower',
+  GUESTS: 'people',
+  SHARED_SPACES: 'sofa',
+  COSTS: 'bulb',
+  COMMUNICATION: 'message',
+  OTHER: 'clipboard',
 }
 
 /** Display order — safety and respect first, housekeeping after. */
@@ -158,7 +159,7 @@ export const ORG_RULE_CATALOG: readonly OrgRuleSeed[] = [
     key: 'no_violence',
     category: 'SAFETY',
     title: 'Keine Gewalt und keine Drohungen',
-    body: `Körperliche Gewalt, Drohungen, Einschüchterung und sexuelle Belästigung sind in allen ${BRAND.orgName}-Unterkünften verboten. Bei akuter Gefahr: sofort die Betreuung oder die Polizei (117) rufen.`,
+    body: `Körperliche Gewalt, Drohungen, Einschüchterung und sexuelle Belästigung sind in allen ${BRAND.orgName}-Unterkünften verboten. Bei akuter Gefahr: sofort die ${BRAND.careTeam} oder die Polizei (117) rufen.`,
     delegation: 'FIXED',
   },
   {
@@ -179,7 +180,7 @@ export const ORG_RULE_CATALOG: readonly OrgRuleSeed[] = [
     key: 'conflict_first_step',
     category: 'COMMUNICATION',
     title: 'Konflikte früh und direkt ansprechen',
-    body: 'Wer sich gestört fühlt, spricht es zuerst ruhig und direkt an — je früher, desto einfacher. Kommt ihr nicht weiter, hilft die Betreuung bei der Vermittlung. Niemand muss einen Konflikt allein lösen, und niemand hat Nachteile, weil er oder sie Hilfe holt.',
+    body: `Wer sich gestört fühlt, spricht es zuerst ruhig und direkt an — je früher, desto einfacher. Kommt ihr nicht weiter, hilft die ${BRAND.careTeam} bei der Vermittlung. Niemand muss einen Konflikt allein lösen, und niemand hat Nachteile, weil er oder sie Hilfe holt.`,
     delegation: 'FIXED',
   },
   {
@@ -214,7 +215,7 @@ export const ORG_RULE_CATALOG: readonly OrgRuleSeed[] = [
     key: 'no_illegal_substances',
     category: 'SAFETY',
     title: 'Keine illegalen Substanzen',
-    body: 'Herstellung, Handel und Konsum illegaler Substanzen sind in der Unterkunft verboten. Wer Unterstützung bei einer Sucht möchte, kann sich vertraulich an die Betreuung wenden.',
+    body: `Herstellung, Handel und Konsum illegaler Substanzen sind in der Unterkunft verboten. Wer Unterstützung bei einer Sucht möchte, kann sich vertraulich an die ${BRAND.careTeam} wenden.`,
     delegation: 'FIXED',
   },
   {
@@ -228,7 +229,7 @@ export const ORG_RULE_CATALOG: readonly OrgRuleSeed[] = [
     key: 'damage_reporting',
     category: 'COMMUNICATION',
     title: 'Schäden und Defekte sofort melden',
-    body: 'Defekte, Wasserschäden, Ungeziefer und kaputte Geräte werden sofort gemeldet — über die App oder bei der Betreuung. Wer einen Schaden meldet, wird nicht dafür bestraft; wer einen Schaden verschweigt, haftet für Folgeschäden. Kleine Reparaturen wie der Austausch von Leuchtmitteln oder die einfache Reinigung von Abflüssen werden selbstständig ausgeführt. Grössere Reparaturen führt ausschliesslich die Immobilienverwaltung oder eine beauftragte Firma aus.',
+    body: `Defekte, Wasserschäden, Ungeziefer und kaputte Geräte werden sofort gemeldet — über die App oder bei der ${BRAND.careTeam}. Wer einen Schaden meldet, wird nicht dafür bestraft; wer einen Schaden verschweigt, haftet für Folgeschäden. Kleine Reparaturen wie der Austausch von Leuchtmitteln oder die einfache Reinigung von Abflüssen werden selbstständig ausgeführt. Grössere Reparaturen führt ausschliesslich die Immobilienverwaltung oder eine beauftragte Firma aus.`,
     delegation: 'FIXED',
   },
   {

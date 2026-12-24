@@ -1,13 +1,12 @@
 'use client'
 
-import { Brain, Users, Target, Scale, Layers, Beaker } from 'lucide-react'
+import { Brain, Users, Scale } from 'lucide-react'
 import { RESIDENT_DIMENSIONS } from '@/lib/config/resident-factors'
 import {
   FACTOR_COUNT,
   DIMENSION_COUNT,
   getFactorsByDimension,
   ProcessStep,
-  DimensionCard,
   ScoreLevel,
 } from './shared'
 import {
@@ -17,18 +16,15 @@ import {
 import { ALGORITHM_OVERVIEW_LABELS } from '@/lib/constants/labels'
 
 export function OverviewTab() {
-  const dimensionColors = ['purple', 'blue', 'green', 'orange'] as const
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* How it Works */}
       <section className="card">
-        <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Target className="w-5 h-5 text-brand-primary" />
+        <h2 className="mb-4 text-lg font-semibold text-ui-text">
           {ALGORITHM_OVERVIEW_LABELS.howItWorksTitle}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid gap-5 sm:grid-cols-3">
           <ProcessStep
             number={1}
             title={ALGORITHM_OVERVIEW_LABELS.processStep1Title}
@@ -52,8 +48,7 @@ export function OverviewTab() {
 
       {/* Scientific Methodology Summary */}
       <section className="card">
-        <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Beaker className="w-5 h-5 text-brand-primary" />
+        <h2 className="mb-4 text-lg font-semibold text-ui-text">
           {ALGORITHM_OVERVIEW_LABELS.scienceMethodTitle}
         </h2>
         <div className="text-ui-muted space-y-2">
@@ -64,66 +59,40 @@ export function OverviewTab() {
 
       {/* Dimensions with Visual Weight Bars */}
       <section className="card">
-        <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Layers className="w-5 h-5 text-brand-primary" />
+        <h2 className="mb-4 text-lg font-semibold text-ui-text">
           {ALGORITHM_OVERVIEW_LABELS.dimensionsSectionTitle(DIMENSION_COUNT)}
         </h2>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {RESIDENT_DIMENSIONS.map((dim, i) => {
-            const factors = getFactorsByDimension(dim.id)
-            return (
-              <DimensionCard
-                key={dim.id}
-                name={dim.label}
-                weight={Math.round(dim.weight * 100)}
-                color={dimensionColors[i % dimensionColors.length]}
-                description={dim.description}
-                factorCount={factors.length}
-              />
-            )
-          })}
-        </div>
-
-        {/* CSS-only weight visualization bars */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium text-ui-muted uppercase tracking-wide">
-            {ALGORITHM_OVERVIEW_LABELS.weightDistribution}
-          </h3>
-          {RESIDENT_DIMENSIONS.map((dim, i) => {
+        <ul className="space-y-4">
+          {RESIDENT_DIMENSIONS.map((dim) => {
             const pct = Math.round(dim.weight * 100)
-            const barColors = [
-              'bg-brand-secondary',
-              'bg-status-info',
-              'bg-status-success',
-              'bg-status-warning',
-            ]
             return (
-              <div key={dim.id} className="flex items-center gap-3">
-                <span className="text-sm text-ui-muted w-28 shrink-0">{dim.label}</span>
-                <div className="flex-1 h-5 bg-ui-subtle rounded-sm overflow-hidden">
-                  <div
-                    className={`h-full rounded-sm ${barColors[i % barColors.length]}`}
-                    style={{ width: `${pct}%` }}
-                  />
+              <li key={dim.id}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium text-ui-text">{dim.label}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-ui-text">{pct}%</span>
                 </div>
-                <span className="text-sm font-semibold text-ui-muted w-10 text-right">{pct}%</span>
-              </div>
+                <div className="meter mt-1.5" aria-hidden="true">
+                  <div className="meter-fill bg-action" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-1.5 text-sm text-ui-muted">
+                  {dim.description} ({getFactorsByDimension(dim.id).length} Faktoren)
+                </p>
+              </li>
             )
           })}
-        </div>
+        </ul>
       </section>
 
       {/* Score Scale */}
       <section className="card">
-        <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Scale className="w-5 h-5 text-brand-primary" />
+        <h2 className="mb-4 text-lg font-semibold text-ui-text">
           {ALGORITHM_OVERVIEW_LABELS.scoreInterpTitle}
         </h2>
 
         <p className="text-ui-muted mb-6">{ALGORITHM_OVERVIEW_LABELS.scoreInterpDesc}</p>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <ScoreLevel
             score="80-100"
             label={COMPATIBILITY_SCORE_LABELS.excellent}

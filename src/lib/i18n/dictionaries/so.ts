@@ -50,11 +50,6 @@ export const so: Dictionary = {
   'reports.subtitle': 'Wax kasta oo aad soo sheegtay — iyo waxa kooxdu ka tidhi.',
   'reports.showAll': 'Muuji dhammaan warbixinnada',
   'reports.empty': 'Weli waxba ma aadan soo sheegin.',
-  'reports.new': 'Warbixin cusub',
-  'reports.open': 'Furan',
-  'reports.done': 'La xalliyay',
-  'reports.pending': 'Kooxdu waxay eegayaan warbixintan.',
-  'reports.answer': 'Jawaabta kooxda',
   'reports.viewYours': 'Eeg warbixinnadaada',
 
   'messages.title': 'Farriimaha',

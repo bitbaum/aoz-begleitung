@@ -6,14 +6,9 @@ import { BRAND } from '@/lib/config/brand'
 export const APP_LABELS = {
   name: BRAND.productName,
   tagline: BRAND.tagline,
-  fullTitle: `${BRAND.productName} - ${BRAND.tagline}`,
   metaTitle: `${BRAND.productName} - ${BRAND.tagline}`,
   metaDescription: BRAND.metaDescription,
-  // Layout navigation section headers and utility links
-  navSection: 'Navigation',
-  systemSection: 'System',
   algorithm: 'Algorithmus',
-  statistics: 'Statistiken',
   help: 'Hilfe',
 } as const
 
@@ -26,34 +21,28 @@ export const APP_LABELS = {
  * makes the compiler reject unknown keys instead.
  */
 export const PAGE_TITLES = {
-  dashboard: 'Eingang',
-  residents: 'Klient*innen',
+  residents: BRAND.clientTermPlural,
   housing: 'Unterkünfte',
   newHousing: 'Neue Unterkunft',
   incidents: 'Vorfälle',
   matching: 'Matching',
   placements: 'Platzierungen',
   analytics: 'Auswertung',
-  settings: 'Einstellungen',
   chores: 'Haushaltsaufgaben',
   transferRequests: 'Verlegungsanfragen',
 } as const
 
 export const EMPTY_STATE_LABELS = {
-  noResidents: 'Keine Klient*innen erfasst',
+  noResidents: `Keine ${BRAND.clientTermPlural} erfasst`,
   noHousing: 'Keine Unterkünfte erfasst',
-  noPlacements: 'Keine Platzierungen vorhanden',
   noIncidents: 'Keine Vorfälle dokumentiert',
-  noMaintenance: 'Keine Wartungsanfragen',
-  noCheckIns: 'Noch keine Check-ins erfasst',
   noMatches: 'Keine passenden Ergebnisse',
-  noData: 'Keine Daten verfügbar',
   // Matching page
-  noResidentsAtAll: 'Keine Klient*innen vorhanden',
-  allResidentsPlaced: 'Alle Klient*innen sind platziert',
+  noResidentsAtAll: `Keine ${BRAND.clientTermPlural} vorhanden`,
+  allResidentsPlaced: `Alle ${BRAND.clientTermPlural} sind platziert`,
   noAvailableUnits: 'Keine verfügbaren Unterkünfte',
   noHousingArchived: 'Keine archivierten Unterkünfte',
-  createResident: 'Neue*n Klient*in erfassen',
+  createResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   createHousing: 'Neue Unterkunft erfassen',
   createHousingFirst: 'Erste Unterkunft erstellen',
   algorithmLink: 'Wie funktioniert der Algorithmus?',
@@ -84,12 +73,8 @@ export const FORM_LABELS: Record<string, string> = {
 }
 
 export const ACTION_LABELS: Record<string, string> = {
-  newResident: 'Neue*r Klient*in',
   newHousing: 'Neue Unterkunft',
   newIncident: 'Neuer Vorfall',
   newPlacement: 'Neue Platzierung',
-  placeResident: 'Klient*in platzieren',
-  resolveIncident: 'Vorfall lösen',
-  endPlacement: 'Platzierung beenden',
-  transferResident: 'Klient*in verlegen',
+  placeResident: `${BRAND.clientTerm} platzieren`,
 }

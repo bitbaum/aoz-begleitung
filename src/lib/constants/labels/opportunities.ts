@@ -5,6 +5,7 @@
  * only, so a status never gets a second wording here.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { OPPORTUNITY_AREA_NAME } from '@/lib/config/opportunities'
 import type { IntegrationBoardId } from '@/lib/config/integration-boards'
 import { sinceDaysPhrase } from './helpers'
@@ -36,14 +37,13 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   awaitingAnswer: 'Wartet auf Antwort',
   // A STAFF proposal and the client's answer to it. The opposite direction to
   // awaitingAnswer: here the next move is the CLIENT's.
-  proposalPending: 'Vorgeschlagen · Antwort der Klient*in offen',
-  proposalAccepted: 'Klient*in ist interessiert',
-  proposalDeclined: 'Von der Klient*in abgelehnt',
+  proposalPending: `Vorgeschlagen · Antwort der ${BRAND.clientTerm} offen`,
+  proposalAccepted: `${BRAND.clientTerm} ist interessiert`,
+  proposalDeclined: `Von der ${BRAND.clientTerm} abgelehnt`,
   awaitingSince: sinceDaysPhrase,
   awaitingHint:
     'Diese Person hat sich selbst gemeldet. Bis jemand antwortet, gilt das nicht als Arbeitsmarktkontakt — und die Meldung bleibt in der Aufgabenliste.',
   selfReported: 'Selbst gemeldet',
-  filterAwaiting: 'Nur unbeantwortete',
 
   // A client's own threads, on their dossier
   residentThreadsTitle: 'Einsätze & Bewerbungen',
@@ -77,8 +77,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   apply: 'Anwenden',
 
   emptyTitle: 'Noch keine Einsatzplätze erfasst.',
-  emptyBody:
-    'Tragen Sie den ersten Platz ein — eine Organisation, ein Ort, ein paar Stunden pro Woche. Danach können Sie Klient*innen zuordnen und sehen, wo alle stehen.',
+  emptyBody: `Tragen Sie den ersten Platz ein — eine Organisation, ein Ort, ein paar Stunden pro Woche. Danach können Sie ${BRAND.clientTermPlural} zuordnen und sehen, wo alle stehen.`,
   emptyAction: 'Ersten Einsatzplatz erfassen',
   noResults: 'Keine passenden Einsatzplätze.',
 
@@ -133,9 +132,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   applicantsEmpty: 'Noch niemand zugeordnet.',
   applicantNote: 'Notiz',
   applicantNotePlaceholder: 'Kurz: was ist der nächste Schritt?',
-  advanceTo: 'Weiter zu',
   decline: 'Absagen',
-  changeStage: 'Stand ändern',
   stageChanged: 'Zuletzt geändert',
   supportedBy: 'Begleitet von',
   supportedByNobody: 'Niemand zugewiesen',
@@ -176,11 +173,9 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   reviewEmptyFiltered: 'Auf diesem Einsatzplatz gibt es noch keine Bewerbungen.',
   reviewSince: sinceDaysPhrase,
   reviewClaim: 'Übernehmen',
-  reviewClosedHint: 'Abgeschlossene Bewerbungen',
   reviewOpenListing: 'Alle Bewerbungen auf diesem Platz',
   evidenceCreated: 'Nachweis erstellt',
   evidenceHint: 'Beim Start entsteht automatisch ein Eintrag in «Lernen & Beruf».',
-  openResident: 'Zum Dossier',
 
   // The assistant bar. Its defaults describe an intake interview, which on
   // this form told a coach to "describe the Aufnahmegespräch" above a box for

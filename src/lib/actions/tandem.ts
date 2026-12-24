@@ -1,5 +1,6 @@
 'use server'
 
+import { BRAND } from '@/lib/config/brand'
 import { and, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
@@ -499,7 +500,7 @@ export async function createTandemRequest(
     action: 'CREATE',
     entity: 'TANDEM_REQUEST',
     entityId: created.id,
-    reason: 'Von der Klient*in selbst erfasst',
+    reason: `Von der ${BRAND.clientTerm} selbst erfasst`,
   })
   revalidateAll()
   return { ok: true }

@@ -33,7 +33,6 @@ export interface ClientFilterViewInput {
   q: string
   searchPlaceholder: string
   /** `{ layout: 'list' }` or `{}` — carried, never a filter. */
-  layoutExtra: Record<string, string>
   /** Row count per `stand` value, for the chips. */
   standCounts: Record<string, number>
   /** The page's own encoder: a state (+ extra params) as a /residents URL. */
@@ -41,7 +40,7 @@ export interface ClientFilterViewInput {
 }
 
 export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView {
-  const { filters, defaults, optionSources, q, layoutExtra, hrefFor } = input
+  const { filters, defaults, optionSources, q, hrefFor } = input
   const values = filters as Record<string, unknown>
   const defaultValues = defaults as Record<string, unknown>
   const standDef = clientFilter('stand')
@@ -59,7 +58,6 @@ export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView
       href: hrefFor(
         { ...filters, stand: option.value as typeof filters.stand },
         {
-          ...layoutExtra,
           q,
         },
       ),
@@ -68,7 +66,7 @@ export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView
 
   const active: ActiveFilterView[] = []
   if (q) {
-    active.push({ key: 'q', label: `Suche: «${q}»`, removeHref: hrefFor(filters, layoutExtra) })
+    active.push({ key: 'q', label: `Suche: «${q}»`, removeHref: hrefFor(filters) })
   }
 
   const controls: FilterFacetView[] = clientFiltersFor('bar').map((def) => {
@@ -93,7 +91,6 @@ export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView
             ? (options[0]?.label ?? def.label)
             : `${def.label}: ${labels.join(', ')}`,
         removeHref: hrefFor({ ...filters, [def.id]: defaultValues[def.id] } as ClientFilterState, {
-          ...layoutExtra,
           q,
         }),
       })
@@ -130,7 +127,6 @@ export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView
   const hidden: [string, string][] = []
   const standParam = encodeClientFilters({ stand: filters.stand }, defaults).get(standDef.param)
   if (standParam) hidden.push([standDef.param, standParam])
-  for (const [key, value] of Object.entries(layoutExtra)) if (value) hidden.push([key, value])
 
   return {
     action: '/residents',
@@ -140,7 +136,7 @@ export function clientFilterBarView(input: ClientFilterViewInput): FilterBarView
     active,
     clearHref:
       active.length > 0
-        ? hrefFor({ ...defaults, stand: filters.stand } as ClientFilterState, layoutExtra)
+        ? hrefFor({ ...defaults, stand: filters.stand } as ClientFilterState)
         : null,
   }
 }

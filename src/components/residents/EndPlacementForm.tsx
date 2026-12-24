@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { endPlacement } from '@/lib/actions'
 import { SubmitButton } from '@/components/ui'
 import {
@@ -96,7 +97,7 @@ export function EndPlacementForm({
       {selectedEndReason === 'CONFLICT' && (
         <div className="p-4 bg-status-warning/10 rounded-lg border border-status-warning/25 space-y-4">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-status-warning text-lg">📊</span>
+            <Glyph name="chart" className="h-5 w-5 text-status-warning" />
             <h5 className="font-medium text-status-warning-text">
               {PLACEMENT_ACTIONS_LABELS.conflictAnalysisTitle}
             </h5>

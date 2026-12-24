@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic'
 export default async function MyInspectionsPage() {
   const user = await requirePermission('inspections:assigned')
   const rows = await listAssignedInspections(user, user.id)
-  const open = rows.filter((row) => row.status === 'SCHEDULED')
+  // The query is newest first, right for what is done; the next visit leads the open ones.
+  const open = rows.filter((row) => row.status === 'SCHEDULED').reverse()
   const done = rows.filter((row) => row.status === 'DONE')
 
   return (
@@ -26,13 +27,13 @@ export default async function MyInspectionsPage() {
             <h2 id="mine-open" className="text-lg font-semibold text-ui-text">
               {L.queueScheduled}
             </h2>
-            <InspectionList rows={open} showInspector={false} />
+            <InspectionList rows={open} showInspector={false} showStatus={false} />
           </section>
           <section aria-labelledby="mine-done" className="space-y-3">
             <h2 id="mine-done" className="text-lg font-semibold text-ui-text">
               {L.queueDone}
             </h2>
-            <InspectionList rows={done} showInspector={false} />
+            <InspectionList rows={done} showInspector={false} showStatus={false} />
           </section>
         </>
       )}

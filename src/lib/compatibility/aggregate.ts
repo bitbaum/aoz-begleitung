@@ -23,6 +23,7 @@ import { APARTMENT_THRESHOLDS } from '@/lib/config/apartment-thresholds'
 import { FIT_SCORE_CONFIG } from '@/lib/config/thresholds'
 import {
   SLEEP_SCHEDULE_LABELS,
+  LANGUAGE_LABELS,
   SMOKING_STATUS_LABELS,
   SOCIAL_STYLE_LABELS,
   getLabel,
@@ -379,7 +380,9 @@ export function calculateApartmentFit(
       apartmentProfile.commonLanguages.includes(lang),
     )
     if (sharedLanguages.length > 0) {
-      strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
+      strengths.push(
+        `Gemeinsame Sprache: ${sharedLanguages.map((code) => getLabel(LANGUAGE_LABELS, code)).join(', ')}`,
+      )
     } else {
       warnings.push('Keine gemeinsame Sprache mit Mehrheit')
     }

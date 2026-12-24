@@ -102,7 +102,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
                   work-permit gate; a refusal returns here as `?error=`. */}
               {opportunity.status === 'DRAFT' ? (
                 <form action={publishOpportunityFromDetail.bind(null, id)}>
-                  <button type="submit" className="btn-secondary">
+                  <button type="submit" className="btn-primary">
                     {L.publish}
                   </button>
                 </form>
@@ -155,7 +155,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
               <dd className="mt-1 text-sm">
                 <Link
                   href={`/directory?q=${encodeURIComponent(opportunity.directoryEntry.name)}#entry-${opportunity.directoryEntry.id}`}
-                  className="text-brand-primary hover:underline"
+                  className="text-action hover:underline"
                 >
                   {opportunity.directoryEntry.name}
                   {opportunity.directoryEntry.town ? ` · ${opportunity.directoryEntry.town}` : ''}
@@ -231,7 +231,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
             opportunity.applications.length > 0 ? (
               <Link
                 href={`${APPLICATIONS_REVIEW_PATH}?board=overview&listing=${id}`}
-                className="inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
               >
                 {L.reviewOpenListing}
               </Link>

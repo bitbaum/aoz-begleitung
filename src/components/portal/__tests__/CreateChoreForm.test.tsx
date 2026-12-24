@@ -55,7 +55,7 @@ describe('CreateChoreForm', () => {
     render(<CreateChoreForm />)
     expect(screen.getByText('Vorlage verwenden')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Badezimmer putzen/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Abfall rausbringen/ })).toBeInTheDocument()
   })
 
   it('renders category and priority selects', () => {
@@ -70,7 +70,7 @@ describe('CreateChoreForm', () => {
 
   it('fills in title and instructions when a template is applied', () => {
     render(<CreateChoreForm />)
-    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Abfall rausbringen/ }))
 
     expect(screen.getByLabelText(/Titel/)).toHaveValue('Abfall rausbringen')
     expect(screen.getByLabelText(/Anleitung/)).toHaveValue('Der Container steht hinter dem Haus.')
@@ -82,7 +82,7 @@ describe('CreateChoreForm', () => {
         <CreateChoreForm />
       </LocaleProvider>,
     )
-    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Çöpü çıkarmak/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Çöpü çıkarmak/ }))
 
     expect(screen.getByLabelText(/Başlık/)).toHaveValue('Çöpü çıkarmak')
     expect(screen.queryByText(/Vorlage verwenden|Aufgabe erstellen/)).not.toBeInTheDocument()
@@ -110,7 +110,7 @@ describe('CreateChoreForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /Badezimmer putzen/i }))
     expect(screen.getByLabelText(/Titel/)).toHaveValue('Badezimmer putzen')
 
-    fireEvent.click(screen.getByRole('button', { name: /♻️\s*Abfall rausbringen/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Abfall rausbringen/ }))
     expect(screen.getByLabelText(/Titel/)).toHaveValue('Abfall rausbringen')
   })
 

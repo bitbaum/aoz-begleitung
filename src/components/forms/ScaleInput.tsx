@@ -24,7 +24,6 @@ export function ScaleInput({
   onChange,
 }: ScaleInputProps) {
   const levels = Array.from({ length: max - min + 1 }, (_, i) => min + i)
-  const currentValue = value ?? defaultValue
 
   const descriptionId = minLabel || maxLabel ? `${name}-scale-desc` : undefined
 
@@ -48,7 +47,7 @@ export function ScaleInput({
               className="sr-only peer"
               aria-label={`${level} von ${max}`}
             />
-            <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors font-medium min-h-[44px] flex items-center justify-center">
+            <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors font-medium min-h-[44px] flex items-center justify-center">
               {level}
             </div>
           </label>

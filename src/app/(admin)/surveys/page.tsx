@@ -22,7 +22,7 @@ export default async function SurveysPage() {
   const surveys = await listSurveys(viewer)
 
   const newButton = canWrite ? (
-    <ButtonLink href="/surveys/new" variant="secondary">
+    <ButtonLink href="/surveys/new" variant="primary">
       {L.newSurvey}
     </ButtonLink>
   ) : undefined

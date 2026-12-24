@@ -1,7 +1,7 @@
 /**
  * Tests for small UI primitive components:
  * Tabs, TabButton, StaticTabs, TabLink, TabPanel,
- * CollapsibleSection, ToastContainer/showToast, SubmitButton
+ * ToastContainer/showToast, SubmitButton
  */
 import '@testing-library/jest-dom/vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
@@ -33,7 +33,6 @@ vi.mock('@/lib/constants', async () => ({
 
 // --- Component imports (after mocks) ---
 import { Tabs, TabButton, StaticTabs, TabLink, TabLinkGroup, TabPanel } from '../Tabs'
-import { CollapsibleSection } from '../CollapsibleSection'
 import { ToastContainer, showToast } from '../Toast'
 import { SubmitButton } from '../SubmitButton'
 
@@ -201,82 +200,6 @@ describe('TabPanel', () => {
 // =============================================================================
 // CollapsibleSection
 // =============================================================================
-
-describe('CollapsibleSection', () => {
-  it('renders the title', () => {
-    render(
-      <CollapsibleSection title="Mein Abschnitt">
-        <p>Inhalt</p>
-      </CollapsibleSection>,
-    )
-    expect(screen.getByText('Mein Abschnitt')).toBeInTheDocument()
-  })
-
-  it('shows content by default (defaultOpen=true)', () => {
-    render(
-      <CollapsibleSection title="Test">
-        <p>Sichtbar</p>
-      </CollapsibleSection>,
-    )
-    expect(screen.getByText('Sichtbar')).toBeInTheDocument()
-  })
-
-  it('hides content when defaultOpen=false', () => {
-    render(
-      <CollapsibleSection title="Test" defaultOpen={false}>
-        <p>Versteckt</p>
-      </CollapsibleSection>,
-    )
-    expect(screen.queryByText('Versteckt')).not.toBeInTheDocument()
-  })
-
-  it('toggle button has aria-expanded=true when open', () => {
-    render(
-      <CollapsibleSection title="Test">
-        <p>X</p>
-      </CollapsibleSection>,
-    )
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it('toggle button has aria-expanded=false when closed', () => {
-    render(
-      <CollapsibleSection title="Test" defaultOpen={false}>
-        <p>X</p>
-      </CollapsibleSection>,
-    )
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
-  })
-
-  it('clicking toggle closes open section', () => {
-    render(
-      <CollapsibleSection title="Test">
-        <p>Inhalt</p>
-      </CollapsibleSection>,
-    )
-    fireEvent.click(screen.getByRole('button'))
-    expect(screen.queryByText('Inhalt')).not.toBeInTheDocument()
-  })
-
-  it('clicking toggle opens closed section', () => {
-    render(
-      <CollapsibleSection title="Test" defaultOpen={false}>
-        <p>Inhalt</p>
-      </CollapsibleSection>,
-    )
-    fireEvent.click(screen.getByRole('button'))
-    expect(screen.getByText('Inhalt')).toBeInTheDocument()
-  })
-
-  it('content div id is derived from title', () => {
-    const { container } = render(
-      <CollapsibleSection title="Mein Abschnitt">
-        <p>X</p>
-      </CollapsibleSection>,
-    )
-    expect(container.querySelector('#section-mein-abschnitt')).toBeInTheDocument()
-  })
-})
 
 // =============================================================================
 // ToastContainer + showToast

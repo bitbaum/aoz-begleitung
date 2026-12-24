@@ -11,6 +11,7 @@
  * Everything else (forms, labels, matching) auto-generates from this config.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { HousingFactorDef, FormSectionConfig } from './types'
 
 // =============================================================================
@@ -119,7 +120,7 @@ export const HOUSING_FACTORS: Record<string, HousingFactorDef> = {
     id: 'privateRooms',
     type: 'scale',
     label: 'Einzelzimmer',
-    description: 'Für Klient*innen, die Einzelzimmer benötigen',
+    description: `Für ${BRAND.clientTermPlural}, die Einzelzimmer benötigen`,
     formSection: 'capacity',
     formOrder: 4,
     min: 0,
@@ -151,7 +152,7 @@ export const HOUSING_FACTORS: Record<string, HousingFactorDef> = {
     id: 'privateBathrooms',
     type: 'scale',
     label: 'Private Bäder',
-    description: 'Für Klient*innen, die geteiltes Bad nicht können',
+    description: `Für ${BRAND.clientTermPlural}, die geteiltes Bad nicht können`,
     formSection: 'facilities',
     formOrder: 2,
     min: 0,
@@ -178,7 +179,7 @@ export const HOUSING_FACTORS: Record<string, HousingFactorDef> = {
     id: 'privateKitchen',
     type: 'boolean',
     label: 'Private Küche',
-    description: 'Für Klient*innen mit speziellen Ernährungsbedürfnissen',
+    description: `Für ${BRAND.clientTermPlural} mit speziellen Ernährungsbedürfnissen`,
     formSection: 'facilities',
     formOrder: 4,
     default: false,
@@ -194,7 +195,7 @@ export const HOUSING_FACTORS: Record<string, HousingFactorDef> = {
     id: 'groundFloor',
     type: 'boolean',
     label: 'Erdgeschoss',
-    description: 'Für Klient*innen, die keine Treppen steigen können',
+    description: `Für ${BRAND.clientTermPlural}, die keine Treppen steigen können`,
     formSection: 'accessibility',
     formOrder: 1,
     default: false,
@@ -272,7 +273,7 @@ export const HOUSING_FACTORS: Record<string, HousingFactorDef> = {
     id: 'nearHealthServices',
     type: 'boolean',
     label: 'Gesundheitsdienste in der Nähe',
-    description: 'Wichtig für Klient*innen mit Unterstützungsbedarf',
+    description: `Wichtig für ${BRAND.clientTermPlural} mit Unterstützungsbedarf`,
     formSection: 'location',
     formOrder: 2,
     default: false,

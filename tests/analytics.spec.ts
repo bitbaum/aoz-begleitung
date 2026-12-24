@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { CHORE_LABELS } from '../src/lib/config/household-tasks'
+import { MISSION_KPI_LABELS } from '../src/lib/constants/labels'
 import { findAdminNavLink } from './helpers'
 
 // storageState from playwright.config handles staff auth
@@ -16,8 +18,7 @@ test.describe('Analytics page (/analytics)', () => {
   test('shows Mission KPI section', async ({ page }) => {
     await page.goto('/analytics')
 
-    // MissionKPISection renders a heading about mission/Kern-KPIs
-    await expect(page.getByRole('heading', { name: /Missions-KPIs/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: MISSION_KPI_LABELS.sectionTitle })).toBeVisible({
       timeout: 15_000,
     })
   })
@@ -133,6 +134,7 @@ test.describe('Admin chores (/chores)', () => {
     await page.goto('/chores')
 
     // Seed has tasks in ZH-001, ZH-002 etc — at least one ZH-xxx unit visible
+    await page.getByText(CHORE_LABELS.admin.perUnitTitle).click()
     await expect(
       page
         .locator('main')
@@ -145,8 +147,7 @@ test.describe('Admin chores (/chores)', () => {
   test('unit codes link to housing detail page', async ({ page }) => {
     await page.goto('/chores')
 
-    // :visible — the unit table is duplicated as a md:hidden card list, so an
-    // unfiltered .first() resolves to the hidden mobile copy.
+    await page.getByText(CHORE_LABELS.admin.perUnitTitle).click()
     const unitLink = page.locator('main a[href^="/housing/"]:visible').first()
     await expect(unitLink).toBeVisible({ timeout: 15_000 })
     const href = await unitLink.getAttribute('href')

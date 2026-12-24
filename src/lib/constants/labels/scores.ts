@@ -65,12 +65,6 @@ export const SCORE_LEVEL_ACTION_LABELS: Record<string, string> = {
   critical: 'Blockiert',
 }
 
-export const TREND_LABELS: Record<string, string> = {
-  good: 'Positiv',
-  warning: 'Warnung',
-  neutral: 'Neutral',
-}
-
 export const COMPATIBILITY_DIMENSION_LABELS: Record<
   string,
   { label: string; description: string }

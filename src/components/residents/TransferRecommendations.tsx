@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { getScoreLevel, DISPLAY_LIMITS, type ScoreLevel } from '@/lib/config/thresholds'
@@ -11,7 +12,7 @@ import {
   TRANSFER_RECOMMENDATIONS_LABELS,
   PLACEMENT_ACTIONS_LABELS,
 } from '@/lib/constants'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentName } from '@/lib/utils/resident-name'
 
 // =============================================================================
 // TYPES - What data do we need to make an informed transfer decision?
@@ -127,7 +128,7 @@ export function TransferRecommendations({
               key={unit.id}
               className={`rounded-lg border-2 transition-all ${
                 isSelected
-                  ? 'border-brand-primary bg-brand-primary/8 ring-2 ring-brand-primary/20'
+                  ? 'border-action bg-action/8 ring-2 ring-action/20'
                   : `border-ui-border hover:border-ui-border-strong ${SCORE_CARD_BG[level]}`
               }`}
             >
@@ -167,7 +168,7 @@ export function TransferRecommendations({
                         </p>
                       ) : (
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className="text-xs text-ui-muted">Klient*in:</span>
+                          <span className="text-xs text-ui-muted">{BRAND.clientTerm}:</span>
                           {unit.residents
                             .slice(0, DISPLAY_LIMITS.dashboardItems)
                             .map((resident, i) => (

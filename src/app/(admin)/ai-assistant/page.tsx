@@ -11,16 +11,14 @@ export default async function AIAssistantPage() {
   await requirePermission('ai:assist')
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="mb-6">
+      <div className="mb-3">
         <PageHeader
           title="KI-Assistent"
           description={AI_ASSISTANT_LABELS.subtitle}
           actions={<AiBadge />}
         />
       </div>
-      <div className="card">
-        <AIChatInterface />
-      </div>
+      <AIChatInterface />
     </div>
   )
 }

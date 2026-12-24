@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { useState } from 'react'
+import { BottomSheet } from '@/components/layout/BottomSheet'
+import { TabIcon } from '@/components/layout/TabIcon'
 import {
   NAV_ICONS,
   navBadgeCount,
@@ -27,37 +28,12 @@ export function PortalTabBar({
   badges?: PortalNavBadges
   placed?: boolean
 }) {
-  const [moreOpen, setMoreOpen] = useState(false)
   const t = useT()
+  // The sheet belongs to the page it was opened on: arriving anywhere closes it.
   const pathname = usePathname()
-  const openButtonRef = useRef<HTMLButtonElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!moreOpen) return
-    closeButtonRef.current?.focus()
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setMoreOpen(false)
-        openButtonRef.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [moreOpen])
-
-  useEffect(() => {
-    setMoreOpen(false)
-  }, [pathname])
-
-  const close = () => {
-    setMoreOpen(false)
-    openButtonRef.current?.focus()
-  }
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const moreOpen = openOn === pathname
+  const close = () => setOpenOn(null)
 
   const tabItems = portalTabItems({ placed })
   const MoreIcon = NAV_ICONS.more
@@ -71,33 +47,15 @@ export function PortalTabBar({
 
   return (
     <>
-      {moreOpen && <div className="scrim z-40 lg:hidden" onClick={close} aria-hidden="true" />}
-
-      <div
+      <BottomSheet
         id="portal-more-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('nav.moreTitle')}
-        hidden={!moreOpen}
-        className="fixed inset-x-0 bottom-0 z-50 lg:hidden max-h-[85vh] overflow-y-auto
-                   rounded-t-xl border-t border-ui-border bg-ui-surface"
+        open={moreOpen}
+        onClose={close}
+        title={t('nav.moreTitle')}
+        closeLabel={t('nav.closeMore')}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-ui-border">
-          <p className="eyebrow">{t('nav.moreTitle')}</p>
-          <button
-            ref={closeButtonRef}
-            onClick={close}
-            className="btn-icon -me-2"
-            aria-label={t('nav.closeMore')}
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="px-3 py-3">
-          <PortalNavAccordion pathname={pathname} badges={badges} placed={placed} />
-        </div>
-      </div>
+        <PortalNavAccordion pathname={pathname} badges={badges} placed={placed} />
+      </BottomSheet>
 
       <nav className="tab-bar lg:hidden" aria-label={t('nav.mainNavigation')}>
         {tabItems.map((item) => {
@@ -110,34 +68,20 @@ export function PortalTabBar({
               className={active ? 'tab-item-active' : 'tab-item'}
               aria-current={active ? 'page' : undefined}
             >
-              <span className="relative inline-flex">
-                <Icon className="w-5 h-5" aria-hidden="true" />
-                {navBadgeCount(item, badges) > 0 && (
-                  <span className="absolute -right-2 -top-2 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-status-warning px-1 text-[10px] font-semibold text-status-warning-text">
-                    {navBadgeCount(item, badges)}
-                  </span>
-                )}
-              </span>
-              <span>{t(portalTabMessageKey(item))}</span>
+              <TabIcon Icon={Icon} count={navBadgeCount(item, badges)} />
+              <span className="max-w-full truncate">{t(portalTabMessageKey(item))}</span>
             </Link>
           )
         })}
 
         <button
-          ref={openButtonRef}
-          onClick={() => setMoreOpen((open) => !open)}
+          type="button"
+          onClick={() => setOpenOn(moreOpen ? null : pathname)}
           className={moreActive ? 'tab-item-active' : 'tab-item'}
           aria-expanded={moreOpen}
           aria-controls="portal-more-sheet"
         >
-          <span className="relative inline-flex">
-            <MoreIcon className="w-5 h-5" aria-hidden="true" />
-            {moreCount > 0 && (
-              <span className="absolute -right-2 -top-2 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-status-warning px-1 text-[10px] font-semibold text-status-warning-text">
-                {moreCount}
-              </span>
-            )}
-          </span>
+          <TabIcon Icon={MoreIcon} count={moreCount} />
           <span>{t('nav.more')}</span>
         </button>
       </nav>

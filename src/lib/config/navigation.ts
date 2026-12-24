@@ -37,13 +37,8 @@ import {
   ListChecks,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { BRAND, type BrandFeatures } from '@/lib/config/brand'
-import {
-  hasPermission,
-  type StaffCapabilities,
-  type StaffPermission,
-  type StaffRole,
-} from '@/lib/auth/role-policy'
+import { BRAND, isAvailable, type BrandFeatures } from '@/lib/config/brand'
+import { hasPermission, type StaffCapabilities, type StaffPermission } from '@/lib/auth/role-policy'
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
   home: Home,
@@ -92,11 +87,8 @@ export interface NavItem {
  * clutter the header row on wide screens.
  */
 export const SYSTEM_LINKS: NavItem[] = [
-  { href: '/settings', icon: 'settings', label: 'Einstellungen', permission: 'users:manage' },
-  // The audit trail. 120 sites wrote to it and nothing read it, so it had no
-  // entry point at all — including the impersonation records, whose whole
-  // safeguard is that somebody can review them.
-  { href: '/audit', icon: 'clipboard', label: 'Protokoll', permission: 'users:manage' },
+  // The back office: team, figures, presentations, the audit trail.
+  { href: '/manage', icon: 'settings', label: 'Verwaltung', permission: 'office:read' },
   // Complaints about the organisation. A system link, not a mission area: it is
   // deliberately outside the care groups, because the care team cannot see it.
   { href: '/complaints', icon: 'alert', label: 'Beschwerden', permission: 'complaints:read' },
@@ -116,7 +108,10 @@ export const SYSTEM_LINKS: NavItem[] = [
 ]
 
 export function visibleSystemLinks(viewer: StaffCapabilities): NavItem[] {
-  return SYSTEM_LINKS.filter((item) => !item.permission || hasPermission(viewer, item.permission))
+  return SYSTEM_LINKS.filter(
+    (item) =>
+      isAvailable(item.href) && (!item.permission || hasPermission(viewer, item.permission)),
+  )
 }
 
 /**
@@ -207,21 +202,21 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
     // Everything that is about the PERSON. "Lernen & Beruf" lives here, not
     // with the listings: it is a record of what people have done — progress
     // per person — and a coach opens it to ask about people, not about places.
-    label: 'Klient*innen',
+    label: BRAND.clientTermPlural,
     items: [
       // "Alle …", not "Klient*innen" again: an item whose label repeats its own
       // group reads as a broken menu, and gives the reader nothing to choose by.
       {
         href: '/residents',
         icon: 'users',
-        label: 'Alle Klient*innen',
+        label: `Alle ${BRAND.clientTermPlural}`,
         desc: 'Übersicht & Dossiers',
         permission: 'residents:read',
       },
       {
         href: '/residents/new',
         icon: 'user-plus',
-        label: 'Neue*r Klient*in',
+        label: `Neue*r ${BRAND.clientTerm}`,
         desc: 'Person erfassen',
         permission: 'residents:write',
       },
@@ -246,7 +241,7 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         href: '/surveys',
         icon: 'survey',
         label: 'Umfragen',
-        desc: 'Anonyme Umfragen an Klient*innen',
+        desc: `Anonyme Umfragen an ${BRAND.clientTermPlural}`,
         permission: 'surveys:read',
       },
     ],
@@ -388,7 +383,7 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         href: '/marketplace',
         icon: 'shop',
         label: 'Marktplatz',
-        desc: 'Sachen & Hilfe unter Klient*innen',
+        desc: `Sachen & Hilfe unter ${BRAND.clientTermPlural}`,
         permission: 'marketplace:read',
       },
     ],
@@ -427,7 +422,59 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
   },
 ]
 
+/** A tab in the staff phone bar. */
+export interface StaffTabItem {
+  href: string
+  icon: string
+  /** One word: five tabs share 390px. */
+  shortLabel: string
+  activeFor?: readonly string[]
+  badge?: number | null
+}
+
+/**
+ * What a staff member's phone bar may hold, most needed first. The first four
+ * the person may open become the tabs, so a Jobcoach gets Einsatzplätze where
+ * Betreuung gets Wohnen, with no list per role to keep in step.
+ */
+const STAFF_TAB_PREFERENCE: ReadonlyArray<{ href: string; shortLabel: string }> = [
+  { href: INBOX_HREF, shortLabel: INBOX_LABEL },
+  { href: '/inspections/mine', shortLabel: 'Inspektionen' },
+  { href: '/residents', shortLabel: 'Menschen' },
+  { href: '/messages', shortLabel: 'Chat' },
+  { href: '/housing', shortLabel: 'Wohnen' },
+  { href: '/opportunities', shortLabel: 'Angebote' },
+  { href: '/maintenance', shortLabel: 'Wartung' },
+  { href: '/incidents', shortLabel: 'Vorfälle' },
+]
+const STAFF_TAB_COUNT = 4
+
+/** The phone tabs for a viewer whose groups were already filtered. */
+export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
+  const open = new Map(
+    groups
+      .flatMap((group): Array<Omit<StaffTabItem, 'shortLabel'>> =>
+        'items' in group ? group.items : [group],
+      )
+      .map((entry) => [entry.href, entry] as const),
+  )
+  return STAFF_TAB_PREFERENCE.flatMap(({ href, shortLabel }) => {
+    const entry = open.get(href)
+    if (!entry) return []
+    return [
+      {
+        href,
+        shortLabel,
+        icon: entry.icon,
+        activeFor: entry.activeFor,
+        badge: entry.badge,
+      },
+    ]
+  }).slice(0, STAFF_TAB_COUNT)
+}
+
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
+  if (!isAvailable(item.href)) return false
   if (item.permission && !hasPermission(viewer, item.permission)) return false
   if (item.feature && !BRAND.features[item.feature]) return false
   return true
@@ -516,8 +563,7 @@ export const PORTAL_NAV_GROUP_ORDER: readonly PortalNavGroup[] = [
 
 export interface PortalNavItem {
   href: string
-  /** Label is resolved at render time from PORTAL_LABELS.nav, not hard-coded
-   *  here, to keep the labels SSOT intact. The key indexes into that object. */
+  /** Names the `nav.<labelKey>` message; resolved in the reader's language. */
   labelKey:
     | 'overview'
     | 'messages'
@@ -703,6 +749,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
 export function visiblePortalNavItems(context: PortalNavContext = {}): PortalNavItem[] {
   return PORTAL_NAV_ITEMS.filter(
     (item) =>
+      isAvailable(item.href) &&
       (!item.requiresFeature || BRAND.features[item.requiresFeature]) &&
       !(item.onlyUnplaced && context.placed),
   )

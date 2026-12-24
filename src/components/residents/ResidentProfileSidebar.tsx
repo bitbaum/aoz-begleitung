@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident } from '@/lib/db'
 import {
   SLEEP_SCHEDULE_LABELS,
@@ -17,7 +18,7 @@ import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { getEligibleSpotTypes } from '@/lib/config/placement-spots'
 import { RESIDENT_FACTORS, UNKNOWN_FACTOR_LABEL } from '@/lib/config/resident-factors'
 import { DetailRow } from '@/components/ui/Card'
-import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
+import { FoldSection } from '@/components/ui/FoldSection'
 
 export interface ResidentProfileSidebarProps {
   resident: Pick<
@@ -53,7 +54,7 @@ function PreferenceItem({ label, value }: { label: string; value: boolean | null
   return (
     <div className="flex items-center gap-2 text-ui-muted">
       <span className={value ? 'text-status-success-text' : 'text-ui-muted'} aria-hidden="true">
-        {value === null ? '?' : value ? '✓' : '○'}
+        {value === null ? '?' : <Glyph name={value ? 'check' : 'circle'} />}
       </span>
       {label}
       {value === null && <span className="text-xs">({UNKNOWN_FACTOR_LABEL})</span>}
@@ -91,13 +92,11 @@ function ScaleRow({
 
 export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* CRITICAL: Housing Authorization - Most important info at top */}
       {/* A hairline card like every other one; only a documented entitlement
           gets the info tint, so the tint means something when it appears. */}
-      <div
-        className={`card ${resident.hasMedicalDocumentation ? 'border-status-info/40 bg-status-info/8' : ''}`}
-      >
+      <div className={`card ${resident.hasMedicalDocumentation ? 'bg-status-info/8' : ''}`}>
         <h2 className="text-lg font-semibold text-ui-text mb-4">
           {RESIDENT_PROFILE_SIDEBAR_LABELS.authCardTitle}
         </h2>
@@ -133,15 +132,8 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             <dd className="flex flex-wrap gap-1">
               {getEligibleSpotTypes(resident.hasMedicalDocumentation, resident.medicalDocType).map(
                 (type) => (
-                  <span
-                    key={type}
-                    className={`px-2 py-1 rounded text-xs font-medium ${
-                      type === 'BED'
-                        ? 'bg-ui-subtle text-ui-muted'
-                        : 'bg-status-info/15 text-status-info-text'
-                    }`}
-                  >
-                    {SPOT_TYPE_ICONS[type as keyof typeof SPOT_TYPE_ICONS]}{' '}
+                  <span key={type} className="chip chip-neutral">
+                    <Glyph name={SPOT_TYPE_ICONS[type as keyof typeof SPOT_TYPE_ICONS]} />{' '}
                     {type === 'BED'
                       ? RESIDENT_PROFILE_SIDEBAR_LABELS.spotTypeBed
                       : type === 'PRIVATE_ROOM'
@@ -156,7 +148,7 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
       </div>
 
       {/* Lifestyle & Daily Habits - Combined */}
-      <CollapsibleSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionLifestyle}>
+      <FoldSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionLifestyle}>
         <dl className="space-y-2 text-sm">
           <DetailRow
             label={RESIDENT_PROFILE_SIDEBAR_LABELS.fieldSleepSchedule}
@@ -186,32 +178,26 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             value={getLabel(SMOKING_STATUS_LABELS, resident.smokingStatus)}
           />
         </dl>
-      </CollapsibleSection>
+      </FoldSection>
 
       {/* Languages & Background */}
-      <CollapsibleSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionLanguages}>
+      <FoldSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionLanguages}>
         <dl className="space-y-3 text-sm">
           <div>
             <dt className="text-ui-muted mb-2">{RESIDENT_PROFILE_SIDEBAR_LABELS.fieldLanguages}</dt>
             <dd className="flex flex-wrap gap-1">
               {(resident.languages ?? []).map((lang) => (
-                <span
-                  key={lang}
-                  className="px-2 py-1 bg-brand-accent text-brand-secondary rounded text-xs font-medium"
-                >
+                <span key={lang} className="chip chip-neutral">
                   {getLabel(LANGUAGE_LABELS, lang)}
                 </span>
               ))}
             </dd>
           </div>
         </dl>
-      </CollapsibleSection>
+      </FoldSection>
 
       {/* Household & Independence */}
-      <CollapsibleSection
-        title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionHousehold}
-        defaultOpen={false}
-      >
+      <FoldSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionHousehold}>
         <dl className="space-y-2 text-sm">
           <ScaleRow
             label={RESIDENT_PROFILE_SIDEBAR_LABELS.fieldChores}
@@ -231,10 +217,10 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             value={getLabel(SUPPORT_LEVEL_LABELS, resident.supportLevel)}
           />
         </dl>
-      </CollapsibleSection>
+      </FoldSection>
 
       {/* Special Needs - Combined */}
-      <CollapsibleSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionNeeds} defaultOpen={false}>
+      <FoldSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionNeeds}>
         <div className="space-y-2 text-sm">
           <PreferenceItem
             label={RESIDENT_PROFILE_SIDEBAR_LABELS.fieldNightDisturbances}
@@ -257,7 +243,7 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
               <dt className="text-ui-muted mb-1">{RESIDENT_PROFILE_SIDEBAR_LABELS.fieldDiet}</dt>
               <dd className="flex flex-wrap gap-1">
                 {(resident.dietaryNeeds ?? []).map((diet) => (
-                  <span key={diet} className="px-2 py-0.5 bg-ui-subtle rounded text-xs">
+                  <span key={diet} className="chip chip-neutral">
                     {getLabel(DIET_LABELS, diet)}
                   </span>
                 ))}
@@ -265,13 +251,10 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             </div>
           )}
         </div>
-      </CollapsibleSection>
+      </FoldSection>
 
       {/* Sharing Preferences */}
-      <CollapsibleSection
-        title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionSharing}
-        defaultOpen={false}
-      >
+      <FoldSection title={RESIDENT_PROFILE_SIDEBAR_LABELS.sectionSharing}>
         <div className="space-y-2 text-sm">
           <PreferenceItem
             label={RESIDENT_PROFILE_SIDEBAR_LABELS.fieldSharedBathroom}
@@ -286,7 +269,7 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             value={resident.petTolerance}
           />
         </div>
-      </CollapsibleSection>
+      </FoldSection>
 
       {/* Notes */}
       {resident.notes && (

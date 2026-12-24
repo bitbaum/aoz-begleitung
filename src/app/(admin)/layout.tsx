@@ -6,10 +6,10 @@ import { UserMenu } from '@/components/layout/UserMenu'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
+import { APP_LABELS, ROLE_LABELS } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
-import { DemoBanner } from '@/components/simulation/DemoBanner'
-import { createTranslator } from '@/lib/i18n'
+import { PresenterBar } from '@/components/simulation/PresenterBar'
+import { presenterRoleOf } from '@/lib/simulation/presenter'
 import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
@@ -25,9 +25,6 @@ export const metadata: Metadata = {
     default: APP_LABELS.name,
   },
 }
-
-/** Staff chrome is German; the demo banner's words live in the dictionary block. */
-const demoT = createTranslator('de')
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
@@ -52,101 +49,66 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     demoEnabled: demoEnabled(),
   })
 
+  const userMenu = (placement: 'topbar' | 'rail') => (
+    <UserMenu
+      user={{ name: user.name, email: user.email, role: user.role }}
+      deskDescription={deskFor(user.role).description}
+      viewAccess={viewAccess}
+      systemLinks={systemLinks}
+      placement={placement}
+    />
+  )
+
   return (
     <>
       <AdminUrlFeedback />
-      {/* Before the skip link and before the header: if this session is
-          borrowed, that is the first thing on the page for a screen reader and
-          for an eye, because everything below it belongs to somebody else. */}
+      {/* First on the page, for a screen reader and for an eye: everything
+          below it belongs to somebody else. */}
       {user.impersonatorId && (
         <ImpersonationBanner
           viewingAsName={user.name}
           roleLabel={ROLE_LABELS[user.role] ?? user.role}
         />
       )}
-      {/* A /demo persona: simulated, and says so before anything else. */}
-      {user.isSimulated && (
-        <DemoBanner
-          text={demoT('demo.banner.staff').replace(
-            '«0»',
-            user.isSystemAdmin ? 'Admin' : (ROLE_LABELS[user.role] ?? user.role),
-          )}
-          endLabel={demoT('demo.end')}
-        />
-      )}
+      {user.isSimulated && <PresenterBar side="staff" role={presenterRoleOf(user)} />}
       <a href="#admin-main" className="skip-link">
         Zum Inhalt springen
       </a>
 
-      {/* The header carries IDENTITY, not destinations.
-          Navigation moved into AdminSidebar: 20 destinations across 5 groups
-          never fit a row, and the megamenu needed a scroll container, fade
-          cues and viewport-anchored panels to pretend otherwise. What is left
-          here is the brand, the theme switch and who you are signed in as —
-          three things, which is what a 56px row can actually hold. */}
-      <header className="chrome-bar sticky top-0 z-30 hidden md:block">
-        <div className="px-6">
-          <div className="flex items-center justify-between gap-6 h-14">
-            <div className="flex items-center gap-6 min-w-0">
-              <Logo href="/" size="md" />
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <ThemeToggle />
-              {/* The role switch lives in the UserMenu, next to sign-out,
-                  because switching identity is an account action — and because
-                  UserMenu ALREADY renders this exact /portal link. Two controls
-                  for one destination is the same defect as the old three-way
-                  "Integration" menu, and this one was expensive: at 151px it
-                  squeezed the primary nav below the width its own items need,
-                  so on a 1280px laptop two mission areas sat behind a
-                  horizontal scroll nobody finds. Measured, not guessed. */}
-              <UserMenu
-                user={{ name: user.name, email: user.email, role: user.role }}
-                deskDescription={deskFor(user.role).description}
-                viewAccess={viewAccess}
-                systemLinks={systemLinks}
-              />
-            </div>
-          </div>
+      <header className="shell-topbar">
+        <Logo href="/" size="lg" />
+        <div className="flex items-center">
+          <ThemeToggle />
+          {userMenu('topbar')}
         </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-56px)]">
-        <MobileNav groups={megaMenuGroups} systemLinks={systemLinks} viewAccess={viewAccess} />
-        <AdminSidebar groups={megaMenuGroups} />
-        {/* min-w-0: a flex item defaults to min-width:auto, which means it
-            cannot shrink below its content's intrinsic width. Any wide child
-            anywhere on an admin page — an unwrapped row, a scrollable tab
-            strip, a stat grid — was pushing this ENTIRE main column wider
-            than the viewport instead of being contained and clipped/scrolled
-            the way each of those children already intended. */}
-        <main id="admin-main" className="flex-1 flex flex-col min-w-0">
-          <div className="flex-1 p-4 pt-20 md:p-6 md:pt-6 min-w-0">{children}</div>
+      <div className="mx-auto flex w-full max-w-[96rem]">
+        <aside className="shell-rail">
+          <div className="mb-4 px-3">
+            <Logo href="/" size="lg" />
+          </div>
+          <AdminSidebar groups={megaMenuGroups} />
+          <div className="mt-2 flex items-center gap-1">
+            {userMenu('rail')}
+            <ThemeToggle />
+          </div>
+        </aside>
+
+        {/* min-w-0: a flex item cannot shrink below its content's intrinsic
+            width by default, so one wide child would push the whole column
+            past the viewport instead of scrolling inside itself. */}
+        <main
+          id="admin-main"
+          className="min-w-0 flex-1 px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10"
+        >
+          {children}
+          {/* The borrowed-view bar floats above the tabs on a phone. */}
+          {user.impersonatorId && <div className="h-32 lg:hidden" aria-hidden="true" />}
         </main>
       </div>
 
-      <AdminFooter />
-      {/* On a phone the borrowed-view banner is fixed to the bottom (thumb
-          reach, and the fixed top bar would cover it); this keeps the page's
-          last line from hiding behind it. */}
-      {user.impersonatorId && <div className="h-32 md:hidden" aria-hidden="true" />}
+      <MobileNav groups={megaMenuGroups} />
     </>
-  )
-}
-
-/**
- * Single-line footer: the quiet brand line. Deliberately carries NO nav —
- * system destinations have exactly one home (SYSTEM_LINKS, rendered by the
- * user menu and the mobile drawer), so the footer never drifts from them.
- */
-function AdminFooter() {
-  return (
-    <footer className="hidden md:block border-t border-ui-border bg-ui-canvas">
-      <div className="max-w-screen-2xl mx-auto px-6 py-3 text-xs text-ui-muted">
-        <p>
-          {APP_LABELS.name} · {APP_LABELS.tagline}
-        </p>
-      </div>
-    </footer>
   )
 }

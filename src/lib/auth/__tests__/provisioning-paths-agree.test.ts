@@ -28,7 +28,7 @@ import { ASSIGNABLE_STAFF_ROLES, STAFF_ROLES } from '../role-policy'
 
 const INVITE = join(process.cwd(), 'src/app/api/auth/invite/route.ts')
 const REGISTER = join(process.cwd(), 'src/app/api/auth/register/route.ts')
-const FORM = join(process.cwd(), 'src/app/(admin)/settings/InviteForm.tsx')
+const FORM = join(process.cwd(), 'src/components/office/InviteForm.tsx')
 
 const read = (path: string) => readFileSync(path, 'utf8')
 

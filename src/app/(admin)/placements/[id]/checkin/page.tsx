@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { db, placement as placementTable, satisfactionCheckIn } from '@/lib/db'
 import { and, eq, desc } from 'drizzle-orm'
@@ -64,21 +65,18 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
     <div className="max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href={`/residents/${placement.residentId}`}
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
-        >
-          {CHECKIN_FORM_LABELS.backLink(residentName(placement.resident))}
-        </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">
-          {CHECKIN_FORM_LABELS.title}
-        </h1>
-        <p className="text-ui-muted">
-          {residentName(placement.resident)} in {placement.housingUnit.code}
-          {placement.spot && ` (${placement.spot.label || placement.spot.code})`}
-          {' • '}
-          {CHECKIN_FORM_LABELS.week(weeksSinceStart)}
-        </p>
+        <PageHeader
+          backHref={`/residents/${placement.residentId}`}
+          backLabel={residentName(placement.resident)}
+          title={CHECKIN_FORM_LABELS.title}
+          description={[
+            residentName(placement.resident),
+            [placement.housingUnit.code, placement.spot?.label || placement.spot?.code]
+              .filter(Boolean)
+              .join(', '),
+            CHECKIN_FORM_LABELS.week(weeksSinceStart),
+          ].join(' · ')}
+        />
       </div>
 
       {/* Previous Check-ins Summary */}
@@ -92,7 +90,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
               <div key={checkIn.id} className="flex items-center justify-between text-sm">
                 <span className="text-ui-muted">
                   {CHECK_IN_TYPE_LABELS[checkIn.checkInType] || checkIn.checkInType}
-                  {' • '}
+                  {' · '}
                   {CHECKIN_FORM_LABELS.week(checkIn.weekNumber ?? 0)}
                 </span>
                 <div className="flex items-center gap-2">
@@ -152,7 +150,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
                     defaultChecked={prefilledRating === score}
                     className="sr-only peer"
                   />
-                  <div className="text-center p-3 rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary/10 hover:bg-ui-subtle transition-colors">
+                  <div className="text-center p-3 rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action/10 hover:bg-ui-subtle transition-colors">
                     <div className="text-2xl mb-1" aria-hidden="true">
                       {SATISFACTION_EMOJIS[score - 1]}
                     </div>
@@ -247,7 +245,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
                   type="checkbox"
                   name="isAnonymous"
                   value="true"
-                  className="rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+                  className="rounded border-ui-border-strong text-action focus:ring-action"
                 />
                 <span className="text-sm text-ui-muted">{CHECKIN_FORM_LABELS.anonymousLabel}</span>
               </label>
@@ -255,16 +253,11 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
           </div>
 
           {/* Submit */}
-          <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 z-20">
-            <Link
-              href={`/residents/${placement.residentId}`}
-              className="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center"
-            >
+          <div className="save-bar flex flex-wrap items-center gap-3">
+            <Link href={`/residents/${placement.residentId}`} className="btn-ghost">
               {UI_LABELS.cancel}
             </Link>
-            <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
-              {CHECKIN_FORM_LABELS.submit}
-            </SubmitButton>
+            <SubmitButton className="btn-primary">{CHECKIN_FORM_LABELS.submit}</SubmitButton>
           </div>
         </form>
       </div>

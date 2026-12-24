@@ -12,7 +12,7 @@ import type { Translator } from '@/lib/i18n'
  */
 export function PortalTour({ t }: { t: Translator }) {
   return (
-    <section className="card mb-6 border-brand-primary" aria-labelledby="portal-tour-title">
+    <section className="card" aria-labelledby="portal-tour-title">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="portal-tour-title" className="font-semibold text-ui-text">
@@ -39,7 +39,7 @@ export function PortalTour({ t }: { t: Translator }) {
                 href={step.href}
                 className="flex min-h-[44px] items-center gap-3 rounded-md bg-ui-subtle px-3 py-2 text-sm text-ui-text hover:bg-ui-border"
               >
-                <Icon className="h-6 w-6 shrink-0 text-brand-primary" aria-hidden="true" />
+                <Icon className="h-6 w-6 shrink-0 text-action" aria-hidden="true" />
                 {t(step.textKey)}
               </Link>
             </li>

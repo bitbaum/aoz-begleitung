@@ -7,6 +7,7 @@ import {
   requiresResidentAuth,
   requiresStaffAuth,
 } from '@/lib/auth/route-boundaries'
+import { isAvailable } from '@/lib/config/brand'
 import {
   STAFF_COOKIE,
   RESIDENT_COOKIE,
@@ -62,7 +63,16 @@ function publicOrigin(request: NextRequest): string {
   return `${proto}://${host}`
 }
 
+/** A module this operator does not run: its addresses do not exist, signed in or not. */
+function notPartOfThisProduct(request: NextRequest): NextResponse {
+  if (request.nextUrl.pathname.startsWith('/api/')) {
+    return NextResponse.json({ success: false, error: 'Nicht gefunden' }, { status: 404 })
+  }
+  return NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 })
+}
+
 export async function proxy(request: NextRequest) {
+  if (!isAvailable(request.nextUrl.pathname)) return notPartOfThisProduct(request)
   if (sharedAuthEnabled()) return sharedProxy(request)
   const { pathname } = request.nextUrl
 

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
-import { StatCard } from '@/components/ui/Card'
+import { StatCard, StatStrip } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
-import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
+import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
+import { SheetLink } from '@/components/ui/Sheet'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { catalogueTabs } from '@/lib/config/catalogue'
 import { resolveIntegrationBoard, type IntegrationBoardId } from '@/lib/config/integration-boards'
@@ -151,7 +151,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         })}
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
+      <StatStrip>
         <StatCard label={L.statTotal} value={stats.total} />
         <StatCard label={L.statPublished} value={stats.published} />
         <StatCard label={L.statDrafts} value={stats.drafts} />
@@ -160,7 +160,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
         {/* The only one of these six where a person, not a process, is
             waiting. @see lib/jobcoach/queue.ts */}
         <StatCard label={L.statAwaiting} value={stats.awaitingAnswer} />
-      </div>
+      </StatStrip>
 
       {/* `board` is not a filter: it is where this coach works, so the bar
           carries it through every change and "clear all" keeps it. */}
@@ -183,88 +183,68 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
           }
         />
       ) : (
-        <ListShell>
-          <div className="divide-y divide-ui-border">
-            {opportunities.map((opportunity) => {
-              const Icon = OPPORTUNITY_KIND_ICONS[opportunity.kind]
-              const stages = opportunity.applications.map((a) => a.stage)
-              const free = openSeats(opportunity, stages)
-              const active = countActive(opportunity.applications)
-              const waiting = opportunity.applications.filter(isAwaitingAnswer).length
-              const permit = permitStatement(opportunity.kind, opportunity.permitRequirement)
-
-              return (
-                <div key={opportunity.id} className="px-4 py-4">
-                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-brand-primary" />
-                        <Link
-                          href={`/opportunities/${opportunity.id}`}
-                          className="inline-flex min-h-[44px] items-center font-semibold text-ui-text hover:text-brand-primary"
-                        >
-                          {opportunity.title}
-                        </Link>
-                        <span className={`badge ${OPPORTUNITY_STATUS_BADGES[opportunity.status]}`}>
-                          {OPPORTUNITY_STATUS_LABELS[opportunity.status]}
-                        </span>
-                        {/* Beside the title rather than down with the counts:
-                            it is the reason to open this row today. */}
-                        {waiting > 0 ? (
-                          <span className="chip chip-warning">
-                            {waiting} {L.awaitingAnswer}
-                          </span>
-                        ) : null}
-                        {sources.get(opportunity.id) ? (
-                          <span className="chip chip-info">
-                            {sources.get(opportunity.id) === 'CLIENT'
-                              ? B.chipFromClient
-                              : B.chipFromPartner}
-                          </span>
-                        ) : null}
-                        {opportunity.takenAt ? (
-                          <span className="chip chip-neutral">{B.chipTaken}</span>
-                        ) : null}
-                      </div>
-
-                      <p className="mt-1 text-sm text-ui-muted">
-                        {opportunity.organisation}
-                        {opportunity.location ? ` · ${opportunity.location}` : ''}
-                        {opportunity.schedule ? ` · ${opportunity.schedule}` : ''}
-                      </p>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ui-muted">
-                        <span>{OPPORTUNITY_KIND_LABELS[opportunity.kind]}</span>
-                        <span className={`chip ${permit.badge}`}>{permit.label}</span>
-                        {opportunity.germanLevel ? (
-                          <span className="chip chip-neutral">
-                            {L.germanLevel} {opportunity.germanLevel}
-                          </span>
-                        ) : null}
-                        {/* null seats means the listing never stated a number —
-                            rendering that as "0 frei" would hide the place. */}
-                        <span className="numeric">
-                          {free === null
-                            ? L.seatsUnknown
-                            : free === 0
-                              ? L.seatsFull
-                              : `${free} ${L.seatsFree}`}
-                        </span>
-                        <span className="numeric">
-                          {active} {L.peopleUnderway}
-                        </span>
-                      </div>
-                    </div>
-
-                    <ButtonLink href={`/opportunities/${opportunity.id}`} variant="outline">
-                      {L.open}
-                    </ButtonLink>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </ListShell>
+        <div className="sheet">
+          {opportunities.map((opportunity) => {
+            const Icon = OPPORTUNITY_KIND_ICONS[opportunity.kind]
+            const free = openSeats(
+              opportunity,
+              opportunity.applications.map((a) => a.stage),
+            )
+            const active = countActive(opportunity.applications)
+            const waiting = opportunity.applications.filter(isAwaitingAnswer).length
+            const source = sources.get(opportunity.id)
+            const facts = [
+              OPPORTUNITY_KIND_LABELS[opportunity.kind],
+              permitStatement(opportunity.kind, opportunity.permitRequirement).label,
+              opportunity.germanLevel ? `${L.germanLevel} ${opportunity.germanLevel}` : null,
+              // null seats means the listing never stated a number: rendering
+              // that as "0 frei" would hide the place.
+              free === null ? L.seatsUnknown : free === 0 ? L.seatsFull : `${free} ${L.seatsFree}`,
+              active > 0 ? `${active} ${L.peopleUnderway}` : null,
+            ]
+            return (
+              <SheetLink
+                key={opportunity.id}
+                href={`/opportunities/${opportunity.id}`}
+                leading={<Icon className="h-5 w-5 shrink-0 text-action" aria-hidden="true" />}
+                title={opportunity.title}
+                detail={
+                  <>
+                    <span className="block">
+                      {[opportunity.organisation, opportunity.location, opportunity.schedule]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                    <span className="block">{facts.filter(Boolean).join(' · ')}</span>
+                  </>
+                }
+                trailing={
+                  <span className="flex flex-wrap gap-1.5 sm:justify-end">
+                    {/* First: it is the reason to open this row today. */}
+                    {waiting > 0 ? (
+                      <span className="chip chip-warning">
+                        {waiting} {L.awaitingAnswer}
+                      </span>
+                    ) : null}
+                    {source ? (
+                      <span className="chip chip-info">
+                        {source === 'CLIENT' ? B.chipFromClient : B.chipFromPartner}
+                      </span>
+                    ) : null}
+                    {opportunity.takenAt ? (
+                      <span className="chip chip-neutral">{B.chipTaken}</span>
+                    ) : null}
+                    {opportunity.status !== 'PUBLISHED' ? (
+                      <span className={`badge ${OPPORTUNITY_STATUS_BADGES[opportunity.status]}`}>
+                        {OPPORTUNITY_STATUS_LABELS[opportunity.status]}
+                      </span>
+                    ) : null}
+                  </span>
+                }
+              />
+            )
+          })}
+        </div>
       )}
     </PageShell>
   )

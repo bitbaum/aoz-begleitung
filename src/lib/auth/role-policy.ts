@@ -34,6 +34,9 @@
  * No ROLE, and no scope, grants a system permission — that still holds.
  */
 
+import { BRAND } from '@/lib/config/brand'
+import { isPermissionOn } from '@/lib/config/modules'
+
 export type StaffRole =
   | 'ADMIN'
   | 'BETREUUNG'
@@ -164,6 +167,14 @@ export const SYSTEM_ADMIN_PERMISSIONS = [
  * handed the settings page — which is the whole lesson of retiring ADMIN.
  */
 export const COMPLAINT_PERMISSIONS = ['complaints:read', 'complaints:respond'] as const
+
+/**
+ * Opening the back office (/manage). Held by a system administrator alone,
+ * like the system permissions, and unlike them also by the demo Admin: the
+ * back office is part of what is shown to people. Everything it can CHANGE
+ * asks for `users:manage` or `system:configure`, which a persona never holds.
+ */
+export const OFFICE_PERMISSIONS = ['office:read'] as const
 
 const OPERATIONAL = [
   'dashboard:read',
@@ -499,6 +510,7 @@ export type StaffPermission =
   | (typeof ROLE_PERMISSIONS)[StaffRole][number]
   | (typeof SYSTEM_ADMIN_PERMISSIONS)[number]
   | (typeof COMPLAINT_PERMISSIONS)[number]
+  | (typeof OFFICE_PERMISSIONS)[number]
 
 /**
  * The narrowest possible subject, derived rather than named.
@@ -563,6 +575,7 @@ export const ALL_PERMISSIONS: readonly StaffPermission[] = Array.from(
     ...EMPLOYEE_ROLES.flatMap((role) => ROLE_PERMISSIONS[role] as readonly StaffPermission[]),
     ...SYSTEM_ADMIN_PERMISSIONS,
     ...COMPLAINT_PERMISSIONS,
+    ...OFFICE_PERMISSIONS,
   ]),
   // An administrator is neither an inspector nor a volunteer.
 ).filter((permission) => !EXTERNAL_PERMISSIONS.includes(permission))
@@ -616,6 +629,8 @@ export const SIMULATED_WITHHELD: readonly string[] = [...SYSTEM_ADMIN_PERMISSION
  *  - otherwise the answer is their own domain's verbs.
  */
 export function hasPermission(subject: StaffCapabilities, permission: string): boolean {
+  // A module this operator does not have is nobody's to open.
+  if (!isPermissionOn(permission, BRAND.modules)) return false
   // External roles (inspector, volunteer) hold their own role's verbs and
   // nothing else — checked FIRST, so neither a stored ALL_DOMAINS nor an
   // isSystemAdmin flag on such a row can widen it. And no colleague holds an
@@ -650,6 +665,7 @@ export function hasPermission(subject: StaffCapabilities, permission: string): b
   if ((COMPLAINT_PERMISSIONS as readonly string[]).includes(permission)) {
     return false
   }
+  if ((OFFICE_PERMISSIONS as readonly string[]).includes(permission)) return false
 
   if (grantsPermission(subject.role, permission)) return true
 

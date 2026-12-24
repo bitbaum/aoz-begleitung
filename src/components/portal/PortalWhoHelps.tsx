@@ -38,7 +38,7 @@ export async function PortalWhoHelps({ area, t }: { area: WhoHelpsArea; t: Trans
               a link (axe link-in-text-block, WCAG 1.4.1). */}
           <Link
             href="/portal/messages"
-            className="text-brand-primary underline underline-offset-2 hover:no-underline"
+            className="text-action underline underline-offset-2 hover:no-underline"
           >
             {t('nav.messages')}
           </Link>
@@ -51,7 +51,7 @@ export async function PortalWhoHelps({ area, t }: { area: WhoHelpsArea; t: Trans
                 {/* The name opens their own profile — words, languages, when to reach them. */}
                 <Link
                   href={`/portal/team/${encodeURIComponent(helper.staffId)}`}
-                  className="font-medium text-brand-primary hover:underline"
+                  className="font-medium text-action hover:underline"
                 >
                   {helper.name}
                 </Link>

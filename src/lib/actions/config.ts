@@ -52,6 +52,6 @@ export async function saveSystemConfig(formData: FormData): Promise<void> {
     .values({ id: 'singleton', ...values })
     .onConflictDoUpdate({ target: systemConfig.id, set: values })
 
-  revalidatePath('/settings')
+  revalidatePath('/manage/impact')
   revalidatePath('/analytics')
 }

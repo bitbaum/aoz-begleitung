@@ -117,7 +117,7 @@ export function FrequencyPicker({
                   onClick={() => toggleDay(day)}
                   className={`min-h-[44px] min-w-[44px] px-3 rounded-lg text-sm font-medium border-2 transition-colors ${
                     on
-                      ? 'bg-brand-primary/10 text-brand-primary border-brand-primary'
+                      ? 'bg-action/10 text-action border-action'
                       : 'bg-ui-subtle text-ui-muted border-transparent'
                   }`}
                 >

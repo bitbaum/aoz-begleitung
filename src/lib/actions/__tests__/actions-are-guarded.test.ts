@@ -43,6 +43,10 @@ const DELEGATES: Record<string, string> = {
   'learning.ts:deleteOwnLearningRecord': 'actingResident',
   'board.ts:chooseBoardPermit':
     'sets the reader’s own board-filter cookie and redirects; reads and writes no data',
+  'office.ts:recordPresentationOpening':
+    'PUBLIC by design: counts one opening of a live presentation link, nothing else',
+  'office.ts:askPresentationQuestion':
+    'PUBLIC by design: needs a live presentation link, rate-limited, inserts only its own row',
   'tandem.ts:registerTandemVolunteer':
     'the PUBLIC volunteer sign-up by design: IP rate-limited, inserts only its own row',
   'tandem.ts:answerTandemForm': 'answerTandem → currentParty',

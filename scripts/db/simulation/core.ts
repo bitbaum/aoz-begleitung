@@ -7,7 +7,8 @@
  * ever written. Before a top-level row is upserted by its code, the existing
  * row with that code must itself be simulated — otherwise the run aborts
  * before writing anything (`assertNoRealCollisions`). Children use
- * deterministic ids and `onConflictDoNothing`, so a re-run changes nothing.
+ * deterministic ids and `onConflictDoNothing`, so a re-run changes nothing
+ * except check-in dates, which stay relative to today.
  */
 import { and, eq, inArray } from 'drizzle-orm'
 import {
@@ -30,9 +31,15 @@ import {
   taskCompletion,
   user,
 } from '@/lib/db'
+import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import type { StaffRole } from '@/lib/auth/role-policy'
 import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
-import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
+import {
+  DEMO_PERSONAS,
+  personaByKey,
+  personaCode,
+  type DemoPersona,
+} from '@/lib/simulation/personas'
 import { daysFrom, simId, type Rng, type SimulationContext, type SimulationDb } from './context'
 import type { WorldPlan } from './world'
 
@@ -134,6 +141,15 @@ function personaKeyOf(code: string, personas: readonly DemoPersona[]): string {
   return personas.find((persona) => personaCode(persona) === code)?.key ?? code
 }
 
+/** Some households have named their home, most have not — as in real life. */
+const HOME_NAMES = ['Sonnenblick', 'Zum Kirschbaum', 'Casa Harmonie', 'Morgenrot', 'Die Bunte']
+function homeName(unitCode: string): string | null {
+  const index = Number(unitCode.slice(-2)) - 1
+  return index % 3 === 0
+    ? (HOME_NAMES[(unitCode.charCodeAt(unitCode.length - 3) + index) % 5] ?? null)
+    : null
+}
+
 export interface Foundation {
   staffByPersona: Map<string, string>
   placementByResident: Map<string, string>
@@ -153,11 +169,11 @@ export async function writeFoundation(
       code: unit.code,
       address: unit.address,
       buildingCode: unit.buildingCode,
-      nickname: `Simulierte Wohnung ${unit.code}`,
+      nickname: homeName(unit.code),
       totalBeds: unit.beds,
       totalRooms: unit.rooms,
       sharedRooms: unit.spots.filter((spot) => spot.type === 'BED').length / 2,
-      privateRooms: unit.spots.filter((spot) => spot.type === 'ROOM' && spot.placeable).length,
+      privateRooms: unit.spots.filter((spot) => spot.type === 'PRIVATE_ROOM').length,
       sharedBathrooms: unit.rooms > 3 ? 2 : 1,
       privateBathrooms: 0,
       groundFloor: unit.groundFloor,
@@ -183,14 +199,22 @@ export async function writeFoundation(
           floor: unit.floor,
           status: 'AVAILABLE',
         })
-        .onConflictDoNothing()
+        .onConflictDoUpdate({
+          target: placementSpot.id,
+          set: { type: spot.type, label: spot.label },
+        })
     }
   }
 
-  for (const person of plan.residents) {
-    const placed = plan.placements.some((row) => row.residentId === person.id)
+  for (const [index, person] of plan.residents.entries()) {
+    const home = plan.placements.find((row) => row.residentId === person.id)
+    const placed = home !== undefined
+    // Known for a few days before moving in; whoever waits has waited up to
+    // three weeks. Otherwise everybody would have arrived when the seed ran.
+    const knownForDays = home ? home.daysAgo + 2 + (index % 5) : 2 + ((index * 3) % 20)
     const values = {
       id: person.id,
+      createdAt: daysFrom(now, -knownForDays),
       code: person.code,
       displayName: person.displayName,
       ageRange: person.ageRange,
@@ -377,6 +401,7 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
         reportedById: first,
         subjectId: second,
         date: reportedAt,
+        createdAt: reportedAt,
         category: 'INTERPERSONAL',
         type: conflict.type,
         severity: stage === 'FORMAL_MEASURE' ? 'HIGH' : rng.pick(['LOW', 'MEDIUM'] as const),
@@ -441,7 +466,8 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
           scheduleHuman: 'Wöchentlich, im Turnus',
           estimatedMinutes: chore.minutes,
           rotationResidentIds: unit.residentIds,
-          createdByStaff: betreuung,
+          // The column holds the author's NAME, as `/api/chores` writes it.
+          createdByStaff: betreuung ? personaByKey('betreuung')?.name : null,
         })
         .onConflictDoNothing()
       for (let week = 1; week <= rng.int(1, 3); week++) {
@@ -528,15 +554,29 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
     }
   }
 
-  // Satisfaction check-ins: one or two per placement, the last few months.
+  // Satisfaction check-ins: a team that mostly keeps up. About one person in
+  // twelve is a few days late, so «überfällig» marks a case, not everybody.
+  const supportLevels = new Map(
+    (
+      await db
+        .select({ id: resident.id, supportLevel: resident.supportLevel })
+        .from(resident)
+        .where(eq(resident.isSimulated, true))
+    ).map((row) => [row.id, row.supportLevel]),
+  )
   for (const [residentId, placementId] of ctx.placementByResident) {
-    for (let n = 1; n <= rng.int(1, 2); n++) {
+    const interval = getCheckInInterval(supportLevels.get(residentId))
+    const latest = rng.chance(1 / 12)
+      ? interval + rng.int(2, 9)
+      : rng.int(1, Math.max(1, interval - 2))
+    for (const n of [1, 2]) {
+      const createdAt = daysFrom(now, -(n === 1 ? latest : latest + interval))
       await db
         .insert(satisfactionCheckIn)
         .values({
           id: simId('chk', residentId, n),
           placementId,
-          createdAt: daysFrom(now, -rng.int(5, 120)),
+          createdAt,
           checkInType: 'REGULAR',
           overallSatisfaction: rng.int(2, 5),
           roommateRelations: rng.int(2, 5),
@@ -544,7 +584,8 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
           safetyFeeling: rng.int(3, 5),
           collectedByUserId: betreuung,
         })
-        .onConflictDoNothing()
+        // The world is relative to today, so a later seed moves it along.
+        .onConflictDoUpdate({ target: satisfactionCheckIn.id, set: { createdAt } })
     }
   }
   ctx.log('core: chores, events, learning and check-ins written')

@@ -8,8 +8,9 @@
  * `buildMarketplaceRows` is pure (rng + now + units in, rows out) and tested;
  * `simulateMarketplace` only writes what it returns.
  */
-import { deflateSync, crc32 } from 'zlib'
-import { eq, inArray } from 'drizzle-orm'
+import { readFileSync } from 'fs'
+import { join } from 'path'
+import { eq, inArray, like, notInArray, and } from 'drizzle-orm'
 import {
   marketplacePhoto,
   marketplacePost,
@@ -33,6 +34,10 @@ import {
   type SimulationDb,
 } from './context'
 
+export function drawing(name: string): Buffer {
+  return readFileSync(join(process.cwd(), 'scripts/db/simulation/photos', `${name}.png`))
+}
+
 interface PostTemplate {
   kind: MarketplacePostKind
   category: string
@@ -40,8 +45,8 @@ interface PostTemplate {
   description: string
   priceChf?: number
   swapWish?: string
-  /** Goods worth a picture get one (a placeholder tile in the simulated world). */
-  photo?: boolean
+  /** Goods worth a picture get one: a drawing in `photos/`, plainly not a real photo. */
+  photo?: string
 }
 
 /** Invented, but the kind of thing a shared house actually passes around. */
@@ -51,14 +56,14 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     category: 'KITCHEN',
     title: 'Wasserkocher',
     description: 'Funktioniert, wir haben jetzt zwei.',
-    photo: true,
+    photo: 'kettle',
   },
   {
     kind: 'GIVE_AWAY',
     category: 'CLOTHING',
     title: 'Winterjacke Grösse M',
     description: 'Warm, fast neu. Passt mir nicht mehr.',
-    photo: true,
+    photo: 'jacket',
   },
   {
     kind: 'GIVE_AWAY',
@@ -71,7 +76,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     category: 'BOOKS',
     title: 'Deutschbuch A1 mit CD',
     description: 'Kurs fertig, gerne weitergeben.',
-    photo: true,
+    photo: 'book',
   },
   {
     kind: 'LEND',
@@ -84,7 +89,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     category: 'KIDS',
     title: 'Kinderwagen',
     description: 'Für Ausflüge, bitte sauber zurückbringen.',
-    photo: true,
+    photo: 'stroller',
   },
   {
     kind: 'LEND',
@@ -116,7 +121,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     title: 'Velo für Damen',
     description: '3 Gänge, neue Bremsen. Abholung im Hof.',
     priceChf: 60,
-    photo: true,
+    photo: 'bike',
   },
   {
     kind: 'SELL',
@@ -124,7 +129,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     title: 'Laptop, älter',
     description: 'Läuft gut für Bewerbungen und Kurse. Ladegerät dabei.',
     priceChf: 120,
-    photo: true,
+    photo: 'laptop',
   },
   {
     kind: 'SELL',
@@ -132,7 +137,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     title: 'Regal aus Holz',
     description: '80 × 180 cm, muss abgeholt werden.',
     priceChf: 25,
-    photo: true,
+    photo: 'shelf',
   },
   {
     kind: 'SELL',
@@ -146,7 +151,7 @@ export const MARKETPLACE_TEMPLATES: readonly PostTemplate[] = [
     title: 'Kinderbücher',
     description: 'Zehn Bilderbücher auf Arabisch und Deutsch.',
     swapWish: 'Kinderbücher auf Tigrinya',
-    photo: true,
+    photo: 'picture-books',
   },
   {
     kind: 'SWAP',
@@ -276,16 +281,15 @@ export function buildMarketplaceRows(
     })
 
     if (template.photo && rng.chance(0.75)) {
-      const count = rng.int(1, 2)
-      for (let position = 0; position < count; position++) {
-        photos.push({
-          id: simId('mpph', n, position),
-          postId: id,
-          position,
-          data: placeholderPng(rng.int(0, PLACEHOLDER_COLOURS.length - 1) + position),
-          mimeType: 'image/png',
-        })
-      }
+      photos.push({
+        id: simId('mpph', n, 0),
+        postId: id,
+        position: 0,
+        data: drawing(template.photo),
+        mimeType: 'image/png',
+      })
+      // Draws the old placeholder tiles used: a world already seeded keeps its posts.
+      for (let draws = rng.int(1, 2); draws > 0; draws--) rng.int(0, 4)
     }
   }
   return { posts, photos }
@@ -298,7 +302,22 @@ export async function simulateMarketplace(ctx: SimulationContext): Promise<void>
     return
   }
   await ctx.db.insert(marketplacePost).values(posts).onConflictDoNothing()
-  if (photos.length > 0) await ctx.db.insert(marketplacePhoto).values(photos).onConflictDoNothing()
+  for (const photo of photos) {
+    await ctx.db
+      .insert(marketplacePhoto)
+      .values(photo)
+      .onConflictDoUpdate({ target: marketplacePhoto.id, set: { data: photo.data } })
+  }
+  // An earlier world had second pictures; the ids are this module's own.
+  await ctx.db.delete(marketplacePhoto).where(
+    and(
+      like(marketplacePhoto.id, 'sim-mpph-%'),
+      notInArray(
+        marketplacePhoto.id,
+        photos.map((photo) => photo.id),
+      ),
+    ),
+  )
   ctx.log(`marketplace: ${posts.length} posts, ${photos.length} photos`)
 }
 
@@ -314,43 +333,4 @@ export async function resetMarketplaceSimulation(db: SimulationDb): Promise<void
     .where(eq(resident.isSimulated, true))
   await db.delete(marketplaceReport).where(inArray(marketplaceReport.reporterId, simResidents))
   await db.delete(marketplacePost).where(inArray(marketplacePost.postedById, simResidents))
-}
-
-// ── Placeholder photos ─────────────────────────────────────────────────────
-
-/** Muted tiles, so an invented gallery reads as "a photo goes here". */
-const PLACEHOLDER_COLOURS: readonly (readonly [number, number, number])[] = [
-  [214, 196, 170],
-  [176, 196, 214],
-  [190, 214, 176],
-  [214, 176, 190],
-  [200, 200, 200],
-]
-
-/** A tiny valid 4:3 PNG of one colour (64 × 48, RGB), built without a dependency. */
-export function placeholderPng(colourIndex: number): Buffer {
-  const [r, g, b] = PLACEHOLDER_COLOURS[colourIndex % PLACEHOLDER_COLOURS.length]
-  const width = 64
-  const height = 48
-  const row = Buffer.alloc(1 + width * 3)
-  for (let x = 0; x < width; x++) row.set([r, g, b], 1 + x * 3)
-  const raw = Buffer.concat(Array.from({ length: height }, () => row))
-  const chunk = (type: string, data: Buffer) => {
-    const length = Buffer.alloc(4)
-    length.writeUInt32BE(data.length)
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
-    const crc = Buffer.alloc(4)
-    crc.writeUInt32BE(crc32(body) >>> 0)
-    return Buffer.concat([length, body, crc])
-  }
-  const header = Buffer.alloc(13)
-  header.writeUInt32BE(width, 0)
-  header.writeUInt32BE(height, 4)
-  header.set([8, 2, 0, 0, 0], 8) // 8-bit, truecolour, deflate, no filter, no interlace
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ])
 }

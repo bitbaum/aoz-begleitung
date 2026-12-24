@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { BRAND } from '@/lib/config/brand'
 import { getAllPosts } from '@/lib/blog/posts'
 import { BLOG_LABELS } from '@/lib/constants/labels'
 import { formatCalendarDateLong } from '@/lib/utils/formatting'
@@ -14,10 +16,11 @@ export const metadata: Metadata = {
 }
 
 export default function BlogIndexPage() {
+  if (!BRAND.features.productStory) notFound()
   const posts = getAllPosts()
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <header className="mb-10">
         <p className="eyebrow">{BLOG_LABELS.title}</p>
         <h1 className="text-3xl sm:text-4xl font-semibold text-ui-text mt-2">

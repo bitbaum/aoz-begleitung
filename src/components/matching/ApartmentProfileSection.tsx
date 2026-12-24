@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident, Placement } from '@/lib/db'
 import type {
   ApartmentConflict,
@@ -48,9 +49,9 @@ export function ApartmentProfileSection({
   if (apartmentProfile.isEmpty) return null
 
   return (
-    <div className="mb-3 p-3 bg-brand-secondary/8 border border-brand-secondary/20 rounded-lg">
+    <div className="mb-3">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-semibold text-brand-secondary uppercase">
+        <p className="text-xs font-semibold text-action">
           {MATCHING_LABELS.apartmentProfile} ({apartmentProfile.currentResidentCount}{' '}
           {MATCHING_LABELS.residents})
         </p>
@@ -86,7 +87,11 @@ export function ApartmentProfileSection({
                     : 'text-status-warning-text'
                 }`}
               >
-                {conflict.severity === 'BLOCKING' ? '🚫' : '⚠️'} {conflict.message}
+                <Glyph
+                  name={conflict.severity === 'BLOCKING' ? 'ban' : 'alert'}
+                  className="me-1 inline h-4 w-4"
+                />
+                {conflict.message}
               </p>
             ))}
         </div>
@@ -101,17 +106,17 @@ export function ApartmentProfileSection({
               .slice(0, DISPLAY_LIMITS.matchStrengths)
               .map((strength: string, i: number) => (
                 <p key={i} className="text-xs text-status-success-text">
-                  ✓ {strength}
+                  <Glyph name="check" /> {strength}
                 </p>
               ))}
           </div>
         )}
 
       <details className="mt-2 text-xs">
-        <summary className="cursor-pointer text-brand-secondary hover:text-brand-secondary-dark font-medium">
-          📊 {MATCHING_LABELS.scoreDerivation}
+        <summary className="cursor-pointer text-action hover:text-action-strong font-medium">
+          <Glyph name="chart" /> {MATCHING_LABELS.scoreDerivation}
         </summary>
-        <div className="mt-2 p-2 bg-ui-surface border border-brand-secondary/15 rounded text-ui-muted">
+        <div className="mt-2 rounded-md bg-ui-surface p-3 text-ui-muted">
           <p className="font-semibold mb-1">Fit Score: {apartmentFit.fitScore}%</p>
           <p className="text-ui-muted mb-2">{MATCHING_LABELS.basePenalty}</p>
 

@@ -35,8 +35,8 @@ export const metadata: Metadata = {
   },
   description: APP_LABELS.metaDescription,
   icons: {
-    icon: '/favicon.svg',
-    apple: '/icon.svg',
+    icon: '/brand/icon.svg',
+    apple: '/brand/icon-180.png',
   },
   openGraph: {
     title: APP_LABELS.metaTitle,
@@ -62,7 +62,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   `
 
   return (
-    <html lang="de" className={`${sans.variable} ${mono.variable}`} data-brand={BRAND.id}>
+    <html
+      lang="de"
+      className={`${sans.variable} ${mono.variable}`}
+      data-brand={BRAND.id}
+      // The theme script below sets data-theme before React wakes up.
+      suppressHydrationWarning
+    >
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -187,7 +187,7 @@ export const LEARNING_AREA_NAME = 'Lernen & Beruf'
 
 export const LEARNING_LABELS = {
   title: LEARNING_AREA_NAME,
-  subtitle: 'Kurse, Sprachtests und was jemand selbst gelernt hat — für Betreuung und Jobcoach.',
+  subtitle: `Kurse, Sprachtests und was jemand selbst gelernt hat — für ${BRAND.careTeam} und Jobcoach.`,
   boardTitle: LEARNING_AREA_NAME,
   boardSubtitle:
     'Was jemand macht, lernt und nachweisen kann — damit Jobcoach, Sozialarbeit und Freiwilligenarbeit schnell sehen, was zählt.',
@@ -195,7 +195,7 @@ export const LEARNING_LABELS = {
   boardOverview: 'Alle Nachweise',
   boardJob: 'Beruf & Qualifikation',
   boardVolunteering: 'Freiwilligenarbeit',
-  filterMine: 'Meine Klient*innen',
+  filterMine: `Meine ${BRAND.clientTermPlural}`,
   filterAll: 'Alle',
   filterStatus: 'Stand',
   filterSource: 'Quelle',
@@ -208,7 +208,7 @@ export const LEARNING_LABELS = {
   openResident: 'Zum Dossier',
   unitUnknown: 'Ohne aktuelle Unterkunft',
   noResults: 'Keine passenden Nachweise.',
-  noMine: 'Für diese Filter sind noch keine eigenen Klient*innen zugeordnet.',
+  noMine: `Für diese Filter sind noch keine eigenen ${BRAND.clientTermPlural} zugeordnet.`,
   filterReset: 'Filter zurücksetzen',
   evidenceTitle: 'Nachweis erfassen',
   evidenceSubtitle:

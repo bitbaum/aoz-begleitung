@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -92,7 +93,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           title={INCIDENT_PAGE_LABELS.newIncident}
           description={INCIDENT_PAGE_LABELS.newSubtitle}
           backHref="/incidents"
-          backLabel={INCIDENT_PAGE_LABELS.backToList.replace(/^← /, '')}
+          backLabel={INCIDENT_PAGE_LABELS.backToList}
         />
       </div>
 
@@ -223,8 +224,11 @@ export default async function NewIncidentPage({ searchParams }: Props) {
                       defaultChecked={selectedCategory === key}
                       className="sr-only peer"
                     />
-                    <div className="p-4 text-center rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary/5 transition-colors">
-                      <span className="text-2xl">{INCIDENT_CATEGORY_ICONS[key] || '💬'}</span>
+                    <div className="p-4 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action/5 transition-colors">
+                      <Glyph
+                        name={INCIDENT_CATEGORY_ICONS[key] || 'message'}
+                        className="h-6 w-6 text-action"
+                      />
                       <p className="font-medium text-ui-text mt-2">
                         {INCIDENT_CATEGORY_LABELS[key]}
                       </p>
@@ -236,7 +240,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
                 {INCIDENT_PAGE_LABELS.maintenanceHint}{' '}
                 <Link
                   href="/maintenance/new"
-                  className="inline-flex items-center py-2 -my-2 text-brand-primary hover:underline"
+                  className="inline-flex items-center py-2 -my-2 text-action hover:underline"
                 >
                   {INCIDENT_PAGE_LABELS.maintenanceHintLink}
                 </Link>
@@ -268,7 +272,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           <h2 className="text-lg font-semibold text-ui-text mb-4">
             {INCIDENT_PAGE_LABELS.sectionSeverity}
           </h2>
-          <div className="flex gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Object.entries(INCIDENT_SEVERITY_LABELS).map(([key, label]) => (
               <label key={key} className="flex-1 cursor-pointer">
                 <input
@@ -335,14 +339,9 @@ export default async function NewIncidentPage({ searchParams }: Props) {
         </div>
 
         {/* Actions */}
-        <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 z-20">
-          <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
-            {INCIDENT_PAGE_LABELS.submit}
-          </SubmitButton>
-          <Link
-            href="/incidents"
-            className="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center"
-          >
+        <div className="save-bar flex flex-wrap items-center gap-3">
+          <SubmitButton className="btn-primary">{INCIDENT_PAGE_LABELS.submit}</SubmitButton>
+          <Link href="/incidents" className="btn-ghost">
             {UI_LABELS.cancel}
           </Link>
         </div>

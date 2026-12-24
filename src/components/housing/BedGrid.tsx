@@ -1,11 +1,12 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useRef, useEffect } from 'react'
 import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { BED_GRID_LABELS } from '@/lib/constants'
 import type { HousingSpot } from './types'
 import { getActivePlacement, ResidentBedPopover } from './ResidentBedPopover'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentInitials } from '@/lib/utils/resident-name'
 
 interface BedGridProps {
   spots: HousingSpot[]
@@ -27,7 +28,7 @@ function getBedStatus(spot: HousingSpot): BedStatus {
 function getBedColorClasses(status: BedStatus, isClickable: boolean): string {
   switch (status) {
     case 'occupied':
-      return `bg-brand-primary/10 border-brand-primary/30 text-brand-primary ${isClickable ? 'hover:bg-brand-primary/15 hover:border-brand-primary/50 cursor-pointer' : ''}`
+      return `bg-action/10 border-action/30 text-action ${isClickable ? 'hover:bg-action/15 hover:border-action/50 cursor-pointer' : ''}`
     case 'available':
       return 'bg-status-success/15 border-status-success/40 text-status-success-text hover:bg-status-success/20 cursor-pointer'
     case 'unavailable':
@@ -69,7 +70,6 @@ export function BedGrid({
 
   const gridSize = 'w-11 h-11'
   const fontSize = compact ? 'text-xs' : 'text-sm'
-  const iconSize = compact ? 'text-sm' : 'text-base'
 
   const handleBedClick = (spot: HousingSpot, event: React.MouseEvent) => {
     const status = getBedStatus(spot)
@@ -123,8 +123,8 @@ export function BedGrid({
                 flex flex-col items-center justify-center
                 transition-all
                 ${getBedColorClasses(status, isOccupiedClickable)}
-                ${isAvailableClickable || isOccupiedClickable ? 'hover:border-ui-border-strong focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-1' : ''}
-                ${isSelected ? 'ring-2 ring-brand-primary ring-offset-1' : ''}
+                ${isAvailableClickable || isOccupiedClickable ? 'hover:border-ui-border-strong focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-1' : ''}
+                ${isSelected ? 'ring-2 ring-action ring-offset-1' : ''}
               `}
               aria-label={
                 status === 'occupied' && activePlacement
@@ -149,11 +149,11 @@ export function BedGrid({
             >
               {compact ? (
                 // Compact mode: just the icon
-                <span className={iconSize}>{SPOT_TYPE_ICONS[spot.type]}</span>
+                <Glyph name={SPOT_TYPE_ICONS[spot.type]} className="h-5 w-5 text-action" />
               ) : (
                 // Full mode: icon + status indicator
                 <>
-                  <span className={iconSize}>{SPOT_TYPE_ICONS[spot.type]}</span>
+                  <Glyph name={SPOT_TYPE_ICONS[spot.type]} className="h-5 w-5 text-action" />
                   {showLabels && status === 'occupied' && activePlacement && (
                     <span className={`${fontSize} font-medium truncate max-w-full px-0.5`}>
                       {residentInitials(activePlacement.resident)}
@@ -213,7 +213,7 @@ export function BedGridSummary({
               key={i}
               className={`${dotSize} rounded-sm ${
                 status === 'occupied'
-                  ? 'bg-brand-primary'
+                  ? 'bg-action'
                   : status === 'available'
                     ? 'bg-status-success'
                     : 'bg-ui-border-strong'

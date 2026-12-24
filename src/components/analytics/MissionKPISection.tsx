@@ -8,6 +8,7 @@
 import type { MissionKPIs } from '@/lib/analytics/mission-kpis'
 import type { SystemConfigData } from '@/lib/actions/config'
 import { MISSION_KPI_LABELS, PILOT_BASELINE_LABELS } from '@/lib/constants/labels'
+import { PILOT_TARGETS } from '@/lib/config/pilot-targets'
 import Link from 'next/link'
 
 interface Props {
@@ -15,25 +16,10 @@ interface Props {
   baseline?: SystemConfigData
 }
 
-const TREND_STYLES = {
-  improving: {
-    bg: 'bg-status-success/10',
-    text: 'text-status-success-text',
-    icon: '↓',
-    label: MISSION_KPI_LABELS.trendImproving,
-  },
-  stable: {
-    bg: 'bg-status-info/8',
-    text: 'text-status-info-text',
-    icon: '→',
-    label: MISSION_KPI_LABELS.trendStable,
-  },
-  worsening: {
-    bg: 'bg-status-error/8',
-    text: 'text-status-error-text',
-    icon: '↑',
-    label: MISSION_KPI_LABELS.trendWorsening,
-  },
+const TREND = {
+  improving: { chip: 'chip-success', label: MISSION_KPI_LABELS.trendImproving },
+  stable: { chip: 'chip-neutral', label: MISSION_KPI_LABELS.trendStable },
+  worsening: { chip: 'chip-warning', label: MISSION_KPI_LABELS.trendWorsening },
 }
 
 function pctChange(current: number, baseline: number): number {
@@ -42,7 +28,7 @@ function pctChange(current: number, baseline: number): number {
 }
 
 export function MissionKPISection({ kpis, baseline }: Props) {
-  const trendStyle = TREND_STYLES[kpis.trend]
+  const trend = TREND[kpis.trend]
 
   const hasBaseline =
     baseline &&
@@ -67,35 +53,27 @@ export function MissionKPISection({ kpis, baseline }: Props) {
             )}
           </p>
         </div>
-        <div
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-sm font-medium ${trendStyle.bg} ${trendStyle.text}`}
-        >
-          <span aria-hidden="true">{trendStyle.icon}</span>
-          {trendStyle.label}
+        <div className="shrink-0 sm:text-right">
+          <span className={`chip ${trend.chip}`}>
+            {MISSION_KPI_LABELS.conflictTrend}: {trend.label}
+          </span>
+          <p className="mt-1 text-xs text-ui-muted">{kpis.trendDetail}</p>
         </div>
       </div>
 
       {/* No-baseline nudge */}
       {!hasBaseline && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg bg-status-warning/10 border border-status-warning/25 px-3 py-2 text-sm text-status-warning-text">
-          <span aria-hidden="true">ℹ</span>
-          <span>
-            {PILOT_BASELINE_LABELS.noBaselineHint}{' '}
-            <Link href="/settings" className="underline font-medium hover:text-status-warning-text">
-              Einstellungen
-            </Link>
-          </span>
-        </div>
+        <p className="mb-4 text-sm text-ui-muted">{PILOT_BASELINE_LABELS.noBaselineHint}</p>
       )}
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KPICard
           label={MISSION_KPI_LABELS.conflictsPerMonth}
           value={kpis.avgIncidentsPerMonth}
           current={kpis.currentMonthIncidents}
           currentLabel={MISSION_KPI_LABELS.currentLabel}
-          targetPct={30}
+          targetPct={PILOT_TARGETS.incidents.reductionPct}
           unit=""
           baselineValue={baseline?.pilotBaselineIncidentsPerMonth ?? null}
         />
@@ -104,7 +82,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           value={kpis.avgRelocationsPerMonth}
           current={kpis.currentMonthRelocations}
           currentLabel={MISSION_KPI_LABELS.currentLabel}
-          targetPct={50}
+          targetPct={PILOT_TARGETS.relocations.reductionPct}
           unit=""
           baselineValue={baseline?.pilotBaselineRelocationsPerMonth ?? null}
         />
@@ -113,7 +91,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           value={kpis.avgMediationHoursPerWeek}
           current={null}
           currentLabel=""
-          targetPct={40}
+          targetPct={PILOT_TARGETS.mediation.reductionPct}
           unit={MISSION_KPI_LABELS.hoursUnit}
           baselineValue={baseline?.pilotBaselineMediationHoursPerWeek ?? null}
           nudgeHref="/incidents"
@@ -128,18 +106,6 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           unit={MISSION_KPI_LABELS.daysUnit}
           baselineValue={null}
         />
-        {/* min-w-0 + hyphenation: «Verschlechterung» at text-2xl is wider than
-            a fifth of the row at 1280px, and as one unbreakable word it pushed
-            the grid — and the whole page — 6px past the viewport. */}
-        <div
-          className={`min-w-0 rounded-lg border p-4 sm:col-span-2 lg:col-span-1 ${trendStyle.bg}`}
-        >
-          <p className="text-sm text-ui-muted mb-1">{MISSION_KPI_LABELS.conflictTrend}</p>
-          <p className={`text-2xl font-bold break-words hyphens-auto ${trendStyle.text}`}>
-            {trendStyle.label}
-          </p>
-          <p className="text-xs text-ui-muted mt-2">{kpis.trendDetail}</p>
-        </div>
       </div>
 
       {/* Monthly Sparklines */}
@@ -147,22 +113,16 @@ export function MissionKPISection({ kpis, baseline }: Props) {
         <MiniChart
           label={MISSION_KPI_LABELS.conflictsMonthlyChart}
           data={kpis.incidentsPerMonth}
-          color="text-status-warning"
-          barColor="bg-status-warning"
           baseline={baseline?.pilotBaselineIncidentsPerMonth ?? null}
         />
         <MiniChart
           label={MISSION_KPI_LABELS.relocationsMonthlyChart}
           data={kpis.conflictRelocationsPerMonth}
-          color="text-status-error"
-          barColor="bg-status-error"
           baseline={baseline?.pilotBaselineRelocationsPerMonth ?? null}
         />
         <MiniChart
           label={MISSION_KPI_LABELS.mediationMonthlyChart}
           data={kpis.mediationMinutesPerMonth}
-          color="text-brand-secondary"
-          barColor="bg-brand-secondary"
           baseline={
             baseline?.pilotBaselineMediationHoursPerWeek !== null &&
             baseline?.pilotBaselineMediationHoursPerWeek !== undefined
@@ -215,9 +175,9 @@ function KPICard({
   const isAchieved = progressPct !== null && progressPct >= 100
 
   return (
-    <div className="min-w-0 rounded-lg border border-ui-border bg-ui-surface p-4">
+    <div className="tile min-w-0 p-3 sm:p-4">
       <p className="text-sm text-ui-muted mb-1">{label}</p>
-      <p className="text-2xl font-bold text-ui-text">
+      <p className="text-2xl font-semibold tabular-nums text-ui-text">
         {value !== null ? value : '—'}
         {value !== null && unit && (
           <>
@@ -229,7 +189,7 @@ function KPICard({
       {value === null && nudgeHref && (
         <Link
           href={nudgeHref}
-          className="inline-flex items-center min-h-[44px] px-1 text-xs text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-xs text-action hover:underline"
         >
           {MISSION_KPI_LABELS.nudgeToLog}
         </Link>
@@ -262,7 +222,7 @@ function KPICard({
           {progressPct !== null && (
             <div className="meter">
               <div
-                className={`h-full rounded-sm transition-all ${isAchieved ? 'bg-status-success' : 'bg-brand-primary'}`}
+                className={`h-full rounded-sm transition-all ${isAchieved ? 'bg-status-success' : 'bg-action'}`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -273,10 +233,10 @@ function KPICard({
               className={`text-xs font-medium ${reductionPct > 0 ? 'text-status-success-text' : reductionPct < 0 ? 'text-status-error-text' : 'text-ui-muted'}`}
             >
               {reductionPct > 0
-                ? `↓ ${reductionPct}%`
+                ? `−${reductionPct}%`
                 : reductionPct < 0
-                  ? `↑ ${Math.abs(reductionPct)}%`
-                  : '→ 0%'}{' '}
+                  ? `+${Math.abs(reductionPct)}%`
+                  : '±0%'}{' '}
               {PILOT_BASELINE_LABELS.baselineLabel.toLowerCase()}
               {targetPct && (
                 <span className="text-ui-muted font-normal"> · Ziel: -{targetPct}%</span>
@@ -296,21 +256,17 @@ function KPICard({
 function MiniChart({
   label,
   data,
-  color,
-  barColor,
   baseline,
 }: {
   label: string
   data: { label: string; value: number }[]
-  color: string
-  barColor: string
   baseline: number | null
 }) {
   const maxValue = Math.max(...data.map((d) => d.value), baseline ?? 0, 1)
 
   return (
-    <div className="rounded-lg border border-ui-border bg-ui-surface p-4">
-      <p className={`text-sm font-medium ${color} mb-3`}>{label}</p>
+    <div className="tile p-4">
+      <p className="mb-3 text-sm font-medium text-ui-text">{label}</p>
       <div className="relative flex items-end gap-1 h-16">
         {/* Baseline reference line */}
         {baseline !== null && baseline > 0 && (
@@ -323,7 +279,7 @@ function MiniChart({
         {data.map((d, i) => (
           <div key={i} className="flex-1 h-full flex flex-col justify-end">
             <div
-              className={`w-full rounded-t ${barColor} transition-all`}
+              className="w-full rounded-t bg-action"
               style={{ height: `${Math.max((d.value / maxValue) * 100, 4)}%` }}
               title={`${d.label}: ${d.value}`}
             />

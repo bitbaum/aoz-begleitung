@@ -9,6 +9,8 @@
 // TASK TYPE
 // =============================================================================
 
+import { BRAND } from '@/lib/config/brand'
+import type { GlyphName } from '@/lib/config/glyphs'
 export const TASK_TYPE_LABELS: Record<string, string> = {
   ONE_TIME: 'Einmalig',
   RECURRING_SCHEDULED: 'Regelmässig',
@@ -34,13 +36,13 @@ export const TASK_CATEGORY_LABELS: Record<string, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const TASK_CATEGORY_ICONS: Record<string, string> = {
-  CLEANING: '🧹',
-  SHOPPING: '🛒',
-  MAINTENANCE: '🔧',
-  COOKING: '🍳',
-  TRASH: '♻️',
-  OTHER: '📋',
+export const TASK_CATEGORY_ICONS: Record<string, GlyphName> = {
+  CLEANING: 'brush',
+  SHOPPING: 'cart',
+  MAINTENANCE: 'wrench',
+  COOKING: 'utensils',
+  TRASH: 'recycle',
+  OTHER: 'clipboard',
 }
 
 // =============================================================================
@@ -75,7 +77,7 @@ export const TASK_STATUS_LABELS: Record<string, string> = {
 export const TASK_STATUS_COLORS: Record<string, string> = {
   IDLE: 'bg-ui-subtle text-ui-muted',
   NEEDS_ATTENTION: 'bg-status-warning/15 text-status-warning-text',
-  REQUESTED: 'bg-brand-primary/10 text-brand-primary',
+  REQUESTED: 'bg-action/10 text-action',
   IN_PROGRESS: 'bg-status-info/15 text-status-info-text',
 }
 
@@ -369,14 +371,17 @@ export const CHORE_LABELS = {
   admin: {
     pageTitle: 'Haushaltsaufgaben',
     perUnitTitle: 'Aufgaben pro Unterkunft',
+    perUnitHint: (n: number) => `${n} Unterkünfte`,
+    unitLine: (code: string, people: number, tasks: number) =>
+      `${code} · ${people} ${people === 1 ? 'Person' : 'Personen'} · ${tasks} aktive Aufgaben`,
     noUnits: 'Keine Unterkünfte mit Aufgaben gefunden',
     attention: 'Achtung',
     colUnit: 'Unterkunft',
     colAddress: 'Adresse',
-    colResidents: 'Klient*innen',
+    colResidents: BRAND.clientTermPlural,
     colTasks: 'Aufgaben',
     colActive: 'Aktiv',
     chooseUnit: 'Unterkunft wählen …',
-    createHint: 'Die Bewohnenden sehen, dass die Aufgabe von der Betreuung stammt.',
+    createHint: `Die Bewohnenden sehen, dass die Aufgabe von der ${BRAND.careTeam} stammt.`,
   },
 } as const

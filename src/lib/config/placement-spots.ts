@@ -4,12 +4,13 @@
  * SSOT for spot types, labels, and capacity calculation
  */
 
+import type { GlyphName } from '@/lib/config/glyphs'
 export const SPOT_TYPE_CONFIG = {
   BED: {
     id: 'BED',
     label: 'Bett (geteiltes Zimmer)',
     labelShort: 'Bett',
-    icon: '🛏️',
+    icon: 'bed',
     requiresMedicalDocs: false,
     isDefault: true,
     isContainer: false,
@@ -19,7 +20,7 @@ export const SPOT_TYPE_CONFIG = {
     id: 'PRIVATE_ROOM',
     label: 'Einzelzimmer',
     labelShort: 'Zimmer',
-    icon: '🚪',
+    icon: 'door',
     requiresMedicalDocs: true,
     isDefault: false,
     isContainer: false,
@@ -29,7 +30,7 @@ export const SPOT_TYPE_CONFIG = {
     id: 'STUDIO',
     label: 'Studio/Apartment',
     labelShort: 'Studio',
-    icon: '🏠',
+    icon: 'home',
     requiresMedicalDocs: true,
     isDefault: false,
     isContainer: false,
@@ -39,7 +40,7 @@ export const SPOT_TYPE_CONFIG = {
     id: 'ROOM',
     label: 'Zimmer (Container)',
     labelShort: 'Zimmer',
-    icon: '📦',
+    icon: 'box',
     requiresMedicalDocs: false,
     isDefault: false,
     isContainer: true,
@@ -64,7 +65,7 @@ export const SPOT_TYPE_LABELS_SHORT: Record<SpotTypeKey, string> = {
   ROOM: SPOT_TYPE_CONFIG.ROOM.labelShort,
 }
 
-export const SPOT_TYPE_ICONS: Record<SpotTypeKey, string> = {
+export const SPOT_TYPE_ICONS: Record<SpotTypeKey, GlyphName> = {
   BED: SPOT_TYPE_CONFIG.BED.icon,
   PRIVATE_ROOM: SPOT_TYPE_CONFIG.PRIVATE_ROOM.icon,
   STUDIO: SPOT_TYPE_CONFIG.STUDIO.icon,

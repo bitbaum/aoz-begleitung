@@ -9,7 +9,7 @@ import {
   getLabel,
 } from '@/lib/constants'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
-import { residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
 
 interface Props {
   filteredUnplacedResidents: Resident[]
@@ -71,92 +71,79 @@ export function ResidentSelectorPanel({
         /* Labelled region: the panel shows unplaced *and* placed residents, and
            they mean different things — a screen-reader user (and a test) needs
            to be able to tell which list a resident is in. */
-        <section aria-label={MATCHING_LABELS.unplacedResidents} className="space-y-2">
+        <section aria-label={MATCHING_LABELS.unplacedResidents} className="-mx-2">
           {filteredUnplacedResidents.map((resident) => (
-            <div
+            <PersonChoice
               key={resident.id}
-              className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border transition-colors ${
-                params.resident === resident.id
-                  ? 'border-brand-primary bg-brand-primary/5'
-                  : 'border-ui-border'
-              }`}
-            >
-              <Link
-                href={`/residents/${resident.id}`}
-                className="flex min-w-0 items-center gap-3 flex-1 hover:opacity-80"
-              >
-                <div className="avatar-sm shrink-0">{residentInitials(resident)}</div>
-                <div className="min-w-0">
-                  <p className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary">
-                    {residentName(resident)}
-                  </p>
-                  <p className="text-sm text-ui-muted">
-                    {[
-                      getLabel(AGE_RANGE_LABELS, resident.ageRange),
-                      (resident.languages ?? [])
-                        .slice(0, DISPLAY_LIMITS.languagePreview)
-                        .map((l) => getLabel(LANGUAGE_LABELS, l))
-                        .join(', '),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                </div>
-              </Link>
-              {/* A real button: the grey fill it used to have read as disabled. */}
-              <Link
-                href={`/matching?resident=${resident.id}`}
-                className={params.resident === resident.id ? 'btn-secondary' : 'btn-outline'}
-              >
-                {params.resident === resident.id
-                  ? MATCHING_LABELS.selected
-                  : MATCHING_LABELS.findUnitAction}
-              </Link>
-            </div>
+              person={resident}
+              selected={params.resident === resident.id}
+              detail={[
+                getLabel(AGE_RANGE_LABELS, resident.ageRange),
+                (resident.languages ?? [])
+                  .slice(0, DISPLAY_LIMITS.languagePreview)
+                  .map((l) => getLabel(LANGUAGE_LABELS, l))
+                  .join(', '),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
           ))}
         </section>
       )}
 
       {/* Placed residents section */}
       {placedResidents.length > 0 && (
-        <div className="mt-6 pt-6 border-t border-ui-border">
-          <h3 className="text-md font-semibold text-ui-muted mb-3">
-            {MATCHING_LABELS.placedResidents} ({placedResidents.length})
-          </h3>
-          <p className="text-xs text-ui-muted mb-3">{MATCHING_LABELS.selectForAnalysis}</p>
-          <section aria-label={MATCHING_LABELS.placedResidents} className="space-y-2">
+        <details className="mt-4 border-t border-ui-border pt-2">
+          <summary className="flex min-h-[44px] cursor-pointer list-none flex-col justify-center [&::-webkit-details-marker]:hidden">
+            <span className="font-medium text-action">
+              {MATCHING_LABELS.placedResidents} ({placedResidents.length})
+            </span>
+            <span className="text-xs text-ui-muted">{MATCHING_LABELS.selectForAnalysis}</span>
+          </summary>
+          <section aria-label={MATCHING_LABELS.placedResidents} className="-mx-2">
             {placedResidents.map((resident) => (
-              <div
+              <PersonChoice
                 key={resident.id}
-                className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border transition-colors ${
-                  params.resident === resident.id
-                    ? 'border-brand-primary bg-brand-primary/5'
-                    : 'border-ui-border'
-                }`}
-              >
-                <Link
-                  href={`/residents/${resident.id}`}
-                  className="flex items-center gap-2 flex-1 hover:opacity-80"
-                >
-                  <div className="avatar-sm shrink-0">{residentInitials(resident)}</div>
-                  <div>
-                    <p className="text-sm font-medium text-ui-text">{residentName(resident)}</p>
-                    <p className="text-xs text-ui-muted">
-                      {resident.placements[0]?.housingUnit?.code || MATCHING_LABELS.placed}
-                    </p>
-                  </div>
-                </Link>
-                <Link
-                  href={`/matching?resident=${resident.id}`}
-                  className={params.resident === resident.id ? 'btn-secondary' : 'btn-outline'}
-                >
-                  {MATCHING_LABELS.compare}
-                </Link>
-              </div>
+                person={resident}
+                selected={params.resident === resident.id}
+                detail={resident.placements[0]?.housingUnit?.code || MATCHING_LABELS.placed}
+              />
             ))}
           </section>
-        </div>
+        </details>
       )}
     </div>
+  )
+}
+
+/** One person to look for a home for. The whole row is the choice. */
+function PersonChoice({
+  person,
+  detail,
+  selected,
+}: {
+  person: NamedResident & { id: string }
+  detail: string
+  selected: boolean
+}) {
+  return (
+    <Link
+      href={`/matching?resident=${person.id}`}
+      aria-current={selected ? 'true' : undefined}
+      className={`flex min-h-[56px] items-center gap-3 rounded-lg px-2 py-2 transition-colors ${
+        selected ? 'bg-action-soft' : 'hover:bg-ui-subtle'
+      }`}
+    >
+      <span className="avatar-sm shrink-0" aria-hidden="true">
+        {residentInitials(person)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium leading-snug text-ui-text">{residentName(person)}</span>{' '}
+        <span className="block text-sm leading-snug text-ui-muted">{detail}</span>
+      </span>
+      <span className="shrink-0 text-sm font-medium text-action">
+        {selected ? MATCHING_LABELS.selected : MATCHING_LABELS.findUnitAction}
+      </span>
+    </Link>
   )
 }

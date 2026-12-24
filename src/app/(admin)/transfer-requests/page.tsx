@@ -165,9 +165,9 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
 const STATUS_BADGE: Record<string, string> = {
   PENDING: 'badge badge-pending',
   APPROVED: 'badge badge-active',
-  DENIED: 'badge badge-inactive',
+  DENIED: 'badge badge-ended',
   COMPLETED: 'badge badge-active',
-  CANCELLED: 'badge badge-inactive',
+  CANCELLED: 'badge badge-ended',
 }
 
 const STATUS_LABEL = TRANSFER_REQUEST_STATUS_LABELS
@@ -244,9 +244,9 @@ function TransferRequestCard({ request }: { request: TransferRequestData }) {
           )}
           <Link
             href={`/matching?resident=${request.resident.id}`}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
           >
-            {TRANSFER_ACTION_LABELS.approvedNextStep} →
+            {TRANSFER_ACTION_LABELS.approvedNextStep}
           </Link>
           <CancelTransferButton requestId={request.id} />
         </div>

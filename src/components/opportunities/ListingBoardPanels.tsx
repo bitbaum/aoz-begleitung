@@ -51,7 +51,7 @@ export function ListingSourcePanel({
                   href={source.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-brand-primary hover:underline"
+                  className="text-action hover:underline"
                 >
                   {source.sourceUrl}
                 </a>
@@ -61,7 +61,7 @@ export function ListingSourcePanel({
           {source.sourceText ? (
             <div className="sm:col-span-2">
               <dt className="eyebrow">{B.sourceText}</dt>
-              <dd className="mt-1 whitespace-pre-line rounded-lg border border-ui-border bg-ui-subtle p-3 text-sm text-ui-text">
+              <dd className="mt-1 whitespace-pre-line tile p-3 text-sm text-ui-text">
                 {source.sourceText}
               </dd>
             </div>
@@ -74,7 +74,7 @@ export function ListingSourcePanel({
                 <img
                   src={`/opportunities/${opportunityId}/fund-foto`}
                   alt={B.sourcePhotoAlt}
-                  className="max-h-96 rounded-lg border border-ui-border"
+                  className="max-h-96 tile"
                 />
                 <p className="mt-1 text-xs text-ui-muted">{B.sourcePhotoDeleted}</p>
               </dd>
@@ -206,7 +206,7 @@ export function ListingFeedbackPanel({
       <p className="mt-3 text-xs text-ui-muted">
         <Link
           href={`/opportunities/${opportunityId}/edit`}
-          className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+          className="inline-flex min-h-[44px] items-center text-action hover:underline"
         >
           {B.feedbackEdit}
         </Link>

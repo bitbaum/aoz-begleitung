@@ -2,9 +2,11 @@
  * Activities admin labels (German)
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const ACTIVITIES_ADMIN_LABELS = {
   pageTitle: 'Aktivitäten',
-  pageDescription: 'Kurse, Treffen und Angebote, die Klient*innen im Portal sehen.',
+  pageDescription: `Kurse, Treffen und Angebote, die ${BRAND.clientTermPlural} im Portal sehen.`,
   newAction: '+ Aktivität',
   statTotal: 'Gesamt',
   statLive: 'Veröffentlicht',

@@ -368,7 +368,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                       these fields are stripped from the row, not hidden here.
                       @see lib/opportunities/pipeline.ts */}
                   {contact ? (
-                    <div className="mt-3 rounded-lg border border-ui-border bg-ui-subtle p-3">
+                    <div className="mt-3 tile p-3">
                       <p className="eyebrow">{t('opportunities.contactTitle')}</p>
                       <p className="mt-1 text-sm text-ui-text">{contact}</p>
                       {contactHint ? (
@@ -407,7 +407,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
           {t('opportunities.evidenceHint')}{' '}
           <Link
             href="/portal/learning"
-            className="text-brand-primary hover:underline inline-flex min-h-[44px] items-center"
+            className="text-action hover:underline inline-flex min-h-[44px] items-center"
           >
             {t('opportunities.toLearning')}
           </Link>
@@ -490,7 +490,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
         <p className="mb-4 text-sm">
           <Link
             href="/portal/agenda?where=city"
-            className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-action hover:underline"
           >
             {t('nav.activities')}
           </Link>
@@ -501,7 +501,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
             {hidden.length} {t('board.hiddenCount')}{' '}
             <Link
               href={showHref(true)}
-              className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+              className="inline-flex min-h-[44px] items-center text-action hover:underline"
             >
               {t('board.showHidden')}
             </Link>
@@ -510,7 +510,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
           <p className="mb-4 text-sm">
             <Link
               href={showHref(false)}
-              className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+              className="inline-flex min-h-[44px] items-center text-action hover:underline"
             >
               {t('board.hideAgain')}
             </Link>
@@ -524,7 +524,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
             </p>
             <Link
               href={filterView.clearHref ?? '/portal/opportunities'}
-              className="mt-2 inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+              className="mt-2 inline-flex min-h-[44px] items-center text-action hover:underline"
             >
               {t('board.filterClear')}
             </Link>
@@ -564,7 +564,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                     {opportunity.organisation}
                     {opportunity.location ? ` · ${opportunity.location}` : ''}
                   </p>
-                  <p className="text-sm text-ui-text mt-2 leading-relaxed">
+                  <p className="written text-sm text-ui-text mt-2 leading-relaxed">
                     {opportunity.description}
                   </p>
 
@@ -585,7 +585,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                       <summary className="flex min-h-[44px] cursor-pointer items-center text-xs text-ui-muted">
                         {t('opportunities.machineTranslated')} · {t('opportunities.showOriginal')}
                       </summary>
-                      <div className="mt-2 rounded-lg border border-ui-border bg-ui-subtle p-3">
+                      <div className="mt-2 tile p-3">
                         <p className="eyebrow">{t('opportunities.originalTitle')}</p>
                         {/* lang + dir so a screen reader switches voice, and so
                             German inside an RTL card is not laid out backwards. */}
@@ -649,7 +649,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
 
                   {/* Only for a client who chose to search on their own. */}
                   {applyDirectly && (contact || opportunity.website) ? (
-                    <div className="mt-3 rounded-lg border border-ui-border bg-ui-subtle p-3">
+                    <div className="mt-3 tile p-3">
                       <p className="eyebrow">{t('board.applyDirectTitle')}</p>
                       <p className="mt-1 text-xs text-ui-muted">{t('board.applyDirectHint')}</p>
                       {contact ? <p className="mt-1 text-sm text-ui-text">{contact}</p> : null}
@@ -658,7 +658,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
                           href={opportunity.website}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          className="mt-1 inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
+                          className="mt-1 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
                         >
                           {t('board.website')}
                         </a>

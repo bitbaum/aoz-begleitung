@@ -19,7 +19,7 @@ import { join } from 'path'
  */
 
 const ANALYTICS = join(process.cwd(), 'src/app/(admin)/analytics/page.tsx')
-const SETTINGS = join(process.cwd(), 'src/app/(admin)/settings/page.tsx')
+const OFFICE = join(process.cwd(), 'src/lib/office/office.ts')
 
 const FLAG = 'pilotMeasurement'
 
@@ -59,21 +59,15 @@ describe('pilotMeasurement gates the surfaces it names', () => {
     expect(source).toMatch(/\{missionKPIs &&[^)]*\(/)
   })
 
-  it('does not offer the Pilot-Baseline fieldset when the brand has no pilot', () => {
-    const source = read(SETTINGS)
-    const guard = source.indexOf(`BRAND.features.${FLAG}`)
-    const fieldset = source.indexOf('PILOT_BASELINE_LABELS.sectionTitle')
-
-    expect(guard).toBeGreaterThan(-1)
-    expect(fieldset).toBeGreaterThan(-1)
-    expect(guard).toBeLessThan(fieldset)
+  it('has no «Wirkung» screen, and so no baseline to fill in, without a pilot', () => {
+    expect(read(OFFICE)).toMatch(new RegExp(`features\\.${FLAG}`))
   })
 
   it('reads the flag through BRAND rather than re-deriving it from the brand id', () => {
     // `BRAND.id === 'wg'` scattered through pages is how a feature ends up
     // half-on: the next brand added inherits whichever branch the author
     // happened to write. The flag is the SSOT; the id is not.
-    for (const path of [ANALYTICS, SETTINGS]) {
+    for (const path of [ANALYTICS, OFFICE]) {
       expect(read(path)).not.toMatch(/BRAND\.id\s*===/)
     }
   })

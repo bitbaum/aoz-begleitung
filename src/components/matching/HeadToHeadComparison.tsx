@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident } from '@/lib/db'
 import type { ApartmentProfile } from '@/lib/compatibility/types'
 import {
@@ -75,18 +76,20 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
     if (avgVal === null) return null
     const diff = Math.abs(newVal - avgVal)
     if (!thresholdKey) {
-      return diff <= 0.5 ? <span className="text-status-success-text">✓</span> : null
+      return diff <= 0.5 ? (
+        <Glyph name="check" className="h-4 w-4 text-status-success-text" />
+      ) : null
     }
     const thresholds = APARTMENT_THRESHOLDS[thresholdKey]
     if (!thresholds || typeof thresholds !== 'object') return null
     if ('BLOCKING' in thresholds && diff >= thresholds.BLOCKING) {
-      return <span className="text-status-error-text font-bold">🚫</span>
+      return <Glyph name="ban" className="h-4 w-4 text-status-error-text font-bold" />
     }
     if ('HIGH' in thresholds && diff >= thresholds.HIGH) {
-      return <span className="text-status-warning-text">⚠</span>
+      return <Glyph name="alert" className="h-4 w-4 text-status-warning-text" />
     }
     if (diff <= 0.5) {
-      return <span className="text-status-success-text">✓</span>
+      return <Glyph name="check" className="h-4 w-4 text-status-success-text" />
     }
     return null
   }
@@ -120,7 +123,7 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
               <span className="text-xs font-medium text-ui-muted">{attr.label}</span>
               <div className="flex items-center gap-3 text-xs">
                 <span
-                  className="text-brand-secondary bg-brand-secondary/10 px-1.5 py-0.5 rounded"
+                  className="text-action bg-action/10 px-1.5 py-0.5 rounded"
                   title={ALGORITHM_OVERVIEW_LABELS.headToHeadAvg}
                 >
                   Ø{' '}
@@ -130,7 +133,7 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
                       ? getLabel(attr.labels as Record<string, string>, String(avgValue))
                       : '–'}
                 </span>
-                <span className="text-brand-primary bg-brand-primary/10 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-0.5">
+                <span className="text-action bg-action/10 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-0.5">
                   {getFormattedValue(newVal as string | number | null, attr)}
                   {attr.type === 'numeric' &&
                     getDiffIndicator(
@@ -171,13 +174,13 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
               )}
               <th
                 scope="col"
-                className="p-1.5 text-center font-semibold text-brand-secondary border-b bg-brand-secondary/10"
+                className="p-1.5 text-center font-semibold text-action border-b bg-action/10"
               >
                 Ø
               </th>
               <th
                 scope="col"
-                className="p-1.5 text-center font-semibold text-brand-primary border-b bg-brand-primary/10"
+                className="p-1.5 text-center font-semibold text-action border-b bg-action/10"
               >
                 Neu
               </th>
@@ -205,14 +208,14 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
                   {currentResidents.length > DISPLAY_LIMITS.comparisonResidents && (
                     <td className="p-1.5 text-center text-ui-muted">…</td>
                   )}
-                  <td className="p-1.5 text-center font-medium bg-brand-secondary/10 text-brand-secondary">
+                  <td className="p-1.5 text-center font-medium bg-action/10 text-action">
                     {attr.type === 'numeric'
                       ? (avgValue as number | null)?.toFixed(1) || '–'
                       : avgValue
                         ? getLabel(attr.labels as Record<string, string>, String(avgValue))
                         : '–'}
                   </td>
-                  <td className="p-1.5 text-center font-medium bg-brand-primary/10">
+                  <td className="p-1.5 text-center font-medium bg-action/10">
                     {(() => {
                       const newVal = (newResident as unknown as Record<string, unknown>)[
                         attr.key

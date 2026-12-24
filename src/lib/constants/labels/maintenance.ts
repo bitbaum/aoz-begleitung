@@ -2,6 +2,8 @@
  * Maintenance request labels: categories, priorities, statuses
  */
 
+import { BRAND } from '@/lib/config/brand'
+import type { GlyphName } from '@/lib/config/glyphs'
 export const MAINTENANCE_CATEGORY_LABELS: Record<string, string> = {
   PLUMBING: 'Sanitär',
   ELECTRICAL: 'Elektrik',
@@ -15,17 +17,17 @@ export const MAINTENANCE_CATEGORY_LABELS: Record<string, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const MAINTENANCE_CATEGORY_ICONS: Record<string, string> = {
-  PLUMBING: '🚰',
-  ELECTRICAL: '⚡',
-  HEATING_COOLING: '🌡️',
-  APPLIANCE: '🔌',
-  STRUCTURAL: '🏗️',
-  PEST_CONTROL: '🐛',
-  SECURITY: '🔐',
-  CLEANING: '🧹',
-  EXTERIOR: '🌳',
-  OTHER: '🔧',
+export const MAINTENANCE_CATEGORY_ICONS: Record<string, GlyphName> = {
+  PLUMBING: 'droplets',
+  ELECTRICAL: 'zap',
+  HEATING_COOLING: 'thermometer',
+  APPLIANCE: 'plug',
+  STRUCTURAL: 'construction',
+  PEST_CONTROL: 'bug',
+  SECURITY: 'lock',
+  CLEANING: 'brush',
+  EXTERIOR: 'trees',
+  OTHER: 'wrench',
 }
 
 export const MAINTENANCE_PRIORITY_LABELS: Record<string, string> = {
@@ -65,18 +67,15 @@ export const MAINTENANCE_STAT_LABELS = {
 } as const
 
 export const MAINTENANCE_PAGE_LABELS = {
+  nobodyYet: 'noch niemand zugewiesen',
   title: 'Wartungsanfragen',
   newRequest: 'Neue Anfrage',
   urgentAlertSuffix: 'dringende Anfragen erfordern sofortige Aufmerksamkeit',
   urgentAlertSuffixSingular: 'dringende Anfrage erfordert sofortige Aufmerksamkeit',
   noRequests: 'Keine Wartungsanfragen gefunden',
   createRequest: 'Anfrage erstellen',
-  assignPlaceholder: 'Zuweisen an...',
-  assignBtn: 'Zuweisen',
-  startBtn: 'Starten',
-  completeBtn: 'Abschliessen',
 
-  backToList: '← Zurück zur Liste',
+  backToList: 'Zurück zur Liste',
   descriptionTitle: 'Beschreibung',
   updateStatusTitle: 'Status aktualisieren',
   fieldNewStatus: 'Neuer Status',
@@ -118,7 +117,7 @@ export const MAINTENANCE_PAGE_LABELS = {
   fieldDescription: 'Beschreibung *',
   fieldDescriptionPlaceholder: 'Detaillierte Beschreibung des Problems...',
   sectionReporter: 'Gemeldet von',
-  fieldResident: 'Klient*in',
+  fieldResident: BRAND.clientTerm,
   fieldResidentDefault: 'Nicht zugeordnet',
   fieldReporterName: 'Oder Name eingeben',
   fieldReporterNamePlaceholder: 'z.B. Hauswart, Nachbar...',

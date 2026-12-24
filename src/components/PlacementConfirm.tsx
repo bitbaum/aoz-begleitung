@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useTransition } from 'react'
 import { MATCHING_LABELS, PLACEMENT_CONFIRM_LABELS } from '@/lib/constants'
 
@@ -123,7 +124,7 @@ export function PlacementConfirm({
               {fitScore < 50 && (
                 <div className="bg-status-warning/10 border border-status-warning/25 rounded-lg p-3">
                   <p className="text-sm text-status-warning-text font-medium">
-                    ⚠️ {PLACEMENT_CONFIRM_LABELS.lowCompatWarning}
+                    <Glyph name="alert" /> {PLACEMENT_CONFIRM_LABELS.lowCompatWarning}
                   </p>
                   <p className="text-xs text-status-warning-text mt-1">
                     {PLACEMENT_CONFIRM_LABELS.lowCompatMessage}

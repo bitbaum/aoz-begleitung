@@ -54,7 +54,7 @@ export default async function PortalExpensesPage() {
         ]}
       />
       <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{L.title}</h1>
+        <h1 className="page-title">{L.title}</h1>
         <p className="text-ui-muted mt-1">{L.subtitle}</p>
       </div>
 

@@ -29,18 +29,13 @@ interface PlacementData {
 interface PortalHousingCardProps {
   placement: PlacementData
   housingUnit: HousingUnitData | undefined
-  roommatesCount: number
 }
 
-export async function PortalHousingCard({
-  placement,
-  housingUnit,
-  roommatesCount,
-}: PortalHousingCardProps) {
+export async function PortalHousingCard({ placement, housingUnit }: PortalHousingCardProps) {
   const { t, locale } = await getRequestTranslator()
 
   return (
-    <div className="card mb-6">
+    <div className="card">
       <div className="flex items-start justify-between mb-4">
         <div>
           {/*
@@ -53,51 +48,37 @@ export async function PortalHousingCard({
           <ApartmentNameEditor nickname={housingUnit?.nickname ?? null} />
           <p className="text-ui-muted">{housingUnit?.address}</p>
         </div>
-        <span className="badge badge-active">{t('dashboard.active')}</span>
       </div>
 
       {/* No compatibility score here. It is the staff's matching judgement
           about this person and the people they live with; shown to the
           resident it reads as a verdict on their household. */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-4">
         <InfoBox
           label={t('dashboard.moveIn')}
           value={formatDate(placement.startDate, LOCALES[locale].intlTag)}
         />
         <InfoBox label={t('dashboard.rooms')} value={`${housingUnit?.totalRooms || 0}`} />
-        <InfoBox label={t('dashboard.roommatesCount')} value={`${roommatesCount}`} />
       </div>
 
       {/* House Rules Summary */}
       <div className="pt-4 border-t border-ui-border">
         <Link
           href="/portal/rules"
-          className="inline-flex items-center min-h-[44px] text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] text-sm text-action hover:underline"
         >
           {t('dashboard.houseRules')}
         </Link>
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap gap-2">
           {housingUnit?.quietHours && (
-            <span className="px-3 py-1 bg-brand-secondary/10 text-brand-secondary rounded-sm">
+            <span className="chip chip-neutral">
               {t('dashboard.quietHours')}: {housingUnit.quietHours}
             </span>
           )}
-          <span
-            className={`px-3 py-1 rounded-sm ${
-              housingUnit?.smokingAllowed
-                ? 'bg-status-success/15 text-status-success-text'
-                : 'bg-status-error/10 text-status-error-text'
-            }`}
-          >
+          <span className="chip chip-neutral">
             {housingUnit?.smokingAllowed ? t('dashboard.smokingAllowed') : t('dashboard.noSmoking')}
           </span>
-          <span
-            className={`px-3 py-1 rounded-sm ${
-              housingUnit?.petsAllowed
-                ? 'bg-status-success/15 text-status-success-text'
-                : 'bg-ui-subtle text-ui-muted'
-            }`}
-          >
+          <span className="chip chip-neutral">
             {housingUnit?.petsAllowed ? t('dashboard.petsAllowed') : t('dashboard.noPets')}
           </span>
         </div>
@@ -122,7 +103,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
   const activeStep = stepDone.indexOf(false)
 
   return (
-    <div className="card mb-6 py-6">
+    <div className="card">
       <h2 className="text-lg font-semibold text-ui-text mb-1">{t('dashboard.onboarding.title')}</h2>
       <p className="text-ui-muted text-sm mb-6">{t('dashboard.onboarding.subtitle')}</p>
 
@@ -140,7 +121,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
                     done
                       ? 'bg-status-success/15 text-status-success-text'
                       : isActive
-                        ? 'bg-brand-primary/10 text-brand-primary ring-2 ring-brand-primary'
+                        ? 'bg-action/10 text-action ring-2 ring-action'
                         : 'bg-ui-subtle text-ui-muted'
                   }`}
                 >
@@ -166,11 +147,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
               <div className="pt-1">
                 <p
                   className={`text-sm font-medium ${
-                    done
-                      ? 'text-status-success-text'
-                      : isActive
-                        ? 'text-brand-primary'
-                        : 'text-ui-muted'
+                    done ? 'text-status-success-text' : isActive ? 'text-action' : 'text-ui-muted'
                   }`}
                 >
                   {label}
@@ -182,7 +159,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
       </div>
 
       {/* CTA */}
-      <div className="bg-brand-primary/5 rounded-lg p-4">
+      <div className="bg-action/5 rounded-lg p-4">
         <p className="text-sm text-ui-muted mb-3">
           {preferencesCompleted
             ? t('dashboard.onboarding.browseHousingHint')
@@ -194,8 +171,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
         >
           {preferencesCompleted
             ? t('dashboard.onboarding.browseHousing')
-            : t('dashboard.onboarding.completePreferences')}{' '}
-          →
+            : t('dashboard.onboarding.completePreferences')}
         </Link>
       </div>
 
@@ -207,8 +183,8 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
 
 function InfoBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="text-center p-3 bg-ui-subtle rounded-lg">
-      <p className="text-sm text-ui-muted">{label}</p>
+    <div className="tile p-3">
+      <p className="text-xs text-ui-muted">{label}</p>
       <p className="font-semibold text-ui-text">{value}</p>
     </div>
   )

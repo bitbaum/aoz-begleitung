@@ -1,5 +1,6 @@
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { Card, StatCard } from '@/components/ui'
+import { StatStrip } from '@/components/ui/Card'
 import { RuleBookView } from '@/components/governance/RuleBookView'
 import { SyncCatalogButton } from './SyncCatalogButton'
 import { getOrgRules, getProposalsAwaitingStaff } from '@/lib/governance/queries'
@@ -41,7 +42,7 @@ export default async function RulesPage() {
         actions={<SyncCatalogButton />}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <StatStrip>
         <StatCard label={`${BRAND.orgName}-Regeln`} value={activeOrgRules.length} />
         <StatCard
           label="Davon vom Haus gestaltbar"
@@ -54,7 +55,7 @@ export default async function RulesPage() {
           href="/rules/decisions"
           trend={awaitingStaff.length > 0 ? 'warning' : 'neutral'}
         />
-      </div>
+      </StatStrip>
 
       <Card>
         <h2 className="mb-2 font-semibold text-ui-text">Wie die zwei Ebenen zusammenspielen</h2>
@@ -70,7 +71,7 @@ export default async function RulesPage() {
         </dl>
         <p className="mt-4 text-sm text-ui-muted">
           Hausregeln stehen bei der jeweiligen Unterkunft unter{' '}
-          <Link href="/housing" className="text-brand-primary underline">
+          <Link href="/housing" className="text-action underline">
             Unterkünfte
           </Link>
           .
@@ -84,6 +85,6 @@ export default async function RulesPage() {
 
 const DELEGATION_EXPLANATIONS: Record<string, string> = {
   FIXED: 'Gilt unverändert in allen Häusern. Kein Hausbeschluss kann sie lockern oder ersetzen.',
-  UNIT_MAY_STRENGTHEN: `Die ${BRAND.orgName}-Regel ist das Minimum. Ein Haus kann strenger werden — die Betreuung bestätigt, dass der Beschluss die ${BRAND.orgName}-Regel nicht unterläuft.`,
+  UNIT_MAY_STRENGTHEN: `Die ${BRAND.orgName}-Regel ist das Minimum. Ein Haus kann strenger werden — die ${BRAND.careTeam} bestätigt, dass der Beschluss die ${BRAND.orgName}-Regel nicht unterläuft.`,
   UNIT_DECIDES: `Die ${BRAND.orgName} gibt nur das Thema vor. Wie es im Haus gilt, beschliessen die Bewohnenden selbst.`,
 }

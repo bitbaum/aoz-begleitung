@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { AGE_RANGE_LABELS, LANGUAGE_LABELS, WHO_FITS_HERE_LABELS, getLabel } from '@/lib/constants'
 import { getScoreColorClass } from '@/lib/utils'
@@ -67,7 +68,7 @@ export function WhoFitsHereCard({ unitId, availableSpaces, compatibleResidents }
                   <div>
                     <Link
                       href={`/residents/${match.resident.id}`}
-                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
                     >
                       {residentName(match.resident)}
                     </Link>
@@ -80,7 +81,7 @@ export function WhoFitsHereCard({ unitId, availableSpaces, compatibleResidents }
                     </p>
                     {match.strengths.length > 0 && match.concerns.length === 0 && (
                       <p className="text-xs text-status-success-text mt-0.5">
-                        ✓ {match.strengths[0]}
+                        <Glyph name="check" /> {match.strengths[0]}
                       </p>
                     )}
                     {match.concerns.length > 0 && (

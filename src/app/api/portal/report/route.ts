@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import {
   db,
   resident as residentTable,
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
 
   // Add mediation request note for conflicts
   if (data.category === 'INTERPERSONAL' && data.requestMediation) {
-    fullDescription += '\n\n[Klient*in wünscht Vermittlungsgespräch]'
+    fullDescription += `\n\n[${BRAND.clientTerm} wünscht Vermittlungsgespräch]`
   }
 
   // Validate `involvedResident` belongs to the same housing unit — prevents

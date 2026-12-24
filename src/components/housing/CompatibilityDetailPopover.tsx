@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, forwardRef } from 'react'
 import Link from 'next/link'
 import { X } from 'lucide-react'
@@ -139,7 +140,7 @@ export const CompatibilityDetailPopover = forwardRef<
                 <ul className="space-y-1">
                   {score.strengths.slice(0, 2).map((s, i) => (
                     <li key={i} className="text-sm text-status-success-text flex items-start gap-1">
-                      <span>✓</span>
+                      <Glyph name="check" />
                       <span>{s}</span>
                     </li>
                   ))}
@@ -163,7 +164,7 @@ export const CompatibilityDetailPopover = forwardRef<
                             : 'text-status-warning-text'
                       }`}
                     >
-                      <span>⚠</span>
+                      <Glyph name="alert" />
                       <span>{c.message}</span>
                     </li>
                   ))}
@@ -183,14 +184,14 @@ export const CompatibilityDetailPopover = forwardRef<
       <div className="px-4 py-3 border-t border-ui-border bg-ui-subtle rounded-b-lg flex gap-2">
         <Link
           href={`/residents/${resident1.id}`}
-          className="flex-1 text-center inline-flex items-center justify-center min-h-[44px] text-sm text-brand-primary hover:underline"
+          className="flex-1 text-center inline-flex items-center justify-center min-h-[44px] text-sm text-action hover:underline"
         >
           {residentName(resident1)}
         </Link>
         <span className="text-ui-muted">|</span>
         <Link
           href={`/residents/${resident2.id}`}
-          className="flex-1 text-center inline-flex items-center justify-center min-h-[44px] text-sm text-brand-primary hover:underline"
+          className="flex-1 text-center inline-flex items-center justify-center min-h-[44px] text-sm text-action hover:underline"
         >
           {residentName(resident2)}
         </Link>

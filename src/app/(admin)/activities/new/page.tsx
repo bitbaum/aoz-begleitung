@@ -25,9 +25,9 @@ export default async function NewActivityPage() {
         />
       </div>
 
-      <form action={createActivity} className="card space-y-6">
+      <form action={createActivity} className="space-y-4">
         <ActivityFormFields />
-        <div className="flex flex-wrap gap-3">
+        <div className="save-bar">
           <button type="submit" className="btn btn-primary">
             {ACTIVITIES_ADMIN_LABELS.save}
           </button>

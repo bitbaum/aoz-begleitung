@@ -18,10 +18,14 @@ export default function manifest(): MetadataRoute.Manifest {
     description: BRAND.metaDescription,
     start_url: '/',
     display: 'standalone',
-    // Same values the static file carried; a browser reads these before any
-    // stylesheet exists, so they cannot be CSS tokens.
-    background_color: '#f8f9fa',
-    theme_color: '#E8513D',
-    icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+    // A browser reads these before any stylesheet exists, so they come from the
+    // operator's preset rather than from CSS tokens.
+    background_color: BRAND.colors.canvas,
+    theme_color: BRAND.colors.canvas,
+    icons: [
+      { src: '/brand/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+      { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
   }
 }

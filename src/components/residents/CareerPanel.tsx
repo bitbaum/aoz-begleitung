@@ -164,7 +164,7 @@ export async function CareerPanel({
                   <li key={file.id} className="flex items-center gap-2 text-sm">
                     <FileText className="h-4 w-4 text-ui-muted" aria-hidden />
                     <a
-                      className="truncate text-brand-primary underline"
+                      className="truncate text-action underline"
                       href={`/api/residents/${residentId}/documents/${file.id}`}
                     >
                       {file.fileName}
@@ -205,7 +205,7 @@ export async function CareerPanel({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-ui-muted">{label}</dt>
+      <dt className="text-xs font-medium text-ui-muted">{label}</dt>
       <dd className="text-ui-text">{children}</dd>
     </div>
   )

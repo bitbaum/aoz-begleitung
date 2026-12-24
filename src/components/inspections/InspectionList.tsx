@@ -7,8 +7,8 @@ import type { InspectionListRow } from '@/lib/housing-ops/queries'
 const STATUS_BADGE: Record<InspectionListRow['status'], string> = {
   TO_SCHEDULE: 'badge badge-pending',
   SCHEDULED: 'badge badge-active',
-  DONE: 'badge badge-inactive',
-  CANCELLED: 'badge badge-inactive',
+  DONE: 'badge badge-ended',
+  CANCELLED: 'badge badge-ended',
 }
 
 /**
@@ -18,9 +18,12 @@ const STATUS_BADGE: Record<InspectionListRow['status'], string> = {
 export function InspectionList({
   rows,
   showInspector = true,
+  showStatus = true,
 }: {
   rows: InspectionListRow[]
   showInspector?: boolean
+  /** Off where the heading above the list already says it. */
+  showStatus?: boolean
 }) {
   if (rows.length === 0) return <p className="text-sm text-ui-muted">{L.queueEmpty}</p>
   return (
@@ -33,9 +36,11 @@ export function InspectionList({
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-ui-text">{INSPECTION_KIND_LABELS[row.kind]}</span>{' '}
-              <span className={STATUS_BADGE[row.status]}>
-                {INSPECTION_STATUS_LABELS[row.status]}
-              </span>
+              {showStatus && (
+                <span className={STATUS_BADGE[row.status]}>
+                  {INSPECTION_STATUS_LABELS[row.status]}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-sm text-ui-text">
               {row.unit.code} · {row.unit.address}

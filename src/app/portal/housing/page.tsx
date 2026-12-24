@@ -92,11 +92,11 @@ export default async function PortalHousingPage() {
       <div className="mb-6">
         <Link
           href="/portal"
-          className="text-sm text-ui-muted hover:text-brand-primary min-h-[44px] inline-flex items-center"
+          className="text-sm text-ui-muted hover:text-action min-h-[44px] inline-flex items-center"
         >
           {t('action.back')}
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">{t('nav.housing')}</h1>
+        <h1 className="page-title">{t('nav.housing')}</h1>
         <p className="text-ui-muted mt-1">{t('housing.subtitle')}</p>
       </div>
 

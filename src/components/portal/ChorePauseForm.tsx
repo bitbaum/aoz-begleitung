@@ -85,7 +85,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
                 type="button"
                 disabled={busy}
                 onClick={() => end(pause.id)}
-                className="btn-secondary min-h-[44px]"
+                className="btn-primary min-h-[44px]"
               >
                 {t('chores.pauseEnd')}
               </button>
@@ -98,7 +98,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-secondary min-h-[44px] mt-3"
+          className="btn-primary min-h-[44px] mt-3"
         >
           {t('chores.pauseSave')}
         </button>
@@ -114,7 +114,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
               min={today}
               required
               onChange={(e) => setStartsOn(e.target.value)}
-              className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
+              className="input"
             />
           </label>
           <label className="block">
@@ -127,7 +127,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
               min={startsOn || today}
               required
               onChange={(e) => setEndsOn(e.target.value)}
-              className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
+              className="input"
             />
           </label>
           <label className="block">
@@ -137,7 +137,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value as (typeof REASONS)[number])}
-              className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
+              className="input"
             >
               {REASONS.map((r) => (
                 <option key={r} value={r}>

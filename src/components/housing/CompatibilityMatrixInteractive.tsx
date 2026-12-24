@@ -102,10 +102,7 @@ export function CompatibilityMatrixInteractive({
               <th scope="col" className="p-2"></th>
               {residents.map((r) => (
                 <th scope="col" key={r.id} className="p-2 text-center font-medium text-ui-muted">
-                  <Link
-                    href={`/residents/${r.id}`}
-                    className="hover:text-brand-primary transition-colors"
-                  >
+                  <Link href={`/residents/${r.id}`} className="hover:text-action transition-colors">
                     {residentName(r)}
                   </Link>
                 </th>
@@ -118,7 +115,7 @@ export function CompatibilityMatrixInteractive({
                 <th scope="row" className="p-2 font-medium text-ui-muted text-left">
                   <Link
                     href={`/residents/${r1.id}`}
-                    className="hover:text-brand-primary transition-colors"
+                    className="hover:text-action transition-colors"
                   >
                     {residentName(r1)}
                   </Link>
@@ -149,8 +146,8 @@ export function CompatibilityMatrixInteractive({
                           onClick={(e) => handleCellClick(r1, r2, e)}
                           className={`inline-flex items-center justify-center w-12 min-h-[44px] rounded ${getScoreBgClass(
                             score.overallScore,
-                          )} text-xs font-medium transition-all cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-brand-primary ${
-                            isSelected ? 'ring-2 ring-offset-1 ring-brand-primary' : ''
+                          )} text-xs font-medium transition-all cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-action ${
+                            isSelected ? 'ring-2 ring-offset-1 ring-action' : ''
                           }`}
                           aria-label={`Kompatibilität ${residentName(r1)} und ${residentName(r2)}: ${score.overallScore}%`}
                           aria-expanded={isSelected ? true : undefined}
