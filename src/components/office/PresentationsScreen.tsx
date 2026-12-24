@@ -102,14 +102,14 @@ export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
                   <span className="flex flex-wrap gap-2">
                     <CopyLink
                       url={`${publicSiteUrl()}/praesentation/${link.id}`}
-                      label={`Link für ${link.recipient} kopieren`}
+                      label={`Link kopieren: ${link.recipient}`}
                     />
                     <form action={revokePresentationLink}>
                       <input type="hidden" name="id" value={link.id} />
                       <button
                         type="submit"
                         className="btn-ghost"
-                        aria-label={`Link für ${link.recipient} sperren`}
+                        aria-label={`Sperren: ${link.recipient}`}
                       >
                         Sperren
                       </button>
