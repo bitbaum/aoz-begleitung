@@ -1,27 +1,73 @@
 /**
- * Seed Initial Admin User (code-based auth)
+ * The first administrator of a new installation.
  *
- * Usage:
- *   pnpm run db:seed:admin
+ *   ADMIN_NAME="…" ADMIN_EMAIL="…" pnpm run db:seed:admin
  *
- * Without ADMIN_CODE a random code is generated and printed once. There is no
- * default code: the old default was published in this repository, so anyone
- * could sign in with it, and the login now refuses it (published-codes.ts).
+ * Prints a personal link, valid 14 days and once, with which that person sets
+ * their own password. Everybody else is invited from «Verwaltung → Team».
+ * Run it again for the same address to get a fresh link (lost or expired).
+ *
+ * On the old sign-in (`AUTH_RUNTIME` not shared; the E2E database) it prints a
+ * login code instead. There is no default code: the old default was published
+ * in this repository, and the login refuses it (published-codes.ts).
  */
 
 import { eq } from 'drizzle-orm'
-import { db, user, account } from '@/lib/db'
+import { accountIdentity, account, db, sharedAuthUser, user } from '@/lib/db'
 import { BRAND } from '@/lib/config/brand'
 import { WIDEST_CAPABILITIES } from '@/lib/auth/role-policy'
 import { generateStaffCode } from '@/lib/auth/code-generation'
 import { isPublishedCode } from '@/lib/auth/published-codes'
+import { claimPath, issueClaimInvite } from '@/lib/auth/claim-invites'
+import { attachInvitedEmail } from '@/lib/auth/shared/identity'
+import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
+import { getAppUrl } from '@/lib/config/app-url'
 
 // Random unless given, with the active brand's prefix. Never a fixed default.
 const ADMIN_CODE = process.env.ADMIN_CODE?.trim() || generateStaffCode()
 const ADMIN_NAME = process.env.ADMIN_NAME || 'Administrator'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@aoz.ch'
 
+/** A person with every right, whichever way they will sign in. */
+function administrator() {
+  // Reach is SPREAD from the SSOT, never restated: a row that only said
+  // `role: 'ADMIN'` once produced an administrator without administration.
+  return { code: ADMIN_CODE, name: ADMIN_NAME, ...WIDEST_CAPABILITIES, active: true }
+}
+
+async function firstAdministratorByLink() {
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_NAME) {
+    throw new Error('ADMIN_NAME and ADMIN_EMAIL are required: the link belongs to one person.')
+  }
+  const email = ADMIN_EMAIL.toLowerCase()
+  const [known] = await db
+    .select({ staffId: accountIdentity.staffId })
+    .from(sharedAuthUser)
+    .innerJoin(accountIdentity, eq(accountIdentity.sharedUserId, sharedAuthUser.id))
+    .where(eq(sharedAuthUser.email, email))
+  if (known && !known.staffId) throw new Error(`${email} already belongs to a client's account.`)
+
+  let userId = known?.staffId ?? null
+  if (!userId) {
+    const [created] = await db.insert(user).values(administrator()).returning({ id: user.id })
+    userId = created.id
+    if ((await attachInvitedEmail('staff', userId, email)) !== 'attached') {
+      throw new Error(`${email} is already in use.`)
+    }
+  }
+  const invite = await issueClaimInvite(userId, null)
+  if (!invite.ok) {
+    console.log(`${email} already has a password. Sign in at ${getAppUrl()}/login`)
+    return
+  }
+  console.log(`Administrator: ${ADMIN_NAME} <${email}>`)
+  console.log(`Personal link, valid until ${invite.expiresAt.toISOString().slice(0, 10)}:`)
+  console.log(`${getAppUrl()}${claimPath(invite.token)}`)
+}
+
 async function main() {
+  if (sharedAuthEnabled()) return firstAdministratorByLink()
+
   if (isPublishedCode(ADMIN_CODE)) {
     throw new Error(
       'ADMIN_CODE is a code that was published in this repository; the login refuses it. ' +
@@ -57,27 +103,9 @@ async function main() {
     return
   }
 
-  // Create admin user. No password: the account is deliberately unclaimed, so
-  // the first sign-in proves mailbox control via /forgot-password.
-  //
-  // Reach is SPREAD from the SSOT, never restated here. This row used to say
-  // `role: 'ADMIN'` and nothing else, which was complete while ADMIN meant all
-  // three things at once. Once they became separate columns, the same line
-  // produced a bootstrap admin holding the column DEFAULTS — own domain, no
-  // administration — so a freshly seeded instance had no system administrator
-  // and an unreachable settings page. The migration only backfilled rows that
-  // already existed; seeding is the other way an admin is born, and it was not
-  // updated. Spreading the SSOT means a third axis cannot repeat this.
+  // No password: the account is unclaimed until its owner sets one.
   const admin = await db.transaction(async (tx) => {
-    const [created] = await tx
-      .insert(user)
-      .values({
-        code: ADMIN_CODE,
-        name: ADMIN_NAME,
-        ...WIDEST_CAPABILITIES,
-        active: true,
-      })
-      .returning()
+    const [created] = await tx.insert(user).values(administrator()).returning()
     await tx.insert(account).values({ email: ADMIN_EMAIL.toLowerCase(), userId: created.id })
     return created
   })

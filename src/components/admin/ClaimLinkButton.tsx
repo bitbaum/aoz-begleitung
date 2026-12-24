@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { CopyLink } from '@/components/admin/CopyLink'
+import { CopyLink } from '@/components/ui/CopyLink'
 import { CLAIM_INVITE_LABELS } from '@/lib/constants/labels'
 
 type ClaimLinkButtonProps = { name: string } & (
@@ -50,7 +50,7 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
     return (
       <div className="flex max-w-xs flex-col items-end gap-1">
         <div className="flex items-center gap-2">
-          <CopyLink url={link.url} label={`${CLAIM_INVITE_LABELS.action}: ${name}`} />
+          <CopyLink shown url={link.url} label={`${CLAIM_INVITE_LABELS.action}: ${name}`} />
           <button
             type="button"
             onClick={() => call('DELETE')}

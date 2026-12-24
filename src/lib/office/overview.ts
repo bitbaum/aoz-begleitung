@@ -17,6 +17,7 @@ import {
   user,
 } from '@/lib/db'
 import { EMAIL_CONFIG } from '@/lib/email/config'
+import { loadStartSteps } from './start'
 import {
   residentIdInWorld,
   residentWorldFilter,
@@ -57,6 +58,7 @@ function providers(viewer: AuthUser): Provider[] {
   // cannot change them, so they are not on their list of things to do.
   const installationIsNotTheirs = world
   return [
+    async () => (installationIsNotTheirs ? [] : loadStartSteps(viewer)),
     async () => {
       const waiting = await unansweredSince(viewer)
       if (waiting.length === 0) return []

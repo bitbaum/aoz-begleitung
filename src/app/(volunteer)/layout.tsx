@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { UserMenu } from '@/components/layout/UserMenu'
 import { PresenterBar } from '@/components/simulation/PresenterBar'
@@ -8,13 +7,9 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { getCurrentVolunteer } from '@/lib/auth'
 import type { NavItem } from '@/lib/config/navigation'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
-import { ACCOUNT_SECURITY_LABELS, APP_LABELS } from '@/lib/constants/labels'
+import { ACCOUNT_SECURITY_LABELS } from '@/lib/constants/labels'
 import { presenterRoleOf } from '@/lib/simulation/presenter'
 import { memberUnreadByTandem, totalUnread, volunteerViewer } from '@/lib/tandem/messages'
-
-export const metadata: Metadata = {
-  title: { template: `%s | ${APP_LABELS.name}`, default: APP_LABELS.name },
-}
 
 const ACCOUNT_LINKS: NavItem[] = [
   { href: '/freiwillig/konto', icon: 'settings', label: ACCOUNT_SECURITY_LABELS.title },
@@ -32,11 +27,11 @@ export default async function VolunteerLayout({ children }: { children: React.Re
   const viewer = await volunteerViewer(volunteer.id)
   const unread = viewer?.kind === 'VOLUNTEER' ? totalUnread(await memberUnreadByTandem(viewer)) : 0
 
-  const userMenu = (placement: 'topbar' | 'rail') => (
+  const userMenu = (position: 'topbar' | 'rail') => (
     <UserMenu
       user={{ name: volunteer.name, email: volunteer.email, role: volunteer.role }}
       systemLinks={ACCOUNT_LINKS}
-      placement={placement}
+      position={position}
     />
   )
 

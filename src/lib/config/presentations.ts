@@ -15,7 +15,7 @@
  */
 import { BRAND } from './brand'
 
-export type PresentationId = 'leitung' | 'team' | 'datenschutz' | 'organisation'
+export type PresentationId = 'leitung' | 'team' | 'datenschutz' | 'organisation' | 'investoren'
 
 /** A part drawn from the product itself. */
 export type PresentationShow =
@@ -104,14 +104,22 @@ export const PRESENTATIONS: readonly Presentation[] = [
         id: 'start',
         title: 'So könnte ein Pilot aussehen',
         points: [
-          { title: 'Ein Standort', text: 'Ein paar Wohnungen, ein Team, ein fester Zeitraum.' },
+          { title: 'Klein und bezahlt', text: 'Ein Standort, ein Team, ein festes Enddatum.' },
           {
             title: 'Vorher messen',
             text: 'Konflikte, Umzüge und Mediationsstunden aus den letzten Monaten.',
           },
           {
+            title: 'Vorher abmachen',
+            text: 'Was als Erfolg gilt und wer am Ende entscheidet, steht vor dem ersten Tag fest.',
+          },
+          {
             title: 'Datenschutz klären',
             text: 'Ihre Datenschutzstelle prüft, bevor echte Angaben hineinkommen.',
+          },
+          {
+            title: 'Beginnen',
+            text: `Das Team bekommt persönliche Links, danach die ${clients}. Es gibt nichts zu installieren.`,
           },
           {
             title: 'Am Ende entscheiden',
@@ -290,6 +298,92 @@ export const PRESENTATIONS: readonly Presentation[] = [
           { title: 'Ausprobieren', text: 'Mit erfundenen Personen, bevor echte Angaben kommen.' },
           { title: 'Übernehmen', text: 'Bestehende Listen als CSV-Datei importieren.' },
           { title: 'Eigene Datenbank', text: 'Jede Organisation hat ihre eigene Installation.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'investoren',
+    name: 'Für Investoren',
+    audience: 'Wer das Produkt finanziell unterstützen könnte.',
+    title: 'Das Betriebssystem für begleitetes Wohnen',
+    lead: 'Organisationen, die Menschen unterbringen und begleiten, führen alles an einem Ort: Wohnen, Alltag, Arbeit und Integration.',
+    sections: [
+      {
+        id: 'problem',
+        title: 'Wohnen und Begleiten laufen heute getrennt',
+        text: 'Wer eine Wohnung zuteilt, eine Stelle vermittelt oder einen Streit schlichtet, arbeitet oft in einer eigenen Liste. Die betroffene Person sieht davon nichts und erzählt alles mehrmals.',
+      },
+      {
+        id: 'product',
+        title: 'Das Produkt gibt es schon',
+        text: `Eine Ansicht für das Team, eine App für die ${clients}. Was einmal erfasst ist, muss niemand ein zweites Mal sagen.`,
+        show: 'product',
+      },
+      {
+        id: 'different',
+        title: 'Was es anders macht',
+        points: [
+          {
+            title: 'Beide Seiten',
+            text: 'Eine Stelle, die der Jobcoach ausschreibt, steht sofort im Portal. Das Interesse kommt direkt zurück.',
+          },
+          {
+            title: 'Erklärt sich selbst',
+            text: 'Zuteilungen folgen einer offenen Formel mit Gründen. Entscheiden tut ein Mensch.',
+          },
+          {
+            title: 'Weniger Daten',
+            text: 'Heikle Merkmale haben kein Feld. Das vereinfacht die Prüfung durch den Datenschutz.',
+          },
+        ],
+      },
+      {
+        id: 'operators',
+        title: 'Einmal gebaut, für viele Organisationen',
+        text: 'Name, Farben, Wörter und Module stehen an einer Stelle. Drei Beispiele aus demselben Code.',
+        show: 'operators',
+      },
+      {
+        id: 'business',
+        title: 'So verdient es Geld',
+        points: [
+          {
+            title: 'Bezahlter Pilot',
+            text: 'Ein fester Preis für Einrichtung, Schulung, Betrieb und Auswertung.',
+          },
+          {
+            title: 'Monatlicher Betrieb',
+            text: 'Nach Zahl der Standorte. Wächst der Einsatz, wächst der Betrag.',
+          },
+          {
+            title: 'Übernahme',
+            text: 'Wer es selbst betreiben muss, kauft eine Lizenz mit Quellcode.',
+          },
+        ],
+      },
+      {
+        id: 'proof',
+        title: 'Was noch zu beweisen ist',
+        text: 'Es gibt noch keine gemessenen Ergebnisse. Diese Ziele prüft der erste Pilot, mit Werten von vorher und nachher.',
+        show: 'targets',
+      },
+      {
+        id: 'next',
+        title: 'Der nächste Schritt entscheidet viel',
+        points: [
+          {
+            title: 'Erster Pilot',
+            text: 'Ein Standort, der bezahlt, misst und am Ende entscheidet.',
+          },
+          {
+            title: 'Danach übertragen',
+            text: 'Dieselbe Einrichtung bei einer zweiten Organisation, ohne neue Entwicklung.',
+          },
+          {
+            title: 'Risiken offen gesagt',
+            text: 'Öffentliche Stellen entscheiden langsam, und der Datenschutz muss vor dem Start stehen.',
+          },
         ],
       },
     ],

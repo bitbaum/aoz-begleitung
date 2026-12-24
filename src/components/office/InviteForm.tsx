@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
-import { CopyLink } from '@/components/admin/CopyLink'
+import { CopyLink } from '@/components/ui/CopyLink'
 import { CLAIM_INVITE_LABELS, INVITE_FORM_LABELS, ROLE_LABELS, SCOPE_LABELS } from '@/lib/constants'
 import {
   ASSIGNABLE_STAFF_ROLES,
@@ -81,7 +81,11 @@ export function InviteForm() {
           </p>
           {claimUrl ? (
             <div className="mt-3">
-              <CopyLink url={claimUrl} label={`${CLAIM_INVITE_LABELS.action}: ${user.name}`} />
+              <CopyLink
+                shown
+                url={claimUrl}
+                label={`${CLAIM_INVITE_LABELS.action}: ${user.name}`}
+              />
               <p className="mt-2 text-xs text-ui-muted">{INVITE_FORM_LABELS.linkHint}</p>
             </div>
           ) : null}
