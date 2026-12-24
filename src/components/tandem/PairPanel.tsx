@@ -20,7 +20,7 @@ import { tandemIdea } from '@/lib/i18n/community-labels'
 import { planView, type OpenPlan, type TandemSide } from '@/lib/tandem/plan'
 import { checkInDue, type CheckIn } from '@/lib/tandem/review'
 import { formatDate } from '@/lib/utils/formatting'
-import { formatZurichDateTime, toDatetimeLocalInput } from '@/lib/utils/local-time'
+import { formatMeetingTime, toDatetimeLocalInput } from '@/lib/utils/local-time'
 
 export interface PairPanelTandem {
   id: string
@@ -146,8 +146,7 @@ export function PairPanel({
         </h3>
         {'plan' in view ? (
           <p className="text-ui-text">
-            <span className="font-medium">{formatZurichDateTime(view.plan.startsAt, intl)}</span>
-            {' · '}
+            <span className="block font-medium">{formatMeetingTime(view.plan.startsAt, intl)}</span>
             {view.plan.place}
           </p>
         ) : (

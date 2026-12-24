@@ -38,7 +38,7 @@ import {
   type Coordination,
 } from '@/lib/tandem/coordination'
 import { formatDate } from '@/lib/utils/formatting'
-import { formatZurichDateTime } from '@/lib/utils/local-time'
+import { formatMeetingTime } from '@/lib/utils/local-time'
 import { suggestPairings, type PairingGap, type PairingReason } from '@/lib/tandem/pairing'
 import { residentName } from '@/lib/utils/resident-name'
 
@@ -170,7 +170,7 @@ function PairRow({
             <li>
               Nächstes Treffen:{' '}
               {upcoming
-                ? `${formatZurichDateTime(upcoming.startsAt)}${upcoming.confirmedAt ? '' : ' (noch nicht bestätigt)'}`
+                ? `${formatMeetingTime(upcoming.startsAt)}${upcoming.confirmedAt ? '' : ' (noch nicht bestätigt)'}`
                 : 'nicht abgemacht'}
             </li>
             {row.focus ? <li>Ziel: {row.focus}</li> : null}
@@ -238,8 +238,13 @@ export default async function TandemsPage({
 
   const now = new Date()
   const data = await loadCoordination(viewer)
-  const { requests, tandems } = data
-  const attention = attentionOf(data, now)
+  const { tandems } = data
+  // Whoever has no proposal yet comes first, the longest wait on top.
+  const isProposed = (r: (typeof data.requests)[number]) =>
+    r.tandems.some((row) => row.status === 'PROPOSED')
+  const requests = [...data.requests].sort((a, b) => Number(isProposed(a)) - Number(isProposed(b)))
+  // Clients without a partner are the list right below; not said twice.
+  const attention = attentionOf(data, now).filter((item) => item.kind !== 'FIND_PARTNER')
   const open = typeof params.open === 'string' ? params.open : null
 
   const running = new Map<string, number>()
@@ -283,7 +288,7 @@ export default async function TandemsPage({
         ) : (
           <div className="sheet">
             {requests.slice(0, open ? undefined : shown).map((request, index) => {
-              const proposed = request.tandems.some((row) => row.status === 'PROPOSED')
+              const proposed = isProposed(request)
               // Whoever was proposed for this request before is not proposed again.
               const tried = new Set(request.tandems.map((row) => row.volunteerId))
               const suggestions = proposed ? [] : suggestPairings(request, volunteers, tried)

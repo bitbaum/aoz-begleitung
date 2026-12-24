@@ -63,6 +63,18 @@ export function formatZurichDateTime(date: Date, locale = 'de-CH'): string {
   }).format(date)
 }
 
+/** "Di., 29. Dezember, 17:30" in Zurich: a time two people agreed to meet. */
+export function formatMeetingTime(date: Date, locale = 'de-CH'): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: APP_TIME_ZONE,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
 /**
  * Wall-clock in Zurich as `YYYY-MM-DDTHH:mm` for `<input type="datetime-local">`.
  * The input has no timezone; we always mean Europe/Zurich.
