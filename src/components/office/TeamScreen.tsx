@@ -1,4 +1,4 @@
-import { asc, count, eq } from 'drizzle-orm'
+import { asc, count } from 'drizzle-orm'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
 import { HandoverForm } from '@/components/admin/HandoverForm'
 import { ViewAsButton } from '@/components/admin/ViewAsButton'

@@ -30,3 +30,14 @@ overrides:
   # 2026-12-18: DOMPurify <3.5.0, SAFE_FOR_TEMPLATES bypass through a nested
   # <form> (high). Reached through mermaid, which renders in the browser.
   'dompurify@<3.5.0': '^3.5.0'
+  # 2026-12-24: open advisories in packages reached through others. The first
+  # four stay inside their major; domutils and css-what are read only by
+  # linkedom (ai-kit's page reader), which was run against them; parse5 only by
+  # jsdom, which the tests run on.
+  'cross-spawn@>=7.0.0 <7.1.1': '^7.1.1'
+  'es-toolkit@<1.53.1': '^1.53.1'
+  'semver@>=7.0.0 <7.8.6': '^7.8.6'
+  'terser@>=5.0.0 <5.51.3': '^5.51.3'
+  'domutils@<4.1.0': '^4.1.0'
+  'css-what@<8.1.0': '^8.1.0'
+  'parse5@<8.1.1': '^8.1.1'

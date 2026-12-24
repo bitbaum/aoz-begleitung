@@ -102,7 +102,8 @@ function resolveBrandId(): BrandId {
 }
 
 /** The brand this deployment runs under. Set `NEXT_PUBLIC_BRAND=aoz` to re-badge. */
-export const BRAND: Brand = BRANDS[resolveBrandId()]
+export const BRAND_ID: BrandId = resolveBrandId()
+export const BRAND: Brand = BRANDS[BRAND_ID]
 
 /** Does this deployment have the module? @see modules.ts */
 export const hasModule = (id: ModuleId): boolean => BRAND.modules[id]

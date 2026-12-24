@@ -1,5 +1,6 @@
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { Card, StatCard } from '@/components/ui'
+import { StatStrip } from '@/components/ui/Card'
 import { RuleBookView } from '@/components/governance/RuleBookView'
 import { SyncCatalogButton } from './SyncCatalogButton'
 import { getOrgRules, getProposalsAwaitingStaff } from '@/lib/governance/queries'
