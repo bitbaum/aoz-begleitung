@@ -1,4 +1,6 @@
-import { buildBoardRows, simulateBoard } from '../../../../scripts/db/simulation/board'
+import { permitRequirementIsStated } from '@/lib/config/opportunities'
+import { buildBoardRows } from '@/lib/simulation/demo-board'
+import { simulateBoard } from '../../../../scripts/db/simulation/board'
 import type { SimulationContext } from '../../../../scripts/db/simulation/context'
 
 const input = {
@@ -6,33 +8,49 @@ const input = {
   clientId: 'sim-client',
   jobcoachId: 'sim-coach',
   coordinatorId: 'sim-coordinator',
+  otherResidentIds: ['sim-a', 'sim-b', 'sim-c', 'sim-d', 'sim-e', 'sim-f', 'sim-g'],
 }
 
 describe('isolated demonstration board', () => {
   it('is deterministic and makes every offer explicitly simulated', () => {
     const rows = buildBoardRows(input)
     expect(rows).toEqual(buildBoardRows(input))
-    expect(rows.listings.map((row) => row.kind)).toEqual(['EMPLOYMENT', 'VOLUNTEERING'])
     for (const row of rows.listings) {
       expect(row.isSimulated).toBe(true)
-      expect(row.title).toMatch(/^Demo:/)
-      expect(row.organisation).toMatch(/kein echter Betrieb/)
-      expect(row.description).toMatch(/niemand kontaktiert/)
+      expect(row.organisation).toMatch(/\(erfunden\)$/)
       expect(row).not.toHaveProperty('contactEmail')
       expect(row).not.toHaveProperty('contactPhone')
     }
   })
 
-  it('gives the client a decision and the coordinator an unanswered interest', () => {
+  it('leaves the client plenty to choose from, across kinds and German levels', () => {
     const { listings, applications } = buildBoardRows(input)
-    expect(applications.every((a) => a.residentId === input.clientId)).toBe(true)
-    expect(applications.map((a) => a.opportunityId)).toEqual(listings.map((o) => o.id))
+    const own = new Set(
+      applications.filter((a) => a.residentId === input.clientId).map((a) => a.opportunityId),
+    )
+    const open = listings.filter((row) => row.status === 'PUBLISHED' && !own.has(row.id))
+    expect(open.length).toBeGreaterThanOrEqual(8)
+    expect(new Set(open.map((row) => row.kind)).size).toBeGreaterThanOrEqual(5)
+    expect(new Set(open.map((row) => row.germanLevel)).size).toBeGreaterThanOrEqual(4)
+  })
+
+  it('publishes nothing the publish rule would refuse', () => {
+    for (const row of buildBoardRows(input).listings) {
+      if (row.status !== 'PUBLISHED') continue
+      expect(permitRequirementIsStated(row.kind, row.permitRequirement)).toBe(true)
+    }
+  })
+
+  it('gives the client a decision and the coordinator an unanswered interest', () => {
+    const { applications } = buildBoardRows(input)
     expect(applications[0]).toMatchObject({
+      residentId: input.clientId,
       createdBy: 'STAFF',
       supportedByUserId: input.jobcoachId,
       stage: 'INTERESTED',
     })
     expect(applications[1]).toMatchObject({
+      residentId: input.clientId,
       createdBy: 'RESIDENT',
       supportedByUserId: null,
       stage: 'INTERESTED',
@@ -55,6 +73,7 @@ describe('isolated demonstration board', () => {
     const result = await simulateBoard({
       db,
       now: input.now,
+      residentIds: [input.clientId],
       clientPersonaResidentId: input.clientId,
       staffByPersona: new Map([
         ['jobcoach', input.jobcoachId],
@@ -79,6 +98,7 @@ describe('isolated demonstration board', () => {
     const result = await simulateBoard({
       db,
       now: input.now,
+      residentIds: [input.clientId],
       clientPersonaResidentId: input.clientId,
       staffByPersona: new Map([
         ['jobcoach', input.jobcoachId],

@@ -288,8 +288,6 @@ export const CLAIM_INVITE_LABELS = {
   actionHint:
     'Persönlichen Link erstellen, mit dem diese Person ihr Konto übernimmt (einmalig, 14 Tage gültig).',
   creating: 'Wird erstellt...',
-  copy: 'Kopieren',
-  copied: 'Kopiert',
   revoke: 'Widerrufen',
   revoked: 'Link widerrufen.',
   validUntil: (date: string) => `Gültig bis ${date}. Nur an diese Person weitergeben.`,

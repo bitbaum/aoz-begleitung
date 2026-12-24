@@ -22,7 +22,7 @@ interface UserMenuProps {
   viewAccess?: ViewSwitcherAccess
   systemLinks?: NavItem[]
   /** `rail`: at the foot of the desktop rail, name shown, opening upward. */
-  placement?: 'topbar' | 'rail'
+  position?: 'topbar' | 'rail'
 }
 
 export function UserMenu({
@@ -30,7 +30,7 @@ export function UserMenu({
   deskDescription,
   viewAccess,
   systemLinks = SYSTEM_LINKS,
-  placement = 'topbar',
+  position = 'topbar',
 }: UserMenuProps) {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
@@ -57,7 +57,7 @@ export function UserMenu({
     .toUpperCase()
     .slice(0, 2)
 
-  const inRail = placement === 'rail'
+  const inRail = position === 'rail'
 
   return (
     <div ref={menuRef} className={`relative ${inRail ? 'min-w-0 flex-1' : ''}`}>

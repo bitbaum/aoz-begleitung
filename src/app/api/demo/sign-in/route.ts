@@ -18,6 +18,7 @@ import { personaByKey } from '@/lib/simulation/personas'
 import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
 import { mayOpenDemo, unlockCookie } from '@/lib/simulation/demo-access'
 import { demoEnabled } from '@/lib/simulation/demo-ticket'
+import { ensureDemoBoard } from '@/lib/simulation/demo-board'
 import { allowDemoSignIn } from '@/lib/simulation/demo-limit'
 
 function to(path: string): NextResponse {
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       : personaByKey(String(form?.get('persona') ?? ''))
   if (!persona) return to('/demo')
 
+  await ensureDemoBoard()
   const answer = await signInAsPersona(request, persona.key)
   if (answer.status !== 200) return to('/demo?error=persona')
 

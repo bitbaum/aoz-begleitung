@@ -63,9 +63,8 @@ function correctionInWorld(viewer: WorldViewer | undefined): SQL {
 }
 
 /**
- * The client's OWN permit letter, if they entered one — used ONLY to prefill
- * the letter on their own board view, which they can change. Never read for a
- * decision: `never-an-input-to-a-decision.test.ts` keeps it out of the rules.
+ * The client's OWN permit letter, as entered once under «Meine Unterlagen» —
+ * used ONLY for what their own board view says. Never read for a decision: `never-an-input-to-a-decision.test.ts` keeps it out of the rules.
  */
 export async function ownPermitLetter(residentId: string): Promise<ClientPermitLetter | null> {
   const row = await db.query.clientPermit.findFirst({

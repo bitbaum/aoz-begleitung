@@ -1,12 +1,13 @@
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { eq } from 'drizzle-orm'
-import { db, resident as residentTable } from '@/lib/db'
+import { and, eq } from 'drizzle-orm'
+import { db, learningRecord, resident as residentTable } from '@/lib/db'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 import { careerTranslator } from '@/lib/i18n/career-labels'
+import { knownLanguages, provenLevels } from '@/lib/client-facts/languages'
 import { listCvFiles, loadCareerProfile } from '@/lib/career/data'
 import { PhotoUploader } from '@/components/portal/PhotoUploader'
 import { CareerProfileForm } from '@/components/portal/career/CareerProfileForm'
@@ -32,15 +33,26 @@ export default async function PortalCareerPage() {
 
   const resident = await db.query.resident.findFirst({
     where: eq(residentTable.code, residentCode),
-    columns: { id: true, code: true, displayName: true },
+    columns: { id: true, code: true, displayName: true, languages: true },
     with: { photo: { columns: { updatedAt: true, mimeType: true } } },
   })
   if (!resident) redirect('/login')
 
-  const [{ profile, exists }, files] = await Promise.all([
+  const [{ profile, exists }, files, tests] = await Promise.all([
     loadCareerProfile(resident.id),
     listCvFiles(resident.id),
+    db.query.learningRecord.findMany({
+      where: and(
+        eq(learningRecord.residentId, resident.id),
+        eq(learningRecord.kind, 'LANGUAGE_TEST'),
+        eq(learningRecord.status, 'COMPLETED'),
+      ),
+      columns: { languageCode: true, cefrLevel: true },
+    }),
   ])
+  const levels = provenLevels(tests)
+  // A first visit starts with the name we already have; the client can change it.
+  const initial = exists ? profile : { ...profile, cvName: resident.displayName ?? null }
   const photoUsableOnCv =
     resident.photo?.mimeType === 'image/jpeg' || resident.photo?.mimeType === 'image/png'
 
@@ -76,7 +88,9 @@ export default async function PortalCareerPage() {
 
       <CareerProfileForm
         residentId={resident.id}
-        initial={profile}
+        initial={initial}
+        knownLanguages={knownLanguages([...(resident.languages ?? []), ...Object.keys(levels)])}
+        languageLevels={levels}
         saved={exists}
         hasPhoto={photoUsableOnCv}
         cvFiles={files.map((file) => ({

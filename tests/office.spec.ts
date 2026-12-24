@@ -53,7 +53,7 @@ test.describe('Back office (/manage)', () => {
     await page.goto('/manage/people')
     await page.getByText('Jemanden einladen').click()
     await expect(page.locator('#invite-name')).toBeVisible()
-    await page.getByRole('button', { name: /Einladung senden/i }).click()
+    await page.getByRole('button', { name: 'Einladen', exact: true }).click()
     await expect(page.locator('#invite-name:invalid')).toHaveCount(1)
   })
 

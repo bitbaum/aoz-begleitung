@@ -12,6 +12,7 @@ import {
   type StaffRole,
   type StaffScopeId,
 } from '@/lib/auth/role-policy'
+import { EMAIL_CONFIG } from '@/lib/email/config'
 import { sendEmail } from '@/lib/email/service'
 import { staffInviteEmail } from '@/lib/email/templates'
 import { claimPath, issueClaimInvite } from '@/lib/auth/claim-invites'
@@ -40,7 +41,8 @@ function uniqueViolationConstraint(error: unknown): string | undefined {
 /**
  * POST /api/auth/invite
  * Invite a new staff member by email.
- * Creates a User record with a generated AOZ code and sends the code by email.
+ * Creates the colleague's record and a single-use link to take the account over,
+ * mailed to them and returned to the administrator to pass on.
  *
  * Body: { email: string, name: string, role?: StaffRole }
  * Requires: users:manage
@@ -231,12 +233,13 @@ export async function POST(request: NextRequest) {
   // On the account runtime nobody signs in by code: the mail carries the
   // colleague's single-use claim link instead (@see lib/auth/claim-invites.ts).
   const claim = sharedAuthEnabled() ? await issueClaimInvite(user.id, currentUser.id) : null
+  const claimUrl = claim?.ok ? `${appUrl}${claimPath(claim.token)}` : undefined
   const { subject, html } = staffInviteEmail({
     recipientEmail: email,
     staffCode: code,
     invitedByName: currentUser.name,
     appUrl,
-    claimUrl: claim?.ok ? `${appUrl}${claimPath(claim.token)}` : undefined,
+    claimUrl,
   })
 
   sendEmail([email], subject, html).catch((err) =>
@@ -245,8 +248,10 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    user: { id: user.id, code: user.code, name: user.name, email: user.account?.email ?? email },
-    // We can't await delivery without re-introducing the hang; report optimistically.
-    emailSent: true,
+    user: { id: user.id, name: user.name, email: user.account?.email ?? email },
+    // Whether mail is set up at all. Delivery itself cannot be awaited without
+    // hanging the form, so the administrator always gets the link as well.
+    emailSent: EMAIL_CONFIG.enabled,
+    claimUrl,
   })
 }

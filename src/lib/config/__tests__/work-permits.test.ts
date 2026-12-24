@@ -7,7 +7,6 @@ import {
   OFFICIAL_PERMIT_SOURCES,
   eligibilityLabel,
   hiddenByDefault,
-  parsePermitLetter,
   permitLetterFromClientPermit,
   type ClientPermitLetter,
   type EligibilityListing,
@@ -98,12 +97,11 @@ describe('the permit matrix — what usually applies, per listing and chosen let
     const iazh = listing({ kind: 'OCCUPATION_PROGRAMME', programme: 'IAZH' })
     expect(eligibilityLabel(iazh, 'N')).toBe('USUALLY_NOT_POSSIBLE')
     expect(eligibilityLabel(iazh, 'B')).toBe('NO_PERMIT')
-    expect(eligibilityLabel(iazh, 'UNSURE')).toBe('CHECK_FIRST')
+    expect(eligibilityLabel(iazh, null)).toBe('CHECK_FIRST')
   })
 
-  it('"not sure" (or nothing chosen) shows the check-first label on everything else', () => {
+  it('no permit on file shows the check-first label on everything else', () => {
     for (const kind of OPPORTUNITY_KINDS.filter((k) => k !== 'OCCUPATION_PROGRAMME')) {
-      expect(eligibilityLabel(listing({ kind }), 'UNSURE')).toBe('CHECK_FIRST')
       expect(eligibilityLabel(listing({ kind }), null)).toBe('CHECK_FIRST')
     }
   })
@@ -122,14 +120,7 @@ describe('the permit matrix — what usually applies, per listing and chosen let
 })
 
 describe('the letter is the reader’s own', () => {
-  it('parses only the letters on offer', () => {
-    expect(parsePermitLetter('n')).toBe('N')
-    expect(parsePermitLetter('UNSURE')).toBe('UNSURE')
-    expect(parsePermitLetter('L')).toBeNull()
-    expect(parsePermitLetter(undefined)).toBeNull()
-  })
-
-  it('prefills from a ClientPermit only for a real letter', () => {
+  it('comes from the permit on file, and only for a real letter', () => {
     expect(permitLetterFromClientPermit('F')).toBe('F')
     expect(permitLetterFromClientPermit('OTHER')).toBeNull()
     expect(permitLetterFromClientPermit('UNSPECIFIED')).toBeNull()

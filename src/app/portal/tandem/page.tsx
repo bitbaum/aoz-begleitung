@@ -5,6 +5,8 @@ import { PageHeader } from '@/components/ui/Page'
 import { MeetingLogForm, TandemRequestForm } from '@/components/tandem/TandemForms'
 import { TandemThread } from '@/components/tandem/TandemThread'
 import { answerTandemForm, endOwnTandemForm, withdrawTandemRequestForm } from '@/lib/actions/tandem'
+import { loadCareerProfile } from '@/lib/career/data'
+import { knownLanguages } from '@/lib/client-facts/languages'
 import {
   COMMUNITY_LANGUAGES,
   COMMUNITY_LANGUAGE_ENDONYMS,
@@ -47,12 +49,12 @@ export default async function PortalTandemPage() {
   const { t, locale } = await getRequestTranslator()
   const me = await db.query.resident.findFirst({
     where: eq(resident.code, code),
-    columns: { id: true, displayName: true },
+    columns: { id: true, displayName: true, languages: true },
   })
   if (!me) redirect('/portal')
   const intl = LOCALES[locale].intlTag
 
-  const [openRequest, tandems] = await Promise.all([
+  const [openRequest, tandems, { profile: career }] = await Promise.all([
     db.query.tandemRequest.findFirst({
       where: and(eq(tandemRequest.residentId, me.id), eq(tandemRequest.status, 'OPEN')),
     }),
@@ -66,6 +68,7 @@ export default async function PortalTandemPage() {
         meetings: { orderBy: (m, { desc: d }) => [d(m.metOn)] },
       },
     }),
+    loadCareerProfile(me.id),
   ])
   const active = tandems.filter((row) => row.status === 'ACTIVE')
   const proposed = tandems.filter((row) => row.status === 'PROPOSED')
@@ -128,26 +131,36 @@ export default async function PortalTandemPage() {
           {threads.get(row.id) ? (
             <TandemThreadSection t={t} intl={intl} self={self} thread={threads.get(row.id)!} />
           ) : null}
-          <MeetingLogForm
-            tandemId={row.id}
-            side="CLIENT"
-            locale={locale}
-            labels={{
-              metOn: t('tandem.metOn'),
-              note: t('tandem.meetingNote'),
-              noteHint: t('tandem.meetingNoteHint'),
-              submit: t('tandem.logMeeting'),
-              errors: meetingErrors,
-            }}
-          />
-          <form action={endOwnTandemForm}>
-            <input type="hidden" name="side" value="CLIENT" />
-            <input type="hidden" name="tandemId" value={row.id} />
-            <button type="submit" className="btn-ghost min-h-[44px] text-status-error-text">
+          <details>
+            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
+              {t('tandem.logMeeting')}
+            </summary>
+            <MeetingLogForm
+              tandemId={row.id}
+              side="CLIENT"
+              locale={locale}
+              labels={{
+                metOn: t('tandem.metOn'),
+                note: t('tandem.meetingNote'),
+                noteHint: t('tandem.meetingNoteHint'),
+                submit: t('tandem.logMeeting'),
+                errors: meetingErrors,
+              }}
+            />
+          </details>
+          <details>
+            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-ui-muted">
               {t('tandem.end')}
-            </button>
-          </form>
-          <p className="text-xs text-ui-muted">{t('tandem.endHint')}</p>
+            </summary>
+            <p className="mb-2 text-sm text-ui-muted">{t('tandem.endHint')}</p>
+            <form action={endOwnTandemForm}>
+              <input type="hidden" name="side" value="CLIENT" />
+              <input type="hidden" name="tandemId" value={row.id} />
+              <button type="submit" className="btn-outline min-h-[44px] text-status-error-text">
+                {t('tandem.end')}
+              </button>
+            </form>
+          </details>
         </section>
       ))}
 
@@ -202,6 +215,7 @@ export default async function PortalTandemPage() {
           <h2 className="font-semibold text-ui-text">{t('tandem.askTitle')}</h2>
           <p className="text-sm text-ui-muted">{t('tandem.askIntro')}</p>
           <TandemRequestForm
+            defaultLanguages={knownLanguages(me.languages, career.languages)}
             defaultName={(me.displayName ?? '').trim().split(/\s+/)[0] ?? ''}
             offers={TANDEM_OFFERS.map((value) => ({ value, label: tandemOfferLabel(t, value) }))}
             slots={TANDEM_AVAILABILITY.map((value) => ({
@@ -273,7 +287,6 @@ function TandemThreadSection({
           empty: t('tandem.threadEmpty'),
           placeholder: t('messages.placeholder'),
           send: t('messages.send'),
-          sending: t('messages.sending'),
           sendFailed: t('messages.sendFailed'),
           you: t('messages.you'),
         }}

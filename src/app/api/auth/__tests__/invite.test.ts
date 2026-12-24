@@ -26,6 +26,9 @@ vi.mock('@/lib/auth/rate-limit', async (importOriginal) => ({
   recordLoginAttempt: (...args: unknown[]) => mockRecordLoginAttempt(...args),
 }))
 
+const emailConfig = vi.hoisted(() => ({ enabled: true }))
+vi.mock('@/lib/email/config', () => ({ EMAIL_CONFIG: emailConfig }))
+
 vi.mock('@/lib/auth/code-generation', async () => ({
   generateStaffCode: vi.fn(() => 'AOZ-GEN001'),
 }))
@@ -267,7 +270,8 @@ describe('POST /api/auth/invite', () => {
 
     expect(res.status).toBe(200)
     expect(body.success).toBe(true)
-    expect(body.user.code).toBe('AOZ-GEN001')
+    // The record code is internal: nobody signs in with it, so nobody is shown it.
+    expect(body.user).not.toHaveProperty('code')
     expect(body.user.name).toBe('New Staff')
     expect(body.user.email).toBe('new@aoz.ch')
     expect(body.emailSent).toBe(true)
@@ -309,18 +313,16 @@ describe('POST /api/auth/invite', () => {
     )
   })
 
-  test('returns optimistically even when email service fails', async () => {
-    // The route fires the email asynchronously to avoid blocking on Brevo.
-    // The HTTP response now always reports `emailSent: true` regardless of
-    // delivery outcome; actual failures land in Sentry/logs.
+  test('does not wait for delivery, and says so when mail is not set up', async () => {
     mockSendEmail.mockResolvedValue(false)
+    const invite = async () =>
+      (await POST(createJsonRequest({ email: 'new@aoz.ch', name: 'New Staff' }))).json()
 
-    const req = createJsonRequest({ email: 'new@aoz.ch', name: 'New Staff' })
-    const res = await POST(req)
-    const body = await res.json()
+    // Failures after the response land in the logs; the link is the fallback.
+    expect(await invite()).toMatchObject({ success: true, emailSent: true })
 
-    expect(res.status).toBe(200)
-    expect(body.success).toBe(true)
-    expect(body.emailSent).toBe(true)
+    emailConfig.enabled = false
+    expect(await invite()).toMatchObject({ success: true, emailSent: false })
+    emailConfig.enabled = true
   })
 })

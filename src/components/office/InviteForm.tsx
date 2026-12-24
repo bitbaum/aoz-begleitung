@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
-import { INVITE_FORM_LABELS, ROLE_LABELS, SCOPE_LABELS } from '@/lib/constants'
+import { CopyLink } from '@/components/ui/CopyLink'
+import { CLAIM_INVITE_LABELS, INVITE_FORM_LABELS, ROLE_LABELS, SCOPE_LABELS } from '@/lib/constants'
 import {
   ASSIGNABLE_STAFF_ROLES,
   STAFF_SCOPES,
@@ -11,8 +12,10 @@ import {
 
 interface InviteResult {
   success: boolean
-  user?: { code: string; name: string; email: string }
+  user?: { name: string; email: string }
   emailSent?: boolean
+  /** The colleague's personal link, once. */
+  claimUrl?: string
   error?: string
 }
 
@@ -60,7 +63,7 @@ export function InviteForm() {
   }
 
   if (state.status === 'success' && state.result.user) {
-    const { user, emailSent } = state.result
+    const { user, emailSent, claimUrl } = state.result
     return (
       <div className="space-y-4">
         <div
@@ -73,14 +76,19 @@ export function InviteForm() {
           <p className="text-sm text-status-success-text">
             {INVITE_FORM_LABELS.successDesc(user.name, user.email)}
           </p>
-          {emailSent ? (
-            <p className="text-sm text-status-success-text mt-1">{INVITE_FORM_LABELS.emailSent}</p>
-          ) : (
-            <div className="mt-3 p-3 bg-ui-surface border border-status-success/25 rounded">
-              <p className="text-xs text-ui-muted mb-1">{INVITE_FORM_LABELS.emailNotSent}</p>
-              <p className="font-mono text-lg font-bold text-ui-text tracking-wider">{user.code}</p>
+          <p className="mt-1 text-sm text-status-success-text">
+            {emailSent ? INVITE_FORM_LABELS.emailSent : INVITE_FORM_LABELS.emailNotSent}
+          </p>
+          {claimUrl ? (
+            <div className="mt-3">
+              <CopyLink
+                shown
+                url={claimUrl}
+                label={`${CLAIM_INVITE_LABELS.action}: ${user.name}`}
+              />
+              <p className="mt-2 text-xs text-ui-muted">{INVITE_FORM_LABELS.linkHint}</p>
             </div>
-          )}
+          ) : null}
         </div>
         <button
           onClick={reset}

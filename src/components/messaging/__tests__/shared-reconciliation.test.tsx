@@ -40,7 +40,9 @@ it.each(['staff', 'resident'] as const)(
     else render(<MessageThreadView threadId="thread-1" initialMessages={[]} />)
     const input = screen.getByRole('textbox')
     fireEvent.change(input, { target: { value: 'Eine Nachricht.' } })
-    fireEvent.submit(input.closest('form')!)
+    fireEvent.click(
+      screen.getByRole('button', { name: party === 'staff' ? 'Senden' : 'messages.send' }),
+    )
     expect(screen.getAllByText('Eine Nachricht.')).toHaveLength(1)
     expect(request).toHaveBeenCalledTimes(1)
     confirm(
@@ -58,12 +60,7 @@ it.each(['staff', 'resident'] as const)(
         },
       }),
     )
-    await waitFor(() => expect(screen.getByRole('button')).toBeDisabled())
-    await waitFor(() =>
-      expect(input.closest('form')?.querySelector('button')).toHaveTextContent(
-        party === 'staff' ? 'Senden' : 'messages.send',
-      ),
-    )
+    await waitFor(() => expect(input).toHaveValue(''))
     expect(screen.getAllByText('Eine Nachricht.')).toHaveLength(1)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   },
@@ -84,7 +81,9 @@ it.each(['staff', 'resident'] as const)(
         : render(<MessageThreadView threadId="thread-1" initialMessages={[]} />)
     const input = screen.getByRole('textbox')
     fireEvent.change(input, { target: { value: 'Eine fehlgeschlagene Nachricht.' } })
-    fireEvent.submit(input.closest('form')!)
+    fireEvent.click(
+      screen.getByRole('button', { name: party === 'staff' ? 'Senden' : 'messages.send' }),
+    )
     await waitFor(() => expect(screen.getByRole('alert')).toBeVisible())
     expect(input).toHaveValue('Eine fehlgeschlagene Nachricht.')
     expect(container.querySelector('ol')).not.toBeInTheDocument()

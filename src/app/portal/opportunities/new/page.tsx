@@ -75,7 +75,7 @@ export default async function FoundListingPage(props: {
             type="file"
             accept={FOUND_PHOTO_TYPES.join(',')}
             capture="environment"
-            className="block w-full text-sm"
+            className="input"
           />
         </label>
         <p className="text-xs text-ui-muted">

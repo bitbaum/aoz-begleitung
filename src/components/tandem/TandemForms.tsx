@@ -19,10 +19,13 @@ function Checkboxes({
   name,
   legend,
   options,
+  checked = [],
 }: {
   name: string
   legend: string
   options: Option[]
+  /** Ticked to begin with: what the client already told us elsewhere. */
+  checked?: readonly string[]
 }) {
   return (
     <fieldset className="space-y-2">
@@ -34,6 +37,7 @@ function Checkboxes({
               type="checkbox"
               name={name}
               value={option.value}
+              defaultChecked={checked.includes(option.value)}
               className="h-4 w-4 accent-action"
             />
             {option.label}
@@ -46,12 +50,14 @@ function Checkboxes({
 
 export function TandemRequestForm({
   defaultName,
+  defaultLanguages,
   offers,
   slots,
   languages,
   labels,
 }: {
   defaultName: string
+  defaultLanguages: readonly string[]
   offers: Option[]
   slots: Option[]
   languages: Option[]
@@ -85,7 +91,12 @@ export function TandemRequestForm({
         <span className="block text-xs text-ui-muted">{labels.shownNameHint}</span>
       </label>
       <Checkboxes name="wants" legend={labels.wants} options={offers} />
-      <Checkboxes name="languages" legend={labels.languages} options={languages} />
+      <Checkboxes
+        name="languages"
+        legend={labels.languages}
+        options={languages}
+        checked={defaultLanguages}
+      />
       <Checkboxes name="availability" legend={labels.availability} options={slots} />
       <label className="block space-y-1 text-sm">
         <span className="text-ui-muted">{labels.area}</span>

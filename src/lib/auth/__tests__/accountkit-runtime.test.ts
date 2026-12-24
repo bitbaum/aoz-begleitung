@@ -113,6 +113,23 @@ test('a /demo ticket opens only its SIMULATED persona, on its own side', async (
   }
 })
 
+test('a sign-in shows as the last one in the team list, whichever door was used', async () => {
+  const { post, cookieOf } = await runtime()
+  const { sharedRequestFor } = await import('@/lib/auth/shared/session')
+  const last = async () =>
+    (
+      await pg.query<{ lastLoginAt: Date | null }>(
+        `SELECT "lastLoginAt" FROM "User" WHERE id = 'staff-dual'`,
+      )
+    ).rows[0].lastLoginAt
+  await pg.exec(`UPDATE "User" SET "lastLoginAt" = NULL WHERE id = 'staff-dual'`)
+
+  const signedIn = await post('/sign-in/email', { email: 'dual@example.test', password: PASSWORD })
+  expect(await last()).toBeNull()
+  await sharedRequestFor(new Headers({ cookie: cookieOf(signedIn) }))
+  expect(await last()).not.toBeNull()
+})
+
 test('authorization is reread on every request: deactivation, site reach and revocation', async () => {
   const { post, cookieOf, who } = await runtime()
   const cookie = cookieOf(

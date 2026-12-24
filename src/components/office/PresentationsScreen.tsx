@@ -10,7 +10,7 @@ import { PRESENTATIONS, presentationOf } from '@/lib/config/presentations'
 import { db, presentationLink } from '@/lib/db'
 import { viewerWorld } from '@/lib/simulation/world'
 import { formatDate } from '@/lib/utils'
-import { CopyLink } from './CopyLink'
+import { CopyLink } from '@/components/ui/CopyLink'
 
 /** The presentations, and who has been given one. */
 export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {

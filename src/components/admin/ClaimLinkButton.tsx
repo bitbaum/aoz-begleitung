@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CopyLink } from '@/components/ui/CopyLink'
 import { CLAIM_INVITE_LABELS } from '@/lib/constants/labels'
 
 type ClaimLinkButtonProps = { name: string } & (
@@ -16,7 +17,6 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
   const [busy, setBusy] = useState(false)
   const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
 
   async function call(method: 'POST' | 'DELETE') {
     setBusy(true)
@@ -36,7 +36,6 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
         setMessage(data.error ?? CLAIM_INVITE_LABELS.failed)
       } else if (method === 'POST' && data.data) {
         setLink(data.data)
-        setCopied(false)
       } else {
         setLink(null)
         setMessage(CLAIM_INVITE_LABELS.revoked)
@@ -47,30 +46,11 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
     setBusy(false)
   }
 
-  async function copy() {
-    if (!link) return
-    try {
-      await navigator.clipboard.writeText(link.url)
-      setCopied(true)
-    } catch {
-      // Clipboard can be blocked; the link stays selectable.
-    }
-  }
-
   if (link) {
     return (
       <div className="flex max-w-xs flex-col items-end gap-1">
         <div className="flex items-center gap-2">
-          <input
-            readOnly
-            value={link.url}
-            onFocus={(e) => e.currentTarget.select()}
-            aria-label={`${CLAIM_INVITE_LABELS.action}: ${name}`}
-            className="input text-xs"
-          />
-          <button type="button" onClick={copy} className="btn-primary text-xs">
-            {copied ? CLAIM_INVITE_LABELS.copied : CLAIM_INVITE_LABELS.copy}
-          </button>
+          <CopyLink shown url={link.url} label={`${CLAIM_INVITE_LABELS.action}: ${name}`} />
           <button
             type="button"
             onClick={() => call('DELETE')}

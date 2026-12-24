@@ -54,7 +54,6 @@ export const fa: Dictionary = {
   'messages.empty': 'هنوز پیامی نیست. اگر چیزی لازم داری برایمان بنویس.',
   'messages.placeholder': 'پیام تو …',
   'messages.send': 'ارسال',
-  'messages.sending': 'در حال ارسال …',
   'messages.sendFailed': 'پیام فرستاده نشد. لطفاً دوباره تلاش کن.',
   'messages.you': 'تو',
   'messages.staff': 'تیم پشتیبانی',

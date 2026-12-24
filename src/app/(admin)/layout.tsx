@@ -49,13 +49,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     demoEnabled: demoEnabled(),
   })
 
-  const userMenu = (placement: 'topbar' | 'rail') => (
+  const userMenu = (position: 'topbar' | 'rail') => (
     <UserMenu
       user={{ name: user.name, email: user.email, role: user.role }}
       deskDescription={deskFor(user.role).description}
       viewAccess={viewAccess}
       systemLinks={systemLinks}
-      placement={placement}
+      position={position}
     />
   )
 

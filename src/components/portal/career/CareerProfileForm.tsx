@@ -13,6 +13,7 @@ import {
   RECOGNITION_STATES,
   type CareerEducation,
   type CareerExperience,
+  type CareerLanguageLevelId,
   type CareerProfile,
 } from '@/lib/config/career'
 import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
@@ -62,12 +63,18 @@ export function CareerProfileForm({
   saved,
   hasPhoto,
   cvFiles,
+  knownLanguages,
+  languageLevels,
 }: {
   residentId: string
   initial: CareerProfile
   saved: boolean
   hasPhoto: boolean
   cvFiles: CvFile[]
+  /** Languages already in the client's own profile, offered by name. */
+  knownLanguages: readonly string[]
+  /** What a completed language test already proves, by language. */
+  languageLevels: Readonly<Partial<Record<string, CareerLanguageLevelId>>>
 }) {
   const router = useRouter()
   const t = useT()
@@ -86,11 +93,17 @@ export function CareerProfileForm({
   const months = useMemo(() => monthNames(locale.id), [locale.id])
   const languageOptions = useMemo(
     () =>
-      careerLanguageNames(
-        locale.id,
-        profile.languages.map((row) => row.code),
-      ),
-    [locale.id, profile.languages],
+      careerLanguageNames(locale.id, [
+        ...profile.languages.map((row) => row.code),
+        ...knownLanguages,
+      ]),
+    [locale.id, profile.languages, knownLanguages],
+  )
+  // Said once in the profile: offered here by name, with the level a test has proven.
+  const knownUnused = languageOptions.filter(
+    (option) =>
+      knownLanguages.includes(option.code) &&
+      !profile.languages.some((row) => row.code === option.code),
   )
 
   const current: CareerProfile = {
@@ -366,14 +379,28 @@ export function CareerProfileForm({
           </div>
         ))}
         {profile.languages.length < CAREER_LIMITS.maxLanguages && (
-          <AddButton
-            label={c('addLanguage')}
-            onClick={() => {
-              const used = new Set(profile.languages.map((r) => r.code))
-              const next = languageOptions.find((o) => !used.has(o.code))?.code ?? 'de'
-              set('languages', [...profile.languages, { code: next, level: 'A1' }])
-            }}
-          />
+          <div className="flex flex-wrap gap-2">
+            {knownUnused.map(({ code, name }) => (
+              <AddButton
+                key={code}
+                label={name}
+                onClick={() =>
+                  set('languages', [
+                    ...profile.languages,
+                    { code, level: languageLevels[code] ?? 'A1' },
+                  ])
+                }
+              />
+            ))}
+            <AddButton
+              label={c('addLanguage')}
+              onClick={() => {
+                const used = new Set(profile.languages.map((r) => r.code))
+                const next = languageOptions.find((o) => !used.has(o.code))?.code ?? 'de'
+                set('languages', [...profile.languages, { code: next, level: 'A1' }])
+              }}
+            />
+          </div>
         )}
       </FoldSection>
 

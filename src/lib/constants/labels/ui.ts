@@ -347,7 +347,7 @@ export const PILOT_BASELINE_LABELS = {
 
 export const TEAM_LABELS = {
   emailWarning:
-    'E-Mail ist nicht eingerichtet. Der Zugangscode erscheint nach dem Senden, bitte geben Sie ihn persönlich weiter.',
+    'E-Mail ist nicht eingerichtet. Nach dem Einladen erscheint ein persönlicher Link zum Weitergeben.',
   lastSeen: 'Zuletzt:',
   neverLoggedIn: 'Noch nie angemeldet',
 } as const
@@ -355,10 +355,11 @@ export const TEAM_LABELS = {
 export const INVITE_FORM_LABELS = {
   errorGeneric: 'Fehler beim Einladen',
   errorNetwork: 'Netzwerkfehler – bitte erneut versuchen',
-  successTitle: 'Mitarbeiter eingeladen',
-  successDesc: (name: string, email: string) => `${name} (${email}) wurde erstellt.`,
-  emailSent: 'Einladungs-E-Mail gesendet mit Zugangscode.',
-  emailNotSent: 'E-Mail nicht gesendet — Code manuell übermitteln:',
+  successTitle: 'Person eingeladen',
+  successDesc: (name: string, email: string) => `${name} (${email}) hat jetzt einen Zugang.`,
+  emailSent: 'Die Einladung ist per E-Mail unterwegs.',
+  emailNotSent: 'E-Mail ist noch nicht eingerichtet. Geben Sie den Link selbst weiter.',
+  linkHint: 'Persönlicher Link, 14 Tage gültig, einmal benutzbar. Nur an diese Person geben.',
   inviteAnother: 'Weitere Person einladen',
   fieldName: 'Name',
   fieldNamePlaceholder: 'Vorname Nachname',
@@ -368,7 +369,7 @@ export const INVITE_FORM_LABELS = {
   fieldScope: 'Reichweite',
   fieldScopeHint: 'Nur den eigenen Bereich, oder alle Bereiche mitbetreuen.',
   sending: 'Wird gesendet...',
-  submit: 'Einladung senden',
+  submit: 'Einladen',
 } as const
 
 export const RESIDENT_PROFILE_SIDEBAR_LABELS = {

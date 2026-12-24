@@ -23,7 +23,9 @@ import {
 } from '@/lib/constants/labels'
 import { calendarDaysSince } from '@/lib/utils'
 import { residentName } from '@/lib/utils/resident-name'
+import { OPPORTUNITIES_ADMIN_LABELS } from '@/lib/constants'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
+import { ButtonLink } from '@/components/ui/Button'
 import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile } from './ActionTilesGrid'
@@ -551,13 +553,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
         urgency={urgencyForOpenCount(tile.rows.length)}
         items={tile.rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.name,
-          // The signal is already the tile's title, so the sublabel carries
-          // the move rather than repeating it — led, on job rows, by the help
-          // the client asked for (they are sorted by it).
+          // The tile already says what is up and what to do; a row adds only
+          // what differs: the help this client asked for (rows are sorted by it).
           sublabel:
-            'supportLevel' in row
-              ? `${CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel]} · ${tile.copy.action}`
-              : tile.copy.action,
+            'supportLevel' in row ? CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel] : undefined,
           href: rowHref(row),
         }))}
         allHref={tile.allHref}
@@ -682,10 +681,18 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
   return (
     <div className="space-y-6 lg:space-y-8">
-      <header>
-        <p className="text-sm text-ui-muted">{todayLabel}</p>
-        <h1 className="page-title">{greeting}!</h1>
-        <p className="mt-0.5 text-ui-muted">{summary}</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-ui-muted">{todayLabel}</p>
+          <h1 className="page-title">{greeting}!</h1>
+          <p className="mt-0.5 text-ui-muted">{summary}</p>
+        </div>
+        {/* The one thing the job and volunteering desks create themselves. */}
+        {canClaim && show('caseload') && (
+          <ButtonLink href="/opportunities/new" variant="outline">
+            {OPPORTUNITIES_ADMIN_LABELS.newAction}
+          </ButtonLink>
+        )}
       </header>
 
       {criticalIncidents.length > 0 && <CriticalAlertBanner incidents={criticalIncidents} />}

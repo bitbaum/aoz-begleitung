@@ -4,6 +4,9 @@
  */
 import { cache } from 'react'
 import { cookies } from 'next/headers'
+import { eq } from 'drizzle-orm'
+import { db, user } from '@/lib/db'
+import { logger } from '@/lib/logger'
 import { cookieFor, deleteSharedSession, type SessionCookie } from './borrowed'
 import { identitiesForSession, readSessionScope, type SessionIdentities } from './identity'
 import { sharedAuth } from './runtime'
@@ -15,6 +18,26 @@ export const getSharedIdentities = cache(async (): Promise<SessionIdentities> =>
   if (!session) return SIGNED_OUT
   return identitiesForSession(session.user.id, await readSessionScope(session.session.id))
 })
+
+/** Sessions this process has already recorded, so a page view costs no write. */
+const recorded = new Set<string>()
+
+/**
+ * «Zuletzt» in the team list: when this person's session was first seen. Read
+ * off the session rather than a sign-in route, because a password, a passkey,
+ * a mail code and a claim each open one, and only the session is common to all.
+ * A borrowed view is not the colleague being here and is never recorded.
+ */
+export async function recordSignIn(staffId: string, sessionId: string): Promise<void> {
+  if (recorded.has(sessionId)) return
+  if (recorded.size > 5_000) recorded.clear()
+  recorded.add(sessionId)
+  await db
+    .update(user)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(user.id, staffId))
+    .catch((error) => logger.errorWithCause('Recording a sign-in failed', error, { staffId }))
+}
 
 /**
  * The proxy's question: who is this, and is it a borrowed view? The scope is
@@ -28,10 +51,12 @@ export async function sharedRequestFor(requestHeaders: Headers): Promise<{
   const session = await sharedAuth.sessionFor(requestHeaders).catch(() => null)
   if (!session) return { identities: SIGNED_OUT, borrowed: false }
   const scope = await readSessionScope(session.session.id)
-  return {
-    identities: await identitiesForSession(session.user.id, scope),
-    borrowed: scope.impersonatorStaffId !== null,
+  const identities = await identitiesForSession(session.user.id, scope)
+  const borrowed = scope.impersonatorStaffId !== null
+  if (identities.staff && !borrowed) {
+    await recordSignIn(identities.staff.id, session.session.id)
   }
+  return { identities, borrowed }
 }
 
 /** The raw shared session of this request (id and token), for the routes that end or swap it. */

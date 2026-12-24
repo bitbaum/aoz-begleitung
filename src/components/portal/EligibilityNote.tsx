@@ -17,11 +17,9 @@ const SOURCE_KEYS: Record<(typeof OFFICIAL_PERMIT_SOURCES)[number]['id'], Messag
 
 /**
  * What usually applies to this place with the reader's permit — a label,
- * never a verdict — and, every time, the same sentence after it: check with
- * your team before you start. The official pages are one tap away.
- * @see lib/config/work-permits.ts
+ * never a verdict. @see lib/config/work-permits.ts
  */
-export function EligibilityNote({
+export function EligibilityChip({
   t,
   label,
   statement = null,
@@ -29,23 +27,24 @@ export function EligibilityNote({
   t: Translator
   label: EligibilityLabelId
   /**
-   * The listing's own permit sentence, shown INSTEAD of the label when the
-   * reader has not chosen a letter — one statement per card, never two
-   * near-identical badges, and the "ask your team" line once.
+   * The listing's own permit sentence, shown INSTEAD of the label when no
+   * permit is on file — one statement per card, never two near-identical ones.
    */
   statement?: { text: string; className: string } | null
 }) {
+  return statement ? (
+    <span className={statement.className}>{statement.text}</span>
+  ) : (
+    <span className={ELIGIBILITY_TONE_CHIPS[ELIGIBILITY_TONE[label]]}>
+      {eligibilityText(t, label)}
+    </span>
+  )
+}
+
+/** «Check with your team before you start», and the official pages. */
+export function EligibilityNote({ t }: { t: Translator }) {
   return (
     <div className="mt-3 space-y-1">
-      <p>
-        {statement ? (
-          <span className={statement.className}>{statement.text}</span>
-        ) : (
-          <span className={ELIGIBILITY_TONE_CHIPS[ELIGIBILITY_TONE[label]]}>
-            {eligibilityText(t, label)}
-          </span>
-        )}
-      </p>
       <p className="text-xs text-ui-muted">{t('board.checkFirst')}</p>
       <details className="text-xs text-ui-muted">
         <summary className="inline-flex min-h-[44px] cursor-pointer items-center">

@@ -18,7 +18,6 @@
  * async functions (a non-function export passes tsc and fails the build).
  */
 
-import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { and, eq, isNull } from 'drizzle-orm'
@@ -67,8 +66,6 @@ import {
   partnerPath,
   resolvePartnerLink,
 } from '@/lib/opportunities/partner-links'
-import { BOARD_PERMIT_COOKIE, BOARD_PERMIT_PARAM } from '@/lib/opportunities/board-filters'
-import { parsePermitLetter } from '@/lib/config/work-permits'
 import { getAppUrl } from '@/lib/config/app-url'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import {
@@ -85,7 +82,6 @@ import {
 
 const BOARD_PATH = '/portal/opportunities'
 const FOUND_PATH = '/portal/opportunities/new'
-const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60
 
 async function actingResident(): Promise<{ id: string; isSimulated: boolean } | null> {
   const code = await getResidentCookie()
@@ -137,35 +133,6 @@ function notifyIncoming(
       opportunityId: listing.id,
     }),
   )
-}
-
-/* ------------------------------------------------------------------ *
- * Portal: the permit letter the reader chose
- * ------------------------------------------------------------------ */
-
-/**
- * Remember the letter on this device and show the board with it. The reader's
- * own preference: `all` (or nothing) clears it.
- */
-export async function chooseBoardPermit(formData: FormData): Promise<void> {
-  const letter = parsePermitLetter(formData.get(BOARD_PERMIT_PARAM))
-  const store = await cookies()
-  store.set(BOARD_PERMIT_COOKIE, letter ?? 'all', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/portal',
-    maxAge: ONE_YEAR_SECONDS,
-  })
-  // Keep every other filter the reader had chosen.
-  const keep = new URLSearchParams()
-  for (const [key, value] of formData.entries()) {
-    if (key.startsWith('keep_') && typeof value === 'string' && value) {
-      keep.set(key.slice(5), value)
-    }
-  }
-  keep.set(BOARD_PERMIT_PARAM, letter ?? 'all')
-  redirect(`${BOARD_PATH}?${keep.toString()}`)
 }
 
 /* ------------------------------------------------------------------ *

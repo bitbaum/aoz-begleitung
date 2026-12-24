@@ -204,6 +204,20 @@ jobs:
           SESSION_SECRET: 'ci-test-secret-not-for-production'
           STAFF_INVITE_CODE: '0000'
 
+      # Day one on an empty database with the live sign-in (AccountKit), which
+      # the suite above does not use: first administrator, job coach, client.
+      - name: Rehearse a new installation
+        run: |
+          PGPASSWORD=aoz_test psql -h localhost -U aoz_test -d aoz_housing_test -c 'CREATE DATABASE aoz_launch'
+          pnpm run db:migrate
+          pnpm run test:launch
+        env:
+          DATABASE_URL: 'postgresql://aoz_test:aoz_test@localhost:5432/aoz_launch'
+          AUTH_RUNTIME: 'accountkit'
+          SESSION_SECRET: 'ci-test-secret-not-for-production'
+          BETTER_AUTH_SECRET: 'ci-test-secret-not-for-production'
+          NEXT_PUBLIC_APP_URL: 'http://localhost:3102'
+
       - name: Upload E2E report
         if: always()
         uses: actions/upload-artifact@v7

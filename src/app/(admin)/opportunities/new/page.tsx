@@ -5,16 +5,12 @@ import { OpportunityFormFields } from '@/components/opportunities/OpportunityFor
 import { PageHeader } from '@/components/ui/Page'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { directoryEntryOptions } from '@/lib/data/opportunities'
-import { viewerWorld } from '@/lib/simulation/world'
-import { notFound } from 'next/navigation'
 
 export const metadata: Metadata = { title: L.createTitle }
 export const dynamic = 'force-dynamic'
 
 export default async function NewOpportunityPage() {
   const staff = await requirePermission('opportunities:write')
-  // Listings are shared REAL reference data: a /demo persona never creates one.
-  if (viewerWorld(staff)) notFound()
   const directoryEntries = await directoryEntryOptions()
 
   return (
@@ -35,6 +31,7 @@ export default async function NewOpportunityPage() {
         action={createOpportunity}
         cancelHref="/opportunities"
         directoryEntries={directoryEntries}
+        defaultKind={staff.role === 'JOBCOACH' ? 'EMPLOYMENT' : undefined}
       />
     </div>
   )

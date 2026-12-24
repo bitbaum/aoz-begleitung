@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { de, type MessageKey } from '@/lib/i18n/dictionaries/de'
-import { EligibilityNote } from '../EligibilityNote'
+import { EligibilityChip, EligibilityNote } from '../EligibilityNote'
 import { ListingTaskMix } from '../ListingTaskMix'
 
 const t = (key: MessageKey) => de[key]
@@ -11,11 +11,14 @@ const t = (key: MessageKey) => de[key]
 describe('board card: one permit statement', () => {
   it('without a letter, shows the listing’s own statement instead of the label — once', () => {
     render(
-      <EligibilityNote
-        t={t}
-        label="NO_PERMIT"
-        statement={{ text: 'Keine Bewilligung nötig', className: 'badge-active' }}
-      />,
+      <>
+        <EligibilityChip
+          t={t}
+          label="NO_PERMIT"
+          statement={{ text: 'Keine Bewilligung nötig', className: 'badge-active' }}
+        />
+        <EligibilityNote t={t} />
+      </>,
     )
     expect(screen.getByText('Keine Bewilligung nötig')).toBeInTheDocument()
     expect(screen.queryByText(de['board.eligNoPermit'])).toBeNull()
@@ -23,9 +26,8 @@ describe('board card: one permit statement', () => {
   })
 
   it('with a letter, shows only the eligibility label', () => {
-    render(<EligibilityNote t={t} label="NO_PERMIT" statement={null} />)
+    render(<EligibilityChip t={t} label="NO_PERMIT" />)
     expect(screen.getByText(de['board.eligNoPermit'])).toBeInTheDocument()
-    expect(screen.getAllByText(de['board.checkFirst'])).toHaveLength(1)
   })
 })
 

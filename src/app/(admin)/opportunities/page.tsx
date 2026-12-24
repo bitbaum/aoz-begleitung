@@ -27,7 +27,6 @@ import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { listingSources, pendingCorrectionCount } from '@/lib/data/board'
-import { viewerWorld } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -47,9 +46,7 @@ function firstParam(value?: string | string[]): string {
 
 export default async function OpportunitiesPage({ searchParams }: Props) {
   const staff = await requirePermission('opportunities:read')
-  // Listings are shared REAL reference data: a /demo persona reads the board
-  // but cannot add or change a listing, so it is not offered the button.
-  const canWrite = hasPermission(staff, 'opportunities:write') && !viewerWorld(staff)
+  const canWrite = hasPermission(staff, 'opportunities:write')
   const params = await searchParams
 
   const listQuery = parseListQuery(params, LIST_SPEC)

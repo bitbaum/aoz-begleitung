@@ -9,7 +9,27 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-24
-last_modified_summary: The whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-24 (third) — Ready to start
+
+- Positions: whoever works on the job desk adds one in a short form. Pasted text
+  fills it in; title, organisation, place and description come first, the rest
+  is folded. «Veröffentlichen» puts it on the clients' board at once; the
+  translations follow a moment later. The demo has open positions too (invented).
+- Said once is enough. The permit comes from the client's own papers; the board
+  no longer asks. Languages and name carry over to the CV, the tandem request
+  and the preferences.
+- Tandem volunteers have a full area: header, menu, messages, account.
+- An invitation shows the colleague's personal link, and says honestly whether
+  a mail went out. Before, it showed a code nobody could sign in with.
+- The team list shows when somebody last signed in. Since the change of sign-in
+  it had stopped counting.
+- A new installation starts with one command, which prints the first
+  administrator's link. «Verwaltung» then lists what is missing: team, flats,
+  clients, positions. The whole first day is tested on an empty database.
+- New presentation for investors, which says what is not proven yet.
+- Every private conversation (client, team, tandem) uses the shared chat.
 
 ## 2026-12-24 (second) — The whole product, redesigned
 

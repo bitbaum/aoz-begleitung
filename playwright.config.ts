@@ -5,6 +5,7 @@ const STAFF_STATE_PATH = path.join(__dirname, 'tests', '.auth', 'staff.json')
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/launch/**', // playwright.launch.config.ts
   globalSetup: './tests/auth.setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

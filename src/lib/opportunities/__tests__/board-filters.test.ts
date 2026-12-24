@@ -1,11 +1,5 @@
 import { listkitFilterBar } from '@/components/lists/filter-model'
-import {
-  filterBoard,
-  hoursBucket,
-  permitLetterFor,
-  townOf,
-  type FilterableListing,
-} from '../board-filters'
+import { filterBoard, hoursBucket, townOf, type FilterableListing } from '../board-filters'
 
 type Row = FilterableListing & { id: string }
 
@@ -93,23 +87,5 @@ describe('the client board filters (listkit)', () => {
     expect(url.searchParams.get('permit')).toBe('B')
     expect(url.searchParams.get('de')).toBe('B1')
     expect(url.searchParams.get('ok')).toBeNull()
-  })
-})
-
-describe('which permit letter the board reads', () => {
-  it('URL first, then the remembered choice, then the reader’s own fact', () => {
-    expect(permitLetterFor({ param: 'F', cookie: 'B', ownFact: 'N' })).toBe('F')
-    expect(permitLetterFor({ param: null, cookie: 'B', ownFact: 'N' })).toBe('B')
-    expect(permitLetterFor({ param: null, cookie: null, ownFact: 'N' })).toBe('N')
-    expect(permitLetterFor({ param: null, cookie: null, ownFact: null })).toBeNull()
-  })
-
-  it('"all" is a real choice: it beats the remembered letter and the own fact', () => {
-    expect(permitLetterFor({ param: 'all', cookie: 'B', ownFact: 'N' })).toBeNull()
-    expect(permitLetterFor({ param: null, cookie: 'all', ownFact: 'N' })).toBeNull()
-  })
-
-  it('ignores junk', () => {
-    expect(permitLetterFor({ param: 'X', cookie: 'Y', ownFact: null })).toBeNull()
   })
 })
