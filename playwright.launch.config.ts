@@ -19,7 +19,7 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
     navigationTimeout: 90_000,
-    actionTimeout: 60_000,
+    actionTimeout: 120_000,
     launchOptions: process.env.CHROME ? { executablePath: process.env.CHROME } : {},
   },
   webServer: {

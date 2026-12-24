@@ -60,7 +60,9 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await admin.locator('#invite-email').fill('marco@example.test')
     await admin.locator('#invite-role').selectOption('JOBCOACH')
     await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
-    const link = await admin.getByLabel('Übernahme-Link: Marco Neu').inputValue()
+    const link = await admin
+      .getByRole('textbox', { name: 'Übernahme-Link: Marco Neu' })
+      .inputValue()
     await claim(coach, link, 'marco@example.test')
   })
 
@@ -85,7 +87,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await admin.goto('/residents')
     await admin.locator('a[href^="/residents/"]', { hasText: 'START-001' }).first().click()
     await admin.getByRole('button', { name: /Übernahme-Link/ }).click()
-    const link = await admin.getByLabel(/^Übernahme-Link/).inputValue()
+    const link = await admin.getByRole('textbox', { name: /^Übernahme-Link/ }).inputValue()
     await claim(client, link, 'klientin@example.test')
     await expect(client).toHaveURL(/\/portal/)
   })
