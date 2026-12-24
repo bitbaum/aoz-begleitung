@@ -1,3 +1,5 @@
+import { CEFR_LEVELS, type CefrLevel } from '@/lib/config/learning'
+
 /**
  * The languages a client speaks, wherever they said so first.
  *
@@ -13,4 +15,21 @@ export function knownLanguages(
   return [...new Set(codes.map((code) => code.trim().toLowerCase()))].filter(
     (code) => code !== '' && code !== 'other',
   )
+}
+
+/**
+ * The best level a completed language test proves, by language. Offered to the
+ * CV, so a certificate entered under «Lernen» is not typed a second time.
+ */
+export function provenLevels(
+  tests: readonly { languageCode: string | null; cefrLevel: string | null }[],
+): Record<string, CefrLevel> {
+  const best: Record<string, CefrLevel> = {}
+  for (const { languageCode, cefrLevel } of tests) {
+    const rank = CEFR_LEVELS.indexOf(cefrLevel as CefrLevel)
+    if (!languageCode || rank < 0) continue
+    const code = languageCode.trim().toLowerCase()
+    if (!best[code] || rank > CEFR_LEVELS.indexOf(best[code])) best[code] = CEFR_LEVELS[rank]
+  }
+  return best
 }

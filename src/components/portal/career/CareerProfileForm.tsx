@@ -13,6 +13,7 @@ import {
   RECOGNITION_STATES,
   type CareerEducation,
   type CareerExperience,
+  type CareerLanguageLevelId,
   type CareerProfile,
 } from '@/lib/config/career'
 import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
@@ -62,7 +63,8 @@ export function CareerProfileForm({
   saved,
   hasPhoto,
   cvFiles,
-  knownLanguages = [],
+  knownLanguages,
+  languageLevels,
 }: {
   residentId: string
   initial: CareerProfile
@@ -70,7 +72,9 @@ export function CareerProfileForm({
   hasPhoto: boolean
   cvFiles: CvFile[]
   /** Languages already in the client's own profile, offered by name. */
-  knownLanguages?: readonly string[]
+  knownLanguages: readonly string[]
+  /** What a completed language test already proves, by language. */
+  languageLevels: Readonly<Partial<Record<string, CareerLanguageLevelId>>>
 }) {
   const router = useRouter()
   const t = useT()
@@ -95,7 +99,7 @@ export function CareerProfileForm({
       ]),
     [locale.id, profile.languages, knownLanguages],
   )
-  // Said once in the profile: offered here by name, only the level is missing.
+  // Said once in the profile: offered here by name, with the level a test has proven.
   const knownUnused = languageOptions.filter(
     (option) =>
       knownLanguages.includes(option.code) &&
@@ -380,7 +384,12 @@ export function CareerProfileForm({
               <AddButton
                 key={code}
                 label={name}
-                onClick={() => set('languages', [...profile.languages, { code, level: 'A1' }])}
+                onClick={() =>
+                  set('languages', [
+                    ...profile.languages,
+                    { code, level: languageLevels[code] ?? 'A1' },
+                  ])
+                }
               />
             ))}
             <AddButton
