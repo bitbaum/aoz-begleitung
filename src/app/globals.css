@@ -667,21 +667,6 @@
   }
 }
 
-/* Three or more form filters fold behind one "More filters (n)" button on a
-   phone, and are simply shown from `sm` up. Only where the browser can style a
-   disclosure's content: elsewhere the button stays, so nothing is unreachable. */
-@supports selector(::details-content) {
-  @media (min-width: 640px) {
-    .filter-more > summary {
-      display: none;
-    }
-    .filter-more::details-content {
-      content-visibility: visible;
-      display: contents;
-    }
-  }
-}
-
 @utility alert {
   @apply p-4 rounded-md text-sm flex items-start gap-2.5;
 }

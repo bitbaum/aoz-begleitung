@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { APP_LABELS, PAGE_TITLES, ROLE_LABELS } from '@/lib/constants/labels'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
 import { PresenterBar } from '@/components/simulation/PresenterBar'
-import { DEMO_PERSONAS, personaCode } from '@/lib/simulation/personas'
+import { presenterRoleOf } from '@/lib/simulation/presenter'
 import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
@@ -70,12 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           roleLabel={ROLE_LABELS[user.role] ?? user.role}
         />
       )}
-      {user.isSimulated && (
-        <PresenterBar
-          side="staff"
-          role={DEMO_PERSONAS.find((persona) => personaCode(persona) === user.code)?.key}
-        />
-      )}
+      {user.isSimulated && <PresenterBar side="staff" role={presenterRoleOf(user)} />}
       <a href="#admin-main" className="skip-link">
         Zum Inhalt springen
       </a>

@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useTransition } from 'react'
-import { Handshake } from 'lucide-react'
 import { claimApplication } from '@/lib/actions/opportunities'
 import { DASHBOARD_LABELS as L } from '@/lib/constants/labels'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
@@ -39,7 +38,6 @@ export function WaitingApplications({
   return (
     <section className="card" aria-labelledby="waiting-applications-title">
       <div className="flex items-center gap-2">
-        <Handshake className="w-5 h-5 text-action" aria-hidden="true" />
         {/* The heading leads to the one place every application is reviewed,
             so "and the rest?" is a click rather than a listing-by-listing hunt. */}
         <h3 id="waiting-applications-title" className="text-base font-semibold text-ui-text">
@@ -56,7 +54,7 @@ export function WaitingApplications({
         {canClaim ? L.applicationsHint : L.applicationsHintReadOnly}
       </p>
 
-      <ul className="mt-3 divide-y divide-ui-border">
+      <ul className="mt-3 divide-y divide-ui-border/70">
         {shown.map((row) => (
           <li
             key={row.applicationId}
@@ -65,7 +63,7 @@ export function WaitingApplications({
             <div className="min-w-0 flex-1">
               <Link
                 href={`/residents/${row.residentId}`}
-                className="font-medium text-ui-text hover:underline"
+                className="tap-target font-medium text-ui-text hover:text-action"
               >
                 {row.name}
               </Link>

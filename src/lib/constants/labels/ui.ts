@@ -245,6 +245,8 @@ export const PLACEMENT_LIST_LABELS = {
 } as const
 
 export const RESIDENT_LIST_LABELS = {
+  summary: (total: number, unplaced: number) =>
+    `${total === 1 ? '1 Person' : `${total} Personen`}${unplaced > 0 ? ` · ${unplaced} ohne Platz` : ''}`,
   title: 'Klient*innen',
   export: 'Exportieren',
   addResident: '+ Klient*in',

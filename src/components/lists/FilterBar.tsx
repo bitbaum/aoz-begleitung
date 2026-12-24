@@ -19,7 +19,7 @@
  *    keys must not reload the page under the reader (WCAG 3.2.2).
  *  - Every target is at least 44px; a chip row scrolls sideways on a phone
  *    instead of wrapping into a wall; three or more form controls fold behind
- *    one "More filters (n)" disclosure on a phone (`.filter-more`, globals.css).
+ *    one "More filters (n)" disclosure: the list is the page, not the form.
  *  - Each chip row is a labelled group; the selected chip says so with
  *    `aria-current`; every active filter can be removed on its own, by a link
  *    whose accessible name says which filter it removes; the result count is
@@ -37,7 +37,7 @@
  *   - all words arrive as props, all styling as semantic classes.
  * What moving it would take: (1) replace `next/link` with a `linkComponent`
  * prop (default `<a>`); (2) replace the AOZ classes (`input`, `btn-outline`,
- * `filter-chip*`, `filter-active`, `scroll-fade`, `filter-more`) with a `classes` map plus an
+ * `filter-chip*`, `filter-active`, `scroll-fade`, `card`) with a `classes` map plus an
  * optional stylesheet of `--listkit-*` custom properties, the way chatkit
  * ships `styles.css`; (3) ship `listkitFilterBar` beside `writeQuery` as
  * `@bitbaum/listkit/view` with its tests; (4) a second adopter that is not
@@ -48,7 +48,7 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { Search, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import type { MessageKey } from '@/lib/i18n'
 import { de } from '@/lib/i18n/dictionaries/de'
 import { activeControlCount, type FilterBarView, type FilterFacetView } from './filter-model'
@@ -103,9 +103,7 @@ export interface FilterBarProps {
 
 function Count({ n, on }: { n: number | undefined; on: boolean }) {
   if (n === undefined) return null
-  return (
-    <span className={`numeric text-xs ${on ? 'text-ui-inverse/80' : 'text-ui-muted'}`}>{n}</span>
-  )
+  return <span className={`numeric text-xs ${on ? 'opacity-80' : 'text-ui-muted'}`}>{n}</span>
 }
 
 function ChipRow({ facet, id }: { facet: FilterFacetView; id: string }) {
@@ -263,12 +261,13 @@ export function FilterBar({
         ))}
 
         {controls.length === 0 ? null : fold ? (
-          <details className="filter-more" open={inForce > 0 ? true : undefined}>
-            <summary className="btn-outline w-full list-none sm:w-auto [&::-webkit-details-marker]:hidden">
+          <details open={inForce > 0 ? true : undefined}>
+            <summary className="btn-ghost list-none px-3 [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               {labels.more}
               {inForce > 0 ? <span className="numeric"> ({inForce})</span> : null}
             </summary>
-            <div className="pt-3">{controlGrid}</div>
+            <div className="card mt-2">{controlGrid}</div>
           </details>
         ) : (
           controlGrid

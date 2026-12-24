@@ -106,9 +106,9 @@ describe('FilterBar', () => {
     const { container, rerender } = render(
       <FilterBar labels={STAFF_FILTER_LABELS} view={view({}, ['a', 'b'])} />,
     )
-    expect(container.querySelector('details.filter-more')).toBeNull()
+    expect(container.querySelector('details')).toBeNull()
     rerender(<FilterBar labels={STAFF_FILTER_LABELS} view={view({ b: '1' }, ['a', 'b', 'c'])} />)
-    const details = container.querySelector('details.filter-more')!
+    const details = container.querySelector('details')!
     expect(details).not.toBeNull()
     expect(details.querySelector('summary')).toHaveTextContent(`${STAFF_FILTER_LABELS.more} (1)`)
     // Something is set inside, so it opens: a reader must see what narrows the list.

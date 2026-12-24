@@ -168,6 +168,25 @@ export const RESIDENT_STAT_LABELS = {
 } as const
 
 export const CLIENT_BOARD_LABELS = {
+  notPlaced: 'Nicht platziert',
+  noCheckIn: 'Noch kein Check-in',
+  daysWithoutCheckIn: (days: number) => `${days} Tage ohne Check-in`,
+  checkInDueIn: (days: number) =>
+    days === 0 ? 'Heute fällig' : days === 1 ? 'Morgen fällig' : `In ${days} Tagen fällig`,
+  nothingYet: 'Noch keine Angaben',
+  noNextStep: 'Kein nächster Schritt erfasst',
+  workStatus: {
+    searching: 'Jobsuche',
+    course: 'Kurs / Qualifikation',
+    employed: 'Erwerbstätig',
+    other: 'Anderes',
+  } as Record<string, string>,
+  engagementStatus: {
+    interested: 'Interessiert',
+    matched: 'Vermittelt',
+    active: 'Aktiv engagiert',
+    paused: 'Pausiert',
+  } as Record<string, string>,
   /**
    * German plurals are not suffixes.
    *

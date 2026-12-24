@@ -33,37 +33,31 @@ export function QuickStat({
   icon,
 }: QuickStatProps) {
   return (
-    // A flat, hairline card like every other surface in the product. The old
-    // tinted fill and 2px coloured border made four stat cards read as four
-    // alerts, which is exactly the noise that hides a real one.
-    <Link href={href} className="card-hover">
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-ui-muted inline-flex items-center">{icon}</span>
-        {/* The number is data and gets the mono figure style; the word after
-            it is prose. Setting "Überfällig" in 24px mono read like code and
-            broke the tile at desktop widths. */}
-        <span className={`whitespace-nowrap ${URGENCY_VALUE_CLASS[urgency]}`}>
-          <span className="metric text-2xl">{value}</span>
-          {/* A literal space, not a margin: two inline spans with only CSS
-              between them read as one word to screen readers and copy-paste. */}
-          {suffix && (
-            <>
-              {' '}
-              <span className="text-sm font-medium">{suffix.trim()}</span>
-            </>
-          )}
-        </span>
-      </div>
-      <div className="text-sm font-medium text-ui-text">{label}</div>
-      {subtext && <div className="text-xs text-ui-muted mt-0.5">{subtext}</div>}
-      {total !== undefined && total > 0 && (
-        <div className="meter mt-2">
-          <div
-            className="meter-fill bg-ui-border-strong"
-            style={{ width: `${Math.min(100, (value / total) * 100)}%` }}
-          />
-        </div>
-      )}
+    <Link href={href} className="sheet-row">
+      <span className="text-ui-muted">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-ui-text">{label}</span>{' '}
+        {subtext && <span className="block text-xs text-ui-muted">{subtext}</span>}
+        {total !== undefined && total > 0 && (
+          <span className="meter mt-1.5 block h-1">
+            <span
+              className="meter-fill block bg-ui-border-strong"
+              style={{ width: `${Math.min(100, (value / total) * 100)}%` }}
+            />
+          </span>
+        )}
+      </span>
+      <span className={`whitespace-nowrap ${URGENCY_VALUE_CLASS[urgency]}`}>
+        <span className="numeric text-lg font-semibold">{value}</span>
+        {/* A literal space: two inline spans with only CSS between them read
+            as one word to screen readers and copy-paste. */}
+        {suffix && (
+          <>
+            {' '}
+            <span className="text-xs font-medium">{suffix.trim()}</span>
+          </>
+        )}
+      </span>
     </Link>
   )
 }

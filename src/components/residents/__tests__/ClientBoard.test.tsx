@@ -7,25 +7,9 @@ import { render, screen } from '@testing-library/react'
 import { ClientBoard, type ClientBoardItem } from '../ClientBoard'
 
 /**
- * The "Platzhalter" marker has to be on the view staff actually open.
- *
- * WHAT HAPPENED. The marker was added to `ResidentsList`, its own tests went
- * green, typecheck went green, it deployed — and on the live site the seeded
- * profiles showed no marker at all. `/residents` has TWO layouts and the page
- * reads `params.layout || 'board'`, so the default is `ClientBoard`;
- * `ResidentsList` is the other one, reachable only via `?layout=list`. A
- * marker on the screen nobody opens is not a marker.
- *
- * TWO THINGS HID IT, and both are worth naming:
- *
- * 1. The page maps rows with `(residents as any[])`. That cast switches off
- *    precisely the protection `isPlaceholder: boolean` was made REQUIRED for,
- *    so `ClientBoardItem` could go without the field and still compile.
- * 2. `ClientBoard` had no test file at all, while the non-default view had a
- *    thorough one. Coverage sat on the surface that mattered less.
- *
- * Found by logging into the live product as staff and grepping the rendered
- * HTML for the word — not by any check in this repo.
+ * A seeded profile must say so on the list staff actually open. The page maps
+ * its rows through `any`, which switches off the protection of the required
+ * `isPlaceholder` field, so the mapping is pinned here as well.
  */
 
 const ROOT = join(__dirname, '..', '..', '..', '..')
@@ -75,21 +59,8 @@ describe('the default board marks a placeholder', () => {
   })
 })
 
-describe('both layouts carry it', () => {
+describe('the page carries it', () => {
   const source = (relative: string) => readFileSync(join(ROOT, relative), 'utf8')
-
-  it('the board and the list both render the marker', () => {
-    // The rule, not the instance: /residents has two layouts and a seeded
-    // profile must be identifiable on EITHER. Adding a third view means
-    // adding it here too.
-    for (const file of [
-      'src/components/residents/ClientBoard.tsx',
-      'src/components/residents/ResidentsList.tsx',
-    ]) {
-      expect(source(file)).toMatch(/isPlaceholder\s*&&/)
-      expect(source(file)).toMatch(/RESIDENT_LIST_LABELS\.placeholder/)
-    }
-  })
 
   it('the page feeds the field to the board it casts to any', () => {
     // The cast cannot be relied on to carry it, so the mapping names it.

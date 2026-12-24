@@ -37,6 +37,7 @@ export const DASHBOARD_LABELS = {
 
   sectionOpenTasks: 'Offene Aufgaben',
   sectionDueSoon: 'Bald fällig',
+  sectionAtAGlance: 'Auf einen Blick',
   sectionQuickActions: 'Schnellaktionen',
   sectionTasks: 'Aufgaben',
   sectionOccupancy: 'Belegung',

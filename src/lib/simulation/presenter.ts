@@ -76,3 +76,16 @@ export function personaForSide(side: PersonaSide, remembered?: string): DemoPers
 export const PRESENTER_ROLES = DEMO_PERSONAS.filter((persona) => persona.side === 'staff').map(
   ({ key, label }) => ({ key, label }),
 )
+
+/** Which persona a simulated staff session is. */
+export function presenterRoleOf(user: {
+  role: string
+  isSystemAdmin?: boolean
+}): string | undefined {
+  return DEMO_PERSONAS.find(
+    (persona) =>
+      persona.side === 'staff' &&
+      Boolean(persona.isSystemAdmin) === Boolean(user.isSystemAdmin) &&
+      persona.role === user.role,
+  )?.key
+}

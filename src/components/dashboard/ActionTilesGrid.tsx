@@ -1,7 +1,9 @@
+import { useId } from 'react'
 import Link from 'next/link'
+import { SheetLink } from '@/components/ui/Sheet'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
-import { URGENCY_BADGE_CLASS, URGENCY_BORDER_CLASS, type Urgency } from '@/lib/config/urgency'
+import { URGENCY_BADGE_CLASS, type Urgency } from '@/lib/config/urgency'
 
 // =============================================================================
 // ActionTile
@@ -32,62 +34,35 @@ export function ActionTile({
   items,
   allHref,
 }: ActionTileProps) {
+  const headingId = useId()
   return (
-    <div className={`card ${URGENCY_BORDER_CLASS[urgency]}`}>
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          {/* Stays a heading: this is a section of the page, and screen-reader
-              users navigate the dashboard by its headings. */}
-          {/* The heading IS the tile's primary link — measured at 20px tall on
-              a 390px screen, less than half the 44px floor, on the dashboard
-              tiles that name the day's work. inline-flex + min-h lifts the hit
-              area without changing the type or the row's alignment. */}
-          <h3 className="font-semibold text-ui-text">
-            <Link
-              href={href}
-              className="inline-flex items-center min-h-[44px] hover:text-action transition-colors"
-            >
+    <section className="sheet" aria-labelledby={headingId}>
+      <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-3 sm:px-5">
+        <div className="min-w-0">
+          {/* A real heading: screen-reader users move through this page by them. */}
+          <h3 id={headingId} className="font-semibold text-ui-text">
+            <Link href={href} className="tap-target transition-colors hover:text-action">
               {title}
             </Link>
           </h3>
-          <p className="text-sm text-ui-muted">{description}</p>
+          <p className="-mt-1.5 text-sm text-ui-muted">{description}</p>
         </div>
         <span
-          className={`numeric px-2 py-1 rounded-sm text-sm font-semibold shrink-0 ${URGENCY_BADGE_CLASS[urgency]}`}
+          className={`numeric mt-2.5 shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${URGENCY_BADGE_CLASS[urgency]}`}
         >
           {count}
         </span>
       </div>
 
-      <div className="space-y-1">
-        {items.map((item, i) => (
-          <Link
-            key={i}
-            href={item.href}
-            className="flex items-center justify-between gap-3 min-h-[44px] py-2 px-3 -mx-1 rounded-md hover:bg-ui-subtle transition-colors"
-          >
-            <div className="min-w-0">
-              {/* The literal space is what keeps a name and "51 Tage" two words
-                  for copy, search and screen readers; the margin alone glued
-                  them into "Name51 Tage". */}
-              <span className="font-medium text-ui-text text-sm">{item.label}</span>{' '}
-              <span className="text-ui-muted text-sm ml-1">{item.sublabel}</span>
-            </div>
-            <span className="text-ui-muted shrink-0" aria-hidden="true">
-              →
-            </span>
-          </Link>
-        ))}
-      </div>
+      {items.map((item, i) => (
+        <SheetLink key={i} href={item.href} title={item.label} detail={item.sublabel} />
+      ))}
 
       {count > DISPLAY_LIMITS.dashboardItems && (
-        <Link
-          href={allHref}
-          className="block text-center mt-3 pt-3 border-t border-ui-border text-sm text-ui-muted hover:text-ui-text min-h-[44px]"
-        >
-          {DASHBOARD_LABELS.showAllPrefix} {count} {DASHBOARD_LABELS.showAllSuffix} →
+        <Link href={allHref} className="sheet-row min-h-[48px] text-sm font-medium text-action">
+          {DASHBOARD_LABELS.showAllPrefix} {count} {DASHBOARD_LABELS.showAllSuffix}
         </Link>
       )}
-    </div>
+    </section>
   )
 }

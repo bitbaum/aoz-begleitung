@@ -2,26 +2,16 @@ import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, resident, placement, incident, satisfactionCheckIn, clientGroup } from '@/lib/db'
 import { eq, and, or, gte, notInArray, isNotNull, desc, asc, count } from 'drizzle-orm'
-import {
-  EMPTY_STATE_LABELS,
-  RESIDENT_LIST_LABELS,
-  UI_LABELS,
-  RESIDENT_STATUS_LABELS,
-  RESIDENT_STAT_LABELS,
-} from '@/lib/constants'
+import { EMPTY_STATE_LABELS, RESIDENT_LIST_LABELS } from '@/lib/constants'
 
 export const metadata: Metadata = { title: 'Klient*innen' }
 import { getDateDaysAgo, daysSinceCeil } from '@/lib/utils'
-import { StatCard } from '@/components/ui/Card'
-import { ResidentsList } from '@/components/residents/ResidentsList'
 import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
-import { LayoutGrid, List } from 'lucide-react'
-import Link from 'next/link'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { residentScopeFilter } from '@/lib/auth/site-access'
@@ -75,7 +65,6 @@ function single(value: string | string[] | undefined): string {
 export default async function ResidentsListPage({ searchParams }: Props) {
   const params = await searchParams
   const q = single(params.q)
-  const layout = single(params.layout) || 'board'
   const groupParam = single(params.group)
   // `?filter=mine|all` was the board's old "Meine / Alle" toggle; it is the
   // Zuständig filter now, and old links keep working.
@@ -135,11 +124,17 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     clientFilterWhere(filters, { viewerId: currentUser?.id ?? '', now }),
   )
 
+  const tabWhere = and(
+    siteFilter ?? undefined,
+    clientFilterWhere({ ...filters, stand: 'all' }, { viewerId: currentUser?.id ?? '', now }),
+  )
+
   const [
     scopedResidents,
     statusGroups,
     placedCount,
     unplacedCount,
+    unplacedEverywhere,
     incidentGroups,
     optionSources,
     groupRows,
@@ -188,17 +183,20 @@ export default async function ResidentsListPage({ searchParams }: Props) {
       },
       orderBy: [desc(resident.createdAt)],
     }),
-    // Aggregate tab counts by status (single query instead of fetching all
-    // rows), inside the viewer's sites like the list itself.
+    // Tab counts under the SAME filters as the list, minus the tab itself: a
+    // chip reading "Aktuell 113" above 26 people describes another list.
     db
       .select({ status: resident.status, count: count() })
       .from(resident)
-      .where(siteFilter ?? undefined)
+      .where(tabWhere)
       .groupBy(resident.status),
     // Placed / unplaced come from the PLACEMENT, not the status flag — the
     // same definition the tabs filter by and the tiles count rows by.
     // @see placementStand in config/resident-status.ts
-    db.$count(resident, and(siteFilter ?? undefined, placedClientsWhere())),
+    db.$count(resident, and(tabWhere, placedClientsWhere())),
+    db.$count(resident, and(tabWhere, unplacedClientsWhere())),
+    // The matching banner is a call to action, not a description of the list:
+    // it counts everyone the viewer covers.
     db.$count(resident, and(siteFilter ?? undefined, unplacedClientsWhere())),
     // Recent interpersonal incidents per subject (was Prisma's filtered
     // `_count.incidentsAsSubject` select — the query API has no filtered
@@ -249,19 +247,9 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     placed: placedCount,
     archived: statusCounts.EXITED ?? 0,
     unplaced: unplacedCount,
-    visible: residents.length,
   }
 
-  // The tiles and the header describe the people LISTED, not the whole
-  // organisation: under a filter ("Singapur", 4 people) tiles reading
-  // 13 / 12 / 1 contradicted the list beneath them. The list is unpaginated,
-  // so the rows are a complete count. The matching banner keeps the
-  // organisation-wide number — it is a call to action, not a description.
-  const shown = {
-    total: residents.length,
-    placed: residents.filter((r) => placementStand(r) === 'placed').length,
-    unplaced: residents.filter((r) => placementStand(r) === 'unplaced').length,
-  }
+  const listedUnplaced = residents.filter((r) => placementStand(r) === 'unplaced').length
 
   // Compute check-in status and assemble ClientBoardItem for each resident
   const clientBoardItems: ClientBoardItem[] = (residents as any[]).map((r) => {
@@ -322,11 +310,10 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     const query = search.toString()
     return query ? `/residents?${query}` : '/residents'
   }
-  const layoutExtra: Record<string, string> = layout === 'list' ? { layout: 'list' } : {}
-  const currentHref = hrefFor(filters, { ...layoutExtra, q })
-  const resetHref = hrefFor({ ...defaults, stand }, { ...layoutExtra, q })
+  const currentHref = hrefFor(filters, { q })
+  const resetHref = hrefFor({ ...defaults, stand }, { q })
   // Everyone in the current tab: the way out of an empty filtered list.
-  const everyoneHref = hrefFor({ stand, seat: 'all' }, layoutExtra)
+  const everyoneHref = hrefFor({ stand, seat: 'all' })
   const activeCount = activeClientFilterCount(filters, defaults)
 
   const standCounts: Record<string, number> = {
@@ -349,9 +336,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         id: row.id,
         name: row.name,
         description: row.description,
-        href: parsed.success
-          ? hrefFor(parsed.data, { ...layoutExtra, group: row.id })
-          : '/residents',
+        href: parsed.success ? hrefFor(parsed.data, { group: row.id }) : '/residents',
         memberCount,
         active: row.id === groupParam,
         manageable: currentUser ? mayManageClientGroup(currentUser, row) : false,
@@ -365,7 +350,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     <PageShell>
       <PageHeader
         title="Klient*innen"
-        description={`${shown.total} sichtbar · ${shown.unplaced} ohne Platzierung`}
+        description={RESIDENT_LIST_LABELS.summary(residents.length, listedUnplaced)}
         actions={
           <>
             {can('export:read') && (
@@ -388,7 +373,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           optionSources,
           q,
           searchPlaceholder: 'Suche nach Name oder Code…',
-          layoutExtra,
           standCounts,
           hrefFor,
         })}
@@ -399,36 +383,16 @@ export default async function ResidentsListPage({ searchParams }: Props) {
             currentHref={currentHref}
           />
         )}
-        {/* How the list is drawn is not a filter: it sits with the bar's
-            actions and is carried through every filter change. */}
-        <div className="ml-auto flex items-center gap-1">
-          <Link
-            href={hrefFor(filters, { q })}
-            className={`btn-icon ${layout !== 'list' ? 'bg-action/10 text-action' : ''}`}
-            title="Kartenansicht"
-            aria-label="Kartenansicht"
-          >
-            <LayoutGrid className="w-4 h-4" />
-          </Link>
-          <Link
-            href={hrefFor(filters, { layout: 'list', q })}
-            className={`btn-icon ${layout === 'list' ? 'bg-action/10 text-action' : ''}`}
-            title="Listenansicht"
-            aria-label="Listenansicht"
-          >
-            <List className="w-4 h-4" />
-          </Link>
-        </div>
       </FilterBar>
 
       <ClientGroupChips groups={groupChips} />
       {openGroup?.manageable && <ManageClientGroup group={openGroup} afterDeleteHref={resetHref} />}
 
-      {can('placements:write') && stand !== 'archived' && stats.unplaced > 0 && (
-        <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {can('placements:write') && stand !== 'archived' && unplacedEverywhere > 0 && (
+        <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="font-medium text-ui-text">
-              {RESIDENT_LIST_LABELS.unplacedBanner(stats.unplaced)}
+              {RESIDENT_LIST_LABELS.unplacedBanner(unplacedEverywhere)}
             </p>
             <p className="text-sm text-ui-muted">{RESIDENT_LIST_LABELS.unplacedBannerDesc}</p>
           </div>
@@ -437,18 +401,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           </ButtonLink>
         </div>
       )}
-
-      {/* Three tiles, not four: status ACTIVE means "in care, not yet placed",
-          so an "Aktiv" tile showed the same number as "Ohne Platzierung". */}
-      <div className="grid grid-cols-3 gap-3">
-        <StatCard label={UI_LABELS.total} value={shown.total} />
-        <StatCard label={RESIDENT_STATUS_LABELS.PLACED} value={shown.placed} />
-        <StatCard
-          label={RESIDENT_STAT_LABELS.unplaced}
-          value={shown.unplaced}
-          trend={shown.unplaced > 0 ? 'warning' : 'neutral'}
-        />
-      </div>
 
       {can('import:write') && <CSVImport />}
 
@@ -472,14 +424,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
               <ButtonLink href="/residents/new">{RESIDENT_LIST_LABELS.emptyFirst}</ButtonLink>
             ) : null
           }
-        />
-      ) : layout === 'list' ? (
-        <ResidentsList
-          residents={(residents as any[]).map((r) => ({
-            ...r,
-            incidentCount: incidentCountByResident.get(r.id) ?? 0,
-          }))}
-          canWrite={can('residents:write')}
         />
       ) : (
         <ClientBoard clients={sortedBoardItems} viewerRole={viewerRole} />

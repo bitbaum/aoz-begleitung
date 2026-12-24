@@ -665,36 +665,31 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const tileRow = sections.flatMap((section) => tiles[section] ?? []).filter(Boolean)
 
   const waitingSection = waitingApplications.length > 0 && (
-    <div>
-      <h2 className="text-sm font-semibold text-ui-muted mb-3">
-        {DASHBOARD_LABELS.sectionWaiting}
-      </h2>
-      <WaitingApplications applications={waitingApplications} canClaim={canClaim} />
-    </div>
+    <WaitingApplications applications={waitingApplications} canClaim={canClaim} />
   )
+  const hasWork = tileRow.length > 0 || Boolean(waitingSection)
+
+  const summary =
+    state === 'empty'
+      ? DASHBOARD_LABELS.emptySummary
+      : state === 'unassigned'
+        ? DASHBOARD_LABELS.unassignedSummary
+        : totalIssues === 0
+          ? DASHBOARD_LABELS.allClearSummary
+          : totalIssues === 1
+            ? DASHBOARD_LABELS.oneTaskWaiting
+            : `${totalIssues} ${DASHBOARD_LABELS.tasksWaitingSuffix}`
 
   return (
-    <div className="space-y-6">
-      {/* Header with greeting */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{greeting}!</h1>
-          <p className="text-ui-muted">
-            {state === 'empty'
-              ? DASHBOARD_LABELS.emptySummary
-              : state === 'unassigned'
-                ? DASHBOARD_LABELS.unassignedSummary
-                : totalIssues === 0
-                  ? DASHBOARD_LABELS.allClearSummary
-                  : totalIssues === 1
-                    ? DASHBOARD_LABELS.oneTaskWaiting
-                    : `${totalIssues} ${DASHBOARD_LABELS.tasksWaitingSuffix}`}
-          </p>
-        </div>
-        <div className="text-right text-sm text-ui-muted">{todayLabel}</div>
-      </div>
+    <div className="space-y-6 lg:space-y-8">
+      <header>
+        <p className="text-sm text-ui-muted">{todayLabel}</p>
+        <h1 className="text-[1.625rem] font-semibold leading-tight text-ui-text sm:text-3xl">
+          {greeting}!
+        </h1>
+        <p className="mt-0.5 text-ui-muted">{summary}</p>
+      </header>
 
-      {/* Critical Alert Banner - Only shows when there are critical incidents */}
       {criticalIncidents.length > 0 && <CriticalAlertBanner incidents={criticalIncidents} />}
 
       {/* Exactly ONE summary panel. The hero names the next ACTION, so when
@@ -714,57 +709,58 @@ export function ActionDashboard(props: ActionDashboardProps) {
         <HeroAction action={primaryAction} />
       )}
 
-      {/* Pulse tiles — one per section the desk lists, in its order. */}
-      {statRow.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          {statRow}
+      {/* The work, then what is coming and the figures beside it. On a phone
+          that is one column in the same order: people before numbers. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+        {hasWork && (
+          <section className="min-w-0 space-y-3" aria-labelledby="open-tasks">
+            <h2 id="open-tasks" className="text-lg font-semibold text-ui-text">
+              {DASHBOARD_LABELS.sectionOpenTasks}
+            </h2>
+            {/* For a viewer who may answer, a waiting person comes first;
+                otherwise it is only good to know, and comes last. */}
+            {canClaim && waitingSection}
+            <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4">{tileRow}</div>
+            {!canClaim && waitingSection}
+          </section>
+        )}
+
+        <div className={`grid items-start gap-6 md:grid-cols-2 ${hasWork ? 'xl:grid-cols-1' : ''}`}>
+          {dueSoonCheckIns.length > 0 && (
+            <section className="space-y-3" aria-labelledby="due-soon">
+              <h2 id="due-soon" className="text-lg font-semibold text-ui-text">
+                {DASHBOARD_LABELS.sectionDueSoon}
+              </h2>
+              <ActionTile
+                title={DASHBOARD_LABELS.tileCheckInsThisWeek}
+                count={dueSoonCheckIns.length}
+                description={DASHBOARD_LABELS.tilePlanProactively}
+                href={`/residents/${dueSoonCheckIns[0].residentId}`}
+                urgency="neutral"
+                items={dueSoonCheckIns.slice(0, DISPLAY_LIMITS.dashboardItems).map((c) => ({
+                  label: residentName({ code: c.residentCode, displayName: c.residentDisplayName }),
+                  sublabel:
+                    c.daysUntilDue === 0
+                      ? `${DASHBOARD_LABELS.dueTodayPrefix} · ${c.unitCode}`
+                      : c.daysUntilDue === 1
+                        ? `${DASHBOARD_LABELS.dueTomorrowPrefix} · ${c.unitCode}`
+                        : `${DASHBOARD_LABELS.dueInPrefix} ${c.daysUntilDue} ${DASHBOARD_LABELS.dueInSuffix} · ${c.unitCode}`,
+                  href: `/residents/${c.residentId}`,
+                }))}
+                allHref="/placements?status=active"
+              />
+            </section>
+          )}
+          {statRow.length > 0 && (
+            <section className="space-y-3" aria-labelledby="at-a-glance">
+              <h2 id="at-a-glance" className="text-lg font-semibold text-ui-text">
+                {DASHBOARD_LABELS.sectionAtAGlance}
+              </h2>
+              <div className="sheet">{statRow}</div>
+            </section>
+          )}
         </div>
-      )}
-
-      {/* People waiting on an answer — what the Eingang badge counts. For a
-          viewer who may answer, it is work and comes first. */}
-      {canClaim && waitingSection}
-
-      {tileRow.length > 0 && (
-        <div>
-          <h2 className="text-sm font-semibold text-ui-muted mb-3">
-            {DASHBOARD_LABELS.sectionOpenTasks}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{tileRow}</div>
-        </div>
-      )}
-
-      {/* Read-only: who asked about a place, below the viewer's own work. */}
-      {!canClaim && waitingSection}
-
-      {/* Bald fällig - Proactive section */}
-      {dueSoonCheckIns.length > 0 && (
-        <div>
-          <h2 className="text-sm font-semibold text-ui-muted mb-3">
-            {DASHBOARD_LABELS.sectionDueSoon}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <ActionTile
-              title={DASHBOARD_LABELS.tileCheckInsThisWeek}
-              count={dueSoonCheckIns.length}
-              description={DASHBOARD_LABELS.tilePlanProactively}
-              href={`/residents/${dueSoonCheckIns[0].residentId}`}
-              urgency="neutral"
-              items={dueSoonCheckIns.slice(0, DISPLAY_LIMITS.dashboardItems).map((c) => ({
-                label: residentName({ code: c.residentCode, displayName: c.residentDisplayName }),
-                sublabel:
-                  c.daysUntilDue === 0
-                    ? `${DASHBOARD_LABELS.dueTodayPrefix} · ${c.unitCode}`
-                    : c.daysUntilDue === 1
-                      ? `${DASHBOARD_LABELS.dueTomorrowPrefix} · ${c.unitCode}`
-                      : `${DASHBOARD_LABELS.dueInPrefix} ${c.daysUntilDue} ${DASHBOARD_LABELS.dueInSuffix} · ${c.unitCode}`,
-                href: `/residents/${c.residentId}`,
-              }))}
-              allHref="/placements?status=active"
-            />
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   )
 }
