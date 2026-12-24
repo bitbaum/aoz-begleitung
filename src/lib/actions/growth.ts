@@ -154,7 +154,7 @@ export async function markProspect(formData: FormData): Promise<void> {
   const id = String(formData.get('id') ?? '')
   const kind = String(formData.get('kind') ?? '')
   if (!MARKS.includes(kind) || !(await knownProspect(id))) return
-  const data =
+  const data: Record<string, string | number> | undefined =
     kind === 'snoozed'
       ? { until: new Date(Date.now() + SNOOZE_MS).toISOString() }
       : kind === 'sent'
