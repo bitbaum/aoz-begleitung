@@ -118,7 +118,7 @@ export default async function AdminChoresPage() {
         <PageHeader
           title={C.pageTitle}
           actions={
-            <Link href="/chores/new" className="btn-secondary">
+            <Link href="/chores/new" className="btn-primary">
               {CHORE_LABELS.actions.create}
             </Link>
           }
@@ -150,7 +150,7 @@ export default async function AdminChoresPage() {
                 >
                   <Link
                     href={`/chores/${round.taskId}`}
-                    className="font-medium text-brand-primary hover:underline"
+                    className="font-medium text-action hover:underline"
                   >
                     {round.title}
                   </Link>
@@ -160,7 +160,7 @@ export default async function AdminChoresPage() {
                   {round.residentId && round.residentCode ? (
                     <Link
                       href={`/residents/${round.residentId}`}
-                      className="text-brand-primary hover:underline"
+                      className="text-action hover:underline"
                     >
                       {residentName({
                         code: round.residentCode,
@@ -191,12 +191,12 @@ export default async function AdminChoresPage() {
             {/* Mobile cards */}
             <div className="md:hidden space-y-3">
               {unitSummaries.map((unit) => (
-                <div key={unit.id} className="border border-ui-border rounded-lg p-3">
+                <div key={unit.id} className="tile p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <Link
                         href={`/housing/${unit.id}`}
-                        className="text-brand-primary hover:underline font-medium"
+                        className="text-action hover:underline font-medium"
                       >
                         {unit.code}
                       </Link>
@@ -255,10 +255,7 @@ export default async function AdminChoresPage() {
                   {unitSummaries.map((unit) => (
                     <tr key={unit.id} className="border-b border-ui-border hover:bg-ui-subtle">
                       <td className="py-3 px-2 font-medium">
-                        <Link
-                          href={`/housing/${unit.id}`}
-                          className="text-brand-primary hover:underline"
-                        >
+                        <Link href={`/housing/${unit.id}`} className="text-action hover:underline">
                           {unit.code}
                         </Link>
                       </td>

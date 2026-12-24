@@ -186,7 +186,7 @@ export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
 
 export const PROPOSAL_STATUS_COLORS: Record<ProposalStatus, string> = {
   DISCUSSION: 'bg-status-info/15 text-status-info-text',
-  VOTING: 'bg-brand-primary/10 text-brand-primary',
+  VOTING: 'bg-action/10 text-action',
   NEEDS_STAFF_CONFIRMATION: 'bg-status-warning/15 text-status-warning-text',
   ACCEPTED: 'bg-status-success/15 text-status-success-text',
   REJECTED: 'bg-ui-subtle text-ui-muted',

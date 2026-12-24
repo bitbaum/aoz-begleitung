@@ -5,8 +5,8 @@ import { getRequestTranslator } from '@/lib/i18n/request'
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { PortalUrlFeedback } from '@/components/portal/PortalUrlFeedback'
 import { LocalizedValidity } from '@/components/forms/LocalizedValidity'
-import { PortalNav } from '@/components/portal/PortalNav'
-import { DemoBanner } from '@/components/simulation/DemoBanner'
+import { PortalNav, PortalTitle } from '@/components/portal/PortalNav'
+import { PresenterBar } from '@/components/simulation/PresenterBar'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
 import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
@@ -106,46 +106,44 @@ export default async function PortalLayout({ children }: { children: React.React
     <div
       lang={locale}
       dir={LOCALES[locale].dir}
-      className="min-h-screen bg-ui-canvas text-ui-text flex flex-col pb-[4.5rem] lg:pb-0"
+      className="flex min-h-dvh flex-col bg-ui-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ui-text lg:pb-0"
     >
       <LocaleProvider locale={locale}>
         <PortalUrlFeedback />
         {/* Every form's "please fill in" in the reader's language, not the browser's. */}
         <LocalizedValidity />
-        {resident?.isSimulated && (
-          <DemoBanner text={t('demo.banner.client')} endLabel={t('demo.end')} />
-        )}
+        {resident?.isSimulated && <PresenterBar side="resident" />}
         <a href="#portal-main" className="skip-link">
           {t('nav.skipToContent')}
         </a>
 
-        <header className="chrome-bar sticky top-0 z-30 h-14">
-          <div className="h-full px-4 lg:px-6 flex items-center">
-            <PortalNav viewAccess={viewAccess} />
-          </div>
+        <header className="shell-topbar">
+          <PortalTitle />
+          <PortalNav viewAccess={viewAccess} />
         </header>
 
-        <div className="flex flex-1 min-h-0">
-          <PortalSidebar badges={badges} placed={placed} />
+        <div className="mx-auto flex w-full max-w-[80rem] flex-1">
+          <aside className="shell-rail" aria-label={t('nav.moreTitle')}>
+            <div className="mb-4 px-3">
+              <PortalTitle />
+            </div>
+            <PortalSidebar badges={badges} placed={placed} />
+            <div className="mt-2">
+              <PortalNav viewAccess={viewAccess} placement="rail" />
+            </div>
+          </aside>
 
-          <div className="flex-1 min-w-0 flex flex-col">
-            <main id="portal-main" className="flex-1 max-w-4xl mx-auto w-full px-4 py-6 sm:py-8">
+          <div className="flex min-w-0 flex-1 flex-col px-4 pt-2 sm:px-6 lg:px-10 lg:pt-10">
+            <main id="portal-main" className="mx-auto w-full max-w-3xl flex-1">
               {children}
             </main>
-
-            <footer className="border-t border-ui-border bg-ui-surface mt-auto">
-              <div className="max-w-4xl mx-auto px-4 py-4 sm:py-6">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-ui-muted">
-                  <p className="text-center sm:text-start">{t('safety.emergency')}</p>
-                  <Link
-                    href="/portal/help"
-                    className="hover:text-ui-text min-h-[44px] flex items-center"
-                  >
-                    {t('nav.help')}
-                  </Link>
-                </div>
-              </div>
-            </footer>
+            {/* Help and the emergency numbers end every page: one line, not a footer. */}
+            <p className="mx-auto mt-10 flex w-full max-w-3xl flex-wrap items-center gap-x-4 pb-4 text-sm text-ui-muted">
+              <span>{t('safety.emergency')}</span>
+              <Link href="/portal/help" className="tap-target text-action hover:underline">
+                {t('nav.help')}
+              </Link>
+            </p>
           </div>
         </div>
 

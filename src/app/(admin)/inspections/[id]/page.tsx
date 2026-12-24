@@ -178,7 +178,7 @@ export default async function InspectionPage({ params }: Props) {
           ) : (
             <ul className="space-y-2 text-sm">
               {detail.findings.map((finding) => (
-                <li key={finding.id} className="rounded-lg border border-ui-border p-3">
+                <li key={finding.id} className="tile p-3">
                   <p className="whitespace-pre-line text-ui-text">{finding.description}</p>
                   <p className="text-ui-muted">
                     {[
@@ -193,7 +193,7 @@ export default async function InspectionPage({ params }: Props) {
                   {finding.maintenanceRequest && manager && (
                     <Link
                       href={`/maintenance/${finding.maintenanceRequest.id}`}
-                      className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+                      className="inline-flex min-h-[44px] items-center text-action hover:underline"
                     >
                       {L.findingRepairOpen} →
                     </Link>

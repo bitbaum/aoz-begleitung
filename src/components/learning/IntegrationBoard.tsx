@@ -69,7 +69,7 @@ export function IntegrationBoard({
         return (
           <article
             key={record.id}
-            className="card flex flex-col gap-3 border border-ui-border hover:border-brand-primary/30 transition-colors"
+            className="card flex flex-col gap-3 border border-ui-border hover:border-action/30 transition-colors"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

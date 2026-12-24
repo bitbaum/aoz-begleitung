@@ -65,7 +65,7 @@ function ReviewRow({
       <div className="flex flex-wrap items-center gap-x-2">
         <Link
           href={`/residents/${row.resident.id}`}
-          className="inline-flex min-h-[44px] items-center font-medium text-ui-text hover:text-brand-primary"
+          className="inline-flex min-h-[44px] items-center font-medium text-ui-text hover:text-action"
         >
           {residentName(row.resident)}
         </Link>
@@ -78,7 +78,7 @@ function ReviewRow({
 
       <Link
         href={`/opportunities/${row.opportunity.id}`}
-        className="inline-flex min-h-[44px] max-w-full items-center text-sm text-ui-text hover:text-brand-primary"
+        className="inline-flex min-h-[44px] max-w-full items-center text-sm text-ui-text hover:text-action"
       >
         <span className="truncate">
           {row.opportunity.title}
@@ -99,7 +99,7 @@ function ReviewRow({
         // The next-step buttons below claim it too, as a side effect.
         <form action={claimApplication} className="mt-3">
           <input type="hidden" name="applicationId" value={row.id} />
-          <button type="submit" className="btn-secondary min-h-[44px]">
+          <button type="submit" className="btn-primary min-h-[44px]">
             {L.reviewClaim}
           </button>
         </form>

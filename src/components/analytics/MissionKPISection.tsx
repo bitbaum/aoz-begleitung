@@ -161,8 +161,8 @@ export function MissionKPISection({ kpis, baseline }: Props) {
         <MiniChart
           label={MISSION_KPI_LABELS.mediationMonthlyChart}
           data={kpis.mediationMinutesPerMonth}
-          color="text-brand-secondary"
-          barColor="bg-brand-secondary"
+          color="text-action"
+          barColor="bg-action"
           baseline={
             baseline?.pilotBaselineMediationHoursPerWeek !== null &&
             baseline?.pilotBaselineMediationHoursPerWeek !== undefined
@@ -215,7 +215,7 @@ function KPICard({
   const isAchieved = progressPct !== null && progressPct >= 100
 
   return (
-    <div className="min-w-0 rounded-lg border border-ui-border bg-ui-surface p-4">
+    <div className="min-w-0 tile p-4">
       <p className="text-sm text-ui-muted mb-1">{label}</p>
       <p className="text-2xl font-bold text-ui-text">
         {value !== null ? value : '—'}
@@ -229,7 +229,7 @@ function KPICard({
       {value === null && nudgeHref && (
         <Link
           href={nudgeHref}
-          className="inline-flex items-center min-h-[44px] px-1 text-xs text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-xs text-action hover:underline"
         >
           {MISSION_KPI_LABELS.nudgeToLog}
         </Link>
@@ -262,7 +262,7 @@ function KPICard({
           {progressPct !== null && (
             <div className="meter">
               <div
-                className={`h-full rounded-sm transition-all ${isAchieved ? 'bg-status-success' : 'bg-brand-primary'}`}
+                className={`h-full rounded-sm transition-all ${isAchieved ? 'bg-status-success' : 'bg-action'}`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -309,7 +309,7 @@ function MiniChart({
   const maxValue = Math.max(...data.map((d) => d.value), baseline ?? 0, 1)
 
   return (
-    <div className="rounded-lg border border-ui-border bg-ui-surface p-4">
+    <div className="tile p-4">
       <p className={`text-sm font-medium ${color} mb-3`}>{label}</p>
       <div className="relative flex items-end gap-1 h-16">
         {/* Baseline reference line */}

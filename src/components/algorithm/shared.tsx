@@ -133,9 +133,7 @@ export function ProcessStep({
 }) {
   return (
     <div className="text-center">
-      <div className="icon-container-lg mb-4 bg-brand-primary/10 text-brand-primary ring-0">
-        {icon}
-      </div>
+      <div className="icon-container-lg mb-4 bg-action/10 text-action ring-0">{icon}</div>
       <div className="flex items-center justify-center gap-2 mb-2">
         <span className="avatar-sm h-6 w-6 text-2xs">{number}</span>
         <h3 className="font-semibold text-ui-text">{title}</h3>
@@ -159,7 +157,7 @@ export function DimensionCard({
   factorCount: number
 }) {
   const colorClasses = {
-    purple: 'bg-brand-secondary/8 border-brand-secondary/25 text-brand-secondary',
+    purple: 'bg-action/8 border-action/25 text-action',
     blue: 'bg-status-info/8 border-status-info/25 text-status-info-text',
     green: 'bg-status-success/10 border-status-success/25 text-status-success-text',
     orange: 'bg-status-warning/10 border-status-warning/25 text-status-warning-text',

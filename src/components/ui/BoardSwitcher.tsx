@@ -36,8 +36,8 @@ export function BoardSwitcher({ items, current, label }: Props) {
             aria-current={active ? 'page' : undefined}
             className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium transition-colors ${
               active
-                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
-                : 'border-ui-border text-ui-muted hover:border-brand-primary/30 hover:text-ui-text'
+                ? 'border-action bg-action/10 text-action'
+                : 'border-ui-border text-ui-muted hover:border-action/30 hover:text-ui-text'
             }`}
           >
             {item.label}

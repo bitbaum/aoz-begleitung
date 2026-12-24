@@ -190,7 +190,7 @@ export function AIChatInterface() {
                       onClick={() => {
                         void sendMessage(question)
                       }}
-                      className="text-sm px-3 py-2 rounded-lg border border-ui-border hover:border-brand-primary text-ui-muted text-left"
+                      className="text-sm px-3 py-2 tile hover:border-action text-ui-muted text-left"
                     >
                       {question}
                     </button>

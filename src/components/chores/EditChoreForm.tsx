@@ -164,7 +164,7 @@ export function EditChoreForm({
                     }
                     className={`min-h-[44px] px-3 rounded-lg text-sm font-medium border-2 ${
                       on
-                        ? 'bg-brand-primary/10 text-brand-primary border-brand-primary'
+                        ? 'bg-action/10 text-action border-action'
                         : 'bg-ui-subtle text-ui-muted border-transparent line-through'
                     }`}
                   >
@@ -286,7 +286,7 @@ export function EditChoreForm({
           variant="danger"
           onConfirm={archive}
         >
-          <button type="button" className="btn-secondary min-h-[44px]">
+          <button type="button" className="btn-primary min-h-[44px]">
             {t('chores.archive')}
           </button>
         </ConfirmDialog>

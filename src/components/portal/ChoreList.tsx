@@ -90,7 +90,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
             onClick={() => setActiveCategory(null)}
             className={`min-h-[44px] px-4 py-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors ${
               !activeCategory
-                ? 'bg-brand-primary text-ui-on-accent'
+                ? 'bg-action text-on-action'
                 : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
             }`}
           >
@@ -102,7 +102,7 @@ export function ChoreList({ tasks, balances, currentResidentId }: ChoreListProps
               onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}
               className={`min-h-[44px] px-4 py-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors ${
                 activeCategory === cat
-                  ? 'bg-brand-primary text-ui-on-accent'
+                  ? 'bg-action text-on-action'
                   : 'bg-ui-subtle text-ui-muted hover:bg-ui-border'
               }`}
             >

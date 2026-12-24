@@ -39,13 +39,13 @@ export function WaitingApplications({
   return (
     <section className="card" aria-labelledby="waiting-applications-title">
       <div className="flex items-center gap-2">
-        <Handshake className="w-5 h-5 text-brand-primary" aria-hidden="true" />
+        <Handshake className="w-5 h-5 text-action" aria-hidden="true" />
         {/* The heading leads to the one place every application is reviewed,
             so "and the rest?" is a click rather than a listing-by-listing hunt. */}
         <h3 id="waiting-applications-title" className="text-base font-semibold text-ui-text">
           <Link
             href={APPLICATIONS_REVIEW_PATH}
-            className="inline-flex min-h-[44px] items-center hover:text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center hover:text-action hover:underline"
           >
             {L.applicationsTitle}
           </Link>
@@ -81,7 +81,7 @@ export function WaitingApplications({
                   <button
                     type="submit"
                     disabled={pending}
-                    className="btn-secondary min-h-[44px] px-4 text-sm disabled:opacity-60"
+                    className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-60"
                   >
                     {L.applicationClaim}
                   </button>
@@ -99,7 +99,7 @@ export function WaitingApplications({
       </ul>
       {hidden > 0 && (
         <p className="mt-3 text-sm">
-          <Link href={APPLICATIONS_REVIEW_PATH} className="text-brand-primary hover:underline">
+          <Link href={APPLICATIONS_REVIEW_PATH} className="text-action hover:underline">
             {L.applicationsMore(hidden)}
           </Link>
         </p>

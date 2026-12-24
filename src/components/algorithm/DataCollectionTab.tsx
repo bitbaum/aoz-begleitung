@@ -14,7 +14,7 @@ export function DataCollectionTab() {
     <div className="space-y-6">
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Database className="w-5 h-5 text-brand-primary" />
+          <Database className="w-5 h-5 text-action" />
           {DATA_COLLECTION_TAB_LABELS.title}
         </h2>
         <p className="text-ui-muted mb-4">{DATA_COLLECTION_TAB_LABELS.intro}</p>
@@ -43,7 +43,7 @@ export function DataCollectionTab() {
             if (!science) return null
 
             return (
-              <div key={factor.id} className="border border-ui-border rounded-lg p-4">
+              <div key={factor.id} className="tile p-4">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-medium text-ui-text">{factor.label}</h4>
                   <span className="text-xs bg-ui-subtle text-ui-muted px-2 py-1 rounded capitalize">

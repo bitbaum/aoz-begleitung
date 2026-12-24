@@ -58,7 +58,7 @@ export function AlgorithmAccuracySection({ report }: Props) {
 
       {/* Tiered accuracy table */}
       <div className="mb-6">
-        <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+        <h3 className="text-sm font-semibold text-ui-muted mb-3">
           {ALGORITHM_ACCURACY_LABELS.resultsByTierTitle}
         </h3>
 
@@ -67,7 +67,7 @@ export function AlgorithmAccuracySection({ report }: Props) {
           {report.tieredAccuracy
             .filter((t) => t.totalPlacements > 0)
             .map((tier) => (
-              <div key={tier.tier} className="rounded-lg border border-ui-border p-3">
+              <div key={tier.tier} className="tile p-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-medium text-ui-text">{tier.label}</span>
                   <span className="text-sm text-ui-muted">
@@ -146,12 +146,12 @@ export function AlgorithmAccuracySection({ report }: Props) {
       {/* Satisfaction Correlation */}
       {report.satisfactionCorrelation.some((s) => s.checkInCount > 0) && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+          <h3 className="text-sm font-semibold text-ui-muted mb-3">
             {ALGORITHM_ACCURACY_LABELS.satisfactionByTierTitle}
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {report.satisfactionCorrelation.map((tier) => (
-              <div key={tier.tier} className="rounded-lg border border-ui-border p-3 text-center">
+              <div key={tier.tier} className="tile p-3 text-center">
                 <p className="text-xs text-ui-muted mb-1">
                   {tier.label} ({tier.scoreRange})
                 </p>
@@ -175,7 +175,7 @@ export function AlgorithmAccuracySection({ report }: Props) {
       {/* Prediction accuracy */}
       {report.predictionAccuracy.accuracy !== null && (
         <div>
-          <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+          <h3 className="text-sm font-semibold text-ui-muted mb-3">
             {ALGORITHM_ACCURACY_LABELS.predictionTitle}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

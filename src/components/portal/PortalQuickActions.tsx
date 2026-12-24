@@ -56,23 +56,21 @@ export async function PortalQuickActions({ pendingChoresCount }: PortalQuickActi
   ].filter((action) => action.href !== primary.href)
 
   return (
-    <section className="mb-8 rounded-lg border border-ui-border bg-ui-surface p-4">
+    <section className="mb-8 tile p-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <Link href={primary.href} className="group flex min-w-0 items-start gap-3">
           <span
             className={
               pendingChoresCount > 0
-                ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-primary text-ui-on-accent'
+                ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-action text-on-action'
                 : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ui-subtle text-ui-muted'
             }
           >
             <PrimaryIcon className="h-5 w-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-semibold uppercase tracking-wide text-ui-muted">
-              {t('dashboard.now')}
-            </span>
-            <span className="mt-0.5 block font-semibold text-ui-text group-hover:text-brand-primary">
+            <span className="block text-xs font-semibold text-ui-muted">{t('dashboard.now')}</span>
+            <span className="mt-0.5 block font-semibold text-ui-text group-hover:text-action">
               {primary.title}
             </span>
             <span className="mt-0.5 block text-sm text-ui-muted">{primary.description}</span>

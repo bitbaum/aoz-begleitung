@@ -70,7 +70,7 @@ export function TransferForm({
       {/* Moving with flatmates, or into a unit not yet in the system. */}
       <Link
         href={`/transfer-requests/complete?placement=${placementId}`}
-        className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+        className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
       >
         {COMPLETE_TRANSFER_LABELS.fromPlacement} →
       </Link>

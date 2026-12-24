@@ -37,7 +37,7 @@ export function UnitRulesSection({ ruleBook, coverage, unitCode }: UnitRulesSect
             {open.length === 1 ? '1 Thema noch offen' : `${open.length} Themen noch offen`}
           </p>
         </div>
-        <Link href="/rules" className="text-sm text-brand-primary hover:underline">
+        <Link href="/rules" className="text-sm text-action hover:underline">
           {BRAND.orgName}-Regeln ansehen
         </Link>
       </div>

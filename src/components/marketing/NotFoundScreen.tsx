@@ -29,7 +29,7 @@ export function NotFoundScreen() {
       className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 bg-brand-background"
       lang={LOCALES[locale].intlTag}
     >
-      <div className="max-w-md w-full p-8 bg-ui-surface rounded-lg border border-ui-border text-center">
+      <div className="max-w-md w-full p-8 bg-ui-surface tile text-center">
         <div className="icon-container-lg mx-auto mb-6 h-16 w-16">
           <span className="text-3xl text-ui-muted">404</span>
         </div>

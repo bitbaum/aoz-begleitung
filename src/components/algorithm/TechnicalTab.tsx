@@ -23,13 +23,13 @@ export function TechnicalTab() {
       {/* Scoring Rules */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Scale className="w-5 h-5 text-brand-primary" />
+          <Scale className="w-5 h-5 text-action" />
           {TECHNICAL_TAB_LABELS.scoringRulesTitle}
         </h2>
 
         <div className="space-y-4">
           {RULE_DOCUMENTATION.map((rule) => (
-            <div key={rule.rule} className="border border-ui-border rounded-lg p-4">
+            <div key={rule.rule} className="tile p-4">
               <div className="flex items-center gap-2 mb-2">
                 <h4 className="font-medium text-ui-text">{rule.name}</h4>
                 <code className="text-xs bg-ui-subtle px-2 py-0.5 rounded">{rule.rule}</code>
@@ -49,7 +49,7 @@ export function TechnicalTab() {
       {/* Weight Derivation */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Layers className="w-5 h-5 text-brand-primary" />
+          <Layers className="w-5 h-5 text-action" />
           {TECHNICAL_TAB_LABELS.weightDerivationTitle}
         </h2>
 
@@ -103,7 +103,7 @@ export function TechnicalTab() {
               (f) => FACTOR_SCIENCE[f.id]?.evidenceStrength === 'strong',
             ).length
             return (
-              <div key={dim.id} className="border border-ui-border rounded-lg p-3">
+              <div key={dim.id} className="tile p-3">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-medium text-ui-text">{dim.label}</span>
                   <span className="font-bold text-ui-muted">{Math.round(dim.weight * 100)}%</span>
@@ -169,7 +169,7 @@ export function TechnicalTab() {
       {/* Confidence Matrix */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Grid3X3 className="w-5 h-5 text-brand-primary" />
+          <Grid3X3 className="w-5 h-5 text-action" />
           {TECHNICAL_TAB_LABELS.confidenceMatrixTitle}
         </h2>
 
@@ -207,7 +207,7 @@ export function TechnicalTab() {
       {/* Algorithm Version History */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <History className="w-5 h-5 text-brand-primary" />
+          <History className="w-5 h-5 text-action" />
           {TECHNICAL_TAB_LABELS.versionHistoryTitle}
         </h2>
 
@@ -223,9 +223,7 @@ export function TechnicalTab() {
                 {/* Version badge */}
                 <div
                   className={`shrink-0 w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold ${
-                    versionIndex === 0
-                      ? 'bg-brand-primary text-ui-on-accent'
-                      : 'bg-ui-border text-ui-muted'
+                    versionIndex === 0 ? 'bg-action text-on-action' : 'bg-ui-border text-ui-muted'
                   }`}
                 >
                   {version.version}
@@ -238,7 +236,7 @@ export function TechnicalTab() {
                     </h4>
                     <span className="text-xs text-ui-muted">{formatDate(version.date)}</span>
                     {versionIndex === 0 && (
-                      <span className="chip bg-brand-primary/10 text-brand-primary">
+                      <span className="chip bg-action/10 text-action">
                         {TECHNICAL_TAB_LABELS.currentBadge}
                       </span>
                     )}

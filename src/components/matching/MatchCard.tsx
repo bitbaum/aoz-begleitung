@@ -70,7 +70,7 @@ export function MatchCard({ match, resident, rank }: Props) {
             )}
             <Link
               href={`/housing/${match.unit.id}`}
-              className="inline-flex items-center py-2 -my-2 font-semibold text-ui-text hover:text-brand-primary"
+              className="inline-flex items-center py-2 -my-2 font-semibold text-ui-text hover:text-action"
             >
               {match.unit.code}
             </Link>
@@ -142,11 +142,11 @@ export function MatchCard({ match, resident, rank }: Props) {
       )}
 
       {match.apartmentFit && !match.apartmentProfile.isEmpty && (
-        <div className="mb-3 p-2 bg-brand-secondary/8 border border-brand-secondary/20 rounded">
+        <div className="mb-3 p-2 bg-action/8 border border-action/20 rounded">
           {realSuccessData && realSuccessData.totalPlacements > 0 ? (
             <>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-brand-secondary">
+                <span className="text-xs text-action">
                   📊 {MATCHING_LABELS.historicalData} ({realSuccessData.totalPlacements}{' '}
                   {MATCHING_LABELS.placements}):
                 </span>
@@ -156,7 +156,7 @@ export function MatchCard({ match, resident, rank }: Props) {
                   {realSuccessData.successRate}% {MATCHING_LABELS.successRate}
                 </span>
               </div>
-              <p className="text-xs text-brand-secondary/80 mt-1">
+              <p className="text-xs text-action/80 mt-1">
                 {realSuccessData.successfulPlacements}/{realSuccessData.totalPlacements}{' '}
                 {MATCHING_LABELS.placementsWithSimilar} ({match.apartmentFit.fitScore}%{' '}
                 {MATCHING_LABELS.plusMinusTen}){' '}
@@ -164,7 +164,7 @@ export function MatchCard({ match, resident, rank }: Props) {
               </p>
             </>
           ) : (
-            <div className="text-xs text-brand-secondary/80">
+            <div className="text-xs text-action/80">
               📊 {MATCHING_LABELS.noHistoricalData} ({match.apartmentFit.fitScore}%{' '}
               {MATCHING_LABELS.plusMinusTen}) {MATCHING_LABELS.available}.
             </div>
@@ -202,7 +202,7 @@ export function MatchCard({ match, resident, rank }: Props) {
 
       {rankingHelps.length + rankingHurts.length > 0 && (
         <details className="mb-3 border-t border-ui-border pt-2">
-          <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-xs font-medium text-brand-secondary">
+          <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-xs font-medium text-action">
             {RANKING_LABELS.why}
           </summary>
           <p className="mt-1 text-2xs text-ui-muted">{RANKING_LABELS.hint}</p>
@@ -285,7 +285,7 @@ export function MatchCard({ match, resident, rank }: Props) {
 
       {match.safeguardWarnings.length > 0 && (
         <div className="mb-3 p-3 bg-status-warning/10 border border-status-warning/30 rounded-lg">
-          <p className="text-xs font-semibold text-status-warning-text uppercase mb-1">
+          <p className="text-xs font-semibold text-status-warning-text mb-1">
             Hinweis zur Bewertung
           </p>
           {match.safeguardWarnings.map((warning, i) => (

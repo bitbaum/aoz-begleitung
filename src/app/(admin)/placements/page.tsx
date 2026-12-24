@@ -317,7 +317,7 @@ function PlacementRow({ placement }: { placement: PlacementRowData }) {
             <div className="min-w-0">
               <Link
                 href={`/residents/${placement.residentId}`}
-                className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
               >
                 {residentName(placement.resident)}
               </Link>
@@ -335,7 +335,7 @@ function PlacementRow({ placement }: { placement: PlacementRowData }) {
           <div className="min-w-0">
             <Link
               href={`/housing/${placement.housingUnitId}`}
-              className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+              className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
             >
               {placement.housingUnit.code}
             </Link>

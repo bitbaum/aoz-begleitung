@@ -666,7 +666,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
   const waitingSection = waitingApplications.length > 0 && (
     <div>
-      <h2 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+      <h2 className="text-sm font-semibold text-ui-muted mb-3">
         {DASHBOARD_LABELS.sectionWaiting}
       </h2>
       <WaitingApplications applications={waitingApplications} canClaim={canClaim} />
@@ -727,7 +727,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
       {tileRow.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+          <h2 className="text-sm font-semibold text-ui-muted mb-3">
             {DASHBOARD_LABELS.sectionOpenTasks}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{tileRow}</div>
@@ -740,7 +740,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
       {/* Bald fällig - Proactive section */}
       {dueSoonCheckIns.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-ui-muted uppercase tracking-wide mb-3">
+          <h2 className="text-sm font-semibold text-ui-muted mb-3">
             {DASHBOARD_LABELS.sectionDueSoon}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

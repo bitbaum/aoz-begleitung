@@ -301,7 +301,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <a
             href="/api/export/satisfaction"
-            className="min-h-[44px] rounded-lg border border-ui-border bg-ui-surface px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle inline-flex items-center"
+            className="min-h-[44px] tile px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle inline-flex items-center"
           >
             {FORM_LABELS.export}
           </a>

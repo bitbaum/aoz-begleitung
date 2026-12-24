@@ -47,7 +47,7 @@ export function TransferActions({ requestId, residentId }: TransferActionsProps)
         {lastAction === 'approve' && (
           <Link
             href={`/matching?resident=${residentId}`}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
           >
             {L.approvedNextStep} →
           </Link>

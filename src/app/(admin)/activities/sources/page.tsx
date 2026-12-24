@@ -42,7 +42,7 @@ export default async function FreizeitSourcesPage() {
                 href={row.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-brand-primary hover:underline"
+                className="font-semibold text-action hover:underline"
               >
                 {row.name}
               </a>

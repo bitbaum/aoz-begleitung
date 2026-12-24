@@ -12,7 +12,7 @@ import Link from 'next/link'
  * UI (measured on /residents). One definition, so the floor is one edit.
  */
 const TAB_ITEM =
-  'rounded-md px-3 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] inline-flex items-center whitespace-nowrap'
+  'rounded-full px-4 py-2 text-sm font-medium transition-colors min-h-[44px] inline-flex items-center whitespace-nowrap'
 
 interface Tab {
   id: string
@@ -29,7 +29,7 @@ interface TabsProps {
 export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
   return (
     <div
-      className="flex gap-1 overflow-x-auto rounded-lg border border-ui-border bg-ui-surface p-1"
+      className="scroll-fade flex w-fit max-w-full gap-1 rounded-full bg-ui-surface p-1"
       role="tablist"
     >
       {tabs.map((tab) => (
@@ -41,9 +41,7 @@ export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
           id={`tab-${tab.id}`}
           aria-controls={`tabpanel-${tab.id}`}
           className={`${TAB_ITEM} ${
-            activeTab === tab.id
-              ? 'bg-ui-text text-ui-inverse'
-              : 'text-ui-muted hover:bg-ui-subtle hover:text-ui-text'
+            activeTab === tab.id ? 'bg-action text-on-action' : 'text-ui-muted hover:text-action'
           }`}
         >
           {/* One inline run, so the space between label and count survives:
@@ -54,7 +52,7 @@ export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
             {tab.count !== undefined && (
               <>
                 {' '}
-                <span className="text-xs bg-ui-subtle px-2 py-0.5 rounded-md">{tab.count}</span>
+                <span className="text-xs opacity-75">{tab.count}</span>
               </>
             )}
           </span>
@@ -77,9 +75,7 @@ export function TabButton({ children, active = false, onClick }: TabButtonProps)
       role="tab"
       aria-selected={active}
       className={`${TAB_ITEM} ${
-        active
-          ? 'bg-ui-text text-ui-inverse'
-          : 'text-ui-muted hover:bg-ui-subtle hover:text-ui-text'
+        active ? 'bg-action text-on-action' : 'text-ui-muted hover:text-action'
       }`}
     >
       {children}
@@ -94,7 +90,7 @@ interface StaticTabsProps {
 export function StaticTabs({ children }: StaticTabsProps) {
   return (
     <div
-      className="flex gap-1 overflow-x-auto rounded-lg border border-ui-border bg-ui-surface p-1"
+      className="scroll-fade flex w-fit max-w-full gap-1 rounded-full bg-ui-surface p-1"
       role="tablist"
     >
       {children}
@@ -118,8 +114,8 @@ export function StaticTabs({ children }: StaticTabsProps) {
  * `link` role to assistive tech or `getByRole('link')`.
  */
 const TAB_LINK_GROUP_STYLES = {
-  boxed: 'flex gap-1 overflow-x-auto rounded-lg border border-ui-border bg-ui-surface p-1',
-  underline: 'flex gap-2 overflow-x-auto border-b border-ui-border',
+  boxed: 'scroll-fade flex w-fit max-w-full gap-1 rounded-full bg-ui-surface p-1',
+  underline: 'scroll-fade flex gap-1',
 } as const
 
 export function TabLinkGroup({
@@ -151,9 +147,7 @@ export function TabLink({ href, label, count, active = false }: TabLinkProps) {
       href={href}
       aria-current={active ? 'page' : undefined}
       className={`${TAB_ITEM} ${
-        active
-          ? 'bg-ui-text text-ui-inverse'
-          : 'text-ui-muted hover:bg-ui-subtle hover:text-ui-text'
+        active ? 'bg-action text-on-action' : 'text-ui-muted hover:text-action'
       }`}
     >
       {/* One inline run with a literal space — see Tabs above. */}
@@ -162,11 +156,7 @@ export function TabLink({ href, label, count, active = false }: TabLinkProps) {
         {count !== undefined && (
           <>
             {' '}
-            <span
-              className={`rounded-md px-2 py-0.5 text-xs ${active ? 'bg-ui-inverse/10' : 'bg-ui-subtle'}`}
-            >
-              {count}
-            </span>
+            <span className={`text-xs opacity-75`}>{count}</span>
           </>
         )}
       </span>

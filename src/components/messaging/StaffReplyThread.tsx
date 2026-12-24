@@ -99,20 +99,20 @@ export function StaffReplyThread({
                 <div
                   className={`max-w-[85%] rounded-2xl border px-4 py-3 ${
                     fromStaff
-                      ? 'bg-brand-primary text-ui-on-accent border-brand-primary/40'
+                      ? 'bg-action text-on-action border-action/40'
                       : 'bg-ui-surface border-ui-border-strong'
                   }`}
                 >
-                  <p className={`eyebrow ${fromStaff ? 'text-ui-on-accent/80' : ''}`}>
+                  <p className={`eyebrow ${fromStaff ? 'text-on-action/80' : ''}`}>
                     {fromStaff ? MESSAGES_LABELS.fromStaff : MESSAGES_LABELS.fromResident}
                   </p>
                   <p
-                    className={`text-sm mt-1 whitespace-pre-line ${fromStaff ? 'text-ui-on-accent' : 'text-ui-text'}`}
+                    className={`text-sm mt-1 whitespace-pre-line ${fromStaff ? 'text-on-action' : 'text-ui-text'}`}
                   >
                     {message.body}
                   </p>
                   <p
-                    className={`text-2xs mt-2 numeric ${fromStaff ? 'text-ui-on-accent/75' : 'text-ui-muted'}`}
+                    className={`text-2xs mt-2 numeric ${fromStaff ? 'text-on-action/75' : 'text-ui-muted'}`}
                   >
                     {formatDateTime(message.createdAt)}
                   </p>
@@ -143,7 +143,7 @@ export function StaffReplyThread({
         <button
           type="submit"
           disabled={sending || !isSendableBody(body)}
-          className="btn-secondary self-end"
+          className="btn-primary self-end"
         >
           {sending ? MESSAGES_LABELS.sending : MESSAGES_LABELS.send}
           <Send className="w-4 h-4" aria-hidden="true" />

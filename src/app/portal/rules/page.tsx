@@ -52,7 +52,7 @@ export default async function PortalRulesPage() {
         {BRAND.features.householdVotes && (
           <Link
             href="/portal/decisions"
-            className="mt-2 inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
+            className="mt-2 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
           >
             {t('rules.toDecisions')} →
           </Link>
@@ -91,7 +91,7 @@ export default async function PortalRulesPage() {
         </div>
         <Link
           href="/portal/help"
-          className="mt-4 inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
+          className="mt-4 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
         >
           {t('rules.toHelp')} →
         </Link>

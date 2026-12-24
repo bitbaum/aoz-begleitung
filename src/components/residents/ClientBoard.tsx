@@ -86,7 +86,7 @@ const ROLE_ICONS: Record<CareRoleId, React.ElementType> = {
 
 const ROLE_ACCENT: Record<CareRoleId, string> = {
   HOUSING: 'text-score-good',
-  SOCIAL: 'text-brand-primary',
+  SOCIAL: 'text-action',
   JOB: 'text-score-medium',
   VOLUNTEERING: 'text-score-excellent',
 }
@@ -312,16 +312,16 @@ function ClientCard({ client, viewerRole }: { client: ClientBoardItem; viewerRol
       ? 'border-score-medium/40 hover:border-score-medium'
       : isUnhoused
         ? 'border-status-warning/40 hover:border-status-warning'
-        : 'border-ui-border hover:border-brand-primary/40'
+        : 'border-ui-border hover:border-action/40'
 
   const avatarCls = isVeryOverdue
     ? 'bg-score-critical/10 text-score-critical'
-    : 'bg-ui-subtle text-ui-text group-hover:bg-brand-primary/10 group-hover:text-brand-primary'
+    : 'bg-ui-subtle text-ui-text group-hover:bg-action/10 group-hover:text-action'
 
   return (
     <Link
       href={`/residents/${client.id}`}
-      className={`group relative flex flex-col gap-3 rounded-xl border bg-ui-surface p-4 transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${borderCls}`}
+      className={`group relative flex flex-col gap-3 rounded-xl border bg-ui-surface p-4 transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action ${borderCls}`}
       aria-label={`${residentName(client)} — Profil öffnen`}
     >
       {/* ── Row 1: Identity + support level ── */}
@@ -333,7 +333,7 @@ function ClientCard({ client, viewerRole }: { client: ClientBoardItem; viewerRol
           {residentInitials(client)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ui-text group-hover:text-brand-primary leading-tight">
+          <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ui-text group-hover:text-action leading-tight">
             <span className="truncate">{residentName(client)}</span>
             {/*
               THIS BOARD IS THE DEFAULT VIEW (`layout || 'board'`), so this is

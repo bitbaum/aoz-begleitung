@@ -95,7 +95,7 @@ function Hero({ c, signIn }: CopyProps & { signIn: string }) {
       </p>
 
       <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:items-center">
-        <Link href={signIn} className="btn-secondary">
+        <Link href={signIn} className="btn-primary">
           {c.ctaPrimary}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
@@ -116,7 +116,7 @@ function Problems({ c }: CopyProps) {
         {c.problemTitle}
       </h2>
 
-      <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-ui-border border border-ui-border rounded-lg overflow-hidden">
+      <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-ui-border tile overflow-hidden">
         {c.problems.map((problem) => (
           <div key={problem.title} className="bg-ui-surface p-5">
             <h3 className="font-semibold text-ui-text">{problem.title}</h3>
@@ -196,7 +196,7 @@ function Science({ c }: CopyProps) {
       </h2>
       <p className="mt-4 text-ui-muted max-w-2xl leading-relaxed">{c.scienceBody}</p>
 
-      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-px bg-ui-border border border-ui-border rounded-lg overflow-hidden">
+      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-px bg-ui-border tile overflow-hidden">
         {c.science.map((item) => (
           <div key={item.title} className="bg-ui-surface p-5">
             <h3 className="font-semibold text-ui-text">{item.title}</h3>
@@ -222,7 +222,7 @@ function Ethics({ c }: CopyProps) {
           <li key={item} className="flex items-center gap-3 py-2 border-b border-ui-border">
             {/* A crossed-out item is the message: this is a list of things the
                 system refuses to hold, not a feature list. */}
-            <X className="w-4 h-4 text-brand-primary shrink-0" aria-hidden="true" />
+            <X className="w-4 h-4 text-action shrink-0" aria-hidden="true" />
             <span className="text-sm text-ui-text line-through decoration-ui-border-strong">
               {item}
             </span>
@@ -258,7 +258,7 @@ function FromTheBlog({
 
       <Link
         href="/blog"
-        className="mt-5 inline-flex items-center gap-2 text-sm text-ui-text hover:text-brand-primary transition-colors"
+        className="mt-5 inline-flex items-center gap-2 text-sm text-ui-text hover:text-action transition-colors"
       >
         {c.blogLink}
         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -300,7 +300,7 @@ function Surface({ c, locale }: CopyProps & { locale: PublicLocaleId }) {
         {surfaces.map((surface) => (
           <div key={surface.title}>
             <h3 className="eyebrow">{surface.title}</h3>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-ui-border border border-ui-border rounded-lg overflow-hidden">
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-ui-border tile overflow-hidden">
               {surface.areas.map((area) => (
                 <div key={area.title} className="bg-ui-surface p-5">
                   <h4 className="font-semibold text-ui-text">{area.title}</h4>
@@ -355,7 +355,7 @@ function Closing({ c, signIn }: CopyProps & { signIn: string }) {
       <p className="mt-3 text-ui-muted max-w-2xl leading-relaxed">{c.closingBody}</p>
 
       <div className="mt-7 flex flex-col sm:flex-row gap-3">
-        <Link href={signIn} className="btn-secondary">
+        <Link href={signIn} className="btn-primary">
           {c.ctaPrimary}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
@@ -365,7 +365,7 @@ function Closing({ c, signIn }: CopyProps & { signIn: string }) {
       </div>
 
       <p className="mt-8 flex items-center gap-2 text-sm text-ui-muted">
-        <Check className="w-4 h-4 text-brand-secondary" aria-hidden="true" />
+        <Check className="w-4 h-4 text-action" aria-hidden="true" />
         {c.ctaNote}
       </p>
     </section>

@@ -24,7 +24,7 @@ export function OverviewTab() {
       {/* How it Works */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Target className="w-5 h-5 text-brand-primary" />
+          <Target className="w-5 h-5 text-action" />
           {ALGORITHM_OVERVIEW_LABELS.howItWorksTitle}
         </h2>
 
@@ -53,7 +53,7 @@ export function OverviewTab() {
       {/* Scientific Methodology Summary */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <Beaker className="w-5 h-5 text-brand-primary" />
+          <Beaker className="w-5 h-5 text-action" />
           {ALGORITHM_OVERVIEW_LABELS.scienceMethodTitle}
         </h2>
         <div className="text-ui-muted space-y-2">
@@ -65,7 +65,7 @@ export function OverviewTab() {
       {/* Dimensions with Visual Weight Bars */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Layers className="w-5 h-5 text-brand-primary" />
+          <Layers className="w-5 h-5 text-action" />
           {ALGORITHM_OVERVIEW_LABELS.dimensionsSectionTitle(DIMENSION_COUNT)}
         </h2>
 
@@ -87,13 +87,13 @@ export function OverviewTab() {
 
         {/* CSS-only weight visualization bars */}
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-ui-muted uppercase tracking-wide">
+          <h3 className="text-sm font-medium text-ui-muted ">
             {ALGORITHM_OVERVIEW_LABELS.weightDistribution}
           </h3>
           {RESIDENT_DIMENSIONS.map((dim, i) => {
             const pct = Math.round(dim.weight * 100)
             const barColors = [
-              'bg-brand-secondary',
+              'bg-action',
               'bg-status-info',
               'bg-status-success',
               'bg-status-warning',
@@ -117,7 +117,7 @@ export function OverviewTab() {
       {/* Score Scale */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-6 flex items-center gap-2">
-          <Scale className="w-5 h-5 text-brand-primary" />
+          <Scale className="w-5 h-5 text-action" />
           {ALGORITHM_OVERVIEW_LABELS.scoreInterpTitle}
         </h2>
 

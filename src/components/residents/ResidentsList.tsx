@@ -77,12 +77,12 @@ function ResidentRow({ resident, canWrite }: { resident: ResidentListItem; canWr
     <div className="group grid gap-3 px-4 py-4 transition-colors hover:bg-ui-subtle/70 md:grid-cols-[minmax(220px,1.2fr)_minmax(180px,1fr)_minmax(160px,0.8fr)_auto] md:items-center">
       <Link href={`/residents/${resident.id}`} className="min-w-0">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-ui-border bg-ui-subtle font-mono text-xs font-semibold text-ui-text">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center tile font-mono text-xs font-semibold text-ui-text">
             {residentInitials(resident)}
           </span>
           <span className="min-w-0">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate font-semibold text-ui-text group-hover:text-brand-primary">
+              <span className="truncate font-semibold text-ui-text group-hover:text-action">
                 {residentName(resident)}
               </span>
               {/*

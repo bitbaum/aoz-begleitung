@@ -23,11 +23,7 @@ export function MonthlyStatements({ statements, nameOf, labels: L }: MonthlyStat
 
       <div className="space-y-3">
         {statements.map((statement, index) => (
-          <details
-            key={statement.monthKey}
-            open={index === 0}
-            className="border border-ui-border rounded-lg"
-          >
+          <details key={statement.monthKey} open={index === 0} className="tile">
             <summary className="flex items-center justify-between gap-3 cursor-pointer select-none min-h-[44px] px-4 py-2">
               <span className="font-medium text-ui-text">{statement.monthLabel}</span>
               <span className="text-sm text-ui-muted numeric">

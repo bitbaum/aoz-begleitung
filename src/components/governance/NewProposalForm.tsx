@@ -210,11 +210,7 @@ export function NewProposalForm({
         <button type="submit" disabled={isPending} className="btn-primary min-h-[44px]">
           {isPending ? t('governance.proposeSubmitting') : t('governance.proposeSubmit')}
         </button>
-        <button
-          type="button"
-          onClick={() => setIsOpen(false)}
-          className="btn-secondary min-h-[44px]"
-        >
+        <button type="button" onClick={() => setIsOpen(false)} className="btn-primary min-h-[44px]">
           {t('action.cancel')}
         </button>
       </div>

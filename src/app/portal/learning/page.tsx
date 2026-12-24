@@ -176,7 +176,7 @@ export default async function PortalLearningPage() {
           <h2 className="text-lg font-semibold text-ui-text">{t('learning.offers')}</h2>
           <Link
             href="/portal/agenda?where=city"
-            className="text-sm text-brand-primary hover:underline min-h-[44px] inline-flex items-center"
+            className="text-sm text-action hover:underline min-h-[44px] inline-flex items-center"
           >
             {t('nav.activities')}
           </Link>

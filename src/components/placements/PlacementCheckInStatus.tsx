@@ -53,7 +53,7 @@ export function PlacementCheckInStatus({
 
       <Link
         href={`/placements/${placementId}/checkin`}
-        className="inline-block text-xs text-brand-primary hover:underline mt-1 min-h-[44px] leading-[44px]"
+        className="inline-block text-xs text-action hover:underline mt-1 min-h-[44px] leading-[44px]"
       >
         {hasReading ? PLACEMENT_LIST_LABELS.checkInUpdate : PLACEMENT_LIST_LABELS.checkInCapture}
       </Link>

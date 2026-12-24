@@ -83,12 +83,12 @@ export function RuleBookView({
                 {renderRuleActions?.(entry.orgRule)}
 
                 {entry.unitRules.length > 0 && (
-                  <ul className="mt-4 space-y-3 border-l-2 border-brand-primary/30 pl-4">
+                  <ul className="mt-4 space-y-3 border-l-2 border-action/30 pl-4">
                     {entry.unitRules.map((rule) => (
                       <li key={rule.id}>
                         <p className="text-sm font-medium text-ui-text">
                           {rule.title}
-                          <span className="ms-2 badge bg-brand-primary/10 text-brand-primary">
+                          <span className="ms-2 badge bg-action/10 text-action">
                             {t('governance.houseRule')}
                           </span>
                         </p>

@@ -224,7 +224,7 @@ function DirectoryPicker({
         name="directoryEntryId"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+        className="w-full min-h-[44px] tile px-3"
       >
         <option value="">{labels.directoryNone}</option>
         {options.map((option) => (
@@ -314,7 +314,7 @@ export function ClientFactsBoard({
                     type="date"
                     name="validUntil"
                     defaultValue={dateValue(row.validUntil)}
-                    className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+                    className="w-full min-h-[44px] tile px-3"
                   />
                   <p className="text-xs text-ui-muted">{labels.validUntilHint}</p>
                   <ActionError message={insuranceState.error} />
@@ -386,7 +386,7 @@ export function ClientFactsBoard({
               name="insurerName"
               defaultValue={pickedInsurer?.name ?? ''}
               readOnly={Boolean(pickedInsurer)}
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
               required
             />
             <FieldError messages={insuranceState.fieldErrors?.insurerName} />
@@ -406,7 +406,7 @@ export function ClientFactsBoard({
               id="new-until"
               type="date"
               name="validUntil"
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
             />
             <p className="text-xs text-ui-muted">{labels.validUntilHint}</p>
             <ActionError message={insuranceState.error} />
@@ -489,7 +489,7 @@ export function ClientFactsBoard({
               name="name"
               defaultValue={pickedContact?.name ?? ''}
               readOnly={Boolean(pickedContact)}
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
               required
             />
             <FieldError messages={contactState.fieldErrors?.name} />
@@ -502,7 +502,7 @@ export function ClientFactsBoard({
               name="profession"
               defaultValue={pickedContact?.kindLabel ?? ''}
               placeholder={labels.contactProfessionHint}
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
               required
             />
             <FieldError messages={contactState.fieldErrors?.profession} />
@@ -516,7 +516,7 @@ export function ClientFactsBoard({
               defaultValue={pickedContact?.phone ?? ''}
               readOnly={Boolean(pickedContact)}
               inputMode="tel"
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
             />
             <label className="block text-xs text-ui-muted" htmlFor="contact-address">
               {labels.contactAddress}
@@ -527,7 +527,7 @@ export function ClientFactsBoard({
               name="address"
               defaultValue={pickedContact?.address ?? ''}
               readOnly={Boolean(pickedContact)}
-              className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+              className="w-full min-h-[44px] tile px-3"
             />
             <TextBox label={labels.contactNote} id="contact-note" name="note" rows={2} />
             <ActionError message={contactState.error} />
@@ -579,7 +579,7 @@ export function ClientFactsBoard({
             type="date"
             name="validUntil"
             defaultValue={dateValue(permit?.validUntil ?? null)}
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
           />
           <p className="text-xs text-ui-muted">{labels.validUntilHint}</p>
           <RenewalLine validUntil={permit?.validUntil ?? null} labels={labels} />
@@ -682,7 +682,7 @@ function LegalContactsSection({
             id="legal-name"
             name="name"
             defaultValue={picked?.name ?? ''}
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
             required
           />
           <FieldError messages={state.fieldErrors?.name} />
@@ -695,7 +695,7 @@ function LegalContactsSection({
             name="role"
             defaultValue={picked?.kindLabel ?? ''}
             placeholder={labels.legalRoleHint}
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
             required
           />
           <FieldError messages={state.fieldErrors?.role} />
@@ -708,7 +708,7 @@ function LegalContactsSection({
             name="organisation"
             defaultValue={picked?.name ?? ''}
             readOnly={Boolean(picked)}
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
           />
           <label className="block text-xs text-ui-muted" htmlFor="legal-phone">
             {labels.contactPhone}
@@ -719,7 +719,7 @@ function LegalContactsSection({
             name="phone"
             defaultValue={picked?.phone ?? ''}
             inputMode="tel"
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
           />
           <label className="block text-xs text-ui-muted" htmlFor="legal-email">
             {labels.contactEmail}
@@ -729,7 +729,7 @@ function LegalContactsSection({
             name="email"
             type="email"
             inputMode="email"
-            className="w-full min-h-[44px] rounded-lg border border-ui-border px-3"
+            className="w-full min-h-[44px] tile px-3"
           />
           <FieldError messages={state.fieldErrors?.email} />
           <TextBox label={labels.contactNote} id="legal-note" name="note" rows={2} />

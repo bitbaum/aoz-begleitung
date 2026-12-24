@@ -58,7 +58,7 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
 
       <ul className="mt-4 space-y-2">
         {rules.map((rule) => (
-          <li key={rule.id} className="rounded-md border border-ui-border bg-ui-surface">
+          <li key={rule.id} className="tile">
             <button
               type="button"
               onClick={() => setExpanded(expanded === rule.id ? null : rule.id)}
@@ -85,7 +85,7 @@ export function AcknowledgeRulesPanel({ rules }: { rules: OutstandingRule[] }) {
                   type="button"
                   onClick={() => acknowledge([rule.id])}
                   disabled={isPending}
-                  className="btn-secondary mt-3 min-h-[44px]"
+                  className="btn-primary mt-3 min-h-[44px]"
                 >
                   {t('governance.ackOne')}
                 </button>

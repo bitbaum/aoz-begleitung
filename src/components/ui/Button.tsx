@@ -9,7 +9,7 @@ type ButtonSize = 'sm' | 'md' | 'icon'
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'btn-primary',
-  secondary: 'btn-secondary',
+  secondary: 'btn-primary',
   outline: 'btn-outline',
   ghost: 'btn-ghost',
   danger:

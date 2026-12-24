@@ -22,10 +22,10 @@ export function DimensionsTab({
         const isExpanded = expandedDimension === dim.id
 
         return (
-          <div key={dim.id} className="border border-ui-border rounded-lg overflow-hidden">
+          <div key={dim.id} className="tile overflow-hidden">
             <button
               onClick={() => setExpandedDimension(isExpanded ? null : dim.id)}
-              className="w-full flex items-start sm:items-center justify-between gap-3 p-4 text-left hover:bg-ui-subtle transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 rounded-lg"
+              className="w-full flex items-start sm:items-center justify-between gap-3 p-4 text-left hover:bg-ui-subtle transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 rounded-lg"
               aria-expanded={isExpanded}
               aria-controls={`dimension-${dim.id}`}
             >
@@ -86,7 +86,7 @@ export function DimensionsTab({
                           <div className="mt-3 pt-3 border-t border-ui-border">
                             <p className="text-sm text-ui-muted">{science.whyItMatters}</p>
                             {science.swissContext && (
-                              <p className="text-xs text-brand-primary mt-2 flex items-start gap-1">
+                              <p className="text-xs text-action mt-2 flex items-start gap-1">
                                 <span>🇨🇭</span> {science.swissContext}
                               </p>
                             )}

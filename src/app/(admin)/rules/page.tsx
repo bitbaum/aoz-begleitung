@@ -70,7 +70,7 @@ export default async function RulesPage() {
         </dl>
         <p className="mt-4 text-sm text-ui-muted">
           Hausregeln stehen bei der jeweiligen Unterkunft unter{' '}
-          <Link href="/housing" className="text-brand-primary underline">
+          <Link href="/housing" className="text-action underline">
             Unterkünfte
           </Link>
           .

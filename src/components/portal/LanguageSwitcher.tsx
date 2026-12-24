@@ -68,7 +68,7 @@ export function LanguageSwitcher({ variant = 'compact' }: { variant?: 'compact' 
               lang={locale.id}
               className={`min-h-[44px] px-3 rounded-md border text-sm transition-colors ${
                 active
-                  ? 'border-brand-primary text-ui-text'
+                  ? 'border-action text-ui-text'
                   : 'border-ui-border text-ui-muted hover:border-ui-border-strong hover:text-ui-text'
               }`}
             >

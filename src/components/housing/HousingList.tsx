@@ -103,11 +103,11 @@ function UnitRow({ unit }: { unit: HousingListItem }) {
     <div className="group grid gap-4 px-4 py-4 transition-colors hover:bg-ui-subtle/70 md:grid-cols-[minmax(260px,1.4fr)_minmax(180px,1fr)_minmax(160px,0.8fr)_auto] md:items-center">
       <Link href={`/housing/${unit.id}`} className="min-w-0">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-ui-border bg-ui-subtle text-ui-muted">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center tile text-ui-muted">
             <Home className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-ui-text group-hover:text-brand-primary">
+            <span className="block truncate font-semibold text-ui-text group-hover:text-action">
               {unitLabel(unit)}
             </span>
             <span className="block truncate text-sm text-ui-muted">{unit.address}</span>

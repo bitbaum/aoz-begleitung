@@ -121,7 +121,7 @@ function RegisterForm() {
       ) : state.status === 'household' ? (
         <div>
           <AuthSuccess message={REGISTER_LABELS.householdSuccess} />
-          <div className="mt-4 rounded-lg border border-ui-border bg-ui-subtle p-4 text-center">
+          <div className="mt-4 tile p-4 text-center">
             <p className="eyebrow mb-2">{REGISTER_LABELS.householdCodeTitle}</p>
             <p className="numeric text-2xl font-semibold text-ui-text">{state.residentCode}</p>
             <p className="mt-2 text-xs text-ui-muted">{REGISTER_LABELS.householdCodeHint}</p>
@@ -290,7 +290,7 @@ function RegisterForm() {
               one. On the household door it would explain a mechanic the form
               in front of you does not have. */}
           {mode === 'code' && (
-            <div className="rounded-lg border border-ui-border bg-ui-subtle p-3">
+            <div className="tile p-3">
               <p className="eyebrow mb-1">{REGISTER_LABELS.linkTitle}</p>
               <p className="text-xs text-ui-muted">{REGISTER_LABELS.linkHint}</p>
             </div>

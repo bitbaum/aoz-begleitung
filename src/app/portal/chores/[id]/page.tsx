@@ -169,7 +169,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
     <div>
       <Link
         href="/portal/chores"
-        className="inline-flex items-center min-h-[44px] px-1 -ms-1 mb-2 text-sm text-brand-primary hover:underline"
+        className="inline-flex items-center min-h-[44px] px-1 -ms-1 mb-2 text-sm text-action hover:underline"
       >
         ← {t('chores.title')}
       </Link>
@@ -185,7 +185,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
               <h1 className="text-xl font-bold text-ui-text">{task.title}</h1>
               <Link
                 href={`/portal/chores/${task.id}/edit`}
-                className="btn-secondary min-h-[44px] shrink-0"
+                className="btn-primary min-h-[44px] shrink-0"
               >
                 {t('chores.edit')}
               </Link>
@@ -394,7 +394,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
           <h2 className="font-semibold text-ui-text mb-3">{t('chores.activeRequests')}</h2>
           <div className="space-y-3">
             {activeRequests.map((r) => (
-              <div key={r.id} className="p-3 bg-brand-primary/8 rounded-lg">
+              <div key={r.id} className="p-3 bg-action/8 rounded-lg">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-ui-text">
                     <PersonLink person={r.requestedBy} viewerId={resident.id} /> →{' '}
@@ -404,7 +404,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                       t('chores.askEveryone')
                     )}
                   </p>
-                  <span className="chip bg-brand-primary/10 text-brand-primary">
+                  <span className="chip bg-action/10 text-action">
                     {choreRequestStatusLabel(t, r.status)}
                   </span>
                 </div>

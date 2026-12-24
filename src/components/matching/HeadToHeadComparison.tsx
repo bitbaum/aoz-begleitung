@@ -120,7 +120,7 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
               <span className="text-xs font-medium text-ui-muted">{attr.label}</span>
               <div className="flex items-center gap-3 text-xs">
                 <span
-                  className="text-brand-secondary bg-brand-secondary/10 px-1.5 py-0.5 rounded"
+                  className="text-action bg-action/10 px-1.5 py-0.5 rounded"
                   title={ALGORITHM_OVERVIEW_LABELS.headToHeadAvg}
                 >
                   Ø{' '}
@@ -130,7 +130,7 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
                       ? getLabel(attr.labels as Record<string, string>, String(avgValue))
                       : '–'}
                 </span>
-                <span className="text-brand-primary bg-brand-primary/10 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-0.5">
+                <span className="text-action bg-action/10 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-0.5">
                   {getFormattedValue(newVal as string | number | null, attr)}
                   {attr.type === 'numeric' &&
                     getDiffIndicator(
@@ -171,13 +171,13 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
               )}
               <th
                 scope="col"
-                className="p-1.5 text-center font-semibold text-brand-secondary border-b bg-brand-secondary/10"
+                className="p-1.5 text-center font-semibold text-action border-b bg-action/10"
               >
                 Ø
               </th>
               <th
                 scope="col"
-                className="p-1.5 text-center font-semibold text-brand-primary border-b bg-brand-primary/10"
+                className="p-1.5 text-center font-semibold text-action border-b bg-action/10"
               >
                 Neu
               </th>
@@ -205,14 +205,14 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
                   {currentResidents.length > DISPLAY_LIMITS.comparisonResidents && (
                     <td className="p-1.5 text-center text-ui-muted">…</td>
                   )}
-                  <td className="p-1.5 text-center font-medium bg-brand-secondary/10 text-brand-secondary">
+                  <td className="p-1.5 text-center font-medium bg-action/10 text-action">
                     {attr.type === 'numeric'
                       ? (avgValue as number | null)?.toFixed(1) || '–'
                       : avgValue
                         ? getLabel(attr.labels as Record<string, string>, String(avgValue))
                         : '–'}
                   </td>
-                  <td className="p-1.5 text-center font-medium bg-brand-primary/10">
+                  <td className="p-1.5 text-center font-medium bg-action/10">
                     {(() => {
                       const newVal = (newResident as unknown as Record<string, unknown>)[
                         attr.key

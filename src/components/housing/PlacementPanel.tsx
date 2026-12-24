@@ -157,7 +157,7 @@ function ResidentRow({
           <div className="min-w-0">
             <Link
               href={`/residents/${resident.id}`}
-              className="font-medium text-ui-text hover:text-brand-primary truncate block"
+              className="font-medium text-ui-text hover:text-action truncate block"
             >
               {residentName(resident)}
             </Link>

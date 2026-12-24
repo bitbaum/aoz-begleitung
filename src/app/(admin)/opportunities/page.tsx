@@ -198,10 +198,10 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
                   <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-brand-primary" />
+                        <Icon className="h-4 w-4 shrink-0 text-action" />
                         <Link
                           href={`/opportunities/${opportunity.id}`}
-                          className="inline-flex min-h-[44px] items-center font-semibold text-ui-text hover:text-brand-primary"
+                          className="inline-flex min-h-[44px] items-center font-semibold text-ui-text hover:text-action"
                         >
                           {opportunity.title}
                         </Link>

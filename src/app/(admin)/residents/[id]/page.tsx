@@ -493,7 +493,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                       {canReadHousing ? (
                         <Link
                           href={`/housing/${currentPlacement.housingUnitId}`}
-                          className="inline-flex min-h-[44px] items-center font-medium hover:text-brand-primary"
+                          className="inline-flex min-h-[44px] items-center font-medium hover:text-action"
                         >
                           {currentPlacement.housingUnit.code}
                         </Link>
@@ -563,7 +563,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             client-fact entry exists to somebody who may not read that kind.
           */}
               <details className="card">
-                <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-brand-secondary">
+                <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-action">
                   {RESIDENT_DETAIL_LABELS.changeHistory}
                 </summary>
                 <p className="mt-1 text-xs text-ui-muted">
@@ -629,7 +629,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                           {canReadHousing ? (
                             <Link
                               href={`/housing/${currentPlacement.housingUnitId}`}
-                              className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                              className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
                             >
                               {currentPlacement.housingUnit.code}
                             </Link>
@@ -683,7 +683,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                     the answer to "why?" rather than something to read daily. */}
                     {currentPlacement.placementNotes && (
                       <details className="mt-4 border-t border-ui-border pt-4">
-                        <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-brand-primary list-none [&::-webkit-details-marker]:hidden flex items-center">
+                        <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-action list-none [&::-webkit-details-marker]:hidden flex items-center">
                           {RESIDENT_DETAIL_LABELS.placementRationale}
                         </summary>
                         <p className="mt-2 text-xs text-ui-muted">

@@ -80,7 +80,7 @@ export function ResolutionLadder({
             <li
               key={def.stage}
               className={`rounded-md border p-3 ${
-                isCurrent ? 'border-brand-primary bg-brand-primary/5' : 'border-ui-border'
+                isCurrent ? 'border-action bg-action/5' : 'border-ui-border'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -148,7 +148,7 @@ export function ResolutionLadder({
               type="button"
               onClick={() => moveTo('CLOSED')}
               disabled={isPending}
-              className="btn-secondary min-h-[44px]"
+              className="btn-primary min-h-[44px]"
             >
               Konflikt abschliessen
             </button>

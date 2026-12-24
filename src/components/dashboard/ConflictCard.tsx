@@ -109,7 +109,7 @@ export function ConflictCard({
 
       <Link
         href="/incidents"
-        className="flex items-center justify-center min-h-[44px] mt-4 pt-4 border-t border-ui-border text-sm text-brand-primary hover:underline"
+        className="flex items-center justify-center min-h-[44px] mt-4 pt-4 border-t border-ui-border text-sm text-action hover:underline"
       >
         {ALGORITHM_ACCURACY_LABELS.conflictCardViewAll}
       </Link>

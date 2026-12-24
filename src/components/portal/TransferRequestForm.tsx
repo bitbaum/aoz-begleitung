@@ -58,7 +58,7 @@ export function TransferRequestForm({ currentUnit, availableUnits }: TransferReq
           <div className="text-4xl mb-4">✅</div>
           <h2 className="text-lg font-semibold text-ui-text mb-2 text-center">{L.successTitle}</h2>
           <p className="text-ui-muted max-w-md mx-auto text-center">{L.successMessage}</p>
-          <div className="mt-5 rounded-lg border border-ui-border bg-ui-subtle p-4">
+          <div className="mt-5 tile p-4">
             <h3 className="text-sm font-semibold text-ui-text mb-2">{L.successNextStepsTitle}</h3>
             <ul className="space-y-2 text-sm text-ui-muted">
               {(L.successNextSteps ?? []).map((step) => (
@@ -70,7 +70,7 @@ export function TransferRequestForm({ currentUnit, availableUnits }: TransferReq
             </ul>
           </div>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/portal/messages" className="btn-secondary">
+            <Link href="/portal/messages" className="btn-primary">
               {L.successToMessages}
             </Link>
             <Link href="/portal" className="btn-outline">
@@ -118,7 +118,7 @@ export function TransferRequestForm({ currentUnit, availableUnits }: TransferReq
             id="targetUnit"
             value={targetUnitId}
             onChange={(e) => setTargetUnitId(e.target.value)}
-            className="w-full rounded-lg border border-ui-border-strong px-3 py-2 text-sm focus:border-brand-primary focus:ring-1 focus:ring-brand-primary min-h-[44px]"
+            className="w-full rounded-lg border border-ui-border-strong px-3 py-2 text-sm focus:border-action focus:ring-1 focus:ring-action min-h-[44px]"
           >
             <option value="">{L.targetUnitPlaceholder}</option>
             {availableUnits.map((unit) => (

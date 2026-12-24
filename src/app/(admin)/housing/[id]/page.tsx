@@ -405,7 +405,7 @@ export default async function HousingDetailPage({ params }: Props) {
           />
 
           <details className="card">
-            <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-brand-secondary">
+            <summary className="min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center text-sm font-medium text-action">
               {RESIDENT_DETAIL_LABELS.changeHistory}
             </summary>
             <p className="mt-1 text-xs text-ui-muted">{RESIDENT_DETAIL_LABELS.changeHistoryHint}</p>
@@ -498,7 +498,7 @@ function ResidentCard({
         )}
         <Link
           href={`/residents/${placement.residentId}`}
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
         >
           {HOUSING_DETAIL_LABELS.details}
         </Link>

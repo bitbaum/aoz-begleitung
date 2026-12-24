@@ -127,7 +127,7 @@ export function TransferRecommendations({
               key={unit.id}
               className={`rounded-lg border-2 transition-all ${
                 isSelected
-                  ? 'border-brand-primary bg-brand-primary/8 ring-2 ring-brand-primary/20'
+                  ? 'border-action bg-action/8 ring-2 ring-action/20'
                   : `border-ui-border hover:border-ui-border-strong ${SCORE_CARD_BG[level]}`
               }`}
             >

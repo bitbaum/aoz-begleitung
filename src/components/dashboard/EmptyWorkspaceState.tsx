@@ -47,7 +47,7 @@ export function EmptyWorkspaceState({
         {/* No button at all for a role that may not create anything — a CTA
             ending in /kein-zugriff is the dead end PR #88 removed. */}
         {cta && (
-          <Link href={cta.href} className="btn-secondary shrink-0 self-start sm:self-auto">
+          <Link href={cta.href} className="btn-primary shrink-0 self-start sm:self-auto">
             {DASHBOARD_LABELS[cta.labelKey]}
           </Link>
         )}

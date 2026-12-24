@@ -61,10 +61,7 @@ export function ResidentLinksCard({
               className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 py-1"
             >
               <p className="text-sm text-ui-text">
-                <Link
-                  href={`/residents/${link.otherId}`}
-                  className="font-medium hover:text-brand-primary"
-                >
+                <Link href={`/residents/${link.otherId}`} className="font-medium hover:text-action">
                   {link.otherName}
                 </Link>{' '}
                 <span className="text-ui-muted">

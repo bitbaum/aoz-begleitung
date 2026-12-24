@@ -62,7 +62,7 @@ export function ConfirmProposalForm({ proposalId }: { proposalId: string }) {
           type="button"
           onClick={() => submit('VETOED')}
           disabled={isPending}
-          className="btn-secondary min-h-[44px]"
+          className="btn-primary min-h-[44px]"
         >
           Ablehnen
         </button>

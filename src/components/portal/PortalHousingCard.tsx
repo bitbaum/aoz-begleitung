@@ -72,13 +72,13 @@ export async function PortalHousingCard({
       <div className="pt-4 border-t border-ui-border">
         <Link
           href="/portal/rules"
-          className="inline-flex items-center min-h-[44px] text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] text-sm text-action hover:underline"
         >
           {t('dashboard.houseRules')}
         </Link>
         <div className="flex flex-wrap gap-3 text-sm">
           {housingUnit?.quietHours && (
-            <span className="px-3 py-1 bg-brand-secondary/10 text-brand-secondary rounded-sm">
+            <span className="px-3 py-1 bg-action/10 text-action rounded-sm">
               {t('dashboard.quietHours')}: {housingUnit.quietHours}
             </span>
           )}
@@ -140,7 +140,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
                     done
                       ? 'bg-status-success/15 text-status-success-text'
                       : isActive
-                        ? 'bg-brand-primary/10 text-brand-primary ring-2 ring-brand-primary'
+                        ? 'bg-action/10 text-action ring-2 ring-action'
                         : 'bg-ui-subtle text-ui-muted'
                   }`}
                 >
@@ -166,11 +166,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
               <div className="pt-1">
                 <p
                   className={`text-sm font-medium ${
-                    done
-                      ? 'text-status-success-text'
-                      : isActive
-                        ? 'text-brand-primary'
-                        : 'text-ui-muted'
+                    done ? 'text-status-success-text' : isActive ? 'text-action' : 'text-ui-muted'
                   }`}
                 >
                   {label}
@@ -182,7 +178,7 @@ export async function PortalOnboardingCard({ preferencesCompleted }: PortalOnboa
       </div>
 
       {/* CTA */}
-      <div className="bg-brand-primary/5 rounded-lg p-4">
+      <div className="bg-action/5 rounded-lg p-4">
         <p className="text-sm text-ui-muted mb-3">
           {preferencesCompleted
             ? t('dashboard.onboarding.browseHousingHint')

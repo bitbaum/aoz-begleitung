@@ -119,7 +119,7 @@ export function ReportForm({ roommates }: Props) {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/portal/reports" className="btn-secondary">
+          <Link href="/portal/reports" className="btn-primary">
             {R.viewYours}
           </Link>
           <Link href="/portal" className="btn-outline">
@@ -180,7 +180,7 @@ export function ReportForm({ roommates }: Props) {
         </div>
       </div>
 
-      <div className="mb-6 p-3 rounded-lg border border-ui-border bg-ui-subtle">
+      <div className="mb-6 p-3 tile">
         <h3 className="text-sm font-semibold text-ui-text mb-1">{R.transparency.title}</h3>
         <p className="text-xs text-ui-muted">
           {R.transparency.before} <strong>{R.transparency.open}</strong> {R.transparency.middle}{' '}
@@ -188,7 +188,7 @@ export function ReportForm({ roommates }: Props) {
         </p>
         <Link
           href={`/portal#${RESIDENT_REPORTS_ANCHOR}`}
-          className="inline-flex items-center min-h-[44px] text-xs text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] text-xs text-action hover:underline"
         >
           {R.transparency.seeMine}
         </Link>
@@ -205,7 +205,7 @@ export function ReportForm({ roommates }: Props) {
             setError(null)
           }}
           className={`card-hover flex items-center gap-4 text-start transition-all ${
-            category === 'MAINTENANCE' ? 'ring-2 ring-brand-primary' : ''
+            category === 'MAINTENANCE' ? 'ring-2 ring-action' : ''
           }`}
         >
           <span className="text-4xl">🔧</span>
@@ -224,7 +224,7 @@ export function ReportForm({ roommates }: Props) {
             setError(null)
           }}
           className={`card-hover flex items-center gap-4 text-start transition-all ${
-            category === 'INTERPERSONAL' ? 'ring-2 ring-brand-primary' : ''
+            category === 'INTERPERSONAL' ? 'ring-2 ring-action' : ''
           }`}
         >
           <span className="text-4xl">💬</span>
@@ -351,7 +351,7 @@ export function ReportForm({ roommates }: Props) {
                       }
                       className="sr-only peer"
                     />
-                    <div className="py-3 px-2 text-center rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-status-info/8 transition-colors min-h-[70px] flex flex-col items-center justify-center">
+                    <div className="py-3 px-2 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-status-info/8 transition-colors min-h-[70px] flex flex-col items-center justify-center">
                       {'icon' in sev && <span className="text-xl block mb-1">{sev.icon}</span>}
                       <span
                         className={`block ${'desc' in sev ? 'text-sm font-medium' : 'text-xs'}`}
@@ -371,7 +371,7 @@ export function ReportForm({ roommates }: Props) {
                   <input
                     type="checkbox"
                     name="requestMediation"
-                    className="w-5 h-5 mt-0.5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+                    className="w-5 h-5 mt-0.5 rounded border-ui-border-strong text-action focus:ring-action"
                   />
                   <span className="text-sm text-ui-muted">{R.mediationLabel}</span>
                 </label>

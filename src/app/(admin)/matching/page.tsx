@@ -357,7 +357,7 @@ export default async function MatchingPage({ searchParams }: Props) {
           </p>
           <Link
             href="/algorithm"
-            className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-secondary hover:underline whitespace-nowrap shrink-0 sm:ml-4"
+            className="inline-flex items-center min-h-[44px] px-1 text-sm text-action hover:underline whitespace-nowrap shrink-0 sm:ml-4"
           >
             {EMPTY_STATE_LABELS.algorithmLink}
           </Link>
@@ -462,14 +462,14 @@ export default async function MatchingPage({ searchParams }: Props) {
                       <Link
                         key={u.id}
                         href={`/matching?unit=${u.id}`}
-                        className="flex items-center justify-between p-3 rounded-lg border border-ui-border hover:border-brand-primary hover:bg-brand-accent transition-colors"
+                        className="flex items-center justify-between p-3 tile hover:border-action hover:bg-action-soft transition-colors"
                       >
                         <div>
                           <p className="font-medium text-ui-text">{u.code}</p>
                           <p className="text-xs text-ui-muted">{u.address}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm font-medium text-brand-secondary">
+                          <p className="text-sm font-medium text-action">
                             {MATCHING_LABELS.freeBeds(freeBeds, u.totalBeds)}
                           </p>
                           {u.wheelchairAccess && <span className="text-xs text-ui-muted">♿</span>}

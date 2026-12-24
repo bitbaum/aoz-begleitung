@@ -34,7 +34,7 @@ export function TopCompatibilitiesCard({ assessments }: TopCompatibilitiesCardPr
               <div className="avatar-sm">{residentInitials(assessment.comparedWith)}</div>
               <Link
                 href={`/residents/${assessment.comparedWithId}`}
-                className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
               >
                 {residentName(assessment.comparedWith)}
               </Link>

@@ -67,7 +67,7 @@ function RatingScale({
               defaultChecked={defaultValue === level}
               className="sr-only peer"
             />
-            <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors">
+            <div className="py-3 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors">
               {level}
             </div>
           </label>
@@ -190,7 +190,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
           <span className="text-5xl mb-4 block">✓</span>
           <h2 className="text-xl font-semibold text-status-success-text mb-2">{P.successTitle}</h2>
           <p className="text-status-success-text">{P.successMessage}</p>
-          <Link href="/portal" className="text-brand-primary hover:underline mt-4 inline-block">
+          <Link href="/portal" className="text-action hover:underline mt-4 inline-block">
             {t('action.back')}
           </Link>
         </div>
@@ -386,7 +386,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                         }
                         className="sr-only peer"
                       />
-                      <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm">
+                      <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors text-sm">
                         {languageOptionLabel(t, locale.id, code)}
                       </div>
                     </label>
@@ -459,7 +459,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                         }
                         className="sr-only peer"
                       />
-                      <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm">
+                      <div className="px-4 py-2 rounded-sm border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors text-sm">
                         {preferenceOptionLabel(t, 'dietaryNeeds', opt)}
                       </div>
                     </label>

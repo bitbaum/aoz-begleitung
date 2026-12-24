@@ -58,7 +58,7 @@ export function EligibilityNote({
                 href={source.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center text-brand-primary hover:underline"
+                className="inline-flex min-h-[44px] items-center text-action hover:underline"
               >
                 {/* «0» is the organisation's name (design-system: never spelled in copy). */}
                 {t(SOURCE_KEYS[source.id]).replace('«0»', BRAND.orgName)}

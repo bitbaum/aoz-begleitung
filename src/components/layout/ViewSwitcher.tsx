@@ -117,7 +117,7 @@ function Views({
             <Icon className="w-4 h-4" aria-hidden="true" />
             <span className="flex-1">{label}</span>
             {isCurrent && (
-              <span className="inline-flex items-center gap-1 text-xs text-brand-primary">
+              <span className="inline-flex items-center gap-1 text-xs text-action">
                 <Check className="w-3 h-3" aria-hidden="true" />
                 {labels.current}
               </span>
@@ -148,7 +148,7 @@ function BackRow() {
 
   return (
     <>
-      <button type="button" onClick={leave} disabled={busy} className={`${ROW} text-brand-primary`}>
+      <button type="button" onClick={leave} disabled={busy} className={`${ROW} text-action`}>
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         {IMPERSONATION_LABELS.exit}
       </button>

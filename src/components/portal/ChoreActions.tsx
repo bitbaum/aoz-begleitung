@@ -170,7 +170,7 @@ export function ChoreActions({
             setSuccess(null)
             setError(null)
           }}
-          className="min-h-[44px] px-4 py-3 bg-brand-secondary/10 text-brand-secondary hover:bg-brand-secondary/15 rounded-lg text-sm font-medium transition-colors"
+          className="min-h-[44px] px-4 py-3 bg-action/10 text-action hover:bg-action/15 rounded-lg text-sm font-medium transition-colors"
         >
           📩 {t('chores.ask')}
         </button>
@@ -240,7 +240,7 @@ export function ChoreActions({
                             name="completedItems"
                             value={item}
                             defaultChecked
-                            className="w-5 h-5 shrink-0 accent-brand-primary"
+                            className="w-5 h-5 shrink-0 accent-action"
                           />
                           <span className="text-sm text-ui-text">{item}</span>
                         </label>

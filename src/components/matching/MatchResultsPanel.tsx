@@ -57,7 +57,7 @@ export function MatchResultsPanel({
           </Link>
           <Link
             href={`/matching?resident=${selectedResident.id}&mode=fast${isNewResident ? '&new=1' : ''}${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ''}`}
-            className={`btn-outline text-sm min-h-[44px] inline-flex items-center ${fastMode ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/40' : ''}`}
+            className={`btn-outline text-sm min-h-[44px] inline-flex items-center ${fastMode ? 'bg-action/10 text-action border-action/40' : ''}`}
           >
             {MATCH_RESULTS_LABELS.modeFast}
           </Link>
@@ -104,7 +104,7 @@ export function MatchResultsPanel({
           {fastMode ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide">
+                <h3 className="text-sm font-semibold text-ui-muted ">
                   {MATCH_RESULTS_LABELS.fastModeTitle}
                 </h3>
                 <span className="text-xs text-ui-muted">
@@ -162,7 +162,7 @@ export function MatchResultsPanel({
               {topMatches.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide">
+                    <h3 className="text-sm font-semibold text-ui-muted ">
                       {MATCH_RESULTS_LABELS.topMatchesTitle}
                     </h3>
                     <span className="text-xs text-ui-muted">
@@ -182,7 +182,7 @@ export function MatchResultsPanel({
 
               {otherMatches.length > 0 && (
                 <div className="space-y-3 pt-2">
-                  <h3 className="text-sm font-semibold text-ui-muted uppercase tracking-wide">
+                  <h3 className="text-sm font-semibold text-ui-muted ">
                     {MATCH_RESULTS_LABELS.otherMatchesTitle}
                   </h3>
                   {otherMatches.map((match) => (

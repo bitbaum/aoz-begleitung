@@ -427,6 +427,55 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
   },
 ]
 
+/** A tab in the staff phone bar. */
+export interface StaffTabItem {
+  href: string
+  icon: string
+  /** One word: five tabs share 390px. */
+  shortLabel: string
+  activeFor?: readonly string[]
+  badge?: number | null
+}
+
+/**
+ * What a staff member's phone bar may hold, most needed first. The first four
+ * the person may open become the tabs, so a Jobcoach gets Einsatzplätze where
+ * Betreuung gets Wohnen, with no list per role to keep in step.
+ */
+const STAFF_TAB_PREFERENCE: ReadonlyArray<{ href: string; shortLabel: string }> = [
+  { href: INBOX_HREF, shortLabel: INBOX_LABEL },
+  { href: '/inspections/mine', shortLabel: 'Inspektionen' },
+  { href: '/residents', shortLabel: 'Menschen' },
+  { href: '/messages', shortLabel: 'Chat' },
+  { href: '/housing', shortLabel: 'Wohnen' },
+  { href: '/opportunities', shortLabel: 'Angebote' },
+  { href: '/maintenance', shortLabel: 'Wartung' },
+  { href: '/incidents', shortLabel: 'Vorfälle' },
+]
+const STAFF_TAB_COUNT = 4
+
+/** The phone tabs for a viewer whose groups were already filtered. */
+export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
+  const open = new Map(
+    groups
+      .flatMap((group) => ('items' in group ? group.items : [group]))
+      .map((entry) => [entry.href, entry] as const),
+  )
+  return STAFF_TAB_PREFERENCE.flatMap(({ href, shortLabel }) => {
+    const entry = open.get(href)
+    if (!entry) return []
+    return [
+      {
+        href,
+        shortLabel,
+        icon: entry.icon,
+        activeFor: entry.activeFor,
+        badge: 'badge' in entry ? entry.badge : null,
+      },
+    ]
+  }).slice(0, STAFF_TAB_COUNT)
+}
+
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
   if (item.permission && !hasPermission(viewer, item.permission)) return false
   if (item.feature && !BRAND.features[item.feature]) return false

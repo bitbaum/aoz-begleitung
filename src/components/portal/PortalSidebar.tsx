@@ -17,6 +17,7 @@ import {
 import { isPortalPathActive, portalNavHintKey, portalNavMessageKey } from '@/lib/utils/portal-nav'
 import { useT } from '@/lib/i18n/LocaleProvider'
 import type { MessageKey } from '@/lib/i18n'
+import { NavCount } from '@/components/layout/NavBadge'
 
 /**
  * Collapsible groups for the desktop sidebar and the mobile "Mehr" sheet.
@@ -94,7 +95,7 @@ function NavGroup({
       onToggle={(event) => setOpen(event.currentTarget.open)}
       className="group mt-2 first:mt-0"
     >
-      <summary className="flex items-center justify-between gap-2 min-h-[44px] px-3 cursor-pointer list-none rounded-md hover:bg-ui-subtle text-xs font-semibold uppercase tracking-wide text-ui-muted [&::-webkit-details-marker]:hidden">
+      <summary className="flex items-center justify-between gap-2 min-h-[44px] px-3 cursor-pointer list-none rounded-md hover:bg-ui-subtle text-xs font-semibold text-ui-muted [&::-webkit-details-marker]:hidden">
         {heading}
         <ChevronDown
           className="w-4 h-4 shrink-0 transition-transform group-open:rotate-180"
@@ -135,11 +136,11 @@ function GroupLink({
       className={`w-full min-h-[44px] ${active ? 'nav-item-active' : 'nav-item'}`}
       aria-current={active ? 'page' : undefined}
     >
-      <Icon className={`w-4 h-4 ${active ? 'text-brand-primary' : ''}`} aria-hidden="true" />
+      <Icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
       <span className="flex min-w-0 flex-col py-1">
         <span className="flex items-center gap-2">
           <span>{t(portalNavMessageKey(item))}</span>
-          {count > 0 && <span className="chip-warning text-xs">{count}</span>}
+          {count > 0 && <NavCount count={count} />}
         </span>
         {hint && <span className="text-xs font-normal text-ui-muted">{t(hint)}</span>}
       </span>
@@ -155,14 +156,10 @@ export function PortalSidebar({
   placed?: boolean
 }) {
   const pathname = usePathname()
-  const t = useT()
 
   return (
-    <aside
-      className="hidden lg:block w-60 xl:w-64 shrink-0 border-e border-ui-border bg-ui-surface sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto px-2 py-3"
-      aria-label={t('nav.moreTitle')}
-    >
+    <div className="scroll-fade -mx-1 flex-1 overflow-y-auto px-1">
       <PortalNavAccordion pathname={pathname} badges={badges} placed={placed} />
-    </aside>
+    </div>
   )
 }

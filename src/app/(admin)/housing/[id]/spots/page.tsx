@@ -70,7 +70,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
           <div>
             <Link
               href={`/housing/${id}`}
-              className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
+              className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
             >
               {HOUSING_SPOTS_LABELS.backLink}
             </Link>
@@ -134,7 +134,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               {/* Quick Start Steps */}
               <div className="flex flex-wrap gap-3 text-sm">
                 <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-brand-secondary text-2xs">1</span>
+                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">1</span>
                   <span className="text-status-info-text">
                     {HOUSING_SPOTS_LABELS.step1}
                     <code className="bg-ui-surface px-1 rounded">
@@ -144,11 +144,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   </span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-brand-secondary text-2xs">2</span>
+                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">2</span>
                   <span className="text-status-info-text">{HOUSING_SPOTS_LABELS.step2}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-2 bg-status-info/15 rounded-lg">
-                  <span className="avatar-sm h-6 w-6 bg-brand-secondary text-2xs">3</span>
+                  <span className="avatar-sm h-6 w-6 bg-action text-2xs">3</span>
                   <span className="text-status-info-text">
                     &quot;{HOUSING_SPOTS_LABELS.createRoomBtn}&quot; klicken
                   </span>
@@ -170,7 +170,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Add Room with Beds */}
-          <div className="rounded-lg border border-ui-border bg-ui-surface p-4">
+          <div className="tile p-4">
             <div className="mb-3">
               <h3 className="font-semibold text-status-success-text">
                 {HOUSING_SPOTS_LABELS.roomGroupTitle}
@@ -245,7 +245,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
           </div>
 
           {/* Add Single Spot */}
-          <div className="rounded-lg border border-ui-border bg-ui-surface p-4">
+          <div className="tile p-4">
             <div className="mb-3">
               <h3 className="font-semibold text-ui-text">{HOUSING_SPOTS_LABELS.singleTitle}</h3>
             </div>
@@ -302,7 +302,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   type="checkbox"
                   name="requiresMedicalDocs"
                   value="true"
-                  className="w-4 h-4 rounded border-ui-border-strong text-brand-primary"
+                  className="w-4 h-4 rounded border-ui-border-strong text-action"
                 />
                 <span className="text-sm text-ui-muted">
                   {HOUSING_SPOTS_LABELS.requiresMedDocs}
@@ -331,7 +331,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
           <div className="space-y-4">
             {/* Rooms with beds */}
             {rooms.map((room) => (
-              <div key={room.id} className="border border-ui-border rounded-lg overflow-hidden">
+              <div key={room.id} className="tile overflow-hidden">
                 <div className="bg-ui-subtle px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <span className="text-xl">{SPOT_TYPE_ICONS.ROOM}</span>
@@ -357,7 +357,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
             {/* Standalone spots */}
             {standaloneSpots.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-ui-muted uppercase tracking-wide">
+                <h3 className="text-sm font-medium text-ui-muted ">
                   {HOUSING_SPOTS_LABELS.standaloneSection}
                 </h3>
                 {standaloneSpots.map((spot) => (
@@ -413,9 +413,7 @@ function SpotRow({
               {spot.label || spot.code}
             </span>
             {spot.requiresMedicalDocs && (
-              <span className="text-xs px-1.5 py-0.5 bg-brand-primary/10 text-brand-primary rounded">
-                Med.
-              </span>
+              <span className="text-xs px-1.5 py-0.5 bg-action/10 text-action rounded">Med.</span>
             )}
           </div>
           {isOccupied ? (

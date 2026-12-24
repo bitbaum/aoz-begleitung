@@ -114,7 +114,7 @@ function DomainPanel({
     // inputs, the page is ~2500px of form for a person with no care notes yet
     // — so an empty domain collapses to its heading and opens on demand,
     // while a domain with real content stays open.
-    <details open={hasContent || undefined} className="group border border-ui-border rounded-lg">
+    <details open={hasContent || undefined} className="group tile">
       <summary className="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <h3 className="font-semibold text-ui-text">{CARE_ROLE_LABELS[domain]}</h3>
         <span className="flex items-center gap-2 text-xs text-ui-muted">
@@ -270,7 +270,7 @@ function AppointmentForm({
 
   return (
     <details className="mt-4">
-      <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-brand-primary list-none [&::-webkit-details-marker]:hidden">
+      <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-action list-none [&::-webkit-details-marker]:hidden">
         {CARE_LABELS.appointmentAdd}
       </summary>
       <form action={submit} className="mt-3 space-y-3">
@@ -347,7 +347,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
   const isRequest = item.status === 'REQUESTED'
 
   return (
-    <li className="border border-ui-border rounded-md p-3">
+    <li className="tile p-3">
       <p className="font-medium text-ui-text">{item.title}</p>
       <p className="text-sm text-ui-muted">
         {formatZurichDateTime(item.startsAt)}
@@ -362,7 +362,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
       {/* What the resident asked for, in their words. Without it a coach is
           answering a time slot rather than a person. */}
       {item.residentNote && (
-        <p className="text-sm text-ui-text mt-2 whitespace-pre-wrap border-l-2 border-brand-secondary pl-3">
+        <p className="text-sm text-ui-text mt-2 whitespace-pre-wrap border-l-2 border-action pl-3">
           {item.residentNote}
         </p>
       )}
@@ -411,7 +411,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
           </details>
 
           <details>
-            <summary className="btn-secondary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+            <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.decline}
             </summary>
             <form action={respond} className="mt-3 space-y-3">
@@ -444,7 +444,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               to sit on the client page permanently, so a score could be
               recorded for someone nobody had talked to. */}
           <details>
-            <summary className="btn-secondary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+            <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.markDone}
             </summary>
             <form action={setStatus} className="mt-3 space-y-3">
@@ -468,7 +468,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
                           className="sr-only peer"
                         />
                         <span
-                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ui-border text-2xl peer-checked:border-brand-primary peer-checked:bg-brand-primary/8 peer-focus-visible:outline peer-focus-visible:outline-2"
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ui-border text-2xl peer-checked:border-action peer-checked:bg-action/8 peer-focus-visible:outline peer-focus-visible:outline-2"
                           title={SATISFACTION_LABELS[index]}
                         >
                           <span aria-hidden="true">{emoji}</span>
@@ -497,7 +497,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
           </details>
 
           <details>
-            <summary className="btn-secondary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+            <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.reschedule}
             </summary>
             {/* Moving a meeting used to mean cancelling it and creating another
@@ -534,7 +534,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
           <form action={setStatus}>
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="status" value="CANCELLED" />
-            <button type="submit" className="btn-secondary min-h-[44px] text-sm">
+            <button type="submit" className="btn-primary min-h-[44px] text-sm">
               {CARE_LABELS.markCancel}
             </button>
           </form>

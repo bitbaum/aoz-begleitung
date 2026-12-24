@@ -285,7 +285,7 @@ export default async function TandemsPage() {
                           name="checksDone"
                           value={check.id}
                           defaultChecked={v.checksDone.includes(check.id)}
-                          className="h-4 w-4 accent-brand-primary"
+                          className="h-4 w-4 accent-action"
                         />
                         {check.label}
                       </label>

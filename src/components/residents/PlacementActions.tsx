@@ -99,7 +99,7 @@ export function PlacementActions({
             <button
               type="button"
               className={`btn-outline inline-flex items-center gap-2 ${
-                showTransfer ? 'ring-2 ring-brand-secondary/40 bg-brand-secondary/8' : ''
+                showTransfer ? 'ring-2 ring-action/40 bg-action/8' : ''
               }`}
               onClick={() => {
                 setShowTransfer(!showTransfer)

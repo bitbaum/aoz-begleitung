@@ -87,7 +87,7 @@ export function HandoverForm({ userId, name }: HandoverFormProps) {
         placeholder={HANDOVER_LABELS.emailPlaceholder}
         className="input text-sm"
       />
-      <button type="submit" disabled={busy} className="btn-secondary text-xs">
+      <button type="submit" disabled={busy} className="btn-primary text-xs">
         {busy ? HANDOVER_LABELS.sending : HANDOVER_LABELS.submit}
       </button>
       <button type="button" onClick={() => setOpen(false)} className="btn-ghost text-xs">

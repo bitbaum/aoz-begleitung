@@ -50,7 +50,7 @@ export function RoleKPISection({ title, defs, values, scopeNote, showLaggingTarg
           const denominator = row?.denominator ?? 0
 
           return (
-            <div key={def.id} className="rounded-lg border border-ui-border p-4">
+            <div key={def.id} className="tile p-4">
               <p className="eyebrow">{def.label}</p>
               <p className="metric mt-1">{formatValue(def, value)}</p>
               <p className="text-xs text-ui-muted mt-1">

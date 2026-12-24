@@ -57,7 +57,7 @@ export function ChipSelect({
               onChange={onChange ? (e) => handleChange(option.value, e.target.checked) : undefined}
               className="sr-only peer"
             />
-            <div className="px-4 py-2.5 rounded-sm border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary peer-checked:text-ui-on-accent transition-colors text-sm min-h-[44px] flex items-center">
+            <div className="px-4 py-2.5 rounded-sm border-2 border-ui-border peer-checked:border-action peer-checked:bg-action peer-checked:text-on-action transition-colors text-sm min-h-[44px] flex items-center">
               {option.label}
             </div>
           </label>

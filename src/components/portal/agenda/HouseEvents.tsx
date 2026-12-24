@@ -98,7 +98,7 @@ export function HouseEventCard({
                 aria-pressed={myRsvp?.status === status}
                 className={
                   myRsvp?.status === status
-                    ? 'btn-secondary min-h-[44px] px-4'
+                    ? 'btn-primary min-h-[44px] px-4'
                     : 'btn-outline min-h-[44px] px-4'
                 }
               >

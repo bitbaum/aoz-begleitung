@@ -149,7 +149,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
       <div className="mb-6">
         <Link
           href="/incidents"
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
         >
           {INCIDENT_DETAIL_LABELS.backLink}
         </Link>

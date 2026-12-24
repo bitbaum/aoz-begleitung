@@ -87,7 +87,7 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
             const waiting = isAwaitingAnswer(thread)
 
             return (
-              <li key={thread.id} className="rounded-lg border border-ui-border p-3">
+              <li key={thread.id} className="tile p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="eyebrow">{OPPORTUNITY_KIND_LABELS[thread.opportunity.kind]}</p>
@@ -112,7 +112,7 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
 
                 <Link
                   href={`/opportunities/${thread.opportunity.id}`}
-                  className="mt-2 inline-flex min-h-[44px] items-center text-sm text-brand-primary hover:underline"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
                 >
                   {L.openListing}
                 </Link>

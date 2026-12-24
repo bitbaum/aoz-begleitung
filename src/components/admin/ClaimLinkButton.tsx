@@ -68,7 +68,7 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
             aria-label={`${CLAIM_INVITE_LABELS.action}: ${name}`}
             className="input text-xs"
           />
-          <button type="button" onClick={copy} className="btn-secondary text-xs">
+          <button type="button" onClick={copy} className="btn-primary text-xs">
             {copied ? CLAIM_INVITE_LABELS.copied : CLAIM_INVITE_LABELS.copy}
           </button>
           <button

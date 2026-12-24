@@ -177,7 +177,7 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
                 name="languages[]"
                 value={code}
                 defaultChecked={activity?.languages?.includes(code) ?? false}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {COMMUNITY_LANGUAGE_ENDONYMS[code]}
             </label>
@@ -195,7 +195,7 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
                 name="discountCards[]"
                 value={card.id}
                 defaultChecked={activity?.discountCards?.includes(card.id) ?? false}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {card.name}
             </label>
@@ -203,13 +203,13 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
         </div>
       </fieldset>
 
-      <label className="flex items-center gap-3 rounded-md border border-ui-border bg-ui-subtle px-3 py-3">
+      <label className="flex items-center gap-3 tile px-3 py-3">
         <input
           type="checkbox"
           name="highlight"
           value="true"
           defaultChecked={activity?.highlight ?? false}
-          className="h-4 w-4 accent-brand-primary"
+          className="h-4 w-4 accent-action"
         />
         <span className="text-sm text-ui-text">Im Portal hervorheben</span>
       </label>

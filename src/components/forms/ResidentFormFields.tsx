@@ -166,7 +166,7 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
             value="true"
             checked={hasDoc}
             onChange={(e) => setHasDoc(e.target.checked)}
-            className="w-5 h-5 rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+            className="w-5 h-5 rounded border-ui-border-strong text-action focus:ring-action"
           />
           <div>
             <span className="text-sm font-medium text-ui-muted">
@@ -188,7 +188,7 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
                       name="medicalDocType"
                       value={key}
                       defaultChecked={defaultValues.medicalDocType === key}
-                      className="w-4 h-4 border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+                      className="w-4 h-4 border-ui-border-strong text-action focus:ring-action"
                     />
                     <span className="text-sm text-ui-muted">{label}</span>
                   </label>

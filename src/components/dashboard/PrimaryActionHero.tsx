@@ -394,7 +394,7 @@ export function HeroAction({ action }: { action: PrimaryActionType }) {
           </div>
         </div>
 
-        <Link href={action.href} className="btn-secondary shrink-0 self-start sm:self-auto">
+        <Link href={action.href} className="btn-primary shrink-0 self-start sm:self-auto">
           {action.buttonText}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>

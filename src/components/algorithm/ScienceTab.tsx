@@ -24,7 +24,7 @@ export function ScienceTab() {
       {/* Introduction */}
       <section className="card">
         <h2 className="text-xl font-semibold text-ui-text mb-4 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-brand-primary" />
+          <BookOpen className="w-5 h-5 text-action" />
           {SCIENCE_TAB_LABELS.title}
         </h2>
         <p className="text-ui-muted">{SCIENCE_TAB_LABELS.intro}</p>
@@ -42,7 +42,7 @@ export function ScienceTab() {
           {RESEARCH_METHODOLOGY.map((method) => (
             <div
               key={method.type}
-              className="border border-ui-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-start gap-3"
+              className="tile p-4 flex flex-col sm:flex-row sm:items-start gap-3"
             >
               <div className="shrink-0">
                 <EvidenceStrengthBadge strength={method.strength} />
@@ -85,7 +85,7 @@ export function ScienceTab() {
             if (dimensionSources.length === 0) return null
 
             return (
-              <div key={dim.id} className="border border-ui-border rounded-lg overflow-hidden">
+              <div key={dim.id} className="tile overflow-hidden">
                 <div className="bg-ui-subtle px-4 py-3 border-b border-ui-border">
                   <div className="flex items-center justify-between">
                     <h4 className="font-medium text-ui-text">{dim.label}</h4>
@@ -139,9 +139,7 @@ export function ScienceTab() {
 
             return (
               <div key={dim.id}>
-                <h4 className="text-sm font-medium text-ui-muted uppercase tracking-wide mb-3">
-                  {dim.label}
-                </h4>
+                <h4 className="text-sm font-medium text-ui-muted mb-3">{dim.label}</h4>
                 <div className="space-y-3">
                   {factorsWithScience.map((factor) => {
                     const science = FACTOR_SCIENCE[factor.id]!
@@ -150,7 +148,7 @@ export function ScienceTab() {
                       .filter((s): s is ResearchSource => s !== undefined)
 
                     return (
-                      <div key={factor.id} className="border border-ui-border rounded-lg p-4">
+                      <div key={factor.id} className="tile p-4">
                         {/* Header with name and evidence badge */}
                         <div className="flex items-center justify-between gap-2 mb-2">
                           <h5 className="font-medium text-ui-text">{factor.label}</h5>
@@ -167,7 +165,7 @@ export function ScienceTab() {
                         <div className="mt-3 space-y-1">
                           {science.researchFindings.map((finding, i) => (
                             <p key={i} className="text-sm text-ui-muted flex items-start gap-2">
-                              <span className="text-brand-primary mt-0.5 shrink-0">-</span>
+                              <span className="text-action mt-0.5 shrink-0">-</span>
                               <span>{finding}</span>
                             </p>
                           ))}
@@ -175,7 +173,7 @@ export function ScienceTab() {
 
                         {/* Swiss context */}
                         {science.swissContext && (
-                          <p className="text-xs text-brand-primary mt-3 flex items-start gap-1.5 bg-status-success/10 rounded px-2 py-1.5">
+                          <p className="text-xs text-action mt-3 flex items-start gap-1.5 bg-status-success/10 rounded px-2 py-1.5">
                             <span className="shrink-0">🇨🇭</span>
                             <span>{science.swissContext}</span>
                           </p>

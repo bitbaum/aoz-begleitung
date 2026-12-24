@@ -47,9 +47,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-medium text-ui-muted uppercase tracking-wide">
-        {MATCHING_LABELS.selectSpot}
-      </legend>
+      <legend className="text-xs font-medium text-ui-muted ">{MATCHING_LABELS.selectSpot}</legend>
 
       {eligibleSpots.length === 0 && (
         <p className="text-xs text-status-warning-text mb-2" role="alert">

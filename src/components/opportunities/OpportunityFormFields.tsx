@@ -157,7 +157,7 @@ export function OpportunityFormFields({
     form.setValue(name, event.target.value)
 
   /** A field the assistant wrote is worth a glance before it is saved. */
-  const touched = (name: string) => (form.isAiTouched(name) ? ' ring-1 ring-brand-primary/40' : '')
+  const touched = (name: string) => (form.isAiTouched(name) ? ' ring-1 ring-action/40' : '')
 
   return (
     <form action={submit} className="card space-y-6">
@@ -187,9 +187,7 @@ export function OpportunityFormFields({
       />
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
-          {L.sectionDetails}
-        </h2>
+        <h2 className="text-sm font-semibold text-ui-muted">{L.sectionDetails}</h2>
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1.5 md:col-span-2">
@@ -358,11 +356,9 @@ export function OpportunityFormFields({
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-ui-border bg-ui-subtle p-4">
+      <section className="space-y-4 tile p-4">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
-            {L.sectionRequirements}
-          </h2>
+          <h2 className="text-sm font-semibold text-ui-muted">{L.sectionRequirements}</h2>
           <p className="mt-1 text-sm text-ui-muted">{L.requirementsHint}</p>
         </div>
 
@@ -441,11 +437,9 @@ export function OpportunityFormFields({
           a client decides on this before a trial, and a task left on «Nicht
           bekannt» is shown to them as not known — never as "not part of it".
           @see lib/config/task-mix.ts */}
-      <section className="space-y-4 rounded-lg border border-ui-border p-4">
+      <section className="space-y-4 tile p-4">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
-            {B.taskMixTitle}
-          </h2>
+          <h2 className="text-sm font-semibold text-ui-muted">{B.taskMixTitle}</h2>
           <p className="mt-1 text-sm text-ui-muted">{B.taskMixHint}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -489,9 +483,7 @@ export function OpportunityFormFields({
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-label text-ui-muted">
-          {L.sectionContact}
-        </h2>
+        <h2 className="text-sm font-semibold text-ui-muted">{L.sectionContact}</h2>
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1.5">

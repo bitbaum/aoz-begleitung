@@ -66,7 +66,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
       <div className="mb-6">
         <Link
           href={`/residents/${placement.residentId}`}
-          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 -ml-1 text-sm text-action hover:underline"
         >
           {CHECKIN_FORM_LABELS.backLink(residentName(placement.resident))}
         </Link>
@@ -152,7 +152,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
                     defaultChecked={prefilledRating === score}
                     className="sr-only peer"
                   />
-                  <div className="text-center p-3 rounded-lg border-2 border-ui-border peer-checked:border-brand-primary peer-checked:bg-brand-primary/10 hover:bg-ui-subtle transition-colors">
+                  <div className="text-center p-3 rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action/10 hover:bg-ui-subtle transition-colors">
                     <div className="text-2xl mb-1" aria-hidden="true">
                       {SATISFACTION_EMOJIS[score - 1]}
                     </div>
@@ -247,7 +247,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
                   type="checkbox"
                   name="isAnonymous"
                   value="true"
-                  className="rounded border-ui-border-strong text-brand-primary focus:ring-brand-primary"
+                  className="rounded border-ui-border-strong text-action focus:ring-action"
                 />
                 <span className="text-sm text-ui-muted">{CHECKIN_FORM_LABELS.anonymousLabel}</span>
               </label>
@@ -262,7 +262,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
             >
               {UI_LABELS.cancel}
             </Link>
-            <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
+            <SubmitButton className="btn-primary w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-wait">
               {CHECKIN_FORM_LABELS.submit}
             </SubmitButton>
           </div>

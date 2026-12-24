@@ -62,7 +62,7 @@ export function ChoreRoundActions({
       {incoming.map((swap) => {
         const [before, after] = splitAtName(t('chores.swapIncoming'))
         return (
-          <div key={swap.id} className="p-3 rounded-lg bg-brand-primary/8">
+          <div key={swap.id} className="p-3 rounded-lg bg-action/8">
             <p className="text-sm text-ui-text">
               {before}
               <span className="font-medium">{residentName(swap.from)}</span>
@@ -87,7 +87,7 @@ export function ChoreRoundActions({
               <button
                 type="button"
                 disabled={busy}
-                className="btn-secondary min-h-[44px]"
+                className="btn-primary min-h-[44px]"
                 onClick={() =>
                   post(
                     `/api/portal/chores/${taskId}/request/${swap.id}`,
@@ -108,7 +108,7 @@ export function ChoreRoundActions({
           <button
             type="button"
             disabled={busy}
-            className="btn-secondary min-h-[44px]"
+            className="btn-primary min-h-[44px]"
             onClick={() =>
               post(
                 `/api/portal/chores/${taskId}/exempt`,

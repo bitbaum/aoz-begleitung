@@ -24,7 +24,7 @@ export function PortalSurveyCard({
 }) {
   if (surveys.length === 0) return null
   return (
-    <section className="card mb-6 border-brand-secondary/40">
+    <section className="card mb-6 border-action/40">
       <div className="flex items-start gap-3">
         <span className="icon-container shrink-0" aria-hidden>
           <ClipboardList className="h-5 w-5" />
@@ -40,7 +40,7 @@ export function PortalSurveyCard({
                 <p className="text-sm text-ui-muted mt-1">{t('survey.anonymous')}</p>
                 <Link
                   href={`/portal/surveys/${survey.id}`}
-                  className="btn-secondary mt-3 w-full sm:w-auto"
+                  className="btn-primary mt-3 w-full sm:w-auto"
                 >
                   {t('survey.cardAction')}
                 </Link>

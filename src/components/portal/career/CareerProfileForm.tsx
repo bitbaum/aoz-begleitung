@@ -176,7 +176,7 @@ export function CareerProfileForm({
                 key={level}
                 className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                   profile.supportLevel === level
-                    ? 'border-brand-primary bg-ui-subtle'
+                    ? 'border-action bg-ui-subtle'
                     : 'border-ui-border hover:border-ui-border-strong'
                 }`}
               >
@@ -268,7 +268,7 @@ export function CareerProfileForm({
                   key={task}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm cursor-pointer ${
                     on
-                      ? 'border-brand-primary bg-ui-subtle text-ui-text'
+                      ? 'border-action bg-ui-subtle text-ui-text'
                       : 'border-ui-border text-ui-muted'
                   }`}
                 >
@@ -386,7 +386,7 @@ export function CareerProfileForm({
           <p className="text-sm text-ui-muted">{c('experienceHint')}</p>
         </div>
         {profile.experience.map((job, i) => (
-          <div key={i} className="rounded-lg border border-ui-border p-3 space-y-3">
+          <div key={i} className="tile p-3 space-y-3">
             <div className="flex items-start gap-2">
               <label className="block min-w-0 flex-1">
                 <span className="label">{c('roleLabel')}</span>
@@ -479,7 +479,7 @@ export function CareerProfileForm({
       <section className="card space-y-4">
         <h2 className="text-lg font-semibold text-ui-text">{c('educationTitle')}</h2>
         {profile.education.map((entry, i) => (
-          <div key={i} className="rounded-lg border border-ui-border p-3 space-y-3">
+          <div key={i} className="tile p-3 space-y-3">
             <div className="flex items-start gap-2">
               <label className="block min-w-0 flex-1">
                 <span className="label">{c('whatLabel')}</span>

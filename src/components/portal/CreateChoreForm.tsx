@@ -164,7 +164,7 @@ export function CreateChoreForm() {
                   onClick={() => setTaskType(key)}
                   className={`min-h-[44px] p-3 rounded-lg text-start text-sm transition-colors ${
                     taskType === key
-                      ? 'bg-brand-primary/10 text-brand-primary border-2 border-brand-primary'
+                      ? 'bg-action/10 text-action border-2 border-action'
                       : 'bg-ui-subtle text-ui-muted border-2 border-transparent hover:bg-ui-subtle'
                   }`}
                 >

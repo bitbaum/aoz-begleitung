@@ -52,7 +52,7 @@ export function ActivityCard({
       ) : null}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <Icon className="h-5 w-5 text-brand-primary" />
+          <Icon className="h-5 w-5 text-action" />
           <h3 className="font-semibold text-ui-text">{activity.title}</h3>
         </div>
         <span className={`badge ${ACTIVITY_COST_BADGES[activity.cost]}`}>
@@ -129,9 +129,7 @@ export function ActivityCard({
               type="submit"
               aria-pressed={mine === status}
               className={
-                mine === status
-                  ? 'btn-secondary min-h-[44px] px-4'
-                  : 'btn-outline min-h-[44px] px-4'
+                mine === status ? 'btn-primary min-h-[44px] px-4' : 'btn-outline min-h-[44px] px-4'
               }
             >
               {t(INTEREST_LABEL_KEYS[status])}

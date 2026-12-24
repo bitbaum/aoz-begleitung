@@ -244,7 +244,7 @@ function TransferRequestCard({ request }: { request: TransferRequestData }) {
           )}
           <Link
             href={`/matching?resident=${request.resident.id}`}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
           >
             {TRANSFER_ACTION_LABELS.approvedNextStep} →
           </Link>

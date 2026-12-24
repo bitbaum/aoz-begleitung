@@ -32,6 +32,8 @@ export const UI_LABELS = {
   archived: 'Archiviert',
   // Navigation
   menuOpen: 'Menü öffnen',
+  more: 'Mehr',
+  mainNavigation: 'Hauptnavigation',
   menuClose: 'Menü schliessen',
   navigation: 'Navigation',
   userMenu: 'Benutzermenü',

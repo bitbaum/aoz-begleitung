@@ -76,9 +76,7 @@ export function ResidentSelectorPanel({
             <div
               key={resident.id}
               className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border transition-colors ${
-                params.resident === resident.id
-                  ? 'border-brand-primary bg-brand-primary/5'
-                  : 'border-ui-border'
+                params.resident === resident.id ? 'border-action bg-action/5' : 'border-ui-border'
               }`}
             >
               <Link
@@ -87,7 +85,7 @@ export function ResidentSelectorPanel({
               >
                 <div className="avatar-sm shrink-0">{residentInitials(resident)}</div>
                 <div className="min-w-0">
-                  <p className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary">
+                  <p className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action">
                     {residentName(resident)}
                   </p>
                   <p className="text-sm text-ui-muted">
@@ -106,7 +104,7 @@ export function ResidentSelectorPanel({
               {/* A real button: the grey fill it used to have read as disabled. */}
               <Link
                 href={`/matching?resident=${resident.id}`}
-                className={params.resident === resident.id ? 'btn-secondary' : 'btn-outline'}
+                className={params.resident === resident.id ? 'btn-primary' : 'btn-outline'}
               >
                 {params.resident === resident.id
                   ? MATCHING_LABELS.selected
@@ -129,9 +127,7 @@ export function ResidentSelectorPanel({
               <div
                 key={resident.id}
                 className={`flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border transition-colors ${
-                  params.resident === resident.id
-                    ? 'border-brand-primary bg-brand-primary/5'
-                    : 'border-ui-border'
+                  params.resident === resident.id ? 'border-action bg-action/5' : 'border-ui-border'
                 }`}
               >
                 <Link
@@ -148,7 +144,7 @@ export function ResidentSelectorPanel({
                 </Link>
                 <Link
                   href={`/matching?resident=${resident.id}`}
-                  className={params.resident === resident.id ? 'btn-secondary' : 'btn-outline'}
+                  className={params.resident === resident.id ? 'btn-primary' : 'btn-outline'}
                 >
                   {MATCHING_LABELS.compare}
                 </Link>

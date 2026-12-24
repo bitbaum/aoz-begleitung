@@ -106,20 +106,20 @@ export function MessageThreadView({
                 <div
                   className={`max-w-[85%] rounded-2xl border px-4 py-3 ${
                     mine
-                      ? 'bg-brand-primary text-ui-on-accent border-brand-primary/40'
+                      ? 'bg-action text-on-action border-action/40'
                       : 'bg-ui-surface border-ui-border-strong'
                   }`}
                 >
-                  <p className={`eyebrow ${mine ? 'text-ui-on-accent/80' : ''}`}>
+                  <p className={`eyebrow ${mine ? 'text-on-action/80' : ''}`}>
                     {mine ? t('messages.you') : t('messages.staff')}
                   </p>
                   <p
-                    className={`text-sm mt-1 whitespace-pre-line ${mine ? 'text-ui-on-accent' : 'text-ui-text'}`}
+                    className={`text-sm mt-1 whitespace-pre-line ${mine ? 'text-on-action' : 'text-ui-text'}`}
                   >
                     {message.body}
                   </p>
                   <p
-                    className={`text-2xs mt-2 numeric ${mine ? 'text-ui-on-accent/75' : 'text-ui-muted'}`}
+                    className={`text-2xs mt-2 numeric ${mine ? 'text-on-action/75' : 'text-ui-muted'}`}
                   >
                     {formatDateTime(message.createdAt, locale.intlTag)}
                   </p>
@@ -150,7 +150,7 @@ export function MessageThreadView({
         <button
           type="submit"
           disabled={sending || !isSendableBody(body)}
-          className="btn-secondary self-end"
+          className="btn-primary self-end"
         >
           {sending ? t('messages.sending') : t('messages.send')}
           <Send className="w-4 h-4" aria-hidden="true" />

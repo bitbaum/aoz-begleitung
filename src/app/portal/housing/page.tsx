@@ -92,7 +92,7 @@ export default async function PortalHousingPage() {
       <div className="mb-6">
         <Link
           href="/portal"
-          className="text-sm text-ui-muted hover:text-brand-primary min-h-[44px] inline-flex items-center"
+          className="text-sm text-ui-muted hover:text-action min-h-[44px] inline-flex items-center"
         >
           {t('action.back')}
         </Link>

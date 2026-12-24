@@ -49,7 +49,7 @@ export default async function DecisionsPage() {
               <Card key={proposal.id}>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-normal text-ui-muted">
+                    <p className="text-xs text-ui-muted">
                       {proposal.housingUnit.code} · {PROPOSAL_TYPE_LABELS[proposal.type]} ·{' '}
                       {RULE_CATEGORY_LABELS[proposal.category]}
                     </p>

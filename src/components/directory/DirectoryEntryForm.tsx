@@ -135,7 +135,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
                 name="languages"
                 value={code}
                 defaultChecked={entry?.languages.includes(code) ?? false}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {COMMUNITY_LANGUAGE_ENDONYMS[code]}
             </label>
@@ -153,7 +153,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
                 name="attributes"
                 value={key}
                 defaultChecked={entry?.kind === kind && entry.attributes[key] === true}
-                className="h-4 w-4 accent-brand-primary"
+                className="h-4 w-4 accent-action"
               />
               {DIRECTORY_ATTRIBUTE_LABELS[key] ?? key}
             </label>

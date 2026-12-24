@@ -18,11 +18,7 @@ type PageShellProps = {
 }
 
 export function PageShell({ children, className }: PageShellProps) {
-  return (
-    <div className={clsx('mx-auto w-full max-w-screen-2xl space-y-6 sm:space-y-8', className)}>
-      {children}
-    </div>
-  )
+  return <div className={clsx('w-full space-y-6 sm:space-y-8', className)}>{children}</div>
 }
 
 type PageHeaderProps = {
@@ -44,7 +40,7 @@ export function PageHeader({
   backLabel,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-4 border-b border-ui-border pb-5 sm:pb-6 md:flex-row md:items-end md:justify-between md:gap-8">
+    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
       <div className="min-w-0 max-w-3xl">
         {backHref ? (
           <Link
@@ -55,12 +51,12 @@ export function PageHeader({
             {backLabel ?? 'Zurück'}
           </Link>
         ) : null}
-        {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
-        <h1 className="text-2xl font-semibold leading-[1.1] text-ui-text sm:text-3xl lg:text-4xl">
+        {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
+        <h1 className="text-[1.625rem] font-semibold leading-tight text-ui-text sm:text-3xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ui-muted sm:text-base">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ui-muted sm:text-base">
             {description}
           </p>
         ) : null}
@@ -89,7 +85,7 @@ export function SectionHeader({ title, description, actions, className }: Sectio
   return (
     <div className={clsx('flex flex-wrap items-end justify-between gap-3', className)}>
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-ui-text sm:text-lg">{title}</h2>
+        <h2 className="text-lg font-semibold text-ui-text">{title}</h2>
         {description ? (
           <p className="mt-1 text-sm leading-relaxed text-ui-muted">{description}</p>
         ) : null}
@@ -108,7 +104,7 @@ export function Toolbar({ children, className }: ToolbarProps) {
   return (
     <div
       className={clsx(
-        'flex flex-col gap-3 rounded-lg border border-ui-border bg-ui-surface px-3 py-3 md:flex-row md:items-center md:justify-between',
+        'flex flex-col gap-3 md:flex-row md:items-center md:justify-between',
         className,
       )}
     >
@@ -125,7 +121,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="rounded-lg border border-dashed border-ui-border bg-ui-surface px-6 py-14 text-center">
+    <div className="card px-6 py-12 text-center">
       <h2 className="text-base font-semibold text-ui-text">{title}</h2>
       {description ? (
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ui-muted">{description}</p>
@@ -141,14 +137,5 @@ type ListShellProps = {
 }
 
 export function ListShell({ children, className }: ListShellProps) {
-  return (
-    <div
-      className={clsx(
-        'overflow-hidden rounded-lg border border-ui-border bg-ui-surface',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  )
+  return <div className={clsx('sheet', className)}>{children}</div>
 }

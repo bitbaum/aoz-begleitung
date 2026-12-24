@@ -30,7 +30,7 @@ export function PortalPillarDirectory({
 
   return (
     <details className="group mt-8">
-      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-md border border-ui-border px-3 text-sm font-medium text-ui-text hover:bg-ui-subtle [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 tile px-3 text-sm font-medium text-ui-text hover:bg-ui-subtle [&::-webkit-details-marker]:hidden">
         {t('dashboard.allAreas')}
         <ChevronDown
           className="h-4 w-4 shrink-0 text-ui-muted transition-transform group-open:rotate-180"
@@ -46,7 +46,7 @@ export function PortalPillarDirectory({
           if (grouped.length === 0) return null
           return (
             <div key={group} className="card">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-ui-muted mb-1">
+              <h3 className="text-xs font-semibold text-ui-muted mb-1">
                 {t(`navGroup.${group}` as MessageKey)}
               </h3>
               <ul>

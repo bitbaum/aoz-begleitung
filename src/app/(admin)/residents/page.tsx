@@ -404,7 +404,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         <div className="ml-auto flex items-center gap-1">
           <Link
             href={hrefFor(filters, { q })}
-            className={`btn-icon ${layout !== 'list' ? 'bg-brand-primary/10 text-brand-primary' : ''}`}
+            className={`btn-icon ${layout !== 'list' ? 'bg-action/10 text-action' : ''}`}
             title="Kartenansicht"
             aria-label="Kartenansicht"
           >
@@ -412,7 +412,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           </Link>
           <Link
             href={hrefFor(filters, { layout: 'list', q })}
-            className={`btn-icon ${layout === 'list' ? 'bg-brand-primary/10 text-brand-primary' : ''}`}
+            className={`btn-icon ${layout === 'list' ? 'bg-action/10 text-action' : ''}`}
             title="Listenansicht"
             aria-label="Listenansicht"
           >
@@ -432,7 +432,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
             </p>
             <p className="text-sm text-ui-muted">{RESIDENT_LIST_LABELS.unplacedBannerDesc}</p>
           </div>
-          <ButtonLink href="/matching" variant="secondary">
+          <ButtonLink href="/matching" variant="primary">
             {RESIDENT_LIST_LABELS.startMatching}
           </ButtonLink>
         </div>

@@ -14,7 +14,7 @@ export async function PortalExpensesCard({ myBalance }: { myBalance: number }) {
         <h2 className="text-lg font-semibold text-ui-text">{t('expenses.dashboardTitle')}</h2>
         <Link
           href="/portal/expenses"
-          className="inline-flex items-center min-h-[44px] px-1 text-sm text-brand-primary hover:underline"
+          className="inline-flex items-center min-h-[44px] px-1 text-sm text-action hover:underline"
         >
           {t('expenses.dashboardCta')}
         </Link>

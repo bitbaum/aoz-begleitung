@@ -22,7 +22,7 @@ export function HouseholdFitCard({ notes }: { notes: FitNote[] }) {
           {notes.map((note) => (
             <li
               key={note.id === 'REPEATED_INCIDENTS' ? `${note.id}:${note.incidentType}` : note.id}
-              className="rounded-lg border border-ui-border bg-ui-subtle p-3 text-sm text-ui-text"
+              className="tile p-3 text-sm text-ui-text"
             >
               {note.id === 'REPEATED_INCIDENTS'
                 ? L.repeatedIncidents(

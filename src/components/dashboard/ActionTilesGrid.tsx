@@ -45,7 +45,7 @@ export function ActionTile({
           <h3 className="font-semibold text-ui-text">
             <Link
               href={href}
-              className="inline-flex items-center min-h-[44px] hover:text-brand-primary transition-colors"
+              className="inline-flex items-center min-h-[44px] hover:text-action transition-colors"
             >
               {title}
             </Link>

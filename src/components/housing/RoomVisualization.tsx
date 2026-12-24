@@ -105,7 +105,7 @@ function RoomContainer({
   }
 
   return (
-    <div className="border border-ui-border rounded-lg overflow-hidden">
+    <div className="tile overflow-hidden">
       {/* Room header */}
       <div className="bg-ui-subtle px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ function OccupancyIndicator({ occupied, total }: { occupied: number; total: numb
         <div
           className={`h-full rounded-sm ${
             percentage === 100
-              ? 'bg-brand-primary'
+              ? 'bg-action'
               : percentage > 0
                 ? 'bg-status-success'
                 : 'bg-ui-border-strong'

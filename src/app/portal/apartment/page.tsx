@@ -132,7 +132,7 @@ export default async function PortalApartmentPage() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="flex min-h-[48px] items-center font-medium text-brand-primary hover:underline"
+                className="flex min-h-[48px] items-center font-medium text-action hover:underline"
               >
                 {link.label}
               </Link>

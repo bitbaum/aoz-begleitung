@@ -155,7 +155,7 @@ export default async function VolunteerHomePage() {
                 ) : null}
                 <Link
                   href={`/freiwillig/tandem/${row.id}`}
-                  className="btn btn-secondary min-h-[44px] inline-flex items-center gap-2"
+                  className="btn btn-primary min-h-[44px] inline-flex items-center gap-2"
                 >
                   Nachrichten
                   {(unread.get(row.id) ?? 0) > 0 ? (

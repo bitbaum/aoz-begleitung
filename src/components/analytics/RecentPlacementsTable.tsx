@@ -41,20 +41,20 @@ export function RecentPlacementsTable({ placements }: Props) {
               )
 
               return (
-                <div key={placement.id} className="border border-ui-border rounded-lg p-3">
+                <div key={placement.id} className="tile p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-xs text-ui-muted">{formatDate(placement.startDate)}</p>
                       <Link
                         href={`/residents/${placement.residentId}`}
-                        className="inline-flex items-center py-2 -my-2 text-brand-primary hover:underline font-medium"
+                        className="inline-flex items-center py-2 -my-2 text-action hover:underline font-medium"
                       >
                         {residentName(placement.resident)}
                       </Link>
                       <p className="text-sm text-ui-muted">
                         <Link
                           href={`/housing/${placement.housingUnitId}`}
-                          className="inline-flex items-center py-2 -my-2 text-brand-primary hover:underline"
+                          className="inline-flex items-center py-2 -my-2 text-action hover:underline"
                         >
                           {placement.housingUnit.code}
                         </Link>
@@ -133,7 +133,7 @@ export function RecentPlacementsTable({ placements }: Props) {
                       <td className="py-3 px-2">
                         <Link
                           href={`/residents/${placement.residentId}`}
-                          className="inline-flex items-center py-2 -my-2 text-brand-primary hover:underline"
+                          className="inline-flex items-center py-2 -my-2 text-action hover:underline"
                         >
                           {residentName(placement.resident)}
                         </Link>
@@ -146,7 +146,7 @@ export function RecentPlacementsTable({ placements }: Props) {
                       <td className="py-3 px-2">
                         <Link
                           href={`/housing/${placement.housingUnitId}`}
-                          className="inline-flex items-center py-2 -my-2 text-brand-primary hover:underline"
+                          className="inline-flex items-center py-2 -my-2 text-action hover:underline"
                         >
                           {placement.housingUnit.code}
                         </Link>

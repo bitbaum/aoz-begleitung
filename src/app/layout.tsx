@@ -62,7 +62,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   `
 
   return (
-    <html lang="de" className={`${sans.variable} ${mono.variable}`} data-brand={BRAND.id}>
+    <html
+      lang="de"
+      className={`${sans.variable} ${mono.variable}`}
+      data-brand={BRAND.id}
+      // The theme script below sets data-theme before React wakes up.
+      suppressHydrationWarning
+    >
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

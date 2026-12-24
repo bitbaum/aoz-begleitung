@@ -82,7 +82,7 @@ export function AddExpenseForm({ myResidentId, members }: AddExpenseFormProps) {
   if (!open) {
     return (
       <div className="mb-6">
-        <button type="button" onClick={() => setOpen(true)} className="btn-secondary">
+        <button type="button" onClick={() => setOpen(true)} className="btn-primary">
           <Plus className="w-4 h-4" aria-hidden="true" />
           {L.addTitle}
         </button>

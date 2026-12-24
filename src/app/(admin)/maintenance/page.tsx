@@ -275,7 +275,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 href={`/maintenance/${request.id}`}
-                className="inline-flex items-center py-2 -my-2 font-semibold text-ui-text hover:text-brand-primary"
+                className="inline-flex items-center py-2 -my-2 font-semibold text-ui-text hover:text-action"
               >
                 {request.title}
               </Link>
@@ -287,7 +287,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
             <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-ui-muted">
               <Link
                 href={`/housing/${request.housingUnitId}`}
-                className="inline-flex items-center py-2 -my-2 hover:text-brand-primary"
+                className="inline-flex items-center py-2 -my-2 hover:text-action"
               >
                 🏠 {request.housingUnit.code}
               </Link>
@@ -296,7 +296,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
               {request.reportedBy && (
                 <Link
                   href={`/residents/${request.reportedById}`}
-                  className="inline-flex items-center py-2 -my-2 hover:text-brand-primary"
+                  className="inline-flex items-center py-2 -my-2 hover:text-action"
                 >
                   👤 {residentName(request.reportedBy)}
                 </Link>

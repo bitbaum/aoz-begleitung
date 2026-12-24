@@ -101,14 +101,14 @@ export function AlgorithmContent() {
 
       {/* CTA Section */}
       <section className="mt-12 text-center py-12 px-6 bg-ui-subtle rounded-lg">
-        <Sparkles className="w-10 h-10 text-brand-primary mx-auto mb-4" />
+        <Sparkles className="w-10 h-10 text-action mx-auto mb-4" />
         <h2 className="text-xl sm:text-2xl font-bold text-ui-text mb-3">
           {ALGORITHM_OVERVIEW_LABELS.ctaTitle}
         </h2>
         <p className="text-ui-muted mb-6 max-w-lg mx-auto">{ALGORITHM_OVERVIEW_LABELS.ctaDesc}</p>
         <Link
           href="/matching"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-primary text-ui-on-accent rounded-lg font-medium hover:bg-brand-primary/90 transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-action text-on-action rounded-lg font-medium hover:bg-action/90 transition-colors"
         >
           {ALGORITHM_OVERVIEW_LABELS.ctaBtn}
           <ArrowRight className="w-4 h-4" />

@@ -44,10 +44,7 @@ function FreeText({ texts }: { texts: string[] }) {
       <ul className="space-y-2">
         {texts.map((text, i) => (
           // Index keys are fine: the list is sorted text and never reorders.
-          <li
-            key={i}
-            className="rounded-lg border border-ui-border bg-ui-subtle p-3 text-sm whitespace-pre-wrap"
-          >
+          <li key={i} className="tile p-3 text-sm whitespace-pre-wrap">
             {/* Shown as written — answers may be in any language. */}
             <span dir="auto">{text}</span>
           </li>
@@ -75,7 +72,7 @@ function QuestionBody({ question }: { question: QuestionResult }) {
                 </span>
               </div>
               <div className="meter" aria-hidden>
-                <div className="meter-fill bg-brand-secondary" style={{ width: `${share}%` }} />
+                <div className="meter-fill bg-action" style={{ width: `${share}%` }} />
               </div>
             </li>
           )

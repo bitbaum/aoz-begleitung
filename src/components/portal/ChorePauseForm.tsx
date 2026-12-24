@@ -85,7 +85,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
                 type="button"
                 disabled={busy}
                 onClick={() => end(pause.id)}
-                className="btn-secondary min-h-[44px]"
+                className="btn-primary min-h-[44px]"
               >
                 {t('chores.pauseEnd')}
               </button>
@@ -98,7 +98,7 @@ export function ChorePauseForm({ pauses, today }: { pauses: OwnPause[]; today: s
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-secondary min-h-[44px] mt-3"
+          className="btn-primary min-h-[44px] mt-3"
         >
           {t('chores.pauseSave')}
         </button>

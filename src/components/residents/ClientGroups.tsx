@@ -133,7 +133,7 @@ export function SaveClientGroup({
         </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="submit" className="btn-secondary" disabled={pending}>
+        <button type="submit" className="btn-primary" disabled={pending}>
           {L.saveSubmit}
         </button>
         <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>

@@ -132,7 +132,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
     <article className="card">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-normal text-ui-muted">
+          <p className="text-xs text-ui-muted">
             {proposalTypeLabel(t, proposal.type)} · {ruleCategoryLabel(t, proposal.category)}
           </p>
           <h2 className="mt-1 font-semibold text-ui-text">{proposal.title}</h2>
@@ -192,7 +192,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
                 className={`min-h-[44px] rounded-md border px-4 text-sm font-medium transition ${
                   proposal.myVote === choice
                     ? `border-transparent ${VOTE_CHOICE_COLORS[choice]}`
-                    : 'border-ui-border text-ui-text hover:border-brand-primary'
+                    : 'border-ui-border text-ui-text hover:border-action'
                 }`}
               >
                 {voteLabel(t, choice)}
@@ -230,7 +230,7 @@ function ProposalCard({ proposal }: { proposal: ProposalView }) {
       )}
 
       {proposal.staffNotes && (
-        <p className="mt-2 rounded-md border border-ui-border p-3 text-sm text-ui-muted">
+        <p className="mt-2 tile p-3 text-sm text-ui-muted">
           <span className="font-medium text-ui-text">{t('governance.staffAnswer')} </span>
           {proposal.staffNotes}
         </p>

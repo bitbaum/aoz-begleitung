@@ -36,7 +36,7 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
       {/* Current residents in unit */}
       {selectedUnit.placements.length > 0 && (
         <div className="mb-4 p-3 bg-ui-subtle rounded-lg">
-          <p className="text-xs font-semibold text-ui-muted uppercase mb-2">
+          <p className="text-xs font-semibold text-ui-muted mb-2">
             {MATCHING_LABELS.currentResidents}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -44,9 +44,9 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
               <Link
                 key={p.id}
                 href={`/residents/${p.residentId}`}
-                className="inline-flex items-center gap-1.5 px-2 py-1 bg-ui-surface rounded-lg border border-ui-border text-sm hover:border-brand-primary"
+                className="inline-flex items-center gap-1.5 px-2 py-1 bg-ui-surface tile text-sm hover:border-action"
               >
-                <span className="w-5 h-5 bg-brand-primary text-ui-on-accent rounded-sm flex items-center justify-center text-xs">
+                <span className="w-5 h-5 bg-action text-on-action rounded-sm flex items-center justify-center text-xs">
                   {residentInitials(p.resident).slice(0, 1)}
                 </span>
                 {residentName(p.resident)}
@@ -80,7 +80,7 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                   <div>
                     <Link
                       href={`/residents/${match.resident.id}`}
-                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-brand-primary"
+                      className="inline-flex items-center py-2 -my-2 font-medium text-ui-text hover:text-action"
                     >
                       {residentName(match.resident)}
                     </Link>
