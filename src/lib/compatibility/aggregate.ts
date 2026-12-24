@@ -5,7 +5,6 @@
  * how well a new resident would fit with the apartment's collective personality.
  */
 
-import { LANGUAGE_LABELS, getLabel } from '@/lib/constants'
 import type {
   ResidentProfile,
   ApartmentProfile,
@@ -24,6 +23,7 @@ import { APARTMENT_THRESHOLDS } from '@/lib/config/apartment-thresholds'
 import { FIT_SCORE_CONFIG } from '@/lib/config/thresholds'
 import {
   SLEEP_SCHEDULE_LABELS,
+  LANGUAGE_LABELS,
   SMOKING_STATUS_LABELS,
   SOCIAL_STYLE_LABELS,
   getLabel,
