@@ -19,6 +19,8 @@ afterEach(() => {
   tools.execute.mockReset()
 })
 
+const VIEWER = { role: 'BETREUUNG', scope: 'ALL_DOMAINS', isSystemAdmin: false } as never
+
 function toolRequest(id: string) {
   return Response.json({
     choices: [
@@ -56,7 +58,9 @@ describe('staff tools over the shared completion transport', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(toolRequest('call-a'))
       .mockResolvedValueOnce(answer())
-    await expect(run([{ role: 'user', content: 'Wie viele?' }])).resolves.toBe('Sieben Einträge.')
+    await expect(run([{ role: 'user', content: 'Wie viele?' }], VIEWER)).resolves.toBe(
+      'Sieben Einträge.',
+    )
     const sent = JSON.parse(request.mock.calls[1][1]?.body as string).messages
     expect(sent[2]).toMatchObject({
       role: 'assistant',
@@ -65,7 +69,7 @@ describe('staff tools over the shared completion transport', () => {
     })
     expect(sent[3]).toMatchObject({ role: 'tool', tool_call_id: 'call-a' })
     expect(JSON.parse(sent[3].content)).toEqual({ count: 7 })
-    expect(tools.execute).toHaveBeenCalledWith('get_dashboard_stats', {})
+    expect(tools.execute).toHaveBeenCalledWith('get_dashboard_stats', {}, VIEWER)
   })
 
   it('restarts the entire tool exchange when a provider fails after its tool result', async () => {
@@ -76,7 +80,9 @@ describe('staff tools over the shared completion transport', () => {
       .mockResolvedValueOnce(new Response('temporarily unavailable', { status: 503 }))
       .mockResolvedValueOnce(toolRequest('replacement-call'))
       .mockResolvedValueOnce(answer())
-    await expect(run([{ role: 'user', content: 'Wie viele?' }])).resolves.toBe('Sieben Einträge.')
+    await expect(run([{ role: 'user', content: 'Wie viele?' }], VIEWER)).resolves.toBe(
+      'Sieben Einträge.',
+    )
     const restart = JSON.parse(request.mock.calls[2][1]?.body as string).messages
     expect(restart.map((message: { role: string }) => message.role)).toEqual(['system', 'user'])
     expect(JSON.stringify(restart)).not.toContain('failed-provider-call')
@@ -96,7 +102,7 @@ describe('staff tools over the shared completion transport', () => {
         })
       })
     })
-    const pending = run([{ role: 'user', content: 'Wie viele?' }], cancellation.signal)
+    const pending = run([{ role: 'user', content: 'Wie viele?' }], VIEWER, cancellation.signal)
     await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1))
     const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' })
     cancellation.abort()

@@ -52,7 +52,7 @@ import { RecommendActivityCard } from '@/components/residents/RecommendActivityC
 import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
-import { inViewerWorld, residentWorldFilter } from '@/lib/simulation/world'
+import { inViewerWorld, residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 import { linksOf } from '@/lib/housing-ops/resident-links'
 import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
@@ -176,7 +176,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // Available units for placement/transfer actions
     canWritePlacements
       ? db.query.housingUnit.findMany({
-          where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+          where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(staff)),
           with: {
             spots: {
               where: and(
@@ -329,7 +329,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // Both queries depend only on resident.id — fetch in parallel
     const [unitsWithResidents, otherUnplaced] = await Promise.all([
       db.query.housingUnit.findMany({
-        where: inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+        where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(staff)),
         with: {
           placements: {
             where: eq(placement.status, 'ACTIVE'),
@@ -344,6 +344,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         where: and(
           ne(residentTable.id, resident.id),
           eq(residentTable.status, 'ACTIVE'),
+          residentWorldFilter(staff),
           notInArray(
             residentTable.id,
             db

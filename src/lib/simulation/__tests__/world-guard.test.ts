@@ -193,6 +193,59 @@ const ALLOW_LIST: Record<string, string> = {
   'src/app/(admin)/audit/page.tsx': 'system admins only; denied to every persona',
 }
 
+/** Lists of people, flats and volunteers: the tables a page may never list unfiltered. */
+const LISTED = ['resident', 'housingUnit', 'tandemVolunteer']
+
+/**
+ * Every LIST query on a person, flat or volunteer that names no world.
+ *
+ * The file-level rule above passes a page the moment it imports the world for
+ * ANY query. That let four through until 2026-12-24: the flat page and the
+ * person page filtered their own subject and then offered «Wer passt hierher»
+ * from both worlds, so a /demo persona was shown real, unplaced clients.
+ *
+ * A query is fine when its arguments name the world, or pass a variable whose
+ * own definition does (followed up to three steps).
+ */
+export function unfilteredLists(source: string): string[] {
+  const found: string[] = []
+  const definition = (name: string): string => {
+    const at = source.search(new RegExp(`\\bconst ${name}\\b`))
+    if (at < 0) return ''
+    const end = source.indexOf('\n\n', at)
+    return source.slice(at, end < 0 ? undefined : end)
+  }
+  const namesWorld = (text: string, depth = 0): boolean => {
+    if (/World/.test(text)) return true
+    if (depth === 3) return false
+    return [
+      ...new Set(
+        text.match(/\b[a-z]\w*(?:Filter|Where|where|onditions|InWorld)\b|\bwhere\b/g) ?? [],
+      ),
+    ]
+      .filter((name) => name !== 'where' || /[{,]\s*where\s*[,}]/.test(text))
+      .some((name) => {
+        const body = definition(name)
+        return body !== '' && body !== text && namesWorld(body, depth + 1)
+      })
+  }
+  for (const table of LISTED) {
+    for (const match of source.matchAll(new RegExp(`db\\.query\\.${table}\\.findMany\\(`, 'g'))) {
+      const open = match.index + match[0].length - 1
+      let depth = 0
+      let end = open
+      for (; end < source.length; end++) {
+        if (source[end] === '(') depth++
+        if (source[end] === ')' && --depth === 0) break
+      }
+      if (!namesWorld(source.slice(open, end))) {
+        found.push(`${table} (line ${source.slice(0, match.index).split('\n').length})`)
+      }
+    }
+  }
+  return found
+}
+
 function scannedFiles(): string[] {
   const admin = walk(join(SRC, 'app', '(admin)'), (f) => /\/page\.tsx$|\/route\.ts$/.test(f))
   const api = walk(join(SRC, 'app', 'api'), (f) => /\/route\.ts$/.test(f))
@@ -226,6 +279,30 @@ describe('two worlds — every person-linked surface applies the world filter', 
         'violation',
     )
     expect(violations).toEqual([])
+  })
+
+  it('every LIST of people or flats names the world itself, not just its file', () => {
+    const assistant = walk(join(SRC, 'lib', 'ai'), (f) => /\.ts$/.test(f)).map((f) =>
+      relative(ROOT, f),
+    )
+    const violations = [...scannedFiles(), ...assistant]
+      .filter((file) => !(file in ALLOW_LIST))
+      .flatMap((file) =>
+        unfilteredLists(readFileSync(join(ROOT, file), 'utf8')).map((hit) => `${file}: ${hit}`),
+      )
+    expect(violations).toEqual([])
+  })
+
+  it('the per-query scanner flags a bare list beside a filtered one', () => {
+    const filtered = 'db.query.resident.findMany({ where: residentWorldFilter(viewer) })'
+    const bare = "db.query.resident.findMany({ where: eq(resident.status, 'ACTIVE') })"
+    expect(unfilteredLists(filtered)).toEqual([])
+    expect(unfilteredLists(`${filtered}\n${bare}`)).toEqual(['resident (line 2)'])
+    expect(
+      unfilteredLists(
+        'const unitFilter = and(unitWorldFilter(v))\n\ndb.query.housingUnit.findMany({ where: unitFilter })',
+      ),
+    ).toEqual([])
   })
 
   it('the allow-list carries no dead entries', () => {

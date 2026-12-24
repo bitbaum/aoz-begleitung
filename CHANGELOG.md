@@ -8,8 +8,19 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-08
-last_modified_summary: Household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_date: 2026-12-24
+last_modified_summary: Demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-24 — Demo and real people kept apart everywhere
+
+- A demo persona could be shown real clients in three places: «Wer passt
+  hierher» on a flat, the suggestions on a person's page, and the staff
+  assistant's answers. Real staff could meet invented people and flats there
+  too. Every one of these now stays inside the viewer's own world.
+- The staff assistant answers as the person asking: only what their role and
+  their sites let them open on the pages themselves.
+- The automatic check now looks at every single list query, not only at
+  whether a file knows about the two worlds.
 
 ## 2026-12-08 (third) — Fair turns for household tasks, and nothing guessed about a person
 
