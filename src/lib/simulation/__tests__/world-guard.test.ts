@@ -188,9 +188,6 @@ const ALLOW_LIST: Record<string, string> = {
     'no viewer (cron secret); its staff-alert queries live in lib/notifications/staff-alerts.ts, pinned real-world by staff-alerts-world.test.ts',
   'src/app/api/partner/[token]/form-assist/route.ts': 'a partner organisation’s own draft only',
   'src/app/(admin)/konto/page.tsx': 'the signed-in account only',
-  'src/app/(admin)/settings/page.tsx':
-    'system settings; SIMULATED_WITHHELD denies configuring to every persona',
-  'src/app/(admin)/audit/page.tsx': 'system admins only; denied to every persona',
 }
 
 /** Lists of people, flats and volunteers: the tables a page may never list unfiltered. */

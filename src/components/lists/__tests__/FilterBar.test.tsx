@@ -102,12 +102,12 @@ describe('FilterBar', () => {
     expect(screen.queryByRole('link', { name: STAFF_FILTER_LABELS.clearAll })).toBeNull()
   })
 
-  it('folds three or more form controls behind one disclosure that counts what is set', () => {
+  it('leaves one form control open and folds two or more, counting what is set', () => {
     const { container, rerender } = render(
-      <FilterBar labels={STAFF_FILTER_LABELS} view={view({}, ['a', 'b'])} />,
+      <FilterBar labels={STAFF_FILTER_LABELS} view={view({}, ['a'])} />,
     )
     expect(container.querySelector('details')).toBeNull()
-    rerender(<FilterBar labels={STAFF_FILTER_LABELS} view={view({ b: '1' }, ['a', 'b', 'c'])} />)
+    rerender(<FilterBar labels={STAFF_FILTER_LABELS} view={view({ b: '1' }, ['a', 'b'])} />)
     const details = container.querySelector('details')!
     expect(details).not.toBeNull()
     expect(details.querySelector('summary')).toHaveTextContent(`${STAFF_FILTER_LABELS.more} (1)`)

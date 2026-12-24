@@ -111,23 +111,23 @@ describe('PortalTabBar', () => {
 
   it('keeps the sheet closed until asked', () => {
     renderBar()
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('opens and closes the sheet', () => {
     renderBar()
     openSheet()
-    expect(screen.getByRole('dialog')).not.toHaveAttribute('hidden')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: de['nav.closeMore'] }))
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('closes the sheet on Escape', () => {
     renderBar()
     openSheet()
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
   })
 
   it('offers every sidebar destination in the sheet', () => {

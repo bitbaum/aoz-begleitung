@@ -38,6 +38,9 @@ function mockFetchNetworkError() {
 
 // --- Tests ---
 
+/** The opener and the dialog's submit share their word, so tests submit the dialog's form. */
+const submitDialog = () => fireEvent.submit(screen.getByRole('dialog').querySelector('form')!)
+
 describe('ChoreActions', () => {
   afterEach(() => {
     vi.clearAllMocks()
@@ -106,7 +109,7 @@ describe('ChoreActions', () => {
     render(<ChoreActions taskId={TASK_ID} roommates={[]} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Erledigt/i }))
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     const [url, options] = (global.fetch as Mock).mock.calls[0]
@@ -119,7 +122,7 @@ describe('ChoreActions', () => {
     render(<ChoreActions taskId={TASK_ID} roommates={[]} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Erledigt/i }))
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Aufgabe als erledigt markiert!')
@@ -137,7 +140,7 @@ describe('ChoreActions', () => {
     fireEvent.change(screen.getByPlaceholderText('Was haben Sie gemacht?'), {
       target: { value: 'Sehr gründlich geputzt' },
     })
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     const body = JSON.parse((global.fetch as Mock).mock.calls[0][1].body)
@@ -222,9 +225,7 @@ describe('ChoreActions', () => {
         target: { value: 'Niemand putzt das Bad' },
       },
     )
-    fireEvent.submit(
-      screen.getByRole('button', { name: 'Problem melden', hidden: true }).closest('form')!,
-    )
+    submitDialog()
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1))
     const [url, options] = (global.fetch as Mock).mock.calls[0]
@@ -240,7 +241,7 @@ describe('ChoreActions', () => {
     render(<ChoreActions taskId={TASK_ID} roommates={[]} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Erledigt/i }))
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Bereits abgeschlossen')
@@ -252,7 +253,7 @@ describe('ChoreActions', () => {
     render(<ChoreActions taskId={TASK_ID} roommates={[]} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Erledigt/i }))
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
@@ -267,7 +268,7 @@ describe('ChoreActions', () => {
 
     // First: complete successfully
     fireEvent.click(screen.getByRole('button', { name: /Erledigt/i }))
-    fireEvent.submit(screen.getByRole('button', { name: 'Erledigt!' }).closest('form')!)
+    submitDialog()
     await waitFor(() => screen.getByRole('status'))
 
     // Second: open another action — success message should be gone

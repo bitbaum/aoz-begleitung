@@ -101,7 +101,7 @@ describe('QuickStat', () => {
     const { container } = render(<QuickStat {...BASE} urgency="critical" />)
     const card = container.querySelector('a')
 
-    expect(card?.className).toContain('card-hover')
+    expect(card?.className).toContain('sheet-row')
     expect(card?.className).not.toMatch(/bg-status-|border-2/)
   })
 })

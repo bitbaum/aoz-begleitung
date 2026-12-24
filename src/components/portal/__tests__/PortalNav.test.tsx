@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { PortalNav } from '../PortalNav'
+import { PortalNav, PortalTitle } from '../PortalNav'
 import { BRAND } from '@/lib/config/brand'
+import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
+import { de } from '@/lib/i18n/dictionaries/de'
 
 let mockPathname = '/portal'
 
@@ -54,7 +56,7 @@ describe('PortalNav', () => {
     // Asserting the literal "Mein Zuhause" is what let the nav and the page
     // metadata drift apart in the first place. The name is the brand's
     // decision, so the test reads the same source the component does.
-    renderNav()
+    render(<PortalTitle />)
     expect(screen.getByRole('link', { name: BRAND.portalName })).toHaveAttribute('href', '/portal')
   })
 
@@ -70,12 +72,7 @@ describe('PortalNav', () => {
 
   it('keeps destinations out of the header — they live in the sidebar and tabs', () => {
     renderNav()
-    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-
-    expect(hrefs).toEqual(['/portal'])
-    expect(hrefs).not.toContain('/portal/chores')
-    expect(hrefs).not.toContain('/portal/apartment')
-    expect(hrefs).not.toContain('/portal/roommates')
+    expect(screen.queryAllByRole('link')).toEqual([])
   })
 
   it('offers a compact language switcher, not a grid of every locale', () => {
@@ -99,16 +96,20 @@ describe('PortalNav', () => {
     expect(screen.getByRole('link', { name: 'Hilfe' })).toHaveAttribute('href', '/portal/help')
   })
 
+  it('calls the staff side the same on both sides', () => {
+    expect(de['nav.viewStaff']).toBe(IMPERSONATION_LABELS.viewStaff)
+  })
+
   it('shows no view switcher for a client without a staff session', () => {
     renderNav(false)
     openAccount()
-    expect(screen.queryByRole('link', { name: 'Verwaltung' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Team-Ansicht' })).not.toBeInTheDocument()
   })
 
   it('offers both views to a staff user linked to a resident, portal marked current', () => {
     renderNav(true)
     openAccount()
-    expect(screen.getByRole('link', { name: 'Verwaltung' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Team-Ansicht' })).toHaveAttribute('href', '/')
     // The brand link carries the same name; the switcher entry is the marked one.
     const marked = screen
       .getAllByRole('link', { name: /Mein Bereich/ })

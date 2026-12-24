@@ -67,11 +67,11 @@ describe('one renderer, not three', () => {
   it('the system-wide feed uses the same component', () => {
     // It was briefly written twice. A display layer written twice is how the
     // same entry starts reading differently in two places.
-    expect(codeOf('src/app/(admin)/audit/page.tsx')).toMatch(/<AuditTrail/)
+    expect(codeOf('src/components/office/RecordsScreen.tsx')).toMatch(/<AuditTrail/)
   })
 
   it('and no page re-implements the row', () => {
-    for (const page of [RESIDENT_PAGE, HOUSING_PAGE, 'src/app/(admin)/audit/page.tsx']) {
+    for (const page of [RESIDENT_PAGE, HOUSING_PAGE, 'src/components/office/RecordsScreen.tsx']) {
       expect(codeOf(page)).not.toMatch(/entry\.actorName/)
     }
   })

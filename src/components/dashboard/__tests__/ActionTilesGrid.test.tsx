@@ -93,17 +93,9 @@ describe('ActionTile', () => {
 
   // Colour follows MEANING now. A tile is not orange because it is about
   // check-ins; it is amber because something needs attention today.
-  it('marks only a critical tile with a coloured edge', () => {
+  it('never colours the whole tile, however urgent', () => {
     const { container } = render(<ActionTile {...BASE} urgency="critical" />)
-    expect(container.querySelector('.border-status-error\\/40')).toBeInTheDocument()
-  })
-
-  it('leaves an ordinary tile with the plain hairline card border', () => {
-    const { container } = render(<ActionTile {...BASE} urgency="neutral" />)
-    const card = container.firstElementChild
-
-    expect(card?.className).toContain('card')
-    expect(card?.className).not.toMatch(/border-status-/)
+    expect(container.firstElementChild?.className).toBe('sheet')
   })
 
   it('tints the count badge by urgency, not by topic', () => {

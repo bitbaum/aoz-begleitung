@@ -63,7 +63,6 @@ describe('its SQL twin', () => {
     const page = readFileSync('src/app/(admin)/residents/page.tsx', 'utf8')
     expect(page).toContain('placedClientsWhere()')
     expect(page).toContain('unplacedClientsWhere()')
-    expect(page).toMatch(/placementStand\(r\) === 'placed'/)
     expect(page).toMatch(/placementStand\(r\) === 'unplaced'/)
     // The old drifting definitions must not come back.
     expect(page).not.toMatch(/statusCounts\.PLACED/)

@@ -24,7 +24,8 @@ import { SYSTEM_LINKS } from '@/lib/config/navigation'
  */
 
 const ROOT = join(__dirname, '..', '..', '..')
-const PAGE = 'src/app/(admin)/audit/page.tsx'
+const SCREEN = 'src/components/office/RecordsScreen.tsx'
+const PAGE = 'src/app/(admin)/manage/[[...screen]]/page.tsx'
 
 function sourceOf(relative: string): string {
   return readFileSync(join(ROOT, relative), 'utf8')
@@ -38,21 +39,22 @@ describe('the trail has a reader', () => {
   it('a page calls the audit query', () => {
     // The CALL, not the word: this whole entry exists because a symbol can be
     // written, documented and named in prose while nothing invokes it.
-    expect(sourceOf(PAGE)).toMatch(/getRecentAuditLogs\(/)
+    expect(sourceOf(SCREEN)).toMatch(/getRecentAuditLogs\(/)
+    expect(sourceOf(PAGE)).toMatch(/<RecordsScreen/)
   })
 
   it('and the page is reachable from the navigation', () => {
     // A guarded page nothing links to is the same as no page. The impersonation
     // trail already existed as rows; what was missing was a way in.
-    const audit = SYSTEM_LINKS.find((link) => link.href === '/audit')
+    const audit = SYSTEM_LINKS.find((link) => link.href === '/manage')
     expect(audit).toBeDefined()
-    expect(audit?.permission).toBe('users:manage')
+    expect(audit?.permission).toBe('office:read')
   })
 
   it('and the route is declared as staff-only', () => {
     // requirePermission in the page body is the enforcement; the boundary list
     // is what stops an anonymous request reaching it at all.
-    expect(STAFF_ROUTES).toContain('/audit')
+    expect(STAFF_ROUTES).toContain('/manage')
   })
 })
 
@@ -61,7 +63,7 @@ describe('who may read it', () => {
     // NOT dashboard:read and NOT widened by ALL_DOMAINS: the person with reach
     // over every care domain is one of the people this log exists to record.
     const page = sourceOf(PAGE)
-    expect(page).toMatch(/requirePermission\(['"]users:manage['"]\)/)
+    expect(page).toMatch(/requirePermission\(['"]office:read['"]\)/)
   })
 })
 
@@ -76,6 +78,6 @@ describe('what it shows', () => {
 
   it('can single out the borrowed-view entries', () => {
     // Buried in a flat feed the other 119 write sites would drown them.
-    expect(sourceOf(PAGE)).toMatch(/STAFF_USER/)
+    expect(sourceOf(SCREEN)).toMatch(/STAFF_USER/)
   })
 })

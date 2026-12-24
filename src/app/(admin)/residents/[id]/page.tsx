@@ -403,12 +403,11 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             <div className="avatar-lg shrink-0 font-semibold">{residentInitials(resident)}</div>
             <div className="min-w-0">
               <h1 className="page-title">{residentName(resident)}</h1>
-              {/* The login code is read out loud to residents.
-                  resident-code-intentional */}
               <p className="text-sm text-ui-muted">
                 {getLabel(AGE_RANGE_LABELS, resident.ageRange)} ·{' '}
                 {getLabel(GENDER_LABELS, resident.gender)} ·{' '}
                 {getLabel(FAMILY_STATUS_LABELS, resident.familyStatus)} ·{' '}
+                {/* Read out loud when someone signs in. resident-code-intentional */}
                 <span className="whitespace-nowrap">{resident.code}</span>
               </p>
               {resident.status !== 'ACTIVE' && resident.status !== 'PLACED' && (

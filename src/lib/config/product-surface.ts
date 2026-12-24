@@ -24,6 +24,7 @@
  * German is a gap or a fact.
  */
 
+import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
 import { createTranslator } from '@/lib/i18n'
 import { DEFAULT_LOCALE, type LocaleId } from '@/lib/i18n/locales'
 import { visibleMegaMenuGroups, visiblePortalNavItems } from './navigation'
@@ -95,11 +96,11 @@ export function residentSurface(locale: LocaleId = DEFAULT_LOCALE): SurfaceArea[
  * is called, and `BRAND.portalName` is a name this brand chose ("Mein
  * Bereich"). Names of things inside the product travel like the brand does —
  * a French reader looking for the staff interface will find it called
- * Verwaltung when they get there.
+ * by the same name when they get there.
  */
 export function productSurfaces(locale: LocaleId = DEFAULT_LOCALE): ProductSurface[] {
   return [
-    { title: 'Verwaltung', areas: staffSurface() },
+    { title: IMPERSONATION_LABELS.viewStaff, areas: staffSurface() },
     { title: BRAND.portalName, areas: residentSurface(locale) },
   ]
 }

@@ -49,7 +49,7 @@ export const de = {
   'nav.closeMore': 'Menü schliessen',
   'nav.accountMenu': 'Konto',
   'nav.views': 'Meine Ansichten',
-  'nav.viewStaff': 'Verwaltung',
+  'nav.viewStaff': 'Team-Ansicht',
   'nav.viewCurrent': 'aktuell',
 
   // Sections of the "more" sheet

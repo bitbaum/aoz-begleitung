@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 
 import { PortalQuickActions } from '../PortalQuickActions'
 import { availableLocales, createTranslator, type LocaleId } from '@/lib/i18n'
@@ -49,17 +49,13 @@ async function renderCard(pendingChoresCount: number, locale: LocaleId = 'de') {
 const LOCALES = availableLocales().map((locale) => locale.id)
 
 describe('with a chore open', () => {
-  it('names the chore count and links to the chore list', async () => {
+  it('leaves the chores to the list above it', async () => {
+    // The page shows the chores themselves then; a count beside them is noise.
     await renderCard(2)
-
-    expect(screen.getByText('Aufgaben')).toBeInTheDocument()
-    expect(screen.getByText('2 Aufgaben')).toBeInTheDocument()
-    expect(screen.getAllByRole('link').at(0)).toHaveAttribute('href', '/portal/chores')
-  })
-
-  it('uses the singular for exactly one', async () => {
-    await renderCard(1)
-    expect(screen.getByText('1 Aufgabe')).toBeInTheDocument()
+    expect(screen.queryByText(createTranslator('de')('dashboard.nothingDue'))).toBeNull()
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).not.toContain(
+      '/portal/chores',
+    )
   })
 })
 
@@ -89,34 +85,16 @@ describe('with nothing open', () => {
     expect(screen.getByText('Keine Haushaltsaufgabe offen')).toBeInTheDocument()
   })
 
-  it('does not make the settings form the primary action', async () => {
-    await renderCard(0)
-
-    // The big card is the chore list — empty, and honestly so. Preferences is
-    // optional, and keeps its own button in the row beside it.
-    expect(screen.getAllByRole('link').at(0)).toHaveAttribute('href', '/portal/chores')
-    expect(
-      screen
-        .getAllByRole('link')
-        .filter((link) => link.getAttribute('href') === '/portal/preferences'),
-    ).toHaveLength(1)
-  })
-
-  it('offers the same five side actions as a busy day', async () => {
-    // The primary used to swallow one of them by pointing at the same href,
-    // so the quiet dashboard silently had one button fewer than the busy one.
+  it('offers the same shortcuts as a busy day, after the chore list', async () => {
     await renderCard(0)
     const quiet = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-    screen.getByText('Keine Haushaltsaufgabe offen')
+    cleanup()
+    await renderCard(2)
+    const busy = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
 
-    expect(quiet).toEqual([
-      '/portal/chores',
-      '/portal/messages',
-      '/portal/report',
-      '/portal/opportunities',
-      '/portal/learning',
-      '/portal/preferences',
-    ])
+    expect(quiet).toEqual(['/portal/chores', ...busy])
+    // Preferences are optional, so they are never presented as something to do.
+    expect(quiet).not.toContain('/portal/preferences')
   })
 })
 

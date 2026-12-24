@@ -22,19 +22,19 @@ describe('every brand has its own landing copy', () => {
     expect(copy).toBeDefined()
 
     const required: (keyof MarketingCopy)[] = [
-      'eyebrow',
       'headline',
       'subline',
       'ctaPrimary',
-      'ctaSecondary',
       'ctaNote',
-      'problemTitle',
-      'howTitle',
-      'featuresTitle',
+      'clientsTitle',
+      'clientsLead',
+      'teamTitle',
+      'teamLead',
+      'languagesTitle',
       'ethicsTitle',
       'ethicsBody',
-      'closingTitle',
-      'closingBody',
+      'surfaceTitle',
+      'readTitle',
     ]
 
     for (const key of required) {
@@ -50,15 +50,15 @@ describe('every brand has its own landing copy', () => {
   it.each(brandIds)('%s fills every list section', (id) => {
     const copy = MARKETING_COPY_BY_BRAND[id]
 
-    expect(copy.problems.length).toBeGreaterThan(0)
-    expect(copy.steps.length).toBeGreaterThan(0)
-    expect(copy.features.length).toBeGreaterThan(0)
+    expect(copy.forClients.length).toBeGreaterThan(0)
+    expect(copy.forTeam.length).toBeGreaterThan(0)
     expect(copy.neverTracked.length).toBeGreaterThan(0)
   })
 
   it.each(brandIds)('%s only uses icons that exist', (id) => {
-    // An unknown key renders nothing where a feature icon should be.
-    for (const feature of MARKETING_COPY_BY_BRAND[id].features) {
+    // An unknown key renders nothing where an icon should be.
+    const { forClients, forTeam } = MARKETING_COPY_BY_BRAND[id]
+    for (const feature of [...forClients, ...forTeam]) {
       expect({ feature: feature.title, icon: Boolean(NAV_ICONS[feature.icon]) }).toEqual({
         feature: feature.title,
         icon: true,
@@ -90,10 +90,9 @@ describe('the landing page invents no evidence', () => {
       copy.headline,
       copy.subline,
       copy.ethicsBody,
-      copy.closingBody,
-      ...copy.problems.flatMap((s) => [s.title, s.body]),
-      ...copy.steps.flatMap((s) => [s.title, s.body]),
-      ...copy.features.flatMap((f) => [f.title, f.body]),
+      copy.clientsLead,
+      copy.teamLead,
+      ...[...copy.forClients, ...copy.forTeam].flatMap((point) => [point.title, point.body]),
     ].join(' ')
 
     // Percentages, "3x", and counts of people/hours/francs are all evidence
@@ -107,14 +106,8 @@ describe('the landing page invents no evidence', () => {
 
 describe('a heading may not count its own list', () => {
   /**
-   * `featuresTitle` read "Vier Pfeiler für Fachpersonen und Klient*innen."
-   * while `features` held six entries, three lines below it in the same file.
-   *
-   * Nothing could have caught that: a number spelled out in prose is just
-   * prose, so adding a feature type-checks, lints and renders — the heading
-   * simply starts lying. This gate reads the number word out of the heading and
-   * compares it to the list it introduces, which turns the whole class from
-   * "someone has to notice" into "it does not ship".
+   * A heading once read "Vier Pfeiler" over a list of six: a number spelled
+   * out in prose type-checks, renders, and starts lying when the list grows.
    */
   const NUMBER_WORDS: Record<string, number> = {
     zwei: 2,
@@ -129,10 +122,9 @@ describe('a heading may not count its own list', () => {
   }
 
   const HEADING_OF: { heading: keyof MarketingCopy; list: keyof MarketingCopy }[] = [
-    { heading: 'problemTitle', list: 'problems' },
-    { heading: 'howTitle', list: 'steps' },
-    { heading: 'featuresTitle', list: 'features' },
-    { heading: 'scienceTitle', list: 'science' },
+    { heading: 'clientsTitle', list: 'forClients' },
+    { heading: 'teamTitle', list: 'forTeam' },
+    { heading: 'ethicsTitle', list: 'neverTracked' },
   ]
 
   it.each(brandIds)('%s states no count its list contradicts', (id) => {

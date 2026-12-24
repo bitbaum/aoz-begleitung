@@ -258,8 +258,11 @@ export function ChoreActions({
                   />
                 </div>
                 <div>
-                  <label className="label">{t('chores.completeDuration')}</label>
+                  <label className="label" htmlFor="chore-duration">
+                    {t('chores.completeDuration')}
+                  </label>
                   <input
+                    id="chore-duration"
                     name="durationMinutes"
                     type="number"
                     inputMode="numeric"
@@ -283,8 +286,10 @@ export function ChoreActions({
             {activeModal === 'request' && (
               <form onSubmit={handleRequest} className="space-y-4">
                 <div>
-                  <label className="label">{t('chores.askWho')}</label>
-                  <select name="requestedResidentId" className="input">
+                  <label className="label" htmlFor="chore-ask-who">
+                    {t('chores.askWho')}
+                  </label>
+                  <select id="chore-ask-who" name="requestedResidentId" className="input">
                     <option value="">{t('chores.askEveryone')}</option>
                     {roommates.map((r) => (
                       <option key={r.id} value={r.id}>

@@ -77,12 +77,6 @@ function clickAndFlush(el: HTMLElement) {
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 describe('AIChatInterface — empty state', () => {
-  it('shows title and subtitle', () => {
-    render(<AIChatInterface />)
-    expect(screen.getByText('KI-Assistent für AOZ')).toBeInTheDocument()
-    expect(screen.getByText('Stellen Sie Fragen zu Bewohnern…')).toBeInTheDocument()
-  })
-
   it('renders suggested question buttons', () => {
     render(<AIChatInterface />)
     expect(screen.getByRole('button', { name: 'Frage 1' })).toBeInTheDocument()

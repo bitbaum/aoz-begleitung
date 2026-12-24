@@ -78,8 +78,8 @@ const SESSION_IS_ENOUGH = new Set([
   'inspections/[id]/page.tsx',
 ])
 
-/** Pages that administer the product. These MUST require system:configure. */
-const ADMINISTRATION = new Map([['settings/page.tsx', 'system:configure']])
+/** The back office: the one page that administers the product. */
+const ADMINISTRATION = new Map([['manage/[[...screen]]/page.tsx', 'office:read']])
 
 function adminPages(): string[] {
   const out: string[] = []
@@ -144,18 +144,28 @@ describe('every admin page declares what it requires', () => {
   })
 })
 
-describe('the settings page does not ship anyone a credential', () => {
+describe('the back office does not ship anyone a credential', () => {
   /**
-   * Checked on the QUERY, not the markup. Dropping `{user.code}` from the JSX
+   * Checked on the QUERIES, not the markup. Dropping `{user.code}` from the JSX
    * would have looked like a fix and left the code in the server payload —
    * this repo has met that exact shape before (the marketplace contactNote).
    */
-  it('does not select staff codes', () => {
-    const source = fs.readFileSync(path.join(ADMIN_DIR, 'settings/page.tsx'), 'utf8')
-    const select = source.match(/db\.query\.user\.findMany\(\{[\s\S]*?\n {4}\}\)/)
+  const dirs = ['src/lib/office', 'src/components/office']
+  const files = dirs.flatMap((dir) =>
+    fs
+      .readdirSync(path.join(REPO_ROOT, dir))
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => path.join(dir, file)),
+  )
 
-    expect(select).not.toBeNull()
-    expect(select?.[0]).not.toMatch(/\bcode:\s*true\b/)
+  it('reads the staff table somewhere — an empty scan is not a pass', () => {
+    const all = files.map((file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')).join('')
+    expect(all).toMatch(/db\.query\.user\.findMany|from\(user\)/)
+  })
+
+  it.each(files)('%s never selects a staff code', (file) => {
+    const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')
+    expect(source).not.toMatch(/\bcode:\s*(true|user\.code)\b/)
   })
 })
 

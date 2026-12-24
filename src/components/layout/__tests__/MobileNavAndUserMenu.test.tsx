@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 
 // --- Navigation mock ---
 
@@ -39,33 +39,11 @@ vi.mock('next/link', async () => ({
 
 // --- Config/constants mocks ---
 
-vi.mock('@/lib/config/navigation', async () => ({
-  // The drawer consumes the SAME grouped nav as the desktop megamenu — one
-  // top-level link, one group (whose /new shortcut must be filtered out).
-  MEGAMENU_GROUPS: [
-    { href: '/', icon: 'home', label: 'Dashboard' },
-    {
-      label: 'Personen',
-      items: [
-        { href: '/residents', icon: 'users', label: 'Bewohner', desc: 'Liste' },
-        { href: '/residents/new', icon: 'users', label: 'Neuer Bewohner', desc: 'Erfassen' },
-        { href: '/housing', icon: 'building', label: 'Unterkünfte', desc: 'Einheiten' },
-      ],
-    },
-  ],
-  SYSTEM_LINKS: [{ href: '/settings', icon: 'settings', label: 'Einstellungen' }],
-  NAV_ICONS: {
-    home: () => <svg data-testid="icon-home" />,
-    users: () => <svg data-testid="icon-users" />,
-    building: () => <svg data-testid="icon-building" />,
-    settings: () => <svg data-testid="icon-settings" />,
-  },
-}))
-
 vi.mock('@/lib/constants/labels', async () => ({
   APP_LABELS: { tagline: 'Kompatibles Wohnen' },
   UI_LABELS: {
-    menuOpen: 'Menü öffnen',
+    more: 'Mehr',
+    mainNavigation: 'Hauptnavigation',
     menuClose: 'Menü schliessen',
     navigation: 'Navigation',
     userMenu: 'Benutzermenü',
@@ -81,6 +59,7 @@ vi.mock('@/components/ui/Logo', async () => ({
 }))
 
 // --- Component imports (after mocks) ---
+import { MEGAMENU_GROUPS, staffTabItems, type MegaMenuGroup } from '@/lib/config/navigation'
 import { MobileNav } from '../MobileNav'
 import { UserMenu } from '../UserMenu'
 
@@ -96,178 +75,99 @@ const BOTH_VIEWS = {
 // MobileNav
 // =============================================================================
 
+const link = (href: string, label: string) => ({
+  href,
+  icon: 'home' as const,
+  label,
+  desc: label,
+})
+const GROUPS: MegaMenuGroup[] = [
+  { href: '/', icon: 'home', label: 'Übersicht' },
+  {
+    label: 'Personen',
+    items: [
+      link('/residents', 'Alle Personen'),
+      link('/residents/new', 'Neue Person'),
+      link('/rules', 'Hausregeln'),
+    ],
+  },
+]
+
 describe('MobileNav', () => {
   beforeEach(() => {
     mockPathname = '/'
   })
 
-  it('carries the view switcher inside the drawer', () => {
-    render(<MobileNav viewAccess={BOTH_VIEWS} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    const drawer = document.querySelector('#mobile-nav-drawer')!
-    expect(drawer.querySelector('[data-testid="view-switcher"]')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Mein Bereich/ })).toHaveAttribute('href', '/portal')
+  const more = () => screen.getByRole('button', { name: 'Mehr' })
+  const openSheet = () => {
+    fireEvent.click(more())
+    return within(screen.getByRole('dialog'))
+  }
+
+  it('pins at most four places, only ones this role may open', () => {
+    const { container } = render(<MobileNav groups={GROUPS} />)
+    const pinned = Array.from(container.querySelectorAll('.tab-bar a')).map((a) =>
+      a.getAttribute('href'),
+    )
+    expect(pinned).toEqual(['/', '/residents'])
+    expect(staffTabItems(MEGAMENU_GROUPS).length).toBeLessThanOrEqual(4)
   })
 
-  it('shows no switcher in the drawer without access', () => {
-    render(<MobileNav viewAccess={NO_VIEWS} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.queryByTestId('view-switcher')).not.toBeInTheDocument()
+  it('marks the open tab, and keeps it marked on a page below it', () => {
+    mockPathname = '/residents/abc'
+    const { container } = render(<MobileNav groups={GROUPS} />)
+    expect(container.querySelector('.tab-bar a[aria-current="page"]')).toHaveAttribute(
+      'href',
+      '/residents',
+    )
+    expect(more().className).toBe('tab-item')
   })
 
-  it('renders the hamburger button', () => {
-    render(<MobileNav />)
-    expect(screen.getByRole('button', { name: 'Menü öffnen' })).toBeInTheDocument()
-  })
-
-  it('hamburger has aria-expanded=false initially', () => {
-    render(<MobileNav />)
-    expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
+  it('marks «Mehr» when the open page is in the sheet', () => {
+    mockPathname = '/rules'
+    render(<MobileNav groups={GROUPS} />)
+    expect(more().className).toContain('tab-item-active')
+    expect(openSheet().getByRole('link', { name: 'Hausregeln' })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
   })
 
-  it('drawer is hidden initially (translate-x-full)', () => {
-    const { container } = render(<MobileNav />)
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('-translate-x-full')
+  it('has nothing hidden to tab into while closed', () => {
+    render(<MobileNav groups={GROUPS} />)
+    expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
+    expect(more()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('opens drawer when hamburger clicked', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('translate-x-0')
+  it('lists every place under its heading, but no creation shortcuts', () => {
+    render(<MobileNav groups={GROUPS} />)
+    const sheet = openSheet()
+    expect(more()).toHaveAttribute('aria-expanded', 'true')
+    expect(sheet.getByText('Personen')).toBeInTheDocument()
+    expect(sheet.getByRole('link', { name: 'Alle Personen' })).toHaveAttribute('href', '/residents')
+    expect(sheet.queryByText('Neue Person')).not.toBeInTheDocument()
   })
 
-  it('hamburger has aria-expanded=true when open', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
-  })
-
-  it('shows close button when drawer is open', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByRole('button', { name: 'Menü schliessen' })).toBeInTheDocument()
-  })
-
-  it('close button hides drawer', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Menü schliessen' }))
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('-translate-x-full')
-  })
-
-  it('shows backdrop when open', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(container.querySelector('.scrim')).toBeInTheDocument()
-  })
-
-  it('hides backdrop when closed', () => {
-    const { container } = render(<MobileNav />)
-    expect(container.querySelector('.scrim')).not.toBeInTheDocument()
-  })
-
-  it('clicking backdrop closes drawer', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    fireEvent.click(container.querySelector('.scrim')!)
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('-translate-x-full')
-  })
-
-  it('Escape key closes drawer', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    fireEvent.keyDown(document, { key: 'Escape' })
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('-translate-x-full')
-  })
-
-  it('renders top-level, grouped and system nav labels', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByText('Dashboard')).toBeInTheDocument()
-    expect(screen.getByText('Personen')).toBeInTheDocument() // group eyebrow
-    expect(screen.getByText('Bewohner')).toBeInTheDocument()
-    expect(screen.getByText('Unterkünfte')).toBeInTheDocument()
-    expect(screen.getByText('Einstellungen')).toBeInTheDocument() // system section
-  })
-
-  it('hides creation shortcuts (…/new) from the drawer', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.queryByText('Neuer Bewohner')).not.toBeInTheDocument()
-  })
-
-  it('renders nav links with correct hrefs', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByRole('link', { name: /Bewohner/ })).toHaveAttribute('href', '/residents')
-  })
-
-  it('announces the current page on the active drawer link', () => {
-    // MobileNavLink computed `active`, styled with it, and never announced it —
-    // so the highlight existed only for people who can see it. Every other nav
-    // surface in this app (AdminSidebar, PortalNav, PortalTabBar, PortalSidebar)
-    // already sets aria-current; this was the one straggler.
-    mockPathname = '/residents'
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByRole('link', { name: /Bewohner/ })).toHaveAttribute('aria-current', 'page')
-    mockPathname = '/'
-  })
-
-  it('does not mark inactive drawer links as the current page', () => {
-    mockPathname = '/residents'
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    expect(screen.getByRole('link', { name: /Unterkünfte/ })).not.toHaveAttribute('aria-current')
-    mockPathname = '/'
-  })
-
-  it('clicking nav link closes drawer', () => {
-    const { container } = render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    fireEvent.click(screen.getByRole('link', { name: /Dashboard/ }))
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer?.className).toContain('-translate-x-full')
-  })
-
-  it('drawer has role=dialog with aria-modal', () => {
-    const { container } = render(<MobileNav />)
-    const drawer = container.querySelector('#mobile-nav-drawer')
-    expect(drawer).toHaveAttribute('role', 'dialog')
-    expect(drawer).toHaveAttribute('aria-modal', 'true')
-  })
-
-  it('marks active link for current pathname', () => {
-    mockPathname = '/residents'
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    // The active link should use the semantic active surface token.
-    const residentsLink = screen.getByRole('link', { name: /Bewohner/ })
-    expect(residentsLink.className).toContain('nav-item-active')
-  })
-
-  it('sets body overflow hidden when open', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
+  it.each([
+    [
+      'the close button',
+      () => fireEvent.click(screen.getByRole('button', { name: 'Menü schliessen' })),
+    ],
+    ['a tap outside', () => fireEvent.click(document.querySelector('.scrim')!)],
+    ['Escape', () => fireEvent.keyDown(document, { key: 'Escape' })],
+    [
+      'choosing a place',
+      () => fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('link')[0]!),
+    ],
+  ])('closes with %s, freeing the page and returning the focus', (_name, closeIt) => {
+    render(<MobileNav groups={GROUPS} />)
+    more().focus()
+    openSheet()
     expect(document.body.style.overflow).toBe('hidden')
-  })
-
-  it('restores body overflow when closed', () => {
-    render(<MobileNav />)
-    fireEvent.click(screen.getByRole('button', { name: 'Menü öffnen' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Menü schliessen' }))
+    act(closeIt)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
+    expect(more()).toHaveFocus()
   })
 })
 
@@ -345,7 +245,10 @@ describe('UserMenu', () => {
     render(<UserMenu user={BASE_USER} viewAccess={BOTH_VIEWS} />)
     fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
     expect(screen.getByRole('link', { name: /Mein Bereich/ })).toHaveAttribute('href', '/portal')
-    expect(screen.getByRole('link', { name: /Verwaltung/ })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('link', { name: /Team-Ansicht/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
   })
 
   it('shows logout button', () => {

@@ -100,7 +100,7 @@ export const IMPERSONATION_LABELS = {
   loadFailed: 'Die Kolleg*innen konnten nicht geladen werden.',
   demoPersons: 'Demo-Personen',
   viewsHeading: 'Meine Ansichten',
-  viewStaff: 'Verwaltung',
+  viewStaff: 'Team-Ansicht',
   current: 'aktuell',
   menuLabel: 'Ansicht wechseln',
   open: 'Ansicht öffnen',

@@ -14,7 +14,7 @@ const read = (p: string) => readFileSync(path.join(root, p))
 
 function brandPrimary(): [number, number, number] {
   const css = read('src/app/globals.css').toString()
-  const m = css.match(/--color-brand-primary:\s*(\d+)\s+(\d+)\s+(\d+);/)
+  const m = css.match(/:root \{[\s\S]*?--color-brand-primary:\s*(\d+)\s+(\d+)\s+(\d+);/)
   if (!m) throw new Error('--color-brand-primary not found')
   return [Number(m[1]), Number(m[2]), Number(m[3])]
 }
