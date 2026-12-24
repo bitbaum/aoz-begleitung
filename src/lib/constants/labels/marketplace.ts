@@ -59,8 +59,7 @@ const reportReasonLabels = Object.fromEntries(
 
 export const MARKETPLACE_ADMIN_LABELS = {
   pageTitle: 'Marktplatz',
-  pageDescription:
-    'Sachen und Hilfe unter Klient*innen — verschenken, tauschen, verkaufen, verleihen, suchen, helfen. Gemeldete Inserate stehen oben.',
+  pageDescription: 'Sachen und Hilfe unter Klient*innen. Gemeldete Inserate stehen oben.',
   emptyTitle: 'Noch keine Meldungen.',
   hide: 'Ausblenden',
   unhide: 'Wieder einblenden',

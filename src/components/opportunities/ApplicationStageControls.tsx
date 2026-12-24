@@ -33,11 +33,13 @@ interface Props {
   applicationId: string
   stage: ApplicationStageId
   listingStatus: OpportunityStatusId
+  /** Another button on this row is the thing to do first. */
+  quiet?: boolean
 }
 
 const INITIAL: ApplicationActionState = {}
 
-export function ApplicationStageControls({ applicationId, stage, listingStatus }: Props) {
+export function ApplicationStageControls({ applicationId, stage, listingStatus, quiet }: Props) {
   const [state, formAction, pending] = useActionState(changeApplicationStage, INITIAL)
 
   if (isTerminalStage(stage)) {
@@ -80,7 +82,7 @@ export function ApplicationStageControls({ applicationId, stage, listingStatus }
             <button
               type="submit"
               disabled={pending}
-              className={`${index === 0 ? 'btn-primary' : 'btn-outline'} min-h-[44px] disabled:opacity-60`}
+              className={`${index === 0 && !quiet ? 'btn-primary' : 'btn-outline'} min-h-[44px] disabled:opacity-60`}
             >
               {APPLICATION_STAGE_ACTION_LABELS[to]}
             </button>

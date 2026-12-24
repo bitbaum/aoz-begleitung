@@ -11,6 +11,7 @@ import type { ClientBoardItem } from '@/components/residents/ClientBoard'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
@@ -64,6 +65,7 @@ function single(value: string | string[] | undefined): string {
 
 export default async function ResidentsListPage({ searchParams }: Props) {
   const params = await searchParams
+  const shown = shownRows(params)
   const q = single(params.q)
   const groupParam = single(params.group)
   // `?filter=mine|all` was the board's old "Meine / Alle" toggle; it is the
@@ -426,7 +428,15 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           }
         />
       ) : (
-        <ClientBoard clients={sortedBoardItems} viewerRole={viewerRole} />
+        <>
+          <ClientBoard clients={sortedBoardItems.slice(0, shown)} viewerRole={viewerRole} />
+          <ShowMore
+            path="/residents"
+            params={params}
+            shown={Math.min(shown, sortedBoardItems.length)}
+            total={sortedBoardItems.length}
+          />
+        </>
       )}
     </PageShell>
   )

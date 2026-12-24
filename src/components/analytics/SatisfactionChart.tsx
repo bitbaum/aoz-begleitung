@@ -45,15 +45,17 @@ export function SatisfactionChart({
         </Link>
       </div>
       {totalCheckIns === 0 ? (
-        <p className="text-ui-muted text-center py-8">Keine Check-ins in diesem Zeitraum</p>
+        <p className="text-ui-muted">Keine Check-ins in diesem Zeitraum</p>
       ) : (
         <>
-          <div className="flex items-center gap-4 mb-6 p-4 bg-ui-subtle rounded-lg">
+          <div className="tile mb-6 flex items-center gap-4 p-4">
             <div className="text-4xl" aria-hidden="true">
               {averageFace}
             </div>
             <div>
-              <p className="text-xl sm:text-2xl font-bold text-ui-text">{avgSatisfaction}/5</p>
+              <p className="text-2xl font-semibold tabular-nums text-ui-text">
+                {avgSatisfaction}/5
+              </p>
               <p className="text-sm text-ui-muted">Ø aus {totalCheckIns} Check-ins</p>
             </div>
             {lowSatisfactionCount > 0 && (

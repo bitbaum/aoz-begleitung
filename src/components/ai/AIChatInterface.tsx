@@ -4,7 +4,7 @@ import { ChatScreen, ChatThread, Composer } from '@bitbaum/chatkit/react'
 import { readEventStream } from '@bitbaum/ai-kit/sse'
 
 import { useState, useRef, useEffect } from 'react'
-import { UI_LABELS, AI_ASSISTANT_LABELS, AI_SUGGESTED_QUESTIONS } from '@/lib/constants/labels'
+import { UI_LABELS, AI_SUGGESTED_QUESTIONS } from '@/lib/constants/labels'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -121,7 +121,7 @@ export function AIChatInterface() {
   }
 
   return (
-    <div className="h-[calc(100dvh-220px)] min-h-[280px]">
+    <div className="h-[calc(100dvh-24rem)] min-h-[22rem] lg:h-[calc(100dvh-17rem)]">
       <ChatScreen
         fill="parent"
         composer={
@@ -176,26 +176,19 @@ export function AIChatInterface() {
           }}
           empty={
             isEmpty ? (
-              <div className="flex flex-col items-center justify-center gap-6 text-center p-4">
-                <div>
-                  <p className="font-semibold text-ui-text">{AI_ASSISTANT_LABELS.componentTitle}</p>
-                  <p className="text-sm text-ui-muted mt-1">
-                    {AI_ASSISTANT_LABELS.componentSubtitle}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 justify-center max-w-lg">
-                  {AI_SUGGESTED_QUESTIONS.map((question) => (
-                    <button
-                      key={question}
-                      onClick={() => {
-                        void sendMessage(question)
-                      }}
-                      className="text-sm px-3 py-2 tile hover:border-action text-ui-muted text-left"
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
+              <div className="sheet">
+                {AI_SUGGESTED_QUESTIONS.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => {
+                      void sendMessage(question)
+                    }}
+                    className="sheet-row w-full text-left text-ui-text"
+                  >
+                    {question}
+                  </button>
+                ))}
               </div>
             ) : undefined
           }

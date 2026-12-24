@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
-import { EmptyState, ListShell, PageHeader, PageShell } from '@/components/ui/Page'
+import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import {
   ACTIVITY_CATEGORY_ICONS,
   ACTIVITY_CATEGORY_LABELS,
-  ACTIVITY_COST_BADGES,
   ACTIVITY_COST_LABELS,
   ACTIVITY_STATUS_BADGES,
   ACTIVITY_STATUS_LABELS,
@@ -19,6 +17,7 @@ import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { ACTIVITIES_TAB_ID, catalogueTabs } from '@/lib/config/catalogue'
 import { OPPORTUNITIES_ADMIN_LABELS } from '@/lib/constants/labels/opportunities'
 import { hasPermission } from '@/lib/auth/role-policy'
+import { SheetLink } from '@/components/ui/Sheet'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
@@ -78,42 +77,48 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
         })}
       />
 
-      <StatStrip>
-        <StatCard label={ACTIVITIES_ADMIN_LABELS.statTotal} value={total} />
-        <StatCard
-          label={ACTIVITIES_ADMIN_LABELS.statLive}
-          value={published}
-          trend={published > 0 ? 'good' : undefined}
-        />
-        <StatCard label={ACTIVITIES_ADMIN_LABELS.statDrafts} value={drafts} />
-        <StatCard label={ACTIVITIES_ADMIN_LABELS.statHighlighted} value={highlighted} />
-      </StatStrip>
+      {total > 0 ? (
+        <StatStrip>
+          <StatCard label={ACTIVITIES_ADMIN_LABELS.statTotal} value={total} />
+          <StatCard
+            label={ACTIVITIES_ADMIN_LABELS.statLive}
+            value={published}
+            trend={published > 0 ? 'good' : undefined}
+          />
+          <StatCard label={ACTIVITIES_ADMIN_LABELS.statDrafts} value={drafts} />
+          <StatCard label={ACTIVITIES_ADMIN_LABELS.statHighlighted} value={highlighted} />
+        </StatStrip>
+      ) : null}
 
-      <FilterBar
-        labels={STAFF_FILTER_LABELS}
-        result={`${STAFF_FILTER_LABELS.results}: ${activities.length}`}
-        view={listkitFilterBar({
-          path: '/activities',
-          params,
-          spec: LIST_SPEC,
-          query: listQuery,
-          facets: [
-            {
-              key: 'status',
-              label: 'Status',
-              anyLabel: ACTIVITIES_ADMIN_LABELS.all,
-              options: Object.entries(ACTIVITY_STATUS_LABELS).map(([value, label]) => ({
-                value,
-                label,
-              })),
-            },
-          ],
-        })}
-      />
+      {total > 0 ? (
+        <FilterBar
+          labels={STAFF_FILTER_LABELS}
+          result={`${STAFF_FILTER_LABELS.results}: ${activities.length}`}
+          view={listkitFilterBar({
+            path: '/activities',
+            params,
+            spec: LIST_SPEC,
+            query: listQuery,
+            facets: [
+              {
+                key: 'status',
+                label: 'Status',
+                anyLabel: ACTIVITIES_ADMIN_LABELS.all,
+                options: Object.entries(ACTIVITY_STATUS_LABELS).map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              },
+            ],
+          })}
+        />
+      ) : null}
 
       {activities.length === 0 ? (
         <EmptyState
-          title={ACTIVITIES_ADMIN_LABELS.emptyTitle}
+          title={
+            total > 0 ? STAFF_FILTER_LABELS.results + ': 0' : ACTIVITIES_ADMIN_LABELS.emptyTitle
+          }
           action={
             canWrite ? (
               <ButtonLink href="/activities/new" variant="outline">
@@ -123,56 +128,40 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
           }
         />
       ) : (
-        <ListShell>
-          <div className="divide-y divide-ui-border">
-            {activities.map((activity) => {
-              const Icon = ACTIVITY_CATEGORY_ICONS[activity.category]
-              return (
-                <div key={activity.id} className="px-4 py-4">
-                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Icon className="h-4 w-4 text-action" />
-                        <Link
-                          href={`/activities/${activity.id}/edit`}
-                          className="font-semibold text-ui-text hover:text-action"
-                        >
-                          {activity.title}
-                        </Link>
-                        <span className={`badge ${ACTIVITY_STATUS_BADGES[activity.status]}`}>
-                          {ACTIVITY_STATUS_LABELS[activity.status]}
-                        </span>
-                        {activity.highlight ? (
-                          <span className="badge badge-info">
-                            {ACTIVITIES_ADMIN_LABELS.portalBadge}
-                          </span>
-                        ) : null}
-                        {/* S4: a client found it; publishing it is the approval. */}
-                        {activity.suggestedByResidentId && activity.status === 'DRAFT' ? (
-                          <span className="badge badge-pending">Vorschlag einer Klient*in</span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-sm text-ui-muted">
-                        {activity.description}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-xs text-ui-muted">
-                        <span>{ACTIVITY_CATEGORY_LABELS[activity.category]}</span>
-                        <span className={`badge ${ACTIVITY_COST_BADGES[activity.cost]}`}>
-                          {ACTIVITY_COST_LABELS[activity.cost]}
-                        </span>
-                        {activity.location ? <span>{activity.location}</span> : null}
-                        {activity.schedule ? <span>{activity.schedule}</span> : null}
-                      </div>
-                    </div>
-                    <ButtonLink href={`/activities/${activity.id}/edit`} variant="outline">
-                      {ACTIVITIES_ADMIN_LABELS.edit}
-                    </ButtonLink>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </ListShell>
+        <div className="sheet">
+          {activities.map((activity) => {
+            const Icon = ACTIVITY_CATEGORY_ICONS[activity.category]
+            // S4: a client found it; publishing it is the approval.
+            const suggested = activity.suggestedByResidentId && activity.status === 'DRAFT'
+            return (
+              <SheetLink
+                key={activity.id}
+                href={`/activities/${activity.id}/edit`}
+                leading={<Icon className="h-5 w-5 shrink-0 text-action" aria-hidden="true" />}
+                title={activity.title}
+                detail={[
+                  ACTIVITY_CATEGORY_LABELS[activity.category],
+                  ACTIVITY_COST_LABELS[activity.cost],
+                  activity.location,
+                  activity.schedule,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                trailing={
+                  suggested ? (
+                    <span className="badge badge-pending">Vorschlag einer Klient*in</span>
+                  ) : activity.status !== 'PUBLISHED' ? (
+                    <span className={`badge ${ACTIVITY_STATUS_BADGES[activity.status]}`}>
+                      {ACTIVITY_STATUS_LABELS[activity.status]}
+                    </span>
+                  ) : activity.highlight ? (
+                    <span className="badge badge-info">{ACTIVITIES_ADMIN_LABELS.portalBadge}</span>
+                  ) : undefined
+                }
+              />
+            )
+          })}
+        </div>
       )}
     </PageShell>
   )

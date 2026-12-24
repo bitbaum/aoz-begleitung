@@ -17,9 +17,11 @@ interface Props {
   spots: SpotWithPlacements[]
   resident: Resident
   match: MatchResult
+  /** The best unit offers the filled button; the others stay quiet. */
+  primary?: boolean
 }
 
-export function SpotSelection({ spots, resident, match }: Props) {
+export function SpotSelection({ spots, resident, match, primary }: Props) {
   const eligibleTypes = getEligibleSpotTypes(
     resident.hasMedicalDocumentation,
     resident.medicalDocType,
@@ -47,7 +49,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
   }
 
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="divide-y divide-ui-border">
       <legend className="text-xs font-medium text-ui-muted ">{MATCHING_LABELS.selectSpot}</legend>
 
       {eligibleSpots.length === 0 && (
@@ -57,7 +59,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
         </p>
       )}
 
-      {eligibleSpots.map((spot) => {
+      {eligibleSpots.map((spot, index) => {
         const hasBlockingConflicts =
           match.apartmentFit?.conflicts.some((c: ApartmentConflict) => c.severity === 'BLOCKING') ||
           false
@@ -65,13 +67,13 @@ export function SpotSelection({ spots, resident, match }: Props) {
         const spotName = spot.label || spot.code
 
         return (
-          <form key={spot.id} action={placeResident} className="flex gap-2">
+          <form key={spot.id} action={placeResident} className="flex items-center gap-3 py-2">
             <input type="hidden" name="residentId" value={resident.id} />
             <input type="hidden" name="housingUnitId" value={match.unit.id} />
             <input type="hidden" name="spotId" value={spot.id} />
             <input type="hidden" name="apartmentFitScore" value={fitScore} />
             <input type="hidden" name="hasBlockingConflicts" value={String(hasBlockingConflicts)} />
-            <div className="flex-1 flex items-center gap-2 p-2 border border-score-excellent/20 rounded-lg bg-score-excellent/8">
+            <div className="flex min-w-0 flex-1 items-center gap-3 text-ui-muted">
               <span aria-hidden="true">
                 <Glyph
                   name={SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]}
@@ -87,7 +89,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
             </div>
             <button
               type="submit"
-              className={`btn-primary text-sm px-3 ${
+              className={`${primary && index === 0 ? 'btn-primary' : 'btn-outline'} ${
                 hasBlockingConflicts ? 'opacity-50 cursor-not-allowed bg-ui-muted' : ''
               }`}
               disabled={hasBlockingConflicts}
@@ -113,7 +115,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
             {MATCHING_LABELS.moreUnsuitableSpots(ineligibleSpots.length)}
           </summary>
           <div className="mt-2 space-y-1 pl-2">
-            {ineligibleSpots.map((spot) => (
+            {ineligibleSpots.map((spot, index) => (
               <div key={spot.id} className="flex items-center gap-2 opacity-50">
                 <span aria-hidden="true">
                   <Glyph

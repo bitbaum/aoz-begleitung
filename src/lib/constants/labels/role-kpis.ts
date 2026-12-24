@@ -18,6 +18,7 @@ export const ROLE_KPI_LABELS = {
    */
   denominator: (n: number) => (n === 1 ? 'von 1 Person' : `von ${n} Personen`),
 
+  explain: 'Was heisst das?',
   basis: 'Grundlage:',
 
   laggingTitle: 'Wirkungsziele Integrationsagenda Schweiz',

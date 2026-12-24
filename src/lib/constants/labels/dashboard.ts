@@ -300,13 +300,13 @@ export const MISSION_KPI_LABELS = {
   mediationHoursPerWeek: 'Mediationsstunden / Woche',
   mediationMonthlyChart: 'Mediationszeit pro Monat',
   hoursUnit: 'Std.',
-  sectionTitle: 'Missions-KPIs',
+  sectionTitle: 'Wohnen im Pilot',
   sectionDesc: (months: number) =>
-    `Letzte ${months} Monate — Ziel: weniger Konflikte, schnellere Platzierung`,
+    `Letzte ${months} Monate. Ziel: weniger Konflikte, schnellere Platzierung.`,
   trendImproving: 'Verbesserung',
   trendStable: 'Stabil',
   trendWorsening: 'Verschlechterung',
-  nudgeToLog: '→ Zeit in Vorfällen eintragen',
+  nudgeToLog: 'Zeit in Vorfällen eintragen',
 } as const
 
 export const MAINTENANCE_CARD_LABELS = {
@@ -316,22 +316,24 @@ export const MAINTENANCE_CARD_LABELS = {
   oldestTicket: (days: number) => `Ältestes Ticket: ${days} Tage`,
   urgentCount: (count: number) => `${count} dringend`,
   allDone: 'Alles erledigt',
-  viewAll: 'Alle Tickets →',
+  viewAll: 'Alle Tickets',
 } as const
 
 export const SYSTEM_HEALTH_LABELS = {
   title: 'Systemstatus',
   conflictsThirtyDays: 'Konflikte (30 Tage)',
-  worstUnit: (code: string, count: number) => `${code}: ${count} Konflikte →`,
+  worstUnit: (code: string, count: number) => `${code}: ${count} Konflikte`,
   noHotspots: 'Keine Brennpunkte',
   bedsFree: 'Plätze frei',
   ofTotal: (total: number) => `von ${total} total`,
   maintenanceOpen: 'Wartung offen',
-  oldest: (days: number) => `Älteste: ${days} Tage →`,
+  oldest: (days: number) => `Älteste: ${days} Tage`,
   allDone: 'Alles erledigt',
 } as const
 
 export const ALGORITHM_ACCURACY_LABELS = {
+  recentPlacementsTitle: 'Neueste Platzierungen (90 Tage)',
+  recentPlacementsEmpty: 'Keine neuen Platzierungen',
   sectionTitle: 'Algorithmus-Genauigkeit',
   empty: 'Noch keine beendeten Platzierungen mit Kompatibilitätsbewertung vorhanden.',
   subtitle: (count: number) =>
@@ -375,17 +377,9 @@ export const ALGORITHM_ACCURACY_LABELS = {
   conflictCardNoneNew: 'Keine neuen',
   conflictCardNewCount: (count: number) => `${count} neue`,
   conflictCardAllClear: 'Keine aktiven Konflikte',
-  conflictCardViewAll: 'Alle Vorfälle →',
+  conflictCardViewAll: 'Alle Vorfälle',
   // RecentPlacementsTable
   checkInOverdueBadge: 'Check-in überfällig',
-  checkInPendingBadge: 'Check-in ausstehend',
-  tableOverdue: 'Überfällig',
-  tablePending: 'Ausstehend',
-  tableColDate: 'Datum',
-  tableColResident: 'Klient*in',
-  tableColUnit: 'Unterkunft',
-  tableColLastCheckIn: 'Letzter Check-in',
-  tableColStatus: 'Status',
   // ConflictAnalysisSection
   conflictCausesTitle: 'Konfliktursachen',
   conflictCausesEmpty: 'Noch keine detaillierten Konfliktdaten erfasst.',
@@ -396,5 +390,5 @@ export const ALGORITHM_ACCURACY_LABELS = {
   unpredictableLabel: 'Nicht vorhersehbar',
   predictabilityRateSuffix: 'der Konflikte waren laut Fallarbeitern vorhersehbar.',
   lowScoreWarningPrefix: 'Konflikte hatten einen Kompatibilitäts-Score unter 60% bei Platzierung.',
-  lowScoreHint: '→ Erwägen Sie höhere Schwellenwerte für Platzierungen',
+  lowScoreHint: 'Erwägen Sie höhere Schwellenwerte für Platzierungen',
 } as const

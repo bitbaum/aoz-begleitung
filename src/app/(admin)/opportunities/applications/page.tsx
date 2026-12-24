@@ -110,6 +110,7 @@ function ReviewRow({
           applicationId={row.id}
           stage={row.stage}
           listingStatus={row.opportunity.status}
+          quiet={awaiting}
         />
       ) : null}
     </li>

@@ -4,8 +4,8 @@
  */
 
 export const MATCHING_LABELS = {
-  topRecommendation: 'Top Empfehlung',
-  topRank: (rank: number) => `Top ${rank}`,
+  topRecommendation: 'Empfehlung',
+  details: 'Wohnung und Begründung',
   empty: 'Leer',
   history: 'Verlauf:',
   conflictFree: 'konfliktfrei)',
@@ -58,7 +58,7 @@ export const MATCHING_LABELS = {
   createNewResident: 'Neue*n Klient*in erfassen',
   // Resident selector
   unplacedResidents: 'Unplatzierte Klient*innen',
-  searchPlaceholder: 'Klient*innen suchen (Code, Sprache)',
+  searchPlaceholder: 'Name oder Sprache',
   search: 'Suchen',
   noResidentsFound: 'Keine Klient*innen für diese Suche gefunden',
   selected: 'Ausgewählt',
@@ -72,20 +72,18 @@ export const MATCHING_LABELS = {
   step2SelectUnit: (name: string) => `Schritt 2 von 2: Wählen Sie eine Unterkunft für ${name}`,
   findOptimalPlacement: 'Finden Sie die optimale Platzierung für Klient*innen',
   whoFitsIn: (code: string) => `Wer passt in ${code}?`,
-  profileCaptured: 'Profil erfasst',
   findUnit: 'Unterkunft finden',
-  residentCreated: (code: string) => `Klient*in ${code} erfolgreich erstellt`,
-  newResidentBannerDesc:
-    'Wählen Sie jetzt eine passende Unterkunft. Die Unterkünfte sind nach Kompatibilität sortiert - oben die besten Matches.',
-  selectResidentForMatches: 'Wählen Sie eine*n Klient*in aus, um Matches zu sehen',
-  orSelectUnit: 'oder wählen Sie eine Unterkunft, um zu sehen wer dort passt:',
+  residentCreated: (code: string) => `${code} ist erfasst.`,
+  newResidentBannerDesc: 'Wählen Sie jetzt eine Unterkunft. Oben steht, was am besten passt.',
+  orSelectUnit:
+    'Wählen Sie eine Unterkunft und sehen Sie, wer dort passt. Oder beginnen Sie mit einer Person.',
+  wheelchair: 'rollstuhlgängig',
   freeBeds: (free: number, total: number) => `${free} von ${total} frei`,
   // Available units panel
   availableUnitsTitle: (count: number) => `Verfügbare Unterkünfte (${count})`,
   // What-if analysis banner (placed resident selected)
-  whatIfTitle: (code: string) => `Was-wäre-wenn-Analyse für ${code}`,
   whatIfCurrentPlacement: (code: string) => `Aktuell platziert in ${code}.`,
-  whatIfDesc: 'Diese Ansicht zeigt Kompatibilität mit anderen Unterkünften.',
+  whatIfDesc: 'Hier sehen Sie, wie andere Unterkünfte passen würden.',
 } as const
 
 export const ALGORITHM_OVERVIEW_LABELS = {
@@ -99,13 +97,10 @@ export const ALGORITHM_OVERVIEW_LABELS = {
   tabCollection: 'Datenerfassung',
   tabTechnical: 'Technik',
   headToHeadAvg: 'Durchschnitt',
-  heroSubtitle: 'Evidenzbasiertes Matching',
   heroTitle: 'Kompatibilitäts-Algorithmus',
   heroDesc: (factors: number, dimensions: number) =>
-    `Basierend auf wissenschaftlicher Forschung zu Wohnkonflikten analysiert unser System ${factors} Faktoren in ${dimensions} Dimensionen für harmonisches Zusammenleben.`,
-  sourcesLabel: (count: number) => `${count} Quellen`,
-  ethicsValue: 'Ethisch',
-  ethicsLabel: 'gestaltet',
+    `So entsteht die Zahl beim Matching: ${factors} Faktoren in ${dimensions} Dimensionen, gewichtet nach Forschung zu Wohnkonflikten. Entscheiden tun Sie.`,
+  sourcesLabel: 'Quellen',
   dimensionsIntro:
     'Alle Faktoren werden direkt aus der Algorithmus-Konfiguration generiert. Klicken Sie auf eine Dimension für Details.',
   factorsCount: (n: number) => `${n} Faktoren`,
@@ -120,7 +115,6 @@ export const ALGORITHM_OVERVIEW_LABELS = {
   scienceMethodP2:
     'Schweizer Forschung wird priorisiert, da sie den lokalen Kontext von Asylunterkünften am besten abbildet. Internationale Studien dienen zur Validierung und Ergänzung. Die Gewichtungen werden regelmässig überprüft, wenn neue Forschungsergebnisse vorliegen.',
   dimensionsSectionTitle: (count: number) => `Die ${count} Dimensionen`,
-  weightDistribution: 'Gewichtungsverteilung',
   scoreInterpTitle: 'Score-Interpretation',
   scoreInterpDesc: 'Der Kompatibilitäts-Score (0-100) zeigt, wie gut Klient*innen zusammenpassen.',
   lastUpdated: 'Letzte Aktualisierung: v2.0 – 10. Februar 2026',

@@ -235,7 +235,7 @@ export const PLACEMENT_LIST_LABELS = {
   day: 'Tag',
   days: 'Tage',
   checkInOverdue: 'Überfällig!',
-  checkInCapture: 'Erfassen →',
+  checkInCapture: 'Erfassen',
   checkInSaved: 'Gespeichert',
   checkInUpdate: 'Check-in aktualisieren',
   checkInNone: 'Noch kein Check-in',
@@ -330,7 +330,7 @@ export const BED_GRID_LABELS = {
   noSpots: 'Keine Plätze definiert',
   age: 'Alter',
   languages: 'Sprachen',
-  showProfile: 'Profil anzeigen →',
+  showProfile: 'Profil anzeigen',
   freeSuffix: 'frei',
   ariaOccupied: (spot: string, resident: string) => `Platz ${spot}: belegt von ${resident}`,
   ariaAvailable: (spot: string) => `Platz ${spot}: verfügbar`,
@@ -541,7 +541,7 @@ export const QUICK_CHECKIN_LABELS = {
   roommateScaleHint: '1 = Sehr schlecht, 5 = Sehr gut',
   concernsLabel: 'Anliegen / Beobachtungen',
   concernsPlaceholder: 'Gibt es Probleme, Auffälligkeiten oder besondere Situationen?',
-  fullFormLink: 'Detaillierter Check-in →',
+  fullFormLink: 'Detaillierter Check-in',
   saveBtn: 'Speichern',
   successSaved: 'Check-in gespeichert',
   toastSuccess: 'Check-in erfolgreich gespeichert',
@@ -551,7 +551,7 @@ export const QUICK_CHECKIN_LABELS = {
     'Bitte bewerten Sie die Mitbewohner-Beziehung oder beschreiben Sie Ihre Anliegen',
   statsLine: (week: number, count: number) =>
     `Woche ${week} · ${count} Check-in${count !== 1 ? 's' : ''} bisher`,
-  detailedLink: 'Detaillierter Check-in →',
+  detailedLink: 'Detaillierter Check-in',
 } as const
 
 export const HOUSING_NEW_LABELS = {
@@ -561,14 +561,14 @@ export const HOUSING_NEW_LABELS = {
     'Schritt 1 von 2: Grunddaten erfassen. Im nächsten Schritt fügen Sie Zimmer und Betten hinzu.',
   step1Label: 'Grunddaten',
   step2Label: 'Zimmer & Betten',
-  submit: 'Weiter zu Zimmer & Betten →',
+  submit: 'Weiter zu Zimmer & Betten',
 } as const
 
 export const HOUSING_SPOTS_LABELS = {
   backLink: 'Zurück zur Unterkunft',
   titleNew: 'Zimmer & Betten einrichten',
   titleManage: 'Plätze verwalten',
-  doneBtn: 'Fertig →',
+  doneBtn: 'Fertig',
   welcomeTitle: 'Schritt 2 von 2: Zimmer und Betten einrichten',
   welcomeDescPre: 'Sie haben das Gebäude ',
   welcomeDescPost: ' erstellt. Jetzt fügen Sie die Zimmer und Betten hinzu.',
@@ -697,19 +697,15 @@ export const CHECKIN_FORM_LABELS = {
 } as const
 
 export const MATCH_RESULTS_LABELS = {
-  heading: (code: string) => `Matches für ${code}`,
+  heading: (name: string) => `Passende Unterkünfte für ${name}`,
+  modeLabel: 'Ansicht',
   modeStandard: 'Ausführlich',
-  modeFast: 'Kurzliste',
+  modeFast: 'Top 5',
   cancel: 'Abbrechen',
-  quickActionDesc: (code: string, score: number) =>
-    `Schnellaktion: Bestes Match ist ${code} (${score}%). Top-Empfehlungen sind unten hervorgehoben.`,
-  quickActionBtn: 'Bestes Match platzieren',
-  fastModeTitle: 'Kurzliste · Top 5',
-  fastModeSubtitle: 'Die fünf besten Unterkünfte auf einen Blick',
   fitInfo: (score: number, current: number, total: number) =>
-    `Fit: ${score}% · Belegung: ${current}/${total}`,
-  topMatchesTitle: 'Top Empfehlungen',
-  topMatchesSubtitle: 'Schnellste sichere Auswahl',
+    `${score}% passend · ${current} von ${total} Betten belegt`,
+  emptyUnit: (beds: number) => `Leer · ${beds} ${beds === 1 ? 'Bett' : 'Betten'}`,
+  topMatchesTitle: 'Am besten passend',
   otherMatchesTitle: 'Weitere Optionen',
 } as const
 
@@ -734,7 +730,7 @@ export const RESIDENT_NEW_LABELS = {
   step1Subtitle: 'Schritt 1 von 2: Profil erfassen. Danach finden wir passende Unterkünfte.',
   step1Label: 'Profil erfassen',
   step2Label: 'Unterkunft finden',
-  submit: 'Weiter zum Matching →',
+  submit: 'Weiter zum Matching',
   cancel: 'Abbrechen',
 } as const
 

@@ -7,7 +7,8 @@
  * ever written. Before a top-level row is upserted by its code, the existing
  * row with that code must itself be simulated — otherwise the run aborts
  * before writing anything (`assertNoRealCollisions`). Children use
- * deterministic ids and `onConflictDoNothing`, so a re-run changes nothing.
+ * deterministic ids and `onConflictDoNothing`, so a re-run changes nothing
+ * except check-in dates, which stay relative to today.
  */
 import { and, eq, inArray } from 'drizzle-orm'
 import {
@@ -30,6 +31,7 @@ import {
   taskCompletion,
   user,
 } from '@/lib/db'
+import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 import type { StaffRole } from '@/lib/auth/role-policy'
 import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
 import {
@@ -546,15 +548,29 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
     }
   }
 
-  // Satisfaction check-ins: one or two per placement, the last few months.
+  // Satisfaction check-ins: a team that mostly keeps up. About one person in
+  // twelve is a few days late, so «überfällig» marks a case, not everybody.
+  const supportLevels = new Map(
+    (
+      await db
+        .select({ id: resident.id, supportLevel: resident.supportLevel })
+        .from(resident)
+        .where(eq(resident.isSimulated, true))
+    ).map((row) => [row.id, row.supportLevel]),
+  )
   for (const [residentId, placementId] of ctx.placementByResident) {
-    for (let n = 1; n <= rng.int(1, 2); n++) {
+    const interval = getCheckInInterval(supportLevels.get(residentId))
+    const latest = rng.chance(1 / 12)
+      ? interval + rng.int(2, 9)
+      : rng.int(1, Math.max(1, interval - 2))
+    for (const n of [1, 2]) {
+      const createdAt = daysFrom(now, -(n === 1 ? latest : latest + interval))
       await db
         .insert(satisfactionCheckIn)
         .values({
           id: simId('chk', residentId, n),
           placementId,
-          createdAt: daysFrom(now, -rng.int(5, 120)),
+          createdAt,
           checkInType: 'REGULAR',
           overallSatisfaction: rng.int(2, 5),
           roommateRelations: rng.int(2, 5),
@@ -562,7 +578,8 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
           safetyFeeling: rng.int(3, 5),
           collectedByUserId: betreuung,
         })
-        .onConflictDoNothing()
+        // The world is relative to today, so a later seed moves it along.
+        .onConflictDoUpdate({ target: satisfactionCheckIn.id, set: { createdAt } })
     }
   }
   ctx.log('core: chores, events, learning and check-ins written')

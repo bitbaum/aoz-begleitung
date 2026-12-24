@@ -60,14 +60,14 @@ export function WaitingApplications({
             key={row.applicationId}
             className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-64">
               <Link
                 href={`/residents/${row.residentId}`}
                 className="tap-target font-medium text-ui-text hover:text-action"
               >
                 {row.name}
               </Link>
-              <p className="text-sm text-ui-muted truncate">
+              <p className="text-sm text-ui-muted">
                 {L.applicationInterest(row.opportunityTitle)} ·{' '}
                 {L.applicationSince(calendarDaysSince(row.since))}
               </p>

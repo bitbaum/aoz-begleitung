@@ -18,7 +18,7 @@ export function AlgorithmAccuracySection({ report }: Props) {
         <h2 className="text-lg font-semibold text-ui-text mb-2">
           {ALGORITHM_ACCURACY_LABELS.sectionTitle}
         </h2>
-        <p className="text-ui-muted text-center py-8">{ALGORITHM_ACCURACY_LABELS.empty}</p>
+        <p className="text-ui-muted">{ALGORITHM_ACCURACY_LABELS.empty}</p>
       </div>
     )
   }
@@ -37,19 +37,19 @@ export function AlgorithmAccuracySection({ report }: Props) {
       {/* Score comparison headline */}
       {report.avgScoreConflictEnds !== null && report.avgScoreSuccessfulEnds !== null && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          <div className="rounded-lg bg-status-error/8 border border-status-error/20 p-4 text-center">
-            <p className="text-sm text-status-error mb-1">
+          <div className="tile p-4 text-center">
+            <p className="text-sm text-ui-muted mb-1">
               {ALGORITHM_ACCURACY_LABELS.avgScoreConflict}
             </p>
-            <p className="text-3xl font-bold text-status-error-text">
+            <p className="text-3xl font-semibold tabular-nums text-ui-text">
               {report.avgScoreConflictEnds}
             </p>
           </div>
-          <div className="rounded-lg bg-status-success/10 border border-status-success/25 p-4 text-center">
-            <p className="text-sm text-status-success mb-1">
+          <div className="tile p-4 text-center">
+            <p className="text-sm text-ui-muted mb-1">
               {ALGORITHM_ACCURACY_LABELS.avgScoreSuccess}
             </p>
-            <p className="text-3xl font-bold text-status-success-text">
+            <p className="text-3xl font-semibold tabular-nums text-ui-text">
               {report.avgScoreSuccessfulEnds}
             </p>
           </div>
@@ -179,23 +179,23 @@ export function AlgorithmAccuracySection({ report }: Props) {
             {ALGORITHM_ACCURACY_LABELS.predictionTitle}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-lg bg-ui-subtle p-3 text-center">
+            <div className="tile p-3 text-center">
               <p className="text-sm text-ui-muted">
                 {ALGORITHM_ACCURACY_LABELS.predictableConflicts}
               </p>
-              <p className="text-2xl font-bold text-ui-text">
+              <p className="text-2xl font-semibold tabular-nums text-ui-text">
                 {report.predictionAccuracy.predictableConflicts}
               </p>
             </div>
-            <div className="rounded-lg bg-ui-subtle p-3 text-center">
+            <div className="tile p-3 text-center">
               <p className="text-sm text-ui-muted">{ALGORITHM_ACCURACY_LABELS.unpredictable}</p>
-              <p className="text-2xl font-bold text-ui-text">
+              <p className="text-2xl font-semibold tabular-nums text-ui-text">
                 {report.predictionAccuracy.unpredictableConflicts}
               </p>
             </div>
-            <div className="rounded-lg bg-ui-subtle p-3 text-center">
+            <div className="tile p-3 text-center">
               <p className="text-sm text-ui-muted">{ALGORITHM_ACCURACY_LABELS.notRated}</p>
-              <p className="text-2xl font-bold text-ui-text">
+              <p className="text-2xl font-semibold tabular-nums text-ui-text">
                 {report.predictionAccuracy.unmarked}
               </p>
             </div>

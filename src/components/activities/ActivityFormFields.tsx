@@ -1,4 +1,5 @@
 import { DateInput } from '@/components/ui/DateInput'
+import { FoldSection } from '@/components/ui/FoldSection'
 import { TextBox } from '@/components/ui/TextBox'
 import {
   ACTIVITY_CATEGORY_LABELS,
@@ -17,13 +18,17 @@ function dateInputValue(value?: Date | null) {
   return value ? value.toISOString().slice(0, 10) : ''
 }
 
+/**
+ * What an offer needs to be useful comes first; everything that can wait is
+ * folded, and stays in the form while it is.
+ */
 export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {activity ? <input type="hidden" name="id" value={activity.id} /> : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className="space-y-1.5 md:col-span-2">
+      <div className="card space-y-4">
+        <label className="block space-y-1.5">
           <span className="text-sm font-medium text-ui-text">Titel</span>
           <input
             name="title"
@@ -33,46 +38,164 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
             className="input"
           />
         </label>
-
         <TextBox
-          className="md:col-span-2"
           label="Beschreibung"
           name="description"
           defaultValue={activity?.description}
           required
           maxLength={2000}
-          rows={5}
+          rows={4}
         />
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Kategorie</span>
-          <select
-            name="category"
-            defaultValue={activity?.category ?? 'COMMUNITY'}
-            className="input"
-          >
-            {Object.entries(ACTIVITY_CATEGORY_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Kosten</span>
-          <select name="cost" defaultValue={activity?.cost ?? 'FREE'} className="input">
-            {Object.entries(ACTIVITY_COST_LABELS)
-              // REDUCED predates the Freizeit costs: kept for rows that have it.
-              .filter(([value]) => value !== 'REDUCED' || activity?.cost === 'REDUCED')
-              .map(([value, label]) => (
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">Kategorie</span>
+            <select
+              name="category"
+              defaultValue={activity?.category ?? 'COMMUNITY'}
+              className="input"
+            >
+              {Object.entries(ACTIVITY_CATEGORY_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-          </select>
-        </label>
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">Kosten</span>
+            <select name="cost" defaultValue={activity?.cost ?? 'FREE'} className="input">
+              {Object.entries(ACTIVITY_COST_LABELS)
+                // REDUCED predates the Freizeit costs: kept for rows that have it.
+                .filter(([value]) => value !== 'REDUCED' || activity?.cost === 'REDUCED')
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">Ort</span>
+            <input
+              name="location"
+              maxLength={300}
+              defaultValue={activity?.location ?? ''}
+              className="input"
+            />
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">Zeitplan</span>
+            <input
+              name="schedule"
+              maxLength={300}
+              placeholder="z. B. jeden Dienstag, 18 Uhr"
+              defaultValue={activity?.schedule ?? ''}
+              className="input"
+            />
+          </label>
+        </div>
+      </div>
 
+      <FoldSection title="Zeitraum und Kontakt" className="grid gap-4 md:grid-cols-2">
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Startdatum</span>
+          <DateInput
+            name="startsAt"
+            type="date"
+            defaultValue={dateInputValue(activity?.startsAt)}
+            className="input"
+          />
+        </label>
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Enddatum</span>
+          <DateInput
+            name="endsAt"
+            type="date"
+            defaultValue={dateInputValue(activity?.endsAt)}
+            className="input"
+          />
+        </label>
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Gemeinde / Quartier</span>
+          <input
+            name="town"
+            maxLength={80}
+            placeholder="z. B. Zürich Altstetten"
+            defaultValue={activity?.town ?? ''}
+            className="input"
+          />
+        </label>
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Webseite</span>
+          <input
+            name="website"
+            type="url"
+            maxLength={500}
+            defaultValue={activity?.website ?? ''}
+            className="input"
+          />
+        </label>
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Telefon</span>
+          <input
+            name="phone"
+            type="tel"
+            maxLength={80}
+            defaultValue={activity?.phone ?? ''}
+            className="input"
+          />
+        </label>
+        <label className="space-y-1.5">
+          <span className="text-sm font-medium text-ui-text">Kostenhinweis</span>
+          <input
+            name="costNote"
+            maxLength={300}
+            defaultValue={activity?.costNote ?? ''}
+            className="input"
+          />
+        </label>
+      </FoldSection>
+
+      <FoldSection title="Sprachen und Ermässigungen">
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-ui-text">Sprachen des Angebots</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            {COMMUNITY_LANGUAGES.map((code) => (
+              <label key={code} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="languages[]"
+                  value={code}
+                  defaultChecked={activity?.languages?.includes(code) ?? false}
+                  className="h-5 w-5 accent-action"
+                />
+                {COMMUNITY_LANGUAGE_ENDONYMS[code]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-ui-text">
+            Akzeptierte Ermässigungskarten
+          </legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            {DISCOUNT_CARDS.map((card) => (
+              <label key={card.id} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="discountCards[]"
+                  value={card.id}
+                  defaultChecked={activity?.discountCards?.includes(card.id) ?? false}
+                  className="h-5 w-5 accent-action"
+                />
+                {card.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </FoldSection>
+
+      <FoldSection title="Veröffentlichung" defaultOpen>
         <label className="space-y-1.5">
           <span className="text-sm font-medium text-ui-text">Status</span>
           <select name="status" defaultValue={activity?.status ?? 'DRAFT'} className="input">
@@ -83,136 +206,17 @@ export function ActivityFormFields({ activity }: ActivityFormFieldsProps) {
             ))}
           </select>
         </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Kostenhinweis</span>
+        <label className="flex min-h-[44px] items-center gap-3">
           <input
-            name="costNote"
-            defaultValue={activity?.costNote ?? ''}
-            maxLength={300}
-            className="input"
+            type="checkbox"
+            name="highlight"
+            value="true"
+            defaultChecked={activity?.highlight ?? false}
+            className="h-5 w-5 accent-action"
           />
+          <span className="text-sm text-ui-text">Im Portal hervorheben</span>
         </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Ort</span>
-          <input
-            name="location"
-            defaultValue={activity?.location ?? ''}
-            maxLength={300}
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Gemeinde / Quartier</span>
-          <input
-            name="town"
-            defaultValue={activity?.town ?? ''}
-            maxLength={80}
-            placeholder="z. B. Zürich Altstetten"
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Zeitplan</span>
-          <input
-            name="schedule"
-            defaultValue={activity?.schedule ?? ''}
-            maxLength={300}
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Webseite</span>
-          <input
-            name="website"
-            type="url"
-            defaultValue={activity?.website ?? ''}
-            maxLength={500}
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Telefon</span>
-          <input
-            name="phone"
-            defaultValue={activity?.phone ?? ''}
-            maxLength={80}
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Startdatum</span>
-          <DateInput
-            name="startsAt"
-            type="date"
-            defaultValue={dateInputValue(activity?.startsAt)}
-            className="input"
-          />
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="text-sm font-medium text-ui-text">Enddatum</span>
-          <DateInput
-            name="endsAt"
-            type="date"
-            defaultValue={dateInputValue(activity?.endsAt)}
-            className="input"
-          />
-        </label>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-ui-text">Sprachen des Angebots</legend>
-        <div className="flex flex-wrap gap-3">
-          {COMMUNITY_LANGUAGES.map((code) => (
-            <label key={code} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="languages[]"
-                value={code}
-                defaultChecked={activity?.languages?.includes(code) ?? false}
-                className="h-4 w-4 accent-action"
-              />
-              {COMMUNITY_LANGUAGE_ENDONYMS[code]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-ui-text">Akzeptierte Ermässigungskarten</legend>
-        <div className="flex flex-wrap gap-3">
-          {DISCOUNT_CARDS.map((card) => (
-            <label key={card.id} className="inline-flex min-h-[44px] items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="discountCards[]"
-                value={card.id}
-                defaultChecked={activity?.discountCards?.includes(card.id) ?? false}
-                className="h-4 w-4 accent-action"
-              />
-              {card.name}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <label className="flex items-center gap-3 tile px-3 py-3">
-        <input
-          type="checkbox"
-          name="highlight"
-          value="true"
-          defaultChecked={activity?.highlight ?? false}
-          className="h-4 w-4 accent-action"
-        />
-        <span className="text-sm text-ui-text">Im Portal hervorheben</span>
-      </label>
+      </FoldSection>
     </div>
   )
 }

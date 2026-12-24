@@ -49,7 +49,7 @@ export function ApartmentProfileSection({
   if (apartmentProfile.isEmpty) return null
 
   return (
-    <div className="mb-3 p-3 bg-action/8 border border-action/20 rounded-lg">
+    <div className="mb-3">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs font-semibold text-action">
           {MATCHING_LABELS.apartmentProfile} ({apartmentProfile.currentResidentCount}{' '}
@@ -116,7 +116,7 @@ export function ApartmentProfileSection({
         <summary className="cursor-pointer text-action hover:text-action-strong font-medium">
           <Glyph name="chart" /> {MATCHING_LABELS.scoreDerivation}
         </summary>
-        <div className="mt-2 p-2 bg-ui-surface border border-action/15 rounded text-ui-muted">
+        <div className="mt-2 rounded-md bg-ui-surface p-3 text-ui-muted">
           <p className="font-semibold mb-1">Fit Score: {apartmentFit.fitScore}%</p>
           <p className="text-ui-muted mb-2">{MATCHING_LABELS.basePenalty}</p>
 

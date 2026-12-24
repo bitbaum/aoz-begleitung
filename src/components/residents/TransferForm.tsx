@@ -72,7 +72,7 @@ export function TransferForm({
         href={`/transfer-requests/complete?placement=${placementId}`}
         className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
       >
-        {COMPLETE_TRANSFER_LABELS.fromPlacement} →
+        {COMPLETE_TRANSFER_LABELS.fromPlacement}
       </Link>
 
       {eligibleUnits.length === 0 && (

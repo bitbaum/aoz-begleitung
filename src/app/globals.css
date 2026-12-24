@@ -872,14 +872,18 @@
   --ck-down: rgb(var(--color-status-error));
 }
 
-/* Shared shell and date controls inherit AOZ's semantic theme in both modes. */
-.wk-input {
+/* Shared shell and date controls inherit the product's theme in both modes. On
+   the root, not on one class: chips and pickers read the same variables. */
+:root {
   --wk-bg: rgb(var(--color-ui-surface));
   --wk-fg: rgb(var(--color-ui-text));
   --wk-muted: rgb(var(--color-ui-muted));
   --wk-line: rgb(var(--color-ui-border));
   --wk-line-2: rgb(var(--color-ui-border-strong));
-  --wk-accent: rgb(var(--color-ui-text));
+  --wk-raised: rgb(var(--color-ui-subtle));
+  --wk-fg-2: rgb(var(--color-ui-muted));
+  --wk-accent: rgb(var(--color-action));
+  --wk-on-accent: rgb(var(--color-on-action));
   --wk-danger: rgb(var(--color-status-error-text));
   --wk-radius: var(--radius-md);
   --wk-font: var(--font-inter), sans-serif;

@@ -5,6 +5,7 @@
  * how well a new resident would fit with the apartment's collective personality.
  */
 
+import { LANGUAGE_LABELS, getLabel } from '@/lib/constants'
 import type {
   ResidentProfile,
   ApartmentProfile,
@@ -379,7 +380,9 @@ export function calculateApartmentFit(
       apartmentProfile.commonLanguages.includes(lang),
     )
     if (sharedLanguages.length > 0) {
-      strengths.push(`Gemeinsame Sprache: ${sharedLanguages.join(', ')}`)
+      strengths.push(
+        `Gemeinsame Sprache: ${sharedLanguages.map((code) => getLabel(LANGUAGE_LABELS, code)).join(', ')}`,
+      )
     } else {
       warnings.push('Keine gemeinsame Sprache mit Mehrheit')
     }
