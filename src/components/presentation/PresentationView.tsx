@@ -107,7 +107,7 @@ function Section({ section }: { section: PresentationSection }) {
   return (
     <section
       id={section.id}
-      className="mx-auto flex w-full max-w-5xl flex-col justify-center gap-8 px-5 py-14 sm:px-8 lg:min-h-screen lg:py-20 print:min-h-0 print:break-before-page"
+      className="slides mx-auto flex w-full max-w-5xl flex-col justify-center gap-8 px-5 py-14 sm:px-8 lg:min-h-screen lg:py-20 print:min-h-0 print:break-before-page"
     >
       <div className="max-w-3xl">
         <h2 className="text-balance text-3xl font-semibold leading-tight text-ui-text sm:text-4xl">
@@ -140,7 +140,7 @@ export function PresentationView({
   return (
     <article lang="de">
       {linkId && <CountOpening linkId={linkId} />}
-      <header className="mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col px-5 pb-14 pt-5 sm:px-8 lg:min-h-screen">
+      <header className="slides mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col px-5 pb-14 pt-5 sm:px-8 lg:min-h-screen">
         <div className="flex items-center justify-between gap-4 print:hidden">
           {backHref ? (
             <Link href={backHref} className="btn-ghost -ms-3">

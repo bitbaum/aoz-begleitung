@@ -86,7 +86,7 @@ export function ProductPreview({ locale }: { locale: LocaleId }) {
                 className="flex h-[3.4rem] flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-ui-surface px-1 text-center text-[0.5625rem] font-medium leading-tight text-ui-text"
               >
                 <Icon name={item.icon} className="h-4 w-4 shrink-0 text-action" />
-                <span className="max-w-full truncate">{t(item.labelKey)}</span>
+                <span className="line-clamp-2 max-w-full hyphens-auto break-words text-center leading-tight">{t(item.labelKey)}</span>
               </span>
             ))}
           </div>

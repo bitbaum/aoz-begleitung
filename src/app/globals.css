@@ -977,3 +977,12 @@
     --bb-gutter: 1.5rem;
   }
 }
+
+/* A presentation prints as slides; everything else stays upright. */
+@page slides {
+  size: A4 landscape;
+  margin: 0;
+}
+.slides {
+  page: slides;
+}
