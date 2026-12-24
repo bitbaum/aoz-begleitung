@@ -16,7 +16,10 @@ const JOB = 'Mithilfe in der Backstube'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 async function person(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    locale: 'de-CH', // the portal answers in the browser's language
+  })
   return context.newPage()
 }
 
