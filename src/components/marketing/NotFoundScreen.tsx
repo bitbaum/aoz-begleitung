@@ -26,7 +26,7 @@ export function NotFoundScreen() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 bg-brand-background"
+      className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 bg-ui-canvas"
       lang={LOCALES[locale].intlTag}
     >
       <div className="max-w-md w-full p-8 bg-ui-surface tile text-center">

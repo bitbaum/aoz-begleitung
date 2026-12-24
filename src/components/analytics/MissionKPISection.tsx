@@ -8,6 +8,7 @@
 import type { MissionKPIs } from '@/lib/analytics/mission-kpis'
 import type { SystemConfigData } from '@/lib/actions/config'
 import { MISSION_KPI_LABELS, PILOT_BASELINE_LABELS } from '@/lib/constants/labels'
+import { PILOT_TARGETS } from '@/lib/config/pilot-targets'
 import Link from 'next/link'
 
 interface Props {
@@ -62,12 +63,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
 
       {/* No-baseline nudge */}
       {!hasBaseline && (
-        <p className="mb-4 text-sm text-ui-muted">
-          {PILOT_BASELINE_LABELS.noBaselineHint}{' '}
-          <Link href="/settings" className="font-medium text-action underline">
-            Einstellungen
-          </Link>
-        </p>
+        <p className="mb-4 text-sm text-ui-muted">{PILOT_BASELINE_LABELS.noBaselineHint}</p>
       )}
 
       {/* KPI Grid */}
@@ -77,7 +73,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           value={kpis.avgIncidentsPerMonth}
           current={kpis.currentMonthIncidents}
           currentLabel={MISSION_KPI_LABELS.currentLabel}
-          targetPct={30}
+          targetPct={PILOT_TARGETS.incidents.reductionPct}
           unit=""
           baselineValue={baseline?.pilotBaselineIncidentsPerMonth ?? null}
         />
@@ -86,7 +82,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           value={kpis.avgRelocationsPerMonth}
           current={kpis.currentMonthRelocations}
           currentLabel={MISSION_KPI_LABELS.currentLabel}
-          targetPct={50}
+          targetPct={PILOT_TARGETS.relocations.reductionPct}
           unit=""
           baselineValue={baseline?.pilotBaselineRelocationsPerMonth ?? null}
         />
@@ -95,7 +91,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
           value={kpis.avgMediationHoursPerWeek}
           current={null}
           currentLabel=""
-          targetPct={40}
+          targetPct={PILOT_TARGETS.mediation.reductionPct}
           unit={MISSION_KPI_LABELS.hoursUnit}
           baselineValue={baseline?.pilotBaselineMediationHoursPerWeek ?? null}
           nudgeHref="/incidents"

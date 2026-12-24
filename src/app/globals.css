@@ -152,6 +152,24 @@
   --ease-calm: cubic-bezier(0.22, 0.8, 0.3, 1);
   --speed-calm: 240ms;
 
+  /* ── Back office (@bitbaum/adminkit) ──────────────────────────────────────
+     Its screens read these; mapped once, they follow every palette and theme. */
+  --adk-bg: rgb(var(--color-ui-surface));
+  --adk-raised: rgb(var(--color-ui-surface));
+  --adk-fg: rgb(var(--color-ui-text));
+  --adk-fg-2: rgb(var(--color-ui-muted));
+  --adk-fg-3: rgb(var(--color-ui-muted));
+  --adk-line: rgb(var(--color-ui-border));
+  --adk-line-strong: rgb(var(--color-ui-border-strong));
+  --adk-action: rgb(var(--color-action));
+  --adk-on-action: rgb(var(--color-on-action));
+  --adk-link: rgb(var(--color-action));
+  --adk-danger: rgb(var(--color-status-error-text));
+  --adk-focus: rgb(var(--color-focus));
+  --adk-radius: 0.75rem;
+  --adk-font: inherit;
+  --adk-measure: 100%;
+
   /* ── Shell ────────────────────────────────────────────────────────────── */
   --presenter-height: 3rem;
   --shell-top: 0px;

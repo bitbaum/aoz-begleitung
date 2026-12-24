@@ -1,0 +1,90 @@
+/*
+ * The back office in this product's look: white sheets on paper without
+ * outlines, sentence case, and the working colour for what is active. adminkit
+ * brings the structure; its colours are mapped in globals.css (--adk-*).
+ */
+/* In a layer, so the product's own spacing utilities win inside its screens. */
+@import '@bitbaum/adminkit/styles.css' layer(components);
+
+.adk-eyebrow,
+.adk-kicker,
+.adk-meta {
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.adk .adk-kicker {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--adk-fg);
+}
+.adk-head {
+  padding-block: 0 1rem;
+}
+.adk-title {
+  font-size: clamp(1.625rem, 5vw, 2rem);
+  font-weight: 600;
+}
+
+.adk-nav {
+  border-bottom: 0;
+  /* It runs to the edges of the screen on a phone. */
+  margin-inline: -1rem;
+  padding: 0.25rem 1rem;
+}
+.adk-nav-row {
+  gap: 0.25rem;
+}
+.adk-nav-link {
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--adk-fg-2);
+}
+.adk-nav-link:hover {
+  border-color: transparent;
+  color: var(--adk-fg);
+}
+.adk-nav-link[aria-current='page'] {
+  border-color: transparent;
+  background: rgb(var(--color-action-soft));
+  color: rgb(var(--color-action));
+}
+.adk-body {
+  padding-block: 1.5rem;
+}
+
+.adk-card,
+.adk-card-now {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--adk-raised);
+}
+.adk .adk-card > .adk-button {
+  margin-top: 0.75rem;
+}
+.adk-empty,
+.adk-tiles,
+[data-adk='numbers'] > .adk-block:not([data-adk-did]) {
+  border-radius: var(--radius-lg);
+  background: var(--adk-raised);
+  padding: 1.25rem;
+}
+[data-adk='numbers'] {
+  --ck-series-1: rgb(var(--color-action));
+}
+.adk-figure {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.adk .adk-rows {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--adk-raised);
+  padding-inline: 1.25rem;
+}
+@media (min-width: 40rem) {
+  [data-adk='overview'] .adk-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -3,6 +3,7 @@
  * Each function returns { subject, html } for use with sendEmail/notifyStaff.
  */
 
+import { escapeHtml } from './escape'
 import {
   INCIDENT_SEVERITY_LABELS,
   INCIDENT_CATEGORY_LABELS,
@@ -59,15 +60,6 @@ interface NewIncidentData {
 }
 
 // -- HTML escaping for user-controlled data --
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
 
 // -- Shared styles --
 

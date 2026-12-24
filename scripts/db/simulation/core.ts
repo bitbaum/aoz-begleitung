@@ -206,10 +206,15 @@ export async function writeFoundation(
     }
   }
 
-  for (const person of plan.residents) {
-    const placed = plan.placements.some((row) => row.residentId === person.id)
+  for (const [index, person] of plan.residents.entries()) {
+    const home = plan.placements.find((row) => row.residentId === person.id)
+    const placed = home !== undefined
+    // Known for a few days before moving in; whoever waits has waited up to
+    // three weeks. Otherwise everybody would have arrived when the seed ran.
+    const knownForDays = home ? home.daysAgo + 2 + (index % 5) : 2 + ((index * 3) % 20)
     const values = {
       id: person.id,
+      createdAt: daysFrom(now, -knownForDays),
       code: person.code,
       displayName: person.displayName,
       ageRange: person.ageRange,
@@ -396,6 +401,7 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
         reportedById: first,
         subjectId: second,
         date: reportedAt,
+        createdAt: reportedAt,
         category: 'INTERPERSONAL',
         type: conflict.type,
         severity: stage === 'FORMAL_MEASURE' ? 'HIGH' : rng.pick(['LOW', 'MEDIUM'] as const),

@@ -410,7 +410,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
         label={DASHBOARD_LABELS.statTeam}
         value={activeStaffCount}
         suffix={` ${DASHBOARD_LABELS.statTeamSuffix}`}
-        href="/settings"
+        href="/manage/people"
         // `attention` only when something is actually loose. A permanently
         // amber tile is one nobody reads.
         urgency={neverSignedInStaffCount > 0 ? 'attention' : 'neutral'}

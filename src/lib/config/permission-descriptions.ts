@@ -10,6 +10,7 @@
 
 import { BRAND } from '@/lib/config/brand'
 import {
+  OFFICE_PERMISSIONS,
   SYSTEM_ADMIN_PERMISSIONS,
   ROLE_PERMISSIONS,
   type StaffPermission,
@@ -57,6 +58,7 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'users:manage': 'Benutzer*innen und Einstellungen verwalten',
   'system:configure': 'Systemeinstellungen ändern',
   'import:write': 'Daten importieren',
+  'office:read': 'Die Verwaltung öffnen',
   'complaints:read': 'Beschwerden über die Organisation einsehen',
   'complaints:respond': 'Beschwerden über die Organisation beantworten',
   // ── S3 housing ops ──
@@ -88,7 +90,9 @@ export function rolesWithPermission(permission: string): string[] {
  * "whoever administers this instance" instead of naming a role nobody holds.
  */
 export function isSystemAdminPermission(permission: string): boolean {
-  return (SYSTEM_ADMIN_PERMISSIONS as readonly string[]).includes(permission)
+  return ([...SYSTEM_ADMIN_PERMISSIONS, ...OFFICE_PERMISSIONS] as readonly string[]).includes(
+    permission,
+  )
 }
 
 /** Type guard so a hand-typed query string cannot index the record blindly. */

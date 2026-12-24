@@ -14,6 +14,7 @@
  * itself from `templates.ts` and were already German.
  */
 
+import { escapeHtml } from './escape'
 import type { AuthMailExtra, AuthMailKind } from '@bitbaum/accountkit/auth/server'
 import { BRAND } from '@/lib/config/brand'
 import { EMAIL_COLORS } from './tokens'
@@ -27,15 +28,6 @@ export interface RenderedAuthMail {
 /** "123456" → "123 456": easier to read off one screen and type into another. */
 export function spacedCode(code: string): string {
   return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 }
 
 const FONT = 'font-family: Arial, sans-serif;'

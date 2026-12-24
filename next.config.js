@@ -23,6 +23,9 @@ const nextConfig = {
       // goes to the page that does say what this is. 308 — permanent, and the
       // method is kept.
       { source: '/preise', destination: '/willkommen', permanent: true },
+      // Both moved into the back office.
+      { source: '/settings', destination: '/manage/people', permanent: true },
+      { source: '/audit', destination: '/manage/records', permanent: true },
     ]
   },
   async headers() {

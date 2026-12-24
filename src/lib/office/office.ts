@@ -1,0 +1,81 @@
+import { defineBackOffice, type LabelOverrides } from '@bitbaum/adminkit'
+import { BRAND } from '@/lib/config/brand'
+import { STAFF_ROLE_COUNT } from './facts'
+
+/**
+ * The back office: its screens in order, and the words that differ from
+ * adminkit's catalogue (which says «du»; staff here are addressed as «Sie»).
+ *
+ * adminkit's «Geld» screen is left out: the product takes no payments, and an
+ * empty screen about money would only raise a question.
+ */
+export const OFFICE_BASE = '/manage'
+
+const defined = defineBackOffice({
+  product: BRAND.productName,
+  screens: [
+    { id: 'numbers', title: { de: 'Nutzung' }, lead: { de: 'Wer das Portal benutzt und wofür.' } },
+    {
+      id: 'impact',
+      title: { de: 'Wirkung' },
+      lead: { de: 'Ob sich etwas verbessert, gemessen an den Werten vor dem Start.' },
+    },
+    {
+      id: 'presentations',
+      title: { de: 'Präsentationen' },
+      lead: { de: 'Für jede Zielgruppe eine. Sie verschicken einen persönlichen Link.' },
+    },
+    {
+      id: 'product',
+      title: { de: 'Produkt' },
+      lead: { de: 'Name, Farben und Module dieser Installation.' },
+    },
+    {
+      id: 'records',
+      title: { de: 'Protokoll & Daten' },
+      lead: { de: 'Wer was geändert hat, und wie Daten herauskommen.' },
+    },
+  ],
+})
+
+const ORDER = [
+  'overview',
+  'inbox',
+  'people',
+  'numbers',
+  'impact',
+  'presentations',
+  'product',
+  'records',
+  'health',
+]
+
+/** A screen whose reason to exist is switched off by this operator is not there. */
+const isOn = (id: string) => id !== 'impact' || BRAND.features.pilotMeasurement
+
+export const OFFICE = {
+  ...defined,
+  screens: ORDER.filter(isOn).flatMap((id) => defined.screens.filter((s) => s.id === id)),
+}
+
+export const OFFICE_LABELS: LabelOverrides = {
+  eyebrow: 'Verwaltung',
+  screens: { people: 'Team', health: 'Technik' },
+  leads: {
+    overview: 'Was auf Sie wartet, und wie es läuft.',
+    inbox: 'Fragen und Beschwerden, die an die Leitung gehen.',
+    people: `Wer hier arbeitet und was die Person darf. Es gibt ${STAFF_ROLE_COUNT} Rollen.`,
+    health: 'Ob alles funktioniert.',
+  },
+  overview: {
+    prepared: 'Zu tun',
+    nothing: 'Nichts wartet auf Sie.',
+    sevenDays: 'Letzte 7 Tage',
+  },
+  inbox: {
+    none: 'Noch keine Anfrage.',
+    yourReply: 'Ihre Antwort',
+    sendFailed:
+      'Die Antwort konnte nicht gesendet werden. Unter «Technik» sehen Sie, ob E-Mail funktioniert.',
+  },
+}

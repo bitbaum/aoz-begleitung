@@ -390,7 +390,7 @@ export const PILOT_BASELINE_LABELS = {
   targetLabel: 'Ziel',
   progressLabel: 'Fortschritt',
   noBaselineHint:
-    'Keine Baseline konfiguriert. Gehen Sie zu Einstellungen, um Vorher-Werte einzutragen.',
+    'Die Werte von vor dem Start fehlen noch. Wer verwaltet, trägt sie unter «Wirkung» ein.',
 } as const
 
 export const SETTINGS_LABELS = {
