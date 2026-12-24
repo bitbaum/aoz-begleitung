@@ -41,25 +41,18 @@
 import { isWorkKind } from './opportunities'
 import { PROGRAMMES_NOT_FOR_N, readProgramme } from './programmes'
 
-/** The letters a reader can pick, plus the honest non-answer. */
-export const CLIENT_PERMIT_LETTERS = ['N', 'F', 'B', 'S', 'C', 'UNSURE'] as const
+/** The permit letters a rule of thumb exists for. */
+export const CLIENT_PERMIT_LETTERS = ['N', 'F', 'B', 'S', 'C'] as const
 export type ClientPermitLetter = (typeof CLIENT_PERMIT_LETTERS)[number]
-
-export function parsePermitLetter(value: unknown): ClientPermitLetter | null {
-  return typeof value === 'string' &&
-    (CLIENT_PERMIT_LETTERS as readonly string[]).includes(value.toUpperCase())
-    ? (value.toUpperCase() as ClientPermitLetter)
-    : null
-}
 
 /**
  * A client's OWN permit fact (ClientPermit.type) as a board letter, or null.
- * `OTHER` and `UNSPECIFIED` give no letter: they prefill nothing.
+ * `OTHER` and `UNSPECIFIED` give no letter.
  */
 export function permitLetterFromClientPermit(
   type: string | null | undefined,
 ): ClientPermitLetter | null {
-  return type === 'N' || type === 'F' || type === 'B' || type === 'S' || type === 'C' ? type : null
+  return CLIENT_PERMIT_LETTERS.find((letter) => letter === type) ?? null
 }
 
 /** Volunteering with N: permit needed, at most this many hours a week. */
@@ -131,7 +124,7 @@ export function eligibilityLabel(
   listing: EligibilityListing,
   letter: ClientPermitLetter | null,
 ): EligibilityLabelId {
-  if (letter === null || letter === 'UNSURE') {
+  if (letter === null) {
     // An occupation programme needs no permit for anyone — that much is true
     // whatever the letter, unless the programme itself is closed to some.
     if (listing.kind === 'OCCUPATION_PROGRAMME' && !closedToN(listing)) return 'NO_PERMIT'

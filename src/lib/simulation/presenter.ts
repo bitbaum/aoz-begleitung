@@ -35,6 +35,7 @@ const COUNTERPARTS: ReadonlyArray<readonly [staff: string, client: string]> = [
   ['/learning', '/portal/learning'],
   ['/housing', '/portal/apartment'],
   ['/tandems', '/portal/tandem'],
+  ['/freiwillig', '/portal/tandem'],
   ['/chores', '/portal/chores'],
   ['/events', '/portal/agenda'],
   ['/rules', '/portal/rules'],

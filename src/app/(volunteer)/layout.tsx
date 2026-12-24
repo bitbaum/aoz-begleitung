@@ -1,27 +1,81 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { UserMenu } from '@/components/layout/UserMenu'
+import { PresenterBar } from '@/components/simulation/PresenterBar'
+import { VolunteerRail, VolunteerTabBar } from '@/components/tandem/VolunteerNav'
 import { Logo } from '@/components/ui/Logo'
-import { SignOutButton } from '@/components/tandem/SignOutButton'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { getCurrentVolunteer } from '@/lib/auth'
+import type { NavItem } from '@/lib/config/navigation'
+import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
+import { ACCOUNT_SECURITY_LABELS, APP_LABELS } from '@/lib/constants/labels'
+import { presenterRoleOf } from '@/lib/simulation/presenter'
+import { memberUnreadByTandem, totalUnread, volunteerViewer } from '@/lib/tandem/messages'
+
+export const metadata: Metadata = {
+  title: { template: `%s | ${APP_LABELS.name}`, default: APP_LABELS.name },
+}
+
+const ACCOUNT_LINKS: NavItem[] = [
+  { href: '/freiwillig/konto', icon: 'settings', label: ACCOUNT_SECURITY_LABELS.title },
+]
 
 /**
  * The volunteer's own area (B15) — a third kind of account, neither staff nor
- * client. Deliberately NOT under (admin): no staff navigation, no dashboard,
- * no link into anything else. Only a TANDEM session gets past this layout.
+ * client. The same frame as the other two (top bar, rail, phone tabs, account
+ * menu, demo strip), holding only the volunteer's own three places: no link
+ * leads into the staff side. Only a TANDEM session gets past this layout.
  */
 export default async function VolunteerLayout({ children }: { children: React.ReactNode }) {
   const volunteer = await getCurrentVolunteer()
   if (!volunteer) redirect('/login')
+  const viewer = await volunteerViewer(volunteer.id)
+  const unread = viewer?.kind === 'VOLUNTEER' ? totalUnread(await memberUnreadByTandem(viewer)) : 0
+
+  const userMenu = (placement: 'topbar' | 'rail') => (
+    <UserMenu
+      user={{ name: volunteer.name, email: volunteer.email, role: volunteer.role }}
+      systemLinks={ACCOUNT_LINKS}
+      placement={placement}
+    />
+  )
+
   return (
-    <div className="min-h-screen bg-ui-canvas">
-      <header className="chrome-bar">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
-          <Logo href="/freiwillig" size="md" />
-          <SignOutButton label="Abmelden" />
+    <>
+      {volunteer.isSimulated && <PresenterBar side="staff" role={presenterRoleOf(volunteer)} />}
+      <a href="#volunteer-main" className="skip-link">
+        Zum Inhalt springen
+      </a>
+
+      <header className="shell-topbar">
+        <Logo href={TANDEM_VOLUNTEER_HOME} size="lg" />
+        <div className="flex items-center">
+          <ThemeToggle />
+          {userMenu('topbar')}
         </div>
       </header>
-      <main id="volunteer-main" className="mx-auto max-w-3xl px-4 py-8">
-        {children}
-      </main>
-    </div>
+
+      <div className="mx-auto flex w-full max-w-[80rem]">
+        <aside className="shell-rail">
+          <div className="mb-4 px-3">
+            <Logo href={TANDEM_VOLUNTEER_HOME} size="lg" />
+          </div>
+          <VolunteerRail unread={unread} />
+          <div className="mt-2 flex items-center gap-1">
+            {userMenu('rail')}
+            <ThemeToggle />
+          </div>
+        </aside>
+
+        <main
+          id="volunteer-main"
+          className="min-w-0 flex-1 px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10"
+        >
+          <div className="mx-auto max-w-3xl">{children}</div>
+        </main>
+      </div>
+
+      <VolunteerTabBar unread={unread} />
+    </>
   )
 }

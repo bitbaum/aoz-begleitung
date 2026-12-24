@@ -20,7 +20,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   newAction: '+ Einsatzplatz',
   createTitle: 'Einsatzplatz erfassen',
   createDescription:
-    'Neue Plätze bleiben Entwurf, bis sie veröffentlicht werden. Was der Platz voraussetzt, gehört zum Platz — nicht zur Person.',
+    'Inserat einfügen oder das Wichtigste eintragen. Veröffentlichte Plätze sehen alle sofort in ihrem Portal.',
   editTitle: 'Einsatzplatz bearbeiten',
   detailBack: 'Alle Einsatzplätze',
 
@@ -83,6 +83,11 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
 
   // Listing detail
   sectionDetails: 'Der Platz',
+  sectionEssentials: 'Das Wichtigste',
+  sectionWhen: 'Zeiten und Plätze',
+  sectionWhenHint: 'Tage, Beginn, Ende, Anzahl',
+  sectionRequirementsHint: 'Deutsch, Programm, Hinweis',
+  sectionContactHint: 'Wer Auskunft gibt',
   sectionRequirements: 'Voraussetzungen',
   sectionContact: 'Kontakt',
   sectionApplicants: 'Wer ist unterwegs',
@@ -91,10 +96,9 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   germanLevel: 'Deutschniveau',
   germanLevelAny: 'Kein Niveau vorausgesetzt',
   permitRequirement: 'Bewilligung',
+  permitRequirementChoose: 'Bitte wählen …',
   permitRequirementWorkHint:
-    'Bei Arbeitsstellen und Praktika muss ein Bewilligungsweg angegeben sein — ' +
-    '«keine Bewilligung nötig» ist dort keine gültige Angabe. Solange das offen ' +
-    'ist, als Entwurf speichern.',
+    'Bei bezahlter Arbeit und Praktika vor dem Veröffentlichen wählen. Noch offen? Dann als Entwurf speichern.',
   requirementNote: 'Hinweis zu den Voraussetzungen',
   organisation: 'Organisation',
   directoryEntry: 'Im Adressverzeichnis',
@@ -192,6 +196,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
     'z.B. «Beschreibung schreiben» oder «Start ist der 1. Oktober, 8 Stunden pro Woche»',
 
   save: 'Speichern',
+  saveDraft: 'Als Entwurf speichern',
   saving: 'Wird gespeichert…',
   cancel: 'Abbrechen',
   publish: 'Veröffentlichen',

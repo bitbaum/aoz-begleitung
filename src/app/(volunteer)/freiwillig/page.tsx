@@ -5,28 +5,15 @@ import { EmptyState, PageHeader } from '@/components/ui/Page'
 import { MeetingLogForm } from '@/components/tandem/TandemForms'
 import { answerTandemForm, endOwnTandemForm } from '@/lib/actions/tandem'
 import { getCurrentVolunteer } from '@/lib/auth'
-import { COMMUNITY_LANGUAGE_ENDONYMS, isCommunityLanguage } from '@/lib/config/directory'
-import {
-  TANDEM_OFFER_LABELS,
-  TANDEM_SLOT_LABELS,
-  type TandemOfferId,
-  type TandemSlotId,
-} from '@/lib/config/tandem'
 import { db, tandem, tandemVolunteer } from '@/lib/db'
 import { volunteerViewOfRequest } from '@/lib/tandem/lifecycle'
 import { formatDate } from '@/lib/utils/formatting'
 import { residentIdInWorld } from '@/lib/simulation/world'
 import { memberUnreadByTandem } from '@/lib/tandem/messages'
+import { languageNames, offerNames, slotNames } from '@/lib/tandem/names'
 
 export const metadata: Metadata = { title: 'Meine Tandems' }
 export const dynamic = 'force-dynamic'
-
-const offers = (ids: string[]) =>
-  ids.map((id) => TANDEM_OFFER_LABELS[id as TandemOfferId] ?? id).join(', ')
-const slots = (ids: string[]) =>
-  ids.map((id) => TANDEM_SLOT_LABELS[id as TandemSlotId] ?? id).join(', ')
-const languages = (ids: string[]) =>
-  ids.map((c) => (isCommunityLanguage(c) ? COMMUNITY_LANGUAGE_ENDONYMS[c] : c)).join(', ')
 
 const MEETING_ERRORS = {
   EMPTY: 'Bitte kurz notieren, was Sie gemacht haben.',
@@ -103,8 +90,8 @@ export default async function VolunteerHomePage() {
               {row.status === 'ACTIVE' ? `Tandem mit ${view.shownName}` : 'Neuer Vorschlag'}
             </h2>
             <p className="text-sm text-ui-muted">
-              Möchte: {offers(view.wants)} · Sprachen: {languages(view.languages)} · Zeit:{' '}
-              {slots(view.availability)}
+              Möchte: {offerNames(view.wants)} · Sprachen: {languageNames(view.languages)} · Zeit:{' '}
+              {slotNames(view.availability)}
               {view.area ? ` · ${view.area}` : ''}
             </p>
             {view.note ? <p className="text-sm">{view.note}</p> : null}
@@ -141,6 +128,31 @@ export default async function VolunteerHomePage() {
                   {row.reviewOn ? formatDate(row.reviewOn, 'de-CH') : '—'}. Das erste Treffen
                   vereinbart die Koordination mit Ihnen beiden.
                 </p>
+                <Link
+                  href={`/freiwillig/tandem/${row.id}`}
+                  className="btn btn-primary min-h-[44px] inline-flex items-center gap-2"
+                >
+                  Nachrichten
+                  {(unread.get(row.id) ?? 0) > 0 ? (
+                    <span className="chip-neutral numeric">{unread.get(row.id)} neu</span>
+                  ) : null}
+                </Link>
+                <details className="group">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
+                    Treffen notieren
+                  </summary>
+                  <MeetingLogForm
+                    tandemId={row.id}
+                    side="VOLUNTEER"
+                    labels={{
+                      metOn: 'Getroffen am',
+                      note: 'Was haben Sie gemacht? (z. B. «Deutsch geübt»)',
+                      noteHint: 'Zwei kurze Zeilen. Nichts über das Leben der Person.',
+                      submit: 'Speichern',
+                      errors: MEETING_ERRORS,
+                    }}
+                  />
+                </details>
                 {row.meetings.length > 0 ? (
                   <ul className="space-y-1 text-sm">
                     {row.meetings.map((meeting) => (
@@ -153,33 +165,21 @@ export default async function VolunteerHomePage() {
                     ))}
                   </ul>
                 ) : null}
-                <Link
-                  href={`/freiwillig/tandem/${row.id}`}
-                  className="btn btn-primary min-h-[44px] inline-flex items-center gap-2"
-                >
-                  Nachrichten
-                  {(unread.get(row.id) ?? 0) > 0 ? (
-                    <span className="chip-neutral numeric">{unread.get(row.id)} neu</span>
-                  ) : null}
-                </Link>
-                <MeetingLogForm
-                  tandemId={row.id}
-                  side="VOLUNTEER"
-                  labels={{
-                    metOn: 'Getroffen am',
-                    note: 'Was haben Sie gemacht? (z. B. «Deutsch geübt»)',
-                    noteHint: 'Zwei kurze Zeilen. Nichts über das Leben der Person.',
-                    submit: 'Treffen notieren',
-                    errors: MEETING_ERRORS,
-                  }}
-                />
-                <form action={endOwnTandemForm}>
-                  <input type="hidden" name="side" value="VOLUNTEER" />
-                  <input type="hidden" name="tandemId" value={row.id} />
-                  <button type="submit" className="btn btn-ghost text-status-error-text">
-                    Tandem beenden
-                  </button>
-                </form>
+                <details>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-ui-muted">
+                    Tandem beenden …
+                  </summary>
+                  <p className="mb-2 text-sm text-ui-muted">
+                    Sie müssen nichts begründen. Die Koordination sagt es der anderen Person.
+                  </p>
+                  <form action={endOwnTandemForm}>
+                    <input type="hidden" name="side" value="VOLUNTEER" />
+                    <input type="hidden" name="tandemId" value={row.id} />
+                    <button type="submit" className="btn btn-outline text-status-error-text">
+                      Ja, beenden
+                    </button>
+                  </form>
+                </details>
               </>
             )}
           </section>

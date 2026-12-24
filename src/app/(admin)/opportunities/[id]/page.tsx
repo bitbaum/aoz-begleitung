@@ -27,7 +27,6 @@ import {
   ListingSourcePanel,
   ListingTakenControl,
 } from '@/components/opportunities/ListingBoardPanels'
-import { viewerWorld } from '@/lib/simulation/world'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,12 +58,7 @@ function Detail({ label, value }: { label: string; value: string | null | undefi
 
 export default async function OpportunityDetailPage({ params, searchParams }: Props) {
   const staff = await requirePermission('opportunities:read')
-  // Two worlds: the listing itself is shared REAL reference data, so only
-  // real staff edit, publish or mark it taken (`canEditListing`). Applicants
-  // are people and belong to the viewer's world: a /demo persona sees and
-  // manages only simulated applicants on it (`canWrite`).
   const canWrite = hasPermission(staff, 'opportunities:write')
-  const canEditListing = canWrite && !viewerWorld(staff)
   const { id } = await params
   const { error } = await searchParams
 
@@ -92,7 +86,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         backHref="/opportunities"
         backLabel={L.detailBack}
         actions={
-          canEditListing ? (
+          canWrite ? (
             <>
               <ButtonLink href={`/opportunities/${id}/edit`} variant="outline">
                 {L.edit}
@@ -134,7 +128,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
 
       {/* Whether new people can still raise their hand. A published place
           leaves the open board once it is taken. @see isOpenForNewPeople */}
-      {canEditListing && opportunity.status === 'PUBLISHED' ? (
+      {canWrite && opportunity.status === 'PUBLISHED' ? (
         <ListingTakenControl opportunityId={id} takenAt={opportunity.takenAt} full={free === 0} />
       ) : null}
 

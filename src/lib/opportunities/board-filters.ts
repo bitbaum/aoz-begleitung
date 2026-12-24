@@ -6,8 +6,8 @@
  *
  * Text search stays on `board-search.ts` (searchkit: typos and German
  * spellings across the translated and original text); listkit decides the
- * facets. The permit letter is separate (`permitLetterFor`): it does not
- * narrow by a listing's own value, it changes what each card SAYS.
+ * facets. The reader's permit is not a facet: it comes from «Meine Unterlagen»
+ * and changes what each card SAYS.
  *
  * Unstated is never filtered out. A listing that names no German level or no
  * hours stays on the board under every limit — "not stated" is not "too
@@ -26,7 +26,6 @@ import {
 import { OPPORTUNITY_KINDS } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import { PROGRAMMES } from '@/lib/config/programmes'
-import { parsePermitLetter, type ClientPermitLetter } from '@/lib/config/work-permits'
 
 /** The fields of an open listing the filters read. */
 export interface FilterableListing {
@@ -128,27 +127,4 @@ export function filterBoard<T extends FilterableListing>(
     counts,
     narrowed: isNarrowed({ ...query, q: '' }),
   }
-}
-
-/** Cookie remembering the letter the reader chose — their preference, their device. */
-export const BOARD_PERMIT_COOKIE = 'aoz_board_permit'
-/** URL param for the letter; `all` clears it. */
-export const BOARD_PERMIT_PARAM = 'permit'
-
-/**
- * Which letter the board reads for this reader, in order: what they chose in
- * the URL (`all` = deliberately none), what they chose before (cookie), and
- * only then their OWN permit fact if they entered one. All three are the
- * reader's own; none is ever someone else's judgement.
- */
-export function permitLetterFor(input: {
-  param: string | null | undefined
-  cookie: string | null | undefined
-  ownFact: ClientPermitLetter | null
-}): ClientPermitLetter | null {
-  if (input.param === 'all') return null
-  const fromParam = parsePermitLetter(input.param)
-  if (fromParam) return fromParam
-  if (input.cookie === 'all') return null
-  return parsePermitLetter(input.cookie) ?? input.ownFact
 }

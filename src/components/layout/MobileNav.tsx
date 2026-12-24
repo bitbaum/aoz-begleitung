@@ -11,6 +11,7 @@ import {
 } from '@/lib/config/navigation'
 import { BottomSheet } from '@/components/layout/BottomSheet'
 import { TabIcon } from '@/components/layout/TabIcon'
+import { TabLinks } from '@/components/layout/TabLinks'
 import { activeItemHref } from '@/components/layout/AdminHeader'
 import { UI_LABELS } from '@/lib/constants/labels'
 
@@ -75,20 +76,7 @@ export function MobileNav({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGroup
       </BottomSheet>
 
       <nav className="tab-bar lg:hidden" aria-label={UI_LABELS.mainNavigation}>
-        {tabs.map((tab) => {
-          const active = tab.href === currentTab
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? 'page' : undefined}
-              className={active ? 'tab-item-active' : 'tab-item'}
-            >
-              <TabIcon Icon={NAV_ICONS[tab.icon] ?? NAV_ICONS.home} count={tab.badge} />
-              <span className="max-w-full truncate">{tab.shortLabel}</span>
-            </Link>
-          )
-        })}
+        <TabLinks tabs={tabs} currentHref={currentTab} />
         <button
           type="button"
           onClick={() => setOpenOn(pathname)}

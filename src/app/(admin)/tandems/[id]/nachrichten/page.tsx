@@ -44,7 +44,6 @@ export default async function TandemThreadForCoordinatorPage({
             empty: 'Noch keine Nachrichten.',
             placeholder: '',
             send: '',
-            sending: '',
             sendFailed: '',
             you: '',
           }}

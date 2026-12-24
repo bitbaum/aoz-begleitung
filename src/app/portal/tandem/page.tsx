@@ -273,7 +273,6 @@ function TandemThreadSection({
           empty: t('tandem.threadEmpty'),
           placeholder: t('messages.placeholder'),
           send: t('messages.send'),
-          sending: t('messages.sending'),
           sendFailed: t('messages.sendFailed'),
           you: t('messages.you'),
         }}

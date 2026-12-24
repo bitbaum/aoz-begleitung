@@ -3,7 +3,7 @@
  * this file reads and writes, and answers `null` for a tandem the viewer may
  * not see — a caller renders that as "not found".
  */
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { db, resident, tandem, tandemMessage, tandemVolunteer } from '@/lib/db'
 import {
   messageAuthor,
@@ -137,6 +137,23 @@ export async function markTandemThreadRead(tandemId: string, party: MessageParty
     .where(inArray(tandemMessage.id, ids))
     .returning({ id: tandemMessage.id })
   return updated.length
+}
+
+/** The volunteer's running tandems, by the first name the client chose. */
+export async function volunteerThreads(
+  viewer: Extract<TandemThreadViewer, { kind: 'VOLUNTEER' }>,
+): Promise<{ id: string; clientName: string }[]> {
+  const rows = await db.query.tandem.findMany({
+    where: and(
+      eq(tandem.volunteerId, viewer.volunteerId),
+      eq(tandem.status, 'ACTIVE'),
+      residentIdInWorld({ isSimulated: viewer.isSimulated }, tandem.residentId),
+    ),
+    orderBy: [desc(tandem.createdAt)],
+    columns: { id: true },
+    with: { request: { columns: { shownName: true } } },
+  })
+  return rows.map((row) => ({ id: row.id, clientName: row.request.shownName }))
 }
 
 /**

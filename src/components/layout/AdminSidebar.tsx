@@ -10,7 +10,7 @@ import {
   type MegaMenuDropdownItem,
   type MegaMenuGroup,
 } from '@/lib/config/navigation'
-import { activeItemHref, isRouteActive } from '@/components/layout/AdminHeader'
+import { activeItemHref } from '@/components/layout/AdminHeader'
 import { NavBadge } from '@/components/layout/NavBadge'
 
 /**
@@ -37,6 +37,11 @@ import { NavBadge } from '@/components/layout/NavBadge'
  */
 export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGroup[] }) {
   const pathname = usePathname()
+  // One current page among the single destinations, the most specific one.
+  const currentSingle = activeItemHref(
+    pathname,
+    groups.filter((group) => 'href' in group),
+  )
 
   return (
     <nav aria-label="Hauptnavigation" className="scroll-fade -mx-1 flex-1 overflow-y-auto px-1">
@@ -57,9 +62,7 @@ export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGr
             href={group.href}
             icon={group.icon}
             label={group.label}
-            active={[group.href, ...(group.activeFor ?? [])].some((href) =>
-              isRouteActive(pathname, href),
-            )}
+            active={group.href === currentSingle}
             badge={group.badge}
           />
         ),

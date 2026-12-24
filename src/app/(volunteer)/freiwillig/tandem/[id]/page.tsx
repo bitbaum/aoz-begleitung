@@ -55,7 +55,6 @@ export default async function VolunteerTandemThreadPage({
             empty: 'Noch keine Nachrichten. Schreiben Sie ein erstes Hallo.',
             placeholder: 'Ihre Nachricht …',
             send: 'Senden',
-            sending: 'Wird gesendet …',
             sendFailed: 'Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.',
             you: 'Sie',
           }}

@@ -180,7 +180,6 @@ const PERMIT_LETTER_KEYS: Record<ClientPermitLetter, MessageKey> = {
   B: 'board.permitLetterB',
   S: 'board.permitLetterS',
   C: 'board.permitLetterC',
-  UNSURE: 'board.permitLetterUnsure',
 }
 
 export function permitLetterLabel(t: Translator, letter: ClientPermitLetter): string {

@@ -41,8 +41,6 @@ const DELEGATES: Record<string, string> = {
   'learning.ts:deleteLearningRecord': 'staffWriter',
   'learning.ts:updateOwnLearningRecord': 'actingResident',
   'learning.ts:deleteOwnLearningRecord': 'actingResident',
-  'board.ts:chooseBoardPermit':
-    'sets the reader’s own board-filter cookie and redirects; reads and writes no data',
   'office.ts:recordPresentationOpening':
     'PUBLIC by design: counts one opening of a live presentation link, nothing else',
   'office.ts:askPresentationQuestion':

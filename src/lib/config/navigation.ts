@@ -473,6 +473,30 @@ export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
   }).slice(0, STAFF_TAB_COUNT)
 }
 
+/**
+ * The tandem volunteer's own area. Not part of the staff groups: a volunteer
+ * is not staff, and nothing here may lead into the staff side.
+ */
+export function volunteerNav(unread: number): (StaffTabItem & { label: string })[] {
+  return [
+    {
+      href: '/freiwillig',
+      icon: 'volunteer',
+      label: 'Meine Tandems',
+      shortLabel: 'Tandems',
+    },
+    {
+      href: '/freiwillig/nachrichten',
+      icon: 'message',
+      label: 'Nachrichten',
+      shortLabel: 'Nachrichten',
+      activeFor: ['/freiwillig/tandem'],
+      badge: unread > 0 ? unread : null,
+    },
+    { href: '/freiwillig/konto', icon: 'settings', label: 'Mein Konto', shortLabel: 'Konto' },
+  ]
+}
+
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
   if (!isAvailable(item.href)) return false
   if (item.permission && !hasPermission(viewer, item.permission)) return false

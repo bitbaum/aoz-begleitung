@@ -5,9 +5,10 @@ import { DateInput } from '@/components/ui/DateInput'
 /**
  * The opportunity form.
  *
- * The "Voraussetzungen" block is the ethical core of the feature and is
- * grouped and captioned as such on purpose: everything in it describes the
- * PLACE. There is deliberately no field anywhere on this form that records
+ * Short on purpose: paste an advert or fill the essentials, publish. The rest
+ * is folded and opens by itself when the assistant wrote something in it.
+ *
+ * Everything on it, the requirements above all, describes the PLACE. There is deliberately no field anywhere on this form that records
  * anything about a person’s status — see the note in src/lib/db/schema.ts.
  *
  * Every `name=` here is checked against the zod schema by
@@ -39,10 +40,12 @@ import { AiFormBar } from '@/components/forms/AiFormBar'
 import type { OpportunityFormState } from '@/lib/actions/opportunities'
 import {
   OPPORTUNITY_KIND_LABELS,
-  OPPORTUNITY_STATUS_LABELS,
   PERMIT_REQUIREMENT_HINTS,
   PERMIT_REQUIREMENT_LABELS,
+  permitRequirementIsStated,
+  type OpportunityKindId,
   type OpportunityRecord,
+  type PermitRequirementId,
 } from '@/lib/config/opportunities'
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import {
@@ -58,7 +61,20 @@ import { OPPORTUNITY_FORM } from '@/lib/config/ai-forms'
 import { PROGRAMME_LABELS, PROGRAMMES } from '@/lib/config/programmes'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
+import { FoldSection } from '@/components/ui/FoldSection'
 import { TextBox } from '@/components/ui/TextBox'
+
+/** Which fields each fold holds, so it can open when one of them needs a look. */
+const WHEN_FIELDS = ['schedule', 'seats', 'startsAt', 'endsAt']
+const REQUIREMENT_FIELDS = ['germanLevel', 'programme', 'requirementNote']
+const TASK_FIELDS = [...TASK_MIX_TASKS.map(taskMixFieldName), 'typicalDay']
+const CONTACT_FIELDS = [
+  'directoryEntryId',
+  'contactName',
+  'contactEmail',
+  'contactPhone',
+  'website',
+]
 
 type Props = {
   opportunity?: OpportunityRecord
@@ -159,22 +175,28 @@ export function OpportunityFormFields({
   /** A field the assistant wrote is worth a glance before it is saved. */
   const touched = (name: string) => (form.isAiTouched(name) ? ' ring-1 ring-action/40' : '')
 
-  return (
-    <form action={submit} className="card space-y-6">
-      {opportunity ? <input type="hidden" name="id" value={opportunity.id} /> : null}
+  /** A fold opens by itself when something in it needs a look. */
+  const needsLook = (names: readonly string[]) =>
+    names.some((name) => form.isAiTouched(name) || Boolean(state.fieldErrors?.[name]?.length))
 
-      {/* The reason the save did not go through, in the words the schema
-          chose. This used to be swallowed by the error boundary. */}
-      {state.error ? (
-        <p className="alert-error" role="alert">
-          {state.error}
-        </p>
-      ) : null}
-      {state.ok ? (
-        <p className="alert-success" role="status">
-          {B.partnerSubmitted}
-        </p>
-      ) : null}
+  /** The directory already knows the organisation's name: never type it twice. */
+  const pickDirectoryEntry = (id: string) => {
+    form.setValue('directoryEntryId', id)
+    const entry = directoryEntries?.find((candidate) => candidate.id === id)
+    if (!entry) return
+    if (!text('organisation').trim()) form.setValue('organisation', entry.name)
+    if (!text('location').trim() && entry.town) form.setValue('location', entry.town)
+  }
+
+  const kind = (text('kind') || 'VOLUNTEERING') as OpportunityKindId
+  const permitRequirement = (text('permitRequirement') || 'NONE') as PermitRequirementId
+  const permitOpen = !permitRequirementIsStated(kind, permitRequirement)
+  /** A saved listing keeps its state on save; the page has publish and archive. */
+  const savedStatus = opportunity && opportunity.status !== 'DRAFT' ? opportunity.status : null
+
+  return (
+    <form action={submit} className="space-y-4">
+      {opportunity ? <input type="hidden" name="id" value={opportunity.id} /> : null}
 
       <AiFormBar
         form={form}
@@ -186,8 +208,8 @@ export function OpportunityFormFields({
         refinePlaceholder={L.aiRefinePlaceholder}
       />
 
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-ui-muted">{L.sectionDetails}</h2>
+      <section className="card space-y-4">
+        <h2 className="text-lg font-semibold text-ui-text">{L.sectionEssentials}</h2>
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1.5 md:col-span-2">
@@ -203,17 +225,6 @@ export function OpportunityFormFields({
             />
           </label>
 
-          <TextBox
-            className={`md:col-span-2${touched('description')}`}
-            label={L.descriptionField}
-            name="description"
-            value={text('description')}
-            onChange={set('description')}
-            required
-            maxLength={2000}
-            rows={5}
-          />
-
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.organisation}</span>
             <input
@@ -226,29 +237,6 @@ export function OpportunityFormFields({
               className={`input${touched('organisation')}`}
             />
           </label>
-
-          {/* Optional: the same organisation as a directory entry, so its
-              address and phone are kept in one place. The free text above
-              stays required. Never written by the assistant.
-              @see OPPORTUNITY_AI_EXCLUDED */}
-          {isStaff && directoryEntries ? (
-            <label className="space-y-1.5">
-              <span className="text-sm font-medium text-ui-text">{L.directoryEntryField}</span>
-              <select
-                name="directoryEntryId"
-                value={text('directoryEntryId')}
-                onChange={set('directoryEntryId')}
-                className="input"
-              >
-                <option value="">{L.directoryEntryNone}</option>
-                {directoryEntries.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.town ? `${entry.name} · ${entry.town}` : entry.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
 
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.kindField}</span>
@@ -266,25 +254,6 @@ export function OpportunityFormFields({
             </select>
           </label>
 
-          {/* Optional. Clients ask for programmes by name («Gastrokurs»), so
-              the board can be filtered by them. @see config/programmes.ts */}
-          <label className="space-y-1.5">
-            <span className="text-sm font-medium text-ui-text">{B.programmeField}</span>
-            <select
-              name="programme"
-              value={text('programme')}
-              onChange={set('programme')}
-              className={`input${touched('programme')}`}
-            >
-              <option value="">{B.programmeNone}</option>
-              {PROGRAMMES.map((programme) => (
-                <option key={programme} value={programme}>
-                  {PROGRAMME_LABELS[programme]}
-                </option>
-              ))}
-            </select>
-          </label>
-
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.location}</span>
             <input
@@ -297,18 +266,6 @@ export function OpportunityFormFields({
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-ui-text">{L.schedule}</span>
-            <input
-              name="schedule"
-              value={text('schedule')}
-              onChange={set('schedule')}
-              placeholder="z.B. Di + Do, 11–14 Uhr"
-              maxLength={300}
-              className={`input${touched('schedule')}`}
-            />
-          </label>
-
-          <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.hoursPerWeek}</span>
             <input
               name="hoursPerWeek"
@@ -317,6 +274,67 @@ export function OpportunityFormFields({
               value={numberInputValue(form.values.hoursPerWeek as number | null)}
               onChange={set('hoursPerWeek')}
               className={`input${touched('hoursPerWeek')}`}
+            />
+          </label>
+
+          <TextBox
+            className={`md:col-span-2${touched('description')}`}
+            label={L.descriptionField}
+            name="description"
+            value={text('description')}
+            onChange={set('description')}
+            required
+            maxLength={2000}
+            rows={5}
+          />
+
+          {/* Staff only. A partner never states the route — the coach does,
+              before publishing. @see permitRequirementIsStated */}
+          {isStaff ? (
+            <label className="space-y-1.5 md:col-span-2">
+              <span className="text-sm font-medium text-ui-text">{L.permitRequirement}</span>
+              {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
+              <select
+                name="permitRequirement"
+                value={permitRequirement}
+                onChange={set('permitRequirement')}
+                className="input"
+              >
+                {Object.entries(PERMIT_REQUIREMENT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {permitOpen && value === 'NONE' ? L.permitRequirementChoose : label}
+                  </option>
+                ))}
+              </select>
+              {/* The server enforces the rule on both publish paths; it is said
+                  here too so a coach meets it before pressing Veröffentlichen. */}
+              <span className="block text-xs text-ui-muted">
+                {permitOpen
+                  ? L.permitRequirementWorkHint
+                  : PERMIT_REQUIREMENT_HINTS[permitRequirement]}
+              </span>
+            </label>
+          ) : (
+            <p className="text-xs text-ui-muted md:col-span-2">{B.partnerPermitNote}</p>
+          )}
+        </div>
+      </section>
+
+      <FoldSection
+        title={L.sectionWhen}
+        hint={L.sectionWhenHint}
+        defaultOpen={needsLook(WHEN_FIELDS)}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">{L.schedule}</span>
+            <input
+              name="schedule"
+              value={text('schedule')}
+              onChange={set('schedule')}
+              placeholder="z.B. Di + Do, 11–14 Uhr"
+              maxLength={300}
+              className={`input${touched('schedule')}`}
             />
           </label>
 
@@ -354,14 +372,14 @@ export function OpportunityFormFields({
             />
           </label>
         </div>
-      </section>
+      </FoldSection>
 
-      <section className="space-y-4 tile p-4">
-        <div>
-          <h2 className="text-sm font-semibold text-ui-muted">{L.sectionRequirements}</h2>
-          <p className="mt-1 text-sm text-ui-muted">{L.requirementsHint}</p>
-        </div>
-
+      <FoldSection
+        title={L.sectionRequirements}
+        hint={L.sectionRequirementsHint}
+        defaultOpen={needsLook(REQUIREMENT_FIELDS)}
+      >
+        <p className="text-sm text-ui-muted">{L.requirementsHint}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.germanLevel}</span>
@@ -380,30 +398,24 @@ export function OpportunityFormFields({
             </select>
           </label>
 
-          {/* Staff only. A partner never states the route — the coach does,
-              before publishing. @see permitRequirementIsStated */}
-          {isStaff ? (
-            <label className="space-y-1.5">
-              <span className="text-sm font-medium text-ui-text">{L.permitRequirement}</span>
-              {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
-              <select
-                name="permitRequirement"
-                value={text('permitRequirement') || 'NONE'}
-                onChange={set('permitRequirement')}
-                className="input"
-              >
-                {Object.entries(PERMIT_REQUIREMENT_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              {/* The rule is enforced on the server for both publish paths. It is
-                stated here too so a coach meets it while filling the form
-                rather than as a rejection after pressing Veröffentlichen. */}
-              <span className="block text-xs text-ui-muted">{L.permitRequirementWorkHint}</span>
-            </label>
-          ) : null}
+          {/* Optional. Clients ask for programmes by name («Gastrokurs»), so
+              the board can be filtered by them. @see config/programmes.ts */}
+          <label className="space-y-1.5">
+            <span className="text-sm font-medium text-ui-text">{B.programmeField}</span>
+            <select
+              name="programme"
+              value={text('programme')}
+              onChange={set('programme')}
+              className={`input${touched('programme')}`}
+            >
+              <option value="">{B.programmeNone}</option>
+              {PROGRAMMES.map((programme) => (
+                <option key={programme} value={programme}>
+                  {PROGRAMME_LABELS[programme]}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className="space-y-1.5 md:col-span-2">
             <span className="text-sm font-medium text-ui-text">{L.requirementNote}</span>
@@ -416,32 +428,13 @@ export function OpportunityFormFields({
             />
           </label>
         </div>
-
-        {isStaff ? (
-          <ul className="space-y-1 text-xs text-ui-muted">
-            {Object.entries(PERMIT_REQUIREMENT_HINTS).map(([value, hint]) => (
-              <li key={value}>
-                <span className="font-medium text-ui-text">
-                  {PERMIT_REQUIREMENT_LABELS[value as keyof typeof PERMIT_REQUIREMENT_LABELS]}
-                </span>{' '}
-                — {hint}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-ui-muted">{B.partnerPermitNote}</p>
-        )}
-      </section>
+      </FoldSection>
 
       {/* What a shift consists of. A listing is a contract of expectations:
           a client decides on this before a trial, and a task left on «Nicht
           bekannt» is shown to them as not known — never as "not part of it".
           @see lib/config/task-mix.ts */}
-      <section className="space-y-4 tile p-4">
-        <div>
-          <h2 className="text-sm font-semibold text-ui-muted">{B.taskMixTitle}</h2>
-          <p className="mt-1 text-sm text-ui-muted">{B.taskMixHint}</p>
-        </div>
+      <FoldSection title={B.taskMixTitle} hint={B.taskMixHint} defaultOpen={needsLook(TASK_FIELDS)}>
         <div className="grid gap-4 md:grid-cols-2">
           {TASK_MIX_TASKS.map((task) => {
             const name = taskMixFieldName(task)
@@ -480,12 +473,36 @@ export function OpportunityFormFields({
           rows={3}
           placeholder={B.typicalDayPlaceholder}
         />
-      </section>
+      </FoldSection>
 
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-ui-muted">{L.sectionContact}</h2>
-
+      <FoldSection
+        title={L.sectionContact}
+        hint={L.sectionContactHint}
+        defaultOpen={needsLook(CONTACT_FIELDS)}
+      >
         <div className="grid gap-4 md:grid-cols-2">
+          {/* Optional: the same organisation as a directory entry, so its
+              address and phone are kept in one place. Never written by the
+              assistant. @see OPPORTUNITY_AI_EXCLUDED */}
+          {isStaff && directoryEntries && directoryEntries.length > 0 ? (
+            <label className="space-y-1.5">
+              <span className="text-sm font-medium text-ui-text">{L.directoryEntryField}</span>
+              <select
+                name="directoryEntryId"
+                value={text('directoryEntryId')}
+                onChange={(event) => pickDirectoryEntry(event.target.value)}
+                className="input"
+              >
+                <option value="">{L.directoryEntryNone}</option>
+                {directoryEntries.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.town ? `${entry.name} · ${entry.town}` : entry.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ui-text">{L.contactName}</span>
             <input
@@ -531,33 +548,58 @@ export function OpportunityFormFields({
               className={`input${touched('website')}`}
             />
           </label>
-
-          {isStaff ? (
-            <label className="space-y-1.5">
-              <span className="text-sm font-medium text-ui-text">{L.statusField}</span>
-              {/* Never written by the assistant. @see OPPORTUNITY_AI_EXCLUDED */}
-              <select
-                name="status"
-                value={text('status') || 'DRAFT'}
-                onChange={set('status')}
-                className="input"
-              >
-                {Object.entries(OPPORTUNITY_STATUS_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
         </div>
-      </section>
+      </FoldSection>
 
+      {/* The reason the save did not go through, in the words the schema
+          chose, next to the button that was pressed. */}
+      {state.error ? (
+        <p className="alert-error" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {state.ok ? (
+        <p className="alert-success" role="status">
+          {B.partnerSubmitted}
+        </p>
+      ) : null}
+
+      {/* The state is the button that was pressed, not a select. Draft comes
+          first in the markup on purpose: Enter in a text field presses the
+          first button, and that must never publish. */}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className="btn-primary" disabled={pending}>
-          {pending ? L.saving : L.save}
-        </button>
-        <Link href={cancelHref} className="btn-outline">
+        {isStaff && !savedStatus ? (
+          <>
+            <button
+              type="submit"
+              name="status"
+              value="DRAFT"
+              className="btn-outline"
+              disabled={pending}
+            >
+              {pending ? L.saving : L.saveDraft}
+            </button>
+            <button
+              type="submit"
+              name="status"
+              value="PUBLISHED"
+              className="btn-primary"
+              disabled={pending}
+            >
+              {L.publish}
+            </button>
+          </>
+        ) : (
+          <button
+            type="submit"
+            {...(savedStatus ? { name: 'status', value: savedStatus } : {})}
+            className="btn-primary"
+            disabled={pending}
+          >
+            {pending ? L.saving : L.save}
+          </button>
+        )}
+        <Link href={cancelHref} className="btn-ghost">
           {L.cancel}
         </Link>
       </div>
