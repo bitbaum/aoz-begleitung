@@ -9,6 +9,26 @@ const PLACEMENT_COPY: MarketingCopy = {
   subline: `Une application pour les ${clients} et l’équipe à leurs côtés. Tout le monde voit la même chose.`,
   ctaPrimary: 'Se connecter',
   ctaNote: 'L’accès se fait sur invitation de votre personne de contact.',
+  ctaDemo: 'Ouvrir la démo',
+
+  storyTitle: 'Une demande, deux côtés',
+  story: [
+    {
+      side: 'client',
+      title: 'Le chauffage est en panne',
+      body: 'Elle le signale sur son téléphone, dans sa langue.',
+    },
+    {
+      side: 'team',
+      title: 'C’est dans la boîte',
+      body: 'La personne responsable le voit le matin et s’en charge.',
+    },
+    {
+      side: 'client',
+      title: 'Nouveau pour vous',
+      body: 'Elle lit la suite donnée, sans devoir demander.',
+    },
+  ],
 
   clientsTitle: `Pour les ${clients}`,
   clientsLead: 'Sur le téléphone, dans leur propre langue.',
@@ -33,6 +53,12 @@ const PLACEMENT_COPY: MarketingCopy = {
       title: 'Travail, cours, bénévolat',
       body: 'Trouver une place, postuler et voir où en est la candidature.',
       module: 'integration',
+    },
+    {
+      icon: 'volunteer',
+      title: 'Tandem',
+      body: 'S’exercer à deux. Les deux disent oui avant que quoi que ce soit soit partagé.',
+      module: 'tandem',
     },
     {
       icon: 'clipboard',
@@ -107,6 +133,21 @@ const HOUSEHOLD_COPY: MarketingCopy = {
   subline: 'Qui nettoie, qui a payé, qu’est-ce qui vaut ? Tout au même endroit, pareil pour tous.',
   ctaPrimary: 'Se connecter',
   ctaNote: 'Tu reçois l’accès avec le lien d’invitation de ta coloc.',
+  ctaDemo: 'Ouvrir la démo',
+
+  storyTitle: 'Une dépense, tout le monde le sait',
+  story: [
+    {
+      side: 'client',
+      title: 'Quelqu’un achète des produits de nettoyage',
+      body: 'Noter le montant, c’est tout.',
+    },
+    {
+      side: 'team',
+      title: 'Les parts sont calculées',
+      body: 'Tout le monde voit qui doit quoi à qui.',
+    },
+  ],
 
   clientsTitle: 'Au quotidien',
   clientsLead: 'Noter, convenir, vérifier.',

@@ -14,6 +14,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -193,5 +194,50 @@ export const presentationQuestion = pgTable(
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
+  ],
+)
+
+/** An organisation the seller works on, added in the back office. */
+export const growthProspect = pgTable('GrowthProspect', {
+  id: text().primaryKey().$defaultFn(createId).notNull(),
+  createdAt: timestamp({ precision: 3, mode: 'date' })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  organisation: text().notNull(),
+  /** The role to write to; a name changes, the role is who decides. */
+  contactRole: text().notNull(),
+  contactName: text(),
+  email: text(),
+  /** Why them, for the seller's own eyes. */
+  why: text(),
+})
+
+/**
+ * What happened with a prospect: one row per mail, answer or meeting, never
+ * updated. Where somebody stands is computed from it (`@bitbaum/adminkit/growth`).
+ * `prospectId` has no foreign key: this installation's own organisation is a
+ * prospect that lives in `lib/config/growth.ts`.
+ */
+export const growthEvent = pgTable(
+  'GrowthEvent',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    at: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    prospectId: text().notNull(),
+    kind: text().notNull(),
+    data: jsonb().$type<Record<string, string | number>>(),
+    actorId: text(),
+  },
+  (table) => [
+    index('GrowthEvent_prospectId_at_idx').using('btree', table.prospectId.asc(), table.at.asc()),
+    foreignKey({
+      columns: [table.actorId],
+      foreignColumns: [user.id],
+      name: 'GrowthEvent_actorId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
   ],
 )

@@ -150,6 +150,7 @@ export const de = {
     'Hier sehen Sie alles mit erfundenen Personen. Das Passwort steht in Ihrer Einladung.',
   'demo.accessCode': 'Passwort',
   'demo.unlock': 'Öffnen',
+  'demo.about': 'Worum geht es hier?',
   'demo.wrongCode': 'Dieses Passwort stimmt nicht.',
   'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',
   'demo.signInAs': 'Anmelden als «0»',

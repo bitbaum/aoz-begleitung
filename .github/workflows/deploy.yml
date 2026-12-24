@@ -15,6 +15,4 @@ jobs:
     with:
       app: aoz-wohnen
       git-ref: ${{ github.sha }}
-      # The front page is now the demo's password page, on purpose. Ends by itself.
-      accept-shorter-page-until: '2026-12-27'
     secrets: inherit

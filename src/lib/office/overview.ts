@@ -25,6 +25,9 @@ import {
   userWorldFilter,
   viewerWorld,
 } from '@/lib/simulation/world'
+import { growthProvider } from '@bitbaum/adminkit/growth'
+import { loadGrowth } from './growth'
+import { isSeller } from './seller'
 import { getDateDaysAgo } from '@/lib/utils'
 
 /** A client who wrote and has had no answer for this long is the owner's business too. */
@@ -66,6 +69,17 @@ function providers(viewer: AuthUser): Provider[] {
   // cannot change them, so they are not on their list of things to do.
   const installationIsNotTheirs = world
   return [
+    async () => {
+      if (!(await isSeller(viewer))) return []
+      return growthProvider(() => loadGrowth(viewer), {
+        write: (organisation) => `Eine Nachricht an ${organisation} liegt bereit.`,
+        writeDetail: 'Lesen, anpassen, senden.',
+        writeDo: 'Ansehen',
+        post: '',
+        postDetail: '',
+        postDo: '',
+      })()
+    },
     async () => (installationIsNotTheirs ? [] : loadStartSteps(viewer)),
     async () => {
       const waiting = await unansweredSince(viewer)

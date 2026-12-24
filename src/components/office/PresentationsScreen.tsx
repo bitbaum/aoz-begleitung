@@ -5,16 +5,25 @@ import { SectionHeader } from '@/components/ui/Page'
 import type { AuthUser } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { revokePresentationLink, createPresentationLink } from '@/lib/actions/office'
+import { BRAND } from '@/lib/config/brand'
 import { publicSiteUrl } from '@/lib/config/app-url'
 import { presentationOf, presentationsFor } from '@/lib/config/presentations'
 import { db, presentationLink } from '@/lib/db'
+import { isSeller } from '@/lib/office/seller'
 import { viewerWorld } from '@/lib/simulation/world'
 import { formatDate } from '@/lib/utils'
 import { CopyLink } from '@/components/ui/CopyLink'
 
 /** The presentations, and who has been given one. */
-export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
-  const presentations = presentationsFor(viewer)
+export async function PresentationsScreen({
+  viewer,
+  made,
+}: {
+  viewer: AuthUser
+  /** The link created just now. */
+  made?: string | string[]
+}) {
+  const presentations = presentationsFor(await isSeller(viewer))
   const canSend = hasPermission(viewer, 'system:configure')
   const links = await db.query.presentationLink.findMany({
     where: eq(presentationLink.isSimulated, viewerWorld(viewer)),
@@ -22,8 +31,30 @@ export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
   })
   const live = links.filter((link) => link.revokedAt === null)
 
+  const ready = canSend ? live.find((link) => link.id === made) : undefined
+  const message = ready
+    ? `Guten Tag\n\nHier ist, was ich für Sie zusammengestellt habe:\n${publicSiteUrl()}/praesentation/${ready.id}\n\nUnten auf der Seite können Sie direkt eine Frage stellen.\n\nFreundliche Grüsse\n${viewer.name}`
+    : ''
+
   return (
     <div className="space-y-10">
+      {ready && (
+        <section className="card space-y-4" aria-labelledby="ready">
+          <h2 id="ready" className="text-lg font-semibold text-ui-text">
+            Bereit für {ready.recipient}
+          </h2>
+          <p className="whitespace-pre-line break-words text-ui-text">{message}</p>
+          <div className="flex flex-wrap gap-2">
+            <CopyLink url={message} label="Nachricht kopieren" text="Nachricht kopieren" />
+            <a
+              href={`mailto:?subject=${encodeURIComponent(BRAND.productName)}&body=${encodeURIComponent(message)}`}
+              className="btn-outline"
+            >
+              Im Mailprogramm öffnen
+            </a>
+          </div>
+        </section>
+      )}
       <ul className="grid gap-4 sm:grid-cols-2">
         {presentations.map((presentation) => (
           <li key={presentation.id} className="card flex flex-col gap-4">

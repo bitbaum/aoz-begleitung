@@ -13,13 +13,14 @@ import { resetAccess } from '@/lib/auth/access-reset'
 import { getClientIp } from '@/lib/auth/rate-limit'
 import { ASSIGNABLE_STAFF_ROLES, STAFF_SCOPES } from '@/lib/auth/role-policy'
 import { logAudit } from '@/lib/audit'
-import { presentationOf } from '@/lib/config/presentations'
+import { presentationsFor } from '@/lib/config/presentations'
 import { BRAND } from '@/lib/config/brand'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { db, presentationLink, presentationQuestion, user } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
 import { escapeHtml } from '@/lib/email/escape'
 import { logger } from '@/lib/logger'
+import { isSeller } from '@/lib/office/seller'
 import { inViewerWorld } from '@/lib/simulation/world'
 import { idSchema } from '@/lib/validation/schemas'
 
@@ -164,18 +165,24 @@ export async function resetColleagueAccess(id: string): Promise<OfficeResult> {
 
 export async function createPresentationLink(formData: FormData): Promise<void> {
   const viewer = await requirePermission('system:configure')
-  const presentation = presentationOf(String(formData.get('presentation') ?? ''))
+  const presentation = presentationsFor(await isSeller(viewer)).find(
+    ({ id }) => id === formData.get('presentation'),
+  )
   const recipient = String(formData.get('recipient') ?? '').trim()
   if (!presentation || recipient.length < 2 || recipient.length > 120) {
     throw new Error(ERROR_MESSAGES.INVALID_REQUEST)
   }
-  await db.insert(presentationLink).values({
-    presentation: presentation.id,
-    recipient,
-    createdById: viewer.id,
-    isSimulated: viewer.isSimulated === true,
-  })
+  const [made] = await db
+    .insert(presentationLink)
+    .values({
+      presentation: presentation.id,
+      recipient,
+      createdById: viewer.id,
+      isSimulated: viewer.isSimulated === true,
+    })
+    .returning({ id: presentationLink.id })
   revalidatePath('/manage/presentations')
+  redirect(`${OFFICE_BASE}/presentations?made=${made.id}`)
 }
 
 export async function revokePresentationLink(formData: FormData): Promise<void> {

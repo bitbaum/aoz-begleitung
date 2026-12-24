@@ -23,9 +23,9 @@ describe('the presentations', () => {
     expect(JSON.stringify(PRESENTATIONS)).not.toMatch(/\d\s?%|CHF|Franken/)
   })
 
-  it('the demo never shows a customer what is written for investors', () => {
-    const shown = presentationsFor({ isSimulated: true }).map((p) => p.id)
+  it('a customer never sees what is written for investors', () => {
+    const shown = presentationsFor(false).map((p) => p.id)
     expect(shown).toEqual(['leitung', 'team', 'datenschutz'])
-    expect(presentationsFor({ isSimulated: false })).toHaveLength(PRESENTATIONS.length)
+    expect(presentationsFor(true)).toHaveLength(PRESENTATIONS.length)
   })
 })

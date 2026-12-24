@@ -1,3 +1,4 @@
+import { LANDING_ROUTE } from '@/lib/auth/route-boundaries'
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
@@ -138,6 +139,9 @@ export default async function DemoPage({ searchParams }: Props) {
           </section>
         )}
         <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
+        <Link href={LANDING_ROUTE} className="btn-ghost self-start">
+          {t('demo.about')}
+        </Link>
       </div>
     </AuthShell>
   )

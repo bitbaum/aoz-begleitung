@@ -9,7 +9,19 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-24
-last_modified_summary: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-24 (fifth) — One link to send
+
+- The site's own address opens the demo with one password. Until the
+  organisation agrees to be shown, strangers see nothing else.
+- «Kundschaft» in the back office, for whoever sells the product: who to write
+  to today with the letter ready, sent one at a time under the sender's own
+  name, and what came of it. A customer's administrators never see it, nor the
+  presentation for investors.
+- A new presentation link comes with the message to send.
+- Homepage: one matter followed from both sides, and tandems. The roadmap is
+  short and in German. A new article: what a tandem needs.
 
 ## 2026-12-24 (fourth) — Every path, from both ends
 

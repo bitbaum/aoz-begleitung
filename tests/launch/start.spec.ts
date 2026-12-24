@@ -229,6 +229,16 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(volunteer.getByText('1 Treffen')).toBeVisible()
   })
 
+  await test.step('whoever sells the product finds the letter ready and notes it as sent', async () => {
+    await admin.goto('/manage/growth')
+    const letter = admin.getByRole('form', { name: /^Nachricht an/ })
+    await expect(letter.getByLabel('Text', { exact: true })).toHaveValue(/ohne Konto/)
+    await admin.getByRole('button', { name: 'Habe ich selbst verschickt' }).click()
+    await admin.getByText(/Angeschrieben · Nächste Nachricht am/).click()
+    await admin.getByRole('button', { name: 'Persönliche Präsentation erstellen' }).click()
+    await expect(admin.getByRole('heading', { name: /^Bereit für/ })).toBeVisible()
+  })
+
   await test.step('a complaint is answered, and the client is told', async () => {
     await client.goto('/portal/complaints')
     await client.locator('#complaint-body').fill('Auf meine Fragen hat niemand geantwortet.')

@@ -21,6 +21,12 @@ export interface MarketingCopy {
   subline: string
   ctaPrimary: string
   ctaNote: string
+  /** The button while the site is private: whoever reads this is looking, not signing in. */
+  ctaDemo: string
+
+  /** One matter followed from side to side: the shortest way to say what this is. */
+  storyTitle: string
+  story: readonly { side: 'client' | 'team'; title: string; body: string }[]
 
   clientsTitle: string
   clientsLead: string

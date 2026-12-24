@@ -35,7 +35,7 @@ export interface Presentation {
   name: string
   /** One line for whoever picks it. */
   audience: string
-  /** The seller's own: never shown in the demo, which the customer walks through. */
+  /** The seller's own: never shown to the customer, in the demo or as an administrator. */
   internal?: true
   title: string
   lead: string
@@ -398,7 +398,7 @@ export function presentationOf(id: string): Presentation | null {
   return PRESENTATIONS.find((presentation) => presentation.id === id) ?? null
 }
 
-/** What this viewer may see: the demo's Admin gets the ones written for the customer. */
-export function presentationsFor(viewer: { isSimulated?: boolean }): readonly Presentation[] {
-  return PRESENTATIONS.filter((presentation) => !presentation.internal || !viewer.isSimulated)
+/** Everybody but the seller gets the ones written for the customer. */
+export function presentationsFor(seller: boolean): readonly Presentation[] {
+  return PRESENTATIONS.filter((presentation) => !presentation.internal || seller)
 }

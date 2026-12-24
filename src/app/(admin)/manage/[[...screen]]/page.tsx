@@ -7,6 +7,7 @@ import { mayOpen, screenOf } from '@bitbaum/adminkit'
 import { BackOfficeFrame, Health, Inbox, Overview } from '@bitbaum/adminkit/react'
 import { Numbers } from '@bitbaum/adminkit/numbers/react'
 import { DemoDoor } from '@/components/office/DemoDoor'
+import { GrowthScreen } from '@/components/office/GrowthScreen'
 import { ImpactScreen } from '@/components/office/ImpactScreen'
 import { PresentationsScreen } from '@/components/office/PresentationsScreen'
 import { ProductScreen } from '@/components/office/ProductScreen'
@@ -18,8 +19,9 @@ import { hasPermission } from '@/lib/auth/role-policy'
 import { BRAND } from '@/lib/config/brand'
 import { loadHealth } from '@/lib/office/health'
 import { loadInbox } from '@/lib/office/inbox'
-import { OFFICE, OFFICE_BASE, OFFICE_LABELS } from '@/lib/office/office'
+import { OFFICE, OFFICE_BASE, OFFICE_LABELS, officeFor } from '@/lib/office/office'
 import { loadOverview } from '@/lib/office/overview'
+import { isSeller } from '@/lib/office/seller'
 import { loadUsage } from '@/lib/office/usage'
 
 export const metadata: Metadata = { title: 'Verwaltung' }
@@ -76,7 +78,10 @@ const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<Reac
     </Numbers>
   ),
   impact: async (viewer) => <ImpactScreen viewer={viewer} />,
-  presentations: async (viewer) => <PresentationsScreen viewer={viewer} />,
+  growth: async (viewer, params) => <GrowthScreen viewer={viewer} notice={params.notice} />,
+  presentations: async (viewer, params) => (
+    <PresentationsScreen viewer={viewer} made={params.made} />
+  ),
   product: async () => <ProductScreen />,
   records: async (viewer, params) => <RecordsScreen viewer={viewer} params={params} />,
   health: async () => <Health {...KIT} {...await loadHealth()} />,
@@ -95,12 +100,13 @@ export default async function ManagePage({
   searchParams: Promise<Params>
 }) {
   const viewer = await requirePermission('office:read')
+  const office = officeFor(await isSeller(viewer))
   const id = screenOf((await params).screen)
   const render = id ? SCREENS[id] : undefined
-  if (!id || !render || !mayOpen(OFFICE, id, 'admin')) notFound()
+  if (!id || !render || !mayOpen(office, id, 'admin')) notFound()
 
   return (
-    <BackOfficeFrame {...KIT} office={OFFICE} current={id} role="admin">
+    <BackOfficeFrame {...KIT} office={office} current={id} role="admin">
       {await render(viewer, await searchParams)}
     </BackOfficeFrame>
   )

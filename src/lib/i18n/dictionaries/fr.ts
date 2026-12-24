@@ -132,6 +132,7 @@ export const fr: Dictionary = {
     'Découvrez tout ici avec des personnes inventées. Le mot de passe figure dans votre invitation.',
   'demo.accessCode': 'Mot de passe',
   'demo.unlock': 'Ouvrir',
+  'demo.about': 'De quoi s’agit-il ?',
   'demo.wrongCode': 'Ce mot de passe n’est pas correct.',
   'demo.rateLimited': 'Trop de tentatives. Veuillez patienter un instant.',
   'demo.signInAs': 'Se connecter en tant que «0»',
