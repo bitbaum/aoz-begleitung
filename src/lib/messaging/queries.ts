@@ -1,11 +1,12 @@
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
 import { db, message as messageTable, messageThread, resident as residentTable } from '@/lib/db'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import {
   messageAuthor,
   messagesToMarkRead,
+  unansweredMessages,
   unreadCountFor,
   type MessageParty,
   type MessageRow,
@@ -35,6 +36,12 @@ const MESSAGE_RETURNING = {
   readAt: messageTable.readAt,
 } as const
 
+const THREAD_RETURNING = {
+  id: messageThread.id,
+  residentId: messageThread.residentId,
+  settledAt: messageThread.settledAt,
+} as const
+
 /**
  * The resident's thread, created on first use.
  *
@@ -48,12 +55,12 @@ export async function getOrCreateThread(residentId: string) {
     .insert(messageThread)
     .values({ residentId })
     .onConflictDoNothing({ target: messageThread.residentId })
-    .returning({ id: messageThread.id, residentId: messageThread.residentId })
+    .returning(THREAD_RETURNING)
   if (created) return created
 
   const existing = await db.query.messageThread.findFirst({
     where: eq(messageThread.residentId, residentId),
-    columns: { id: true, residentId: true },
+    columns: { id: true, residentId: true, settledAt: true },
   })
   if (!existing) {
     // Unreachable unless the thread was deleted between the two statements.
@@ -152,6 +159,15 @@ export async function findMessageResident(residentId: string, viewer: InboxViewe
   })
 }
 
+/** "No answer needed": nothing the client has written so far waits any more. */
+export async function settleThread(residentId: string): Promise<void> {
+  // `updatedAt` sorts the inbox by activity, and closing a wait is not activity.
+  await db
+    .update(messageThread)
+    .set({ settledAt: new Date(), updatedAt: sql`${messageThread.updatedAt}` })
+    .where(eq(messageThread.residentId, residentId))
+}
+
 export async function staffInbox(viewer: InboxViewer) {
   const siteFilter = residentScopeFilter(viewer)
   const threads = await db.query.messageThread.findMany({
@@ -163,7 +179,7 @@ export async function staffInbox(viewer: InboxViewer) {
         .where(and(residentWorldFilter(viewer), siteFilter ?? undefined)),
     ),
     orderBy: [desc(messageThread.updatedAt)],
-    columns: { id: true, updatedAt: true },
+    columns: { id: true, updatedAt: true, settledAt: true },
     with: {
       resident: { columns: RESIDENT_NAME_SELECT },
       messages: { orderBy: [asc(messageTable.createdAt)], columns: MESSAGE_SELECT },
@@ -173,15 +189,13 @@ export async function staffInbox(viewer: InboxViewer) {
   return threads
     .filter((thread) => thread.messages.length > 0) // opened, never written in
     .map((thread) => {
-      const waiting = thread.messages.filter(
-        (message) => message.authorResidentId !== null && message.readAt === null,
-      )
+      const waiting = unansweredMessages(thread.messages, thread.settledAt)
       const lastMessage = thread.messages[thread.messages.length - 1]
 
       return {
         id: thread.id,
         resident: thread.resident,
-        unreadCount: waiting.length,
+        waitingCount: waiting.length,
         // The moment the person started waiting, not the moment anything last
         // happened in the thread.
         waitingSince: waiting[0]?.createdAt ?? null,

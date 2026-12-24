@@ -85,6 +85,18 @@ describe('a proposal from the team is not the client’s own interest', () => {
     expect(residentNextStep({ ...declined, residentAnswer: null })).toBe('NOT_THIS_TIME')
   })
 
+  it('asks nothing about a place that is off the board', () => {
+    expect(residentNextStep(staffRow, 'ARCHIVED')).toBe('PLACE_GONE')
+    expect(residentNextStep(clientRow, 'ARCHIVED')).toBe('PLACE_GONE')
+    expect(residentNextStep({ ...clientRow, stage: 'STARTED' }, 'ARCHIVED')).toBe('UNDER_WAY')
+  })
+
+  it('a client who took their own interest back reads that, and so does the coach', () => {
+    const withdrawn = { ...clientRow, stage: 'DECLINED' as const, residentAnswer: 'DECLINED' }
+    expect(residentNextStep(withdrawn)).toBe('YOU_WITHDREW')
+    expect(proposalState(withdrawn)).toBe('WITHDRAWN')
+  })
+
   it('shows staff where each proposal stands', () => {
     expect(proposalState(staffRow)).toBe('PENDING')
     expect(proposalState({ ...staffRow, residentAnswer: 'ACCEPTED' })).toBe('ACCEPTED')

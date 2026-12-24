@@ -6,7 +6,10 @@ import { ownSeat } from '@/lib/client-facts/access'
 import { mayReadFact } from '@/lib/client-facts/policy'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { expiringFacts } from '@/lib/client-facts/renewals'
+import { eq } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
+import { hasAllDomainReach } from '@/lib/auth/role-policy'
+import { careAssignment, db } from '@/lib/db'
 import { CLIENT_FACT_LABELS as L } from '@/lib/constants/labels'
 import { formatDate } from '@/lib/utils'
 // Both queries keep the viewer in their own world (`world` / second argument).
@@ -19,19 +22,17 @@ export const dynamic = 'force-dynamic'
 /**
  * Freigaben — client-entered facts nobody has looked at yet.
  *
- * `clientFacts:read` says only that this person has a queue. WHICH facts they
- * see, and for which clients, is decided per kind against the care seats they
- * hold: the Jobcoach opens this page and finds permits for the clients they coach,
- * never their insurance, never a client they do not hold. The narrowing
- * happens in the QUERY — a kind they may not read is a query never issued, not
- * rows fetched and filtered in the markup.
+ * `clientFacts:read` says only that this person has a page. The queue holds what
+ * they may review (`pendingFactQueue`); what is running out is shown for the
+ * clients they accompany, and only the kinds they may read: a Jobcoach finds
+ * permits here, never an insurance, never a client who is not theirs.
  */
 export default async function ApprovalsPage() {
   const viewer = await requirePermission('clientFacts:read')
 
   const seat = ownSeat(viewer.role)
 
-  const [items, expiring] = await Promise.all([
+  const [items, expiring, mine] = await Promise.all([
     pendingFactQueue({
       userId: viewer.id,
       scope: viewer.scope,
@@ -45,7 +46,16 @@ export default async function ApprovalsPage() {
         mayReadFact(fact.kind, { scope: viewer.scope, seatsForClient: seat ? [seat] : [] }),
       ),
     ),
+    db.query.careAssignment.findMany({
+      where: eq(careAssignment.staffId, viewer.id),
+      columns: { residentId: true },
+    }),
   ])
+  // The same own-clients rule as the home, so the two never disagree.
+  const myClients = new Set(mine.map((row) => row.residentId))
+  const renewals = hasAllDomainReach(viewer)
+    ? expiring
+    : expiring.filter((fact) => myClients.has(fact.resident.id))
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -57,12 +67,12 @@ export default async function ApprovalsPage() {
         surface that carries it, because STAFF_EMAIL_RECIPIENTS is unset on the
         live box and staff hold no accounts — a mailed reminder reaches nobody.
       */}
-      {expiring.length > 0 && (
+      {renewals.length > 0 && (
         <section className="card border-status-warning/30">
           <h2 className="font-semibold text-ui-text">{L.renewalsTitle}</h2>
           <p className="mt-1 text-xs text-ui-muted">{L.renewalsHint}</p>
           <ul className="mt-3 space-y-2">
-            {expiring.map((fact) => (
+            {renewals.map((fact) => (
               <li
                 key={`${fact.kind}-${fact.id}`}
                 className="flex flex-wrap items-baseline justify-between gap-2 border-t border-ui-border pt-2"

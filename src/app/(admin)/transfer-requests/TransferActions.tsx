@@ -5,15 +5,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { approveTransferRequest, denyTransferRequest } from '@/lib/actions/transfers'
 import { TRANSFER_ACTION_LABELS as L } from '@/lib/constants'
+import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface TransferActionsProps {
   requestId: string
-  /** Enables the approve → matching handoff; the approval alone moves nobody. */
-  residentId: string
 }
 
-export function TransferActions({ requestId, residentId }: TransferActionsProps) {
+export function TransferActions({ requestId }: TransferActionsProps) {
   const router = useRouter()
   const [staffNotes, setStaffNotes] = useState('')
   const [loading, setLoading] = useState(false)
@@ -37,8 +36,8 @@ export function TransferActions({ requestId, residentId }: TransferActionsProps)
 
   if (result?.success) {
     // An approval only changes a status — the person is still in the old
-    // unit until someone runs the actual move. Hand staff straight into
-    // matching for this resident, otherwise the loop ends in a dead end.
+    // unit until someone runs the actual move. Hand staff straight to
+    // the move itself, otherwise the loop ends in a dead end.
     return (
       <div className="flex flex-wrap items-center gap-3">
         <p role="status" className="text-sm text-status-success-text font-medium">
@@ -46,10 +45,10 @@ export function TransferActions({ requestId, residentId }: TransferActionsProps)
         </p>
         {lastAction === 'approve' && (
           <Link
-            href={`/matching?resident=${residentId}`}
+            href={`/transfer-requests/complete?request=${requestId}`}
             className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
           >
-            {L.approvedNextStep}
+            {COMPLETE_TRANSFER_LABELS.open}
           </Link>
         )}
       </div>

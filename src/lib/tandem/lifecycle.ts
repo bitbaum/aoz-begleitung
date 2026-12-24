@@ -48,11 +48,11 @@ export interface TandemState {
   endedBy: TandemPartyId | null
 }
 
-function isoDay(date: Date): string {
+export function isoDay(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
-function addWeeks(day: string, weeks: number): string {
+export function addWeeks(day: string, weeks: number): string {
   const date = new Date(`${day}T12:00:00.000Z`)
   date.setUTCDate(date.getUTCDate() + weeks * 7)
   return isoDay(date)

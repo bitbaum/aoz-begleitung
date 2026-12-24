@@ -21,7 +21,7 @@ import { INCIDENT_TYPE_LABELS, MAINTENANCE_CATEGORY_LABELS, getLabel } from '@/l
  */
 export const RESIDENT_REPORTS_ANCHOR = 'meine-meldungen'
 
-export type ResidentReportKind = 'INCIDENT' | 'MAINTENANCE'
+export type ResidentReportKind = 'INCIDENT' | 'MAINTENANCE' | 'COMPLAINT'
 
 export interface ResidentReport {
   id: string
@@ -31,6 +31,8 @@ export interface ResidentReport {
   description: string
   reportedAt: Date
   isDone: boolean
+  /** Closed WITHOUT being done. Shown as "erledigt" it would be untrue. */
+  isDeclined?: boolean
   /** What staff wrote back. Null while nobody has answered yet. */
   answer: string | null
 }
@@ -51,6 +53,14 @@ export interface MaintenanceReportRow {
   createdAt: Date
   status: MaintenanceStatus
   resolution: string | null
+}
+
+export interface ComplaintReportRow {
+  id: string
+  body: string
+  createdAt: Date
+  status: string
+  response: string | null
 }
 
 /** Terminal maintenance states — nothing further will happen to the request. */
@@ -76,7 +86,24 @@ export function fromMaintenanceRequest(row: MaintenanceReportRow): ResidentRepor
     description: row.description,
     reportedAt: row.createdAt,
     isDone: CLOSED_MAINTENANCE_STATUSES.includes(row.status),
+    isDeclined: row.status === 'CANCELLED',
     answer: row.resolution,
+  }
+}
+
+/**
+ * A complaint the person signed. An anonymous one carries no resident, so it is
+ * never in this list, as the form says. `title` is the caller's translated word.
+ */
+export function fromComplaint(row: ComplaintReportRow, title: string): ResidentReport {
+  return {
+    id: row.id,
+    kind: 'COMPLAINT',
+    title,
+    description: row.body,
+    reportedAt: row.createdAt,
+    isDone: row.status !== 'OPEN',
+    answer: row.response,
   }
 }
 
@@ -93,13 +120,16 @@ export function mergeResidentReports(
    * report is how a resident ends up unable to find something they filed.
    */
   limit?: number,
+  complaints: ResidentReport[] = [],
 ): ResidentReport[] {
-  const all = [...incidents.map(fromIncident), ...maintenance.map(fromMaintenanceRequest)].sort(
-    (a, b) => {
-      if (a.isDone !== b.isDone) return a.isDone ? 1 : -1
-      return b.reportedAt.getTime() - a.reportedAt.getTime()
-    },
-  )
+  const all = [
+    ...incidents.map(fromIncident),
+    ...maintenance.map(fromMaintenanceRequest),
+    ...complaints,
+  ].sort((a, b) => {
+    if (a.isDone !== b.isDone) return a.isDone ? 1 : -1
+    return b.reportedAt.getTime() - a.reportedAt.getTime()
+  })
 
   return limit === undefined ? all : all.slice(0, limit)
 }

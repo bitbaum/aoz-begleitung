@@ -159,7 +159,7 @@ export function ListingFeedbackPanel({
   if (checkIns.length === 0 && corrections.length === 0) return null
   const pending = corrections.filter((c) => c.status === 'PENDING')
   return (
-    <section className="card">
+    <section id="rueckmeldungen" className="card scroll-mt-20">
       <SectionHeader title={B.feedbackTitle} description={B.feedbackHint} />
       {pending.length > 0 ? (
         <ul className="mt-4 space-y-3">

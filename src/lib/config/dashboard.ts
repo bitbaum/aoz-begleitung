@@ -50,6 +50,11 @@ export const DASHBOARD_SECTIONS = {
   proposals: 'governance:confirm',
   /** Klient*innen waiting for an answer to a message. Same gate as the inbox. */
   messages: 'messages:read',
+  /**
+   * Everything else that waits on this viewer, one tile per kind. Which kinds
+   * is decided per permission and role in `config/team-tasks.ts`.
+   */
+  teamTasks: 'dashboard:read',
   /** Client-entered facts awaiting a first look — resolved on /approvals. */
   approvals: 'clientFacts:read',
   /** Insurances and permits running out, for the viewer's own clients. */
@@ -109,6 +114,7 @@ export const WORK_SECTIONS: readonly DashboardSection[] = [
   'matching',
   'transferRequests',
   'maintenance',
+  'teamTasks',
 ]
 
 /**
@@ -137,6 +143,7 @@ export const HERO_SOURCES = {
   approvals: 'approvals',
   transferRequests: 'transferRequests',
   maintenance: 'maintenance',
+  teamTasks: 'teamTasks',
 } as const satisfies Record<string, DashboardSection>
 
 export type HeroSource = keyof typeof HERO_SOURCES

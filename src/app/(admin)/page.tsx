@@ -58,6 +58,7 @@ import { caseloadQueueFor, deskFor } from '@/lib/config/roles'
 import { placeableBeds } from '@/lib/config/capacity'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { loadTeamTasks } from '@/lib/inbox/team-tasks'
 import { waitingApplications } from '@/lib/inbox/waiting'
 import { listUnfinishedMoves } from '@/lib/housing-ops/queries'
 import {
@@ -147,6 +148,7 @@ export default async function AdminDashboard() {
     jobCaseload,
     applicationsWaiting,
     approvalsPending,
+    teamTasks,
   ] = await Promise.all([
     // Every count and list below stays inside the viewer's world: a real
     // colleague never counts an invented client, a /demo persona never a real
@@ -397,6 +399,7 @@ export default async function AdminDashboard() {
           user,
         )
       : [],
+    show('teamTasks') && user ? loadTeamTasks(user, now) : [],
   ])
 
   // =============================================================================
@@ -414,7 +417,7 @@ export default async function AdminDashboard() {
    * which is what the tile leads with.
    */
   const waitingThreads = inboxThreads
-    .filter((thread) => thread.unreadCount > 0 && thread.waitingSince)
+    .filter((thread) => thread.waitingCount > 0 && thread.waitingSince)
     .map((thread) => ({
       residentId: thread.resident.id,
       name: residentName(thread.resident),
@@ -710,6 +713,7 @@ export default async function AdminDashboard() {
       housingUnitCount={housingUnitCount}
       assignedResidentCount={assignedResidentCount}
       waitingApplications={applicationsWaiting}
+      teamTasks={teamTasks}
       pendingApprovals={approvalsPending.map((item) => ({
         id: item.id,
         name: residentName(item.resident),

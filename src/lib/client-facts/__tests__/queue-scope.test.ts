@@ -70,12 +70,12 @@ describe('the page narrows in the query, not in the markup', () => {
   })
 
   it('asks the policy which kinds to query at all', () => {
-    // A kind the viewer may not read must be a query never issued. Fetching
+    // A kind the viewer may not review must be a query never issued. Fetching
     // and filtering afterwards puts the rows in the payload, and the payload
     // is the leak — the same defect as employer contact details on the
     // opportunities board.
     const queue = codeOf('src/lib/client-facts/queue.ts')
-    expect(queue).toMatch(/mayReadFact\(/)
+    expect(queue).toMatch(/mayReviewFact\(/)
   })
 })
 

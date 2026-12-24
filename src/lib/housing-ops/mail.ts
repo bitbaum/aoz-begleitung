@@ -70,6 +70,41 @@ export function inspectionAssignedMail(data: {
   return { subject, html, text }
 }
 
+/** To the inspector who was booked and is not coming any more. */
+export function inspectionWithdrawnMail(data: {
+  kindLabel: string
+  address: string
+  unitCode: string
+  from: Date
+  until: Date
+  /** Somebody else takes the visit; otherwise it does not happen at all. */
+  reassigned: boolean
+}): RenderedHousingMail {
+  const when = formatWindow(data.from, data.until)
+  const where = `${data.address} (${data.unitCode})`
+  const subject = `Abgesagt: ${data.kindLabel}, ${when}`
+  const { html, text } = renderMail(mailBrand(), {
+    lang: 'de',
+    preheader: `${where} — ${when}`,
+    heading: 'Dieser Termin entfällt für Sie',
+    blocks: [
+      { type: 'paragraph', text: `**${data.kindLabel}**` },
+      { type: 'list', items: [`Wann: ${when}`, `Wo: ${where}`] },
+      {
+        type: 'paragraph',
+        text: data.reassigned
+          ? 'Die Inspektion übernimmt jemand anderes. Sie müssen nichts tun.'
+          : 'Die Inspektion wurde abgesagt. Sie müssen nichts tun.',
+      },
+    ],
+    footer: {
+      reason: `Sie erhalten diese E-Mail, weil Ihnen bei ${BRAND.orgName} eine Inspektion zugewiesen war.`,
+      unsubscribe: null,
+    },
+  })
+  return { subject, html, text }
+}
+
 export function inspectorClaimMail(data: {
   name: string
   claimUrl: string

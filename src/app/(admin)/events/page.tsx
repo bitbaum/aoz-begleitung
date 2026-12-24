@@ -1,5 +1,6 @@
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { EVENTS_ADMIN_LABELS } from '@/lib/constants'
 import {
@@ -28,10 +29,24 @@ const STATUS_BADGE: Record<string, string> = {
 
 async function submitCreateEvent(formData: FormData): Promise<void> {
   'use server'
-  await createEventAsStaff(formData)
+  const result = await createEventAsStaff(formData)
+  redirect(result.success ? '/events?ok=created' : '/events?error=created')
 }
 
-export default async function EventsAdminPage() {
+/** Who answered, by name: the person preparing the evening needs to know. */
+function answered(
+  event: Awaited<ReturnType<typeof listStaffEvents>>[number],
+  status: 'GOING' | 'MAYBE',
+): string[] {
+  return event.rsvps.filter((rsvp) => rsvp.status === status).map((rsvp) => rsvp.residentName)
+}
+
+export default async function EventsAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>
+}) {
+  const { ok, error } = await searchParams
   await requirePermission('events:read')
   const staff = await getCurrentUser()
   const canWriteEvents = !!staff && hasPermission(staff, 'events:write')
@@ -47,7 +62,9 @@ export default async function EventsAdminPage() {
   const rows = (list: typeof events) => (
     <div className="sheet">
       {list.map((event) => {
-        const going = event.rsvps.filter((r) => r.status === 'GOING').length
+        const coming = answered(event, 'GOING')
+        const maybe = answered(event, 'MAYBE')
+        const going = coming.length
         return (
           <div
             key={event.id}
@@ -61,18 +78,21 @@ export default async function EventsAdminPage() {
                   .join(' · ')}
               </p>
               <p className="line-clamp-2 text-sm text-ui-muted">{event.description}</p>
-              {event.status !== 'PUBLISHED' || going > 0 ? (
-                <p className="mt-1.5 flex flex-wrap gap-1.5">
-                  {event.status !== 'PUBLISHED' ? (
-                    <span className={`badge ${STATUS_BADGE[event.status]}`}>
-                      {EVENTS_ADMIN_LABELS.status[event.status]}
-                    </span>
-                  ) : null}
-                  {going > 0 ? (
-                    <span className="chip chip-success">
-                      {EVENTS_ADMIN_LABELS.rsvps}: {going}
-                    </span>
-                  ) : null}
+              {coming.length > 0 ? (
+                <p className="mt-1 text-sm text-ui-text">
+                  {EVENTS_ADMIN_LABELS.rsvps} ({coming.length}): {coming.join(', ')}
+                </p>
+              ) : null}
+              {maybe.length > 0 ? (
+                <p className="mt-1 text-sm text-ui-muted">
+                  {EVENTS_ADMIN_LABELS.maybes} ({maybe.length}): {maybe.join(', ')}
+                </p>
+              ) : null}
+              {event.status !== 'PUBLISHED' ? (
+                <p className="mt-1.5">
+                  <span className={`badge ${STATUS_BADGE[event.status]}`}>
+                    {EVENTS_ADMIN_LABELS.status[event.status]}
+                  </span>
                 </p>
               ) : null}
             </div>
@@ -122,6 +142,17 @@ export default async function EventsAdminPage() {
         title={EVENTS_ADMIN_LABELS.pageTitle}
         description={EVENTS_ADMIN_LABELS.pageDescription}
       />
+
+      {ok ? (
+        <p className="alert-success" role="status">
+          {EVENTS_ADMIN_LABELS.created}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="alert-error" role="alert">
+          {EVENTS_ADMIN_LABELS.createFailed}
+        </p>
+      ) : null}
 
       {canWriteEvents ? (
         <FoldSection title={EVENTS_ADMIN_LABELS.createTitle} defaultOpen={events.length === 0}>

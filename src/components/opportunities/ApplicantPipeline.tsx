@@ -30,6 +30,7 @@ const PROPOSAL_CHIPS: Record<ProposalState, { className: string; label: string }
   PENDING: { className: 'chip chip-info', label: L.proposalPending },
   ACCEPTED: { className: 'chip chip-success', label: L.proposalAccepted },
   DECLINED: { className: 'chip chip-neutral', label: L.proposalDeclined },
+  WITHDRAWN: { className: 'chip chip-neutral', label: L.proposalWithdrawn },
 }
 
 /** The same client decision in the listing and the staff review queue. */

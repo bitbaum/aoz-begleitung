@@ -11,26 +11,53 @@ import {
   compatibilityAssessment,
   isUniqueViolation,
 } from '@/lib/db'
-import { eq, or } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { validateFormData, ResidentInputSchema, ResidentUpdateSchema } from '@/lib/validation'
+import {
+  validateFormData,
+  ValidationError,
+  ResidentInputSchema,
+  ResidentUpdateSchema,
+} from '@/lib/validation'
 import { generateResidentCode } from '@/lib/auth/code-generation'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
-import { assertInWorld, inViewerWorld, viewerWorld } from '@/lib/simulation/world'
+import { resetAccess } from '@/lib/auth/access-reset'
+import { revokeResidentClaimInvites } from '@/lib/auth/claim-invites'
+import { residentScopeFilter } from '@/lib/auth/site-access'
+import {
+  assertInWorld,
+  inViewerWorld,
+  residentWorldFilter,
+  viewerWorld,
+} from '@/lib/simulation/world'
 import { insertResidentLink } from '@/lib/housing-ops/resident-links'
 
 // Two worlds: a resident created by a /demo persona is simulated, and every
 // change to an existing resident is refused across worlds — another world's
 // client is "not found". @see lib/simulation/world.ts
 
-export async function createResident(formData: FormData): Promise<void> {
+/** Redirects when it worked; otherwise says why, so the form can show it. */
+export async function createResident(
+  formData: FormData,
+): Promise<{ success: false; error: string }> {
   const user = await requirePermission('residents:write')
-  const data = validateFormData(ResidentInputSchema, formData)
+  let data
+  try {
+    data = validateFormData(ResidentInputSchema, formData)
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof ValidationError
+          ? Object.values(error.fieldErrors).flat().join(' ')
+          : ERROR_MESSAGES.RESIDENT_CREATE_ERROR,
+    }
+  }
 
   // Blank means "mint one". Trimmed and upper-cased first, so a stray space or
   // a lower-case paste of a real paper code does not become a second identity
@@ -60,10 +87,10 @@ export async function createResident(formData: FormData): Promise<void> {
     })
   } catch (error) {
     if (isUniqueViolation(error)) {
-      throw new Error(ERROR_MESSAGES.RESIDENT_CODE_EXISTS)
+      return { success: false, error: ERROR_MESSAGES.RESIDENT_CODE_EXISTS }
     }
     logger.errorWithCause('Failed to create resident', error, { code })
-    throw new Error(ERROR_MESSAGES.RESIDENT_CREATE_ERROR)
+    return { success: false, error: ERROR_MESSAGES.RESIDENT_CREATE_ERROR }
   }
 
   // «Zieht zusammen mit» at intake: optional, and never a reason to lose the
@@ -106,6 +133,9 @@ export async function exitResident(
     }
 
     await db.update(residentTable).set({ status: 'EXITED' }).where(eq(residentTable.id, residentId))
+    // A link nobody has opened yet must not open a file that is closed. Somebody
+    // who already signs in keeps their portal: their own papers are in it.
+    await revokeResidentClaimInvites(residentId)
 
     await logAudit({
       action: 'END',
@@ -232,6 +262,44 @@ export async function restoreResident(
   } catch (error) {
     logger.errorWithCause('Failed to restore resident', error, { residentId })
     return { success: false, error: ERROR_MESSAGES.RESTORE_ERROR }
+  }
+}
+
+/**
+ * Take every way in away from a client's portal, so they can take it over again
+ * with a new link. Only ever the client's own side of a login: if the same
+ * person also works here, their staff access is left alone.
+ */
+export async function resetClientAccess(
+  residentId: string,
+): Promise<{ success: boolean; error?: string }> {
+  const user = await requirePermission('residents:write')
+  try {
+    const target = await db.query.resident.findFirst({
+      where: and(
+        eq(residentTable.id, residentId),
+        residentWorldFilter(user),
+        residentScopeFilter(user) ?? undefined,
+      ),
+      columns: { id: true, isSimulated: true },
+    })
+    if (!target) return { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND }
+    if (target.isSimulated) {
+      return { success: false, error: 'In der Demo gibt es keine echte Anmeldung.' }
+    }
+    await resetAccess('resident', residentId)
+    await logAudit({
+      action: 'UPDATE',
+      entity: 'RESIDENT',
+      entityId: residentId,
+      userId: user.id,
+      reason: 'Zugang zurückgesetzt',
+    })
+    revalidatePath(`/residents/${residentId}`)
+    return { success: true }
+  } catch (error) {
+    logger.errorWithCause('Resetting a client access failed', error, { residentId })
+    return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
   }
 }
 

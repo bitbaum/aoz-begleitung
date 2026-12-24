@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
           eq(houseRule.scope, 'UNIT'),
           eq(houseRule.housingUnitId, housingUnitId),
         ),
-        columns: { id: true },
+        columns: { id: true, parentRuleId: true },
       })
       if (!target) {
         return NextResponse.json(
@@ -119,6 +119,9 @@ export async function POST(request: NextRequest) {
           { status: 404 },
         )
       }
+      // Changing or dropping a house rule needs the same staff check as adding
+      // it; the check reads the organisation's rule it hangs under.
+      parentOrgRuleId = target.parentRuleId
     }
 
     const eligibleVoterCount = await getEligibleVoterCount(housingUnitId)

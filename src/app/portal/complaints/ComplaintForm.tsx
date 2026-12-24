@@ -27,6 +27,7 @@ export interface ComplaintFormLabels {
   anonymousHint: string
   submit: string
   tooShort: string
+  failed: string
   sent: string
   sentAnonymous: string
 }
@@ -52,7 +53,8 @@ export function ComplaintForm({ labels }: { labels: ComplaintFormLabels }) {
 
     if (!res?.ok || !data?.success) {
       setState('error')
-      setMessage(labels.tooShort)
+      // Only a refused text is "too short"; anything else is ours to own.
+      setMessage(res?.status === 400 ? labels.tooShort : labels.failed)
       return
     }
 

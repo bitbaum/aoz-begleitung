@@ -7,8 +7,13 @@
  * schiefgelaufen" and the coach never learns what to do instead.
  */
 
-import { learningRecord, opportunityApplication } from '@/lib/db'
-import { addApplicant, changeApplicationStage } from '../opportunities'
+import { learningRecord, opportunity, opportunityApplication } from '@/lib/db'
+import {
+  addApplicant,
+  archiveOpportunity,
+  changeApplicationStage,
+  claimApplication,
+} from '../opportunities'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
 
 const mockOpportunityFindFirst = vi.fn()
@@ -16,6 +21,8 @@ const mockApplicationFindFirst = vi.fn()
 const mockInsert = vi.fn()
 const mockUpdate = vi.fn()
 const mockTransaction = vi.fn()
+const mockApplicationFindMany = vi.fn()
+const mockTell = vi.fn()
 
 /** One builder for both `db` and the transaction handle. */
 const writer = {
@@ -28,7 +35,12 @@ const writer = {
   }),
   update: (table: unknown) => ({
     set: (values: unknown) => ({
-      where: () => Promise.resolve(mockUpdate(table, values)),
+      where: () => {
+        const result = mockUpdate(table, values)
+        return Object.assign(Promise.resolve(result), {
+          returning: () => Promise.resolve(result ?? []),
+        })
+      },
     }),
   }),
 }
@@ -42,14 +54,20 @@ vi.mock('@/lib/db', async () => ({
       opportunity: { findFirst: (...a: unknown[]) => mockOpportunityFindFirst(...a) },
       opportunityApplication: {
         findFirst: (...a: unknown[]) => mockApplicationFindFirst(...a),
+        findMany: (...a: unknown[]) => mockApplicationFindMany(...a),
       },
     },
     insert: (table: unknown) => writer.insert(table),
+    update: (table: unknown) => writer.update(table),
     transaction: async (run: (tx: typeof writer) => Promise<void>) => {
       mockTransaction()
       await run(writer)
     },
   },
+}))
+vi.mock('next/server', async () => ({ after: (run: () => unknown) => run() }))
+vi.mock('@/lib/notices/client', async () => ({
+  tellClient: (...a: unknown[]) => mockTell(...a),
 }))
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/navigation', async () => ({ redirect: vi.fn() }))
@@ -94,6 +112,7 @@ const insertedInto = (table: unknown) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockUpdate.mockReset()
   mockInsert.mockImplementation((table: unknown) =>
     table === learningRecord ? [{ id: 'lr-1' }] : undefined,
   )
@@ -186,6 +205,26 @@ describe('changeApplicationStage', () => {
     expect(mockTransaction).toHaveBeenCalledTimes(1)
   })
 
+  it('tells the client that something moved', async () => {
+    mockApplicationFindFirst.mockResolvedValue(application('APPLIED'))
+
+    await move('INTERVIEW')
+
+    expect(mockTell).toHaveBeenCalledWith('res-1', 'PLACE', 'app-1')
+  })
+
+  it('taking up a client’s «no» again asks them anew', async () => {
+    mockApplicationFindFirst.mockResolvedValue(
+      application('DECLINED', { residentAnswer: 'DECLINED' }),
+    )
+
+    expect(await move('INTERESTED')).toEqual({})
+    expect(mockUpdate).toHaveBeenCalledWith(
+      opportunityApplication,
+      expect.objectContaining({ stage: 'INTERESTED', residentAnswer: null }),
+    )
+  })
+
   it('reaching STARTED mints the evidence record exactly as before', async () => {
     mockApplicationFindFirst.mockResolvedValue(application('ACCEPTED'))
 
@@ -239,5 +278,39 @@ describe('changeApplicationStage', () => {
     mockApplicationFindFirst.mockResolvedValue(undefined)
 
     expect(await move('APPLIED')).toEqual({ error: L.refusals.applicationNotFound })
+  })
+})
+
+describe('the client hears about it', () => {
+  it('when a colleague takes their request up', async () => {
+    mockApplicationFindFirst.mockResolvedValue(application('INTERESTED'))
+    mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false })
+    mockUpdate.mockReturnValue([{ opportunityId: LISTING.id, residentId: 'res-1' }])
+
+    await claimApplication(form({ applicationId: 'app-1' }))
+
+    expect(mockTell).toHaveBeenCalledWith('res-1', 'PLACE', 'app-1')
+  })
+
+  it('not when somebody else was faster', async () => {
+    mockApplicationFindFirst.mockResolvedValue(application('INTERESTED'))
+    mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false })
+    mockUpdate.mockReturnValue([])
+
+    await claimApplication(form({ applicationId: 'app-1' }))
+
+    expect(mockTell).not.toHaveBeenCalled()
+  })
+
+  it('when the place is archived while they are waiting', async () => {
+    mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false })
+    mockApplicationFindMany.mockResolvedValue([{ id: 'app-1', residentId: 'res-1' }])
+    mockUpdate.mockImplementation((table: unknown) =>
+      table === opportunity ? [{ id: LISTING.id }] : [],
+    )
+
+    await archiveOpportunity(LISTING.id)
+
+    await vi.waitFor(() => expect(mockTell).toHaveBeenCalledWith('res-1', 'PLACE', 'app-1'))
   })
 })

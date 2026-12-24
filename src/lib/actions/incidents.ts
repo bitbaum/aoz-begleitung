@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
+import { tellClient } from '@/lib/notices/client'
 import { db, incident, incidentFollowUp, incidentInvolvement } from '@/lib/db'
 import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or } from 'drizzle-orm'
 import { z } from 'zod'
@@ -102,12 +104,14 @@ export async function resolveIncident(formData: FormData): Promise<void> {
       .update(incident)
       .set({
         resolvedAt: new Date(),
+        resolutionStage: 'CLOSED',
         resolution,
       })
       .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
-      .returning({ id: incident.id })
+      .returning({ id: incident.id, reportedById: incident.reportedById })
     // Prisma threw when the incident was missing — keep that error path
     if (!updated) throw new Error(ERROR_MESSAGES.INCIDENT_RESOLVE_ERROR)
+    after(() => tellClient(updated.reportedById, 'REPORT', incidentId))
 
     await logAudit({
       action: 'RESOLVE',

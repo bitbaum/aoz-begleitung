@@ -3,6 +3,7 @@ import { PgDialect } from 'drizzle-orm/pg-core'
 import {
   askPresentationQuestion,
   recordPresentationOpening,
+  resetColleagueAccess,
   setColleagueActive,
   updateColleague,
 } from '../office'
@@ -25,6 +26,8 @@ vi.mock('@/lib/db', async () => ({
     insert: () => ({ values: async (values: unknown) => mockInsert(values) }),
   },
 }))
+const mockReset = vi.fn()
+vi.mock('@/lib/auth/access-reset', () => ({ resetAccess: (...a: unknown[]) => mockReset(...a) }))
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/headers', async () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))
@@ -95,6 +98,21 @@ describe('changing a colleague', () => {
     expect((await setColleagueActive(ID, false)).ok).toBe(true)
     expect((await setColleagueActive(ID, true)).ok).toBe(true)
     expect(mockUpdate.mock.calls).toEqual([[{ active: false }], [{ active: true }]])
+  })
+})
+
+describe('taking an access back', () => {
+  it('resets a colleague', async () => {
+    expect(await resetColleagueAccess(ID)).toEqual({ ok: true })
+    expect(mockReset).toHaveBeenCalledWith('staff', ID)
+  })
+
+  it('never the only administrator, never oneself', async () => {
+    mockTarget.mockReturnValue(target({ isSystemAdmin: true }))
+    mockOtherAdmins.mockReturnValue(0)
+    expect((await resetColleagueAccess(ID)).ok).toBe(false)
+    expect((await resetColleagueAccess('me')).ok).toBe(false)
+    expect(mockReset).not.toHaveBeenCalled()
   })
 })
 

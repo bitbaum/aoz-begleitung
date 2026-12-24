@@ -350,6 +350,8 @@ export const TEAM_LABELS = {
     'E-Mail ist nicht eingerichtet. Nach dem Einladen erscheint ein persönlicher Link zum Weitergeben.',
   lastSeen: 'Zuletzt:',
   neverLoggedIn: 'Noch nie angemeldet',
+  /** Clients whose seat somebody without access still holds. */
+  handOver: (n: number) => (n === 1 ? '1 Person übergeben' : `${n} Personen übergeben`),
 } as const
 
 export const INVITE_FORM_LABELS = {

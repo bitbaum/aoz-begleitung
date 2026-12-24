@@ -1,11 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { and, eq, isNull } from 'drizzle-orm'
 import { db, complaint } from '@/lib/db'
-import { eq } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { tellClient } from '@/lib/notices/client'
 import { assertInWorld, inViewerWorld, WorldMismatchError } from '@/lib/simulation/world'
 
 /**
@@ -55,6 +57,27 @@ export async function respondToComplaint(formData: FormData): Promise<void> {
     throw new Error(ERROR_MESSAGES.SAVE_ERROR)
   }
 
+  after(() => tellClient(target.residentId, 'REPORT', complaintId))
   revalidatePath('/complaints')
-  revalidatePath('/portal')
+  revalidatePath('/portal', 'layout')
+}
+
+/**
+ * An anonymous complaint cannot be answered, but it can be read and dealt
+ * with. Without this it stayed "open" for ever.
+ */
+export async function acknowledgeComplaint(formData: FormData): Promise<void> {
+  const user = await requirePermission('complaints:respond')
+  const complaintId = String(formData.get('complaintId') || '')
+  const target = await db.query.complaint.findFirst({
+    where: and(eq(complaint.id, complaintId), isNull(complaint.residentId)),
+    columns: { isSimulated: true },
+  })
+  if (!target) throw new Error(ERROR_MESSAGES.INVALID_REQUEST)
+  if (!inViewerWorld(user, target)) throw new WorldMismatchError()
+  await db
+    .update(complaint)
+    .set({ respondedAt: new Date(), respondedByUserId: user.id, status: 'ANSWERED' })
+    .where(and(eq(complaint.id, complaintId), eq(complaint.status, 'OPEN')))
+  revalidatePath('/', 'layout')
 }

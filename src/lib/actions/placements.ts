@@ -1,17 +1,20 @@
 'use server'
 
-import { and, eq, ne } from 'drizzle-orm'
+import { and, eq, inArray, ne } from 'drizzle-orm'
 import {
   db,
   housingUnit,
   placement as placementTable,
   placementSpot,
   resident as residentTable,
+  transferRequest,
   type Resident,
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
+import { tellClient } from '@/lib/notices/client'
 import { validateFormData, EndPlacementSchema, TransferPlacementSchema } from '@/lib/validation'
 import { logAudit } from '@/lib/audit'
 import { calculateCompatibility, saveBidirectionalAssessment } from '@/lib/compatibility'
@@ -302,10 +305,27 @@ export async function transferPlacement(formData: FormData): Promise<void> {
   await assertInWorld(user, { residentIds: [residentId], housingUnitIds: [targetHousingUnitId] })
 
   let fromHousingUnitId: string
+  let closedRequests: { id: string }[] = []
   try {
     // The move itself is shared with the transfer-request flow. @see housing-ops/move.ts
-    const moved = await db.transaction((tx) =>
-      moveResidentTx(
+    const moved = await db.transaction(async (tx) => {
+      // They have moved, so what they asked for is done.
+      closedRequests = await tx
+        .update(transferRequest)
+        .set({
+          status: 'COMPLETED',
+          targetUnitId: targetHousingUnitId,
+          reviewedBy: user.id,
+          reviewedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(transferRequest.residentId, residentId),
+            inArray(transferRequest.status, ['PENDING', 'APPROVED']),
+          ),
+        )
+        .returning({ id: transferRequest.id })
+      return moveResidentTx(
         tx,
         {
           currentPlacementId,
@@ -316,8 +336,11 @@ export async function transferPlacement(formData: FormData): Promise<void> {
           notes,
         },
         user.id,
-      ),
-    )
+      )
+    })
+    after(async () => {
+      for (const request of closedRequests) await tellClient(residentId, 'TRANSFER', request.id)
+    })
     fromHousingUnitId = moved.fromHousingUnitId
     await auditMoveOutInspection(moved.moveOutInspectionId, currentPlacementId, user.id)
 

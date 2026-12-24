@@ -80,7 +80,7 @@ describe('ids and the TANDEM persona', () => {
       residentId: 'res-1',
       shownName: 'Selam',
       now,
-      ids: { volunteer: 'v', request: 'r', tandem: 't', meeting: 'm' },
+      ids: { volunteer: 'v', request: 'r', tandem: 't', meeting: 'm', plan: 'p' },
     })
     expect(built.volunteer).toMatchObject({
       userId: 'u-tandem',

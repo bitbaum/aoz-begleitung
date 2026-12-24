@@ -225,9 +225,7 @@ function TransferRequestCard({ request }: { request: TransferRequestData }) {
         </div>
       )}
 
-      {request.status === 'PENDING' && (
-        <TransferActions requestId={request.id} residentId={request.resident.id} />
-      )}
+      {request.status === 'PENDING' && <TransferActions requestId={request.id} />}
 
       {/* An approved request whose resident never moved is unfinished work,
           not history — keep the handoff into matching visible on the card. */}

@@ -29,7 +29,7 @@
 import { z } from 'zod'
 import { and, arrayOverlaps, eq, gte, inArray, notInArray, type SQL } from 'drizzle-orm'
 import { QueryBuilder } from 'drizzle-orm/pg-core'
-import { careAssignment, opportunityApplication, placement, resident } from '@/lib/db'
+import { careAssignment, opportunityApplication, placement, resident, user } from '@/lib/db'
 import { awaitingAnswerFilter } from '@/lib/data/opportunities'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
@@ -242,6 +242,9 @@ const ageRange = defineFilter({
 const SEAT_STAFF_PREFIX = 'staff:'
 const SEAT_OPEN_PREFIX = 'open:'
 
+/** The `seat` value for one colleague's clients. */
+export const seatOfStaff = (staffId: string) => `${SEAT_STAFF_PREFIX}${staffId}`
+
 const seat = defineFilter({
   id: 'seat',
   param: 'seat',
@@ -278,7 +281,9 @@ const seat = defineFilter({
       qb
         .select({ id: careAssignment.residentId })
         .from(careAssignment)
-        .where(eq(careAssignment.role, role)),
+        // The seat of somebody who has left is open. @see getCareTeam
+        .innerJoin(user, eq(user.id, careAssignment.staffId))
+        .where(and(eq(careAssignment.role, role), eq(user.active, true))),
     )
   },
 })

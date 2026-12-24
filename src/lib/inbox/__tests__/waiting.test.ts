@@ -21,6 +21,9 @@ vi.mock('@/lib/client-facts/queue', () => ({
   pendingFactQueue: (...a: unknown[]) => mockFactQueue(...a),
 }))
 
+// Its own queries have their own test; here only the four classic queues count.
+vi.mock('../team-tasks', () => ({ loadTeamTasks: async () => [] }))
+
 const mockSelect = vi.fn()
 
 vi.mock('@/lib/db', async () => ({

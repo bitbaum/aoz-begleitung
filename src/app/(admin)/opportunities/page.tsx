@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { StatCard, StatStrip } from '@/components/ui/Card'
@@ -26,7 +27,7 @@ import { openSeats } from '@/lib/opportunities/pipeline'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
-import { listingSources, pendingCorrectionCount } from '@/lib/data/board'
+import { listingSources, oldestPendingCorrection, pendingCorrectionCount } from '@/lib/data/board'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -66,6 +67,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
     listOpportunities({ status, kind, kinds: boardKinds, query }, staff),
     pendingCorrectionCount(staff),
   ])
+  const correctionAt = corrections > 0 ? await oldestPendingCorrection(staff) : null
   // Where each listing came from: a client's find or a partner's link waits
   // for this desk's review, and says so on its row.
   const sources = await listingSources(
@@ -134,7 +136,15 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
 
       {corrections > 0 ? (
         <p className="alert-warning" role="status">
-          {corrections} {B.correctionsPending}
+          {corrections} {B.correctionsPending}{' '}
+          {correctionAt ? (
+            <Link
+              href={`/opportunities/${correctionAt}#rueckmeldungen`}
+              className="inline-flex min-h-[44px] items-center font-medium underline"
+            >
+              {L.open}
+            </Link>
+          ) : null}
         </p>
       ) : null}
 

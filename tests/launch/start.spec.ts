@@ -5,13 +5,29 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
  * Day one, on an empty database, with real accounts and no demo data: the
  * first administrator opens their link, invites a job coach, the coach adds a
  * position, a client gets their link, sees the position and says they are
- * interested, and the coach sees that somebody is waiting.
+ * interested, and the coach sees that somebody is waiting. Then a volunteer and
+ * the client go through a whole tandem, from sign-up to the end of it, and a
+ * complaint gets an answer the client is told about.
  *
  * Runs with `playwright.launch.config.ts` against its own database.
  */
 
 const PASSWORD = 'Ein-langer-Satz-2026!'
 const JOB = 'Mithilfe in der Backstube'
+
+/** What each ticks: a language, a wish and a time in common. */
+const TANDEM_CHOICES = {
+  volunteer: [
+    ['languages', 'de'],
+    ['offers', 'CONVERSATION'],
+    ['availability', 'WEEKEND'],
+  ],
+  client: [
+    ['languages', 'de'],
+    ['wants', 'CONVERSATION'],
+    ['availability', 'WEEKEND'],
+  ],
+} as const
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -45,10 +61,11 @@ function firstAdministratorLink(): string {
 }
 
 test('an empty installation is in use within minutes', async ({ browser }) => {
-  test.setTimeout(420_000)
+  test.setTimeout(780_000)
   const admin = await person(browser)
   const coach = await person(browser)
   const client = await person(browser)
+  const volunteer = await person(browser)
 
   await test.step('the first administrator takes over their account', async () => {
     await claim(admin, firstAdministratorLink(), 'anna@example.test')
@@ -106,5 +123,129 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
   await test.step('the coach sees that somebody is waiting', async () => {
     await coach.goto('/opportunities')
     await expect(coach.getByText(/Wartet auf Antwort/).first()).toBeVisible()
+  })
+
+  await test.step('somebody signs up as a tandem partner on the public page', async () => {
+    await volunteer.goto('/mitmachen')
+    await volunteer.locator('input[name="firstName"]').fill('Lena')
+    await volunteer.locator('input[name="lastName"]').fill('Muster')
+    await volunteer.locator('input[name="email"]').fill('lena@example.test')
+    for (const [name, value] of TANDEM_CHOICES.volunteer) {
+      await volunteer.locator(`input[name="${name}"][value="${value}"]`).check()
+    }
+    await volunteer.locator('input[name="codeOfConduct"]').check()
+    await volunteer.locator('form button[type="submit"]').click()
+    await expect(volunteer.getByRole('status')).toBeVisible()
+  })
+
+  await test.step('the coordination checks them and opens their access', async () => {
+    await admin.goto('/')
+    await expect(admin.getByText('Lena Muster').first()).toBeVisible()
+    await admin.goto('/tandems')
+    await admin.locator('summary', { hasText: 'Lena Muster' }).click()
+    const today = new Date().toISOString().slice(0, 10)
+    await admin.locator('input[name="introTalkOn"]').fill(today)
+    await admin.locator('input[name="codeOfConductSignedOn"]').fill(today)
+    await admin.getByRole('button', { name: 'Prüfschritte speichern' }).click()
+    await expect(admin.getByText(/Prüfung abschliessen/)).toBeVisible()
+    await admin.getByRole('button', { name: 'Als geprüft markieren' }).click()
+    await admin.getByRole('button', { name: 'Aktivieren (Zugang per E-Mail)' }).click()
+    await admin.getByRole('button', { name: /^Übernahme-Link/ }).click()
+    const link = await admin.getByRole('textbox', { name: /^Übernahme-Link/ }).inputValue()
+    await claim(volunteer, link, 'lena@example.test')
+    await expect(volunteer).toHaveURL(/\/freiwillig/)
+  })
+
+  await test.step('the client asks for a tandem and is told what happens next', async () => {
+    await client.goto('/portal/tandem')
+    await client.locator('input[name="shownName"]').fill('Selam')
+    for (const [name, value] of TANDEM_CHOICES.client) {
+      await client.locator(`input[name="${name}"][value="${value}"]`).check()
+    }
+    await client.getByRole('button', { name: 'Tandem wünschen' }).click()
+    await client.goto('/portal/tandem')
+    await expect(client.getByText(/Sobald es einen Vorschlag gibt/)).toBeVisible()
+  })
+
+  await test.step('a pair is proposed and both say yes', async () => {
+    await admin.goto('/tandems')
+    await admin.getByRole('button', { name: 'Vorschlagen', exact: true }).click()
+    await expect(admin.getByText('Wartet auf Antwort')).toBeVisible()
+    await volunteer.goto('/freiwillig')
+    await volunteer.getByRole('button', { name: 'Ja, gerne' }).click()
+    await expect(volunteer.getByText(/Sie haben zugesagt/)).toBeVisible()
+    await client.goto('/portal')
+    await client.getByRole('link', { name: /In Ihrem Tandem wartet etwas/ }).click()
+    await client.locator('form:has(input[name="answer"][value="yes"]) button').click()
+    await expect(client.getByRole('heading', { name: /Lena/ })).toBeVisible()
+  })
+
+  await test.step('they arrange a meeting, and it is agreed', async () => {
+    const inTwoDays = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10)
+    await client.locator('input[name="startsAt"]').fill(`${inTwoDays}T17:30`)
+    await client.locator('input[name="place"]').fill('Bibliothek')
+    await client.getByRole('button', { name: 'Vorschlagen', exact: true }).click()
+    await expect(client.getByText(/Sie haben diesen Termin vorgeschlagen/)).toBeVisible()
+    await volunteer.goto('/freiwillig')
+    await expect(volunteer.getByText(/Bibliothek/).first()).toBeVisible()
+    await volunteer.getByRole('button', { name: 'Ja, passt' }).click()
+    await expect(volunteer.getByText('Abgemacht')).toBeVisible()
+    await client.goto('/portal/tandem')
+    await expect(client.getByText('Abgemacht')).toBeVisible()
+  })
+
+  await test.step('they set a goal both see, and note a meeting', async () => {
+    await volunteer.locator('input[name="focus"]').fill('Die Prüfung B1 bestehen')
+    await volunteer.getByRole('button', { name: 'Speichern' }).first().click()
+    await expect(async () => {
+      await client.reload()
+      await expect(client.locator('input[name="focus"]')).toHaveValue('Die Prüfung B1 bestehen', {
+        timeout: 5_000,
+      })
+    }).toPass()
+    await client.locator('summary', { hasText: 'Treffen notieren' }).click()
+    await client.locator('input[name="metOn"]').fill(new Date().toISOString().slice(0, 10))
+    await client.locator('textarea[name="note"]').fill('Kaffee getrunken')
+    await client
+      .locator('form:has(input[name="metOn"])')
+      .getByRole('button', { name: 'Speichern' })
+      .click()
+    await expect(client.locator('li', { hasText: 'Kaffee getrunken' })).toBeVisible()
+  })
+
+  await test.step('one of them wants to talk, and the coordination sees it on the home', async () => {
+    await client.getByRole('button', { name: 'Mit der Koordination sprechen' }).click()
+    await expect(client.getByText(/Die Koordination meldet sich/)).toBeVisible()
+    await admin.goto('/')
+    await expect(admin.getByText('möchte mit Ihnen sprechen').first()).toBeVisible()
+  })
+
+  await test.step('the client ends it, and the volunteer reads that it is over', async () => {
+    await client.locator('summary', { hasText: 'Tandem beenden' }).click()
+    await client.getByRole('button', { name: 'Tandem beenden' }).click()
+    await expect(client.getByText(/Ihr Tandem ist zu Ende/)).toBeVisible()
+    await volunteer.goto('/freiwillig')
+    await expect(volunteer.getByText('Ihr Tandem ist zu Ende')).toBeVisible()
+    await volunteer.getByRole('link', { name: 'Mein Einsatz zum Ausdrucken' }).click()
+    await expect(volunteer.getByText('1 Treffen')).toBeVisible()
+  })
+
+  await test.step('a complaint is answered, and the client is told', async () => {
+    await client.goto('/portal/complaints')
+    await client.locator('#complaint-body').fill('Auf meine Fragen hat niemand geantwortet.')
+    await client.locator('form button[type="submit"]').click()
+    await expect(client.locator('.alert-success')).toBeVisible()
+    await admin.goto('/complaints')
+    await admin.locator('textarea[name="response"]').fill('Das tut uns leid. Wir rufen Sie an.')
+    await admin.locator('form:has(textarea[name="response"]) button[type="submit"]').click()
+    await expect(admin.locator('textarea[name="response"]')).toHaveCount(0)
+    await expect(async () => {
+      await client.goto('/portal')
+      await expect(client.getByText(/Meldung oder Beschwerde wurde beantwortet/)).toBeVisible({
+        timeout: 5_000,
+      })
+    }).toPass()
+    await client.getByRole('button', { name: /Meldung oder Beschwerde/ }).click()
+    await expect(client.getByText('Das tut uns leid. Wir rufen Sie an.')).toBeVisible()
   })
 })

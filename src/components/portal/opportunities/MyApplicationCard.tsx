@@ -38,8 +38,10 @@ export function MyApplicationCard({
   const stage = application.stage as ApplicationStageId
   // Read with WHO raised the thread, so a proposal from the team is not shown
   // as the client's own interest. @see lib/opportunities/pipeline.ts
-  const step = residentNextStep(application)
+  const step = residentNextStep(application, application.opportunity.status)
   const proposed = step === 'PROPOSED_TO_YOU'
+  const gone = step === 'PLACE_GONE'
+  const helper = step === 'WAITING_ON_STAFF' ? application.supportedBy?.name : null
   const contactHint = residentContactHint(stage)
   // Offered only where the server will allow it: your own interest, untouched.
   // Further along it is a conversation, and a button that quietly failed would
@@ -56,7 +58,7 @@ export function MyApplicationCard({
         <p className="font-medium text-ui-text">{listing.title}</p>
         {proposed ? (
           <span className="badge-info">{t('opportunities.proposalBadge')}</span>
-        ) : (
+        ) : gone ? null : (
           <span className={APPLICATION_STAGE_BADGES[stage]}>{applicationStageLabel(t, stage)}</span>
         )}
       </div>
@@ -75,6 +77,11 @@ export function MyApplicationCard({
       <p className="text-sm text-ui-text mt-2">
         {t(residentNextStepKey(step, Boolean(listing.startsAt)))}
       </p>
+      {helper ? (
+        <p className="mt-1 text-sm text-ui-muted">
+          {t('opportunities.lookedAfterBy')} {helper}
+        </p>
+      ) : null}
 
       {/* The trial check-in: about the listing, never the person. */}
       {checkInDue ? (
@@ -90,15 +97,27 @@ export function MyApplicationCard({
       ) : null}
 
       {proposed ? (
-        <form action={answerProposal} className="mt-3 flex flex-wrap gap-2">
-          <input type="hidden" name="applicationId" value={application.id} />
-          <button type="submit" name="answer" value="ACCEPTED" className="btn-primary">
-            {t('opportunities.proposalAccept')}
-          </button>
-          <button type="submit" name="answer" value="DECLINED" className="btn-outline">
-            {t('opportunities.proposalDecline')}
-          </button>
-        </form>
+        <div className="mt-3 flex flex-wrap items-start gap-2">
+          <form action={answerProposal}>
+            <input type="hidden" name="applicationId" value={application.id} />
+            <button type="submit" name="answer" value="ACCEPTED" className="btn-primary">
+              {t('opportunities.proposalAccept')}
+            </button>
+          </form>
+          {/* A «no» ends the thread, so one stray tap must not be enough. */}
+          <details>
+            <summary className="btn-outline cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              {t('opportunities.proposalDecline')}
+            </summary>
+            <form action={answerProposal} className="mt-2 space-y-2">
+              <input type="hidden" name="applicationId" value={application.id} />
+              <p className="text-sm text-ui-text">{t('opportunities.proposalDeclineAsk')}</p>
+              <button type="submit" name="answer" value="DECLINED" className="btn-outline">
+                {t('opportunities.proposalDeclineYes')}
+              </button>
+            </form>
+          </details>
+        </div>
       ) : null}
 
       {/* Where, when and what: folded, because the next step above
@@ -151,7 +170,7 @@ export function MyApplicationCard({
       ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {applyDirectly && ownUntouched ? (
+        {applyDirectly && ownUntouched && !gone ? (
           <form action={logAppliedOnBoard}>
             <input type="hidden" name="opportunityId" value={listing.id} />
             <button type="submit" className="btn-outline">

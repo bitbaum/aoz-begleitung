@@ -58,6 +58,7 @@ describe('DASHBOARD_SECTIONS', () => {
       'incidents',
       'proposals',
       'messages',
+      'teamTasks',
       'approvals',
       'applications',
       'learning',
@@ -97,6 +98,7 @@ describe('DASHBOARD_SECTIONS', () => {
     expect(dashboardSections(own('JOBCOACH'))).toEqual([
       'caseload',
       'applications',
+      'teamTasks',
       'approvals',
       'learning',
     ])
@@ -106,6 +108,7 @@ describe('DASHBOARD_SECTIONS', () => {
     expect(dashboardSections(own('FREIWILLIGENARBEIT'))).toEqual([
       'caseload',
       'applications',
+      'teamTasks',
       'events',
       'learning',
     ])
@@ -116,6 +119,7 @@ describe('DASHBOARD_SECTIONS', () => {
       'renewals',
       'approvals',
       'messages',
+      'teamTasks',
       'criticalIncidents',
       'incidents',
     ])
@@ -127,6 +131,7 @@ describe('DASHBOARD_SECTIONS', () => {
       'matching',
       'occupancy',
       'transferRequests',
+      'teamTasks',
       'maintenance',
       'criticalIncidents',
     ])

@@ -30,9 +30,10 @@ import {
 } from '@/lib/i18n/chore-labels'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { requireResidentCookie } from '@/lib/portal-auth'
-import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { currentTurnResidentId } from '@/lib/chores/rotation'
 import { loadTurnBoard } from '@/lib/chores/board'
+import { declinedAsk } from '@/lib/chores/edit'
 import { loadChanges } from '@/lib/chores/standing'
 import { asTurnReason } from '@/lib/chores/adapt'
 import { parseFrequency } from '@/lib/chores/engine'
@@ -157,6 +158,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
   const activeRequests = task.requests.filter(
     (r) => r.status === 'PENDING' || r.status === 'ACCEPTED',
   )
+  const declined = task.isCompleted ? null : declinedAsk(task.requests, resident.id)
   // A "Kannst du übernehmen?" the viewer can answer: to them, or to everyone.
   const incoming = task.requests
     .filter(
@@ -324,6 +326,14 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         </div>
       )}
 
+      {/* Asked for help on a task without a rhythm: there is no round to hang
+          the answer on, but the question still waits for one. */}
+      {!frequency && incoming.length > 0 && (
+        <div className="card mb-6">
+          <ChoreRoundActions taskId={task.id} myRoundId={null} incoming={incoming} />
+        </div>
+      )}
+
       {!frequency && turnResident && (
         <div className="card mb-6">
           <div className="flex items-center justify-between gap-3">
@@ -393,6 +403,13 @@ export default async function ChoreDetailPage({ params }: PageProps) {
           </div>
         )}
       </div>
+
+      {declined ? (
+        <p className="alert-warning mb-6 text-sm" role="status">
+          {t('chores.askDeclined')}
+          {declined.requestedResident ? ` (${residentName(declined.requestedResident)})` : ''}
+        </p>
+      ) : null}
 
       {/* Active requests */}
       {activeRequests.length > 0 && (

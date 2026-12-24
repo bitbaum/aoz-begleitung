@@ -607,3 +607,46 @@ export function tandemVolunteerWelcomeEmail(data: { firstName: string; link: str
   `
   return { subject, html }
 }
+
+/** The receipt for a registration: the words the page showed, in its language. */
+export function tandemRegistrationReceivedEmail(copy: { title: string; thanks: string }): {
+  subject: string
+  html: string
+} {
+  return {
+    subject: `${copy.title} — ${BRAND.productName}`,
+    html: `
+    <h2 style="${STYLES.header}">${escapeHtml(copy.title)}</h2>
+    <p style="${STYLES.paragraph}">${escapeHtml(copy.thanks)}</p>
+    ${emailFooter()}
+  `,
+  }
+}
+
+/** To the team address: somebody registered. No name in it, only where to look. */
+/** To the leadership only, and without a word of what it says. */
+export function newComplaintEmail(link: string): { subject: string; html: string } {
+  return {
+    subject: `Neue Beschwerde — ${BRAND.productName}`,
+    html: `
+    <h2 style="${STYLES.header}">Neue Beschwerde</h2>
+    <p style="${STYLES.paragraph}">Eine Beschwerde wartet darauf, gelesen zu werden.</p>
+    <p style="${STYLES.paragraph}"><a href="${link}">Beschwerden öffnen</a></p>
+    ${emailFooter()}
+  `,
+  }
+}
+
+export function tandemRegistrationStaffEmail(link: string): { subject: string; html: string } {
+  return {
+    subject: `Neue Tandem-Anmeldung — ${BRAND.productName}`,
+    html: `
+    <h2 style="${STYLES.header}">Neue Tandem-Anmeldung</h2>
+    <p style="${STYLES.paragraph}">
+      Jemand möchte Tandem-Partner*in werden und wartet auf die Einladung zum Erstgespräch.
+    </p>
+    <p style="${STYLES.paragraph}"><a href="${link}">Anmeldung ansehen</a></p>
+    ${emailFooter()}
+  `,
+  }
+}

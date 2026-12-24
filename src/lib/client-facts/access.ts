@@ -7,11 +7,14 @@
  * the query that feeds them has one home rather than one per page.
  */
 
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray, notInArray, or, type SQL } from 'drizzle-orm'
+import type { PgColumn } from 'drizzle-orm/pg-core'
 
 import { getCurrentUser } from '@/lib/auth'
 import { STAFF_ROLE_CARE_DOMAIN, type CareRoleId } from '@/lib/config/care'
-import { careAssignment, db } from '@/lib/db'
+import { careAssignment, db, user } from '@/lib/db'
+
+import { CLIENT_FACT_REVIEWERS } from './policy'
 
 export interface StaffViewer {
   userId: string
@@ -48,6 +51,58 @@ export async function seatsForClient(staffId: string, residentId: string): Promi
     .where(and(eq(careAssignment.staffId, staffId), eq(careAssignment.residentId, residentId)))
 
   return rows.map((row) => row.role)
+}
+
+/** Clients for whom somebody who still works here holds a reviewing seat. */
+function coveredClients(where?: SQL) {
+  return db
+    .select({ id: careAssignment.residentId })
+    .from(careAssignment)
+    .innerJoin(user, eq(user.id, careAssignment.staffId))
+    .where(
+      and(inArray(careAssignment.role, [...CLIENT_FACT_REVIEWERS]), eq(user.active, true), where),
+    )
+}
+
+/**
+ * The seats that count for a client's own entries.
+ *
+ * A client nobody accompanies yet, or whose Betreuerin has left, still enters
+ * an insurance and waits. Until a reviewing seat is filled, every colleague of
+ * a reviewing domain may see and review it, as if they held the seat.
+ */
+export async function factSeatsForClient(
+  viewer: { userId: string; role: string },
+  residentId: string,
+): Promise<CareRoleId[]> {
+  const seats = await seatsForClient(viewer.userId, residentId)
+  const own = ownSeat(viewer.role)
+  if (!own || seats.includes(own) || !CLIENT_FACT_REVIEWERS.includes(own)) return seats
+  const covered = await coveredClients(eq(careAssignment.residentId, residentId)).limit(1)
+  return covered.length > 0 ? seats : [...seats, own]
+}
+
+/**
+ * The same rule as a `where`: the clients whose entries this colleague reviews.
+ * Not correlated on purpose: `db.query` renames the outer table and leaves the
+ * columns inside a subquery alone.
+ */
+export function clientsToReview(staffId: string, residentIdColumn: PgColumn): SQL | undefined {
+  return or(
+    inArray(
+      residentIdColumn,
+      db
+        .select({ id: careAssignment.residentId })
+        .from(careAssignment)
+        .where(
+          and(
+            eq(careAssignment.staffId, staffId),
+            inArray(careAssignment.role, [...CLIENT_FACT_REVIEWERS]),
+          ),
+        ),
+    ),
+    notInArray(residentIdColumn, coveredClients()),
+  )
 }
 
 /**

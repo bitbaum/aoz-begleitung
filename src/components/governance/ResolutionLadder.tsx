@@ -40,6 +40,7 @@ export function ResolutionLadder({
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [note, setNote] = useState('')
+  const [answer, setAnswer] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const currentRung = RESOLUTION_STAGE_BY_KEY[currentStage].rung
@@ -51,9 +52,11 @@ export function ResolutionLadder({
         incidentId,
         stage,
         note: note || undefined,
+        answer: stage === 'CLOSED' ? answer : undefined,
       })
       if (result.success) {
         setNote('')
+        setAnswer('')
         router.refresh()
       } else {
         setError(result.error)
@@ -145,15 +148,54 @@ export function ResolutionLadder({
                 Weiter zu «{RESOLUTION_STAGE_BY_KEY[recommendation.recommendedStage].label}»
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => moveTo('CLOSED')}
-              disabled={isPending}
-              className={recommendation.shouldEscalate ? 'btn-outline' : 'btn-primary'}
-            >
-              Konflikt abschliessen
-            </button>
           </div>
+
+          {/* The recommendation is advice: somebody who asked for a mediation
+              must not wait for a deadline to pass first. */}
+          <details className="mt-3">
+            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
+              Anderen Schritt wählen
+            </summary>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {RESOLUTION_LADDER.filter(
+                (def) => def.stage !== 'CLOSED' && def.stage !== currentStage,
+              ).map((def) => (
+                <button
+                  key={def.stage}
+                  type="button"
+                  onClick={() => moveTo(def.stage)}
+                  disabled={isPending}
+                  className="btn-outline min-h-[44px]"
+                >
+                  {def.label}
+                </button>
+              ))}
+            </div>
+          </details>
+
+          <details className="mt-1">
+            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
+              Konflikt abschliessen
+            </summary>
+            <div className="space-y-3 pt-1">
+              <TextBox
+                label="Antwort an die meldende Person"
+                id={`ladder-answer-${incidentId}`}
+                value={answer}
+                onValueChange={setAnswer}
+                rows={3}
+                placeholder="Wie ist es ausgegangen? Die Person liest diesen Text im Portal."
+              />
+              <button
+                type="button"
+                onClick={() => moveTo('CLOSED')}
+                disabled={isPending || answer.trim().length < 2}
+                className="btn-primary min-h-[44px]"
+              >
+                Abschliessen und antworten
+              </button>
+            </div>
+          </details>
         </div>
       )}
     </section>

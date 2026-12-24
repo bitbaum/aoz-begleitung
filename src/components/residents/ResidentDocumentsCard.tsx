@@ -9,6 +9,7 @@ import {
   uploadResidentDocument,
   type ResidentDocumentSummary,
 } from '@/lib/actions/documents'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { formatDate } from '@/lib/utils'
 
 interface ResidentDocumentsCardProps {
@@ -36,16 +37,6 @@ export function ResidentDocumentsCard({
   documents,
   canWrite,
 }: ResidentDocumentsCardProps) {
-  async function submitUpload(formData: FormData): Promise<void> {
-    'use server'
-    await uploadResidentDocument(formData)
-  }
-
-  async function submitDelete(formData: FormData): Promise<void> {
-    'use server'
-    await deleteResidentDocument(formData)
-  }
-
   return (
     <div className="card">
       <h2 className="text-lg font-semibold text-ui-text">{DOCUMENT_LABELS.title}</h2>
@@ -83,12 +74,12 @@ export function ResidentDocumentsCard({
                   {DOCUMENT_LABELS.download}
                 </a>
                 {canWrite && (
-                  <form action={submitDelete}>
+                  <AnswerForm action={deleteResidentDocument}>
                     <input type="hidden" name="id" value={document.id} />
                     <button type="submit" className="btn-ghost min-h-[44px] text-sm">
                       {DOCUMENT_LABELS.remove}
                     </button>
-                  </form>
+                  </AnswerForm>
                 )}
               </div>
             </li>
@@ -101,7 +92,12 @@ export function ResidentDocumentsCard({
           <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
             {DOCUMENT_LABELS.add}
           </summary>
-          <form action={submitUpload} className="mt-3 space-y-3">
+          <AnswerForm
+            action={uploadResidentDocument}
+            done={DOCUMENT_LABELS.uploaded}
+            resetOnDone
+            className="mt-3 space-y-3"
+          >
             <input type="hidden" name="residentId" value={residentId} />
 
             <div>
@@ -145,7 +141,7 @@ export function ResidentDocumentsCard({
             <button type="submit" className="btn-primary min-h-[44px] text-sm">
               {DOCUMENT_LABELS.upload}
             </button>
-          </form>
+          </AnswerForm>
         </details>
       )}
     </div>

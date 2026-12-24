@@ -194,6 +194,17 @@ describe('claiming', () => {
     expect((await claimMarketplacePost(form({ id: 'post-1' }))).success).toBe(false)
   })
 
+  it('needs a way to reach one of the two', async () => {
+    mockFindFirst.mockResolvedValue(row({ contactNote: null }))
+
+    expect((await claimMarketplacePost(form({ id: 'post-1' }))).code).toBe('CONTACT_NEEDED')
+    expect(mockUpdateReturning).not.toHaveBeenCalled()
+
+    mockUpdateReturning.mockResolvedValue([{ id: 'post-1' }])
+    const result = await claimMarketplacePost(form({ id: 'post-1', claimContactNote: 'Zimmer 7' }))
+    expect(result.success).toBe(true)
+  })
+
   it('refuses a post staff have hidden', async () => {
     mockFindFirst.mockResolvedValue(row({ hiddenByStaff: true }))
 
@@ -373,6 +384,8 @@ describe('reading the board', () => {
     const byId = Object.fromEntries((result?.own ?? []).map((post) => [post.id, post]))
 
     expect(byId['theirs'].contactNote).toBeNull()
+    // That there is one may be known; what it says may not.
+    expect(byId['theirs'].hasContact).toBe(true)
     expect(byId['mine'].contactNote).toBe('Zimmer 2, abends')
     expect(byId['claimed-by-me'].contactNote).toBe('Zimmer 2, abends')
   })

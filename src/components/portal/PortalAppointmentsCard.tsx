@@ -1,7 +1,7 @@
 import { DateInput } from '@/components/ui/DateInput'
 import { CARE_ROLES, type CareRoleId } from '@/lib/config/care'
 import type { CareAppointment } from '@/lib/actions/care'
-import { requestAppointment } from '@/lib/actions/care'
+import { AppointmentRequestForm } from './AppointmentRequestForm'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { LOCALES } from '@/lib/i18n/locales'
@@ -39,11 +39,6 @@ export async function PortalAppointmentsCard({
   canRequest = false,
 }: PortalAppointmentsCardProps) {
   const { t, locale } = await getRequestTranslator()
-
-  async function submitRequest(formData: FormData): Promise<void> {
-    'use server'
-    await requestAppointment(formData)
-  }
 
   return (
     <div className="card">
@@ -84,7 +79,15 @@ export async function PortalAppointmentsCard({
           <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
             {t('care.requestAsk')}
           </summary>
-          <form action={submitRequest} className="mt-3 space-y-3">
+          <AppointmentRequestForm
+            sent={t('care.requestSent')}
+            problems={{
+              SIGNED_OUT: t('care.requestError.SIGNED_OUT'),
+              INCOMPLETE: t('care.requestError.INCOMPLETE'),
+              PAST: t('care.requestError.PAST'),
+              DUPLICATE: t('care.requestError.DUPLICATE'),
+            }}
+          >
             <div>
               <label htmlFor="request-domain" className="label">
                 {t('care.title')}
@@ -124,7 +127,7 @@ export async function PortalAppointmentsCard({
             <button type="submit" className="btn-primary min-h-[44px] text-sm">
               {t('care.requestSubmit')}
             </button>
-          </form>
+          </AppointmentRequestForm>
         </details>
       )}
     </div>

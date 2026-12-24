@@ -8,6 +8,9 @@ import {
   markThreadRead,
   findMessageResident,
 } from '@/lib/messaging/queries'
+import { AnswerForm } from '@/components/ui/AnswerForm'
+import { settleMessageThread } from '@/lib/actions/messages'
+import { unansweredMessages } from '@/lib/messaging/thread'
 import { requirePermission } from '@/lib/auth'
 import { residentName } from '@/lib/utils/resident-name'
 import { MESSAGES_LABELS } from '@/lib/constants/labels'
@@ -43,6 +46,14 @@ export default async function StaffThreadPage({
         backHref="/messages"
       />
       <StaffReplyThread residentId={residentId} threadId={thread.id} initialMessages={messages} />
+      {unansweredMessages(messages, thread.settledAt).length > 0 && (
+        <AnswerForm action={settleMessageThread} className="flex flex-col items-start gap-2">
+          <input type="hidden" name="residentId" value={residentId} />
+          <button type="submit" className="btn-outline min-h-[44px]">
+            {MESSAGES_LABELS.settle}
+          </button>
+        </AnswerForm>
+      )}
     </div>
   )
 }

@@ -32,6 +32,7 @@ import { ActionTile } from './ActionTilesGrid'
 import { AllClearState } from './AllClearState'
 import { EmptyWorkspaceState } from './EmptyWorkspaceState'
 import { WaitingApplications } from './WaitingApplications'
+import { TEAM_TASK_KINDS, TEAM_TASKS, type TeamTask } from '@/lib/config/team-tasks'
 import type { WaitingApplication } from '@/lib/inbox/waiting'
 import { AWAITING_ANSWER_SIGNAL } from '@/lib/care/queue'
 import { UnassignedWorkspaceState } from './UnassignedWorkspaceState'
@@ -94,6 +95,8 @@ interface ActionDashboardProps {
    * @see lib/inbox/waiting.ts
    */
   waitingApplications: WaitingApplication[]
+  /** Everything else that waits on this viewer. @see lib/inbox/team-tasks.ts */
+  teamTasks?: TeamTask[]
   /** Client-entered facts awaiting a first look. */
   pendingApprovals: { id: string; name: string; summary: string }[]
   /** The Job domain's own work, one row per (client, signal). @see lib/jobcoach/queue.ts */
@@ -225,6 +228,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const pendingTransfers = when('transferRequests', props.pendingTransfers)
   const unfinishedMoves = when('transferRequests', props.unfinishedMoves ?? [])
   const openMaintenance = when('maintenance', props.openMaintenance)
+  const teamTasks = when('teamTasks', props.teamTasks ?? [])
 
   // Only someone who may answer a request has it as work. Betreuung sees who
   // asked, without the button and without it counting as a task.
@@ -251,6 +255,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     pendingTransfers,
     unfinishedMoves,
     openMaintenance,
+    teamTasks,
     viewer,
   })
 
@@ -305,6 +310,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     matching: unplacedResidents.length,
     transferRequests: pendingTransfers.length + unfinishedMoves.length,
     maintenance: openMaintenance.length,
+    teamTasks: teamTasks.length,
   }
   const totalIssues = Object.values(taskCounts).reduce((sum, n) => sum + (n ?? 0), 0)
 
@@ -523,6 +529,26 @@ export function ActionDashboard(props: ActionDashboardProps) {
         />
       ),
     ],
+    teamTasks: TEAM_TASK_KINDS.map((kind) => {
+      const rows = teamTasks.filter((task) => task.kind === kind)
+      if (rows.length === 0) return null
+      return (
+        <ActionTile
+          key={`team:${kind}`}
+          title={TEAM_TASKS[kind].title}
+          count={rows.length}
+          description={TEAM_TASKS[kind].action}
+          href={rows[0].href}
+          urgency={urgencyForOpenCount(rows.length)}
+          items={rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+            label: row.label,
+            sublabel: row.detail,
+            href: row.href,
+          }))}
+          allHref={TEAM_TASKS[kind].href}
+        />
+      )
+    }),
     // Somebody asked and is still waiting.
     messages: [
       waitingThreads.length > 0 && (

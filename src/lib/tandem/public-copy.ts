@@ -7,6 +7,7 @@
  */
 
 import type { PublicLocaleId } from '@/lib/config/public-locales'
+import { TANDEM_COMMITMENT as NEEDS } from '@/lib/config/tandem'
 import type { TandemOfferId, TandemSlotId } from '@/lib/config/tandem'
 
 export interface MitmachenCopy {
@@ -14,6 +15,9 @@ export interface MitmachenCopy {
   intro: string
   howTitle: string
   how: string[]
+  needsTitle: string
+  needs: string[]
+  startAgain: string
   safeguardingTitle: string
   safeguarding: string
   firstName: string
@@ -45,6 +49,13 @@ const de: MitmachenCopy = {
     'Wir schlagen Ihnen ein Tandem vor. Erst wenn beide zusagen, wird etwas geteilt.',
     'Sie treffen sich. Beide können jederzeit und ohne Begründung beenden.',
   ],
+  needsTitle: 'Was es braucht',
+  needs: [
+    `${NEEDS.meetingsPerMonth} Treffen im Monat, mindestens ${NEEDS.minMonths} Monate lang`,
+    `Sie sind mindestens ${NEEDS.minAge} Jahre alt`,
+    `Sie sprechen Deutsch auf Niveau ${NEEDS.germanLevel} oder besser`,
+  ],
+  startAgain: 'Schon dabei? Hier anmelden',
   safeguardingTitle: 'Schutz zuerst',
   safeguarding:
     'Bis Sie geprüft sind, sehen Sie nichts über andere Personen. Danach sehen Sie nur Ihre eigenen Tandems und nur, was die Person selbst teilen möchte.',
@@ -77,6 +88,9 @@ const de: MitmachenCopy = {
     TRADE: 'Ein Handwerk',
     SPORT: 'Sport',
     GETTING_AROUND: 'Sich in Zürich zurechtfinden',
+    PAPERWORK: 'Briefe & Formulare',
+    FLAT_SEARCH: 'Wohnungssuche',
+    LEISURE: 'Freizeit zusammen',
   },
   slotLabels: {
     WEEKDAY_DAYTIME: 'Werktags tagsüber',
@@ -96,6 +110,13 @@ const en: MitmachenCopy = {
     'We suggest a tandem. Nothing is shared until both of you say yes.',
     'You meet. Either of you can end it at any time without giving a reason.',
   ],
+  needsTitle: 'What it takes',
+  needs: [
+    `${NEEDS.meetingsPerMonth} meetings a month, for at least ${NEEDS.minMonths} months`,
+    `You are at least ${NEEDS.minAge} years old`,
+    `You speak German at level ${NEEDS.germanLevel} or better`,
+  ],
+  startAgain: 'Already taking part? Sign in here',
   safeguardingTitle: 'Safeguarding first',
   safeguarding:
     'Until you are vetted you see nothing about anyone. After that you see only your own tandems, and only what the other person chose to share.',
@@ -128,6 +149,9 @@ const en: MitmachenCopy = {
     TRADE: 'A trade',
     SPORT: 'Sport',
     GETTING_AROUND: 'Getting around Zurich',
+    PAPERWORK: 'Letters & forms',
+    FLAT_SEARCH: 'Looking for a flat',
+    LEISURE: 'Free time together',
   },
   slotLabels: {
     WEEKDAY_DAYTIME: 'Weekdays, daytime',
@@ -147,6 +171,13 @@ const fr: MitmachenCopy = {
     'Nous vous proposons un tandem. Rien n’est partagé avant que les deux personnes aient accepté.',
     'Vous vous rencontrez. Chacun peut y mettre fin à tout moment, sans donner de raison.',
   ],
+  needsTitle: 'Ce qu’il faut',
+  needs: [
+    `${NEEDS.meetingsPerMonth} rencontres par mois, pendant au moins ${NEEDS.minMonths} mois`,
+    `Vous avez au moins ${NEEDS.minAge} ans`,
+    `Vous parlez allemand au niveau ${NEEDS.germanLevel} ou mieux`,
+  ],
+  startAgain: 'Vous participez déjà ? Connectez-vous ici',
   safeguardingTitle: 'La protection d’abord',
   safeguarding:
     'Tant que vous n’avez pas été vérifié·e, vous ne voyez rien sur personne. Ensuite, vous ne voyez que vos propres tandems, et seulement ce que l’autre personne a choisi de partager.',
@@ -179,6 +210,9 @@ const fr: MitmachenCopy = {
     TRADE: 'Un métier manuel',
     SPORT: 'Sport',
     GETTING_AROUND: 'S’orienter à Zurich',
+    PAPERWORK: 'Lettres & formulaires',
+    FLAT_SEARCH: 'Recherche de logement',
+    LEISURE: 'Loisirs ensemble',
   },
   slotLabels: {
     WEEKDAY_DAYTIME: 'En semaine, la journée',

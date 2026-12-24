@@ -104,18 +104,25 @@ export const staffConfirmProposalSchema = z.object({
 // CONFLICT RESOLUTION
 // =============================================================================
 
-export const advanceStageSchema = z.object({
-  incidentId: z.string().min(1),
-  stage: z.enum([
-    'REPORTED',
-    'SELF_RESOLUTION',
-    'PEER_MEDIATION',
-    'STAFF_MEDIATION',
-    'FORMAL_MEASURE',
-    'CLOSED',
-  ]),
-  note: z.string().max(1000).optional(),
-})
+export const advanceStageSchema = z
+  .object({
+    incidentId: z.string().min(1),
+    stage: z.enum([
+      'REPORTED',
+      'SELF_RESOLUTION',
+      'PEER_MEDIATION',
+      'STAFF_MEDIATION',
+      'FORMAL_MEASURE',
+      'CLOSED',
+    ]),
+    note: z.string().max(1000).optional(),
+    /** What the person who reported it is told. Required to close. */
+    answer: z.string().trim().max(2000).optional(),
+  })
+  .refine((data) => data.stage !== 'CLOSED' || (data.answer?.length ?? 0) >= 2, {
+    message: 'Bitte schreiben Sie der meldenden Person, wie es ausgegangen ist.',
+    path: ['answer'],
+  })
 
 export const createAgreementSchema = z.object({
   incidentId: z.string().min(1),

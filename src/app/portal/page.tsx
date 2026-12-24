@@ -27,6 +27,10 @@ import { hasModule } from '@/lib/config/brand'
 import { PageShell } from '@/components/ui/Page'
 import { SheetLink } from '@/components/ui/Sheet'
 import { pendingProposalCount } from '@/lib/data/opportunities'
+import { PortalNewsSheet } from '@/components/portal/PortalNewsSheet'
+import { trialCheckInsDue } from '@/lib/data/board'
+import { unseenNotices } from '@/lib/notices/client'
+import { tandemWaitingForClient } from '@/lib/tandem/waiting'
 import { PortalQuickActions } from '@/components/portal/PortalQuickActions'
 import { PortalPendingChores } from '@/components/portal/PortalPendingChores'
 import { loadPendingChores } from '@/lib/chores/board'
@@ -148,6 +152,9 @@ export default async function ResidentPortal() {
     upcomingVisits,
     moveIn,
     proposals,
+    notices,
+    tandemWaiting,
+    trialsDue,
   ] = await Promise.all([
     currentPlacement
       ? // My own turns first ("Sie sind dran"), then tasks that need a decision.
@@ -169,6 +176,9 @@ export default async function ResidentPortal() {
       : Promise.resolve([]),
     moveInForResident(resident.id, now),
     pendingProposalCount(resident.id),
+    unseenNotices(resident.id),
+    tandemWaitingForClient(resident.id, now),
+    hasModule('integration') ? trialCheckInsDue(resident.id) : 0,
   ])
   // S4 first-run tour (B14): shown until this resident closes it.
   const tourDismissed = await db.query.portalTourDismissal.findFirst({
@@ -200,6 +210,13 @@ export default async function ResidentPortal() {
           id: survey.id,
           title: surveyTextsForClient(survey, locale).title,
         }))}
+      />
+
+      <PortalNewsSheet
+        t={t}
+        notices={notices}
+        tandemWaiting={tandemWaiting}
+        trialsDue={trialsDue}
       />
 
       {hasModule('integration') && proposals > 0 && (

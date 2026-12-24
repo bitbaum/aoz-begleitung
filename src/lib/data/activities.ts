@@ -1,6 +1,6 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { desc, eq, sql, type SQL } from 'drizzle-orm'
 import { randomBytes } from 'crypto'
-import { db } from '@/lib/db'
+import { activity, db } from '@/lib/db'
 import type { ActivityCategory, ActivityRecord, ActivityStatus } from '@/lib/config/activities'
 
 type ActivityWriteData = {
@@ -60,6 +60,18 @@ export async function createSuggestedActivity(data: {
     )
   `)
   return id
+}
+
+/** What a client suggested, newest first, so they can read what became of it. */
+export async function suggestionsBy(
+  residentId: string,
+): Promise<{ id: string; title: string; status: ActivityStatus }[]> {
+  return db.query.activity.findMany({
+    where: eq(activity.suggestedByResidentId, residentId),
+    columns: { id: true, title: true, status: true },
+    orderBy: [desc(activity.createdAt)],
+    limit: 10,
+  })
 }
 
 function createCuidLikeId() {

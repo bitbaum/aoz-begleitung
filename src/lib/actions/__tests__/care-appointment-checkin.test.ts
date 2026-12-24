@@ -52,6 +52,8 @@ vi.mock('@/lib/db', async () => {
 })
 
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
+vi.mock('next/server', async () => ({ after: (run: () => unknown) => run() }))
+vi.mock('@/lib/notices/client', () => ({ tellClient: vi.fn() }))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))
 
 const staff = { id: 'staff-1', name: 'Test Admin', role: 'ADMIN' as const }

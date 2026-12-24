@@ -7,6 +7,9 @@ import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { ProfileForm } from '@/components/portal/ProfileForm'
+import { MailListSwitches } from '@/components/portal/MailListSwitches'
+import { listsLeft } from '@/lib/notifications/deliver'
+import { RESIDENT_LISTS } from '@/lib/notifications/lists'
 import { PhotoUploader } from '@/components/portal/PhotoUploader'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
@@ -43,9 +46,10 @@ export default async function PortalProfilePage() {
     },
   })
   if (!resident) redirect('/login')
-  const [careSeats, upcomingAppointments] = await Promise.all([
+  const [careSeats, upcomingAppointments, left] = await Promise.all([
     getCareTeam(resident.id),
     listUpcomingResidentAppointments(resident.id),
+    listsLeft({ kind: 'resident', id: resident.id }),
   ])
 
   return (
@@ -113,6 +117,14 @@ export default async function PortalProfilePage() {
         />
         <p className="text-xs text-ui-muted mt-4">{L.visibleTo}</p>
       </div>
+
+      <section id="mails" aria-labelledby="mails-title" className="card mt-6 scroll-mt-24">
+        <h2 id="mails-title" className="text-lg font-semibold text-ui-text mb-1">
+          {t('profile.mail.title')}
+        </h2>
+        <p className="text-sm text-ui-muted mb-4">{t('profile.mail.hint')}</p>
+        <MailListSwitches lists={RESIDENT_LISTS.map((id) => ({ id, on: !left.includes(id) }))} />
+      </section>
     </div>
   )
 }

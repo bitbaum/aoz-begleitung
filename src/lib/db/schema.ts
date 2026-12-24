@@ -2133,6 +2133,8 @@ export const messageThread = pgTable(
       .$defaultFn(() => new Date())
       .$onUpdateFn(() => new Date())
       .notNull(),
+    /** "No answer needed": a «Danke!» after this moment is not somebody waiting. */
+    settledAt: timestamp({ precision: 3, mode: 'date' }),
   },
   (table) => [
     uniqueIndex('MessageThread_residentId_key').using('btree', table.residentId.asc().nullsLast()),

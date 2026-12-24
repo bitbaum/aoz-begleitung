@@ -12,7 +12,7 @@ import {
   COMPLAINT_STATUS_LABELS,
   COMPLAINT_SUBJECT_LABELS,
 } from '@/lib/constants/labels'
-import { respondToComplaint } from '@/lib/actions/complaints'
+import { acknowledgeComplaint, respondToComplaint } from '@/lib/actions/complaints'
 import { TextBox } from '@/components/ui/TextBox'
 import { viewerWorld } from '@/lib/simulation/world'
 
@@ -103,10 +103,20 @@ export default async function ComplaintsPage() {
                     {C.respondSubmit}
                   </SubmitButton>
                 </form>
+              ) : complaint.respondedAt ? (
+                <p className="mt-4 text-sm text-ui-muted">
+                  Zur Kenntnis genommen: {complaint.respondedBy?.name ?? '—'} ·{' '}
+                  {formatDate(complaint.respondedAt)}
+                </p>
               ) : (
-                // No form at all rather than a disabled one: there is nobody to
-                // send an answer to, and offering the box would imply otherwise.
-                <p className="text-xs text-ui-muted mt-4">{C.anonymousMarker}</p>
+                // No answer box: there is nobody to send it to. It can still be
+                // marked as read and dealt with.
+                <form action={acknowledgeComplaint} className="mt-4">
+                  <input type="hidden" name="complaintId" value={complaint.id} />
+                  <SubmitButton className="btn-outline min-h-[44px]">
+                    Zur Kenntnis genommen
+                  </SubmitButton>
+                </form>
               )}
             </li>
           ))}

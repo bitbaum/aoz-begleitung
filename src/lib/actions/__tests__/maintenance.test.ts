@@ -45,6 +45,9 @@ const mockSpotsOfUnit = vi.fn().mockResolvedValue(undefined)
 // Two worlds: the by-id world checks read the db, which these tests mock per
 // table. The world rule itself is tested in lib/simulation; here every id is
 // in the acting user's world.
+// What runs after the response has its own tests; here it is switched off.
+vi.mock('next/server', () => ({ after: vi.fn() }))
+
 vi.mock('@/lib/simulation/world', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/simulation/world')>()),
   assertInWorld: vi.fn().mockResolvedValue(undefined),

@@ -3,6 +3,7 @@ import {
   mergeMessageRows,
   isOwnMessage,
   isUnreadFor,
+  unansweredMessages,
   unreadCountFor,
   messagesToMarkRead,
   isSendableBody,
@@ -159,5 +160,24 @@ describe('ThreadKit reconciliation adapter', () => {
       'late',
     ])
     expect(existing.map((row) => row.id)).toEqual(['late', 'b'])
+  })
+})
+
+describe('unansweredMessages', () => {
+  const at = (minute: number) => new Date(Date.UTC(2026, 7, 16, 9, minute))
+  const thread = [
+    fromResident({ id: 'a', createdAt: at(0) }),
+    fromStaff({ id: 'b', createdAt: at(5) }),
+    fromResident({ id: 'c', createdAt: at(10), readAt: at(11) }),
+  ]
+  const ids = (settledAt: Date | null) => unansweredMessages(thread, settledAt).map((m) => m.id)
+
+  it('counts what came after the last answer, read or not', () => {
+    expect(ids(null)).toEqual(['c'])
+  })
+
+  it('stops at the moment somebody said no answer is needed', () => {
+    expect(ids(at(12))).toEqual([])
+    expect(ids(at(8))).toEqual(['c'])
   })
 })

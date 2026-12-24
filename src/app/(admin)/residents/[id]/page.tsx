@@ -46,7 +46,7 @@ import {
 } from '@/lib/constants'
 import { getEntityAuditLog } from '@/lib/audit'
 import { clientFactsForDossier } from '@/lib/client-facts/dossier'
-import { seatsForClient } from '@/lib/client-facts/access'
+import { factSeatsForClient } from '@/lib/client-facts/access'
 import { ClientFactsCard } from '@/components/residents/ClientFactsCard'
 import { RecommendActivityCard } from '@/components/residents/RecommendActivityCard'
 import { CareerPanel } from '@/components/residents/CareerPanel'
@@ -56,6 +56,8 @@ import { inViewerWorld, residentWorldFilter, unitWorldFilter } from '@/lib/simul
 import { linksOf } from '@/lib/housing-ops/resident-links'
 import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
+import { ResidentAccessCard } from '@/components/residents/ResidentAccessCard'
+import { accessStates } from '@/lib/auth/claim-invites'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
 import { getStatusBadgeClass, getScoreLabel, getScoreColorClass, formatDate } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
@@ -204,7 +206,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // issued — the seats are fetched first because the policy takes them as
     // data rather than going to the database itself.
     staff
-      ? seatsForClient(staff.id, id).then((seats) =>
+      ? factSeatsForClient({ userId: staff.id, role: staff.role }, id).then((seats) =>
           clientFactsForDossier(id, { scope: staff.scope, seatsForClient: seats }),
         )
       : Promise.resolve(null),
@@ -226,7 +228,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const unfinishedMove = isUnfinishedMove(resident.status, resident.placements)
 
   // «Lebt / zieht zusammen mit» — both pages show the link; same world only.
-  const [residentLinks, linkOptions] = await Promise.all([
+  const [residentLinks, linkOptions, accessOf] = await Promise.all([
     staff ? linksOf(staff, resident.id) : Promise.resolve([]),
     staff && canWriteResidents
       ? db.query.resident.findMany({
@@ -239,7 +241,9 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           orderBy: [asc(residentTable.displayName), asc(residentTable.code)],
         })
       : Promise.resolve([]),
+    accessStates('resident', [resident.id]),
   ])
+  const hasAccess = accessOf(resident.id).claimed
   const linkedIds = new Set(residentLinks.map((link) => link.other.id))
 
   // The check-in prefetch that used to live here fed only the always-on
@@ -438,7 +442,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             {/* The only way a real client takes over this profile since login
               codes were retired: a personal, single-use link. Not for a
               simulated profile — nobody is behind it. */}
-            {canWriteResidents && !resident.isSimulated && (
+            {canWriteResidents && !resident.isSimulated && !hasAccess && (
               <ClaimLinkButton residentId={resident.id} name={residentName(resident)} />
             )}
             {canWritePlacements && !currentPlacement && unfinishedMove && (
@@ -512,6 +516,17 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                   </Link>
                 )}
               </div>
+
+              {canWriteResidents && (
+                <ResidentAccessCard
+                  residentId={resident.id}
+                  name={residentName(resident)}
+                  claimed={hasAccess}
+                  simulated={resident.isSimulated}
+                  exited={resident.status === 'EXITED'}
+                  housed={currentPlacement !== undefined}
+                />
+              )}
 
               <ResidentLinksCard
                 residentId={resident.id}

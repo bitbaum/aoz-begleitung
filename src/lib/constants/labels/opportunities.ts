@@ -40,6 +40,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   proposalPending: `Vorgeschlagen · Antwort der ${BRAND.clientTerm} offen`,
   proposalAccepted: `${BRAND.clientTerm} ist interessiert`,
   proposalDeclined: `Von der ${BRAND.clientTerm} abgelehnt`,
+  proposalWithdrawn: 'Interesse zurückgezogen',
   awaitingSince: sinceDaysPhrase,
   awaitingHint:
     'Diese Person hat sich selbst gemeldet. Bis jemand antwortet, gilt das nicht als Arbeitsmarktkontakt — und die Meldung bleibt in der Aufgabenliste.',
@@ -201,5 +202,9 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   cancel: 'Abbrechen',
   publish: 'Veröffentlichen',
   archive: 'Archivieren',
+  archiveOpenThreads: (count: number) =>
+    count === 1
+      ? 'Eine Person ist noch im Gespräch für diesen Platz. Beim Archivieren erfährt sie, dass er nicht mehr verfügbar ist.'
+      : `${count} Personen sind noch im Gespräch für diesen Platz. Beim Archivieren erfahren sie, dass er nicht mehr verfügbar ist.`,
   edit: 'Bearbeiten',
 } as const

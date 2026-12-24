@@ -79,6 +79,11 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
       >
         {busy ? CLAIM_INVITE_LABELS.creating : CLAIM_INVITE_LABELS.action}
       </button>
+      {residentId && (
+        <p className="max-w-xs text-right text-xs text-ui-muted">
+          {CLAIM_INVITE_LABELS.clientNeedsEmail}
+        </p>
+      )}
       {message && (
         <p className="text-right text-xs text-ui-muted" role="status">
           {message}

@@ -3,6 +3,7 @@
 import { CARE_LABELS, CARE_ROLE_LABELS, CARE_ROLES, type CareRoleId } from '@/lib/config/care'
 import type { AssignableStaff, CareSeat } from '@/lib/actions/care'
 import { saveCareSeat } from '@/lib/actions/care'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { canStaffWorkDomain } from '@/lib/config/care'
 
 interface CareTeamCardProps {
@@ -31,10 +32,6 @@ export function CareTeamCard({
   const writable = new Set(writableDomains ?? (canWrite ? CARE_ROLES : []))
   const filled = seats.filter((seat) => seat.staffName)
 
-  async function submitSeat(formData: FormData): Promise<void> {
-    await saveCareSeat(formData)
-  }
-
   return (
     <div className="card">
       <h2 className="text-lg font-semibold text-ui-text">{title}</h2>
@@ -61,8 +58,9 @@ export function CareTeamCard({
           <ul className="space-y-3 pt-1">
             {CARE_ROLES.filter((role) => writable.has(role)).map((role) => (
               <li key={role}>
-                <form
-                  action={submitSeat}
+                <AnswerForm
+                  action={saveCareSeat}
+                  done={CARE_LABELS.saved}
                   className="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-2 items-center"
                 >
                   <input type="hidden" name="residentId" value={residentId} />
@@ -90,7 +88,7 @@ export function CareTeamCard({
                         </option>
                       ))}
                   </select>
-                </form>
+                </AnswerForm>
               </li>
             ))}
           </ul>

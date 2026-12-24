@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ResidentFormFields } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { createResident } from '@/lib/actions'
 import { RESIDENT_NEW_LABELS } from '@/lib/constants'
 import { requirePermission } from '@/lib/auth'
@@ -38,7 +39,7 @@ export default async function NewResidentPage() {
         />
       </div>
 
-      <form action={createResident} className="space-y-3">
+      <AnswerForm action={createResident} className="space-y-3">
         <ResidentFormFields />
 
         {people.length > 0 && (
@@ -85,7 +86,7 @@ export default async function NewResidentPage() {
             {RESIDENT_NEW_LABELS.cancel}
           </Link>
         </div>
-      </form>
+      </AnswerForm>
     </div>
   )
 }

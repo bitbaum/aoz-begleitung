@@ -78,8 +78,12 @@ const CASES: Record<ClientFilterId, Case[]> = {
     { value: 'staff:staff-2', sql: ['"staffId" = $1'], params: ['staff-2'] },
     {
       value: 'open:JOB',
-      sql: ['"Resident"."id" not in (select "residentId" from "CareAssignment"', '"role" = $1'],
-      params: ['JOB'],
+      sql: [
+        '"Resident"."id" not in (select "CareAssignment"."residentId" from "CareAssignment"',
+        '"role" = $1',
+        '"active" = $2',
+      ],
+      params: ['JOB', true],
     },
     { value: 'all', sql: null },
   ],

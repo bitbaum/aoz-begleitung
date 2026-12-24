@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { ACTIVITY_CATEGORY_VALUES, type ActivityCategory } from '@/lib/config/activities'
-import { listActivities } from '@/lib/data/activities'
+import { listActivities, suggestionsBy } from '@/lib/data/activities'
 import Link from 'next/link'
 import { eq } from 'drizzle-orm'
 import { db, resident as residentTable } from '@/lib/db'
@@ -157,7 +157,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
     ],
   })
 
-  const [events, interest, recommendations] = await Promise.all([
+  const [events, interest, recommendations, suggested] = await Promise.all([
     showHouse ? listUnitEvents(now) : Promise.resolve(null),
     me
       ? activityInterestView(
@@ -166,6 +166,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
         )
       : Promise.resolve(null),
     me ? myRecommendations(me.id) : Promise.resolve(new Map<string, string | null>()),
+    me && showCity ? suggestionsBy(me.id) : Promise.resolve([]),
   ])
   const placed = events !== null
   // «Für Sie passend»: only on the whole agenda, from everything published —
@@ -294,7 +295,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
 
       {showCity ? <FreizeitDiscover t={t} /> : null}
 
-      {showCity ? <ActivitySuggest t={t} /> : null}
+      {showCity ? <ActivitySuggest suggestions={suggested} t={t} /> : null}
 
       <PortalWhoHelps area="community" t={t} />
     </PageShell>

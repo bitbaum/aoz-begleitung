@@ -236,6 +236,19 @@ export async function endPause(
 }
 
 /**
+ * Pure: the ask a person made last, when it was turned down. They have to learn
+ * that, or they count on somebody who said no; asking anew replaces it.
+ * `requests` are newest first.
+ */
+export function declinedAsk<R extends { status: string; requestedBy: { id: string } }>(
+  requests: readonly R[],
+  residentId: string,
+): R | null {
+  const latest = requests.find((request) => request.requestedBy.id === residentId)
+  return latest?.status === 'DECLINED' ? latest : null
+}
+
+/**
  * Pure: who may answer an ask — the person asked, or anyone for an ask to
  * everyone; never the person who asked (they cannot accept their own swap).
  */
@@ -275,6 +288,17 @@ export async function answerSwap(
     // A broadcast stays open for the others; a direct ask is answered.
     if (!request.isBroadcast) {
       await db.update(taskRequest).set({ status: 'DECLINED' }).where(eq(taskRequest.id, request.id))
+      // Nobody else is being asked: the task is free again, not «Angefragt».
+      const stillAsked = await db.$count(
+        taskRequest,
+        and(eq(taskRequest.taskId, taskId), eq(taskRequest.status, 'PENDING')),
+      )
+      if (stillAsked === 0) {
+        await db
+          .update(householdTask)
+          .set({ currentStatus: 'IDLE' })
+          .where(and(eq(householdTask.id, taskId), eq(householdTask.currentStatus, 'REQUESTED')))
+      }
     }
     return 'declined'
   }

@@ -17,6 +17,7 @@ import { db, placement as placementTable, resident as residentTable } from '@/li
 import { and, eq } from 'drizzle-orm'
 import { residentUnreadCount } from '@/lib/messaging/queries'
 import { memberUnreadByTandem, totalUnread } from '@/lib/tandem/messages'
+import { tandemWaitingForClient } from '@/lib/tandem/waiting'
 import { pendingProposalCount } from '@/lib/data/opportunities'
 import type { PortalNavBadges } from '@/lib/config/navigation'
 
@@ -64,7 +65,7 @@ export default async function PortalLayout({ children }: { children: React.React
         columns: { id: true, isSimulated: true },
       })
     : null
-  const [messageUnreadCount, proposalCount, activePlacement, tandemUnread] = resident
+  const [messageUnreadCount, proposalCount, activePlacement, tandemUnread, tandemWaiting] = resident
     ? await Promise.all([
         residentUnreadCount(resident.id),
         // Proposals from the team waiting for the client's answer — the
@@ -83,12 +84,13 @@ export default async function PortalLayout({ children }: { children: React.React
           residentId: resident.id,
           isSimulated: resident.isSimulated,
         }).then(totalUnread),
+        tandemWaitingForClient(resident.id, new Date()),
       ])
-    : [0, 0, null, 0]
+    : [0, 0, null, 0, 0]
   const badges: PortalNavBadges = {
     messages: messageUnreadCount,
     opportunities: proposalCount,
-    tandem: tandemUnread,
+    tandem: tandemUnread + tandemWaiting,
   }
   // Same question `/portal/housing` asks before redirecting a placed client.
   const placed = Boolean(activePlacement)

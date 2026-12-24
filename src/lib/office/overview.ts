@@ -34,19 +34,27 @@ const UNUSED_ACCESS_DAYS = 7
 
 const people = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`)
 
-/** The last message of every conversation, so «waiting» means the client spoke last. */
+/** Clients who spoke last, unless somebody said that needs no answer. */
 async function unansweredSince(viewer: AuthUser): Promise<Date[]> {
   const last = await db
     .selectDistinctOn([message.threadId], {
       at: message.createdAt,
       fromResident: message.authorResidentId,
+      settledAt: messageThread.settledAt,
     })
     .from(message)
     .innerJoin(messageThread, eq(messageThread.id, message.threadId))
     .where(residentIdInWorld(viewer, messageThread.residentId))
     .orderBy(message.threadId, desc(message.createdAt))
   const limit = getDateDaysAgo(UNANSWERED_DAYS)
-  return last.filter((row) => row.fromResident !== null && row.at < limit).map((row) => row.at)
+  return last
+    .filter(
+      (row) =>
+        row.fromResident !== null &&
+        row.at < limit &&
+        (row.settledAt === null || row.at > row.settledAt),
+    )
+    .map((row) => row.at)
 }
 
 const oldest = (dates: Date[]) =>

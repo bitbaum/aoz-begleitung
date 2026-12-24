@@ -67,7 +67,18 @@ export function clientAnswerPendingFilter() {
 export async function pendingProposalCount(residentId: string): Promise<number> {
   return db.$count(
     opportunityApplication,
-    and(eq(opportunityApplication.residentId, residentId), clientAnswerPendingFilter()),
+    and(
+      eq(opportunityApplication.residentId, residentId),
+      clientAnswerPendingFilter(),
+      // A place no longer on offer asks nothing of anybody. @see losesPlace
+      inArray(
+        opportunityApplication.opportunityId,
+        db
+          .select({ id: opportunity.id })
+          .from(opportunity)
+          .where(eq(opportunity.status, 'PUBLISHED')),
+      ),
+    ),
   )
 }
 
@@ -443,7 +454,8 @@ export async function residentOpportunityBoard(
         eq(opportunityApplication.residentId, residentId),
         opportunityIdInWorld(world, opportunityApplication.opportunityId),
       ),
-      with: { opportunity: true },
+      // Who is looking after it: the name the client may ask for.
+      with: { opportunity: true, supportedBy: { columns: { name: true } } },
       orderBy: [desc(opportunityApplication.stageChangedAt)],
     }),
     db.query.opportunity.findMany({

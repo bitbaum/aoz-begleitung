@@ -11,6 +11,7 @@ import {
 import { and, desc, eq, inArray, ne } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { idSchema } from '@/lib/validation/schemas'
 import { EndReasonSchema } from '@/lib/validation'
@@ -27,6 +28,7 @@ import {
   parseMoverKey,
   planMoves,
 } from '@/lib/housing-ops/transfer'
+import { tellClient } from '@/lib/notices/client'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
@@ -103,7 +105,7 @@ async function reviewTransferRequest(
           residentIdInWorld(user, transferRequest.residentId),
         ),
       )
-      .returning({ id: transferRequest.id })
+      .returning({ id: transferRequest.id, residentId: transferRequest.residentId })
 
     if (updated.length === 0) {
       const exists = await db.query.transferRequest.findFirst({
@@ -129,6 +131,7 @@ async function reviewTransferRequest(
       changes: { status: decision, staffNotes: input.staffNotes },
     })
 
+    after(() => tellClient(updated[0].residentId, 'TRANSFER', input.requestId))
     revalidatePath('/transfer-requests')
     return { success: true }
   } catch (error) {
@@ -449,8 +452,9 @@ export async function cancelTransferRequest(
         residentIdInWorld(user, transferRequest.residentId),
       ),
     )
-    .returning({ id: transferRequest.id })
+    .returning({ id: transferRequest.id, residentId: transferRequest.residentId })
   if (updated.length === 0) return { success: false, error: 'Anfrage wurde bereits bearbeitet' }
+  after(() => tellClient(updated[0].residentId, 'TRANSFER', input.requestId))
 
   await logAudit({
     action: 'UPDATE',

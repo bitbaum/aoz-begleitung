@@ -12,6 +12,8 @@ export const NOTIFICATION_LISTS = {
   inspection: 'inspection',
   /** A new message in one's tandem pair thread — at most one mail a day per tandem. */
   tandem: 'tandem',
+  /** To a client: the team answered or decided something. At most one mail a day. */
+  updates: 'updates',
   /** A client's own turn on a household task: due today, and once when overdue. */
   chores: 'chores',
   /** F4: weekly, to a client: up to five free-time offers that fit, with reasons. */
@@ -19,6 +21,16 @@ export const NOTIFICATION_LISTS = {
 } as const
 
 export type NotificationList = (typeof NOTIFICATION_LISTS)[keyof typeof NOTIFICATION_LISTS]
+
+/** What a client can switch on and off on their profile; the digest is staff mail. */
+export const RESIDENT_LISTS = [
+  'updates',
+  'expiry',
+  'inspection',
+  'tandem',
+  'chores',
+  'freizeit',
+] as const satisfies readonly NotificationList[]
 
 export type SubjectKind = 'staff' | 'resident'
 

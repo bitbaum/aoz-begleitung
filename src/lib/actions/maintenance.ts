@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { db, maintenanceRequest } from '@/lib/db'
 import { and, desc, eq, gte, inArray } from 'drizzle-orm'
 import {
@@ -15,6 +16,7 @@ import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES, QUERY_LIMITS } from '@/lib/config/thresholds'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { requirePermission } from '@/lib/auth'
+import { tellClient } from '@/lib/notices/client'
 import { assertInWorld, assertSpotsOfUnit, unitIdInWorld } from '@/lib/simulation/world'
 
 /**
@@ -97,6 +99,8 @@ export async function updateMaintenanceStatus(formData: FormData): Promise<void>
       if (data.resolution) updateData.resolution = data.resolution
       if (data.cost !== null && data.cost !== undefined) updateData.cost = data.cost
     }
+    // A refusal without a reason is a report that silently ends.
+    if (data.status === 'CANCELLED' && data.resolution) updateData.resolution = data.resolution
     if (data.notes) updateData.notes = data.notes
 
     const [request] = await db
@@ -108,7 +112,10 @@ export async function updateMaintenanceStatus(formData: FormData): Promise<void>
           unitIdInWorld(user, maintenanceRequest.housingUnitId),
         ),
       )
-      .returning({ housingUnitId: maintenanceRequest.housingUnitId })
+      .returning({
+        housingUnitId: maintenanceRequest.housingUnitId,
+        reportedById: maintenanceRequest.reportedById,
+      })
     // Prisma threw when the request was missing — keep that error path
     if (!request) throw new Error(ERROR_MESSAGES.MAINTENANCE_STATUS_UPDATE_ERROR)
 
@@ -119,6 +126,10 @@ export async function updateMaintenanceStatus(formData: FormData): Promise<void>
       userId: user.id,
       changes: { status: data.status, ...updateData },
     })
+
+    if (data.status === 'COMPLETED' || data.status === 'CANCELLED') {
+      after(() => tellClient(request.reportedById, 'REPORT', data.requestId))
+    }
 
     revalidatePath('/maintenance')
     revalidatePath(`/maintenance/${data.requestId}`)
