@@ -7,13 +7,8 @@
  */
 import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
-import {
-  accessCodeMatches,
-  demoEnabled,
-  DEMO_UNLOCK_COOKIE,
-  DEMO_UNLOCK_TTL_MS,
-  signUnlock,
-} from '@/lib/simulation/demo-ticket'
+import { accessCodeMatches, demoEnabled } from '@/lib/simulation/demo-ticket'
+import { unlockCookie } from '@/lib/simulation/demo-access'
 import { allowDemoUnlock } from '@/lib/simulation/demo-limit'
 
 function back(query = ''): NextResponse {
@@ -26,12 +21,6 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null)
   if (!accessCodeMatches(form?.get('code'))) return back('?error=code')
   const response = back()
-  response.cookies.set(DEMO_UNLOCK_COOKIE, signUnlock(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: Math.floor(DEMO_UNLOCK_TTL_MS / 1000),
-  })
+  response.cookies.set(unlockCookie())
   return response
 }

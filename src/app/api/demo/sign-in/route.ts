@@ -1,7 +1,7 @@
 /**
  * POST /api/demo/sign-in — one tap: become a simulated persona.
  *
- * Needs the /demo unlock cookie. `signInAsPersona` redeems a 60-second ticket
+ * Needs `mayOpenDemo` (the access code, or a colleague of the back office). `signInAsPersona` redeems a 60-second ticket
  * through AccountKit's own `/sign-in/domain`, so the result is a
  * NORMAL shared session (cookies, idle limit, sign-out) — scoped to the
  * persona's side, holding exactly its role's permissions. The presenter bar
@@ -16,7 +16,8 @@ import { signInAsPersona } from '@/lib/auth/shared/bridge'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { personaByKey } from '@/lib/simulation/personas'
 import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
-import { DEMO_UNLOCK_COOKIE, demoEnabled, isUnlocked } from '@/lib/simulation/demo-ticket'
+import { mayOpenDemo, unlockCookie } from '@/lib/simulation/demo-access'
+import { demoEnabled } from '@/lib/simulation/demo-ticket'
 import { allowDemoSignIn } from '@/lib/simulation/demo-limit'
 
 function to(path: string): NextResponse {
@@ -26,7 +27,7 @@ function to(path: string): NextResponse {
 export async function POST(request: Request) {
   if (!demoEnabled() || !sharedAuthEnabled()) return new NextResponse(null, { status: 404 })
   const jar = await cookies()
-  if (!isUnlocked(jar.get(DEMO_UNLOCK_COOKIE)?.value)) return to('/demo')
+  if (!(await mayOpenDemo())) return to('/demo')
   if (!allowDemoSignIn(request)) return to('/demo?error=rate')
   const form = await request.formData().catch(() => null)
   const side = form?.get('side')
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
   if (answer.status !== 200) return to('/demo?error=persona')
 
   const response = to(presenterLanding(persona, String(form?.get('from') ?? '')))
+  // The persona replaces the colleague's own session; the demo stays open.
+  response.cookies.set(unlockCookie())
   if (persona.side === 'staff') {
     response.cookies.set(PRESENTER_COOKIE, persona.key, {
       httpOnly: true,

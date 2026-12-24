@@ -22,8 +22,9 @@ single-use link (valid 14 days) that an administrator issues under
 Verwaltung → Team → «Übernahme-Link»; a client claims their profile the same
 way, with a link staff issue from the client's page (needs `residents:write`).
 After that: Google (shared sign-in), email + password, a sign-in link or a
-passkey. There is no public one-click login. **Demo:** `/demo`, opened by one
-access code (`DEMO_ACCESS_CODE` on the box), signs you in as a simulated person
+passkey. There is no public one-click login. **Demo:** `/demo`, opened
+by «Demo öffnen» in the Verwaltung or by one access code (`DEMO_ACCESS_CODE` on
+the box), signs you in as a simulated person
 in each role — Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
 Sozialarbeit, Inspektion, Tandem, Klient\*in — to see exactly what that role
 sees. A strip at the top switches between team and client in one tap and lands
