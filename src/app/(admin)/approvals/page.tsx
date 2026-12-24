@@ -110,9 +110,7 @@ export default async function ApprovalsPage() {
                 <p className="numeric text-xs text-ui-muted">{formatDate(item.createdAt)}</p>
               </div>
 
-              <p className="mt-2 text-sm text-ui-text">
-                {item.kind === 'PERMIT' ? L.permitTypes[item.summary] : item.summary}
-              </p>
+              <p className="mt-2 text-sm text-ui-text">{item.summary}</p>
               {item.validUntil && (
                 <p className="numeric mt-1 text-xs text-ui-muted">
                   {L.fields.validUntil}: {formatDate(item.validUntil)}

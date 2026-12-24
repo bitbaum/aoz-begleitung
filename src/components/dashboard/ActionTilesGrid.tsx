@@ -21,7 +21,7 @@ export interface ActionTileProps {
    * with every other. @see lib/config/urgency.ts
    */
   urgency: Urgency
-  items: { label: string; sublabel: string; href: string }[]
+  items: { label: string; sublabel?: string; href: string }[]
   allHref: string
 }
 

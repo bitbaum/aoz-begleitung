@@ -12,6 +12,7 @@
  * fetched and filtered afterwards. The payload is the leak, not the markup.
  */
 
+import { CLIENT_FACT_LABELS } from '@/lib/constants/labels'
 import { and, eq, inArray } from 'drizzle-orm'
 
 import {
@@ -222,7 +223,7 @@ export async function pendingFactQueue(
           kind,
           createdAt: row.createdAt,
           resident: row.resident,
-          summary: row.type,
+          summary: CLIENT_FACT_LABELS.permitTypes[row.type] ?? row.type,
           validUntil: row.validUntil,
         })),
       )
