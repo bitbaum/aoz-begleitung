@@ -35,8 +35,8 @@ export const metadata: Metadata = {
   },
   description: APP_LABELS.metaDescription,
   icons: {
-    icon: '/favicon.svg',
-    apple: '/icon.svg',
+    icon: '/brand/icon.svg',
+    apple: '/brand/icon-180.png',
   },
   openGraph: {
     title: APP_LABELS.metaTitle,

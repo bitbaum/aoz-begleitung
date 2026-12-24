@@ -27,7 +27,7 @@ export const APP_LABELS = {
  */
 export const PAGE_TITLES = {
   dashboard: 'Eingang',
-  residents: 'Klient*innen',
+  residents: BRAND.clientTermPlural,
   housing: 'Unterkünfte',
   newHousing: 'Neue Unterkunft',
   incidents: 'Vorfälle',
@@ -40,7 +40,7 @@ export const PAGE_TITLES = {
 } as const
 
 export const EMPTY_STATE_LABELS = {
-  noResidents: 'Keine Klient*innen erfasst',
+  noResidents: `Keine ${BRAND.clientTermPlural} erfasst`,
   noHousing: 'Keine Unterkünfte erfasst',
   noPlacements: 'Keine Platzierungen vorhanden',
   noIncidents: 'Keine Vorfälle dokumentiert',
@@ -49,11 +49,11 @@ export const EMPTY_STATE_LABELS = {
   noMatches: 'Keine passenden Ergebnisse',
   noData: 'Keine Daten verfügbar',
   // Matching page
-  noResidentsAtAll: 'Keine Klient*innen vorhanden',
-  allResidentsPlaced: 'Alle Klient*innen sind platziert',
+  noResidentsAtAll: `Keine ${BRAND.clientTermPlural} vorhanden`,
+  allResidentsPlaced: `Alle ${BRAND.clientTermPlural} sind platziert`,
   noAvailableUnits: 'Keine verfügbaren Unterkünfte',
   noHousingArchived: 'Keine archivierten Unterkünfte',
-  createResident: 'Neue*n Klient*in erfassen',
+  createResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   createHousing: 'Neue Unterkunft erfassen',
   createHousingFirst: 'Erste Unterkunft erstellen',
   algorithmLink: 'Wie funktioniert der Algorithmus?',
@@ -84,12 +84,12 @@ export const FORM_LABELS: Record<string, string> = {
 }
 
 export const ACTION_LABELS: Record<string, string> = {
-  newResident: 'Neue*r Klient*in',
+  newResident: `Neue*r ${BRAND.clientTerm}`,
   newHousing: 'Neue Unterkunft',
   newIncident: 'Neuer Vorfall',
   newPlacement: 'Neue Platzierung',
-  placeResident: 'Klient*in platzieren',
+  placeResident: `${BRAND.clientTerm} platzieren`,
   resolveIncident: 'Vorfall lösen',
   endPlacement: 'Platzierung beenden',
-  transferResident: 'Klient*in verlegen',
+  transferResident: `${BRAND.clientTerm} verlegen`,
 }

@@ -34,6 +34,9 @@
  * No ROLE, and no scope, grants a system permission — that still holds.
  */
 
+import { BRAND } from '@/lib/config/brand'
+import { isPermissionOn } from '@/lib/config/modules'
+
 export type StaffRole =
   | 'ADMIN'
   | 'BETREUUNG'
@@ -616,6 +619,8 @@ export const SIMULATED_WITHHELD: readonly string[] = [...SYSTEM_ADMIN_PERMISSION
  *  - otherwise the answer is their own domain's verbs.
  */
 export function hasPermission(subject: StaffCapabilities, permission: string): boolean {
+  // A module this operator does not have is nobody's to open.
+  if (!isPermissionOn(permission, BRAND.modules)) return false
   // External roles (inspector, volunteer) hold their own role's verbs and
   // nothing else — checked FIRST, so neither a stored ALL_DOMAINS nor an
   // isSystemAdmin flag on such a row can widen it. And no colleague holds an

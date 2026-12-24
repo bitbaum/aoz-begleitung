@@ -15,6 +15,8 @@
  * not read German at all.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const de = {
   // Navigation
   'nav.overview': 'Übersicht',
@@ -59,15 +61,14 @@ export const de = {
 
   // Reports
   'reports.title': 'Ihre Meldungen',
-  'reports.subtitle': 'Alles, was Sie gemeldet haben — und was die Betreuung dazu sagt.',
+  'reports.subtitle': `Alles, was Sie gemeldet haben — und was die ${BRAND.careTeam} dazu sagt.`,
   'reports.showAll': 'Alle Meldungen anzeigen',
   'reports.empty': 'Sie haben noch nichts gemeldet.',
   'reports.new': 'Neu melden',
   // Beschwerde über die Organisation — nicht über Mitbewohnende.
   'nav.complaints': 'Beschwerde',
-  'complaints.title': 'Beschwerde über die Betreuung',
-  'complaints.intro':
-    'Wenn Sie mit der Betreuung, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.',
+  'complaints.title': `Beschwerde über die ${BRAND.careTeam}`,
+  'complaints.intro': `Wenn Sie mit der ${BRAND.careTeam}, der Unterkunft oder einer Entscheidung nicht einverstanden sind, können Sie das hier sagen. Eine Beschwerde hat keine Folgen für Ihren Platz.`,
   'complaints.whoReads':
     'Ihre Beschwerde geht an die zuständige Stelle — nicht an die Betreuungspersonen in Ihrer Unterkunft.',
   'complaints.subjectLabel': 'Worum geht es?',
@@ -89,7 +90,7 @@ export const de = {
   'reports.open': 'Offen',
   'reports.done': 'Erledigt',
   'reports.pending': 'Das Team prüft diese Meldung aktuell.',
-  'reports.answer': 'Antwort der Betreuung',
+  'reports.answer': `Antwort der ${BRAND.careTeam}`,
   'reports.viewYours': 'Ihre Meldungen ansehen',
   'reports.backToOverview': 'Zur Übersicht',
   'reports.emptyAction': 'Problem melden',
@@ -98,14 +99,14 @@ export const de = {
 
   // Messages
   'messages.title': 'Nachrichten',
-  'messages.subtitle': 'Schreiben Sie der Betreuung — sie antwortet Ihnen hier.',
+  'messages.subtitle': `Schreiben Sie der ${BRAND.careTeam} — sie antwortet Ihnen hier.`,
   'messages.empty': 'Noch keine Nachrichten. Schreiben Sie uns, wenn Sie etwas brauchen.',
   'messages.placeholder': 'Ihre Nachricht …',
   'messages.send': 'Senden',
   'messages.sending': 'Wird gesendet …',
   'messages.sendFailed': 'Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.',
   'messages.you': 'Sie',
-  'messages.staff': 'Betreuung',
+  'messages.staff': BRAND.careTeam,
   'messages.unread': 'neu',
 
   // Shared actions
@@ -147,7 +148,7 @@ export const de = {
   'nav.switchToAdmin': 'Zur Verwaltung',
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
-  'demo.banner.client': 'Demo: Klient*in (simulierte Person)',
+  'demo.banner.client': `Demo: ${BRAND.clientTerm} (simulierte Person)`,
   'demo.banner.staff': 'Demo: «0» (simulierte Person)',
   'demo.end': 'Demo beenden',
   'demo.title': 'Demo',
@@ -159,8 +160,7 @@ export const de = {
   'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',
   'demo.personas': 'Als wen möchten Sie sich anmelden?',
   'demo.signInAs': 'Anmelden als «0»',
-  'demo.simulatedNote':
-    'Alle Personen und Wohnungen hier sind erfunden. Echte Klient*innen sind in der Demo nicht sichtbar.',
+  'demo.simulatedNote': `Alle Personen und Wohnungen hier sind erfunden. Echte ${BRAND.clientTermPlural} sind in der Demo nicht sichtbar.`,
   'demo.noPersonas': 'Die simulierte Organisation ist noch nicht eingerichtet.',
   'notify.expiry.subject': 'Erinnerung aus Ihrem Portal',
   'notify.expiry.preheader': 'Ein Datum in Ihrem Portal läuft bald ab.',
@@ -196,8 +196,7 @@ export const de = {
   'help.officeHours': 'Bürozeiten: «0» und «1» Uhr',
   'help.channel.conflict.label': 'Konfliktsituationen (Unstimmigkeiten, Ruhestörung)',
   'help.channel.conflict.value': 'Fachbereich Wohnen',
-  'help.channel.conflict.sublabel':
-    'Telefonisch über die Betreuung — oder direkt hier im Portal melden',
+  'help.channel.conflict.sublabel': `Telefonisch über die ${BRAND.careTeam} — oder direkt hier im Portal melden`,
   'help.channel.repair.label': 'Schadenfall und Reparaturbedarf',
   'help.channel.email.label': 'Bewirtschaftung per E-Mail',
   'help.channel.email.sublabel': 'Schäden und Reparaturen während der Bürozeiten',
@@ -506,7 +505,7 @@ export const de = {
   'chores.change.SWAPPED': 'hat eine Runde im Tausch übernommen',
   'chores.change.EXEMPTED': 'war für eine Runde befreit',
   'chores.change.REASSIGNED': 'Runde neu verteilt',
-  'chores.changeBySupport': 'Betreuung',
+  'chores.changeBySupport': BRAND.careTeam,
   'chores.changeAutomatic': 'Automatisch',
   'chores.field.title': 'Titel',
   'chores.field.description': 'Beschreibung',
@@ -577,19 +576,18 @@ export const de = {
   'governance.proposalType.HOUSE_DECISION': 'Einmaliger Beschluss',
   'governance.proposalStatus.DISCUSSION': 'In Diskussion',
   'governance.proposalStatus.VOTING': 'Abstimmung läuft',
-  'governance.proposalStatus.NEEDS_STAFF_CONFIRMATION': 'Wartet auf Betreuung',
+  'governance.proposalStatus.NEEDS_STAFF_CONFIRMATION': `Wartet auf ${BRAND.careTeam}`,
   'governance.proposalStatus.ACCEPTED': 'Angenommen',
   'governance.proposalStatus.REJECTED': 'Abgelehnt',
   'governance.proposalStatus.WITHDRAWN': 'Zurückgezogen',
-  'governance.proposalStatus.VETOED': 'Von der Betreuung abgelehnt',
+  'governance.proposalStatus.VETOED': `Von der ${BRAND.careTeam} abgelehnt`,
   'governance.proposalStatus.EXPIRED': 'Abgelaufen (zu wenige Stimmen)',
   'governance.mode.RESIDENT_BINDING': 'Das Haus entscheidet',
-  'governance.mode.RESIDENT_ADVISORY': 'Haus entscheidet, Betreuung bestätigt',
-  'governance.mode.STAFF_ONLY': 'Die Betreuung entscheidet',
+  'governance.mode.RESIDENT_ADVISORY': `Haus entscheidet, ${BRAND.careTeam} bestätigt`,
+  'governance.mode.STAFF_ONLY': `Die ${BRAND.careTeam} entscheidet`,
   'governance.modeDesc.RESIDENT_BINDING':
     'Die Bewohnenden stimmen ab. Das Ergebnis gilt direkt als Hausregel.',
-  'governance.modeDesc.RESIDENT_ADVISORY':
-    'Die Bewohnenden stimmen ab. Die Betreuung prüft danach nur, ob das Ergebnis mit den «0»-Regeln und dem Mietrecht vereinbar ist.',
+  'governance.modeDesc.RESIDENT_ADVISORY': `Die Bewohnenden stimmen ab. Die ${BRAND.careTeam} prüft danach nur, ob das Ergebnis mit den «0»-Regeln und dem Mietrecht vereinbar ist.`,
   'governance.modeDesc.STAFF_ONLY':
     'Bei Sicherheit und Respekt wird nicht abgestimmt — diese Regeln schützen Einzelne und dürfen nicht überstimmt werden. Vorschläge sind trotzdem willkommen und werden beantwortet.',
   'governance.threshold.CONSENSUS': 'Einstimmig',
@@ -615,10 +613,8 @@ export const de = {
     'Dieses Thema ist noch offen — das Haus kann selbst festlegen, wie es hier gilt.',
   'governance.topicMayStrengthen': 'Das Haus kann hier eine strengere Regel beschliessen.',
   'governance.orphanedTitle': 'Weitere Hausregeln',
-  'governance.orphanedHint':
-    'Diese Hausregeln gehören zu einem «0»-Thema, das nicht mehr gültig ist. Die Betreuung sollte sie überprüfen.',
-  'governance.noRules':
-    'Es sind noch keine Regeln erfasst. Die Betreuung kann den «0»-Regelkatalog laden.',
+  'governance.orphanedHint': `Diese Hausregeln gehören zu einem «0»-Thema, das nicht mehr gültig ist. Die ${BRAND.careTeam} sollte sie überprüfen.`,
+  'governance.noRules': `Es sind noch keine Regeln erfasst. Die ${BRAND.careTeam} kann den «0»-Regelkatalog laden.`,
   'governance.ackFailed': 'Bestätigung fehlgeschlagen',
   'governance.newRuleOne': 'Eine Regel ist neu für Sie',
   'governance.newRuleMany': 'Neue Regeln für Sie: «0»',
@@ -639,7 +635,7 @@ export const de = {
   'governance.vetoQuestion': 'Warum können Sie damit nicht leben?',
   'governance.yourVote': 'Ihre Stimme:',
   'governance.yourVoteHint': 'Sie können sie ändern, solange die Abstimmung läuft.',
-  'governance.staffAnswer': 'Antwort der Betreuung:',
+  'governance.staffAnswer': `Antwort der ${BRAND.careTeam}:`,
   'governance.proposeFailed': 'Vorschlag konnte nicht erstellt werden',
   'governance.proposeOpen': 'Etwas vorschlagen',
   'governance.proposeTitle': 'Vorschlag ans Haus',
@@ -698,7 +694,7 @@ export const de = {
   'report.emergencyTitle': 'Akute Gefahr?',
   'report.emergencyMessage':
     'Bei Notfällen: 112. Notfall ausserhalb der Bürozeiten: 044 415 63 30.',
-  'report.noPlacement': 'Sie haben noch keine Unterkunft. Melden Sie sich bei der Betreuung.',
+  'report.noPlacement': `Sie haben noch keine Unterkunft. Melden Sie sich bei der ${BRAND.careTeam}.`,
   'report.categoryMaintenance': 'Technisches Problem',
   'report.categoryMaintenanceDesc': 'Defekte Geräte, Wasserschäden, Heizung etc.',
   'report.categoryConflict': 'Konflikt melden',
@@ -732,7 +728,7 @@ export const de = {
   'report.nextStepsTitle': 'Was passiert als Nächstes?',
   'report.nextStep1': 'Ihr Bericht ist gespeichert und für das Team sichtbar.',
   'report.nextStep2': 'Das Team priorisiert den Fall nach Dringlichkeit.',
-  'report.nextStep3': 'Bei Rückfragen oder bei hoher Priorität meldet sich die Betreuung zeitnah.',
+  'report.nextStep3': `Bei Rückfragen oder bei hoher Priorität meldet sich die ${BRAND.careTeam} zeitnah.`,
   'report.successTip':
     'Tipp: Unter «Meine Meldungen» im Dashboard sehen Sie, ob ein Bericht offen oder gelöst ist.',
   'report.errorGeneric': 'Meldung konnte nicht gesendet werden. Bitte erneut versuchen.',
@@ -794,8 +790,7 @@ export const de = {
   'contact.fallbackOr': 'oder',
 
   'rules.title': 'Hausregeln',
-  'rules.subtitle':
-    'Die verbindliche Fassung ist Deutsch — die Fassung, die Sie unterschreiben. Fragen Sie die Betreuung, wenn Sie etwas nicht verstehen.',
+  'rules.subtitle': `Die verbindliche Fassung ist Deutsch — die Fassung, die Sie unterschreiben. Fragen Sie die ${BRAND.careTeam}, wenn Sie etwas nicht verstehen.`,
   'rules.noPlacement': 'Sobald Sie einer Unterkunft zugeteilt sind, finden Sie hier die Regeln.',
   'rules.toDecisions': 'Zu den Beschlüssen',
 
@@ -893,8 +888,8 @@ export const de = {
   'care.title': 'Ihr Team',
   'care.subtitle':
     'Wer für Sie zuständig ist — Wohnen, Sozialarbeit, Jobcoach, Freiwilligenarbeit.',
-  'care.empty': 'Noch niemand zugewiesen. Die Betreuung trägt das Team ein.',
-  'care.housing': 'Wohnen / Betreuung',
+  'care.empty': `Noch niemand zugewiesen. Die ${BRAND.careTeam} trägt das Team ein.`,
+  'care.housing': `Wohnen / ${BRAND.careTeam}`,
   'care.social': 'Sozialarbeit',
   'care.job': 'Jobcoach',
   'care.volunteering': 'Freiwilligenarbeit',
@@ -961,8 +956,7 @@ export const de = {
   'marketplace.noMoney':
     'Nachbarschaftshilfe ohne Bezahlung. Für bezahlte Einsätze gibt es Einsatzplätze.',
   'marketplace.formContact': 'Wie erreicht man Sie?',
-  'marketplace.formContactHint':
-    'Sehen nur die Person, die übernimmt, und die Betreuung. Zum Beispiel: Zimmer 3, abends.',
+  'marketplace.formContactHint': `Sehen nur die Person, die übernimmt, und die ${BRAND.careTeam}. Zum Beispiel: Zimmer 3, abends.`,
   'marketplace.contactLabel': 'Kontakt',
   'marketplace.release': 'Doch nicht',
   'marketplace.reopen': 'Wieder öffnen',
@@ -1119,8 +1113,7 @@ export const de = {
   'housing.inspection.who': 'Wer',
   'housing.inspection.why': 'Weshalb',
   'housing.inspection.whoUnknown': 'Eine Fachperson im Auftrag der Liegenschaften',
-  'housing.inspection.access':
-    'Bitte sorgen Sie dafür, dass die Räume zugänglich sind. Bei Fragen wenden Sie sich an Ihre Betreuung.',
+  'housing.inspection.access': `Bitte sorgen Sie dafür, dass die Räume zugänglich sind. Bei Fragen wenden Sie sich an Ihre ${BRAND.careTeam}.`,
   'housing.inspection.kind.MOVE_OUT': 'Abnahme eines frei gewordenen Zimmers',
   'housing.inspection.kind.MOVE_IN': 'Übergabe bei einem Einzug',
   'housing.inspection.kind.PERIODIC_ELECTRICAL': 'Kontrolle der Elektroinstallationen',
@@ -1145,8 +1138,7 @@ export const de = {
   'decisions.phaseDiscussion': 'Besprechung',
   'decisions.phaseVoting': 'Abstimmung',
   'decisions.days': 'Tage',
-  'decisions.tooFewVoters':
-    'In diesem Haus wohnen zurzeit zu wenige Personen für eine Abstimmung. Vorschläge können Sie trotzdem einreichen — die Betreuung bespricht sie mit Ihnen.',
+  'decisions.tooFewVoters': `In diesem Haus wohnen zurzeit zu wenige Personen für eine Abstimmung. Vorschläge können Sie trotzdem einreichen — die ${BRAND.careTeam} bespricht sie mit Ihnen.`,
 
   // Activities card
   'activities.dashboardTitle': 'Aktivitäten & Kurse',
@@ -1187,8 +1179,7 @@ export const de = {
   'activities.filterThisWeek': 'Nur diese Woche',
   'activities.filterApply': 'Anzeigen',
   'activities.suggestTitle': 'Etwas Gutes gefunden?',
-  'activities.suggestIntro':
-    'Schlagen Sie ein Angebot vor. Die Betreuung prüft es, danach sehen es auch andere.',
+  'activities.suggestIntro': `Schlagen Sie ein Angebot vor. Die ${BRAND.careTeam} prüft es, danach sehen es auch andere.`,
   'activities.suggestName': 'Was ist es?',
   'activities.suggestDescription': 'Kurz beschreiben',
   'activities.suggestCategory': 'Art',
@@ -1286,7 +1277,7 @@ export const de = {
   'tandem.slotWeekend': 'Wochenende',
   'tour.title': 'Willkommen im Portal',
   'tour.intro': 'Hier finden Sie das Wichtigste. Tippen Sie auf einen Schritt, um hinzugehen.',
-  'tour.stepMessages': 'Schreiben Sie Ihrer Betreuung eine Nachricht.',
+  'tour.stepMessages': `Schreiben Sie Ihrer ${BRAND.careTeam} eine Nachricht.`,
   'tour.stepReport': 'Melden Sie, wenn etwas kaputt ist.',
   'tour.stepOpportunities': 'Finden Sie Arbeit, Praktika und Freiwilligenarbeit.',
   'tour.stepLearning': 'Sehen Sie Ihre Kurse und Nachweise.',
@@ -1340,7 +1331,7 @@ export const de = {
   'dashboard.inProgress': 'in Bearbeitung',
   'dashboard.open': 'Offen',
   'dashboard.openMaintenance': 'Offene Wartung im Gebäude',
-  'dashboard.reportAnswer': 'Antwort der Betreuung',
+  'dashboard.reportAnswer': `Antwort der ${BRAND.careTeam}`,
   'dashboard.reportPending': 'Das Team prüft diese Meldung aktuell.',
   'dashboard.reportResolved': 'Erledigt',
   'dashboard.reported': 'Gemeldet',
@@ -1486,12 +1477,11 @@ export const de = {
   'profile.visibility.PRIVATE': 'Niemand',
   'profile.visibility.RESIDENTS': 'Alle in meiner Unterkunft',
   'profile.visibility.ROOMMATES': 'Meine Mitbewohner*innen',
-  'profile.visibilityHint.PRIVATE': 'Niemand ausser Ihnen und der Betreuung.',
+  'profile.visibilityHint.PRIVATE': `Niemand ausser Ihnen und der ${BRAND.careTeam}.`,
   'profile.visibilityHint.RESIDENTS': 'Auch Leute aus anderen Wohnungen in Ihrem Haus.',
   'profile.visibilityHint.ROOMMATES': 'Die Leute, mit denen Sie zusammenwohnen.',
   'profile.visibilityLabel': 'Wer sieht Ihr Profil?',
-  'profile.visibilityStaffNote':
-    'Die Betreuung sieht Ihr Profil immer — sie muss wissen, wen sie unterstützt.',
+  'profile.visibilityStaffNote': `Die ${BRAND.careTeam} sieht Ihr Profil immer — sie muss wissen, wen sie unterstützt.`,
   'profile.visibleTo': 'Sichtbar für Ihre Mitbewohner und die Verwaltung.',
   // ── S2 career: career profile and CV (/portal/profile/career) ──
   'profile.career.title': 'Laufbahn und Lebenslauf',
@@ -1634,19 +1624,19 @@ export const de = {
   'transfer.pendingTitle': 'Anfrage eingereicht',
   'transfer.reasonLabel': 'Warum möchten Sie verlegt werden?',
   'transfer.reasonPlaceholder': 'Beschreiben Sie den Grund für Ihren Verlegungswunsch...',
-  'transfer.staffNote': 'Nachricht der Betreuung',
+  'transfer.staffNote': `Nachricht der ${BRAND.careTeam}`,
   'transfer.submit': 'Anfrage senden',
   'transfer.submitting': 'Wird gesendet...',
   'transfer.subtitle': 'Möchten Sie in eine andere Unterkunft wechseln?',
   'transfer.successMessage': 'Ihre Verlegungsanfrage wurde erfolgreich eingereicht.',
-  'transfer.successNextStep1': 'Die Betreuung sieht Ihre Anfrage im Team-Posteingang.',
+  'transfer.successNextStep1': `Die ${BRAND.careTeam} sieht Ihre Anfrage im Team-Posteingang.`,
   'transfer.successNextStep2':
     'Bei Rückfragen oder bei einem Entscheid meldet sich das Team bei Ihnen.',
   'transfer.successNextStep3':
     'Wenn sich Ihre Situation ändert, können Sie zusätzlich eine Nachricht schreiben.',
   'transfer.successNextStepsTitle': 'Wie geht es weiter?',
   'transfer.successTitle': 'Anfrage gesendet',
-  'transfer.successToMessages': 'Nachricht an die Betreuung',
+  'transfer.successToMessages': `Nachricht an die ${BRAND.careTeam}`,
   'transfer.successToOverview': 'Zur Übersicht',
   'transfer.targetUnitLabel': 'Wunsch-Unterkunft (optional)',
   'transfer.targetUnitPlaceholder': 'Keine Präferenz',
@@ -1659,16 +1649,15 @@ export const de = {
   // Kasse oder beim Amt nachfragen, und die Wörter dürfen nicht mehr behaupten.
   'nav.documents': 'Meine Unterlagen',
   'documents.title': 'Meine Unterlagen',
-  'documents.intro':
-    'Hier tragen Sie selbst ein, was sonst per Nachricht an die Betreuung geht. Alles ist freiwillig, und Sie können es jederzeit ändern oder löschen.',
+  'documents.intro': `Hier tragen Sie selbst ein, was sonst per Nachricht an die ${BRAND.careTeam} geht. Alles ist freiwillig, und Sie können es jederzeit ändern oder löschen.`,
   'documents.privacy':
     'Diese Angaben sind nur für Sie und die Fachpersonen sichtbar, die Sie begleiten. Sie fliessen nie in die Zuteilung einer Wohnung ein.',
   'documents.statusPending': 'Noch nicht geprüft',
-  'documents.statusConfirmed': 'Von der Betreuung gesehen',
+  'documents.statusConfirmed': `Von der ${BRAND.careTeam} gesehen`,
   'documents.statusRejected': 'Bitte korrigieren',
   'documents.confirmMeaning':
     'Gesehen heisst: eine Fachperson hat die Angabe angeschaut. Es heisst nicht, dass sie bei der Kasse oder beim Amt überprüft wurde.',
-  'documents.staffNote': 'Rückmeldung der Betreuung',
+  'documents.staffNote': `Rückmeldung der ${BRAND.careTeam}`,
   'documents.add': 'Hinzufügen',
   'documents.edit': 'Ändern',
   'documents.delete': 'Löschen',
@@ -1685,8 +1674,7 @@ export const de = {
 
   'documents.healthContacts': 'Gesundheitsfachpersonen',
   'documents.healthContactsEmpty': 'Noch niemand eingetragen.',
-  'documents.healthContactsHint':
-    'Zum Beispiel Ihre Zahnärztin oder Ihr Hausarzt — damit Sie und die Betreuung wissen, wen Sie anrufen.',
+  'documents.healthContactsHint': `Zum Beispiel Ihre Zahnärztin oder Ihr Hausarzt — damit Sie und die ${BRAND.careTeam} wissen, wen Sie anrufen.`,
   'documents.contactName': 'Name',
   'documents.contactProfession': 'Funktion',
   'documents.contactProfessionHint': 'Zum Beispiel Zahnärztin, Hausarzt, Physiotherapie',
@@ -1716,8 +1704,7 @@ export const de = {
   'survey.cardAction': 'Zur Umfrage',
   'survey.anonymous':
     'Ihre Antworten sind anonym. Niemand erfährt, was Sie geantwortet haben. Sie können auf dem Handy oder am Computer antworten.',
-  'survey.anonymousDetail':
-    'Wir speichern Ihre Antworten ohne Ihren Namen und ohne Ihren Code. Die Betreuung sieht nur Ergebnisse von mehreren Personen zusammen.',
+  'survey.anonymousDetail': `Wir speichern Ihre Antworten ohne Ihren Namen und ohne Ihren Code. Die ${BRAND.careTeam} sieht nur Ergebnisse von mehreren Personen zusammen.`,
   'survey.textHint': 'Sie können in Ihrer Sprache schreiben.',
   'survey.otherPlaceholder': 'Was genau?',
   'survey.submit': 'Antworten senden',

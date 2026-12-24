@@ -1,3 +1,5 @@
+import { BRAND } from '@/lib/config/brand'
+
 /**
  * Handing an already-provisioned colleague their own login.
  *
@@ -8,7 +10,7 @@ export const HANDOVER_LABELS = {
   action: 'Zugang übergeben',
   actionHint: 'Sendet dieser Person ihren Zugangscode per E-Mail.',
   emailField: 'E-Mail-Adresse',
-  emailPlaceholder: 'name@aoz.ch',
+  emailPlaceholder: `name@${BRAND.contact.maintenanceEmail.split('@')[1]}`,
   submit: 'Senden',
   sending: 'Wird gesendet...',
   cancel: 'Abbrechen',

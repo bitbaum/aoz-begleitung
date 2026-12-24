@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { BRAND, BRANDS } from '@/lib/config/brand'
+import { GET } from '../brand/[file]/route'
 
 /**
  * Browsers request /favicon.ico whatever the page's <link rel=icon> says, and
- * it was a 404 on every page load until 2026-12-08. The .ico and the two SVG
- * icons cannot read a CSS variable, so this pins them to the brand token they
- * were drawn from: re-theme globals.css and this fails until they follow.
+ * it was a 404 on every page load until 2026-12-08. The .ico is a
+ * file; every other icon is drawn from the operator's preset.
  */
 const root = path.resolve(__dirname, '../../..')
 const read = (p: string) => readFileSync(path.join(root, p))
@@ -31,13 +32,13 @@ describe('favicon', () => {
     expect(widths).toContain(32)
   })
 
-  it('draws the SVG icons in the brand-primary token', () => {
-    const colour = hex(brandPrimary()).toLowerCase()
-    for (const file of ['public/icon.svg', 'public/favicon.svg']) {
-      const fill = read(file)
-        .toString()
-        .match(/<rect[^>]*fill="(#[0-9a-fA-F]{6})"/)?.[1]
-      expect(fill?.toLowerCase(), file).toBe(colour)
-    }
+  it('draws the app icon in the operator colour, which is the brand token', async () => {
+    expect(BRANDS.aoz.colors.mark.toLowerCase()).toBe(hex(brandPrimary()).toLowerCase())
+    const response = await GET(new Request('http://localhost/brand/icon.svg'), {
+      params: Promise.resolve({ file: 'icon.svg' }),
+    })
+    const svg = await response.text()
+    expect(svg).toContain(`fill="${BRAND.colors.mark}"`)
+    expect(svg).toContain(`>${BRAND.shortName.charAt(0)}<`)
   })
 })

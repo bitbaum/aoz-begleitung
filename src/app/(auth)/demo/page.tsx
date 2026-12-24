@@ -1,8 +1,10 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { connection } from 'next/server'
 import { notFound } from 'next/navigation'
 import { and, eq, inArray } from 'drizzle-orm'
+import { ChevronRight } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/Button'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
@@ -92,71 +94,74 @@ export default async function DemoPage({ searchParams }: Props) {
   }
 
   const personas = await seededPersonas()
+  const client = personas.find((persona) => persona.side === 'resident')
+  const team = personas.filter((persona) => persona.side === 'staff')
   return (
-    <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')}>
-      <div className="flex flex-col gap-4">
+    <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')} showAudienceHint={false}>
+      <div className="flex flex-col gap-6">
         {errorText && (
           <div className="alert-warning" role="status">
             {errorText}
           </div>
         )}
-        <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
-        <details className="card text-sm text-ui-text">
-          <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">
-            Gemeinsam vorführen und selbst ausprobieren
-          </summary>
-          <ol className="list-decimal ps-5 space-y-2 mt-2">
-            <li>
-              Beginnen Sie als Klient*in: Öffnen Sie Einsatzplätze und beantworten Sie den
-              Vorschlag.
-            </li>
-            <li>
-              Wählen Sie danach Jobcoach oder Freiwilligenarbeit und verfolgen Sie die Anfrage
-              weiter.
-            </li>
-            <li>
-              Für Wohnen: Melden Sie als Klient*in einen Schaden und bearbeiten Sie ihn als
-              Liegenschaften.
-            </li>
-            <li>
-              Für Sozialarbeit: Fragen Sie als Klient*in ein Gespräch an und antworten Sie im
-              zuständigen Bereich.
-            </li>
-          </ol>
-          <p className="mt-3 text-ui-muted">
-            Für die Vorführung können Sie mehrere Browserprofile verwenden. Mitarbeitende öffnen die
-            Demo auf ihrem eigenen Gerät. Ein Browserprofil hält jeweils eine Rolle. Alle teilen
-            dieselben simulierten Daten: Änderungen können auch für andere sichtbar sein. Verwenden
-            Sie hier keine echten Personendaten.
-          </p>
-        </details>
-        {personas.length === 0 ? (
-          <p className="alert-info">{t('demo.noPersonas')}</p>
-        ) : (
-          <>
-            <h2 className="text-base font-semibold text-ui-text">{t('demo.personas')}</h2>
-            <ul className="flex flex-col gap-2">
-              {personas.map((persona) => (
+        {personas.length === 0 && <p className="alert-info">{t('demo.noPersonas')}</p>}
+        {client && (
+          <section aria-labelledby="demo-client">
+            <h2 id="demo-client" className="mb-2 text-sm font-medium text-ui-muted">
+              {BRAND.clientTerm}
+            </h2>
+            <PersonaDoor persona={client} t={t} primary />
+          </section>
+        )}
+        {team.length > 0 && (
+          <section aria-labelledby="demo-team">
+            <h2 id="demo-team" className="mb-2 text-sm font-medium text-ui-muted">
+              Team
+            </h2>
+            <ul className="space-y-1.5">
+              {team.map((persona) => (
                 <li key={persona.key}>
-                  <form action="/api/demo/sign-in" method="POST">
-                    <input type="hidden" name="persona" value={persona.key} />
-                    <button
-                      type="submit"
-                      className="btn-outline flex w-full min-h-[44px] flex-col items-start gap-0.5 text-left"
-                      aria-label={t('demo.signInAs').replace('«0»', persona.label)}
-                    >
-                      <span className="font-semibold text-ui-text">{persona.label}</span>
-                      <span className="text-xs text-ui-muted">
-                        {persona.name} · {persona.description}
-                      </span>
-                    </button>
-                  </form>
+                  <PersonaDoor persona={persona} t={t} />
                 </li>
               ))}
             </ul>
-          </>
+          </section>
         )}
+        <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
       </div>
     </AuthShell>
+  )
+}
+
+function PersonaDoor({
+  persona,
+  t,
+  primary = false,
+}: {
+  persona: DemoPersona
+  t: ReturnType<typeof createTranslator>
+  primary?: boolean
+}) {
+  return (
+    <form action="/api/demo/sign-in" method="POST">
+      <input type="hidden" name="persona" value={persona.key} />
+      <button
+        type="submit"
+        className={`flex min-h-[60px] w-full items-center gap-3 rounded-md px-4 py-3 text-start transition-colors ${
+          primary
+            ? 'bg-action text-on-action hover:bg-action-strong'
+            : 'bg-ui-subtle text-ui-text hover:bg-action-soft'
+        }`}
+        aria-label={t('demo.signInAs').replace('«0»', persona.label)}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">{primary ? persona.name : persona.label}</span>
+          <span className={`block text-sm ${primary ? 'opacity-80' : 'text-ui-muted'}`}>
+            {persona.description}
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+      </button>
+    </form>
   )
 }

@@ -9,6 +9,7 @@
 // TASK TYPE
 // =============================================================================
 
+import { BRAND } from '@/lib/config/brand'
 import type { GlyphName } from '@/lib/config/glyphs'
 export const TASK_TYPE_LABELS: Record<string, string> = {
   ONE_TIME: 'Einmalig',
@@ -377,10 +378,10 @@ export const CHORE_LABELS = {
     attention: 'Achtung',
     colUnit: 'Unterkunft',
     colAddress: 'Adresse',
-    colResidents: 'Klient*innen',
+    colResidents: BRAND.clientTermPlural,
     colTasks: 'Aufgaben',
     colActive: 'Aktiv',
     chooseUnit: 'Unterkunft wählen …',
-    createHint: 'Die Bewohnenden sehen, dass die Aufgabe von der Betreuung stammt.',
+    createHint: `Die Bewohnenden sehen, dass die Aufgabe von der ${BRAND.careTeam} stammt.`,
   },
 } as const

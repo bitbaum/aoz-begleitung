@@ -3,6 +3,8 @@
  * the rest of the staff UI). The resident portal reads i18n keys instead.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const BOARD_ADMIN_LABELS = {
   // Listing form
   programmeField: 'Programm',
@@ -18,10 +20,10 @@ export const BOARD_ADMIN_LABELS = {
   endReasonNone: 'Regulär beendet / kein Grund',
 
   // Where a listing came from
-  chipFromClient: 'Von Klient*in gemeldet',
+  chipFromClient: `Von ${BRAND.clientTerm} gemeldet`,
   chipFromPartner: 'Über Partner-Link',
   chipTaken: 'Vergeben',
-  sourceClientTitle: 'Von Klient*in gemeldet («Ich habe etwas gefunden»)',
+  sourceClientTitle: `Von ${BRAND.clientTerm} gemeldet («Ich habe etwas gefunden»)`,
   sourcePartnerTitle: 'Über einen Partner-Link eingegangen',
   sourceReviewHint:
     'Prüfen, Bewilligungsweg festlegen und veröffentlichen — oder nur der Person antworten. Zuständig:',
@@ -55,7 +57,7 @@ export const BOARD_ADMIN_LABELS = {
   correctionsPending: 'Korrekturen an Einträgen warten auf Bestätigung.',
   correctionConfirm: 'Korrektur bestätigen und Eintrag bearbeiten',
   correctionDismiss: 'Verwerfen',
-  checkInClient: 'Klient*in',
+  checkInClient: BRAND.clientTerm,
   checkInHost: 'Einsatzort',
   checkInMatch: 'Passte zur Beschreibung',
   checkInMatchYes: 'Ja',
@@ -69,8 +71,7 @@ export const BOARD_ADMIN_LABELS = {
 
   // Applications made elsewhere (review page)
   externalTitle: 'Anderswo beworben (selbst erfasst)',
-  externalHint:
-    'Bewerbungen, die Klient*innen ausserhalb dieses Boards gemacht und selbst eingetragen haben — die neuesten zuerst.',
+  externalHint: `Bewerbungen, die ${BRAND.clientTermPlural} ausserhalb dieses Boards gemacht und selbst eingetragen haben — die neuesten zuerst.`,
 
   // Partner links (staff)
   partnersNav: 'Partner-Links',

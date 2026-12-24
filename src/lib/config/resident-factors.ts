@@ -602,7 +602,7 @@ export const RESIDENT_FACTORS: Record<string, CompatibilityFactorDef> = {
     optionLabels: {
       STANDARD: 'Standard',
       ELEVATED: 'Erhöht (regelmässige Check-ins)',
-      INTENSIVE: 'Intensiv (enge Betreuung)',
+      INTENSIVE: `Intensiv (enge ${BRAND.careTeam})`,
     },
     default: 'STANDARD',
     dimension: 'requirements',

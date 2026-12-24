@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { SheetLink } from '@/components/ui/Sheet'
+import { isAvailable } from '@/lib/config/brand'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import type { MessageKey } from '@/lib/i18n'
 
@@ -47,7 +48,7 @@ export async function PortalQuickActions({ pendingChoresCount }: { pendingChores
         </div>
       )}
       <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
-        {SHORTCUTS.map(({ href, labelKey, icon: Icon }) => (
+        {SHORTCUTS.filter(({ href }) => isAvailable(href)).map(({ href, labelKey, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}

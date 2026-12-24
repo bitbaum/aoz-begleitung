@@ -12,6 +12,8 @@
  * call site of the provider is named below.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const AI_DISCLOSURE_HREF = '/ki-datenschutz'
 
 /** Where AI runs today, and on what terms. Placeholders, not a contract. */
@@ -51,8 +53,7 @@ export const AI_SURFACES: readonly AiSurface[] = [
     name: 'Formular-Assistent',
     usedBy: 'Fachpersonen beim Erfassen einer Person oder eines Einsatzplatzes',
     sent: 'Der eingetippte oder eingefügte Text und die aktuellen Formularwerte.',
-    neverSent:
-      'Der Klient*innen-Code, die gespeicherten Angaben zu Gesundheit und Unterstützungsbedarf (z. B. medizinische Geräte, Schlafgeräte, Einzelzimmer-Bedarf, Mobilität) und der Bewilligungsweg eines Platzes. Was Fachpersonen selbst in das Eingabefeld tippen, wird übermittelt; Gesundheitsangaben gehören nicht dort hinein.',
+    neverSent: `Der ${BRAND.clientTermPlural}-Code, die gespeicherten Angaben zu Gesundheit und Unterstützungsbedarf (z. B. medizinische Geräte, Schlafgeräte, Einzelzimmer-Bedarf, Mobilität) und der Bewilligungsweg eines Platzes. Was Fachpersonen selbst in das Eingabefeld tippen, wird übermittelt; Gesundheitsangaben gehören nicht dort hinein.`,
   },
   {
     source: 'src/app/api/ai/chat/route.ts',
@@ -64,14 +65,14 @@ export const AI_SURFACES: readonly AiSurface[] = [
   {
     source: 'src/lib/opportunities/translate.ts',
     name: 'Übersetzung von Einsatzplätzen',
-    usedBy: 'automatisch, für das Portal der Klient*innen',
+    usedBy: `automatisch, für das Portal der ${BRAND.clientTermPlural}`,
     sent: 'Titel, Beschreibung, Hinweis, Zeitangaben und «Ein typischer Tag» eines veröffentlichten Einsatzplatzes.',
     neverSent: 'Angaben zu Personen. Die Angabe zur Bewilligung wird nie maschinell übersetzt.',
   },
   {
     source: 'src/lib/opportunities/extract.ts',
     name: 'Entwurf aus einer Meldung («Ich habe etwas gefunden»)',
-    usedBy: 'automatisch, wenn Klient*innen im Portal einen Platz melden',
+    usedBy: `automatisch, wenn ${BRAND.clientTermPlural} im Portal einen Platz melden`,
     sent: 'Der von der Person eingefügte Text und der gemeldete Link — um daraus einen Entwurf für einen Einsatzplatz zu machen, den eine Fachperson prüft.',
     neverSent:
       'Name, Code oder andere Angaben zur meldenden Person, und das Foto eines Aushangs (das liest nur die Fachperson; es wird beim Veröffentlichen gelöscht). Bewilligungsweg und Veröffentlichung entscheidet immer ein Mensch.',
@@ -81,17 +82,14 @@ export const AI_SURFACES: readonly AiSurface[] = [
     name: 'Formular-Assistent für Partnerorganisationen',
     usedBy: 'Partnerorganisationen über ihren persönlichen Link',
     sent: 'Der eingefügte Text der Organisation und die aktuellen Werte im Formular für einen Einsatzplatz.',
-    neverSent:
-      'Angaben zu Klient*innen und der Bewilligungsweg eines Platzes. Der Platz wartet als Entwurf auf die Freigabe durch eine Fachperson.',
+    neverSent: `Angaben zu ${BRAND.clientTermPlural} und der Bewilligungsweg eines Platzes. Der Platz wartet als Entwurf auf die Freigabe durch eine Fachperson.`,
   },
   {
     source: 'src/app/api/portal/profile/career/extract/route.ts',
     name: 'Laufbahnprofil aus dem eigenen Lebenslauf vorschlagen',
-    usedBy:
-      'Klient*innen im Portal, nur auf Knopfdruck — die Vorschläge werden erst nach Bestätigung und Speichern übernommen',
+    usedBy: `${BRAND.clientTermPlural} im Portal, nur auf Knopfdruck — die Vorschläge werden erst nach Bestätigung und Speichern übernommen`,
     sent: 'Der Text des Lebenslaufs, den die Person einfügt oder hochgeladen hat.',
-    neverSent:
-      'E-Mail-Adressen und Telefonnummern (werden vorher entfernt), der Klient*innen-Code und alle übrigen Angaben aus dem Dossier.',
+    neverSent: `E-Mail-Adressen und Telefonnummern (werden vorher entfernt), der ${BRAND.clientTermPlural}-Code und alle übrigen Angaben aus dem Dossier.`,
   },
 ]
 
@@ -112,7 +110,7 @@ export const AI_DISCLOSURE_COPY = {
   notTitle: 'Wo keine KI vorkommt',
   not: [
     'Die Zuteilung von Zimmern und Wohnungen: Der Passungswert ist eine offengelegte Formel, keine KI.',
-    'Im Portal der Klient*innen spricht niemand mit einer KI. Es gibt genau zwei KI-Hilfen, beide nur auf Wunsch der Person: Meldet sie selbst einen Platz, liest eine KI nur den eingefügten Text und Link, um einen Entwurf vorzubereiten — das steht auf dem Formular, und eine Fachperson prüft den Entwurf. Und wer will, lässt sich aus dem eigenen Lebenslauf Einträge für das Laufbahnprofil vorschlagen; übernommen wird erst nach Bestätigung und Speichern.',
+    `Im Portal der ${BRAND.clientTermPlural} spricht niemand mit einer KI. Es gibt genau zwei KI-Hilfen, beide nur auf Wunsch der Person: Meldet sie selbst einen Platz, liest eine KI nur den eingefügten Text und Link, um einen Entwurf vorzubereiten — das steht auf dem Formular, und eine Fachperson prüft den Entwurf. Und wer will, lässt sich aus dem eigenen Lebenslauf Einträge für das Laufbahnprofil vorschlagen; übernommen wird erst nach Bestätigung und Speichern.`,
     'Entscheidungen: Die KI schlägt vor, ein Mensch prüft und entscheidet. Jede von der KI ausgefüllte Angabe ist markiert und lässt sich rückgängig machen.',
   ],
   contractTitle: 'Vor dem Regelbetrieb',

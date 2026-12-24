@@ -18,7 +18,7 @@ export default function PublicChangelogPage() {
   const changelog = getChangelogDoc()
 
   return (
-    <article className="max-w-none">
+    <article className="mx-auto max-w-3xl">
       <header className="mb-10">
         <p className="eyebrow">Produkt-Changelog</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{changelog.title}</h1>

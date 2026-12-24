@@ -2,6 +2,7 @@
  * Resident-related labels: factor labels, status, health/support, languages, diet, satisfaction
  */
 
+import { BRAND } from '@/lib/config/brand'
 import { getLabelsFromFactor } from './helpers'
 
 // Full labels derived from config
@@ -210,7 +211,7 @@ export const CLIENT_BOARD_LABELS = {
  * seats), so a language or age band is named in exactly one place.
  */
 export const CLIENT_FILTER_LABELS = {
-  barLabel: 'Klient*innen filtern',
+  barLabel: `${BRAND.clientTermPlural} filtern`,
   toggle: (n: number) => (n === 0 ? 'Filter' : `Filter (${n})`),
   any: 'Alle',
   apply: 'Anwenden',
@@ -219,7 +220,7 @@ export const CLIENT_FILTER_LABELS = {
   stand: 'Stand',
   ageRange: 'Altersgruppe',
   seat: 'Zuständig',
-  seatMine: 'Meine Klient*innen',
+  seatMine: `Meine ${BRAND.clientTermPlural}`,
   /** A care seat nobody holds — the gap staff most often go looking for. */
   seatOpen: (role: string) => `Unbesetzt: ${role}`,
   movedIn: 'Eingezogen',
@@ -241,7 +242,7 @@ export const CLIENT_GROUP_LABELS = {
   rename: 'Umbenennen',
   renameSubmit: 'Speichern',
   delete: 'Löschen',
-  deleteConfirm: 'Gruppe wirklich löschen? Die Klient*innen selbst bleiben unverändert.',
+  deleteConfirm: `Gruppe wirklich löschen? Die ${BRAND.clientTermPlural} selbst bleiben unverändert.`,
   cancel: 'Abbrechen',
   invalidFilters:
     'Diese Gruppe enthält Filter, die es nicht mehr gibt. Bitte speichern Sie sie neu.',
@@ -249,8 +250,7 @@ export const CLIENT_GROUP_LABELS = {
     nameRequired: 'Bitte geben Sie der Gruppe einen Namen.',
     nameTooLong: 'Der Name darf höchstens 80 Zeichen lang sein.',
     descriptionTooLong: 'Die Beschreibung darf höchstens 280 Zeichen lang sein.',
-    noFilters:
-      'Ohne Filter wäre die Gruppe einfach alle Klient*innen. Wählen Sie zuerst mindestens einen Filter.',
+    noFilters: `Ohne Filter wäre die Gruppe einfach alle ${BRAND.clientTermPlural}. Wählen Sie zuerst mindestens einen Filter.`,
     invalidFilters: 'Diese Filter sind ungültig. Bitte laden Sie die Seite neu.',
     notFound: 'Diese Gruppe gibt es nicht mehr.',
     notYours:

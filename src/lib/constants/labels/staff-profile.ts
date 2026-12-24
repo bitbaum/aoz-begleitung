@@ -1,11 +1,12 @@
+import { BRAND } from '@/lib/config/brand'
+
 /**
  * Staff-side copy for a staff member's own profile on /konto — what clients
  * see about them on «Mein Team». German, like every staff surface.
  */
 export const STAFF_PROFILE_LABELS = {
-  title: 'Mein Profil für Klient*innen',
-  intro:
-    'So sehen Ihre Klient*innen Sie unter «Mein Team». Schreiben Sie nichts, was Sie nicht allen zeigen würden, die Sie begleiten.',
+  title: `Mein Profil für ${BRAND.clientTermPlural}`,
+  intro: `So sehen Ihre ${BRAND.clientTermPlural} Sie unter «Mein Team». Schreiben Sie nichts, was Sie nicht allen zeigen würden, die Sie begleiten.`,
   bio: 'Über mich',
   bioHint: 'Ein, zwei Sätze — was Sie tun und wobei Sie helfen.',
   languages: 'Sprachen',
@@ -21,5 +22,5 @@ export const STAFF_PROFILE_LABELS = {
     tooLong: 'Bitte kürzer fassen.',
     saveFailed: 'Speichern hat nicht geklappt. Bitte nochmals versuchen.',
   },
-  audit: 'Eigenes Profil für Klient*innen geändert',
+  audit: `Eigenes Profil für ${BRAND.clientTermPlural} geändert`,
 } as const

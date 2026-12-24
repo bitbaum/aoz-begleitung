@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { ButtonLink } from '@/components/ui/Button'
@@ -149,7 +150,7 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
                   .join(' · ')}
                 trailing={
                   suggested ? (
-                    <span className="badge badge-pending">Vorschlag einer Klient*in</span>
+                    <span className="badge badge-pending">Vorschlag einer {BRAND.clientTerm}</span>
                   ) : activity.status !== 'PUBLISHED' ? (
                     <span className={`badge ${ACTIVITY_STATUS_BADGES[activity.status]}`}>
                       {ACTIVITY_STATUS_LABELS[activity.status]}

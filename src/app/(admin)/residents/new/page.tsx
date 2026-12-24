@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -13,7 +14,7 @@ import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { RESIDENT_LINK_KINDS } from '@/lib/config/resident-links'
 import { RESIDENT_LINK_LABELS as LINK } from '@/lib/constants/labels/housing-ops'
 
-export const metadata: Metadata = { title: 'Neue*r Klient*in' }
+export const metadata: Metadata = { title: `Neue*r ${BRAND.clientTerm}` }
 
 export const dynamic = 'force-dynamic'
 

@@ -1,3 +1,5 @@
+import { BRAND } from '@/lib/config/brand'
+
 /**
  * Copy for the per-domain KPI section. @see lib/analytics/role-kpis.ts
  */
@@ -8,7 +10,7 @@ export const ROLE_KPI_LABELS = {
 
   /** Says whose numbers these are — a personal caseload or the whole pilot. */
   scopeOwn: 'Ihre begleiteten Personen.',
-  scopeAll: 'Alle Klient*innen — ohne noch nicht übernommene Platzhalter-Profile.',
+  scopeAll: `Alle ${BRAND.clientTermPlural} — ohne noch nicht übernommene Platzhalter-Profile.`,
 
   unitDays: 'Tage · ',
   /**

@@ -1,10 +1,11 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, resident, placement, incident, satisfactionCheckIn, clientGroup } from '@/lib/db'
 import { eq, and, gte, isNotNull, desc, asc, count } from 'drizzle-orm'
 import { EMPTY_STATE_LABELS, RESIDENT_LIST_LABELS } from '@/lib/constants'
 
-export const metadata: Metadata = { title: 'Klient*innen' }
+export const metadata: Metadata = { title: BRAND.clientTermPlural }
 import { getDateDaysAgo, daysSinceCeil } from '@/lib/utils'
 import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
@@ -351,7 +352,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
   return (
     <PageShell>
       <PageHeader
-        title="Klient*innen"
+        title={BRAND.clientTermPlural}
         description={RESIDENT_LIST_LABELS.summary(residents.length, listedUnplaced)}
         actions={
           <>

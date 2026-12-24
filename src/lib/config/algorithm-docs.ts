@@ -13,6 +13,7 @@
 // importing the housing algorithm's module for a type it merely shares.
 // Re-exported here so no existing import path changes.
 export type { EvidenceStrength, ResearchSource } from './evidence'
+import { BRAND } from '@/lib/config/brand'
 import type { EvidenceStrength, ResearchSource } from './evidence'
 
 export const RESEARCH_SOURCES: ResearchSource[] = [
@@ -308,8 +309,7 @@ export const FACTOR_SCIENCE: Record<string, FactorScientificBasis> = {
 
   guestTolerance: {
     factorId: 'guestTolerance',
-    whyItMatters:
-      'Unterschiedliche Einstellungen zu Besuchern sind ein häufiger Konfliktauslöser. Manche Klient*innen schätzen Ruhe und Privatsphäre, andere empfangen gerne Gäste.',
+    whyItMatters: `Unterschiedliche Einstellungen zu Besuchern sind ein häufiger Konfliktauslöser. Manche ${BRAND.clientTermPlural} schätzen Ruhe und Privatsphäre, andere empfangen gerne Gäste.`,
     researchFindings: [
       "Top-5 Konfliktauslöser in nationaler Umfrage (31'500 Studierende)",
       '~48% berichten von häufigen/gelegentlichen Konflikten, Besucher als häufiger Grund',

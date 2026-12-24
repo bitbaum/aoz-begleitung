@@ -1,5 +1,6 @@
 'use server'
 
+import { BRAND } from '@/lib/config/brand'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
@@ -69,7 +70,7 @@ export async function suggestActivity(
       action: 'CREATE',
       entity: 'ACTIVITY',
       entityId: id,
-      reason: 'Vorschlag einer Klient*in',
+      reason: `Vorschlag einer ${BRAND.clientTerm}`,
     })
   } catch (error) {
     logger.errorWithCause('Saving an activity suggestion failed', error, { residentId: me.id })

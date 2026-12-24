@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
@@ -13,7 +14,7 @@ import { residentName } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
 import { inViewerWorld } from '@/lib/simulation/world'
 
-export const metadata: Metadata = { title: 'Klient*in bearbeiten' }
+export const metadata: Metadata = { title: `${BRAND.clientTerm} bearbeiten` }
 
 export const dynamic = 'force-dynamic'
 

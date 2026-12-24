@@ -1,340 +1,175 @@
-import {
-  FACTOR_COUNT,
-  SOURCE_COUNT,
-  type MarketingCopy,
-  type MarketingRegisters,
-} from './marketing-types'
+import { BRAND } from '@/lib/config/brand'
+import type { MarketingCopy, MarketingRegisters } from './marketing-types'
 
 /**
- * German — the language the product is written in, and the base every other
- * landing language is translated FROM.
+ * German: the base every other landing language is translated from.
  *
- * WHAT IS DELIBERATELY ABSENT: numbers. No "30% fewer conflicts", no residents
- * housed, no hours saved. This product is measured by a pilot that has not
- * reported yet, and a landing page that invents its own evidence is the one
- * thing that would disqualify it in front of the people being asked to trust
- * it with vulnerable residents. Everything claimed here is a description of
- * what the software does, which a colleague can check by signing in.
- * That rule binds every translation too — a language is not a licence to make
- * a stronger claim than the German page makes.
+ * Deliberately absent: numbers. The product is measured by a pilot that has
+ * not reported yet, and a page that invents its own evidence would disqualify
+ * it with the people it asks for trust. Every line describes something a
+ * colleague can open and check. That binds every translation too.
  */
-
-/** The pitch register: an organisation deciding whether to use this. */
 const PLACEMENT_COPY: MarketingCopy = {
-  eyebrow: 'Für Fachpersonen und Klient*innen',
-  headline: 'Die ganze Begleitung an einem Ort.',
-  // Short on purpose. This line also renders beside the login form, where a
-  // paragraph is a wall of text — and a hero that needs sixty words to say what
-  // the product is has not decided what the product is.
-  subline:
-    'Wohnen, Alltag im Haus, Gemeinschaft und Integration in einem Verlauf — Fachpersonen und Klient*innen sehen denselben Stand.',
+  headline: 'Ankommen, wohnen, weiterkommen.',
+  subline: `Eine App für ${BRAND.clientTermPlural} und das Team, das sie begleitet. Beide sehen denselben Stand.`,
   ctaPrimary: 'Anmelden',
-  ctaSecondary: 'Anmelden',
-  ctaNote:
-    'Persönliches Konto mit E-Mail und Passwort, oder über den Einladungslink Ihrer Administration.',
+  ctaNote: 'Zugang erhalten Sie mit der Einladung Ihrer Ansprechperson.',
 
-  problemEyebrow: 'Das Problem',
-  problemTitle: 'Integration scheitert oft an Fragmentierung, nicht an fehlendem Willen.',
-  problems: [
+  clientsTitle: `Für ${BRAND.clientTermPlural}`,
+  clientsLead: 'Auf dem Handy, in der eigenen Sprache.',
+  forClients: [
     {
-      title: 'Stabilität und Fortschritt laufen getrennt',
-      body: 'Housing, Sprache, Arbeit, Teilhabe und Betreuungsschritte liegen oft in verschiedenen Listen, Köpfen und Postfächern. Niemand sieht schnell genug, was als Nächstes zählt.',
+      icon: 'message',
+      title: 'Fragen und Antworten',
+      body: 'Eine Nachricht an das Team. Die Antwort kommt am selben Ort zurück.',
     },
     {
-      title: 'Instabilität frisst Betreuungszeit',
-      body: 'Konflikte, ungeklärte Transfers, verpasste Rückmeldungen und offene Follow-ups binden Fachpersonen genau dort, wo sie eigentlich begleiten sollten.',
+      icon: 'alert',
+      title: 'Etwas melden',
+      body: 'Was kaputt ist oder stört. Man sieht, was daraus wird.',
     },
     {
-      title: 'Evidenz bleibt zu oft folgenlos',
-      body: 'Kurse, Sprachtests, Qualifikationen oder freiwilliges Engagement werden dokumentiert, aber nicht konsequent in Prioritäten, Boards und nächste Schritte übersetzt.',
-    },
-  ],
-
-  howEyebrow: 'So funktioniert es',
-  howTitle: 'Vier Arbeitsbereiche, ein gemeinsamer Verlauf.',
-  steps: [
-    {
-      title: 'Stabilität sichern',
-      body: 'Housing, Sicherheit, Vorfälle, Transfers und Regeln bilden die belastbare Basis. Ohne Stabilität trägt keine Integration.',
-    },
-    // German, like the rest of the page. "Capability / Participation / Guidance"
-    // survived an earlier sweep that fixed the same three English abstractions
-    // in `features` and missed this list — on a page written for Swiss social
-    // services, in a product whose own rule is that UI text is German.
-    {
-      title: 'Fähigkeiten sichtbar machen',
-      body: 'Sprache, Kurse, Qualifikationen und Arbeitsmarktschritte werden als belegter Verlauf erfasst, nicht als lose Notizen.',
+      icon: 'home',
+      title: 'Zuhause',
+      body: 'Aufgaben, Regeln und Termine der Wohnung, für alle gleich sichtbar.',
     },
     {
-      title: 'Teilhabe fördern',
-      body: 'Freiwilligenarbeit, Aktivitäten und Alltagsorientierung werden als echte Fortschrittssignale sichtbar gemacht.',
+      icon: 'opportunities',
+      title: 'Arbeit, Kurse, Engagement',
+      body: 'Einen Platz finden, sich bewerben und sehen, wo die Bewerbung steht.',
+      module: 'integration',
     },
     {
-      title: 'Begleitung abschliessen',
-      body: 'Boards, Follow-ups, Nachrichten und nächste Schritte führen Fachpersonen zurück in eine klare Handlung statt in offene Schleifen.',
-    },
-  ],
-
-  featuresEyebrow: 'Im Produkt',
-  // No number in this heading. It said "Vier Pfeiler" while the list below it
-  // had six, because a count written into prose does not move when the list
-  // does — and the two sat three lines apart in the same file. Pinned by
-  // `marketing-copy.test.ts` ("a heading may not count its own list").
-  featuresTitle: 'Was das Produkt für Fachpersonen und Klient*innen kann.',
-  // German, not English. "Stability / Capability / Participation / Guidance"
-  // were four abstract nouns in the wrong language on a page written for Swiss
-  // social services, and none of them named a thing you could go and press.
-  features: [
-    {
-      icon: 'building',
-      title: 'Stabilität im Wohnen',
-      body: 'Unterkünfte, Platzierung, Verlegungen, Wartung und Vorfälle in einem Verlauf — mit einem Matching, das erklärt, warum es diese Kombination vorschlägt.',
-    },
-    {
-      icon: 'scroll',
-      title: 'Das Haus regelt seinen Alltag',
-      body: 'Hausregeln mit Versionen und Bestätigung, Aufgaben mit Fairness-Bilanz und ein Weg für Anliegen, der bis zur Antwort führt.',
+      icon: 'clipboard',
+      title: 'Eigene Unterlagen',
+      body: 'Versicherung, Ärzt*innen und Fristen selbst festhalten.',
+      module: 'personalFacts',
     },
     {
       icon: 'shop',
-      title: 'Nachbarschaft, die trägt',
-      body: 'Ein Marktplatz für Sachen und für Hilfe, Veranstaltungen im Haus mit Zusagen, und ein Verzeichnis der Angebote im Quartier.',
+      title: 'Marktplatz',
+      body: 'Sachen und Hilfe weitergeben, von Haus zu Haus.',
+      module: 'marketplace',
+    },
+  ],
+
+  teamTitle: 'Für das Team',
+  teamLead: 'Der Tag beginnt mit dem, was wartet.',
+  forTeam: [
+    {
+      icon: 'inbox',
+      title: 'Ein Eingang',
+      body: 'Nachrichten, Meldungen, Anfragen und Fristen an einem Ort.',
     },
     {
-      icon: 'learning',
-      title: 'Weiterkommen',
-      body: 'Sprache, Kurse und Qualifikationen als belegter Verlauf, dazu Einsatzplätze und Freiwilligenarbeit mit Bewerbungsstand.',
+      icon: 'users',
+      title: 'Der Mensch im Mittelpunkt',
+      body: 'Wohnen, Termine, Ziele und Verlauf auf einer Seite.',
     },
     {
-      icon: 'message',
-      title: 'Antworten, die ankommen',
-      body: 'Meldungen gehen an die Stelle, die etwas tun kann, und die Antwort kommt zurück. Care Team, Nachrichten und Follow-ups halten die Zuständigkeit sichtbar.',
+      icon: 'puzzle',
+      title: 'Passend platzieren',
+      body: 'Vorschläge für freie Zimmer, mit Begründung. Entscheiden tun Menschen.',
+    },
+    {
+      icon: 'building',
+      title: 'Die Häuser',
+      body: 'Belegung, Reparaturen, Verlegungen und Einzüge.',
+    },
+    {
+      icon: 'scroll',
+      title: 'Zusammenleben',
+      body: 'Konflikte früh sehen, Schritte festhalten, nachfassen.',
     },
     {
       icon: 'chart',
-      title: 'Nachvollziehbar für alle',
-      body: 'Jede Platzierung ist protokolliert, jeder Score zerlegbar, jede Hausregel in ihrer damals gültigen Fassung nachlesbar.',
+      title: 'Nachvollziehbar',
+      body: 'Jede Platzierung ist protokolliert, jeder Vorschlag erklärt.',
     },
   ],
 
-  scienceEyebrow: 'Wissenschaftliche Grundlage',
-  scienceTitle: `Keine Meinung, sondern Methode: ${FACTOR_COUNT} Matching-Faktoren — und Alltagsmechanik nach dokumentierten Befunden.`,
-  scienceBody: `Die Kompatibilitätsfaktoren sind aus publizierter Forschung abgeleitet — Schweizer Studien zuerst, internationale zur Einordnung, insgesamt ${SOURCE_COUNT} Quellen —, und die Evidenzstärke ist je Faktor offen ausgewiesen: Manche Befunde stammen aus anderen Wohnformen und sind für Kollektivunterkünfte eine begründete Annahme, die der Pilot prüft. Und die Mechanik jenseits des Matchings folgt denselben Massstäben: vom Eigenanteil-Bias beim Putzplan bis zur Regel, dass Sicherheitsthemen immer bei den Fachpersonen liegen. Die vollständige Methodik samt Quellenverzeichnis ist im Produkt für alle Fachpersonen einsehbar.`,
-  science: [
-    {
-      title: 'Sauberkeit ist eine Richtung, kein Durchschnitt',
-      body: 'Gemessen wird, wessen Erwartung an die anderen unerfüllt bleibt — nicht die Differenz zweier Zahlen. Ordentlich-aber-gelassen neben unordentlich ergibt keinen Konflikt; zwei gleich Unordentliche, von denen eine*r viel erwartet, sehr wohl.',
-    },
-    {
-      title: 'Das schwierigste Paar bestimmt die Bewertung',
-      body: 'Ein Haushalt wird nach seiner konfliktreichsten Paarung bewertet, nie nach dem Durchschnitt — der Durchschnitt versteckt genau die Paarung, die später die Vorfälle produziert.',
-    },
-    {
-      title: 'Harte Anforderungen werden nicht verrechnet',
-      body: 'Rollstuhlzugang, Rauchen, Schutzbedürfnis Einzelzimmer: Was nicht erfüllbar ist, wird nicht von guten Teilwerten schöngerechnet, sondern blockiert die Platzierung.',
-    },
-    {
-      title: 'Jede Zahl ist erklärbar',
-      body: 'Jeder Score zerlegt sich in benannte Faktoren mit Gewicht und Evidenzstärke, und Warnungen sagen, wer sich woran stören wird. Entscheidungen bleiben bei den Fachpersonen — begründbar gegenüber Team und Klient*innen.',
-    },
-    {
-      title: 'Fairness ist eine Bilanz, kein Ranking',
-      body: 'Wer aufräumt, überschätzt den eigenen Anteil — ein dokumentierter Bias, kein Charakterfehler. Der Aufgabenplan zeigt deshalb, wer wie viel getragen hat, statt Erinnerung gegen Erinnerung antreten zu lassen.',
-    },
-    {
-      title: 'Sicherheit entscheidet nie das Haus',
-      body: 'Hausregeln werden den Klient*innen vorgelegt und von ihnen bestätigt, und jede Änderung wird neu vorgelegt. Sicherheitsthemen gehen immer an die Fachpersonen, und jede Regel bleibt in ihrer damals gültigen Fassung nachlesbar.',
-    },
-  ],
+  languagesTitle: 'In der Sprache, die jemand wirklich liest',
 
-  ethicsEyebrow: 'Grenzen',
-  ethicsTitle: 'Was diese Software über Menschen nicht wissen will.',
-  ethicsBody:
-    'Das System dient Menschen in einer verletzlichen Lage. Erfasst wird nur, was die Begleitung wirklich braucht. Ausweisart und Ablaufdatum tragen Klient*innen selbst ein, wenn sie wollen — diese Angaben gehören ihnen, dienen der Erinnerung an eine Frist und fliessen nie in eine Zuteilung, eine Bewertung oder eine Statistik ein. Was nicht erfasst wird, lässt sich auch nicht gegen jemanden verwenden.',
+  ethicsTitle: 'Was nie erfasst wird',
+  ethicsBody: 'Was nicht erfasst ist, kann niemand gegen einen Menschen verwenden.',
   neverTracked: [
     'Medizinische Diagnosen',
-    'Dossierdetails: Verfahren, Stand, Entscheid',
+    'Asylverfahren: Stand und Entscheid',
     'Religion und politische Überzeugung',
     'Persönliche Geschichte ohne Wohnbezug',
   ],
 
-  blogEyebrow: 'Blog und Produktdokumente',
-  blogTitle: 'Warum das Produkt so gebaut ist und wie es sich weiterentwickelt.',
-  blogLink: 'Alle Beiträge lesen',
-
-  surfaceEyebrow: 'Im Produkt enthalten',
-  surfaceTitle: 'Beide Seiten, vollständig — so wie sie im Menü stehen.',
-  surfaceBody:
-    'Diese Liste ist nicht abgetippt, sondern die Navigation des Produkts selbst. Kommt ein Bereich dazu, steht er hier. Verschwindet einer, verschwindet er auch hier.',
-  // Nothing to explain on the German page: the menu names below ARE German.
+  surfaceTitle: 'Alle Bereiche ansehen',
   surfaceStaffNote: '',
 
-  docsEyebrow: 'Nachvollziehbarkeit',
-  docsTitle: 'Produktdenken, Fortschritt und wissenschaftliche Grundlage sind öffentlich lesbar.',
-  docs: [
-    {
-      title: 'Roadmap',
-      body: 'Wohin sich das Produkt entwickelt und welche Prinzipien die Richtung bestimmen.',
-    },
-    {
-      title: 'Changelog',
-      body: 'Was bereits im Produkt angekommen ist und wie sich die Plattform konkret verändert.',
-    },
-    {
-      title: 'Blog',
-      body: 'Hintergründe zu Entscheidungen, Forschung, Produktlogik und technischer Umsetzung.',
-    },
-  ],
-
-  closingTitle: 'Sehen Sie es sich an.',
-  closingBody:
-    'Zugang zu Verwaltung, Begleitung oder dem Portal der Klient*innen erhalten Sie über die Einladung Ihrer Administration. Blog, Roadmap und Changelog sind ohne Konto lesbar und machen die Produktentscheidungen nachvollziehbar.',
+  readTitle: 'Zum Nachlesen',
+  blogLink: 'Alle Beiträge',
+  aiLink: 'Wo KI hilft und was sie nicht sieht',
 }
 
-/** The household register: the people who actually live in the flat. */
 const HOUSEHOLD_COPY: MarketingCopy = {
-  eyebrow: 'Gemeinsam wohnen',
   headline: 'Die Wohnung, auf die ihr euch einigen könnt.',
-  subline:
-    'Wer hat den Abfall rausgebracht, wer hat das WC-Papier bezahlt, und ab wann ist es zu laut? Alles an einem Ort — damit es nicht jedes Mal von vorn ausgehandelt wird.',
+  subline: 'Wer putzt, wer hat bezahlt, was gilt? Alles an einem Ort, für alle gleich.',
   ctaPrimary: 'Anmelden',
-  ctaSecondary: 'Anmelden',
-  ctaNote:
-    'Persönliches Konto mit E-Mail und Passwort, oder über den Einladungslink Ihrer Administration.',
+  ctaNote: 'Du erhältst Zugang mit dem Einladungslink deiner WG.',
 
-  problemEyebrow: 'Warum',
-  problemTitle: 'Streit in einer WG ist selten ein Streit über die Sache.',
-  problems: [
-    {
-      title: 'Alle glauben, sie machen mehr',
-      body: 'Man erinnert sich an die eigene Arbeit besser als an die der anderen. Das ist normal — und es reicht, damit sich alle ungerecht behandelt fühlen.',
-    },
-    {
-      title: 'Abmachungen verschwinden',
-      body: 'Was im Flur besprochen wurde, gilt genau so lange, bis sich zwei Leute unterschiedlich daran erinnern.',
-    },
-    {
-      title: 'Geld macht es persönlich',
-      body: 'Kleine Beträge, die niemand aufschreibt, werden zu einem Gefühl darüber, wer sich wie verhält.',
-    },
-  ],
-
-  howEyebrow: 'So läuft es',
-  howTitle: 'Aufschreiben, abmachen, nachschauen.',
-  steps: [
-    {
-      title: 'Aufgaben festhalten',
-      body: 'Putzen, Abfall, Einkauf. Wer es gemacht hat, steht da — nicht nur, wer dran gewesen wäre.',
-    },
-    {
-      title: 'Ausgaben teilen',
-      body: 'Ausgabe eintragen, Anteile werden berechnet. Der Kontostand sagt, wer wem was schuldet.',
-    },
-    {
-      title: 'Gemeinsam entscheiden',
-      body: 'Vorschlag einbringen, alle stimmen ab, das Ergebnis ist die Hausregel. Nachlesbar, mit Datum.',
-    },
-    {
-      title: 'Melden, was kaputt ist',
-      body: 'Der tropfende Wasserhahn geht an die Verwaltung, der Konflikt an die Betreuung. Ihr seht die Antwort.',
-    },
-  ],
-
-  featuresEyebrow: 'Drin',
-  featuresTitle: 'Was ihr benutzen könnt.',
-  features: [
-    {
-      icon: 'wallet',
-      title: 'Geteilte Ausgaben',
-      body: 'Wer hat was bezahlt, wer schuldet wem. Auf den Rappen genau, mit dem kürzesten Ausgleichsweg.',
-    },
+  clientsTitle: 'Im Alltag',
+  clientsLead: 'Aufschreiben, abmachen, nachschauen.',
+  forClients: [
     {
       icon: 'calendar',
-      title: 'Aufgaben und Fairness',
-      body: 'Der Putzplan als Bilanz statt als Rangliste: sichtbar, wer wie viel getragen hat.',
+      title: 'Aufgaben',
+      body: 'Putzen, Abfall, Einkauf. Wer es gemacht hat, steht da.',
+    },
+    {
+      icon: 'wallet',
+      title: 'Ausgaben',
+      body: 'Eintragen, und die Anteile sind gerechnet. Man sieht, wer wem was schuldet.',
+    },
+    {
+      icon: 'event',
+      title: 'Termine',
+      body: 'WG-Abend oder Besprechung, mit Zusagen.',
+    },
+  ],
+
+  teamTitle: 'Miteinander',
+  teamLead: 'Abmachungen, an die sich alle gleich erinnern.',
+  forTeam: [
+    {
+      icon: 'vote',
+      title: 'Entscheiden',
+      body: 'Vorschlag machen, abstimmen, festhalten.',
     },
     {
       icon: 'scroll',
       title: 'Hausregeln',
-      body: 'Was in dieser Wohnung gilt, an einem Ort — und jede Änderung wird allen neu vorgelegt.',
-    },
-    {
-      icon: 'vote',
-      title: 'Abstimmen',
-      body: 'Vorschläge, Fristen, Ergebnis mit Begründung. Sicherheit wird nie zur Abstimmung gestellt.',
-    },
-    {
-      icon: 'building',
-      title: 'Eure Wohnung',
-      body: 'Ein Name, den ihr wählt, die Zimmer und wer hier wohnt. Mit Foto, wenn ihr wollt.',
+      body: 'Was gilt, steht an einem Ort, und jede Änderung ist sichtbar.',
     },
     {
       icon: 'alert',
-      title: 'Melden',
-      body: 'Schaden oder Konflikt — landet bei der Stelle, die etwas tun kann, und die Antwort kommt zurück.',
+      title: 'Wenn es klemmt',
+      body: 'Etwas ansprechen, bevor es ein Streit wird.',
     },
   ],
 
-  scienceEyebrow: 'Warum das funktioniert',
-  scienceTitle: 'Hinter den Regeln steckt Forschung, kein Bauchgefühl.',
-  scienceBody:
-    'WG-Konflikte sind gut erforscht: Wer aufräumt, überschätzt den eigenen Anteil; Abmachungen ohne Datum zerfallen; Sauberkeitsstreit entsteht aus enttäuschten Erwartungen, nicht aus Unterschieden an sich. Die App ist um diese Befunde herum gebaut.',
-  science: [
-    {
-      title: 'Alle glauben, sie machen mehr — messbar',
-      body: 'Der dokumentierte Eigenanteil-Bias ist der Grund, weshalb der Putzplan eine Bilanz ist: sichtbar, wer wie viel getragen hat, statt Erinnerung gegen Erinnerung.',
-    },
-    {
-      title: 'Sauberkeit ist eine Richtung',
-      body: 'Es zählt, wessen Erwartung unerfüllt bleibt — nicht wer «ordentlicher» ist. Deshalb fragt die App nach eigenem Standard, Erwartung an andere und Toleranz, nicht nach einer Note.',
-    },
-    {
-      title: 'Abmachungen brauchen ein Datum',
-      body: 'Was im Flur besprochen wurde, gilt bis zur nächsten Erinnerungslücke. Beschlüsse mit Frist, Ergebnis und Begründung halten — und Sicherheit wird nie zur Abstimmung gestellt.',
-    },
-  ],
+  languagesTitle: 'In der Sprache, die ihr wirklich lest',
 
-  ethicsEyebrow: 'Privatsphäre',
-  ethicsTitle: 'Was die App über euch nicht wissen will.',
-  ethicsBody:
-    'Standardmässig habt ihr nicht einmal einen Namen in der App — euer Code genügt. Name, Foto und Text sind freiwillig, und Fotos sehen nur ihr und eure Mitbewohnenden.',
+  ethicsTitle: 'Was nie erfasst wird',
+  ethicsBody: 'Eine App für die Wohnung muss nicht wissen, wer ihr seid.',
   neverTracked: [
     'Medizinische Diagnosen',
-    'Dossierdetails: Verfahren, Stand, Entscheid',
+    'Aufenthaltsstatus',
     'Religion und politische Überzeugung',
-    'Persönliche Geschichte ohne Wohnbezug',
+    'Wer mit wem streitet, als Bewertung',
   ],
 
-  blogEyebrow: 'Technik-Blog',
-  blogTitle: 'Warum das Produkt so gebaut ist, wie es ist.',
-  blogLink: 'Alle Beiträge lesen',
-
-  surfaceEyebrow: 'Alles drin',
-  surfaceTitle: 'Was ihr in der App findet — genau so wie im Menü.',
-  surfaceBody:
-    'Diese Liste ist nicht abgetippt, sondern das Menü der App selbst. Kommt etwas dazu, steht es hier.',
+  surfaceTitle: 'Alle Bereiche ansehen',
   surfaceStaffNote: '',
 
-  docsEyebrow: 'Zum Nachlesen',
-  docsTitle: 'Wie die App entstanden ist und was als Nächstes kommt.',
-  docs: [
-    {
-      title: 'Roadmap',
-      body: 'Woran gerade gearbeitet wird und was als Nächstes dazukommt.',
-    },
-    {
-      title: 'Changelog',
-      body: 'Was sich zuletzt geändert hat, mit Datum.',
-    },
-    {
-      title: 'Blog',
-      body: 'Warum die App so funktioniert, wie sie funktioniert.',
-    },
-  ],
-
-  closingTitle: 'Schau es dir an.',
-  closingBody:
-    'Melde dich mit deinem Code oder deiner E-Mail-Adresse an — du siehst genau das, was deine Mitbewohnenden sehen.',
+  readTitle: 'Zum Nachlesen',
+  blogLink: 'Alle Beiträge',
+  aiLink: 'Wo KI hilft und was sie nicht sieht',
 }
 
 export const marketingDe: MarketingRegisters = {

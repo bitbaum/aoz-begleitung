@@ -14,6 +14,42 @@
    1. v4 defaults border/divide colour to currentColor; v3 used a light gray.
       The system hairline is ui-border, so a bare `border` keeps meaning that.
    2. v4 defaults buttons to cursor:default; v3 used pointer. */
+/* ── Operators ──────────────────────────────────────────────────────────────
+   Another operator's colours are one block for light and one for dark; every
+   component follows because it only knows the names. `muster` is the fictional
+   buyer in lib/config/operators/muster.ts. */
+:root[data-brand='muster'] {
+  --color-ui-canvas: 244 243 248;
+  --color-ui-subtle: 243 242 249;
+  --color-ui-border: 224 221 235;
+  --color-action: 59 47 128;
+  --color-action-strong: 40 31 92;
+  --color-action-soft: 230 226 246;
+  --color-brand-primary: 91 63 168;
+  --color-brand-primary-light: 117 92 188;
+  --color-brand-primary-dark: 72 48 140;
+  --color-brand-primary-darker: 55 36 110;
+  --color-brand-secondary: 59 47 128;
+  --color-brand-secondary-light: 88 75 160;
+  --color-brand-secondary-dark: 40 31 92;
+}
+:root[data-brand='muster'][data-theme='dark'] {
+  --color-ui-canvas: 14 12 20;
+  --color-action: 188 176 240;
+  --color-action-strong: 208 199 246;
+  --color-action-soft: 45 38 74;
+  --color-on-action: 24 16 54;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-brand='muster']:not([data-theme='light']) {
+    --color-ui-canvas: 14 12 20;
+    --color-action: 188 176 240;
+    --color-action-strong: 208 199 246;
+    --color-action-soft: 45 38 74;
+    --color-on-action: 24 16 54;
+  }
+}
+
 @layer base {
   *,
   ::after,
@@ -896,12 +932,12 @@
   --sk-raised: rgb(var(--color-ui-surface));
   --sk-line: rgb(var(--color-ui-border));
   --sk-font: var(--font-inter), sans-serif;
-  --sk-width: 48rem;
+  --sk-width: 68rem;
   --sk-gutter: 1rem;
   --sk-radius: var(--radius-md);
   --sk-header-height: 3.5rem;
   --sk-mobile-header-height: 3.5rem;
-  --bb-frame-max: 48rem;
+  --bb-frame-max: 68rem;
   --bb-gutter: 1rem;
 }
 

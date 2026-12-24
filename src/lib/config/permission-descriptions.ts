@@ -8,6 +8,7 @@
  * a human-readable name.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import {
   SYSTEM_ADMIN_PERMISSIONS,
   ROLE_PERMISSIONS,
@@ -18,8 +19,8 @@ import { OPPORTUNITY_AREA_NAME } from './opportunities'
 
 export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'dashboard:read': 'das Dashboard ansehen',
-  'residents:read': 'Klient*innen ansehen',
-  'residents:write': 'Klient*innen erfassen und bearbeiten',
+  'residents:read': `${BRAND.clientTermPlural} ansehen`,
+  'residents:write': `${BRAND.clientTermPlural} erfassen und bearbeiten`,
   'housing:read': 'Unterkünfte ansehen',
   'housing:write': 'Unterkünfte erfassen und bearbeiten',
   'placements:read': 'Platzierungen ansehen',
@@ -40,16 +41,16 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'activities:read': 'externe Aktivitäten ansehen',
   'ai:assist': 'den KI-Assistenten beim Schreiben nutzen',
   'activities:write': 'externe Aktivitäten erfassen und veröffentlichen',
-  'messages:read': 'Nachrichten von Klient*innen lesen und beantworten',
+  'messages:read': `Nachrichten von ${BRAND.clientTermPlural} lesen und beantworten`,
   // Deliberately vague about WHICH angaben: the page shows only the kinds this
   // role may see for the clients it holds, so a precise list here would be
   // wrong for three of the four roles that hold it.
-  'clientFacts:read': 'Selbst erfasste Angaben der eigenen Klient*innen prüfen',
+  'clientFacts:read': `Selbst erfasste Angaben der eigenen ${BRAND.clientTermPlural} prüfen`,
   // Answering the household, not reading its rules — the rule book itself stays
   // on housing:read so the person who runs the building can read it.
   'governance:confirm': 'Anträge der Häuser beantworten und den Regelkatalog pflegen',
   'surveys:read': 'Ergebnisse anonymer Umfragen zusammengefasst einsehen',
-  'surveys:write': 'Anonyme Umfragen erstellen, an Klient*innen senden und schliessen',
+  'surveys:write': `Anonyme Umfragen erstellen, an ${BRAND.clientTermPlural} senden und schliessen`,
   'documents:read': 'Lebenslauf, Zeugnisse und Referenzen einsehen',
   'career:read': 'Laufbahnprofil ansehen (Ziele, Sprachen, Erfahrung), wenn die Person es freigibt',
   'documents:write': 'Lebenslauf, Zeugnisse und Referenzen hinzufügen und entfernen',

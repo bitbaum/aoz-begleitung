@@ -84,6 +84,6 @@ export default async function RulesPage() {
 
 const DELEGATION_EXPLANATIONS: Record<string, string> = {
   FIXED: 'Gilt unverändert in allen Häusern. Kein Hausbeschluss kann sie lockern oder ersetzen.',
-  UNIT_MAY_STRENGTHEN: `Die ${BRAND.orgName}-Regel ist das Minimum. Ein Haus kann strenger werden — die Betreuung bestätigt, dass der Beschluss die ${BRAND.orgName}-Regel nicht unterläuft.`,
+  UNIT_MAY_STRENGTHEN: `Die ${BRAND.orgName}-Regel ist das Minimum. Ein Haus kann strenger werden — die ${BRAND.careTeam} bestätigt, dass der Beschluss die ${BRAND.orgName}-Regel nicht unterläuft.`,
   UNIT_DECIDES: `Die ${BRAND.orgName} gibt nur das Thema vor. Wie es im Haus gilt, beschliessen die Bewohnenden selbst.`,
 }

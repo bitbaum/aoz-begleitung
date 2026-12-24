@@ -17,7 +17,7 @@ export default function BlogIndexPage() {
   const posts = getAllPosts()
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <header className="mb-10">
         <p className="eyebrow">{BLOG_LABELS.title}</p>
         <h1 className="text-3xl sm:text-4xl font-semibold text-ui-text mt-2">

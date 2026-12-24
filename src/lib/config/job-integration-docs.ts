@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { ResearchSource } from './evidence'
 
 /**
@@ -250,8 +251,7 @@ export const JOB_SIGNAL_COPY = {
 
 export const JOB_INTEGRATION_LABELS = {
   areaTitle: 'Wissenschaftliche Grundlage: Arbeitsintegration',
-  areaIntro:
-    'Woran sich die Arbeit mit Klient*innen orientiert, und woher die Evidenz stammt. Schweizer und deutschsprachige Quellen zuerst, weil sich Institutionen — Bewilligungen, Anerkennungsverfahren, Berufsbildung — nicht übertragen lassen.',
+  areaIntro: `Woran sich die Arbeit mit ${BRAND.clientTermPlural} orientiert, und woher die Evidenz stammt. Schweizer und deutschsprachige Quellen zuerst, weil sich Institutionen — Bewilligungen, Anerkennungsverfahren, Berufsbildung — nicht übertragen lassen.`,
   principlesTitle: 'Prinzipien',
   sourcesTitle: 'Quellen',
   statusSignal: 'Das System meldet dies aktiv',

@@ -9,6 +9,7 @@
  * here is invented. Deterministic: the same residents give the same profiles.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import {
   CareerProfileInputSchema,
   type CareerProfile,
@@ -105,13 +106,13 @@ const ARCHETYPES: Archetype[] = [
   }),
   // Care work, informal; asks for a coach.
   () => ({
-    headline: 'Erfahrung in der Betreuung älterer Menschen',
+    headline: `Erfahrung in der ${BRAND.careTeam} älterer Menschen`,
     goalTasks: ['COMPANIONSHIP', 'PERSONAL_CARE'],
     goalRoles: ['Pflegehelferin'],
     skills: ['Geduld im Umgang mit älteren Menschen', 'Kochen'],
     experience: [
       {
-        role: 'Betreuung der Grossmutter (in der Familie)',
+        role: `${BRAND.careTeam} der Grossmutter (in der Familie)`,
         organisation: null,
         place: 'Kabul',
         from: '2015',

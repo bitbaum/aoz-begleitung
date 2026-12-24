@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import { useActionState, useState } from 'react'
 import { TextBox } from '@/components/ui/TextBox'
 import { saveDirectoryEntry, type DirectoryFormState } from '@/lib/actions/directory'
@@ -162,7 +163,7 @@ export function DirectoryEntryForm({ entry }: { entry?: DirectoryEntryFormValues
       ) : null}
 
       <TextBox
-        label="Notiz für Mitarbeitende (nie für Klient*innen sichtbar)"
+        label={`Notiz für Mitarbeitende (nie für ${BRAND.clientTermPlural} sichtbar)`}
         name="staffNote"
         defaultValue={entry?.staffNote ?? ''}
         maxLength={1000}

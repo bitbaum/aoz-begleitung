@@ -1,5 +1,6 @@
 'use client'
 
+import { BRAND } from '@/lib/config/brand'
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { getScoreLevel, DISPLAY_LIMITS, type ScoreLevel } from '@/lib/config/thresholds'
@@ -167,7 +168,7 @@ export function TransferRecommendations({
                         </p>
                       ) : (
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className="text-xs text-ui-muted">Klient*in:</span>
+                          <span className="text-xs text-ui-muted">{BRAND.clientTerm}:</span>
                           {unit.residents
                             .slice(0, DISPLAY_LIMITS.dashboardItems)
                             .map((resident, i) => (

@@ -81,7 +81,7 @@ export function checkUnitLegislation(orgRule: RuleLike): LegislationCheck {
       reason:
         `«${orgRule.title}» ist eine nicht verhandelbare ${BRAND.orgName}-Regel. ` +
         `Sie schützt alle im Haus und kann nicht durch einen Hausbeschluss geändert werden. ` +
-        `Anliegen dazu nimmt die Betreuung entgegen.`,
+        `Anliegen dazu nimmt die ${BRAND.careTeam} entgegen.`,
     }
   }
 

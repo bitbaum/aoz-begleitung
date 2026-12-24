@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import {
   db,
   resident as residentTable,
@@ -100,8 +101,8 @@ export async function POST(request: NextRequest) {
           type: 'LOW_SATISFACTION',
           severity: rating === 1 ? 'HIGH' : 'MEDIUM',
           description: concerns
-            ? `Klient*in hat niedrige Zufriedenheit gemeldet: "${concerns}"`
-            : 'Klient*in hat niedrige Zufriedenheit im Portal gemeldet (keine Details angegeben)',
+            ? `${BRAND.clientTerm} hat niedrige Zufriedenheit gemeldet: "${concerns}"`
+            : `${BRAND.clientTerm} hat niedrige Zufriedenheit im Portal gemeldet (keine Details angegeben)`,
         })
       }
     })

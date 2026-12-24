@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import { z } from 'zod'
 import { and, asc, desc, eq, inArray, isNull, like, type SQL } from 'drizzle-orm'
 import { hasPermission, type StaffCapabilities } from '@/lib/auth/role-policy'
@@ -50,8 +51,7 @@ export const STAFF_CHAT_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'get_dashboard_stats',
-      description:
-        'Gibt aktuelle Systemstatistiken zurück: Klient*innen-Zahlen, Belegungsrate, offene Vorfälle, ausstehende Verlegungen.',
+      description: `Gibt aktuelle Systemstatistiken zurück: ${BRAND.clientTermPlural}-Zahlen, Belegungsrate, offene Vorfälle, ausstehende Verlegungen.`,
       parameters: { type: 'object', properties: {}, required: [] },
     },
   },
@@ -59,12 +59,14 @@ export const STAFF_CHAT_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'search_residents',
-      description:
-        'Sucht Klient*innen nach Code oder Status. Gibt Code, Status, Sprachen und aktuelle Unterkunft zurück.',
+      description: `Sucht ${BRAND.clientTermPlural} nach Code oder Status. Gibt Code, Status, Sprachen und aktuelle Unterkunft zurück.`,
       parameters: {
         type: 'object',
         properties: {
-          code: { type: 'string', description: 'Klient*innen-Code oder Teilstring (z.B. "RES-A")' },
+          code: {
+            type: 'string',
+            description: `${BRAND.clientTermPlural}-Code oder Teilstring (z.B. "RES-A")`,
+          },
           status: {
             type: 'string',
             enum: ['ACTIVE', 'PLACED', 'TRANSFERRED', 'EXITED'],

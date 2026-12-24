@@ -3,6 +3,8 @@
  * spot selection, unit mode, resident selector, and placement confirmation.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const MATCHING_LABELS = {
   topRecommendation: 'Empfehlung',
   details: 'Wohnung und Begründung',
@@ -12,7 +14,7 @@ export const MATCHING_LABELS = {
   perMonthAvg: '/Monat Ø',
   conflictsLast30Days: 'Konflikte letzte 30 Tage',
   apartmentProfile: 'Wohnungs-Profil',
-  residents: 'Klient*innen',
+  residents: BRAND.clientTermPlural,
   matching: 'Passend',
   /** The action on an unplaced person: an adjective looked like a status. */
   findUnitAction: 'Unterkunft finden',
@@ -32,8 +34,8 @@ export const MATCHING_LABELS = {
   available: 'verfügbar',
   noRoommatesNoConflicts: 'Keine Mitbewohner - keine Konflikte',
   sharedLanguageWith: 'Gemeinsame Sprache mit',
-  residentsCount: 'Klient*innen',
-  currentResidents: 'Aktuelle Klient*innen:',
+  residentsCount: BRAND.clientTermPlural,
+  currentResidents: `Aktuelle ${BRAND.clientTermPlural}:`,
   strengths: 'Stärken',
   concerns: 'Bedenken',
   challenges: 'Herausforderungen',
@@ -44,33 +46,34 @@ export const MATCHING_LABELS = {
   // Spot selection
   noSpotsAvailable: 'Keine freien Plätze verfügbar',
   selectSpot: 'Platz auswählen',
-  noSuitableSpots: 'Keine Plätze für diese*n Klient*in geeignet',
+  noSuitableSpots: `Keine Plätze für diese*n ${BRAND.clientTerm} geeignet`,
   medDocsMissing: '(med. Dokumente fehlen)',
   moreUnsuitableSpots: (count: number) => `${count} weitere Plätze (nicht geeignet)`,
   medDocsRequired: '(med. Dok. erforderlich)',
   notAuthorized: '(nicht berechtigt)',
   // Unit mode
-  matchingResidents: 'Passende Klient*innen',
+  matchingResidents: `Passende ${BRAND.clientTermPlural}`,
   occupied: 'belegt',
   freeSpots: (n: number) => (n === 1 ? 'freier Platz' : 'freie Plätze'),
   back: 'Zurück',
-  noMatchingResidents: 'Keine passenden unplatzierten Klient*innen',
-  createNewResident: 'Neue*n Klient*in erfassen',
+  noMatchingResidents: `Keine passenden unplatzierten ${BRAND.clientTermPlural}`,
+  createNewResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   // Resident selector
-  unplacedResidents: 'Unplatzierte Klient*innen',
+  unplacedResidents: `Unplatzierte ${BRAND.clientTermPlural}`,
   searchPlaceholder: 'Name oder Sprache',
   search: 'Suchen',
-  noResidentsFound: 'Keine Klient*innen für diese Suche gefunden',
+  noResidentsFound: `Keine ${BRAND.clientTermPlural} für diese Suche gefunden`,
   selected: 'Ausgewählt',
-  placedResidents: 'Platzierte Klient*innen',
-  selectForAnalysis: 'Wählen Sie eine*n Klient*in für "Was-wäre-wenn"-Analyse',
+  placedResidents: `Platzierte ${BRAND.clientTermPlural}`,
+  selectForAnalysis: `Wählen Sie eine*n ${BRAND.clientTerm} für "Was-wäre-wenn"-Analyse`,
   placed: 'Platziert',
   compare: 'Vergleichen',
   // Matching page header
   title: 'Matching',
-  findMatchingResidents: (address: string) => `Finden Sie passende Klient*innen für ${address}`,
+  findMatchingResidents: (address: string) =>
+    `Finden Sie passende ${BRAND.clientTermPlural} für ${address}`,
   step2SelectUnit: (name: string) => `Schritt 2 von 2: Wählen Sie eine Unterkunft für ${name}`,
-  findOptimalPlacement: 'Finden Sie die optimale Platzierung für Klient*innen',
+  findOptimalPlacement: `Finden Sie die optimale Platzierung für ${BRAND.clientTermPlural}`,
   whoFitsIn: (code: string) => `Wer passt in ${code}?`,
   findUnit: 'Unterkunft finden',
   residentCreated: (code: string) => `${code} ist erfasst.`,
@@ -116,7 +119,7 @@ export const ALGORITHM_OVERVIEW_LABELS = {
     'Schweizer Forschung wird priorisiert, da sie den lokalen Kontext von Asylunterkünften am besten abbildet. Internationale Studien dienen zur Validierung und Ergänzung. Die Gewichtungen werden regelmässig überprüft, wenn neue Forschungsergebnisse vorliegen.',
   dimensionsSectionTitle: (count: number) => `Die ${count} Dimensionen`,
   scoreInterpTitle: 'Score-Interpretation',
-  scoreInterpDesc: 'Der Kompatibilitäts-Score (0-100) zeigt, wie gut Klient*innen zusammenpassen.',
+  scoreInterpDesc: `Der Kompatibilitäts-Score (0-100) zeigt, wie gut ${BRAND.clientTermPlural} zusammenpassen.`,
   lastUpdated: 'Letzte Aktualisierung: v2.0 – 10. Februar 2026',
   // CTA section
   ctaTitle: 'Bereit für bessere Platzierungen?',
@@ -178,11 +181,10 @@ export const SCIENCE_TAB_LABELS = {
 
 export const DATA_COLLECTION_TAB_LABELS = {
   title: 'Wie werden die Daten erfasst?',
-  intro:
-    'Alle Daten werden bei der Aufnahme durch das Klient*innen-Formular erfasst. Die Fragen sind so gestaltet, dass sie ohne Sprachbarrieren verständlich sind (Skalen, Bildauswahl wo möglich).',
+  intro: `Alle Daten werden bei der Aufnahme durch das ${BRAND.clientTermPlural}-Formular erfasst. Die Fragen sind so gestaltet, dass sie ohne Sprachbarrieren verständlich sind (Skalen, Bildauswahl wo möglich).`,
   privacyTitle: 'Datenschutz-Grundsätze',
   privacyBullet1: '- Nur funktionale Daten, keine medizinischen Diagnosen',
-  privacyBullet2: '- Selbstauskunft der Klient*innen',
+  privacyBullet2: `- Selbstauskunft der ${BRAND.clientTermPlural}`,
   privacyBullet3: '- Anonymisierte Verarbeitung',
   privacyBullet4: '- Keine politischen/religiösen Daten',
   methodsTitle: 'Erfassungsmethoden pro Faktor',
@@ -193,7 +195,7 @@ export const DATA_COLLECTION_TAB_LABELS = {
 
 export const PLACEMENT_ACTIONS_LABELS = {
   actionsTitle: 'Aktionen',
-  transferTitle: 'Klient*in verlegen',
+  transferTitle: `${BRAND.clientTerm} verlegen`,
   endTitle: 'Platzierung beenden',
   conflictAnalysisTitle: 'Konfliktanalyse',
   conflictAnalysisDesc:
@@ -219,8 +221,7 @@ export const PLACEMENT_ACTIONS_LABELS = {
   transferConfirmBtnPending: 'Wird verlegt...',
   // Hints
   shortcutHint: 'Schnellzugriff: Alt+Shift+V (Verlegen), Alt+Shift+E (Beenden)',
-  noEligibleUnits:
-    'Aktuell gibt es keine geeigneten Ziel-Unterkünfte für diese*n Klient*in. Prüfen Sie medizinische Berechtigung oder verfügbare Plätze.',
+  noEligibleUnits: `Aktuell gibt es keine geeigneten Ziel-Unterkünfte für diese*n ${BRAND.clientTerm}. Prüfen Sie medizinische Berechtigung oder verfügbare Plätze.`,
   // Transfer form
   targetUnitLabel: 'Ziel-Unterkunft *',
   targetSpotLabel: 'Ziel-Platz *',
@@ -233,8 +234,7 @@ export const PLACEMENT_ACTIONS_LABELS = {
   summaryLabel: 'Zusammenfassung:',
   // End form
   endWarningTitle: 'Achtung:',
-  endWarning:
-    'Diese Aktion beendet die aktuelle Platzierung. Der*die Klient*in wird als nicht platziert markiert.',
+  endWarning: `Diese Aktion beendet die aktuelle Platzierung. Der*die ${BRAND.clientTerm} wird als nicht platziert markiert.`,
   endReasonLabel: 'Grund *',
   conflictPredictableYes: 'Ja',
   conflictScoreHint: (score: number) => `(Score war ${score}%)`,
@@ -243,10 +243,10 @@ export const PLACEMENT_ACTIONS_LABELS = {
   spotsAvailableCount: (count: number) => `${count} Plätze frei`,
   // Dynamic summaries
   transferSummaryWithUnit: (unitCode: string) =>
-    `Klient*in wird in ${unitCode} verlegt. Ziel-Unterkunft prüfen und Grund dokumentieren.`,
+    `${BRAND.clientTerm} wird in ${unitCode} verlegt. Ziel-Unterkunft prüfen und Grund dokumentieren.`,
   transferSummaryEmpty: 'Wählen Sie eine Ziel-Unterkunft, um die Verlegung zu bestätigen.',
   endSummaryWithReason: (reason: string) =>
-    `Diese Platzierung wird beendet (Grund: ${reason}). Klient*in wird als unplatziert geführt.`,
+    `Diese Platzierung wird beendet (Grund: ${reason}). ${BRAND.clientTerm} wird als unplatziert geführt.`,
   endSummaryEmpty: 'Wählen Sie einen Grund, um die Beendigung zu bestätigen.',
 } as const
 
@@ -261,7 +261,7 @@ export const PLACEMENT_CONCERN_LABELS = {
 export const PLACEMENT_CONFIRM_LABELS = {
   title: 'Platzierung bestätigen',
   prompt: 'Sie sind dabei zu platzieren:',
-  resident: 'Klient*in:',
+  resident: `${BRAND.clientTerm}:`,
   unit: 'Unterkunft:',
   spot: 'Platz:',
   compatibility: 'Kompatibilität:',
@@ -269,8 +269,7 @@ export const PLACEMENT_CONFIRM_LABELS = {
   lowCompatMessage:
     'Diese Platzierung hat eine niedrige Kompatibilitätsbewertung. Bitte stellen Sie sicher, dass dies die beste verfügbare Option ist.',
   notePoints: 'Beachten Sie folgende Punkte:',
-  confirmMessage:
-    'Diese Aktion wird die*den Klient*in platzieren und den Platz als belegt markieren. Möchten Sie fortfahren?',
+  confirmMessage: `Diese Aktion wird die*den ${BRAND.clientTerm} platzieren und den Platz als belegt markieren. Möchten Sie fortfahren?`,
   cancel: 'Abbrechen',
   placing: 'Wird platziert...',
   confirm: 'Jetzt platzieren',
@@ -304,7 +303,7 @@ export const AUDIT_LABELS = {
     RESTORE: 'Wiederhergestellt',
   } as Record<string, string>,
   entities: {
-    RESIDENT: 'Klient*in',
+    RESIDENT: BRAND.clientTerm,
     HOUSING_UNIT: 'Unterkunft',
     SPOT: 'Platz',
     PLACEMENT: 'Platzierung',

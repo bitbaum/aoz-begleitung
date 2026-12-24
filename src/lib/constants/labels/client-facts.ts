@@ -11,19 +11,20 @@
  * anyone here can check.
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const CLIENT_FACT_LABELS = {
   queueTitle: 'Freigaben',
-  queueSubtitle: 'Angaben, die Klient*innen selbst erfasst haben und die noch niemand gesehen hat.',
+  queueSubtitle: `Angaben, die ${BRAND.clientTermPlural} selbst erfasst haben und die noch niemand gesehen hat.`,
   queueEmpty: 'Nichts offen.',
-  queueEmptyHint: 'Neue Angaben von Klient*innen erscheinen hier.',
+  queueEmptyHint: `Neue Angaben von ${BRAND.clientTermPlural} erscheinen hier.`,
 
   // Renewals sit ABOVE the queue: a lapsing insurance costs someone their
   // cover, which outranks reading an entry from last week.
   // On the client's dossier. Every one of these was invisible to staff the
   // moment it was confirmed — the queue only ever shows what is unchecked.
-  dossierTitle: 'Eigene Angaben der Klient*in',
-  dossierHint:
-    'Von der Klient*in selbst erfasst. Diese Angaben fliessen nie in Zuteilung, Bewertung oder Statistik ein.',
+  dossierTitle: `Eigene Angaben der ${BRAND.clientTerm}`,
+  dossierHint: `Von der ${BRAND.clientTerm} selbst erfasst. Diese Angaben fliessen nie in Zuteilung, Bewertung oder Statistik ein.`,
   dossierEmpty: 'Nichts hinterlegt.',
 
   renewalsTitle: 'Läuft demnächst ab',
@@ -39,13 +40,12 @@ export const CLIENT_FACT_LABELS = {
 
   status: {
     PENDING: 'Noch nicht geprüft',
-    CONFIRMED: 'Von der Betreuung gesehen',
+    CONFIRMED: `Von der ${BRAND.careTeam} gesehen`,
     REJECTED: 'Zurückgewiesen',
   } as Record<string, string>,
 
   /** What the badge means, said once where staff can read it. */
-  confirmMeaning:
-    'Geprüft heisst: eine Person aus der Betreuung hat die Angabe gesehen. Es heisst nicht, dass sie bei der Kasse oder beim Amt überprüft wurde.',
+  confirmMeaning: `Geprüft heisst: eine Person aus der ${BRAND.careTeam} hat die Angabe gesehen. Es heisst nicht, dass sie bei der Kasse oder beim Amt überprüft wurde.`,
 
   permitTypes: {
     N: 'Ausweis N (Asylsuchend)',
@@ -81,7 +81,7 @@ export const CLIENT_FACT_LABELS = {
   review: {
     confirm: 'Gesehen',
     reject: 'Zurückweisen',
-    noteLabel: 'Rückmeldung an die Klient*in',
+    noteLabel: `Rückmeldung an die ${BRAND.clientTerm}`,
     notePlaceholder: 'Was fehlt oder stimmt nicht?',
     reviewedBy: (name: string) => `Gesehen von ${name}`,
   },
@@ -96,8 +96,8 @@ export const CLIENT_FACT_LABELS = {
   },
 
   audit: {
-    selfEntered: 'Von der Klient*in selbst erfasst',
-    seenByStaff: 'Von der Betreuung gesehen',
+    selfEntered: `Von der ${BRAND.clientTerm} selbst erfasst`,
+    seenByStaff: `Von der ${BRAND.careTeam} gesehen`,
     sentBack: 'Zur Korrektur zurückgewiesen',
   },
 } as const

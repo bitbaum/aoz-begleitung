@@ -15,6 +15,7 @@
  * fires only on facts that are known.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type {
   ResidentProfile,
   CompatibilityScore,
@@ -672,7 +673,7 @@ function generateInsights(
   }
 
   if (r1.supportLevel === 'INTENSIVE' || r2.supportLevel === 'INTENSIVE') {
-    recommendations.push('Intensive Betreuung einplanen')
+    recommendations.push(`Intensive ${BRAND.careTeam} einplanen`)
   }
 
   // Chores insights

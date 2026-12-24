@@ -26,7 +26,7 @@ interface LegalPageProps {
 /** One shape for both legal pages: they are the same kind of thing. */
 export function LegalPage({ eyebrow, title, lead, sections, slots = {} }: LegalPageProps) {
   return (
-    <article className="max-w-none space-y-10">
+    <article className="mx-auto max-w-3xl space-y-10">
       <header>
         <p className="eyebrow">{eyebrow}</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{title}</h1>

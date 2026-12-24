@@ -1,5 +1,6 @@
 'use server'
 
+import { BRAND } from '@/lib/config/brand'
 import {
   db,
   resident as residentTable,
@@ -112,7 +113,7 @@ export async function exitResident(
       entityId: residentId,
       userId: user.id,
       changes: { status: 'EXITED' },
-      reason: 'Klient*in ausgetreten',
+      reason: `${BRAND.clientTerm} ausgetreten`,
     })
 
     revalidatePath('/residents')
@@ -265,7 +266,10 @@ export async function hardDeleteResidentProtected(
     }
 
     if (!isTestOrDemoCode(resident.code)) {
-      return { success: false, error: 'Hard-Delete nur für Test-/Demo-Klient*innen erlaubt' }
+      return {
+        success: false,
+        error: `Hard-Delete nur für Test-/Demo-${BRAND.clientTermPlural} erlaubt`,
+      }
     }
 
     const [
@@ -301,7 +305,7 @@ export async function hardDeleteResidentProtected(
     ) {
       return {
         success: false,
-        error: 'Hard-Delete blockiert: Klient*in hat verknüpfte Historie',
+        error: `Hard-Delete blockiert: ${BRAND.clientTerm} hat verknüpfte Historie`,
         blockerReport: {
           placements,
           incidentsReported,

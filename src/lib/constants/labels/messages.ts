@@ -1,3 +1,5 @@
+import { BRAND } from '@/lib/config/brand'
+
 /**
  * Staff-facing messaging labels.
  *
@@ -16,8 +18,8 @@ export const MESSAGES_LABELS = {
   send: 'Senden',
   sending: 'Wird gesendet …',
   sendFailed: 'Die Nachricht wurde nicht gesendet. Bitte nochmals versuchen.',
-  fromResident: 'Klient*in',
-  fromStaff: 'Betreuung',
+  fromResident: BRAND.clientTerm,
+  fromStaff: BRAND.careTeam,
   /** Said where staff write, because a resident reads this in their language. */
   languageHint:
     'Die Bewohnenden lesen das Portal in ihrer eigenen Sprache — Ihre Nachricht wird nicht übersetzt.',

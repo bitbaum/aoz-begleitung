@@ -23,6 +23,7 @@ import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { SatisfactionRating } from '@/components/portal/SatisfactionRating'
 import { PortalOnboardingCard } from '@/components/portal/PortalHousingCard'
 import { PortalTeamSheet } from '@/components/portal/PortalTeamSheet'
+import { hasModule } from '@/lib/config/brand'
 import { PageShell } from '@/components/ui/Page'
 import { SheetLink } from '@/components/ui/Sheet'
 import { pendingProposalCount } from '@/lib/data/opportunities'
@@ -201,7 +202,7 @@ export default async function ResidentPortal() {
         }))}
       />
 
-      {proposals > 0 && (
+      {hasModule('integration') && proposals > 0 && (
         <div className="sheet">
           <SheetLink
             href="/portal/opportunities"
@@ -275,7 +276,7 @@ export default async function ResidentPortal() {
       {allReports.length > 0 && (
         <PortalReportsCard reports={myReports} totalCount={allReports.length} />
       )}
-      <PortalMarketplaceCard posts={myMarketplacePosts} />
+      {hasModule('marketplace') && <PortalMarketplaceCard posts={myMarketplacePosts} />}
 
       {currentPlacement && (
         <SatisfactionRating
@@ -319,7 +320,7 @@ export default async function ResidentPortal() {
 
       <PortalTeamSheet seats={careSeats} t={t} />
 
-      {highlightedActivities.length > 0 && (
+      {hasModule('integration') && highlightedActivities.length > 0 && (
         <PortalActivitiesCard activities={highlightedActivities} />
       )}
     </PageShell>

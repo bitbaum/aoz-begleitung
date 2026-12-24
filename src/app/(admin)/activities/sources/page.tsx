@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
@@ -30,7 +31,7 @@ export default async function FreizeitSourcesPage() {
     <PageShell>
       <PageHeader
         title="Freizeit-Quellen"
-        description="Wo Freizeitangebote in Zürich stehen. Klient*innen sehen diese Quellen im Portal unter «Mehr entdecken». Keine Quelle hat einen offiziellen Feed mit Daten — Angebote werden per Link übernommen: Link einfügen, die KI-Hilfe füllt den Entwurf, eine Person prüft und veröffentlicht."
+        description={`Wo Freizeitangebote in Zürich stehen. ${BRAND.clientTermPlural} sehen diese Quellen im Portal unter «Mehr entdecken». Keine Quelle hat einen offiziellen Feed mit Daten — Angebote werden per Link übernommen: Link einfügen, die KI-Hilfe füllt den Entwurf, eine Person prüft und veröffentlicht.`}
         backHref="/activities"
         backLabel="Aktivitäten"
       />

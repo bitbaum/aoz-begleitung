@@ -8,6 +8,7 @@
  * or an asylum status.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { StaffCapabilities, StaffRole } from '@/lib/auth/role-policy'
 
 export const CARE_ROLES = ['HOUSING', 'SOCIAL', 'JOB', 'VOLUNTEERING'] as const
@@ -68,7 +69,7 @@ export function roleHasCaseload(role: StaffRole): boolean {
 }
 
 export const CARE_ROLE_LABELS: Record<CareRoleId, string> = {
-  HOUSING: 'Wohnen / Betreuung',
+  HOUSING: `Wohnen / ${BRAND.careTeam}`,
   SOCIAL: 'Sozialarbeit',
   JOB: 'Jobcoach',
   VOLUNTEERING: 'Freiwilligenarbeit',
@@ -285,7 +286,7 @@ export const CARE_LABELS = {
   portalTitle: 'Ihr Team',
   portalSubtitle: 'Die Menschen, die für Sie zuständig sind.',
   empty: 'Noch niemand zugewiesen.',
-  portalEmpty: 'Noch niemand zugewiesen. Die Betreuung trägt das Team ein.',
+  portalEmpty: `Noch niemand zugewiesen. Die ${BRAND.careTeam} trägt das Team ein.`,
   assign: 'Zuweisen',
   unassigned: 'Nicht zugewiesen',
   save: 'Speichern',

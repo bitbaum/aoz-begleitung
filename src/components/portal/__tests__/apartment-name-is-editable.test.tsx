@@ -63,7 +63,6 @@ async function renderCard(nickname: string | null) {
     await PortalHousingCard({
       placement: PLACEMENT,
       housingUnit: unit(nickname),
-      roommatesCount: 2,
     }),
   )
 }

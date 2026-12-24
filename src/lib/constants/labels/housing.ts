@@ -2,6 +2,8 @@
  * Housing-related labels: status, placements, end reasons, compatibility gaps
  */
 
+import { BRAND } from '@/lib/config/brand'
+
 export const HOUSING_STATUS_LABELS: Record<string, string> = {
   AVAILABLE: 'Verfügbar',
   FULL: 'Voll belegt',
@@ -46,8 +48,8 @@ export const END_REASON_LABELS: Record<string, string> = {
 export const END_REASON_DESCRIPTIONS: Record<string, string> = {
   NATURAL: 'Planmässiges Ende der Unterbringung (z.B. Auszug, eigene Wohnung)',
   CONFLICT: 'Beendigung aufgrund von Konflikten mit Mitbewohnern oder Regelverstössen',
-  REQUEST: 'Klient*in hat selbst um Verlegung/Beendigung gebeten',
-  CAPACITY: 'Platz wird für andere Klient*innen benötigt (Umstrukturierung)',
+  REQUEST: `${BRAND.clientTerm} hat selbst um Verlegung/Beendigung gebeten`,
+  CAPACITY: `Platz wird für andere ${BRAND.clientTermPlural} benötigt (Umstrukturierung)`,
   UPGRADE: 'Wechsel zu einer besseren Unterkunft (z.B. grösseres Zimmer, Privatzimmer)',
   OTHER: 'Sonstige Gründe (bitte in Notizen erläutern)',
 }
@@ -92,9 +94,9 @@ export const COMPATIBILITY_GAP_LABELS: Record<string, string> = {
 export const HOUSING_DETAIL_LABELS = {
   spotsHeading: 'Zimmer & Plätze',
   manageSpots: 'Plätze verwalten',
-  residentsHeading: 'Aktuelle Klient*innen',
+  residentsHeading: `Aktuelle ${BRAND.clientTermPlural}`,
   defineSpots: 'Plätze definieren',
-  noActiveResidents: 'Keine aktiven Klient*innen',
+  noActiveResidents: `Keine aktiven ${BRAND.clientTermPlural}`,
   residentSince: 'Seit',
   avgCompatibility: 'Ø Kompatibilität',
   details: 'Details',
@@ -105,7 +107,7 @@ export const WHO_FITS_HERE_LABELS = {
   spaceCountSingular: 'freier Platz',
   spaceCountPlural: 'freie Plätze',
   showAll: 'Alle anzeigen',
-  emptyState: 'Keine passenden unplatzierten Klient*innen',
-  addResident: 'Neue*n Klient*in erfassen',
+  emptyState: `Keine passenden unplatzierten ${BRAND.clientTermPlural}`,
+  addResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   place: 'Platzieren',
 } as const

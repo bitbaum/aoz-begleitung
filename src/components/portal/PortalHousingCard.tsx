@@ -29,14 +29,9 @@ interface PlacementData {
 interface PortalHousingCardProps {
   placement: PlacementData
   housingUnit: HousingUnitData | undefined
-  roommatesCount: number
 }
 
-export async function PortalHousingCard({
-  placement,
-  housingUnit,
-  roommatesCount,
-}: PortalHousingCardProps) {
+export async function PortalHousingCard({ placement, housingUnit }: PortalHousingCardProps) {
   const { t, locale } = await getRequestTranslator()
 
   return (
@@ -58,13 +53,12 @@ export async function PortalHousingCard({
       {/* No compatibility score here. It is the staff's matching judgement
           about this person and the people they live with; shown to the
           resident it reads as a verdict on their household. */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-4">
         <InfoBox
           label={t('dashboard.moveIn')}
           value={formatDate(placement.startDate, LOCALES[locale].intlTag)}
         />
         <InfoBox label={t('dashboard.rooms')} value={`${housingUnit?.totalRooms || 0}`} />
-        <InfoBox label={t('dashboard.roommatesCount')} value={`${roommatesCount}`} />
       </div>
 
       {/* House Rules Summary */}

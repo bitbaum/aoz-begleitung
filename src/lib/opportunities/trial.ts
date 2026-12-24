@@ -8,6 +8,7 @@
  * with a reason that says so.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { ApplicationStageId } from '@/lib/config/opportunities'
 import { calendarDaysSince } from '@/lib/utils/formatting'
 
@@ -73,7 +74,7 @@ export function correctionText(
   respondent: TrialRespondentId,
   note: string | null | undefined,
 ): string {
-  const who = respondent === 'HOST' ? 'Einsatzort' : 'Klient*in'
+  const who = respondent === 'HOST' ? 'Einsatzort' : BRAND.clientTerm
   const said = note?.trim()
   return said
     ? `${who} (Check-in): ${said}`

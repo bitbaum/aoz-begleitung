@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import { ChevronLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
@@ -83,7 +84,7 @@ export async function generateMetadata({
     where: eq(residentTable.id, id),
     columns: { code: true, displayName: true },
   })
-  return { title: resident ? residentName(resident) : 'Klient*in' }
+  return { title: resident ? residentName(resident) : BRAND.clientTerm }
 }
 
 export const dynamic = 'force-dynamic'

@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
@@ -142,7 +143,9 @@ export default async function TandemsPage({
       />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-ui-text">Anfragen von Klient*innen</h2>
+        <h2 className="text-lg font-semibold text-ui-text">
+          Anfragen von {BRAND.clientTermPlural}
+        </h2>
         {requests.length === 0 ? (
           <EmptyState title="Keine offenen Anfragen" />
         ) : (
@@ -242,7 +245,7 @@ export default async function TandemsPage({
                   <p className="text-ui-muted">
                     {row.status === 'ACTIVE'
                       ? `Läuft seit ${row.startsOn ?? '—'} · Rückblick ${row.reviewOn ?? '—'}`
-                      : `Vorgeschlagen · Klient*in ${row.clientAgreedAt ? 'Ja' : 'offen'} · Freiwillige*r ${row.volunteerAgreedAt ? 'Ja' : 'offen'}`}
+                      : `Vorgeschlagen · ${BRAND.clientTerm} ${row.clientAgreedAt ? 'Ja' : 'offen'} · Freiwillige*r ${row.volunteerAgreedAt ? 'Ja' : 'offen'}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

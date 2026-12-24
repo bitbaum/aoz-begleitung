@@ -57,12 +57,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       {/* A viewport-fixed hairline showing how far into the post the reader
           is — the one piece of chrome a long read earns. */}
       <ReadingProgress />
-      {/* On very wide screens the sticky scroll-spy TOC gets a rail broken out
-          to the right of the reading column (the public layout is a single
-          max-w-3xl column; at 2xl there are ≥384px of true viewport margin
-          beside it, so the 280px breakout cannot cause horizontal scroll). The
-          Toc hides itself under 3 headings, so short posts stay single-column. */}
-      <div className="2xl:grid 2xl:grid-cols-[minmax(0,1fr)_240px] 2xl:gap-10 2xl:-mr-[280px]">
+      {/* The table of contents stands beside the text where there is room. It
+          hides itself under three headings. */}
+      <div className="mx-auto max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,48rem)_1fr] xl:gap-12">
         <article lang={post.lang}>
           <header className="mb-8 pb-8 border-b border-ui-border">
             <p className="eyebrow numeric">
@@ -80,7 +77,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </Link>
           </nav>
         </article>
-        <aside className="hidden 2xl:block">
+        <aside className="hidden xl:block">
           <Toc items={toc} title={BLOG_LABELS.tocTitle} />
         </aside>
       </div>

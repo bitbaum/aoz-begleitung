@@ -16,6 +16,7 @@
  *     did not hold — it says nothing about who was at fault.
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { IncidentCategory, IncidentSeverity, ResolutionStage, AgreementStatus } from '@/lib/db'
 
 // =============================================================================
@@ -40,8 +41,7 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
     stage: 'REPORTED',
     rung: 0,
     label: 'Gemeldet',
-    description:
-      'Der Konflikt ist erfasst. Die Betreuung schaut ihn an und entscheidet, wie es weitergeht.',
+    description: `Der Konflikt ist erfasst. Die ${BRAND.careTeam} schaut ihn an und entscheidet, wie es weitergeht.`,
     owner: 'STAFF',
     targetDays: 2,
   },
@@ -49,8 +49,7 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
     stage: 'SELF_RESOLUTION',
     rung: 1,
     label: 'Direktes Gespräch',
-    description:
-      'Die Beteiligten sprechen zuerst selbst miteinander. Die Betreuung hilft auf Wunsch bei der Vorbereitung — zum Beispiel mit Dolmetschung oder einem ruhigen Raum.',
+    description: `Die Beteiligten sprechen zuerst selbst miteinander. Die ${BRAND.careTeam} hilft auf Wunsch bei der Vorbereitung — zum Beispiel mit Dolmetschung oder einem ruhigen Raum.`,
     owner: 'RESIDENTS',
     targetDays: 7,
   },
@@ -66,9 +65,8 @@ export const RESOLUTION_LADDER: readonly ResolutionStageDef[] = [
   {
     stage: 'STAFF_MEDIATION',
     rung: 3,
-    label: 'Vermittlung durch die Betreuung',
-    description:
-      'Die Betreuung führt ein moderiertes Gespräch mit allen Beteiligten und hält die Abmachung schriftlich fest.',
+    label: `Vermittlung durch die ${BRAND.careTeam}`,
+    description: `Die ${BRAND.careTeam} führt ein moderiertes Gespräch mit allen Beteiligten und hält die Abmachung schriftlich fest.`,
     owner: 'STAFF',
     targetDays: 14,
   },
@@ -114,7 +112,7 @@ export const RESOLUTION_STAGE_COLORS: Record<ResolutionStage, string> = {
 export const RESOLUTION_OWNER_LABELS: Record<ResolutionStageDef['owner'], string> = {
   RESIDENTS: 'Die Beteiligten',
   PEERS: 'Das Haus',
-  STAFF: 'Betreuung',
+  STAFF: BRAND.careTeam,
 }
 
 // =============================================================================

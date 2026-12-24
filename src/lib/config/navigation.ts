@@ -37,7 +37,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { BRAND, type BrandFeatures } from '@/lib/config/brand'
+import { BRAND, isAvailable, type BrandFeatures } from '@/lib/config/brand'
 import { hasPermission, type StaffCapabilities, type StaffPermission } from '@/lib/auth/role-policy'
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
@@ -111,7 +111,10 @@ export const SYSTEM_LINKS: NavItem[] = [
 ]
 
 export function visibleSystemLinks(viewer: StaffCapabilities): NavItem[] {
-  return SYSTEM_LINKS.filter((item) => !item.permission || hasPermission(viewer, item.permission))
+  return SYSTEM_LINKS.filter(
+    (item) =>
+      isAvailable(item.href) && (!item.permission || hasPermission(viewer, item.permission)),
+  )
 }
 
 /**
@@ -202,21 +205,21 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
     // Everything that is about the PERSON. "Lernen & Beruf" lives here, not
     // with the listings: it is a record of what people have done — progress
     // per person — and a coach opens it to ask about people, not about places.
-    label: 'Klient*innen',
+    label: BRAND.clientTermPlural,
     items: [
       // "Alle …", not "Klient*innen" again: an item whose label repeats its own
       // group reads as a broken menu, and gives the reader nothing to choose by.
       {
         href: '/residents',
         icon: 'users',
-        label: 'Alle Klient*innen',
+        label: `Alle ${BRAND.clientTermPlural}`,
         desc: 'Übersicht & Dossiers',
         permission: 'residents:read',
       },
       {
         href: '/residents/new',
         icon: 'user-plus',
-        label: 'Neue*r Klient*in',
+        label: `Neue*r ${BRAND.clientTerm}`,
         desc: 'Person erfassen',
         permission: 'residents:write',
       },
@@ -241,7 +244,7 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         href: '/surveys',
         icon: 'survey',
         label: 'Umfragen',
-        desc: 'Anonyme Umfragen an Klient*innen',
+        desc: `Anonyme Umfragen an ${BRAND.clientTermPlural}`,
         permission: 'surveys:read',
       },
     ],
@@ -383,7 +386,7 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         href: '/marketplace',
         icon: 'shop',
         label: 'Marktplatz',
-        desc: 'Sachen & Hilfe unter Klient*innen',
+        desc: `Sachen & Hilfe unter ${BRAND.clientTermPlural}`,
         permission: 'marketplace:read',
       },
     ],
@@ -474,6 +477,7 @@ export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
 }
 
 function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boolean {
+  if (!isAvailable(item.href)) return false
   if (item.permission && !hasPermission(viewer, item.permission)) return false
   if (item.feature && !BRAND.features[item.feature]) return false
   return true
@@ -748,6 +752,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
 export function visiblePortalNavItems(context: PortalNavContext = {}): PortalNavItem[] {
   return PORTAL_NAV_ITEMS.filter(
     (item) =>
+      isAvailable(item.href) &&
       (!item.requiresFeature || BRAND.features[item.requiresFeature]) &&
       !(item.onlyUnplaced && context.placed),
   )

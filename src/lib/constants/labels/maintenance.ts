@@ -2,6 +2,7 @@
  * Maintenance request labels: categories, priorities, statuses
  */
 
+import { BRAND } from '@/lib/config/brand'
 import type { GlyphName } from '@/lib/config/glyphs'
 export const MAINTENANCE_CATEGORY_LABELS: Record<string, string> = {
   PLUMBING: 'Sanitär',
@@ -120,7 +121,7 @@ export const MAINTENANCE_PAGE_LABELS = {
   fieldDescription: 'Beschreibung *',
   fieldDescriptionPlaceholder: 'Detaillierte Beschreibung des Problems...',
   sectionReporter: 'Gemeldet von',
-  fieldResident: 'Klient*in',
+  fieldResident: BRAND.clientTerm,
   fieldResidentDefault: 'Nicht zugeordnet',
   fieldReporterName: 'Oder Name eingeben',
   fieldReporterNamePlaceholder: 'z.B. Hauswart, Nachbar...',

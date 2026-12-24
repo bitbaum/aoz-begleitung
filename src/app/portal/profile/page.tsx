@@ -1,3 +1,4 @@
+import { hasModule } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
@@ -79,16 +80,18 @@ export default async function PortalProfilePage() {
 
       {/* The career profile and CV live on their own page: long, and about
           work rather than about the household. */}
-      <Link
-        href="/portal/profile/career"
-        className="card mb-6 flex items-center justify-between gap-4 hover:border-ui-border-strong"
-      >
-        <span className="min-w-0">
-          <span className="block text-lg font-semibold text-ui-text">{C('title')}</span>
-          <span className="block text-sm text-ui-muted">{C('linkHint')}</span>
-        </span>
-        <ChevronRight className="h-5 w-5 shrink-0 text-ui-muted rtl:rotate-180" aria-hidden />
-      </Link>
+      {hasModule('integration') && (
+        <Link
+          href="/portal/profile/career"
+          className="card mb-6 flex items-center justify-between gap-4 hover:border-ui-border-strong"
+        >
+          <span className="min-w-0">
+            <span className="block text-lg font-semibold text-ui-text">{C('title')}</span>
+            <span className="block text-sm text-ui-muted">{C('linkHint')}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-ui-muted rtl:rotate-180" aria-hidden />
+        </Link>
+      )}
 
       <div className="mb-6">
         <PortalTeamSheet seats={careSeats} t={t} />
