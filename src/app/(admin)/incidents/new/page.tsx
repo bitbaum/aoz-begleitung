@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -92,7 +93,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           title={INCIDENT_PAGE_LABELS.newIncident}
           description={INCIDENT_PAGE_LABELS.newSubtitle}
           backHref="/incidents"
-          backLabel={INCIDENT_PAGE_LABELS.backToList.replace(/^← /, '')}
+          backLabel={INCIDENT_PAGE_LABELS.backToList}
         />
       </div>
 
@@ -224,7 +225,10 @@ export default async function NewIncidentPage({ searchParams }: Props) {
                       className="sr-only peer"
                     />
                     <div className="p-4 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-action/5 transition-colors">
-                      <span className="text-2xl">{INCIDENT_CATEGORY_ICONS[key] || '💬'}</span>
+                      <Glyph
+                        name={INCIDENT_CATEGORY_ICONS[key] || 'message'}
+                        className="h-6 w-6 text-action"
+                      />
                       <p className="font-medium text-ui-text mt-2">
                         {INCIDENT_CATEGORY_LABELS[key]}
                       </p>

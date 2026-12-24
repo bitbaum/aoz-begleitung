@@ -195,7 +195,7 @@ export default async function InspectionPage({ params }: Props) {
                       href={`/maintenance/${finding.maintenanceRequest.id}`}
                       className="inline-flex min-h-[44px] items-center text-action hover:underline"
                     >
-                      {L.findingRepairOpen} →
+                      {L.findingRepairOpen}
                     </Link>
                   )}
                   {finding.needsRepair && !manager && (

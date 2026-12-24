@@ -266,7 +266,7 @@ export function ClientFactsBoard({
   return (
     <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       <header>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{labels.title}</h1>
+        <h1 className="page-title">{labels.title}</h1>
         <p className="mt-1 text-sm text-ui-muted">{labels.intro}</p>
         <p className="mt-2 text-xs text-ui-muted">{labels.privacy}</p>
       </header>

@@ -32,7 +32,12 @@ import {
 } from '@/lib/db'
 import type { StaffRole } from '@/lib/auth/role-policy'
 import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
-import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
+import {
+  DEMO_PERSONAS,
+  personaByKey,
+  personaCode,
+  type DemoPersona,
+} from '@/lib/simulation/personas'
 import { daysFrom, simId, type Rng, type SimulationContext, type SimulationDb } from './context'
 import type { WorldPlan } from './world'
 
@@ -441,7 +446,8 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
           scheduleHuman: 'Wöchentlich, im Turnus',
           estimatedMinutes: chore.minutes,
           rotationResidentIds: unit.residentIds,
-          createdByStaff: betreuung,
+          // The column holds the author's NAME, as `/api/chores` writes it.
+          createdByStaff: betreuung ? personaByKey('betreuung')?.name : null,
         })
         .onConflictDoNothing()
       for (let week = 1; week <= rng.int(1, 3); week++) {

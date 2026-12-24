@@ -235,11 +235,11 @@ export const PLACEMENT_LIST_LABELS = {
   days: 'Tage',
   checkInOverdue: 'Überfällig!',
   checkInCapture: 'Erfassen →',
-  checkInSaved: 'Gespeichert ✓',
+  checkInSaved: 'Gespeichert',
   checkInUpdate: 'Check-in aktualisieren',
   checkInNone: 'Noch kein Check-in',
   checkInStart: 'Check-in starten',
-  concerns: '⚠️ Anliegen:',
+  concerns: 'Anliegen:',
   dateStart: 'Start:',
   dateEnd: 'Ende:',
 } as const
@@ -433,8 +433,8 @@ export const INVITE_FORM_LABELS = {
 export const RESIDENT_PROFILE_SIDEBAR_LABELS = {
   authCardTitle: 'Unterkunftsberechtigung',
   authDocLabel: 'Ärztliche Dokumentation',
-  authDocPresent: '✓ Vorhanden',
-  authDocAbsent: '✗ Keine',
+  authDocPresent: 'Vorhanden',
+  authDocAbsent: 'Keine',
   authForLabel: 'Berechtigung für',
   roomSharingLabel: 'Zimmerteilung',
   eligibleTypesLabel: 'Erlaubte Platztypen',
@@ -551,7 +551,7 @@ export const QUICK_CHECKIN_LABELS = {
 } as const
 
 export const HOUSING_NEW_LABELS = {
-  backLink: '← Zurück zur Übersicht',
+  backLink: 'Zurück zur Übersicht',
   title: 'Neue Unterkunft erstellen',
   subtitle:
     'Schritt 1 von 2: Grunddaten erfassen. Im nächsten Schritt fügen Sie Zimmer und Betten hinzu.',
@@ -561,7 +561,7 @@ export const HOUSING_NEW_LABELS = {
 } as const
 
 export const HOUSING_SPOTS_LABELS = {
-  backLink: '← Zurück zur Unterkunft',
+  backLink: 'Zurück zur Unterkunft',
   titleNew: 'Zimmer & Betten einrichten',
   titleManage: 'Plätze verwalten',
   doneBtn: 'Fertig →',
@@ -569,9 +569,9 @@ export const HOUSING_SPOTS_LABELS = {
   welcomeDescPre: 'Sie haben das Gebäude ',
   welcomeDescPost: ' erstellt. Jetzt fügen Sie die Zimmer und Betten hinzu.',
   hierarchyTitle: 'So funktioniert die Hierarchie:',
-  hierarchyBuilding: '🏢 Gebäude',
-  hierarchyRoom: '🚪 Zimmer',
-  hierarchyBeds: '🛏️ Betten',
+  hierarchyBuilding: 'Gebäude',
+  hierarchyRoom: 'Zimmer',
+  hierarchyBeds: 'Betten',
   hierarchyRoomDesc: '• Zimmer = gemeinsam genutzter Raum (z.B. Schlafzimmer mit 2-4 Betten)',
   hierarchyBedDesc: '• Betten = einzelne Schlafplätze in einem Zimmer',
   step1: 'Code eingeben (z.B. ',
@@ -710,7 +710,7 @@ export const MATCH_RESULTS_LABELS = {
 } as const
 
 export const INCIDENT_DETAIL_LABELS = {
-  backLink: '← Zurück zur Liste',
+  backLink: 'Zurück zur Liste',
   overdueAria: 'Überfällig',
   overdueTitle: (date: string) => `Follow-up überfällig seit ${date}`,
   priorityPrefix: 'Priorität: ',
@@ -725,7 +725,7 @@ export const INCIDENT_DETAIL_LABELS = {
 } as const
 
 export const RESIDENT_NEW_LABELS = {
-  backLink: '← Zurück zur Übersicht',
+  backLink: 'Zurück zur Übersicht',
   title: 'Neue*n Klient*in erfassen',
   step1Subtitle: 'Schritt 1 von 2: Profil erfassen. Danach finden wir passende Unterkünfte.',
   step1Label: 'Profil erfassen',
@@ -735,7 +735,7 @@ export const RESIDENT_NEW_LABELS = {
 } as const
 
 export const RESIDENT_EDIT_LABELS = {
-  backLink: '← Zurück zum Profil',
+  backLink: 'Zurück zum Profil',
   title: (code: string) => `${code} bearbeiten`,
   subtitle: 'Aktualisieren Sie die Informationen der Klient*in',
   submit: 'Änderungen speichern',
@@ -743,7 +743,7 @@ export const RESIDENT_EDIT_LABELS = {
 } as const
 
 export const HOUSING_EDIT_LABELS = {
-  backLink: '← Zurück zur Übersicht',
+  backLink: 'Zurück zur Übersicht',
   title: (code: string) => `${code} bearbeiten`,
   subtitle: 'Aktualisieren Sie die Informationen der Unterkunft',
   statusLabel: 'Status',

@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { PLACEMENT_ACTIONS_LABELS } from '@/lib/constants'
@@ -90,7 +91,7 @@ export function PlacementActions({
             href={`/placements/${placementId}/checkin`}
             className="btn-primary inline-flex items-center gap-2"
           >
-            <span>📋</span>
+            <Glyph name="clipboard" />
             {PLACEMENT_ACTIONS_LABELS.checkinBtn}
           </Link>
         )}
@@ -106,7 +107,7 @@ export function PlacementActions({
                 setShowEnd(false)
               }}
             >
-              <span>🔄</span>
+              <Glyph name="swap" />
               {PLACEMENT_ACTIONS_LABELS.transferToggleBtn}
             </button>
             <button
@@ -121,7 +122,7 @@ export function PlacementActions({
                 setShowTransfer(false)
               }}
             >
-              <span>⏹️</span>
+              <Glyph name="x" />
               {PLACEMENT_ACTIONS_LABELS.endToggleBtn}
             </button>
           </>

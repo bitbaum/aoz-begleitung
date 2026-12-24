@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -88,17 +89,20 @@ export function CreateChoreForm() {
     <div>
       {/* Template picker */}
       <div className="mb-6">
-        <h3 className="font-medium text-ui-text mb-3">{t('chores.useTemplate')}</h3>
+        <h2 className="mb-3 text-lg font-semibold text-ui-text">{t('chores.useTemplate')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {templates.map((template) => (
             <button
               key={template.id}
               type="button"
               onClick={() => applyTemplate(template)}
-              className="min-h-[44px] p-3 bg-ui-subtle hover:bg-ui-subtle rounded-lg text-start transition-colors"
+              className="flex min-h-[72px] flex-col gap-2 rounded-lg bg-ui-surface p-3 text-start transition-colors hover:bg-action-soft"
             >
-              <span className="text-lg">{TASK_CATEGORY_ICONS[template.category]}</span>
-              <p className="text-sm font-medium text-ui-text mt-1">{template.title}</p>
+              <Glyph
+                name={TASK_CATEGORY_ICONS[template.category]}
+                className="h-5 w-5 text-action"
+              />
+              <p className="text-sm font-medium text-ui-text">{template.title}</p>
             </button>
           ))}
         </div>
@@ -111,10 +115,10 @@ export function CreateChoreForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="card space-y-5">
         {/* Title */}
         <div>
-          <label htmlFor="title" className="block text-sm font-medium text-ui-muted mb-1">
+          <label htmlFor="title" className="label">
             {t('chores.formTitle')} *
           </label>
           <input
@@ -124,13 +128,13 @@ export function CreateChoreForm() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t('chores.formTitlePlaceholder')}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
+            className="input"
           />
         </div>
 
         {/* Category */}
         <div>
-          <label htmlFor="category" className="block text-sm font-medium text-ui-muted mb-1">
+          <label htmlFor="category" className="label">
             {t('chores.formCategory')}
           </label>
           <select
@@ -138,12 +142,12 @@ export function CreateChoreForm() {
             name="category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
+            className="input"
           >
             {CHORE_CATEGORY_IDS.map((key) => ({ key, label: choreCategoryLabel(t, key) })).map(
               ({ key, label }) => (
                 <option key={key} value={key}>
-                  {TASK_CATEGORY_ICONS[key]} {label}
+                  {label}
                 </option>
               ),
             )}
@@ -152,9 +156,7 @@ export function CreateChoreForm() {
 
         {/* Task type */}
         <div>
-          <label className="block text-sm font-medium text-ui-muted mb-2">
-            {t('chores.formType')}
-          </label>
+          <label className="label">{t('chores.formType')}</label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {CHORE_TYPE_IDS.map((key) => ({ key, label: choreTypeLabel(t, key) })).map(
               ({ key, label }) => (
@@ -164,8 +166,8 @@ export function CreateChoreForm() {
                   onClick={() => setTaskType(key)}
                   className={`min-h-[44px] p-3 rounded-lg text-start text-sm transition-colors ${
                     taskType === key
-                      ? 'bg-action/10 text-action border-2 border-action'
-                      : 'bg-ui-subtle text-ui-muted border-2 border-transparent hover:bg-ui-subtle'
+                      ? 'bg-action-soft text-action ring-2 ring-action'
+                      : 'bg-ui-subtle text-ui-text hover:bg-ui-border'
                   }`}
                 >
                   <p className="font-medium">{label}</p>
@@ -190,15 +192,10 @@ export function CreateChoreForm() {
 
         {/* Priority */}
         <div>
-          <label htmlFor="priority" className="block text-sm font-medium text-ui-muted mb-1">
+          <label htmlFor="priority" className="label">
             {t('chores.formPriority')}
           </label>
-          <select
-            id="priority"
-            name="priority"
-            defaultValue="NORMAL"
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
-          >
+          <select id="priority" name="priority" defaultValue="NORMAL" className="input">
             {CHORE_PRIORITY_IDS.map((key) => ({ key, label: chorePriorityLabel(t, key) })).map(
               ({ key, label }) => (
                 <option key={key} value={key}>
@@ -211,10 +208,7 @@ export function CreateChoreForm() {
 
         {/* Estimated minutes */}
         <div>
-          <label
-            htmlFor="estimatedMinutes"
-            className="block text-sm font-medium text-ui-muted mb-1"
-          >
+          <label htmlFor="estimatedMinutes" className="label">
             {t('chores.formMinutes')}
           </label>
           <input
@@ -226,7 +220,7 @@ export function CreateChoreForm() {
             max="480"
             value={estimatedMinutes}
             onChange={(e) => setEstimatedMinutes(e.target.value)}
-            className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
+            className="input"
           />
         </div>
 
@@ -256,7 +250,7 @@ export function CreateChoreForm() {
 
         {/* Definition of done — one observable action per line */}
         <div>
-          <label htmlFor="checklist" className="block text-sm font-medium text-ui-muted mb-1">
+          <label htmlFor="checklist" className="label">
             {t('chores.checklist')}
           </label>
           <p className="text-xs text-ui-muted mb-1">{t('chores.formChecklistHint')}</p>

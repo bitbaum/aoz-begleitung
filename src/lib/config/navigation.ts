@@ -458,7 +458,9 @@ const STAFF_TAB_COUNT = 4
 export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
   const open = new Map(
     groups
-      .flatMap((group) => ('items' in group ? group.items : [group]))
+      .flatMap((group): Array<Omit<StaffTabItem, 'shortLabel'>> =>
+        'items' in group ? group.items : [group],
+      )
       .map((entry) => [entry.href, entry] as const),
   )
   return STAFF_TAB_PREFERENCE.flatMap(({ href, shortLabel }) => {
@@ -470,7 +472,7 @@ export function staffTabItems(groups: MegaMenuGroup[]): StaffTabItem[] {
         shortLabel,
         icon: entry.icon,
         activeFor: entry.activeFor,
-        badge: 'badge' in entry ? entry.badge : null,
+        badge: entry.badge,
       },
     ]
   }).slice(0, STAFF_TAB_COUNT)
@@ -565,8 +567,7 @@ export const PORTAL_NAV_GROUP_ORDER: readonly PortalNavGroup[] = [
 
 export interface PortalNavItem {
   href: string
-  /** Label is resolved at render time from PORTAL_LABELS.nav, not hard-coded
-   *  here, to keep the labels SSOT intact. The key indexes into that object. */
+  /** Names the `nav.<labelKey>` message; resolved in the reader's language. */
   labelKey:
     | 'overview'
     | 'messages'

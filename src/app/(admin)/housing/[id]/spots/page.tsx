@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, housingUnit, placement, placementSpot } from '@/lib/db'
 import { and, eq, asc } from 'drizzle-orm'
@@ -74,7 +75,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
             >
               {HOUSING_SPOTS_LABELS.backLink}
             </Link>
-            <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">
+            <h1 className="page-title">
               {isNewUnit ? HOUSING_SPOTS_LABELS.titleNew : HOUSING_SPOTS_LABELS.titleManage}:{' '}
               {unit.code}
             </h1>
@@ -95,7 +96,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
       {isNewUnit && unit.spots.length === 0 && (
         <div className="mb-6 p-5 bg-status-info/8 border-2 border-status-info/40 rounded-lg">
           <div className="flex items-start gap-4">
-            <span className="text-3xl">🏢</span>
+            <Glyph name="building" className="h-8 w-8" />
             <div className="flex-1">
               <h2 className="font-bold text-status-info-text text-lg mb-2">
                 {HOUSING_SPOTS_LABELS.welcomeTitle}
@@ -324,7 +325,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
 
         {unit.spots.length === 0 ? (
           <div className="text-center py-8 text-ui-muted">
-            <span className="text-3xl mb-2 block">📦</span>
+            <Glyph name="box" className="h-8 w-8 mb-2 block" />
             {HOUSING_SPOTS_LABELS.emptySpots}
           </div>
         ) : (
@@ -334,7 +335,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               <div key={room.id} className="tile overflow-hidden">
                 <div className="bg-ui-subtle px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">{SPOT_TYPE_ICONS.ROOM}</span>
+                    <Glyph name={SPOT_TYPE_ICONS.ROOM} className="h-5 w-5 text-action" />
                     <div>
                       <h4 className="font-medium text-ui-text">{room.label || room.code}</h4>
                       <p className="text-sm text-ui-muted">
@@ -393,7 +394,7 @@ function SpotRow({
 }) {
   const activePlacement = spot.placements?.[0]
   const isOccupied = !!activePlacement
-  const icon = SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS] || '📍'
+  const icon = SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS] || 'pin'
 
   return (
     <div
@@ -406,7 +407,7 @@ function SpotRow({
       } ${compact ? 'py-2' : ''}`}
     >
       <div className="flex items-center gap-3">
-        <span className={compact ? 'text-lg' : 'text-xl'}>{icon}</span>
+        <Glyph name={icon} className="h-5 w-5 text-action" />
         <div>
           <div className="flex items-center gap-2">
             <span className={`font-medium ${compact ? 'text-sm' : ''} text-ui-text`}>

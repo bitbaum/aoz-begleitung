@@ -8,6 +8,7 @@
  * different versions of the rules.
  */
 
+import { Glyph } from '@/components/ui/Glyph'
 import { Card } from '@/components/ui'
 import { RULE_CATEGORY_ICONS } from '@/lib/config/house-rules'
 import type { RuleBook, RuleLike } from '@/lib/governance/rules'
@@ -57,7 +58,7 @@ export function RuleBookView({
             id={`rules-${section.category}`}
             className="mb-3 flex items-center gap-2 text-lg font-semibold text-ui-text"
           >
-            <span aria-hidden="true">{RULE_CATEGORY_ICONS[section.category]}</span>
+            <Glyph name={RULE_CATEGORY_ICONS[section.category]} className="h-5 w-5 text-action" />
             {ruleCategoryLabel(t, section.category)}
           </h2>
 

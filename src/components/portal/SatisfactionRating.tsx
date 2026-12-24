@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState } from 'react'
 import { SATISFACTION_EMOJIS } from '@/lib/constants/labels/residents'
 import { useLocale, useT } from '@/lib/i18n/LocaleProvider'
@@ -85,7 +86,7 @@ export function SatisfactionRating({ currentRating, lastCheckInDate }: Satisfact
     return (
       <div className="card bg-status-success/10 border-status-success/25">
         <div className="text-center py-6">
-          <span className="text-5xl mb-4 block">✓</span>
+          <Glyph name="check" className="mx-auto mb-4 h-10 w-10" />
           <h2 className="text-xl font-semibold text-status-success-text mb-2">
             {t('satisfaction.thankYouTitle')}
           </h2>
@@ -137,7 +138,7 @@ export function SatisfactionRating({ currentRating, lastCheckInDate }: Satisfact
   }
 
   return (
-    <div className="card border-action/20 bg-ui-surface">
+    <div className="card">
       <div className="text-center mb-6">
         <h2 className="text-xl font-semibold text-ui-text mb-2">{t('satisfaction.title')}</h2>
         <p className="text-ui-muted">{t('satisfaction.subtitle')}</p>

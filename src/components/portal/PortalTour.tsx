@@ -12,7 +12,7 @@ import type { Translator } from '@/lib/i18n'
  */
 export function PortalTour({ t }: { t: Translator }) {
   return (
-    <section className="card mb-6 border-action" aria-labelledby="portal-tour-title">
+    <section className="card" aria-labelledby="portal-tour-title">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="portal-tour-title" className="font-semibold text-ui-text">

@@ -186,7 +186,8 @@ export const fr: Dictionary = {
   'help.channel.notice.label': 'Panneau d’affichage de votre immeuble',
   'help.channel.notice.value': 'Toutes les coordonnées',
   'help.channel.notice.sublabel': 'Toujours affichées dans votre immeuble',
-  'help.emergency.police': 'Police / ambulance',
+  'help.emergency.policeOnly': 'Police',
+  'help.emergency.ambulance': 'Ambulance',
   'help.emergency.orgLine': 'Numéro d’urgence «0»',
   'help.emergency.orgHours': 'En dehors des heures de bureau',
   'rules.toHelp': 'Contacts et numéros d’urgence',
@@ -870,6 +871,7 @@ export const fr: Dictionary = {
   'events.createdBy': 'Par',
 
   'dashboard.welcome': 'Bon retour',
+  'home.livesWithYou': 'Vit avec vous',
   'dashboard.subtitle': 'Ici, vous voyez comment ça se passe dans votre logement.',
   'dashboard.allAreas': 'Tous les domaines',
   'dashboard.housing': 'Logement',

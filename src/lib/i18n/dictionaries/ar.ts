@@ -177,7 +177,8 @@ export const ar: Dictionary = {
   'help.channel.notice.label': 'لوحة الإعلانات في مبناك',
   'help.channel.notice.value': 'جميع بيانات الاتصال',
   'help.channel.notice.sublabel': 'متوفرة دائمًا على لوحة الإعلانات في مبناك',
-  'help.emergency.police': 'الشرطة / الإسعاف',
+  'help.emergency.policeOnly': 'الشرطة',
+  'help.emergency.ambulance': 'الإسعاف',
   'help.emergency.orgLine': 'رقم الطوارئ لدى «0»',
   'help.emergency.orgHours': 'خارج ساعات العمل',
   'rules.toHelp': 'جهات الاتصال وأرقام الطوارئ',
@@ -835,6 +836,7 @@ export const ar: Dictionary = {
   'events.createdBy': 'من',
 
   'dashboard.welcome': 'مرحباً بعودتك',
+  'home.livesWithYou': 'يسكن معك',
   'dashboard.subtitle': 'هنا ترى كيف تسير الأمور في سكنك.',
   'dashboard.allAreas': 'جميع الأقسام',
   'dashboard.housing': 'السكن',

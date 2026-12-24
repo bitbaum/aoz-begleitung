@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 // `incident` is aliased: the row-mapping callbacks below use the same name.
 import { db, incident as incidentTable } from '@/lib/db'
@@ -350,7 +351,7 @@ interface IncidentRowData {
 }
 
 function IncidentRow({ incident }: { incident: IncidentRowData }) {
-  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || '💬'
+  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || 'message'
   const isOverdue =
     incident.nextFollowUpDate &&
     new Date(incident.nextFollowUpDate) < new Date() &&
@@ -370,7 +371,7 @@ function IncidentRow({ incident }: { incident: IncidentRowData }) {
             role="img"
             aria-label={INCIDENT_CATEGORY_LABELS[incident.category] || 'Vorfall'}
           >
-            {categoryIcon}
+            <Glyph name={categoryIcon} className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

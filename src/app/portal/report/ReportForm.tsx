@@ -1,12 +1,12 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useT, useLocale, useResidentError } from '@/lib/i18n/LocaleProvider'
 import { buildReportFormLabels } from '@/lib/i18n/report-form'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
-import { RESIDENT_REPORTS_ANCHOR } from '@/lib/reports/resident-reports'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
@@ -100,7 +100,7 @@ export function ReportForm({ roommates }: Props) {
       <div className="space-y-4">
         <div className="card border-status-success/25 bg-status-success/8">
           <div className="text-center py-6">
-            <span className="text-5xl mb-4 block">✓</span>
+            <Glyph name="check" className="mx-auto mb-4 h-10 w-10" />
             <h2 className="text-xl font-semibold text-status-success-text mb-2">
               {R.successTitle}
             </h2>
@@ -132,11 +132,53 @@ export function ReportForm({ roommates }: Props) {
 
   return (
     <div>
-      <div className="card mb-6">
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          aria-pressed={category === 'MAINTENANCE'}
+          onClick={() => {
+            setCategory('MAINTENANCE')
+            setActiveTemplate(null)
+            setDefaults({})
+            setFormKey((k) => k + 1)
+            setError(null)
+          }}
+          className={`card-hover flex flex-col items-start gap-3 text-start ${
+            category === 'MAINTENANCE' ? 'bg-action-soft ring-2 ring-action' : ''
+          }`}
+        >
+          <Glyph name="wrench" className="h-7 w-7 text-action" />
+          <div>
+            <h2 className="font-semibold text-ui-text">{R.categoryMaintenance}</h2>
+            <p className="text-sm text-ui-muted">{R.categoryMaintenanceDesc}</p>
+          </div>
+        </button>
+        <button
+          type="button"
+          aria-pressed={category === 'INTERPERSONAL'}
+          onClick={() => {
+            setCategory('INTERPERSONAL')
+            setActiveTemplate(null)
+            setDefaults({})
+            setFormKey((k) => k + 1)
+            setError(null)
+          }}
+          className={`card-hover flex flex-col items-start gap-3 text-start ${
+            category === 'INTERPERSONAL' ? 'bg-action-soft ring-2 ring-action' : ''
+          }`}
+        >
+          <Glyph name="message" className="h-7 w-7 text-action" />
+          <div>
+            <h2 className="font-semibold text-ui-text">{R.categoryConflict}</h2>
+            <p className="text-sm text-ui-muted">{R.categoryConflictDesc}</p>
+          </div>
+        </button>
+      </div>
+
+      <div className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h3 className="font-semibold text-ui-text">{R.quickTitle}</h3>
-            <p className="text-sm text-ui-muted">{R.quickSubtitle}</p>
+            <h2 className="font-semibold text-ui-text">{R.quickTitle}</h2>
           </div>
           {activeTemplate && (
             <button
@@ -167,72 +209,14 @@ export function ReportForm({ roommates }: Props) {
                   description: template.description,
                 })
               }
-              className={`btn-outline min-h-[44px] ${
-                activeTemplate === template.key
-                  ? 'bg-status-info/15 border-status-info/40 text-status-info-text'
-                  : ''
-              }`}
+              className={activeTemplate === template.key ? 'filter-chip-on' : 'filter-chip'}
+              aria-pressed={activeTemplate === template.key}
             >
-              {template.icon ? `${template.icon} ` : ''}
+              <Glyph name={template.icon} className="h-4 w-4" />
               {template.label}
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="mb-6 p-3 tile">
-        <h3 className="text-sm font-semibold text-ui-text mb-1">{R.transparency.title}</h3>
-        <p className="text-xs text-ui-muted">
-          {R.transparency.before} <strong>{R.transparency.open}</strong> {R.transparency.middle}{' '}
-          <strong>{R.transparency.resolved}</strong> {R.transparency.after}
-        </p>
-        <Link
-          href={`/portal#${RESIDENT_REPORTS_ANCHOR}`}
-          className="inline-flex items-center min-h-[44px] text-xs text-action hover:underline"
-        >
-          {R.transparency.seeMine}
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-        <button
-          type="button"
-          onClick={() => {
-            setCategory('MAINTENANCE')
-            setActiveTemplate(null)
-            setDefaults({})
-            setFormKey((k) => k + 1)
-            setError(null)
-          }}
-          className={`card-hover flex items-center gap-4 text-start transition-all ${
-            category === 'MAINTENANCE' ? 'ring-2 ring-action' : ''
-          }`}
-        >
-          <span className="text-4xl">🔧</span>
-          <div>
-            <h3 className="font-semibold text-ui-text">{R.categoryMaintenance}</h3>
-            <p className="text-sm text-ui-muted">{R.categoryMaintenanceDesc}</p>
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setCategory('INTERPERSONAL')
-            setActiveTemplate(null)
-            setDefaults({})
-            setFormKey((k) => k + 1)
-            setError(null)
-          }}
-          className={`card-hover flex items-center gap-4 text-start transition-all ${
-            category === 'INTERPERSONAL' ? 'ring-2 ring-action' : ''
-          }`}
-        >
-          <span className="text-4xl">💬</span>
-          <div>
-            <h3 className="font-semibold text-ui-text">{R.categoryConflict}</h3>
-            <p className="text-sm text-ui-muted">{R.categoryConflictDesc}</p>
-          </div>
-        </button>
       </div>
 
       {category && (
@@ -351,14 +335,9 @@ export function ReportForm({ roommates }: Props) {
                       }
                       className="sr-only peer"
                     />
-                    <div className="py-3 px-2 text-center rounded-lg border-2 border-ui-border peer-checked:border-action peer-checked:bg-status-info/8 transition-colors min-h-[70px] flex flex-col items-center justify-center">
-                      {'icon' in sev && <span className="text-xl block mb-1">{sev.icon}</span>}
-                      <span
-                        className={`block ${'desc' in sev ? 'text-sm font-medium' : 'text-xs'}`}
-                      >
-                        {sev.label}
-                      </span>
-                      {'desc' in sev && <span className="text-xs text-ui-muted">{sev.desc}</span>}
+                    <div className="py-3 px-2 text-center rounded-lg bg-ui-subtle text-ui-text peer-checked:bg-action peer-checked:text-on-action peer-focus-visible:ring-2 peer-focus-visible:ring-action transition-colors min-h-[56px] flex flex-col items-center justify-center">
+                      <span className="block text-sm font-medium">{sev.label}</span>
+                      {'desc' in sev && <span className="text-xs opacity-80">{sev.desc}</span>}
                     </div>
                   </label>
                 ))}
@@ -392,6 +371,19 @@ export function ReportForm({ roommates }: Props) {
           </form>
         </div>
       )}
+      <div className="mt-6">
+        <h2 className="mb-1 text-sm font-semibold text-ui-text">{R.transparency.title}</h2>
+        <p className="text-sm text-ui-muted">
+          {R.transparency.before} <strong>{R.transparency.open}</strong> {R.transparency.middle}{' '}
+          <strong>{R.transparency.resolved}</strong> {R.transparency.after}
+        </p>
+        <Link
+          href="/portal/reports"
+          className="inline-flex items-center min-h-[44px] text-sm text-action hover:underline"
+        >
+          {R.transparency.seeMine}
+        </Link>
+      </div>
     </div>
   )
 }

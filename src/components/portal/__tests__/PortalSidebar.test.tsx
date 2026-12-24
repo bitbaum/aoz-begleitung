@@ -4,7 +4,6 @@ import type { MessageKey } from '@/lib/i18n/dictionaries/de'
 import { render, screen } from '@testing-library/react'
 import { PortalSidebar } from '../PortalSidebar'
 import { PORTAL_SIDEBAR_GROUPS, portalSidebarItems } from '@/lib/config/navigation'
-import { PORTAL_LABELS } from '@/lib/constants/labels'
 
 let mockPathname = '/portal'
 

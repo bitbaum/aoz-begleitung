@@ -179,7 +179,8 @@ export const en: Dictionary = {
   'help.channel.notice.label': 'Notice board in your building',
   'help.channel.notice.value': 'All contact details',
   'help.channel.notice.sublabel': 'Always on the notice board in your building',
-  'help.emergency.police': 'Police / ambulance',
+  'help.emergency.policeOnly': 'Police',
+  'help.emergency.ambulance': 'Ambulance',
   'help.emergency.orgLine': '«0» emergency number',
   'help.emergency.orgHours': 'Outside office hours',
   'rules.toHelp': 'Contacts and emergency numbers',
@@ -940,6 +941,7 @@ export const en: Dictionary = {
   'events.createdBy': 'By',
 
   'dashboard.welcome': 'Welcome back',
+  'home.livesWithYou': 'Lives with you',
   'dashboard.subtitle': 'Here you can see how things are going in your accommodation.',
   'dashboard.allAreas': 'All areas',
   'dashboard.housing': 'Accommodation',

@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import type { Resident } from '@/lib/db'
 import type { ApartmentConflict } from '@/lib/compatibility/types'
@@ -126,7 +127,7 @@ export function MatchCard({ match, resident, rank }: Props) {
           </div>
           {match.unitMetrics.riskLevel === 'HIGH' || match.unitMetrics.riskLevel === 'CRITICAL' ? (
             <p className="text-xs text-status-warning-text mt-1">
-              ⚠️ {match.unitMetrics.recentConflicts} Konflikte letzte 30 Tage
+              <Glyph name="alert" /> {match.unitMetrics.recentConflicts} Konflikte letzte 30 Tage
             </p>
           ) : null}
         </div>
@@ -147,8 +148,8 @@ export function MatchCard({ match, resident, rank }: Props) {
             <>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-action">
-                  📊 {MATCHING_LABELS.historicalData} ({realSuccessData.totalPlacements}{' '}
-                  {MATCHING_LABELS.placements}):
+                  <Glyph name="chart" /> {MATCHING_LABELS.historicalData} (
+                  {realSuccessData.totalPlacements} {MATCHING_LABELS.placements}):
                 </span>
                 <span
                   className={`text-xs font-bold ${getScoreColorClass(realSuccessData.successRate)}`}
@@ -165,8 +166,9 @@ export function MatchCard({ match, resident, rank }: Props) {
             </>
           ) : (
             <div className="text-xs text-action/80">
-              📊 {MATCHING_LABELS.noHistoricalData} ({match.apartmentFit.fitScore}%{' '}
-              {MATCHING_LABELS.plusMinusTen}) {MATCHING_LABELS.available}.
+              <Glyph name="chart" /> {MATCHING_LABELS.noHistoricalData} (
+              {match.apartmentFit.fitScore}% {MATCHING_LABELS.plusMinusTen}){' '}
+              {MATCHING_LABELS.available}.
             </div>
           )}
         </div>
@@ -176,12 +178,12 @@ export function MatchCard({ match, resident, rank }: Props) {
         <div className="mb-3 space-y-1">
           {occupancy === 0 && (
             <p className="text-xs text-status-success-text">
-              ✓ {MATCHING_LABELS.noRoommatesNoConflicts}
+              <Glyph name="check" /> {MATCHING_LABELS.noRoommatesNoConflicts}
             </p>
           )}
           {sharedLanguages.length > 0 && (
             <p className="text-xs text-status-success-text">
-              ✓ {MATCHING_LABELS.sharedLanguageWith}{' '}
+              <Glyph name="check" /> {MATCHING_LABELS.sharedLanguageWith}{' '}
               {
                 match.unit.placements.filter((p) =>
                   (resident.languages || []).some((l: string) =>
@@ -194,7 +196,7 @@ export function MatchCard({ match, resident, rank }: Props) {
           )}
           {allStrengths.slice(0, DISPLAY_LIMITS.matchStrengths).map((strength, i) => (
             <p key={i} className="text-xs text-status-success-text">
-              ✓ {strength}
+              <Glyph name="check" /> {strength}
             </p>
           ))}
         </div>
@@ -241,7 +243,7 @@ export function MatchCard({ match, resident, rank }: Props) {
                       concernCount > 0 ? 'text-status-warning-text' : 'text-status-success-text'
                     }
                   >
-                    {hasSharedLang ? '✓ Sprache' : '✗ Sprache'}
+                    {hasSharedLang ? 'Gemeinsame Sprache' : 'Keine gemeinsame Sprache'}
                     {concernCount > 0 && ` · ${concernCount} ${MATCHING_LABELS.concerns}`}
                   </span>
                 </div>
@@ -262,7 +264,7 @@ export function MatchCard({ match, resident, rank }: Props) {
                   : 'text-status-warning-text'
               }`}
             >
-              ⚠️ {concern}
+              <Glyph name="alert" /> {concern}
             </p>
           ))}
         </div>
@@ -272,7 +274,7 @@ export function MatchCard({ match, resident, rank }: Props) {
         <div className="mb-3">
           {allConcerns.slice(0, DISPLAY_LIMITS.matchConcerns).map((concern, i) => (
             <p key={i} className="text-xs text-status-warning-text">
-              ⚠️ {concern}
+              <Glyph name="alert" /> {concern}
             </p>
           ))}
           {allConcerns.length > DISPLAY_LIMITS.matchConcerns && (

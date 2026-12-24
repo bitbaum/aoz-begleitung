@@ -372,7 +372,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   conflictCardOccupied: 'belegt',
   conflictCardConflictCount: (count: number) => `${count} Konflikte`,
   conflictCardLast7Days: 'Letzte 7 Tage',
-  conflictCardNoneNew: '✓ Keine neuen',
+  conflictCardNoneNew: 'Keine neuen',
   conflictCardNewCount: (count: number) => `${count} neue`,
   conflictCardAllClear: 'Keine aktiven Konflikte',
   conflictCardViewAll: 'Alle Vorfälle →',

@@ -22,9 +22,7 @@ export default async function NewHousingPage() {
         >
           {HOUSING_NEW_LABELS.backLink}
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">
-          {HOUSING_NEW_LABELS.title}
-        </h1>
+        <h1 className="page-title">{HOUSING_NEW_LABELS.title}</h1>
         <p className="text-ui-muted">{HOUSING_NEW_LABELS.subtitle}</p>
       </div>
 

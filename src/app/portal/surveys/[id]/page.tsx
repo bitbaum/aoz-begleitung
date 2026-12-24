@@ -74,7 +74,7 @@ export default async function PortalSurveyPage({ params }: Props) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text" lang={texts.title.lang}>
+        <h1 className="page-title" lang={texts.title.lang}>
           {texts.title.text}
         </h1>
         {texts.intro && (

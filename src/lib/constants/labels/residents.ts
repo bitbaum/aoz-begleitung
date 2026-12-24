@@ -201,7 +201,7 @@ export const CLIENT_BOARD_LABELS = {
    * `(30T)` is the window the count covers, kept because the number is
    * meaningless without it.
    */
-  incidentCount: (n: number) => (n === 1 ? '1 Vorfall (30T)' : `${n} Vorfälle (30T)`),
+  incidentCount: (n: number) => (n === 1 ? '1 Vorfall' : `${n} Vorfälle`),
 } as const
 
 /**

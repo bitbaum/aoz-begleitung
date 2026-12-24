@@ -11,7 +11,7 @@ import { getRequestTranslator } from '@/lib/i18n/request'
 import { buildProfileLabels } from '@/lib/i18n/portal-surfaces'
 import { careerTranslator } from '@/lib/i18n/career-labels'
 import { getCareTeam, listUpcomingResidentAppointments } from '@/lib/actions/care'
-import { CareTeamCard } from '@/components/residents/CareTeamCard'
+import { PortalTeamSheet } from '@/components/portal/PortalTeamSheet'
 import { PortalAppointmentsCard } from '@/components/portal/PortalAppointmentsCard'
 import { SuccessToast } from '@/components/ui/SuccessToast'
 
@@ -57,7 +57,7 @@ export default async function PortalProfilePage() {
         ]}
       />
       <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{t('nav.profile')}</h1>
+        <h1 className="page-title">{t('nav.profile')}</h1>
         <p className="text-ui-muted mt-1">{L.subtitle}</p>
       </div>
 
@@ -91,18 +91,7 @@ export default async function PortalProfilePage() {
       </Link>
 
       <div className="mb-6">
-        <CareTeamCard
-          seats={careSeats}
-          title={t('care.title')}
-          subtitle={t('care.subtitle')}
-          empty={t('care.empty')}
-          roleLabels={{
-            HOUSING: t('care.housing'),
-            SOCIAL: t('care.social'),
-            JOB: t('care.job'),
-            VOLUNTEERING: t('care.volunteering'),
-          }}
-        />
+        <PortalTeamSheet seats={careSeats} t={t} />
       </div>
 
       <div className="mb-6">

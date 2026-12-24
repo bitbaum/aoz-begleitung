@@ -32,7 +32,7 @@ export default async function PortalRulesPage() {
   if (!placement) {
     return (
       <div>
-        <h1 className="mb-2 text-xl font-bold text-ui-text sm:text-2xl">{t('rules.title')}</h1>
+        <h1 className="page-title">{t('rules.title')}</h1>
         <p className="text-ui-muted">{t('rules.noPlacement')}</p>
       </div>
     )
@@ -47,14 +47,14 @@ export default async function PortalRulesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-xl font-bold text-ui-text sm:text-2xl">{t('rules.title')}</h1>
+        <h1 className="page-title">{t('rules.title')}</h1>
         <p className="mt-2 text-sm leading-6 text-ui-muted">{t('rules.subtitle')}</p>
         {BRAND.features.householdVotes && (
           <Link
             href="/portal/decisions"
             className="mt-2 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
           >
-            {t('rules.toDecisions')} →
+            {t('rules.toDecisions')}
           </Link>
         )}
       </header>
@@ -93,7 +93,7 @@ export default async function PortalRulesPage() {
           href="/portal/help"
           className="mt-4 inline-flex min-h-[44px] items-center text-sm text-action hover:underline"
         >
-          {t('rules.toHelp')} →
+          {t('rules.toHelp')}
         </Link>
       </section>
     </div>

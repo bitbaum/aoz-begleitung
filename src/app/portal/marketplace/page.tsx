@@ -270,22 +270,30 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
 
         <div className="mt-3 flex flex-wrap gap-2">
           {post.status === 'OPEN' && !isPoster ? (
-            <form action={submitClaimPost} className="flex w-full flex-col gap-2 sm:flex-row">
-              <input type="hidden" name="id" value={post.id} />
-              <label className="sr-only" htmlFor={`claim-contact-${post.id}`}>
-                {t('marketplace.claimContactField')}
-              </label>
-              <input
-                id={`claim-contact-${post.id}`}
-                name="claimContactNote"
-                maxLength={MARKETPLACE_TEXT_LIMITS.contactNote}
-                placeholder={t('marketplace.claimContactField')}
-                className="input min-h-[44px] flex-1"
-              />
-              <button type="submit" className="btn-primary min-h-[44px] px-4">
+            <details className="w-full">
+              <summary className="btn-soft w-full cursor-pointer list-none sm:w-auto [&::-webkit-details-marker]:hidden">
                 {t(MARKETPLACE_KINDS[post.kind].claimLabelKey)}
-              </button>
-            </form>
+              </summary>
+              <form
+                action={submitClaimPost}
+                className="mt-3 flex w-full flex-col gap-2 sm:flex-row"
+              >
+                <input type="hidden" name="id" value={post.id} />
+                <label className="sr-only" htmlFor={`claim-contact-${post.id}`}>
+                  {t('marketplace.claimContactField')}
+                </label>
+                <input
+                  id={`claim-contact-${post.id}`}
+                  name="claimContactNote"
+                  maxLength={MARKETPLACE_TEXT_LIMITS.contactNote}
+                  placeholder={t('marketplace.claimContactField')}
+                  className="input min-h-[44px] flex-1"
+                />
+                <button type="submit" className="btn-primary min-h-[44px] px-4">
+                  {t('messages.send')}
+                </button>
+              </form>
+            </details>
           ) : null}
 
           {post.status === 'OPEN' && isPoster ? (

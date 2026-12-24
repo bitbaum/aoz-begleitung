@@ -10,7 +10,7 @@ export function MitmachenPage({ locale }: { locale: PublicLocaleId }) {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-semibold text-ui-text">{copy.title}</h1>
+        <h1 className="page-title">{copy.title}</h1>
         <p className="text-ui-muted">{copy.intro}</p>
       </header>
       <section className="space-y-2">

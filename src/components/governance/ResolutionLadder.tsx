@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ResolutionStage } from '@/lib/db'
@@ -85,7 +86,7 @@ export function ResolutionLadder({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium text-ui-text">
-                  {isDone && <span aria-hidden="true">✓ </span>}
+                  {isDone && <Glyph name="check" />}
                   {def.label}
                   {isCurrent && (
                     <span className={`ml-2 badge ${RESOLUTION_STAGE_COLORS[def.stage]}`}>

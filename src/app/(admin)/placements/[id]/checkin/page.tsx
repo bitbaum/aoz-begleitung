@@ -70,9 +70,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
         >
           {CHECKIN_FORM_LABELS.backLink(residentName(placement.resident))}
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">
-          {CHECKIN_FORM_LABELS.title}
-        </h1>
+        <h1 className="page-title">{CHECKIN_FORM_LABELS.title}</h1>
         <p className="text-ui-muted">
           {residentName(placement.resident)} in {placement.housingUnit.code}
           {placement.spot && ` (${placement.spot.label || placement.spot.code})`}

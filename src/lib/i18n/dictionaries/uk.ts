@@ -184,7 +184,8 @@ export const uk: Dictionary = {
   'help.channel.notice.label': 'Дошка оголошень у вашому будинку',
   'help.channel.notice.value': 'Усі контактні дані',
   'help.channel.notice.sublabel': 'Завжди на дошці оголошень у вашому будинку',
-  'help.emergency.police': 'Поліція / швидка допомога',
+  'help.emergency.policeOnly': 'Поліція',
+  'help.emergency.ambulance': 'Швидка допомога',
   'help.emergency.orgLine': 'Екстрений номер «0»',
   'help.emergency.orgHours': 'Поза робочими годинами',
   'rules.toHelp': 'Контакти та екстрені номери',
@@ -856,6 +857,7 @@ export const uk: Dictionary = {
   'events.createdBy': 'Від',
 
   'dashboard.welcome': 'З поверненням',
+  'home.livesWithYou': 'Живе з вами',
   'dashboard.subtitle': 'Тут Ви бачите, як справи у Вашому житлі.',
   'dashboard.allAreas': 'Усі розділи',
   'dashboard.housing': 'Житло',

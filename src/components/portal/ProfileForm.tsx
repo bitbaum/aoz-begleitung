@@ -85,7 +85,7 @@ export function ProfileForm({
               key={option}
               className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                 visibility === option
-                  ? 'border-action bg-ui-subtle'
+                  ? 'border-action bg-action-soft'
                   : 'border-ui-border hover:border-ui-border-strong'
               }`}
             >

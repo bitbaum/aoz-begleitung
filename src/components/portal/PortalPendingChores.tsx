@@ -25,7 +25,7 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
   const dashboard = buildDashboardReportLabels(t)
 
   return (
-    <div className="card mb-6">
+    <div className="card">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-ui-text">{pending.title}</h2>
         <Link
@@ -51,7 +51,7 @@ export function PortalPendingChores({ chores }: PortalPendingChoresProps) {
               }`}
             >
               <span className="text-xl" aria-hidden="true">
-                {task.turn ? '🧹' : '⚠️'}
+                {task.turn ? 'brush' : 'alert'}
               </span>
               <div>
                 <p className="font-medium text-ui-text text-sm">{task.title}</p>

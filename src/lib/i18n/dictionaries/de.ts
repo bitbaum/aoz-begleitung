@@ -204,7 +204,8 @@ export const de = {
   'help.channel.notice.label': 'Aushang in der Wohnliegenschaft',
   'help.channel.notice.value': 'Alle Kontaktdaten',
   'help.channel.notice.sublabel': 'Jederzeit am Aushang in Ihrem Haus zu finden',
-  'help.emergency.police': 'Polizei / Rettung',
+  'help.emergency.policeOnly': 'Polizei',
+  'help.emergency.ambulance': 'Ambulanz',
   'help.emergency.orgLine': '«0» Notfall-Nummer',
   'help.emergency.orgHours': 'Ausserhalb der Bürozeiten',
   'rules.toHelp': 'Kontakte und Notfall-Nummern',
@@ -1065,6 +1066,7 @@ export const de = {
 
   // Portal dashboard
   'dashboard.welcome': 'Willkommen zurück',
+  'home.livesWithYou': 'Wohnt mit Ihnen',
   'dashboard.subtitle': 'Hier sehen Sie, wie es in Ihrer Unterkunft läuft.',
   'dashboard.allAreas': 'Alle Bereiche',
   'dashboard.housing': 'Unterkunft',

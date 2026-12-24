@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { resolveIncident, updateMediationTime } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
@@ -43,7 +44,7 @@ export function IncidentSidebar({ incident }: Props) {
           href={`/housing/${incident.housingUnitId}`}
           className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
         >
-          <span className="text-xl">🏠</span>
+          <Glyph name="home" className="h-5 w-5" />
           <div>
             <p className="font-medium text-ui-text">{incident.housingUnit.code}</p>
             <p className="text-sm text-ui-muted">{incident.housingUnit.address}</p>
@@ -62,7 +63,7 @@ export function IncidentSidebar({ incident }: Props) {
               href={`/residents/${incident.reportedById}`}
               className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
             >
-              <span className="text-lg">📢</span>
+              <Glyph name="megaphone" className="h-5 w-5" />
               <div>
                 <p className="text-sm text-ui-muted">{INCIDENT_SIDEBAR_LABELS.reportedBy}</p>
                 <p className="font-medium text-ui-text">{residentName(incident.reportedBy)}</p>
@@ -75,7 +76,7 @@ export function IncidentSidebar({ incident }: Props) {
               href={`/residents/${incident.subjectId}`}
               className="flex items-center gap-3 p-3 bg-status-warning/10 rounded-lg hover:bg-status-warning/15"
             >
-              <span className="text-lg">👤</span>
+              <Glyph name="person" className="h-5 w-5" />
               <div>
                 <p className="text-sm text-ui-muted">{INCIDENT_SIDEBAR_LABELS.subject}</p>
                 <p className="font-medium text-status-warning-text">

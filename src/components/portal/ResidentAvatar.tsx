@@ -26,7 +26,7 @@ export function ResidentAvatar({ resident, photoVersion, size = 'md' }: Resident
     )
   }
   return (
-    <div className={`${SIZE_CLASS[size]} bg-action`} aria-hidden="true">
+    <div className={SIZE_CLASS[size]} aria-hidden="true">
       {residentInitials(resident)}
     </div>
   )

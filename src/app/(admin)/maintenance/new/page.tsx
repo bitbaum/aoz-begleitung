@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, housingUnit, placementSpot, resident } from '@/lib/db'
 import { and, ne, inArray, asc } from 'drizzle-orm'
@@ -58,7 +59,7 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
         <PageHeader
           title={MAINTENANCE_PAGE_LABELS.newTitle}
           backHref="/maintenance"
-          backLabel={MAINTENANCE_PAGE_LABELS.backToList.replace(/^← /, '')}
+          backLabel={MAINTENANCE_PAGE_LABELS.backToList}
         />
       </div>
 
@@ -131,7 +132,7 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
                   <option value="">{UI_LABELS.selectPlaceholder}</option>
                   {Object.entries(MAINTENANCE_CATEGORY_LABELS).map(([key, label]) => (
                     <option key={key} value={key}>
-                      {MAINTENANCE_CATEGORY_ICONS[key]} {label}
+                      {label}
                     </option>
                   ))}
                 </select>

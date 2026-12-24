@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { IncidentFollowUp } from '@/lib/db'
 import { formatRelativeDate, formatDate } from '@/lib/utils'
 import { INCIDENT_DETAIL_LABELS } from '@/lib/constants'
@@ -44,10 +45,14 @@ export function FollowUpTimeline({ followUps }: Props) {
                 )}
 
                 <div className="flex items-center gap-4 mt-2 text-xs text-ui-muted">
-                  {followUp.staffName && <span>👤 {followUp.staffName}</span>}
+                  {followUp.staffName && (
+                    <span>
+                      <Glyph name="person" /> {followUp.staffName}
+                    </span>
+                  )}
                   {followUp.scheduledNextDate && (
                     <span>
-                      📅 {INCIDENT_DETAIL_LABELS.nextScheduledPrefix}{' '}
+                      <Glyph name="calendar" /> {INCIDENT_DETAIL_LABELS.nextScheduledPrefix}{' '}
                       {formatDate(followUp.scheduledNextDate)}
                     </span>
                   )}

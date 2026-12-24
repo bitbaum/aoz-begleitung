@@ -41,7 +41,7 @@ export default async function EditHousingPage({ params }: Props) {
           title={HOUSING_EDIT_LABELS.title(unit.code)}
           description={HOUSING_EDIT_LABELS.subtitle}
           backHref={`/housing/${id}`}
-          backLabel={HOUSING_EDIT_LABELS.backLink.replace(/^← /, '')}
+          backLabel={HOUSING_EDIT_LABELS.backLink}
         />
       </div>
 

@@ -34,9 +34,7 @@ export default async function NewResidentPage() {
         >
           {RESIDENT_NEW_LABELS.backLink}
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">
-          {RESIDENT_NEW_LABELS.title}
-        </h1>
+        <h1 className="page-title">{RESIDENT_NEW_LABELS.title}</h1>
         <p className="text-ui-muted">{RESIDENT_NEW_LABELS.step1Subtitle}</p>
       </div>
 

@@ -2,6 +2,7 @@
  * Maintenance request labels: categories, priorities, statuses
  */
 
+import type { GlyphName } from '@/lib/config/glyphs'
 export const MAINTENANCE_CATEGORY_LABELS: Record<string, string> = {
   PLUMBING: 'Sanitär',
   ELECTRICAL: 'Elektrik',
@@ -15,17 +16,17 @@ export const MAINTENANCE_CATEGORY_LABELS: Record<string, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const MAINTENANCE_CATEGORY_ICONS: Record<string, string> = {
-  PLUMBING: '🚰',
-  ELECTRICAL: '⚡',
-  HEATING_COOLING: '🌡️',
-  APPLIANCE: '🔌',
-  STRUCTURAL: '🏗️',
-  PEST_CONTROL: '🐛',
-  SECURITY: '🔐',
-  CLEANING: '🧹',
-  EXTERIOR: '🌳',
-  OTHER: '🔧',
+export const MAINTENANCE_CATEGORY_ICONS: Record<string, GlyphName> = {
+  PLUMBING: 'droplets',
+  ELECTRICAL: 'zap',
+  HEATING_COOLING: 'thermometer',
+  APPLIANCE: 'plug',
+  STRUCTURAL: 'construction',
+  PEST_CONTROL: 'bug',
+  SECURITY: 'lock',
+  CLEANING: 'brush',
+  EXTERIOR: 'trees',
+  OTHER: 'wrench',
 }
 
 export const MAINTENANCE_PRIORITY_LABELS: Record<string, string> = {
@@ -76,7 +77,7 @@ export const MAINTENANCE_PAGE_LABELS = {
   startBtn: 'Starten',
   completeBtn: 'Abschliessen',
 
-  backToList: '← Zurück zur Liste',
+  backToList: 'Zurück zur Liste',
   descriptionTitle: 'Beschreibung',
   updateStatusTitle: 'Status aktualisieren',
   fieldNewStatus: 'Neuer Status',

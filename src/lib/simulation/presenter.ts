@@ -48,9 +48,9 @@ function mayOpen(persona: DemoPersona, href: string): boolean {
     scope: persona.scope ?? 'OWN_DOMAIN',
     isSystemAdmin: Boolean(persona.isSystemAdmin),
   })
-  return groups
-    .flatMap((group) => ('items' in group ? group.items : [group]))
-    .some((entry) => entry.href === href)
+  return groups.some((group) =>
+    'items' in group ? group.items.some((item) => item.href === href) : group.href === href,
+  )
 }
 
 /** Where `persona` should arrive, coming from `from`. Always a path we wrote. */

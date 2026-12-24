@@ -11,6 +11,7 @@
 
 import { BRAND } from '@/lib/config/brand'
 import { ORG_CONTACT, ORG_CONTACT_CHANNELS, type ContactChannel } from '@/lib/config/organization'
+import type { GlyphName } from '@/lib/config/glyphs'
 import type { MessageKey } from './dictionaries/de'
 import type { Translator } from './index'
 
@@ -41,10 +42,12 @@ const CHANNEL_KEYS: Record<
 
 export interface TranslatedChannel {
   id: ContactChannel['id']
-  icon: string
+  icon: GlyphName
   label: string
   value: string
   sublabel?: string
+  /** `tel:` or `mailto:` when the value can be tapped. */
+  href?: string
 }
 
 /** The help page's contact list, same order and same numbers as the config. */
@@ -56,6 +59,7 @@ export function contactChannels(t: Translator): TranslatedChannel[] {
       icon: channel.icon,
       label: t(keys.label),
       value: keys.value ? t(keys.value) : channel.value,
+      href: channel.href,
       sublabel:
         channel.id === 'repair'
           ? officeHoursText(t)
@@ -66,13 +70,31 @@ export function contactChannels(t: Translator): TranslatedChannel[] {
   })
 }
 
-export function emergencyContact(t: Translator) {
+/** «044 415 63 30» → `tel:0444156330`. */
+export const telHref = (number: string) => `tel:${number.replace(/[^+\d]/g, '')}`
+
+export interface EmergencyNumber {
+  href: string
+  icon: GlyphName
+  label: string
+  number: string
+  note?: string
+}
+
+/** Who to call in danger: one row per number, police before the house line. */
+export function emergencyContact(t: Translator): { numbers: EmergencyNumber[] } {
+  const { police, ambulance, orgNumber } = ORG_CONTACT.emergency
   return {
-    police: t('help.emergency.police'),
-    policeNumber: ORG_CONTACT.emergency.policeNumber,
-    orgLabel: t('help.emergency.orgLine').replace('«0»', BRAND.orgName),
-    orgNumber: ORG_CONTACT.emergency.orgNumber,
-    orgHours: t('help.emergency.orgHours'),
+    numbers: [
+      { number: police, label: t('help.emergency.policeOnly'), icon: 'siren' as const },
+      { number: ambulance, label: t('help.emergency.ambulance'), icon: 'heart' as const },
+      {
+        number: orgNumber,
+        label: t('help.emergency.orgLine').replace('«0»', BRAND.orgName),
+        note: t('help.emergency.orgHours'),
+        icon: 'home' as const,
+      },
+    ].map((entry) => ({ ...entry, href: telHref(entry.number) })),
   }
 }
 

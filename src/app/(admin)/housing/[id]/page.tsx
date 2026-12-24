@@ -263,7 +263,7 @@ export default async function HousingDetailPage({ params }: Props) {
             <span className="text-ui-muted">/</span>
             <span className="text-ui-text">{unit.code}</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text mt-2">{unit.address}</h1>
+          <h1 className="page-title">{unit.address}</h1>
           {/* The name the residents chose for their own home. Staff saw only
               the code, so the two groups who talk about this flat daily had no
               shared word for it. @see lib/utils/unit-name.ts */}

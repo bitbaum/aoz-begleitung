@@ -684,9 +684,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     <div className="space-y-6 lg:space-y-8">
       <header>
         <p className="text-sm text-ui-muted">{todayLabel}</p>
-        <h1 className="text-[1.625rem] font-semibold leading-tight text-ui-text sm:text-3xl">
-          {greeting}!
-        </h1>
+        <h1 className="page-title">{greeting}!</h1>
         <p className="mt-0.5 text-ui-muted">{summary}</p>
       </header>
 

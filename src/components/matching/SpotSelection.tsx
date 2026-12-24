@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident, Placement, PlacementSpot } from '@/lib/db'
 import type { ApartmentConflict } from '@/lib/compatibility/types'
 import type { MatchResult } from '@/lib/matching/types'
@@ -51,7 +52,7 @@ export function SpotSelection({ spots, resident, match }: Props) {
 
       {eligibleSpots.length === 0 && (
         <p className="text-xs text-status-warning-text mb-2" role="alert">
-          <span aria-hidden="true">⚠️</span> {MATCHING_LABELS.noSuitableSpots}
+          <Glyph name="alert" /> {MATCHING_LABELS.noSuitableSpots}
           {!resident.hasMedicalDocumentation && ` ${MATCHING_LABELS.medDocsMissing}`}
         </p>
       )}
@@ -72,7 +73,10 @@ export function SpotSelection({ spots, resident, match }: Props) {
             <input type="hidden" name="hasBlockingConflicts" value={String(hasBlockingConflicts)} />
             <div className="flex-1 flex items-center gap-2 p-2 border border-score-excellent/20 rounded-lg bg-score-excellent/8">
               <span aria-hidden="true">
-                {SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]}
+                <Glyph
+                  name={SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]}
+                  className="h-5 w-5"
+                />
               </span>
               <div className="flex-1">
                 <p className="text-sm font-medium text-ui-text">{spotName}</p>
@@ -112,7 +116,10 @@ export function SpotSelection({ spots, resident, match }: Props) {
             {ineligibleSpots.map((spot) => (
               <div key={spot.id} className="flex items-center gap-2 opacity-50">
                 <span aria-hidden="true">
-                  {SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]}
+                  <Glyph
+                    name={SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]}
+                    className="h-5 w-5"
+                  />
                 </span>
                 <span>{spot.label || spot.code}</span>
                 <span className="text-status-warning-text">

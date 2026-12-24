@@ -41,7 +41,7 @@ export default async function EditResidentPage({ params }: Props) {
           title={RESIDENT_EDIT_LABELS.title(residentName(resident))}
           description={RESIDENT_EDIT_LABELS.subtitle}
           backHref={`/residents/${id}`}
-          backLabel={RESIDENT_EDIT_LABELS.backLink.replace(/^← /, '')}
+          backLabel={RESIDENT_EDIT_LABELS.backLink}
         />
       </div>
 

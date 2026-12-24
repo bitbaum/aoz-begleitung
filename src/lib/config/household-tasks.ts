@@ -9,6 +9,7 @@
 // TASK TYPE
 // =============================================================================
 
+import type { GlyphName } from '@/lib/config/glyphs'
 export const TASK_TYPE_LABELS: Record<string, string> = {
   ONE_TIME: 'Einmalig',
   RECURRING_SCHEDULED: 'Regelmässig',
@@ -34,13 +35,13 @@ export const TASK_CATEGORY_LABELS: Record<string, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const TASK_CATEGORY_ICONS: Record<string, string> = {
-  CLEANING: '🧹',
-  SHOPPING: '🛒',
-  MAINTENANCE: '🔧',
-  COOKING: '🍳',
-  TRASH: '♻️',
-  OTHER: '📋',
+export const TASK_CATEGORY_ICONS: Record<string, GlyphName> = {
+  CLEANING: 'brush',
+  SHOPPING: 'cart',
+  MAINTENANCE: 'wrench',
+  COOKING: 'utensils',
+  TRASH: 'recycle',
+  OTHER: 'clipboard',
 }
 
 // =============================================================================

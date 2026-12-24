@@ -210,7 +210,8 @@ export const tr: Dictionary = {
   'help.channel.notice.label': 'Binanızdaki duyuru panosu',
   'help.channel.notice.value': 'Tüm iletişim bilgileri',
   'help.channel.notice.sublabel': 'Her zaman binanızdaki duyuru panosunda',
-  'help.emergency.police': 'Polis / ambulans',
+  'help.emergency.policeOnly': 'Polis',
+  'help.emergency.ambulance': 'Ambulans',
   'help.emergency.orgLine': '«0» acil durum numarası',
   'help.emergency.orgHours': 'Çalışma saatleri dışında',
   'rules.toHelp': 'İletişim ve acil durum numaraları',
@@ -1049,6 +1050,7 @@ export const tr: Dictionary = {
 
   // Portal dashboard
   'dashboard.welcome': 'Tekrar hoş geldiniz',
+  'home.livesWithYou': 'Sizinle yaşıyor',
   'dashboard.subtitle': 'Burada konutunuzda neler olduğunu görürsünüz.',
   'dashboard.allAreas': 'Tüm bölümler',
   'dashboard.housing': 'Konut',

@@ -52,9 +52,7 @@ export function PageHeader({
           </Link>
         ) : null}
         {eyebrow ? <p className="eyebrow mb-1">{eyebrow}</p> : null}
-        <h1 className="text-[1.625rem] font-semibold leading-tight text-ui-text sm:text-3xl">
-          {title}
-        </h1>
+        <h1 className="page-title">{title}</h1>
         {description ? (
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ui-muted sm:text-base">
             {description}

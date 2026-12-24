@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { SPOT_TYPE_ICONS, SPOT_STATUS_LABELS } from '@/lib/config/placement-spots'
 import { HOUSING_SPOTS_LABELS, PLACEMENT_PANEL_LABELS } from '@/lib/constants/labels'
@@ -109,7 +110,7 @@ function RoomContainer({
       {/* Room header */}
       <div className="bg-ui-subtle px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-xl">{SPOT_TYPE_ICONS.ROOM}</span>
+          <Glyph name={SPOT_TYPE_ICONS.ROOM} className="h-5 w-5 text-action" />
           <div>
             <h4 className="font-medium text-ui-text">{room.label || room.code}</h4>
             <p className="text-sm text-ui-muted">
@@ -160,7 +161,7 @@ function SpotCard({
   const isOccupied = !!activePlacement
   const isAvailable = spot.status === 'AVAILABLE' && !isOccupied
 
-  const icon = SPOT_TYPE_ICONS[spot.type] || '📍'
+  const icon = SPOT_TYPE_ICONS[spot.type] || 'pin'
   const statusLabel = SPOT_STATUS_LABELS[spot.status]
 
   return (
@@ -174,7 +175,7 @@ function SpotCard({
       } ${compact ? 'py-2' : ''}`}
     >
       <div className="flex items-center gap-3">
-        <span className={compact ? 'text-lg' : 'text-xl'}>{icon}</span>
+        <Glyph name={icon} className="h-5 w-5 text-action" />
         <div>
           <div className="flex items-center gap-2">
             <span className={`font-medium ${compact ? 'text-sm' : ''} text-ui-text`}>

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { PortalNav } from '../PortalNav'
-import { PORTAL_LABELS } from '@/lib/constants/labels'
+import { BRAND } from '@/lib/config/brand'
 
 let mockPathname = '/portal'
 
@@ -55,10 +55,7 @@ describe('PortalNav', () => {
     // metadata drift apart in the first place. The name is the brand's
     // decision, so the test reads the same source the component does.
     renderNav()
-    expect(screen.getByRole('link', { name: PORTAL_LABELS.title })).toHaveAttribute(
-      'href',
-      '/portal',
-    )
+    expect(screen.getByRole('link', { name: BRAND.portalName })).toHaveAttribute('href', '/portal')
   })
 
   it('gives every header link a 44px hit area — the brand link was 24px high', () => {

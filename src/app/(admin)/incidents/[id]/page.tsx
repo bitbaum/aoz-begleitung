@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 // `incident` is aliased: the fetched row below is also named `incident`.
 import { db, incident as incidentTable, incidentFollowUp, conflictAgreement } from '@/lib/db'
@@ -160,12 +161,13 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
               role="img"
               aria-label={getLabel(INCIDENT_CATEGORY_LABELS, incident.category)}
             >
-              {INCIDENT_CATEGORY_ICONS[incident.category] || '💬'}
+              <Glyph
+                name={INCIDENT_CATEGORY_ICONS[incident.category] || 'message'}
+                className="h-5 w-5"
+              />
             </span>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-ui-text">
-                {getLabel(INCIDENT_TYPE_LABELS, incident.type)}
-              </h1>
+              <h1 className="page-title">{getLabel(INCIDENT_TYPE_LABELS, incident.type)}</h1>
               <p className="text-ui-muted">
                 {getLabel(INCIDENT_CATEGORY_LABELS, incident.category)} ·{' '}
                 {getLabel(INCIDENT_SEVERITY_LABELS, incident.severity)} ·{' '}
@@ -189,7 +191,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-2xl" role="img" aria-label={INCIDENT_DETAIL_LABELS.overdueAria}>
-                ⏰
+                <Glyph name="clock" />
               </span>
               <div>
                 <p className="font-semibold text-status-error-text">
@@ -219,7 +221,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
         <div className="mb-6 p-4 bg-status-info/8 border border-status-info/25 rounded-lg">
           <div className="flex items-center gap-3">
             <span className="text-2xl" role="img" aria-label={INCIDENT_DETAIL_LABELS.scheduledAria}>
-              📅
+              <Glyph name="calendar" />
             </span>
             <div>
               <p className="font-semibold text-status-info-text">

@@ -410,9 +410,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           <div className="flex items-center gap-4 mt-2">
             <div className="avatar-lg font-semibold">{residentInitials(resident)}</div>
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-ui-text">
-                {residentName(resident)}
-              </h1>
+              <h1 className="page-title">{residentName(resident)}</h1>
               <p className="text-ui-muted">
                 {getLabel(AGE_RANGE_LABELS, resident.ageRange)} ·{' '}
                 {getLabel(GENDER_LABELS, resident.gender)} ·{' '}

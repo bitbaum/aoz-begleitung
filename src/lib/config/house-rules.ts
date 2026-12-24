@@ -14,6 +14,7 @@
  * SSOT for rule *content* (staff edit it in the admin UI); this file stays the
  * SSOT for the *vocabulary* — categories, delegation semantics, labels.
  */
+import type { GlyphName } from '@/lib/config/glyphs'
 import { BRAND } from './brand'
 
 import type { RuleCategory, RuleDelegation, RuleScope, RuleStatus } from '@/lib/db'
@@ -85,18 +86,18 @@ export const RULE_CATEGORY_LABELS: Record<RuleCategory, string> = {
   OTHER: 'Sonstiges',
 }
 
-export const RULE_CATEGORY_ICONS: Record<RuleCategory, string> = {
-  SAFETY: '🛟',
-  RESPECT: '🤝',
-  NOISE: '🔇',
-  CLEANLINESS: '🧽',
-  KITCHEN: '🍳',
-  BATHROOM: '🚿',
-  GUESTS: '👥',
-  SHARED_SPACES: '🛋️',
-  COSTS: '💡',
-  COMMUNICATION: '💬',
-  OTHER: '📋',
+export const RULE_CATEGORY_ICONS: Record<RuleCategory, GlyphName> = {
+  SAFETY: 'lifebuoy',
+  RESPECT: 'handshake',
+  NOISE: 'quiet',
+  CLEANLINESS: 'sparkles',
+  KITCHEN: 'utensils',
+  BATHROOM: 'shower',
+  GUESTS: 'people',
+  SHARED_SPACES: 'sofa',
+  COSTS: 'bulb',
+  COMMUNICATION: 'message',
+  OTHER: 'clipboard',
 }
 
 /** Display order — safety and respect first, housekeeping after. */

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getPortalResident } from '@/lib/portal-auth'
@@ -33,15 +34,17 @@ export default async function ComplaintsPage() {
   const { t } = await getRequestTranslator()
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{t('complaints.title')}</h1>
-        <p className="text-ui-muted mt-2">{t('complaints.intro')}</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('complaints.title')}
+        description={t('complaints.intro')}
+        backHref="/portal"
+        backLabel={t('action.back')}
+      />
 
       {/* Said before the form, not after it: whether the people it may be about
           can read it is the fact that decides whether someone dares file. */}
-      <p className="alert-info">{t('complaints.whoReads')}</p>
+      <p className="tile p-4 text-sm text-ui-text">{t('complaints.whoReads')}</p>
 
       <ComplaintForm
         labels={{

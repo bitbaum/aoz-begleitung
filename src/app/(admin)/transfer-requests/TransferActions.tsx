@@ -49,7 +49,7 @@ export function TransferActions({ requestId, residentId }: TransferActionsProps)
             href={`/matching?resident=${residentId}`}
             className="inline-flex min-h-[44px] items-center text-sm font-medium text-action hover:underline"
           >
-            {L.approvedNextStep} →
+            {L.approvedNextStep}
           </Link>
         )}
       </div>

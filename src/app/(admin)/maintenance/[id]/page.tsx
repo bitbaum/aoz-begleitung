@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
@@ -73,7 +74,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
     notFound()
   }
 
-  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || '🔧'
+  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'
   const priorityClass = MAINTENANCE_PRIORITY_COLORS[request.priority] || ''
   const statusClass = MAINTENANCE_STATUS_COLORS[request.status] || 'badge'
   const isActive = !['COMPLETED', 'CANCELLED'].includes(request.status)
@@ -90,9 +91,9 @@ export default async function MaintenanceDetailPage({ params }: Props) {
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mt-2">
           <div className="flex items-center gap-4">
-            <span className="text-3xl">{categoryIcon}</span>
+            <Glyph name={categoryIcon} className="h-6 w-6 text-action" />
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{request.title}</h1>
+              <h1 className="page-title">{request.title}</h1>
               <p className="text-ui-muted">
                 {getLabel(MAINTENANCE_CATEGORY_LABELS, request.category)} ·{' '}
                 {request.housingUnit.code}
@@ -237,7 +238,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
               href={`/housing/${request.housingUnitId}`}
               className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
             >
-              <span className="text-xl">🏠</span>
+              <Glyph name="home" className="h-5 w-5" />
               <div>
                 <p className="font-medium text-ui-text">{request.housingUnit.code}</p>
                 <p className="text-sm text-ui-muted">{request.housingUnit.address}</p>
@@ -269,7 +270,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                 href={`/residents/${request.reportedById}`}
                 className="flex items-center gap-3 p-3 bg-ui-subtle rounded-lg hover:bg-ui-subtle"
               >
-                <span className="text-xl">👤</span>
+                <Glyph name="person" className="h-5 w-5" />
                 <p className="font-medium text-ui-text">{residentName(request.reportedBy)}</p>
               </Link>
             ) : request.reporterName ? (
@@ -289,7 +290,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
               </h2>
               <div className="p-3 bg-status-info/8 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">🔧</span>
+                  <Glyph name="wrench" className="h-5 w-5" />
                   <p className="font-medium text-ui-text">{request.assignedTo}</p>
                 </div>
                 {request.assignedAt && (

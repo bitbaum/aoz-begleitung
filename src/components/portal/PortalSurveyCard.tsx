@@ -24,7 +24,7 @@ export function PortalSurveyCard({
 }) {
   if (surveys.length === 0) return null
   return (
-    <section className="card mb-6 border-action/40">
+    <section className="card">
       <div className="flex items-start gap-3">
         <span className="icon-container shrink-0" aria-hidden>
           <ClipboardList className="h-5 w-5" />

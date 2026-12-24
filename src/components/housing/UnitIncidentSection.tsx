@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import {
   INCIDENT_TYPE_LABELS,
@@ -72,7 +73,7 @@ export function UnitIncidentSection({
 }
 
 function IncidentCard({ incident }: { incident: Incident }) {
-  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || '💬'
+  const categoryIcon = INCIDENT_CATEGORY_ICONS[incident.category] || 'message'
 
   return (
     <div
@@ -81,7 +82,7 @@ function IncidentCard({ incident }: { incident: Incident }) {
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3">
           <span className="text-lg" aria-hidden="true">
-            {categoryIcon}
+            <Glyph name={categoryIcon} className="h-5 w-5" />
           </span>
           <div>
             <p className="font-medium text-ui-text">

@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
 import Link from 'next/link'
 import type { MatchUnit, UnitMatch } from '@/lib/matching/types'
@@ -114,7 +115,7 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                 <div className="mt-2 pt-2 border-t border-status-warning/30">
                   {match.concerns.map((c: string, i: number) => (
                     <p key={i} className="text-xs text-status-warning-text">
-                      ⚠️ {c}
+                      <Glyph name="alert" /> {c}
                     </p>
                   ))}
                 </div>
@@ -125,7 +126,7 @@ export function UnitModePanel({ selectedUnit, unitMatches }: Props) {
                     .slice(0, DISPLAY_LIMITS.matchStrengths)
                     .map((s: string, i: number) => (
                       <p key={i} className="text-xs text-status-success-text">
-                        ✓ {s}
+                        <Glyph name="check" /> {s}
                       </p>
                     ))}
                 </div>

@@ -27,11 +27,17 @@ export function SheetLink({
   return (
     <Link href={href} className={clsx('sheet-row', className)}>
       {leading}
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium leading-snug text-ui-text">{title}</span>{' '}
-        {detail ? <span className="block text-sm leading-snug text-ui-muted">{detail}</span> : null}
+      {/* A state chip sits under the text on a phone, so the name keeps the
+          full width, and at the end of the row from `sm` up. */}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-x-3 gap-y-1.5 sm:flex-row sm:items-center">
+        <span className="w-full min-w-0 flex-1">
+          <span className="block font-medium leading-snug text-ui-text">{title}</span>{' '}
+          {detail ? (
+            <span className="block text-sm leading-snug text-ui-muted">{detail}</span>
+          ) : null}
+        </span>
+        {trailing}
       </span>
-      {trailing}
       <ChevronRight
         className="h-4 w-4 shrink-0 text-ui-border-strong rtl:rotate-180"
         aria-hidden="true"

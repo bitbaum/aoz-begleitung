@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { transferPlacement } from '@/lib/actions'
 import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
@@ -102,8 +103,8 @@ export function TransferForm({
           </option>
           {spotsForSelectedUnit.map((spot) => (
             <option key={spot.id} value={spot.id}>
-              {SPOT_TYPE_ICONS[spot.type as keyof typeof SPOT_TYPE_ICONS]} {spot.label || spot.code}{' '}
-              ({SPOT_TYPE_LABELS[spot.type as keyof typeof SPOT_TYPE_LABELS]})
+              {spot.label || spot.code} (
+              {SPOT_TYPE_LABELS[spot.type as keyof typeof SPOT_TYPE_LABELS]})
             </option>
           ))}
         </select>

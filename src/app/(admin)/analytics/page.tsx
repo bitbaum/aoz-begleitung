@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, resident, housingUnit, placement, incident, satisfactionCheckIn } from '@/lib/db'
 import { eq, ne, and, inArray, gte, desc } from 'drizzle-orm'
@@ -295,7 +296,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text">{PAGE_TITLES.analytics}</h1>
+          <h1 className="page-title">{PAGE_TITLES.analytics}</h1>
           <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsPageSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -394,9 +395,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               </h2>
               {hotspotUnits.length === 0 ? (
                 <div className="text-center py-8">
-                  <span className="text-3xl mb-2 block" aria-hidden="true">
-                    ✓
-                  </span>
+                  <Glyph name="check" className="h-8 w-8 mb-2 block" />
                   <p className="text-ui-muted">{DASHBOARD_LABELS.analyticsNoHotspots}</p>
                 </div>
               ) : (

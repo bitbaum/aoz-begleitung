@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import Link from 'next/link'
 import { addFollowUp } from '@/lib/actions'
@@ -72,7 +73,7 @@ export function FollowUpForm({
             })}
             className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'deescalation' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            🗣️ {FOLLOW_UP_FORM_LABELS.templates.deescalation.label}
+            <Glyph name="message" /> {FOLLOW_UP_FORM_LABELS.templates.deescalation.label}
           </Link>
           <Link
             href={templateHref(incidentId, {
@@ -84,7 +85,7 @@ export function FollowUpForm({
             })}
             className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'safety-check' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            🚨 {FOLLOW_UP_FORM_LABELS.templates.safety.label}
+            <Glyph name="siren" /> {FOLLOW_UP_FORM_LABELS.templates.safety.label}
           </Link>
           <Link
             href={templateHref(incidentId, {
@@ -96,7 +97,7 @@ export function FollowUpForm({
             })}
             className={`btn-outline min-h-[44px] inline-flex items-center ${activeTemplate === 'house-rules' ? 'bg-action/10 border-action/40 text-action' : ''}`}
           >
-            📋 {FOLLOW_UP_FORM_LABELS.templates.houseRules.label}
+            <Glyph name="clipboard" /> {FOLLOW_UP_FORM_LABELS.templates.houseRules.label}
           </Link>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import { COMPATIBILITY_GAP_LABELS, getLabel } from '@/lib/constants'
 import { ALGORITHM_ACCURACY_LABELS } from '@/lib/constants/labels/dashboard'
 
@@ -23,9 +24,7 @@ export function ConflictAnalysisSection({
       {/* Conflict Gap Breakdown */}
       <div className="card border-l-4 border-status-warning">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-status-warning-text text-xl" aria-hidden="true">
-            📊
-          </span>
+          <Glyph name="chart" className="h-5 w-5 text-status-warning-text" />
           <h2 className="text-lg font-semibold text-ui-text">
             {ALGORITHM_ACCURACY_LABELS.conflictCausesTitle}
           </h2>
@@ -70,9 +69,7 @@ export function ConflictAnalysisSection({
       {/* Predictability Insights */}
       <div className="card border-l-4 border-status-info">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-status-info-text text-xl" aria-hidden="true">
-            🔮
-          </span>
+          <Glyph name="trend" className="h-5 w-5 text-status-info-text" />
           <h2 className="text-lg font-semibold text-ui-text">
             {ALGORITHM_ACCURACY_LABELS.algorithmInsightsTitle}
           </h2>

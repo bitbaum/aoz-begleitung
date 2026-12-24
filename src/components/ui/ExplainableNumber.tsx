@@ -70,9 +70,9 @@ export function ExplainableNumber({
   }, [isOpen])
 
   const sourceIcon = {
-    database: '🗃️',
-    calculation: '🧮',
-    derived: '📊',
+    database: 'database',
+    calculation: 'calculator',
+    derived: 'chart',
   }[explanation.source]
 
   const sourceLabel = EXPLAINABLE_NUMBER_LABELS.sources[explanation.source]

@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { END_REASON_LABELS, PLACEMENT_HISTORY_LABELS, getLabel } from '@/lib/constants'
@@ -58,7 +59,9 @@ export function PlacementHistoryCard({ placements }: PlacementHistoryCardProps) 
               </div>
               {placement.spot && (
                 <p className="text-sm text-ui-muted">
-                  {SPOT_TYPE_ICONS[placement.spot.type as keyof typeof SPOT_TYPE_ICONS]}{' '}
+                  <Glyph
+                    name={SPOT_TYPE_ICONS[placement.spot.type as keyof typeof SPOT_TYPE_ICONS]}
+                  />{' '}
                   {placement.spot.label || placement.spot.code}
                 </p>
               )}

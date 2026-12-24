@@ -192,7 +192,8 @@ export const ru: Dictionary = {
   'help.channel.notice.label': 'Доска объявлений в вашем доме',
   'help.channel.notice.value': 'Все контактные данные',
   'help.channel.notice.sublabel': 'Всегда на доске объявлений в вашем доме',
-  'help.emergency.police': 'Полиция / скорая помощь',
+  'help.emergency.policeOnly': 'Полиция',
+  'help.emergency.ambulance': 'Скорая помощь',
   'help.emergency.orgLine': 'Экстренный номер «0»',
   'help.emergency.orgHours': 'Вне рабочего времени',
   'rules.toHelp': 'Контакты и экстренные номера',
@@ -866,6 +867,7 @@ export const ru: Dictionary = {
   'events.createdBy': 'От',
 
   'dashboard.welcome': 'С возвращением',
+  'home.livesWithYou': 'Живёт с вами',
   'dashboard.subtitle': 'Здесь Вы видите, как дела в Вашем жилище.',
   'dashboard.allAreas': 'Все разделы',
   'dashboard.housing': 'Жильё',

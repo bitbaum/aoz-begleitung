@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Plus, RefreshCw, FileText, Wrench } from 'lucide-react'
@@ -22,7 +23,7 @@ export function AllClearState({
 }) {
   return (
     <div className="card bg-status-success/10 border-status-success/25 text-center py-12">
-      <div className="text-6xl mb-4">🎉</div>
+      <Glyph name="sparkles" className="h-10 w-10 mb-4" />
       <h2 className="text-2xl font-bold text-status-success-text mb-2">
         {DASHBOARD_LABELS.allClearTitle}
       </h2>

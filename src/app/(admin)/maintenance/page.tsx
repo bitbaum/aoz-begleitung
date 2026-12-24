@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { eq, and, inArray, notInArray, asc, desc, count, type SQL } from 'drizzle-orm'
@@ -163,7 +164,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
       {stats.urgent > 0 && (
         <div className="mb-6 p-4 bg-status-error/8 border border-status-error/25 rounded-lg">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🚨</span>
+            <Glyph name="siren" className="h-6 w-6" />
             <div>
               <p className="font-semibold text-status-error-text">
                 {stats.urgent}{' '}
@@ -262,7 +263,7 @@ interface RequestRowData {
 }
 
 function RequestRow({ request }: { request: RequestRowData }) {
-  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || '🔧'
+  const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'
   const priorityClass = MAINTENANCE_PRIORITY_COLORS[request.priority] || ''
   const statusClass = MAINTENANCE_STATUS_COLORS[request.status] || 'badge'
 
@@ -270,7 +271,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
     <div className="card p-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="flex items-start gap-4">
-          <span className="text-2xl">{categoryIcon}</span>
+          <Glyph name={categoryIcon} className="h-6 w-6 text-action" />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <Link
@@ -289,20 +290,26 @@ function RequestRow({ request }: { request: RequestRowData }) {
                 href={`/housing/${request.housingUnitId}`}
                 className="inline-flex items-center py-2 -my-2 hover:text-action"
               >
-                🏠 {request.housingUnit.code}
+                <Glyph name="home" /> {request.housingUnit.code}
               </Link>
               {request.spot && <span>{request.spot.label || request.spot.code}</span>}
-              {request.location && <span>📍 {request.location}</span>}
+              {request.location && (
+                <span>
+                  <Glyph name="pin" /> {request.location}
+                </span>
+              )}
               {request.reportedBy && (
                 <Link
                   href={`/residents/${request.reportedById}`}
                   className="inline-flex items-center py-2 -my-2 hover:text-action"
                 >
-                  👤 {residentName(request.reportedBy)}
+                  <Glyph name="person" /> {residentName(request.reportedBy)}
                 </Link>
               )}
               {request.assignedTo && (
-                <span className="text-status-info-text">🔧 {request.assignedTo}</span>
+                <span className="text-status-info-text">
+                  <Glyph name="wrench" /> {request.assignedTo}
+                </span>
               )}
               <span>{formatRelativeDate(request.createdAt)}</span>
             </div>

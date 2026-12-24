@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident } from '@/lib/db'
 import type { ApartmentProfile } from '@/lib/compatibility/types'
 import {
@@ -75,18 +76,20 @@ export function HeadToHeadComparison({ currentResidents, newResident, apartmentP
     if (avgVal === null) return null
     const diff = Math.abs(newVal - avgVal)
     if (!thresholdKey) {
-      return diff <= 0.5 ? <span className="text-status-success-text">✓</span> : null
+      return diff <= 0.5 ? (
+        <Glyph name="check" className="h-4 w-4 text-status-success-text" />
+      ) : null
     }
     const thresholds = APARTMENT_THRESHOLDS[thresholdKey]
     if (!thresholds || typeof thresholds !== 'object') return null
     if ('BLOCKING' in thresholds && diff >= thresholds.BLOCKING) {
-      return <span className="text-status-error-text font-bold">🚫</span>
+      return <Glyph name="ban" className="h-4 w-4 text-status-error-text font-bold" />
     }
     if ('HIGH' in thresholds && diff >= thresholds.HIGH) {
-      return <span className="text-status-warning-text">⚠</span>
+      return <Glyph name="alert" className="h-4 w-4 text-status-warning-text" />
     }
     if (diff <= 0.5) {
-      return <span className="text-status-success-text">✓</span>
+      return <Glyph name="check" className="h-4 w-4 text-status-success-text" />
     }
     return null
   }

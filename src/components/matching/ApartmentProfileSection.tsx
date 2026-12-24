@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident, Placement } from '@/lib/db'
 import type {
   ApartmentConflict,
@@ -86,7 +87,7 @@ export function ApartmentProfileSection({
                     : 'text-status-warning-text'
                 }`}
               >
-                {conflict.severity === 'BLOCKING' ? '🚫' : '⚠️'} {conflict.message}
+                {conflict.severity === 'BLOCKING' ? 'ban' : 'alert'} {conflict.message}
               </p>
             ))}
         </div>
@@ -101,7 +102,7 @@ export function ApartmentProfileSection({
               .slice(0, DISPLAY_LIMITS.matchStrengths)
               .map((strength: string, i: number) => (
                 <p key={i} className="text-xs text-status-success-text">
-                  ✓ {strength}
+                  <Glyph name="check" /> {strength}
                 </p>
               ))}
           </div>
@@ -109,7 +110,7 @@ export function ApartmentProfileSection({
 
       <details className="mt-2 text-xs">
         <summary className="cursor-pointer text-action hover:text-action-strong font-medium">
-          📊 {MATCHING_LABELS.scoreDerivation}
+          <Glyph name="chart" /> {MATCHING_LABELS.scoreDerivation}
         </summary>
         <div className="mt-2 p-2 bg-ui-surface border border-action/15 rounded text-ui-muted">
           <p className="font-semibold mb-1">Fit Score: {apartmentFit.fitScore}%</p>

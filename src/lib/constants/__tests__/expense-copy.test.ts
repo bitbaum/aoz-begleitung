@@ -8,9 +8,10 @@
  * across grammatical roles, and German is less forgiving about it than English.
  */
 
-import { PORTAL_LABELS } from '../labels/portal'
+import { createTranslator } from '@/lib/i18n'
+import { buildExpenseLabels } from '@/lib/i18n/portal-surfaces'
 
-const L = PORTAL_LABELS.expenses
+const L = buildExpenseLabels(createTranslator('de'))
 
 describe('settle-up confirmation copy', () => {
   it('asks a grammatical question, with the amount as the object', () => {

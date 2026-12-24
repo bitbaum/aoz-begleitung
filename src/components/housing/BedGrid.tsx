@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useRef, useEffect } from 'react'
 import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { BED_GRID_LABELS } from '@/lib/constants'
@@ -149,11 +150,11 @@ export function BedGrid({
             >
               {compact ? (
                 // Compact mode: just the icon
-                <span className={iconSize}>{SPOT_TYPE_ICONS[spot.type]}</span>
+                <Glyph name={SPOT_TYPE_ICONS[spot.type]} className="h-5 w-5 text-action" />
               ) : (
                 // Full mode: icon + status indicator
                 <>
-                  <span className={iconSize}>{SPOT_TYPE_ICONS[spot.type]}</span>
+                  <Glyph name={SPOT_TYPE_ICONS[spot.type]} className="h-5 w-5 text-action" />
                   {showLabels && status === 'occupied' && activePlacement && (
                     <span className={`${fontSize} font-medium truncate max-w-full px-0.5`}>
                       {residentInitials(activePlacement.resident)}

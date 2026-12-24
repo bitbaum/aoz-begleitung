@@ -16,23 +16,26 @@
  * exactly one organization and exactly one contact sheet.
  */
 import { BRAND } from './brand'
+import type { GlyphName } from './glyphs'
 
 export interface ContactChannel {
   /** Stable id — the portal translates label/sublabel by it (`lib/i18n/org-contact.ts`). */
   id: 'conflict' | 'repair' | 'email' | 'notice'
-  icon: string
+  icon: GlyphName
   /** What this channel is FOR — residents pick by situation, not by org chart. */
   label: string
   value: string
   sublabel?: string
+  /** `tel:` or `mailto:` when the value can be tapped. */
+  href?: string
 }
 
 /** Ordered by urgency of the situation, not by organizational hierarchy. */
 export const ORG_CONTACT = {
   /** Life-and-limb emergencies — always first, never behind office hours. */
   emergency: {
-    police: 'Polizei / Rettung',
-    policeNumber: '117 / 144',
+    police: '117',
+    ambulance: '144',
     orgLabel: `${BRAND.orgName} Notfall-Nummer`,
     orgNumber: '044 415 63 30',
     orgHours: 'Ausserhalb der Bürozeiten',
@@ -50,28 +53,30 @@ export const ORG_CONTACT = {
 export const ORG_CONTACT_CHANNELS: readonly ContactChannel[] = [
   {
     id: 'conflict',
-    icon: '💬',
+    icon: 'message',
     label: 'Konfliktsituationen (Unstimmigkeiten, Ruhestörung)',
     value: 'Fachbereich Wohnen',
     sublabel: 'Telefonisch über die Betreuung — oder direkt hier im Portal melden',
   },
   {
     id: 'repair',
-    icon: '🔧',
+    icon: 'wrench',
     label: 'Schadenfall und Reparaturbedarf',
     value: ORG_CONTACT.maintenancePhone,
+    href: `tel:${ORG_CONTACT.maintenancePhone.replace(/\s/g, '')}`,
     sublabel: ORG_CONTACT.maintenanceHours,
   },
   {
     id: 'email',
-    icon: '📧',
+    icon: 'mail',
     label: 'Bewirtschaftung per E-Mail',
     value: ORG_CONTACT.maintenanceEmail,
+    href: `mailto:${ORG_CONTACT.maintenanceEmail}`,
     sublabel: 'Schäden und Reparaturen während der Bürozeiten',
   },
   {
     id: 'notice',
-    icon: '📍',
+    icon: 'pin',
     label: 'Aushang in der Wohnliegenschaft',
     value: 'Alle Kontaktdaten',
     sublabel: 'Jederzeit am Aushang in Ihrem Haus zu finden',

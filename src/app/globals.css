@@ -688,6 +688,22 @@
   /* ── Avatars ──────────────────────────────────────────────────────────────── */
 }
 
+/* The save button of a long form: always in reach, above the phone's tabs. */
+@utility save-bar {
+  @apply sticky z-20 -mx-4 bg-ui-canvas/95 px-4 py-3 backdrop-blur sm:-mx-0 sm:px-0;
+  bottom: calc(3.75rem + env(safe-area-inset-bottom));
+
+  @media (width >= 64rem) {
+    bottom: 0;
+  }
+}
+
+/* The one heading a screen has. `PageHeader` uses it; so does every page that
+   sets a name or an address as its title. */
+@utility page-title {
+  @apply text-[1.625rem] font-semibold leading-tight text-ui-text text-balance sm:text-3xl;
+}
+
 @utility avatar {
   @apply inline-flex shrink-0 items-center justify-center w-10 h-10 rounded-full
          bg-action-soft text-action font-semibold text-sm select-none;

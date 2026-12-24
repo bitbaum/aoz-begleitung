@@ -65,7 +65,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
                 <td className="py-2 pr-3 whitespace-nowrap">
                   {source.region === 'CH' && '🇨🇭 Schweiz'}
                   {source.region === 'DE' && '🇩🇪 Deutschland'}
-                  {source.region === 'INT' && '🌍 International'}
+                  {source.region === 'INT' && 'International'}
                 </td>
                 <td className="py-2 pr-3 text-ui-muted">{source.year || '-'}</td>
                 <td className="py-2 pr-3 text-ui-muted max-w-[200px] truncate">
@@ -100,7 +100,7 @@ export function ResearchSourceTable({ sources }: { sources: readonly ResearchSou
               <span>
                 {source.region === 'CH' && '🇨🇭 Schweiz'}
                 {source.region === 'DE' && '🇩🇪 Deutschland'}
-                {source.region === 'INT' && '🌍 International'}
+                {source.region === 'INT' && 'International'}
               </span>
               {source.year && <span>{source.year}</span>}
               <EvidenceStrengthBadge strength={source.evidenceStrength} />

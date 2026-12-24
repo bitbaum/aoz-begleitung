@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -119,7 +120,7 @@ export function EditChoreForm({
     router.refresh()
   }
 
-  const inputClass = 'w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]'
+  const inputClass = 'input'
 
   return (
     <div className="space-y-6">
@@ -224,7 +225,7 @@ export function EditChoreForm({
             >
               {CHORE_CATEGORY_IDS.map((key) => (
                 <option key={key} value={key}>
-                  {TASK_CATEGORY_ICONS[key]} {choreCategoryLabel(t, key)}
+                  {choreCategoryLabel(t, key)}
                 </option>
               ))}
             </select>

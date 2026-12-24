@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
@@ -160,9 +161,9 @@ export function ChoreActions({
             setSuccess(null)
             setError(null)
           }}
-          className="min-h-[44px] px-4 py-3 bg-status-success/10 text-status-success-text hover:bg-status-success/15 rounded-lg text-sm font-medium transition-colors"
+          className="btn-primary col-span-2"
         >
-          ✓ {t('chores.markDone')}
+          <Glyph name="check" /> {t('chores.markDone')}
         </button>
         <button
           onClick={() => {
@@ -170,9 +171,9 @@ export function ChoreActions({
             setSuccess(null)
             setError(null)
           }}
-          className="min-h-[44px] px-4 py-3 bg-action/10 text-action hover:bg-action/15 rounded-lg text-sm font-medium transition-colors"
+          className="btn-outline col-span-2"
         >
-          📩 {t('chores.ask')}
+          <Glyph name="mail" /> {t('chores.ask')}
         </button>
         <button
           onClick={() => {
@@ -180,9 +181,9 @@ export function ChoreActions({
             setSuccess(null)
             setError(null)
           }}
-          className="min-h-[44px] px-4 py-3 bg-status-warning/10 text-status-warning-text hover:bg-status-warning/15 rounded-lg text-sm font-medium transition-colors"
+          className="btn-ghost"
         >
-          ⚠️ {t('chores.flag')}
+          <Glyph name="alert" /> {t('chores.flag')}
         </button>
         <button
           onClick={() => {
@@ -190,9 +191,9 @@ export function ChoreActions({
             setSuccess(null)
             setError(null)
           }}
-          className="min-h-[44px] px-4 py-3 bg-status-error/8 text-status-error-text hover:bg-status-error/12 rounded-lg text-sm font-medium transition-colors"
+          className="btn-ghost"
         >
-          🚨 {t('chores.reportProblem')}
+          <Glyph name="siren" /> {t('chores.reportProblem')}
         </button>
       </div>
 
@@ -257,9 +258,7 @@ export function ChoreActions({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {t('chores.completeDuration')}
-                  </label>
+                  <label className="label">{t('chores.completeDuration')}</label>
                   <input
                     name="durationMinutes"
                     type="number"
@@ -267,7 +266,7 @@ export function ChoreActions({
                     min="1"
                     max="480"
                     placeholder={estimatedMinutes ? String(estimatedMinutes) : undefined}
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm"
+                    className="input"
                   />
                   <p className="text-xs text-ui-muted mt-1">{t('chores.completeDurationHint')}</p>
                 </div>
@@ -284,13 +283,8 @@ export function ChoreActions({
             {activeModal === 'request' && (
               <form onSubmit={handleRequest} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-ui-muted mb-1">
-                    {t('chores.askWho')}
-                  </label>
-                  <select
-                    name="requestedResidentId"
-                    className="w-full rounded-lg border border-ui-border-strong p-3 text-sm min-h-[44px]"
-                  >
+                  <label className="label">{t('chores.askWho')}</label>
+                  <select name="requestedResidentId" className="input">
                     <option value="">{t('chores.askEveryone')}</option>
                     {roommates.map((r) => (
                       <option key={r.id} value={r.id}>

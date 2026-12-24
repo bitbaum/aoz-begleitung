@@ -1,5 +1,7 @@
 'use client'
 
+import { FoldSection } from '@/components/ui/FoldSection'
+import { Glyph } from '@/components/ui/Glyph'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -187,7 +189,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
     return (
       <div className="card border-status-success/25 bg-status-success/8">
         <div className="text-center py-6">
-          <span className="text-5xl mb-4 block">✓</span>
+          <Glyph name="check" className="mx-auto mb-4 h-10 w-10" />
           <h2 className="text-xl font-semibold text-status-success-text mb-2">{P.successTitle}</h2>
           <p className="text-status-success-text">{P.successMessage}</p>
           <Link href="/portal" className="text-action hover:underline mt-4 inline-block">
@@ -247,17 +249,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
         onChange={() => {
           if (!isDirty) setIsDirty(true)
         }}
-        className="space-y-6 pb-24 sm:pb-0"
+        className="space-y-3"
       >
-        <div className="card bg-status-info/8 border-status-info/25">
-          <p className="text-sm text-status-info-text">{P.saveTip}</p>
-          {isDirty && <p className="text-xs text-status-info-text mt-1">{P.unsavedChanges}</p>}
-        </div>
-
         {/* Lifestyle Section */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-ui-text mb-4">{P.sections.lifestyle}</h2>
-
+        <FoldSection title={P.sections.lifestyle} defaultOpen className="">
           <div className="space-y-4">
             <div>
               <label className="label" htmlFor="sleepSchedule">
@@ -330,12 +325,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               />
             </div>
           </div>
-        </div>
+        </FoldSection>
 
         {/* Social Section */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-ui-text mb-4">{P.sections.social}</h2>
-
+        <FoldSection title={P.sections.social} className="">
           <div className="space-y-4">
             <div>
               <label className="label" htmlFor="socialStyle">
@@ -395,12 +388,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               </div>
             </div>
           </div>
-        </div>
+        </FoldSection>
 
         {/* Practical Section */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-ui-text mb-4">{P.sections.practical}</h2>
-
+        <FoldSection title={P.sections.practical} className="">
           <div className="space-y-4">
             <div>
               <label className="label" htmlFor="smokingStatus">
@@ -468,11 +459,10 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               </div>
             </div>
           </div>
-        </div>
+        </FoldSection>
 
         {/* Roommate Preferences */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-ui-text mb-4">{P.sections.roommatePrefs}</h2>
+        <FoldSection title={P.sections.roommatePrefs} className="">
           <p className="text-sm text-ui-muted mb-4">{P.hints.roommatePrefs}</p>
 
           <div className="space-y-4">
@@ -501,24 +491,17 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               />
             </div>
           </div>
-        </div>
+        </FoldSection>
 
         {/* Submit */}
-        <div className="sticky bottom-0 -mx-4 px-4 py-3 pb-safe sm:static sm:mx-0 sm:px-0 sm:py-0 bg-ui-surface/95 backdrop-blur border-t border-ui-border sm:border-0 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 z-20">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary w-full sm:w-auto min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+        <div className="save-bar flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={isSubmitting} className="btn-primary">
             {isSubmitting ? P.saving : P.saveButton}
           </button>
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="btn-outline w-full sm:w-auto min-h-[44px]"
-          >
+          <button type="button" onClick={handleCancel} className="btn-ghost">
             {t('action.cancel')}
           </button>
+          {isDirty && <span className="text-sm text-ui-muted">{P.unsavedChanges}</span>}
         </div>
       </form>
 

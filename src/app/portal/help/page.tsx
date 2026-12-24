@@ -1,6 +1,10 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { PageHeader } from '@/components/ui/Page'
+import clsx from 'clsx'
+import { ChevronDown } from 'lucide-react'
+import { PageHeader, PageShell } from '@/components/ui/Page'
+import { SheetLink } from '@/components/ui/Sheet'
+import type { GlyphName } from '@/lib/config/glyphs'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { contactChannels, emergencyContact } from '@/lib/i18n/org-contact'
 import type { MessageKey } from '@/lib/i18n'
@@ -22,123 +26,137 @@ export default async function PortalHelpPage() {
   const emergency = emergencyContact(t)
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="mb-6">
-        <PageHeader
-          title={t('help.title')}
-          description={t('help.subtitle')}
-          backHref="/portal"
-          backLabel={t('action.back')}
-        />
-      </div>
+    <PageShell>
+      <PageHeader title={t('help.title')} backHref="/portal" backLabel={t('action.back')} />
 
-      <div className="card mb-6">
-        <h2 className="text-lg font-semibold text-ui-text mb-4">{t('help.faqTitle')}</h2>
-        <div className="space-y-3">
+      {/* Danger first, and every number is one tap from a call. */}
+      <section aria-labelledby="help-emergency">
+        <h2 id="help-emergency" className="mb-3 text-lg font-semibold text-ui-text">
+          {t('help.emergencyTitle')}
+        </h2>
+        <div className="sheet">
+          {emergency.numbers.map((entry) => (
+            <PhoneRow key={entry.number} {...entry} urgent />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="help-contact">
+        <h2 id="help-contact" className="mb-3 text-lg font-semibold text-ui-text">
+          {t('help.contactTitle')}
+        </h2>
+        <div className="sheet">
+          {contactChannels(t).map((c) =>
+            c.href ? (
+              <PhoneRow
+                key={c.id}
+                href={c.href}
+                icon={c.icon}
+                label={c.label}
+                number={c.value}
+                note={c.sublabel}
+              />
+            ) : (
+              <div key={c.id} className="flex items-start gap-3 px-4 py-3.5">
+                <span className="icon-container shrink-0" aria-hidden="true">
+                  <Glyph name={c.icon} className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-medium text-ui-text">{c.value}</p>
+                  <p className="text-sm text-ui-muted">{c.label}</p>
+                  {c.sublabel && <p className="text-sm text-ui-muted">{c.sublabel}</p>}
+                </div>
+              </div>
+            ),
+          )}
+          <SheetLink
+            href="/portal/report"
+            leading={
+              <span className="icon-container shrink-0" aria-hidden="true">
+                <Glyph name="megaphone" className="h-5 w-5" />
+              </span>
+            }
+            title={t('help.link.report')}
+            detail={t('report.subtitle')}
+          />
+          <SheetLink
+            href="/portal/rules"
+            leading={
+              <span className="icon-container shrink-0" aria-hidden="true">
+                <Glyph name="clipboard" className="h-5 w-5" />
+              </span>
+            }
+            title={t('help.link.rules')}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="help-faq">
+        <h2 id="help-faq" className="mb-3 text-lg font-semibold text-ui-text">
+          {t('help.faqTitle')}
+        </h2>
+        <div className="sheet">
           {FAQ_KEYS.map((faq) => (
             <FAQItem key={faq.q} question={t(faq.q)} answer={t(faq.a)} />
           ))}
         </div>
-      </div>
-
-      <div className="card mb-6">
-        <h2 className="text-lg font-semibold text-ui-text mb-4">{t('help.contactTitle')}</h2>
-        <div className="space-y-4">
-          {contactChannels(t).map((c) => (
-            <ContactItem
-              key={c.id}
-              icon={c.icon}
-              label={c.label}
-              value={c.value}
-              sublabel={c.sublabel}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="card border-l-4 border-l-status-error bg-status-error/8">
-        <h2 className="text-lg font-semibold text-ui-text mb-2">{t('help.emergencyTitle')}</h2>
-        <p className="text-sm text-ui-muted mb-4">{t('help.emergencyDesc')}</p>
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl" aria-hidden="true">
-              🚨
-            </span>
-            <div>
-              <p className="font-semibold text-status-error-text">{emergency.police}</p>
-              <p className="text-lg font-bold text-status-error-text">{emergency.policeNumber}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-2xl" aria-hidden="true">
-              🆘
-            </span>
-            <div>
-              <p className="font-semibold text-ui-text">{emergency.orgLabel}</p>
-              <p className="text-lg font-bold text-ui-text">{emergency.orgNumber}</p>
-              <p className="text-sm text-ui-muted">{emergency.orgHours}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-        <Link href="/portal/report" className="card-hover flex items-center gap-4 p-4">
-          <span className="text-2xl" aria-hidden="true">
-            📣
-          </span>
-          <div>
-            <p className="font-medium text-ui-text">{t('help.link.report')}</p>
-            <p className="text-sm text-ui-muted">{t('report.subtitle')}</p>
-          </div>
-        </Link>
-        <Link href="/portal/rules" className="card-hover flex items-center gap-4 p-4">
-          <span className="text-2xl" aria-hidden="true">
-            📋
-          </span>
-          <div>
-            <p className="font-medium text-ui-text">{t('help.link.rules')}</p>
-            <p className="text-sm text-ui-muted">{t('rules.subtitle')}</p>
-          </div>
-        </Link>
-      </div>
-    </div>
+      </section>
+    </PageShell>
   )
 }
 
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   return (
     <details className="group">
-      <summary className="flex items-center justify-between cursor-pointer p-4 bg-ui-subtle rounded-lg hover:bg-ui-subtle transition-colors">
-        <span className="font-medium text-ui-text">{question}</span>
-        <span className="text-ui-muted group-open:rotate-180 transition-transform">▼</span>
+      <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ui-text hover:bg-ui-subtle [&::-webkit-details-marker]:hidden">
+        {question}
+        <ChevronDown
+          className="h-4 w-4 shrink-0 text-ui-muted transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
       </summary>
-      <div className="p-4 text-sm text-ui-muted">{answer}</div>
+      <p className="px-4 pb-4 text-sm leading-relaxed text-ui-muted">{answer}</p>
     </details>
   )
 }
 
-function ContactItem({
+/** A number or an address you can tap. */
+function PhoneRow({
+  href,
   icon,
   label,
-  value,
-  sublabel,
+  number,
+  note,
+  urgent = false,
 }: {
-  icon: string
+  href: string
+  icon: GlyphName
   label: string
-  value: string
-  sublabel?: string
+  number: string
+  note?: string
+  urgent?: boolean
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="text-xl" aria-hidden="true">
-        {icon}
+    <a href={href} className="sheet-row">
+      <span
+        className={clsx(
+          'icon-container shrink-0',
+          urgent && 'bg-status-error/10 text-status-error-text',
+        )}
+        aria-hidden="true"
+      >
+        <Glyph name={icon} className="h-5 w-5" />
       </span>
-      <div>
-        <p className="text-sm text-ui-muted">{label}</p>
-        <p className="font-medium text-ui-text">{value}</p>
-        {sublabel && <p className="text-xs text-ui-muted">{sublabel}</p>}
-      </div>
-    </div>
+      <span className="min-w-0 flex-1">
+        <span
+          className="block break-words text-lg font-semibold leading-snug text-ui-text"
+          dir="ltr"
+        >
+          {number}
+        </span>{' '}
+        <span className="block text-sm leading-snug text-ui-muted">{label}</span>{' '}
+        {note && <span className="block text-sm leading-snug text-ui-muted">{note}</span>}
+      </span>
+    </a>
   )
 }

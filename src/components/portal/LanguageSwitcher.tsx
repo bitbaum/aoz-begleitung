@@ -30,12 +30,16 @@ export function LanguageSwitcher({ variant = 'compact' }: { variant?: 'compact' 
 
   if (variant === 'compact') {
     return (
-      <label className="inline-flex items-center gap-2 min-h-[44px]">
-        <Languages className="w-4 h-4 text-ui-muted shrink-0" aria-hidden="true" />
-        <span className="sr-only">{t('language.change')}</span>
+      <label className="relative inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ui-text transition-colors focus-within:ring-2 focus-within:ring-action hover:bg-action-soft/70">
+        <Languages className="h-4 w-4 shrink-0 text-ui-muted" aria-hidden="true" />
+        <span aria-hidden="true" className="uppercase">
+          {current.id}
+        </span>
+        {/* The native picker lies over the code: a phone shows its own list,
+            with every language written in itself. */}
         <select
           aria-label={t('language.change')}
-          className="input py-1.5 min-h-[44px] text-sm w-auto max-w-[11rem]"
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
           value={current.id}
           title={!current.reviewed ? t('language.machineNotice') : undefined}
           onChange={(event) => choose(event.target.value)}

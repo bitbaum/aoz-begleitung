@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, resident, placement, housingUnit } from '@/lib/db'
@@ -338,7 +339,7 @@ export default async function MatchingPage({ searchParams }: Props) {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-ui-text">
+        <h1 className="page-title">
           {isUnitMode
             ? MATCHING_LABELS.whoFitsIn(selectedUnit?.code ?? '')
             : isNewResident
@@ -368,7 +369,7 @@ export default async function MatchingPage({ searchParams }: Props) {
       {isNewResident && (
         <div className="mb-6 flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className="avatar-sm bg-status-success">✓</div>
+            <Glyph name="check" className="h-5 w-5 avatar-sm bg-status-success" />
             <span className="text-sm text-ui-muted">{MATCHING_LABELS.profileCaptured}</span>
           </div>
           <div className="flex-1 h-0.5 bg-status-success" />
@@ -383,7 +384,7 @@ export default async function MatchingPage({ searchParams }: Props) {
       {isNewResident && (
         <div className="mb-6 p-4 bg-status-success/10 border border-status-success/25 rounded-lg">
           <div className="flex items-start gap-3">
-            <span className="text-2xl">👤</span>
+            <Glyph name="person" className="h-6 w-6" />
             <div>
               <h2 className="font-semibold text-status-success-text">
                 {MATCHING_LABELS.residentCreated(
@@ -472,7 +473,9 @@ export default async function MatchingPage({ searchParams }: Props) {
                           <p className="text-sm font-medium text-action">
                             {MATCHING_LABELS.freeBeds(freeBeds, u.totalBeds)}
                           </p>
-                          {u.wheelchairAccess && <span className="text-xs text-ui-muted">♿</span>}
+                          {u.wheelchairAccess && (
+                            <Glyph name="accessible" className="h-4 w-4 text-xs text-ui-muted" />
+                          )}
                         </div>
                       </Link>
                     )

@@ -11,7 +11,7 @@ import { FREIZEIT_SOURCES, KULTURLEGI, freizeitSourceKey } from '@/lib/config/fr
 export function FreizeitDiscover({ t }: { t: Translator }) {
   return (
     <section className="space-y-4" aria-labelledby="freizeit-discover">
-      <div className="card border-2 border-action">
+      <div className="card">
         <div className="flex items-start gap-3">
           <Ticket className="h-6 w-6 shrink-0 text-action" aria-hidden="true" />
           <div className="min-w-0">

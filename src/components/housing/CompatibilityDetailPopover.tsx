@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, forwardRef } from 'react'
 import Link from 'next/link'
 import { X } from 'lucide-react'
@@ -139,7 +140,7 @@ export const CompatibilityDetailPopover = forwardRef<
                 <ul className="space-y-1">
                   {score.strengths.slice(0, 2).map((s, i) => (
                     <li key={i} className="text-sm text-status-success-text flex items-start gap-1">
-                      <span>✓</span>
+                      <Glyph name="check" />
                       <span>{s}</span>
                     </li>
                   ))}
@@ -163,7 +164,7 @@ export const CompatibilityDetailPopover = forwardRef<
                             : 'text-status-warning-text'
                       }`}
                     >
-                      <span>⚠</span>
+                      <Glyph name="alert" />
                       <span>{c.message}</span>
                     </li>
                   ))}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { ALGORITHM_ACCURACY_LABELS } from '@/lib/constants/labels/dashboard'
@@ -100,7 +101,7 @@ export function ConflictCard({
       {/* All empty state */}
       {!hasConflicts && (
         <div className="py-4 text-center">
-          <span className="text-status-success text-2xl block mb-2">✓</span>
+          <Glyph name="check" className="h-6 w-6 text-status-success block mb-2" />
           <p className="text-status-success-text text-sm">
             {ALGORITHM_ACCURACY_LABELS.conflictCardAllClear}
           </p>

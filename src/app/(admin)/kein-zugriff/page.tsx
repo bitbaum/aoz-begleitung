@@ -45,9 +45,7 @@ export default async function NoAccessPage({ searchParams }: Props) {
         </span>
 
         <p className="eyebrow mt-4">{NO_ACCESS_LABELS.eyebrow}</p>
-        <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-heading text-ui-text text-balance">
-          {NO_ACCESS_LABELS.title}
-        </h1>
+        <h1 className="page-title mt-1">{NO_ACCESS_LABELS.title}</h1>
 
         <p className="mt-3 text-ui-muted">
           {permission

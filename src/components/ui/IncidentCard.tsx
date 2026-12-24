@@ -32,7 +32,11 @@ export function IncidentCard({
   compact = false,
 }: IncidentCardProps) {
   const categoryIcon =
-    incident.category === 'MAINTENANCE' ? '🔧' : incident.category === 'SAFETY' ? '⚠️' : '💬'
+    incident.category === 'MAINTENANCE'
+      ? 'wrench'
+      : incident.category === 'SAFETY'
+        ? 'alert'
+        : 'message'
 
   const typeLabel = INCIDENT_TYPE_LABELS[incident.type] || incident.type
 

@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import type { Resident } from '@/lib/db'
 import {
   SLEEP_SCHEDULE_LABELS,
@@ -53,7 +54,7 @@ function PreferenceItem({ label, value }: { label: string; value: boolean | null
   return (
     <div className="flex items-center gap-2 text-ui-muted">
       <span className={value ? 'text-status-success-text' : 'text-ui-muted'} aria-hidden="true">
-        {value === null ? '?' : value ? '✓' : '○'}
+        {value === null ? '?' : value ? 'check' : 'circle'}
       </span>
       {label}
       {value === null && <span className="text-xs">({UNKNOWN_FACTOR_LABEL})</span>}
@@ -141,7 +142,7 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
                         : 'bg-status-info/15 text-status-info-text'
                     }`}
                   >
-                    {SPOT_TYPE_ICONS[type as keyof typeof SPOT_TYPE_ICONS]}{' '}
+                    <Glyph name={SPOT_TYPE_ICONS[type as keyof typeof SPOT_TYPE_ICONS]} />{' '}
                     {type === 'BED'
                       ? RESIDENT_PROFILE_SIDEBAR_LABELS.spotTypeBed
                       : type === 'PRIVATE_ROOM'

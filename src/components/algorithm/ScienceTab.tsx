@@ -1,5 +1,6 @@
 'use client'
 
+import { Glyph } from '@/components/ui/Glyph'
 import { BookOpen, Beaker, Grid3X3, Activity } from 'lucide-react'
 import { RESIDENT_DIMENSIONS } from '@/lib/config/resident-factors'
 import {
@@ -105,7 +106,9 @@ export function ScienceTab() {
                       <div className="flex items-center gap-2 min-w-0 flex-1">
                         {source.region === 'CH' && <span className="shrink-0">🇨🇭</span>}
                         {source.region === 'DE' && <span className="shrink-0">🇩🇪</span>}
-                        {source.region === 'INT' && <span className="shrink-0">🌍</span>}
+                        {source.region === 'INT' && (
+                          <Glyph name="globe" className="h-5 w-5 shrink-0" />
+                        )}
                         <span className="text-ui-muted truncate">{source.title}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0">

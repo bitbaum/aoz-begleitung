@@ -1,3 +1,4 @@
+import { Glyph } from '@/components/ui/Glyph'
 import {
   db,
   resident as residentTable,
@@ -10,6 +11,7 @@ import {
 import { eq, and, desc, isNull } from 'drizzle-orm'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import { ChevronLeft } from 'lucide-react'
 import { ChoreActions } from '@/components/portal/ChoreActions'
 import {
   TASK_CATEGORY_ICONS,
@@ -143,7 +145,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
   const turnResident = household.find((r) => r.id === turnResidentId)
   const isMyTurn = turnResidentId === resident.id
 
-  const icon = TASK_CATEGORY_ICONS[task.category] || '📋'
+  const icon = TASK_CATEGORY_ICONS[task.category] || 'clipboard'
   const categoryLabel = choreCategoryLabel(t, task.category)
   const typeLabel = choreTypeLabel(t, task.taskType)
   const statusLabel = choreStatusLabel(t, task.currentStatus)
@@ -169,32 +171,35 @@ export default async function ChoreDetailPage({ params }: PageProps) {
     <div>
       <Link
         href="/portal/chores"
-        className="inline-flex items-center min-h-[44px] px-1 -ms-1 mb-2 text-sm text-action hover:underline"
+        className="-ms-1 mb-1 inline-flex min-h-[44px] items-center gap-1 pe-2 ps-1 text-sm text-ui-muted hover:text-ui-text"
       >
-        ← {t('chores.title')}
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+        {t('chores.title')}
       </Link>
 
       {/* Header */}
       <div className="card mb-6">
         <div className="flex items-start gap-3 mb-4">
-          <span className="text-3xl" aria-hidden="true">
-            {icon}
+          <span className="icon-container shrink-0" aria-hidden="true">
+            <Glyph name={icon} className="h-5 w-5" />
           </span>
           <div className="flex-1">
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-xl font-bold text-ui-text">{task.title}</h1>
-              <Link
-                href={`/portal/chores/${task.id}/edit`}
-                className="btn-primary min-h-[44px] shrink-0"
-              >
+              <h1 className="page-title">{task.title}</h1>
+              <Link href={`/portal/chores/${task.id}/edit`} className="btn-soft shrink-0">
                 {t('chores.edit')}
               </Link>
             </div>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <span className="chip-neutral">{categoryLabel}</span>
-              <span className="chip-neutral">{typeLabel}</span>
-              <span className={`chip ${statusColor}`}>{statusLabel}</span>
-              <span className={`chip ${priorityColor}`}>{priorityLabel}</span>
+            <p className="mt-1 text-sm text-ui-muted">
+              {categoryLabel} · {typeLabel}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {task.currentStatus !== 'IDLE' && (
+                <span className={`chip ${statusColor}`}>{statusLabel}</span>
+              )}
+              {(task.priority === 'HIGH' || task.priority === 'URGENT') && (
+                <span className={`chip ${priorityColor}`}>{priorityLabel}</span>
+              )}
             </div>
           </div>
         </div>
@@ -225,9 +230,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
               <ul className="mt-2 space-y-1">
                 {checklist.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-ui-text">
-                    <span className="text-ui-muted mt-0.5" aria-hidden="true">
-                      ☐
-                    </span>
+                    <Glyph name="square" className="h-4 w-4 text-ui-muted mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -240,26 +243,32 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap gap-4 text-sm text-ui-muted">
           {frequency ? (
             <span>
-              📅 {t('chores.schedule')}: {describeFrequency(t, frequency, dateTag)}
+              <Glyph name="calendar" /> {t('chores.schedule')}:{' '}
+              {describeFrequency(t, frequency, dateTag)}
             </span>
           ) : (
             task.scheduleHuman && (
               <span>
-                📅 {t('chores.schedule')}: {task.scheduleHuman}
+                <Glyph name="calendar" /> {t('chores.schedule')}: {task.scheduleHuman}
               </span>
             )
           )}
           {task.estimatedMinutes && (
             <span>
-              ⏱️ ~{task.estimatedMinutes} {t('chores.minutes')}
+              <Glyph name="timer" /> ~{task.estimatedMinutes} {t('chores.minutes')}
             </span>
           )}
           {task.createdByResident && (
             <span>
-              👤 <PersonLink person={task.createdByResident} viewerId={resident.id} />
+              <Glyph name="person" />{' '}
+              <PersonLink person={task.createdByResident} viewerId={resident.id} />
             </span>
           )}
-          {task.createdByStaff && <span>👤 {task.createdByStaff}</span>}
+          {task.createdByStaff && (
+            <span>
+              <Glyph name="person" /> {task.createdByStaff}
+            </span>
+          )}
         </div>
       </div>
 
@@ -352,10 +361,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
         ) : (
           <div className="space-y-3">
             {task.completions.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-start justify-between p-3 bg-status-success/10 rounded-lg"
-              >
+              <div key={c.id} className="flex items-start justify-between tile p-3">
                 <div>
                   <p className="text-sm font-medium text-ui-text">
                     <PersonLink person={c.completedBy} viewerId={resident.id} />
@@ -367,7 +373,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                     <ul className="mt-1 space-y-0.5">
                       {c.completedItems.map((item) => (
                         <li key={item} className="text-sm text-ui-muted">
-                          ✓ {item}
+                          <Glyph name="check" /> {item}
                         </li>
                       ))}
                     </ul>
@@ -394,7 +400,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
           <h2 className="font-semibold text-ui-text mb-3">{t('chores.activeRequests')}</h2>
           <div className="space-y-3">
             {activeRequests.map((r) => (
-              <div key={r.id} className="p-3 bg-action/8 rounded-lg">
+              <div key={r.id} className="tile p-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-ui-text">
                     <PersonLink person={r.requestedBy} viewerId={resident.id} /> →{' '}
@@ -404,9 +410,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
                       t('chores.askEveryone')
                     )}
                   </p>
-                  <span className="chip bg-action/10 text-action">
-                    {choreRequestStatusLabel(t, r.status)}
-                  </span>
+                  <span className="chip chip-info">{choreRequestStatusLabel(t, r.status)}</span>
                 </div>
                 {r.message && <p className="text-sm text-ui-muted mt-1">{r.message}</p>}
               </div>
@@ -423,7 +427,7 @@ export default async function ChoreDetailPage({ params }: PageProps) {
             {activeFlags.map((f) => (
               <div key={f.id} className="p-3 bg-status-warning/10 rounded-lg">
                 <p className="text-sm font-medium text-ui-text">
-                  ⚠️ <PersonLink person={f.flaggedBy} viewerId={resident.id} />
+                  <Glyph name="alert" /> <PersonLink person={f.flaggedBy} viewerId={resident.id} />
                 </p>
                 {f.message && <p className="text-sm text-ui-muted mt-1">{f.message}</p>}
                 <p className="text-sm text-ui-muted mt-1">{formatDate(f.createdAt, dateTag)}</p>
