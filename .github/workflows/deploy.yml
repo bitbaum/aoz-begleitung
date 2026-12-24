@@ -15,4 +15,6 @@ jobs:
     with:
       app: aoz-wohnen
       git-ref: ${{ github.sha }}
+      # The redesign (#441) made the front page shorter on purpose. Ends by itself.
+      accept-shorter-page-until: '2026-12-25'
     secrets: inherit
