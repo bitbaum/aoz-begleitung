@@ -98,7 +98,6 @@ export const de = {
   'messages.empty': 'Noch keine Nachrichten. Schreiben Sie uns, wenn Sie etwas brauchen.',
   'messages.placeholder': 'Ihre Nachricht …',
   'messages.send': 'Senden',
-  'messages.sending': 'Wird gesendet …',
   'messages.sendFailed': 'Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.',
   'messages.you': 'Sie',
   'messages.staff': BRAND.careTeam,

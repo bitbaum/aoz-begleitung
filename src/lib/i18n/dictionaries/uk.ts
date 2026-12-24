@@ -84,7 +84,6 @@ export const uk: Dictionary = {
   'messages.empty': 'Ще немає повідомлень. Напишіть нам, якщо щось потрібно.',
   'messages.placeholder': 'Ваше повідомлення …',
   'messages.send': 'Надіслати',
-  'messages.sending': 'Надсилання …',
   'messages.sendFailed': 'Повідомлення не вдалося надіслати. Спробуйте ще раз.',
   'messages.you': 'Ви',
   'messages.staff': 'Команда',

@@ -81,7 +81,6 @@ export const fr: Dictionary = {
   'messages.empty': 'Pas encore de messages. Écrivez-nous si vous avez besoin de quelque chose.',
   'messages.placeholder': 'Votre message …',
   'messages.send': 'Envoyer',
-  'messages.sending': 'Envoi …',
   'messages.sendFailed': 'Le message n’a pas pu être envoyé. Veuillez réessayer.',
   'messages.you': 'Vous',
   'messages.staff': 'L’équipe',

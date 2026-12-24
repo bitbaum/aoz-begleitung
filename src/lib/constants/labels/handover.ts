@@ -8,7 +8,7 @@ import { BRAND } from '@/lib/config/brand'
 export const HANDOVER_LABELS = {
   /** The control on the team roster, shown only for someone with no email yet. */
   action: 'Zugang übergeben',
-  actionHint: 'Sendet dieser Person ihren Zugangscode per E-Mail.',
+  actionHint: 'Sendet dieser Person ihren persönlichen Link per E-Mail.',
   emailField: 'E-Mail-Adresse',
   emailPlaceholder: `name@${BRAND.contact.maintenanceEmail.split('@')[1]}`,
   submit: 'Senden',

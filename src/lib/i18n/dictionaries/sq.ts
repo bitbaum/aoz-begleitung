@@ -54,7 +54,6 @@ export const sq: Dictionary = {
   'messages.empty': 'Ende nuk ka mesazhe. Na shkruaj nëse ke nevojë për diçka.',
   'messages.placeholder': 'Mesazhi yt …',
   'messages.send': 'Dërgo',
-  'messages.sending': 'Duke dërguar …',
   'messages.sendFailed': 'Mesazhi nuk u dërgua. Ju lutem provo sërish.',
   'messages.you': 'Ti',
   'messages.staff': 'Ekipi',

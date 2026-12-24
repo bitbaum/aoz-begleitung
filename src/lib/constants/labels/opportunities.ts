@@ -125,7 +125,6 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   titlePlaceholder: 'z.B. Mittagstisch im Quartiertreff',
   descriptionField: 'Beschreibung',
   kindField: 'Art',
-  statusField: 'Stand',
 
   // Applicants
   addApplicant: 'Person zuordnen',

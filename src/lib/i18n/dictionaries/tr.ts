@@ -107,7 +107,6 @@ export const tr: Dictionary = {
   'messages.empty': 'Henüz mesaj yok. Bir şeye ihtiyacınız olursa bize yazın.',
   'messages.placeholder': 'Mesajınız …',
   'messages.send': 'Gönder',
-  'messages.sending': 'Gönderiliyor …',
   'messages.sendFailed': 'Mesaj gönderilemedi. Lütfen tekrar deneyin.',
   'messages.you': 'Siz',
   'messages.staff': 'Danışmanlık ekibi',

@@ -1758,7 +1758,7 @@ model Account {
 | Audit logging | Active | `src/lib/audit.ts` |
 | Role switching | Active | UserMenu + PortalNav show cross-links |
 
-**To create initial admin:** Run `pnpm run db:seed:admin`. It generates a random code and prints it once; there is no default code. Codes that were ever published in this repository are refused at login (`src/lib/auth/published-codes.ts`).
+**A new installation:** migrate, then `ADMIN_NAME="…" ADMIN_EMAIL="…" pnpm run db:seed:admin`. It prints a personal link (14 days, once) with which that person sets their password; run it again for a fresh one. Everybody else is invited in «Verwaltung → Team», clients from their profile, and «Verwaltung» lists what is still missing. The whole chain is rehearsed on an empty database by `pnpm run test:launch` (CI runs it). Codes that were ever published in this repository are refused (`src/lib/auth/published-codes.ts`).
 
 ---
 

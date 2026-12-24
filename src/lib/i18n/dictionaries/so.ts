@@ -57,7 +57,6 @@ export const so: Dictionary = {
   'messages.empty': 'Weli farriimo ma jiraan. Noo qor haddii aad wax u baahan tahay.',
   'messages.placeholder': 'Farriintaada …',
   'messages.send': 'Dir',
-  'messages.sending': 'Waa la dirayaa …',
   'messages.sendFailed': 'Farriinta lama diri karin. Fadlan mar kale isku day.',
   'messages.you': 'Adiga',
   'messages.staff': 'Kooxda',

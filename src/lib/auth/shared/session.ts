@@ -4,7 +4,7 @@
  */
 import { cache } from 'react'
 import { cookies } from 'next/headers'
-import { and, eq, isNull, lt, or } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { db, user } from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { cookieFor, deleteSharedSession, type SessionCookie } from './borrowed'
@@ -23,23 +23,19 @@ export const getSharedIdentities = cache(async (): Promise<SessionIdentities> =>
 const recorded = new Set<string>()
 
 /**
- * «Zuletzt angemeldet» in the team list. Taken from the session rather than
- * from a sign-in route, because a password, a passkey, a mail code and a claim
- * each open one and only the session is common to all. A borrowed view is not
- * the colleague signing in and is never recorded.
+ * «Zuletzt» in the team list: when this person's session was first seen. Read
+ * off the session rather than a sign-in route, because a password, a passkey,
+ * a mail code and a claim each open one, and only the session is common to all.
+ * A borrowed view is not the colleague being here and is never recorded.
  */
-export async function recordSignIn(
-  staffId: string,
-  session: { id: string; createdAt: Date | string },
-): Promise<void> {
-  if (recorded.has(session.id)) return
+export async function recordSignIn(staffId: string, sessionId: string): Promise<void> {
+  if (recorded.has(sessionId)) return
   if (recorded.size > 5_000) recorded.clear()
-  recorded.add(session.id)
-  const at = new Date(session.createdAt)
+  recorded.add(sessionId)
   await db
     .update(user)
-    .set({ lastLoginAt: at })
-    .where(and(eq(user.id, staffId), or(isNull(user.lastLoginAt), lt(user.lastLoginAt, at))))
+    .set({ lastLoginAt: new Date() })
+    .where(eq(user.id, staffId))
     .catch((error) => logger.errorWithCause('Recording a sign-in failed', error, { staffId }))
 }
 
@@ -58,7 +54,7 @@ export async function sharedRequestFor(requestHeaders: Headers): Promise<{
   const identities = await identitiesForSession(session.user.id, scope)
   const borrowed = scope.impersonatorStaffId !== null
   if (identities.staff && !borrowed) {
-    await recordSignIn(identities.staff.id, session.session)
+    await recordSignIn(identities.staff.id, session.session.id)
   }
   return { identities, borrowed }
 }

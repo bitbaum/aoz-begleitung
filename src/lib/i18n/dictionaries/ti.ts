@@ -53,7 +53,6 @@ export const ti: Dictionary = {
   'messages.empty': 'ክሳብ ሕጂ መልእኽቲ የለን። ገለ እንተደሊኻ ጸሓፈልና።',
   'messages.placeholder': 'መልእኽትኻ …',
   'messages.send': 'ስደድ',
-  'messages.sending': 'ይስደድ ኣሎ …',
   'messages.sendFailed': 'መልእኽቲ ክስደድ ኣይከኣለን። በጃኻ ደጊምካ ፈትን።',
   'messages.you': 'ንስኻ',
   'messages.staff': 'ጉጅለ ደገፍ',

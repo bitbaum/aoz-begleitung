@@ -80,7 +80,6 @@ export const ar: Dictionary = {
   'messages.empty': 'لا توجد رسائل بعد. اكتب لنا إذا احتجت شيئًا.',
   'messages.placeholder': 'رسالتك …',
   'messages.send': 'إرسال',
-  'messages.sending': 'جارٍ الإرسال …',
   'messages.sendFailed': 'تعذر إرسال الرسالة. حاول مرة أخرى.',
   'messages.you': 'أنت',
   'messages.staff': 'فريق الرعاية',

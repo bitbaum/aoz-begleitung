@@ -91,7 +91,6 @@ export const ru: Dictionary = {
   'messages.empty': 'Сообщений пока нет. Напишите нам, если что-то нужно.',
   'messages.placeholder': 'Ваше сообщение …',
   'messages.send': 'Отправить',
-  'messages.sending': 'Отправка …',
   'messages.sendFailed': 'Сообщение не удалось отправить. Попробуйте ещё раз.',
   'messages.you': 'Вы',
   'messages.staff': 'Команда',
