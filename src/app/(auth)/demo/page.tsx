@@ -12,10 +12,10 @@ import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
 import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
 import { mayOpenDemo } from '@/lib/simulation/demo-access'
-import { demoEnabled } from '@/lib/simulation/demo-ticket'
+import { demoEnabled, siteIsPrivate } from '@/lib/simulation/demo-ticket'
 
 export const metadata: Metadata = {
-  title: BRAND.productName,
+  title: { absolute: BRAND.productName },
   robots: { index: false, follow: false },
 }
 
@@ -66,7 +66,12 @@ export default async function DemoPage({ searchParams }: Props) {
 
   if (!unlocked) {
     return (
-      <AuthShell title={BRAND.productName} subtitle={t('demo.intro')} showAudienceHint={false}>
+      <AuthShell
+        title={t('demo.title')}
+        subtitle={t('demo.intro')}
+        showAudienceHint={false}
+        isHome={siteIsPrivate()}
+      >
         {errorText && (
           <div className="alert-error mb-4" role="alert">
             {errorText}
