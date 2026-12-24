@@ -30,7 +30,7 @@
     "@bitbaum/adminkit": "0.8.0",
     "@bitbaum/ai-kit": "^1.39.1",
     "@bitbaum/chartkit": "^0.10.2",
-    "@bitbaum/chatkit": "^0.55.0",
+    "@bitbaum/chatkit": "^0.56.0",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/listkit": "^0.2.3",
     "@bitbaum/mail-kit": "^0.4.1",
