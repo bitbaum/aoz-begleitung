@@ -3,8 +3,8 @@
 **Für** AOZ (Asyl-Organisation Zürich)
 **Von** Cato (orangecat.ch)
 **Datum** 15. August 2026  
-**Zuletzt angepasst** 7. September 2026 — Fünf Rollen statt vier, angebotene Sprachen korrigiert, fehlende Umlaute im ganzen Dokument behoben.  
-**Gültig bis** 14. Oktober 2026
+**Zuletzt angepasst** 24. Dezember 2026: Anmeldung, Sprachen, Stellenbrett, Einladungen und Pilotabschluss auf dem Stand des Produkts.  
+**Gültig bis** *(beim Versand einsetzen; die frühere Frist, 14. Oktober 2026, ist abgelaufen)*  
 **Referenz** AOZ-WOHNEN-2026-01
 
 > **Hinweis vor dem Versand:** Firmierung, Adresse, UID/MwSt-Nummer und Bankverbindung
@@ -135,11 +135,10 @@ Betrieb:
 - Anliegen melden — geht in die Warteschlange der Mitarbeitenden
 - Umzug beantragen
 - Ämtli einsehen und übernehmen
-- Portal in Deutsch, Englisch, Französisch, Ukrainisch, Russisch und Arabisch —
-  eine Sprache wird erst angeboten, wenn jede Zeichenkette übersetzt ist. Farsi/Dari,
-  Tigrinya, Türkisch, Albanisch und Somali liegen im Repository und bleiben so
-  lange verborgen: ein halb übersetztes Portal ist schlechter als ein deutsches,
-  weil man nicht erkennen kann, welche Hälfte fehlt
+- Offene Stellen, Praktika und Freiwilligeneinsätze sehen und Interesse melden;
+  der Jobcoach schreibt sie aus und antwortet am selben Ort
+- Portal in Deutsch, Englisch, Französisch, Ukrainisch, Russisch, Arabisch und
+  Türkisch. Eine Sprache wird erst angeboten, wenn jede Zeichenkette übersetzt ist
 - Lernprofil und Integrations-Evidenz selbst pflegen
 
 Bewohnende sehen ausschliesslich **ihre eigenen Daten**. Alle folgenreichen Aktionen
@@ -147,10 +146,10 @@ laufen über die Freigabe der Mitarbeitenden.
 
 ### Zugang und Nachvollziehbarkeit
 
-- Anmeldung mit **Zugangscode** (Standard auf der AOZ-Fläche) oder mit
-  E-Mail und Passwort — beides bleibt verfügbar. Bewohnende brauchen keine
-  E-Mail-Adresse.
-- Rate-Limiting gegen Code-Erraten
+- Jede Person erhält einen **persönlichen Link**, 14 Tage gültig und einmal
+  benutzbar, und wählt damit ihr Passwort selbst. Danach Anmeldung mit E-Mail und
+  Passwort oder Passkey, auf Wunsch mit zweitem Faktor
+- Begrenzung der Anmeldeversuche
 - **Vollständiger Audit-Trail**: Wer hat wann welche Platzierung vorgenommen, mit welchem
   Kompatibilitätswert, und mit welcher Begründung bei Übersteuerung
 - Automatische Benachrichtigungen (E-Mail) über einen täglichen Job
@@ -200,7 +199,9 @@ die Unterlagen dafür zu und setze Auflagen um.
 Diese Grenze ist im System selbst verankert, nicht nur in einer Richtlinie:
 
 - **keine** medizinischen Diagnosen (nur funktionale Bedürfnisse, z. B. „benötigt Erdgeschoss")
-- **keine** Angaben zum Asylstatus oder zum Verfahren
+- **keine** Einzelheiten aus dem Asylverfahren. Den Ausweis (z. B. F, S, B) trägt die
+  Person selbst ein, weil davon abhängt, was ein Arbeitgeber tun muss; er fliesst nie
+  in Zuteilung, Statistik oder Export
 - **keine** religiösen oder politischen Angaben und keine Herkunft
 - **keine** persönliche Vorgeschichte über die Wohnrelevanz hinaus
 - **keine** Bewertung einzelner Personen aus Zählungen — Hinweise betreffen den Haushalt
@@ -253,7 +254,7 @@ Zimmern ist eine offengelegte Formel, keine KI.
 
 | Position | Beschreibung | Preis |
 | --- | --- | --- |
-| Einrichtung | Instanz aufsetzen, Standorte/Zimmer/Betten konfigurieren, bestehende Daten importieren, Zugangscodes ausstellen | CHF 4'200 |
+| Einrichtung | Instanz aufsetzen, Standorte/Zimmer/Betten konfigurieren, bestehende Daten importieren, persönliche Links ausstellen | CHF 4'200 |
 | Schulung | 2 Termine à 2 Stunden vor Ort, plus schriftliche Kurzanleitung auf Deutsch | CHF 1'400 |
 | Begleitung Baseline | Unterstützung bei der Erhebung der Ausgangswerte im Monat 0 (Abschnitt 8) | CHF 800 |
 | Pilotbetrieb | 3 Monate Hosting, Backup, Support, inkl. 10 Stunden Anpassungen aus dem Pilotfeedback | CHF 1'950 |
@@ -314,7 +315,7 @@ Damit es später keine Diskussion gibt:
 - Anbindung an bestehende AOZ-Fachanwendungen — technisch möglich, separate Offerte
 - 24/7-Pikettdienst (Support Mo–Fr, Reaktionszeit 1 Arbeitstag)
 - Hardware und Endgeräte
-- Übersetzungen der Oberfläche in weitere Sprachen
+- Übersetzungen der Oberfläche in weitere Sprachen als die sieben vorhandenen
 
 ---
 
@@ -343,6 +344,10 @@ Pilot mit einem Monat Baseline-Erhebung ohne System.
 Träfen diese Ziele zu, entspräche das rund 9 eingesparten Personalstunden pro Monat und
 Standort. Ob sie zutreffen, weiss nach dem Pilot niemand mehr aus dem Bauch heraus,
 sondern aus den eigenen Zahlen von AOZ.
+
+**Vor dem ersten Tag schriftlich festgehalten:** die Ausgangswerte, das Ziel je Kennzahl,
+wer am Ende entscheidet und an welchem Datum. So endet der Pilot mit einem Entscheid
+und nicht mit einer Verlängerung.
 
 **Wenn sich die Kennzahlen nicht verbessern, ist das ein gültiges Ergebnis.** Der
 Auswertungsbericht sagt es dann so, und AOZ entscheidet ohne laufende Verpflichtung.
@@ -383,7 +388,7 @@ Eine berechtigte Sorge bei einem Einzelanbieter. Deshalb ausdrücklich zugesiche
 | --- | --- |
 | 0 | Demo (30 Minuten), Klärung offener Fragen |
 | 1–2 | AVV unterzeichnet, Datenschutzstelle informiert, Betriebsvariante gewählt |
-| 3 | Einrichtung, Datenimport, Zugangscodes |
+| 3 | Einrichtung, Datenimport, persönliche Links |
 | 4 | Schulung, Start Baseline-Erhebung |
 | 5–8 | Baseline (noch ohne System) |
 | 9–20 | Pilotbetrieb an 1–2 Standorten |
@@ -405,6 +410,7 @@ Eine berechtigte Sorge bei einem Einzelanbieter. Deshalb ausdrücklich zugesiche
 
 | Feld | Wert |
 | --- | --- |
+| Gültig bis | *(Vorschlag: 60 Tage ab Versand)* |
 | Firmierung / Rechtsform | *(Einzelfirma oder GmbH?)* |
 | Adresse | |
 | UID / MwSt-Nummer | *(falls mehrwertsteuerpflichtig)* |

@@ -28,6 +28,11 @@ vi.mock('@/lib/db', async () => ({
     update: (...a: unknown[]) => mockInsert(...a),
   },
 }))
+// Translating happens after the response; it is not what is tested here.
+vi.mock('next/server', async (actual) => ({
+  ...(await actual<typeof import('next/server')>()),
+  after: vi.fn(),
+}))
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/navigation', async () => ({ redirect: vi.fn() }))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))

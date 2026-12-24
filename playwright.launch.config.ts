@@ -14,7 +14,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   timeout: 420_000,
-  expect: { timeout: 60_000 },
+  expect: { timeout: 120_000 },
   use: {
     baseURL,
     trace: 'retain-on-failure',

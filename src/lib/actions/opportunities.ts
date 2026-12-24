@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { and, eq, isNull } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
 import { getResidentCookie } from '@/lib/portal-auth'
@@ -113,11 +114,10 @@ function revalidateOpportunity(opportunityId?: string) {
 /**
  * Bring a published listing's translations up to date with its German.
  *
- * Awaited rather than fired and forgotten: a server action's work stops when
- * the response does, so a detached promise here would be killed roughly half
- * the time and nobody would ever see why. Publishing is a deliberate and
- * infrequent act, the calls run in parallel, and the coach gets a listing that
- * every resident can read the moment it is live.
+ * Called through `after`: the coach moves on at once instead of waiting for a
+ * model to write six languages, and Next keeps the work alive past the response
+ * (a plainly detached promise could be cut off with it). Until it is done, a
+ * reader sees the German.
  *
  * BEST EFFORT, ALWAYS. A model that is down or rate-limited costs a resident a
  * translation; a publish that failed because of it would cost every resident
@@ -260,7 +260,7 @@ export async function createOpportunity(
     throw new Error('Einsatzplatz konnte nicht erstellt werden')
   }
 
-  await refreshTranslations(created.id)
+  after(() => refreshTranslations(created.id))
   revalidateOpportunity(created.id)
   redirect(`/opportunities/${created.id}`)
 }
@@ -307,7 +307,7 @@ export async function updateOpportunity(
   // the German invalidates the stored translations by hash, and this is what
   // replaces them — otherwise the listing would fall back to German silently
   // and stay that way until somebody happened to re-publish it.
-  await refreshTranslations(id)
+  after(() => refreshTranslations(id))
   revalidateOpportunity(id)
   redirect(`/opportunities/${id}`)
 }
@@ -363,7 +363,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
   // Only does anything when the listing is now PUBLISHED and something is
   // missing — publishing a draft is the usual case, and archiving costs
   // nothing because the helper returns immediately.
-  await refreshTranslations(opportunityId)
+  after(() => refreshTranslations(opportunityId))
   revalidateOpportunity(opportunityId)
 }
 
