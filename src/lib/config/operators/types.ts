@@ -80,6 +80,13 @@ export interface BrandFeatures {
    * no such pages: the links go, the addresses are 404.
    */
   productStory: boolean
+  /**
+   * The organisation has not agreed to be shown yet. A stranger at any public
+   * page gets the password page of the demo, search engines get nothing, and
+   * only sign-in, personal links and the legal pages stay open. Holds while a
+   * demo password is set. Off on the day the organisation goes public.
+   */
+  privateFront: boolean
 }
 
 /** Everything that makes this product one organisation's. One file each. */

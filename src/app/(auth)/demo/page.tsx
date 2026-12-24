@@ -12,10 +12,10 @@ import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
 import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
 import { mayOpenDemo } from '@/lib/simulation/demo-access'
-import { demoEnabled } from '@/lib/simulation/demo-ticket'
+import { demoEnabled, siteIsPrivate } from '@/lib/simulation/demo-ticket'
 
 export const metadata: Metadata = {
-  title: 'Demo',
+  title: { absolute: BRAND.productName },
   robots: { index: false, follow: false },
 }
 
@@ -40,9 +40,10 @@ async function seededPersonas(): Promise<DemoPersona[]> {
 }
 
 /**
- * /demo — see exactly what each role sees, in the simulated world.
- *
- * For staff and the owner to test the product themselves. A colleague who may
+ * /demo — see exactly what each role sees, in the simulated world. While the
+ * site is private (`siteIsPrivate`) it is also what the bare address shows a
+ * stranger: one link and one password are all an organisation needs.
+ * A colleague who may
  * open the back office walks in; anyone else needs the ONE access code from the
  * box env (DEMO_ACCESS_CODE), without which this page does not exist. Each persona
  * is a simulated person holding the normal permissions of its role, so a
@@ -65,21 +66,18 @@ export default async function DemoPage({ searchParams }: Props) {
 
   if (!unlocked) {
     return (
-      <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')} showAudienceHint={false}>
+      <AuthShell
+        title={t('demo.title')}
+        subtitle={t('demo.intro')}
+        showAudienceHint={false}
+        isHome={siteIsPrivate()}
+      >
         {errorText && (
           <div className="alert-error mb-4" role="alert">
             {errorText}
           </div>
         )}
-        <Link href="/login?from=/demo" className="btn-primary w-full">
-          {t('demo.withAccount')}
-        </Link>
-        <p className="mt-2 text-center text-sm text-ui-muted">{t('demo.withAccountHint')}</p>
-        <form
-          action="/api/demo/unlock"
-          method="POST"
-          className="mt-6 flex flex-col gap-4 border-t border-ui-border pt-6"
-        >
+        <form action="/api/demo/unlock" method="POST" className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="demo-code" className="label">
               {t('demo.accessCode')}
@@ -89,14 +87,18 @@ export default async function DemoPage({ searchParams }: Props) {
               name="code"
               type="password"
               autoComplete="off"
+              autoFocus
               required
               className="input"
             />
           </div>
-          <Button type="submit" variant="outline" className="w-full">
+          <Button type="submit" className="w-full">
             {t('demo.unlock')}
           </Button>
         </form>
+        <Link href="/login" className="btn-ghost mt-4 w-full">
+          {t('demo.withAccount')}
+        </Link>
       </AuthShell>
     )
   }

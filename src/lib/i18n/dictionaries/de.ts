@@ -145,11 +145,12 @@ export const de = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
-  'demo.withAccount': 'Mit meinem Konto anmelden',
-  'demo.withAccountHint': 'Für die Verwaltung. Sie brauchen dann keinen Code.',
-  'demo.accessCode': 'Oder mit Zugangscode',
+  'demo.withAccount': 'Ich habe schon ein Konto',
+  'demo.intro':
+    'Hier sehen Sie alles mit erfundenen Personen. Das Passwort steht in Ihrer Einladung.',
+  'demo.accessCode': 'Passwort',
   'demo.unlock': 'Öffnen',
-  'demo.wrongCode': 'Dieser Code stimmt nicht.',
+  'demo.wrongCode': 'Dieses Passwort stimmt nicht.',
   'demo.rateLimited': 'Zu viele Versuche. Bitte warten Sie einen Moment.',
   'demo.signInAs': 'Anmelden als «0»',
   'demo.simulatedNote': `Alle Personen und Wohnungen hier sind erfunden. Echte ${BRAND.clientTermPlural} sind in der Demo nicht sichtbar.`,

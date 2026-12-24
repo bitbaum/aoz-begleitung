@@ -123,11 +123,11 @@ export const ar: Dictionary = {
   // its unsubscribe page (formal address).
   'demo.title': 'عرض تجريبي',
   'demo.subtitle': 'شاهدوا بالضبط ما يراه كل دور — في منظمة محاكاة بأشخاص مختلَقين.',
-  'demo.withAccount': 'تسجيل الدخول بحسابي',
-  'demo.withAccountHint': 'للإدارة. لن تحتاج عندئذٍ إلى رمز.',
-  'demo.accessCode': 'أو برمز الدخول',
+  'demo.withAccount': 'لديّ حساب بالفعل',
+  'demo.intro': 'شاهدوا كل شيء هنا بأشخاص مختلَقين. تجدون كلمة المرور في دعوتكم.',
+  'demo.accessCode': 'كلمة المرور',
   'demo.unlock': 'فتح',
-  'demo.wrongCode': 'هذا الرمز غير صحيح.',
+  'demo.wrongCode': 'كلمة المرور غير صحيحة.',
   'demo.rateLimited': 'محاولات كثيرة جدًا. يرجى الانتظار قليلًا.',
   'demo.signInAs': 'تسجيل الدخول بصفة «0»',
   'demo.simulatedNote':

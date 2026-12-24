@@ -152,11 +152,11 @@ export const tr: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
-  'demo.withAccount': 'Hesabımla giriş yap',
-  'demo.withAccountHint': 'Yönetim için. O zaman koda ihtiyacınız olmaz.',
-  'demo.accessCode': 'Ya da erişim koduyla',
+  'demo.withAccount': 'Zaten bir hesabım var',
+  'demo.intro': 'Burada her şeyi uydurma kişilerle görebilirsiniz. Parola davetiyenizde yazıyor.',
+  'demo.accessCode': 'Parola',
   'demo.unlock': 'Aç',
-  'demo.wrongCode': 'Bu kod doğru değil.',
+  'demo.wrongCode': 'Bu parola doğru değil.',
   'demo.rateLimited': 'Çok fazla deneme. Lütfen biraz bekleyin.',
   'demo.signInAs': '«0» olarak giriş yap',
   'demo.simulatedNote':

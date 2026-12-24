@@ -6,7 +6,7 @@ import type { AuthUser } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { revokePresentationLink, createPresentationLink } from '@/lib/actions/office'
 import { publicSiteUrl } from '@/lib/config/app-url'
-import { PRESENTATIONS, presentationOf } from '@/lib/config/presentations'
+import { presentationOf, presentationsFor } from '@/lib/config/presentations'
 import { db, presentationLink } from '@/lib/db'
 import { viewerWorld } from '@/lib/simulation/world'
 import { formatDate } from '@/lib/utils'
@@ -14,6 +14,7 @@ import { CopyLink } from '@/components/ui/CopyLink'
 
 /** The presentations, and who has been given one. */
 export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
+  const presentations = presentationsFor(viewer)
   const canSend = hasPermission(viewer, 'system:configure')
   const links = await db.query.presentationLink.findMany({
     where: eq(presentationLink.isSimulated, viewerWorld(viewer)),
@@ -24,7 +25,7 @@ export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
   return (
     <div className="space-y-10">
       <ul className="grid gap-4 sm:grid-cols-2">
-        {PRESENTATIONS.map((presentation) => (
+        {presentations.map((presentation) => (
           <li key={presentation.id} className="card flex flex-col gap-4">
             <div className="flex-1">
               <h2 className="text-lg font-semibold text-ui-text">{presentation.name}</h2>
@@ -71,7 +72,7 @@ export async function PresentationsScreen({ viewer }: { viewer: AuthUser }) {
                 Präsentation
               </label>
               <select id="presentation" name="presentation" className="input">
-                {PRESENTATIONS.map((presentation) => (
+                {presentations.map((presentation) => (
                   <option key={presentation.id} value={presentation.id}>
                     {presentation.name}
                   </option>

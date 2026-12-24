@@ -157,6 +157,17 @@ export const PUBLIC_ROUTES = [
 /** The landing page a stranger sees at the bare domain. */
 export const LANDING_ROUTE = '/willkommen'
 
+/** The password page: what a stranger sees there while the site is private. */
+export const PRIVATE_FRONT_ROUTE = '/demo'
+
+/** The pages that present the product or invite strangers in. */
+const SHOWCASE_ROUTES = [...LANDING_ROUTES, ...MITMACHEN_ROUTES, '/blog', '/changelog', '/roadmap']
+
+/** Closed to a stranger while the site is private. Sign-in, personal links and legal pages never are. */
+export function isShowcaseRoute(pathname: string): boolean {
+  return SHOWCASE_ROUTES.some((route) => matchesRoute(pathname, route))
+}
+
 /**
  * What the product's own address should do, by who is asking.
  *
@@ -194,15 +205,17 @@ export type RootDestination =
 export function destinationForRoot({
   hasValidStaffSession,
   hasResidentSession,
+  isPrivate = false,
 }: {
   hasValidStaffSession: boolean
   hasResidentSession: boolean
+  isPrivate?: boolean
 }): RootDestination {
   // Staff wins when someone holds both: it is the bigger surface, and the nav
   // offers the switch. Same rule as `establishSessions()` uses at login.
   if (hasValidStaffSession) return { kind: 'staff-dashboard' }
   if (hasResidentSession) return { kind: 'redirect', to: '/portal' }
-  return { kind: 'rewrite', to: LANDING_ROUTE }
+  return { kind: 'rewrite', to: isPrivate ? PRIVATE_FRONT_ROUTE : LANDING_ROUTE }
 }
 
 export function matchesRoute(pathname: string, route: string): boolean {

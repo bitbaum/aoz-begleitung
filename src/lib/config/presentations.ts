@@ -35,6 +35,8 @@ export interface Presentation {
   name: string
   /** One line for whoever picks it. */
   audience: string
+  /** The seller's own: never shown in the demo, which the customer walks through. */
+  internal?: true
   title: string
   lead: string
   sections: readonly PresentationSection[]
@@ -264,6 +266,7 @@ export const PRESENTATIONS: readonly Presentation[] = [
     id: 'organisation',
     name: 'Für andere Organisationen',
     audience: 'Gemeinden, Kantone, Stiftungen, Wohnträger.',
+    internal: true,
     title: 'Ihr Name, Ihre Farben, Ihre Module',
     lead: 'Dasselbe Produkt für jede Organisation, die Menschen unterbringt und begleitet.',
     sections: [
@@ -306,6 +309,7 @@ export const PRESENTATIONS: readonly Presentation[] = [
     id: 'investoren',
     name: 'Für Investoren',
     audience: 'Wer das Produkt finanziell unterstützen könnte.',
+    internal: true,
     title: 'Das Betriebssystem für begleitetes Wohnen',
     lead: 'Organisationen, die Menschen unterbringen und begleiten, führen alles an einem Ort: Wohnen, Alltag, Arbeit und Integration.',
     sections: [
@@ -392,4 +396,9 @@ export const PRESENTATIONS: readonly Presentation[] = [
 
 export function presentationOf(id: string): Presentation | null {
   return PRESENTATIONS.find((presentation) => presentation.id === id) ?? null
+}
+
+/** What this viewer may see: the demo's Admin gets the ones written for the customer. */
+export function presentationsFor(viewer: { isSimulated?: boolean }): readonly Presentation[] {
+  return PRESENTATIONS.filter((presentation) => !presentation.internal || !viewer.isSimulated)
 }

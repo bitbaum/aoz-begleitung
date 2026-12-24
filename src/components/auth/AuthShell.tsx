@@ -47,6 +47,8 @@ interface AuthShellProps {
    * an inspector or a volunteer is neither role it names.
    */
   showAudienceHint?: boolean
+  /** This page IS the front page, so it offers no way back to it. */
+  isHome?: boolean
 }
 
 export function AuthShell({
@@ -56,6 +58,7 @@ export function AuthShell({
   footer,
   locale = PUBLIC_DEFAULT_LOCALE,
   showAudienceHint = true,
+  isHome = false,
 }: AuthShellProps) {
   const pitch = marketingCopy(locale)
   // German goes to `/`, which already shows a stranger the German landing; the
@@ -68,13 +71,15 @@ export function AuthShell({
       </div>
 
       <section className="order-2 lg:order-1 min-w-0 text-center lg:text-start">
-        <Link
-          href={home}
-          className="inline-flex items-center gap-2 min-h-[44px] text-sm text-ui-muted hover:text-ui-text transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
-          {PUBLIC_CHROME[locale].backToHome}
-        </Link>
+        {!isHome && (
+          <Link
+            href={home}
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm text-ui-muted hover:text-ui-text transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+            {PUBLIC_CHROME[locale].backToHome}
+          </Link>
+        )}
 
         <h2 className="mt-4 hidden text-3xl font-semibold tracking-heading text-ui-text text-balance lg:block">
           {pitch.headline}
