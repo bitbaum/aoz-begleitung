@@ -79,6 +79,8 @@ export type MarketplacePostSummary = {
    * the payload is the leak, not the markup.
    */
   contactNote: string | null
+  /** Whether the poster left a contact at all; if not, the claimer must. */
+  hasContact: boolean
   /** The claimer's own note, under the same rule as `contactNote`. */
   claimContactNote: string | null
   hiddenByStaff: boolean
@@ -92,7 +94,7 @@ export type MarketplaceActionResult = {
   success: boolean
   error?: string
   /** Marketplace-specific refusal, mapped to a translated line by the form. */
-  code?: 'PRICE_NOT_ALLOWED' | 'PRICE_INVALID' | 'SALES_OFF'
+  code?: 'PRICE_NOT_ALLOWED' | 'PRICE_INVALID' | 'SALES_OFF' | 'CONTACT_NEEDED'
   id?: string
 }
 
@@ -317,6 +319,7 @@ function mapPost(
       .sort((a, b) => a.position - b.position)
       .map((photo) => photo.id),
     contactNote: viewer.canSeeContact ? row.contactNote : null,
+    hasContact: Boolean(row.contactNote?.trim()),
     claimContactNote: viewer.canSeeContact ? (row.claimContactNote ?? null) : null,
     hiddenByStaff: row.hiddenByStaff,
     hiddenReason: row.hiddenReason,
@@ -415,6 +418,12 @@ export async function claimMarketplacePost(formData: FormData): Promise<Marketpl
 
   const claimContactNote =
     text(formData, 'claimContactNote', MARKETPLACE_TEXT_LIMITS.contactNote) || null
+
+  // Two people who cannot reach each other cannot hand anything over, so one
+  // of them has to say how.
+  if (!claimContactNote && !post.contactNote?.trim()) {
+    return { success: false, error: ERROR_MESSAGES.INVALID_INPUT, code: 'CONTACT_NEEDED' }
+  }
 
   // Conditional on still being OPEN, so two people pressing at once produces
   // one winner rather than a silent overwrite of the first claim.

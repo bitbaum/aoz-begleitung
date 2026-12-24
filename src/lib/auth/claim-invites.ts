@@ -15,7 +15,7 @@
  */
 
 import { createHash, randomBytes } from 'crypto'
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm'
 import {
   db,
   claimInvite,
@@ -78,28 +78,58 @@ export async function issueClaimInvite(
   return { ok: true, token, expiresAt }
 }
 
+export interface AccessState {
+  /** The address they sign in with, never a reserved placeholder. */
+  email: string | null
+  /** They took their profile over: a password exists. */
+  claimed: boolean
+}
+
+const NO_ACCESS: AccessState = { email: null, claimed: false }
+
+/** Who of these people can sign in, in whichever store owns the passwords. */
+export async function accessStates(
+  side: ClaimSide,
+  actorIds: readonly string[],
+): Promise<(actorId: string) => AccessState> {
+  const states = new Map<string, AccessState>()
+  const ids = [...actorIds]
+  if (ids.length > 0 && sharedAuthEnabled()) {
+    const actor = side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId
+    const rows = await db
+      .select({ actorId: actor, email: sharedAuthUser.email, credential: sharedAuthAccount.id })
+      .from(accountIdentity)
+      .innerJoin(sharedAuthUser, eq(sharedAuthUser.id, accountIdentity.sharedUserId))
+      .leftJoin(
+        sharedAuthAccount,
+        and(
+          eq(sharedAuthAccount.userId, sharedAuthUser.id),
+          eq(sharedAuthAccount.providerId, 'credential'),
+        ),
+      )
+      .where(inArray(actor, ids))
+    for (const row of rows) {
+      states.set(row.actorId!, {
+        email: row.email.endsWith('.invalid') ? null : row.email,
+        claimed: row.credential !== null,
+      })
+    }
+  } else if (ids.length > 0) {
+    const actor = side === 'staff' ? account.userId : account.residentId
+    const rows = await db
+      .select({ actorId: actor, email: account.email, passwordHash: account.passwordHash })
+      .from(account)
+      .where(inArray(actor, ids))
+    for (const row of rows) {
+      states.set(row.actorId!, { email: row.email, claimed: Boolean(row.passwordHash) })
+    }
+  }
+  return (actorId) => states.get(actorId) ?? NO_ACCESS
+}
+
 /** Whether this identity already has a password, in whichever store owns them. */
 async function hasPassword(side: ClaimSide, actorId: string): Promise<boolean> {
-  if (sharedAuthEnabled()) {
-    const mapped = await db.query.accountIdentity.findFirst({
-      where: eq(side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId, actorId),
-      columns: { sharedUserId: true },
-    })
-    if (!mapped) return false
-    const credential = await db.query.sharedAuthAccount.findFirst({
-      where: and(
-        eq(sharedAuthAccount.userId, mapped.sharedUserId),
-        eq(sharedAuthAccount.providerId, 'credential'),
-      ),
-      columns: { id: true },
-    })
-    return credential !== undefined
-  }
-  const existing = await db.query.account.findFirst({
-    where: eq(side === 'staff' ? account.userId : account.residentId, actorId),
-    columns: { passwordHash: true },
-  })
-  return Boolean(existing?.passwordHash)
+  return (await accessStates(side, [actorId]))(actorId).claimed
 }
 
 /** Revoke every still-open link for a person. */
@@ -220,23 +250,7 @@ export async function peekClaimInvite(
  * placeholder. Only ever shown to the holder of the link, who received it there.
  */
 async function invitedEmail(side: ClaimSide, id: string): Promise<string | null> {
-  if (sharedAuthEnabled()) {
-    const mapped = await db.query.accountIdentity.findFirst({
-      where: eq(side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId, id),
-      columns: { sharedUserId: true },
-    })
-    if (!mapped) return null
-    const shared = await db.query.sharedAuthUser.findFirst({
-      where: eq(sharedAuthUser.id, mapped.sharedUserId),
-      columns: { email: true },
-    })
-    return shared && !shared.email.endsWith('.invalid') ? shared.email : null
-  }
-  const legacy = await db.query.account.findFirst({
-    where: eq(side === 'staff' ? account.userId : account.residentId, id),
-    columns: { email: true },
-  })
-  return legacy?.email ?? null
+  return (await accessStates(side, [id]))(id).email
 }
 
 /** A taken link: which identity it hands over, and how to give it back. */

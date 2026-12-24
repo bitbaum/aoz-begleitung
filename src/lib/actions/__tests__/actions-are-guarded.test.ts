@@ -18,10 +18,11 @@ const ACTIONS_DIR = join(process.cwd(), 'src', 'lib', 'actions')
 /**
  * Calls that establish who is asking. `resolvePartnerLink` authenticates a
  * partner by its link token; `currentParty` resolves the client's portal
- * session or the volunteer's TANDEM account (tandem.ts).
+ * session or the volunteer's TANDEM account (tandem.ts), and `runningTandem`
+ * adds that the tandem is theirs and running.
  */
 const GUARD =
-  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId|resolvePartnerLink|currentParty)\(/
+  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId|resolvePartnerLink|currentParty|runningTandem)\(/
 
 /**
  * Exports that check by delegating to ONE guarded function, named here with
@@ -52,6 +53,7 @@ const DELEGATES: Record<string, string> = {
   'tandem.ts:withdrawTandemRequestForm': 'withdrawTandemRequest → getPortalResident',
   'tandem.ts:proposeTandemForm': 'proposeTandem → requirePermission',
   'tandem.ts:moveTandemVolunteerForm': 'moveTandemVolunteer → requirePermission',
+  'tandem.ts:settleTandemTalkForm': 'settleTandemTalk → requirePermission',
   'tandem.ts:endTandemAsCoordinatorForm': 'endTandemAsCoordinator → requirePermission',
 }
 

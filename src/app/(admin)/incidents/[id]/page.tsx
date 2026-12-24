@@ -2,7 +2,13 @@ import { PageHeader } from '@/components/ui/Page'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 // `incident` is aliased: the fetched row below is also named `incident`.
-import { db, incident as incidentTable, incidentFollowUp, conflictAgreement } from '@/lib/db'
+import {
+  db,
+  incident as incidentTable,
+  incidentFollowUp,
+  conflictAgreement,
+  placement,
+} from '@/lib/db'
 import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import { clearFollowUpReminder } from '@/lib/actions'
@@ -113,7 +119,13 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
     new Date(),
   )
 
-  // Everyone the conflict touches can be party to an agreement about it.
+  // Everyone the conflict touches can be party to an agreement about it, and so
+  // can whoever lives there: a report often names nobody.
+  const housemates = await db.query.placement.findMany({
+    where: and(eq(placement.housingUnitId, incident.housingUnitId), eq(placement.status, 'ACTIVE')),
+    columns: { residentId: true },
+    with: { resident: { columns: RESIDENT_NAME_SELECT } },
+  })
   const agreementCandidates = Array.from(
     new Map(
       [
@@ -124,6 +136,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
           ? [[incident.subjectId, residentName(incident.subject)] as const]
           : []),
         ...incident.involvedResidents.map((i) => [i.residentId, residentName(i.resident)] as const),
+        ...housemates.map((p) => [p.residentId, residentName(p.resident)] as const),
       ].map(([id, name]) => [id, { id, name }]),
     ).values(),
   )

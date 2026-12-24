@@ -28,6 +28,7 @@ const CODE_KEYS: Record<string, MessageKey> = {
   PRICE_NOT_ALLOWED: 'marketplace.priceNotAllowed',
   PRICE_INVALID: 'marketplace.priceInvalid',
   SALES_OFF: 'marketplace.salesOff',
+  CONTACT_NEEDED: 'marketplace.errorContact',
 }
 
 /**

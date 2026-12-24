@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { requireResidentCookie, getPortalAuth } from '@/lib/portal-auth'
+import type { MessageKey } from '@/lib/i18n'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { LOCALES } from '@/lib/i18n/locales'
 import { EmptyState, PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
@@ -42,6 +44,7 @@ import {
   deleteMarketplacePost,
   renewMarketplacePost,
   reportMarketplacePost,
+  type MarketplaceActionResult,
   type MarketplacePostSummary,
 } from '@/lib/actions/marketplace'
 
@@ -57,39 +60,59 @@ const STATUS_BADGE: Record<string, string> = {
   CLOSED: 'badge-ended',
 }
 
+/** What an action sends the reader back with, and the sentence for it. */
+const OK_KEYS: Record<string, MessageKey> = {
+  claimed: 'marketplace.okClaimed',
+  closed: 'marketplace.okClosed',
+  open: 'marketplace.okOpen',
+  deleted: 'marketplace.okDeleted',
+  reported: 'marketplace.okReported',
+}
+const ERROR_KEYS: Record<string, MessageKey> = {
+  contact: 'marketplace.errorContact',
+  gone: 'marketplace.errorGone',
+  failed: 'error.saveFailed',
+}
+
+/** Back to the board with the outcome said, whichever way it went. */
+function report(result: MarketplaceActionResult, ok: string, refused = 'failed'): never {
+  const error = result.code === 'CONTACT_NEEDED' ? 'contact' : refused
+  redirect(`/portal/marketplace?${result.success ? `ok=${ok}` : `error=${error}`}`)
+}
+
 async function submitClaimPost(formData: FormData): Promise<void> {
   'use server'
-  await claimMarketplacePost(formData)
+  report(await claimMarketplacePost(formData), 'claimed', 'gone')
 }
 
 async function submitClosePost(formData: FormData): Promise<void> {
   'use server'
-  await closeMarketplacePost(formData)
+  report(await closeMarketplacePost(formData), 'closed')
 }
 
 async function submitReleaseClaim(formData: FormData): Promise<void> {
   'use server'
-  await releaseMarketplaceClaim(formData)
+  report(await releaseMarketplaceClaim(formData), 'open')
 }
 
 async function submitReopenPost(formData: FormData): Promise<void> {
   'use server'
-  await reopenMarketplacePost(formData)
+  report(await reopenMarketplacePost(formData), 'open')
 }
 
 async function submitDeletePost(formData: FormData): Promise<void> {
   'use server'
-  await deleteMarketplacePost(formData)
+  report(await deleteMarketplacePost(formData), 'deleted')
 }
 
 async function submitRenewPost(formData: FormData): Promise<void> {
   'use server'
-  await renewMarketplacePost(formData)
+  report(await renewMarketplacePost(formData), 'open')
 }
 
 async function submitReportPost(formData: FormData): Promise<void> {
   'use server'
-  await reportMarketplacePost(formData)
+  report(await reportMarketplacePost(formData), 'reported')
 }
 
 type Params = Record<string, string | string[] | undefined>
@@ -114,6 +137,8 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
   const open = applyBoardQuery(allOpen, query)
   const boardIsEmpty = allOwn.length === 0 && allOpen.length === 0
   const narrowed = boardIsNarrowed(query)
+  const okKey = OK_KEYS[String(params.ok)]
+  const errorKey = ERROR_KEYS[String(params.error)]
 
   function ActionButton({
     action,
@@ -157,6 +182,10 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
     const isPoster = post.postedById === me
     const isClaimer = post.claimedById === me
     const canSeeOtherContact = isPoster || isClaimer
+    // Optional only while the poster can be reached.
+    const claimContactKey: MessageKey = post.hasContact
+      ? 'marketplace.claimContactField'
+      : 'marketplace.formContact'
 
     return (
       <article key={post.id} className="card overflow-hidden">
@@ -279,13 +308,14 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
               >
                 <input type="hidden" name="id" value={post.id} />
                 <label className="sr-only" htmlFor={`claim-contact-${post.id}`}>
-                  {t('marketplace.claimContactField')}
+                  {t(claimContactKey)}
                 </label>
                 <input
                   id={`claim-contact-${post.id}`}
                   name="claimContactNote"
                   maxLength={MARKETPLACE_TEXT_LIMITS.contactNote}
-                  placeholder={t('marketplace.claimContactField')}
+                  required={!post.hasContact}
+                  placeholder={t(claimContactKey)}
                   className="input min-h-[44px] flex-1"
                 />
                 <button type="submit" className="btn-primary min-h-[44px] px-4">
@@ -382,6 +412,8 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
     params,
     spec: BOARD_SPEC,
     query,
+    // The banner from the last action is not part of a filter.
+    drop: ['ok', 'error'],
     search: {
       label: t('marketplace.searchLabel'),
       placeholder: t('marketplace.searchPlaceholder'),
@@ -434,6 +466,17 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
   return (
     <PageShell>
       <PageHeader title={t('marketplace.title')} description={t('marketplace.subtitle')} />
+
+      {okKey ? (
+        <p className="alert-success" role="status">
+          {t(okKey)}
+        </p>
+      ) : null}
+      {errorKey ? (
+        <p className="alert-error" role="alert">
+          {t(errorKey)}
+        </p>
+      ) : null}
 
       {/* Stated where people post, not buried in help: own goods may be sold,
           help is always free, and paid work has its own channel. */}

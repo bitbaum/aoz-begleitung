@@ -23,7 +23,7 @@ import { residentIdInWorld, residentWorldFilter, type WorldViewer } from '@/lib/
  * the Freiwilligenarbeit coordinator the volunteering, Leitung and Betreuung both), whoever holds the file.
  */
 
-import { and, asc, countDistinct, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, asc, countDistinct, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { hasPermission, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
 import { sectionVisible } from '@/lib/config/dashboard'
@@ -41,6 +41,7 @@ import {
   transferRequest,
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import { loadTeamTasks } from './team-tasks'
 import { residentName } from '@/lib/utils/resident-name'
 
 /** A staff viewer, with the id the seat-scoped queues need. */
@@ -143,9 +144,9 @@ async function waitingApplicationCount(viewer: StaffCapabilities): Promise<numbe
 }
 
 /**
- * Conversations where the resident wrote last and nobody has read it — the
- * same rule `staffInbox()` uses for `waitingSince`, as one COUNT rather than a
- * load of every message, because this runs on every staff page.
+ * Conversations with a message nobody has answered or settled: the same rule
+ * `staffInbox()` uses (`unansweredMessages`), as one COUNT rather than a load of
+ * every message, because this runs on every staff page.
  */
 async function waitingThreadCount(viewer: WaitingViewer): Promise<number> {
   if (!hasPermission(viewer, 'messages:read') || !sectionVisible(viewer, 'messages')) return 0
@@ -157,7 +158,13 @@ async function waitingThreadCount(viewer: WaitingViewer): Promise<number> {
     .where(
       and(
         isNotNull(message.authorResidentId),
-        isNull(message.readAt),
+        or(isNull(messageThread.settledAt), gt(message.createdAt, messageThread.settledAt)),
+        sql`not exists (
+          select 1 from ${message} answer
+          where answer."threadId" = ${messageThread.id}
+            and answer."authorResidentId" is null
+            and answer."createdAt" >= ${message.createdAt}
+        )`,
         residentScopeFilter(viewer) ?? undefined,
         residentWorldFilter(viewer),
       ),
@@ -197,23 +204,27 @@ export interface WaitingCounts {
   approvals: number
   messages: number
   transfers: number
+  /** Every other queue of theirs. @see lib/config/team-tasks.ts */
+  tasks: number
   total: number
 }
 
 /** Per-queue counts of people waiting on this viewer. */
 export async function waitingCounts(viewer: WaitingViewer): Promise<WaitingCounts> {
-  const [applications, approvals, messages, transfers] = await Promise.all([
+  const [applications, approvals, messages, transfers, tasks] = await Promise.all([
     waitingApplicationCount(viewer),
     pendingFactCount(viewer),
     waitingThreadCount(viewer),
     pendingTransferCount(viewer),
+    sectionVisible(viewer, 'teamTasks') ? loadTeamTasks(viewer).then((rows) => rows.length) : 0,
   ])
   return {
     applications,
     approvals,
     messages,
     transfers,
-    total: applications + approvals + messages + transfers,
+    tasks,
+    total: applications + approvals + messages + transfers + tasks,
   }
 }
 

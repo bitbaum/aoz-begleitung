@@ -9,7 +9,28 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-24
-last_modified_summary: Ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-24 (fourth) — Every path, from both ends
+
+- Tandem: the two arrange their meetings in the app (suggest, agree, cancel,
+  «Haben Sie sich getroffen?»), write down what they want to achieve and get
+  ideas that fit it. After six weeks each says with one tap how it is going;
+  «Ich möchte darüber sprechen» goes to the coordination. A proposal says why
+  the two fit. Mails announce each step. Volunteers can print what they gave.
+- The coordination sees who needs them: a new volunteer to invite, a pair that
+  never met or has gone quiet. Nobody who said no is suggested again.
+- «Neu für Sie» on the client's home: an answer to a report or complaint, a
+  decision on a move, an appointment, a document, a job. One mail a day at
+  most, without saying what it is about.
+- The home of every colleague shows what waits on them, also what used to sit
+  on a page nobody opened: new reports, appointment requests, found jobs,
+  approved moves, inspections without a date, people without a contact.
+- Closing a conflict or refusing a repair needs an answer to the person. A
+  refused repair no longer reads «Erledigt».
+- «Zugang zurücksetzen» for someone locked out, «Austritt» for someone leaving.
+- Forms say why something was refused instead of doing nothing.
+- Fixed: the move request form offered real flats to a demo visitor.
 
 ## 2026-12-24 (third) — Ready to start
 

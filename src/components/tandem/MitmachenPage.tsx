@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { COMMUNITY_LANGUAGES, COMMUNITY_LANGUAGE_ENDONYMS } from '@/lib/config/directory'
 import type { PublicLocaleId } from '@/lib/config/public-locales'
 import { TANDEM_AVAILABILITY, TANDEM_OFFERS } from '@/lib/config/tandem'
@@ -21,11 +22,20 @@ export function MitmachenPage({ locale }: { locale: PublicLocaleId }) {
           ))}
         </ol>
       </section>
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold text-ui-text">{copy.needsTitle}</h2>
+        <ul className="list-disc space-y-1 ps-5 text-sm text-ui-text">
+          {copy.needs.map((need) => (
+            <li key={need}>{need}</li>
+          ))}
+        </ul>
+      </section>
       <section className="card space-y-1">
         <h2 className="font-semibold text-ui-text">{copy.safeguardingTitle}</h2>
         <p className="text-sm text-ui-muted">{copy.safeguarding}</p>
       </section>
       <VolunteerRegistrationForm
+        locale={locale}
         copy={copy}
         languages={COMMUNITY_LANGUAGES.map((value) => ({
           value,
@@ -34,6 +44,11 @@ export function MitmachenPage({ locale }: { locale: PublicLocaleId }) {
         offers={TANDEM_OFFERS.map((value) => ({ value, label: copy.offerLabels[value] }))}
         slots={TANDEM_AVAILABILITY.map((value) => ({ value, label: copy.slotLabels[value] }))}
       />
+      <p className="text-sm">
+        <Link href="/login" className="tap-target text-action hover:underline">
+          {copy.startAgain}
+        </Link>
+      </p>
     </div>
   )
 }

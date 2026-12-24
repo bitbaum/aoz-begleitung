@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { db, resident as residentTable, incident, maintenanceRequest } from '@/lib/db'
+import { complaint, db, resident as residentTable, incident, maintenanceRequest } from '@/lib/db'
 import { eq, desc } from 'drizzle-orm'
 import { requireResidentCookie } from '@/lib/portal-auth'
-import { mergeResidentReports } from '@/lib/reports/resident-reports'
+import { fromComplaint, mergeResidentReports } from '@/lib/reports/resident-reports'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { PageHeader, EmptyState } from '@/components/ui/Page'
 import { ResidentReportItem } from '@/components/portal/ResidentReportItem'
@@ -65,7 +65,17 @@ export default async function PortalReportsPage() {
     redirect('/portal?error=account_not_found')
   }
 
-  const reports = mergeResidentReports(resident.incidentsReported, resident.maintenanceRequests)
+  const complaints = await db.query.complaint.findMany({
+    where: eq(complaint.residentId, resident.id),
+    orderBy: [desc(complaint.createdAt)],
+    columns: { id: true, body: true, createdAt: true, status: true, response: true },
+  })
+  const reports = mergeResidentReports(
+    resident.incidentsReported,
+    resident.maintenanceRequests,
+    undefined,
+    complaints.map((row) => fromComplaint(row, t('nav.complaints'))),
+  )
   const open = reports.filter((report) => !report.isDone)
   const done = reports.filter((report) => report.isDone)
 

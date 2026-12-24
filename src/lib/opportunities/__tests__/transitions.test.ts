@@ -20,7 +20,7 @@ import {
   APPLICATION_TRANSITIONS,
   availableTransitions,
   canTransition,
-  isTerminalStage,
+  losesPlace,
   mayAttachPeople,
   stageChangeRefusal,
 } from '../pipeline'
@@ -32,7 +32,7 @@ const ALLOWED: Record<ApplicationStageId, readonly ApplicationStageId[]> = {
   ACCEPTED: ['STARTED', 'DECLINED'],
   STARTED: ['ENDED'],
   ENDED: [],
-  DECLINED: [],
+  DECLINED: ['INTERESTED'],
 }
 
 const PAIRS = APPLICATION_STAGES.flatMap((from) =>
@@ -50,16 +50,16 @@ describe('the transition table', () => {
     expect(Object.keys(APPLICATION_TRANSITIONS).sort()).toEqual([...APPLICATION_STAGES].sort())
   })
 
-  it('never moves anything INTO the starting stage', () => {
+  it('goes back to the start only to take up a «no» again', () => {
     for (const from of APPLICATION_STAGES) {
-      expect(canTransition(from, 'INTERESTED')).toBe(false)
+      expect(canTransition(from, 'INTERESTED')).toBe(from === 'DECLINED')
     }
+    expect(availableTransitions('PUBLISHED', 'DECLINED')).toEqual(['INTERESTED'])
+    expect(availableTransitions('ARCHIVED', 'DECLINED')).toEqual([])
   })
 
-  it('offers no step out of a terminal stage', () => {
-    for (const stage of APPLICATION_STAGES.filter(isTerminalStage)) {
-      expect(availableTransitions('PUBLISHED', stage)).toEqual([])
-    }
+  it('offers no step out of ENDED — there is evidence behind it', () => {
+    expect(availableTransitions('PUBLISHED', 'ENDED')).toEqual([])
   })
 
   it('cannot reach ENDED without passing STARTED — the evidence step', () => {
@@ -96,6 +96,16 @@ describe('a listing that is not on offer', () => {
   it('lets a person attached to a draft by mistake be let go — and nothing else', () => {
     expect(availableTransitions('DRAFT', 'INTERESTED')).toEqual(['DECLINED'])
     expect(availableTransitions('DRAFT', 'ACCEPTED')).toEqual(['DECLINED'])
+  })
+
+  it('loses its place for everyone still hoping, and for nobody who has started', () => {
+    expect(APPLICATION_STAGES.filter((stage) => losesPlace('ARCHIVED', stage))).toEqual([
+      'INTERESTED',
+      'APPLIED',
+      'INTERVIEW',
+      'ACCEPTED',
+    ])
+    expect(APPLICATION_STAGES.filter((stage) => losesPlace('PUBLISHED', stage))).toEqual([])
   })
 
   it('takes nobody new unless published', () => {

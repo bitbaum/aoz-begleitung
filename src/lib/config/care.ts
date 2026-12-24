@@ -290,6 +290,8 @@ export const CARE_LABELS = {
   assign: 'Zuweisen',
   unassigned: 'Nicht zugewiesen',
   save: 'Speichern',
+  saved: 'Gespeichert.',
+  appointmentSaved: 'Termin eingetragen.',
   saving: 'Wird gespeichert...',
   attributes: 'Für die Arbeit',
   appointments: 'Termine',
@@ -317,8 +319,6 @@ export const CARE_LABELS = {
 
   // Requests — the resident's half, answered on the staff side.
   requestTitle: 'Gesprächswunsch',
-  requestPastTime: 'Bitte einen Zeitpunkt in der Zukunft wählen.',
-  requestDuplicate: 'Für diesen Bereich ist bereits eine Anfrage offen.',
   declineNeedsReason: 'Bitte kurz begründen — die Person liest diese Antwort.',
   rescheduleClosed: 'Ein vergangener oder abgesagter Termin kann nicht verschoben werden.',
   requestsHeading: 'Gesprächswünsche',

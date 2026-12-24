@@ -25,9 +25,11 @@
  * an environment variable, say so where someone will trip over it.
  */
 
-import { and, isNotNull, lte } from 'drizzle-orm'
+import { and, inArray, isNotNull, lte, ne } from 'drizzle-orm'
+import type { PgColumn } from 'drizzle-orm/pg-core'
 
-import { clientInsurance, clientPermit, db } from '@/lib/db'
+import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
+import { clientInsurance, clientPermit, db, resident } from '@/lib/db'
 import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 
@@ -55,7 +57,9 @@ export interface ExpiringFact {
  * deliberately instead of arriving here by accident.
  *
  * Only the viewer's world. No viewer (the cron, the digest) means the real
- * world: an invented client's permit never mails a real colleague.
+ * world: an invented client's permit never mails a real colleague. An entry
+ * staff sent back is wrong, not running out, and nobody renews a paper for
+ * somebody who has left.
  */
 export async function expiringFacts(
   now: Date,
@@ -63,12 +67,25 @@ export async function expiringFacts(
 ): Promise<ExpiringFact[]> {
   const horizon = new Date(now.getTime() + RENEWAL_NOTICE_DAYS * 24 * 60 * 60 * 1000)
 
+  const concerns = (residentId: PgColumn) =>
+    and(
+      residentIdInWorld(viewer, residentId),
+      inArray(
+        residentId,
+        db
+          .select({ id: resident.id })
+          .from(resident)
+          .where(inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES])),
+      ),
+    )
+
   const [insurances, permits] = await Promise.all([
     db.query.clientInsurance.findMany({
       where: and(
         isNotNull(clientInsurance.validUntil),
         lte(clientInsurance.validUntil, horizon),
-        residentIdInWorld(viewer, clientInsurance.residentId),
+        ne(clientInsurance.status, 'REJECTED'),
+        concerns(clientInsurance.residentId),
       ),
       columns: { id: true, insurerName: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
@@ -77,7 +94,8 @@ export async function expiringFacts(
       where: and(
         isNotNull(clientPermit.validUntil),
         lte(clientPermit.validUntil, horizon),
-        residentIdInWorld(viewer, clientPermit.residentId),
+        ne(clientPermit.status, 'REJECTED'),
+        concerns(clientPermit.residentId),
       ),
       columns: { id: true, type: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },

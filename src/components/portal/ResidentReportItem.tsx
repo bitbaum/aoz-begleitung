@@ -23,7 +23,11 @@ export function ResidentReportItem({
   const L = buildDashboardReportLabels(t)
   const badge = (
     <span className={`badge ${report.isDone ? 'badge-active' : 'badge-pending'}`}>
-      {report.isDone ? L.reportResolved : `${L.open} · ${L.inProgress}`}
+      {report.isDeclined
+        ? t('dashboard.reportDeclined')
+        : report.isDone
+          ? L.reportResolved
+          : `${L.open} · ${L.inProgress}`}
     </span>
   )
 

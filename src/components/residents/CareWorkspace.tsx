@@ -24,6 +24,7 @@ import {
 import { ChevronDown } from 'lucide-react'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { SATISFACTION_EMOJIS, SATISFACTION_LABELS } from '@/lib/constants'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface CareWorkspaceProps {
@@ -66,7 +67,7 @@ export function CareWorkspace({
   if (domains.length === 0) return null
 
   return (
-    <div className="card">
+    <div id="termine" className="card scroll-mt-24">
       <h2 className="text-lg font-semibold text-ui-text">{CARE_LABELS.workspaceTitle}</h2>
       <p className="text-sm text-ui-muted mt-1 mb-6">{CARE_LABELS.workspaceSubtitle(domains)}</p>
 
@@ -182,12 +183,8 @@ function AttributeForm({
   domain: CareRoleId
   values: Map<string, string>
 }) {
-  async function submit(formData: FormData): Promise<void> {
-    await saveCareAttributes(formData)
-  }
-
   return (
-    <form action={submit} className="space-y-3">
+    <AnswerForm action={saveCareAttributes} done={CARE_LABELS.saved} className="space-y-3">
       <input type="hidden" name="residentId" value={residentId} />
       <input type="hidden" name="domain" value={domain} />
       {CARE_ATTRIBUTE_CATALOG[domain].map((def) => {
@@ -229,7 +226,7 @@ function AttributeForm({
       <button type="submit" className="btn-primary min-h-[44px]">
         {CARE_LABELS.save}
       </button>
-    </form>
+    </AnswerForm>
   )
 }
 
@@ -258,11 +255,6 @@ function AppointmentForm({
    */
   const [startsAtInput, setStartsAtInput] = useState('')
 
-  async function submit(formData: FormData): Promise<void> {
-    await createAppointment(formData)
-    setStartsAtInput('')
-  }
-
   const chosen = startsAtInput ? new Date(startsAtInput) : null
   const prompt = interpreterPrompt(
     interpreterNeed,
@@ -275,7 +267,13 @@ function AppointmentForm({
       <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-action list-none [&::-webkit-details-marker]:hidden">
         {CARE_LABELS.appointmentAdd}
       </summary>
-      <form action={submit} className="mt-3 space-y-3">
+      <AnswerForm
+        action={createAppointment}
+        done={CARE_LABELS.appointmentSaved}
+        resetOnDone
+        onDone={() => setStartsAtInput('')}
+        className="mt-3 space-y-3"
+      >
         <input type="hidden" name="residentId" value={residentId} />
         <input type="hidden" name="domain" value={domain} />
         <div>
@@ -328,24 +326,12 @@ function AppointmentForm({
         <button type="submit" className="btn-primary min-h-[44px]">
           {CARE_LABELS.save}
         </button>
-      </form>
+      </AnswerForm>
     </details>
   )
 }
 
 function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: boolean }) {
-  async function setStatus(formData: FormData): Promise<void> {
-    await setAppointmentStatus(formData)
-  }
-
-  async function respond(formData: FormData): Promise<void> {
-    await respondToAppointmentRequest(formData)
-  }
-
-  async function move(formData: FormData): Promise<void> {
-    await rescheduleAppointment(formData)
-  }
-
   const isRequest = item.status === 'REQUESTED'
 
   return (
@@ -382,7 +368,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
             <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.accept}
             </summary>
-            <form action={respond} className="mt-3 space-y-3">
+            <AnswerForm action={respondToAppointmentRequest} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="decision" value="ACCEPT" />
               <div>
@@ -409,14 +395,14 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
                 {CARE_LABELS.accept}
               </button>
-            </form>
+            </AnswerForm>
           </details>
 
           <details>
             <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.decline}
             </summary>
-            <form action={respond} className="mt-3 space-y-3">
+            <AnswerForm action={respondToAppointmentRequest} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="decision" value="DECLINE" />
               <div>
@@ -435,7 +421,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               <button type="submit" className="btn-danger min-h-[44px] text-sm">
                 {CARE_LABELS.decline}
               </button>
-            </form>
+            </AnswerForm>
           </details>
         </div>
       )}
@@ -449,7 +435,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
             <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.markDone}
             </summary>
-            <form action={setStatus} className="mt-3 space-y-3">
+            <AnswerForm action={setAppointmentStatus} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="status" value="COMPLETED" />
 
@@ -495,7 +481,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
                 {CARE_LABELS.completeSubmit}
               </button>
-            </form>
+            </AnswerForm>
           </details>
 
           <details>
@@ -505,7 +491,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
             {/* Moving a meeting used to mean cancelling it and creating another
                 one. The resident's card did not say "moved to Tuesday" — it
                 said the meeting was called off, then a different one appeared. */}
-            <form action={move} className="mt-3 space-y-3">
+            <AnswerForm action={rescheduleAppointment} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={item.id} />
               <div>
                 <label htmlFor={`move-when-${item.id}`} className="label">
@@ -530,16 +516,16 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
               <button type="submit" className="btn-primary min-h-[44px] text-sm">
                 {CARE_LABELS.reschedule}
               </button>
-            </form>
+            </AnswerForm>
           </details>
 
-          <form action={setStatus}>
+          <AnswerForm action={setAppointmentStatus}>
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="status" value="CANCELLED" />
             <button type="submit" className="btn-primary min-h-[44px] text-sm">
               {CARE_LABELS.markCancel}
             </button>
-          </form>
+          </AnswerForm>
         </div>
       )}
     </li>

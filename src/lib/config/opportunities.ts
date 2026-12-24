@@ -250,12 +250,11 @@ export const APPLICATION_STAGE_LABELS: Record<ApplicationStageId, string> = {
 /**
  * The button that MOVES a thread into each stage — a verb phrase for what
  * happened, where `APPLICATION_STAGE_LABELS` names the state. INTERESTED is
- * absent because nothing moves into it: it is where every thread begins.
+ * where every thread begins; the only move back to it takes up a «no» again.
  * Which buttons a row shows is `availableTransitions` in pipeline.ts.
  */
-export type StageTransitionTargetId = Exclude<ApplicationStageId, 'INTERESTED'>
-
-export const APPLICATION_STAGE_ACTION_LABELS: Record<StageTransitionTargetId, string> = {
+export const APPLICATION_STAGE_ACTION_LABELS: Record<ApplicationStageId, string> = {
+  INTERESTED: 'Wieder aufnehmen',
   APPLIED: 'Bewerbung eingereicht',
   INTERVIEW: 'Gespräch vereinbart',
   ACCEPTED: 'Zusage',

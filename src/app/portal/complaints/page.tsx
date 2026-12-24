@@ -61,6 +61,7 @@ export default async function ComplaintsPage() {
           anonymousHint: t('complaints.anonymousHint'),
           submit: t('complaints.submit'),
           tooShort: t('complaints.tooShort'),
+          failed: t('report.errorGeneric'),
           sent: t('complaints.sent'),
           sentAnonymous: t('complaints.sentAnonymous'),
         }}

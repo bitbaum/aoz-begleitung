@@ -3,7 +3,8 @@
  * never fails the booking: the portal card shows the visit either way.
  */
 import { logAudit } from '@/lib/audit'
-import { scheduleInspection } from '../inspections'
+import { sendEmail } from '@/lib/email/service'
+import { cancelInspection, scheduleInspection } from '../inspections'
 
 const STAFF = { id: 'staff-1', name: 'Hausverwaltung', role: 'ADMIN' as const, isSimulated: false }
 const requirePermission = vi.fn()
@@ -95,4 +96,49 @@ it('a booking that lost the race mails nobody', async () => {
   const state = await scheduleInspection({}, form())
   expect(state.error).toBeDefined()
   expect(notices).not.toHaveBeenCalled()
+})
+
+describe('a booked visit that will not happen as told', () => {
+  const booked = (over = {}) => ({
+    id: 'insp1',
+    kind: 'PERIODIC_GENERAL',
+    status: 'SCHEDULED',
+    scheduledFor: new Date('2099-03-01T08:00:00Z'),
+    scheduledUntil: new Date('2099-03-01T10:00:00Z'),
+    housingUnit: { id: 'u1', code: 'W-1', address: 'Musterweg 1' },
+    spot: null,
+    inspector: { id: 'insp-old', name: 'Alt Beispiel' },
+    ...over,
+  })
+
+  it('a new inspector: the one booked before is told too', async () => {
+    findInspection.mockResolvedValue(booked())
+    const state = await scheduleInspection({}, form())
+    expect(sendEmail).toHaveBeenCalledTimes(2)
+    expect(state.message).toContain('Alt Beispiel weiss per E-Mail')
+  })
+
+  it('cancelled: the household and the inspector are told', async () => {
+    findInspection.mockResolvedValue(booked())
+    const state = await cancelInspection(form())
+    expect(state.ok).toBe(true)
+    expect(notices.mock.calls[0][3]).toEqual({ cancelled: true })
+    expect(state.message).toContain('Alle in der Wohnung wissen es')
+  })
+
+  it('cancelled without mail: the screen says whom to phone', async () => {
+    findInspection.mockResolvedValue(booked())
+    vi.mocked(sendEmail).mockResolvedValueOnce(false)
+    notices.mockResolvedValue({})
+    const state = await cancelInspection(form())
+    expect(state.message).toContain('Bitte rufen Sie Alt Beispiel an')
+    expect(state.message).toContain('telefonisch')
+  })
+
+  it('cancelled before it was booked: nobody was told, nobody is', async () => {
+    findInspection.mockResolvedValue(booked({ status: 'TO_SCHEDULE', inspector: null }))
+    expect((await cancelInspection(form())).ok).toBe(true)
+    expect(notices).not.toHaveBeenCalled()
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
 })

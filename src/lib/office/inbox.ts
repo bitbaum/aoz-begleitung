@@ -43,7 +43,9 @@ export async function loadInbox(viewer: AuthUser): Promise<InboxItem[]> {
       kind: 'Frage',
       message: question.body,
       done: question.doneAt !== null,
-      ...(question.email ? { replyTo: question.email, draft: 'Guten Tag\n\n' } : {}),
+      ...(question.email
+        ? { replyTo: question.email, draft: question.reply ?? 'Guten Tag\n\n' }
+        : {}),
       ...(question.reply && question.repliedAt
         ? { reply: { text: question.reply, at: question.repliedAt.toISOString() } }
         : {}),

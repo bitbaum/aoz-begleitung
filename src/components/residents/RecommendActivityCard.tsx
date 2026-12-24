@@ -1,7 +1,13 @@
 import { asc, desc, eq } from 'drizzle-orm'
-import { activityRecommendation, db } from '@/lib/db'
+import { activityInterest, activityRecommendation, db } from '@/lib/db'
 import { listActivities } from '@/lib/data/activities'
 import { recommendActivity, withdrawRecommendation } from '@/lib/actions/activity-recommendations'
+
+/** What the client pressed on it in their agenda. */
+const ANSWER_LABELS: Record<string, string> = {
+  GOING: 'Kommt',
+  INTERESTED: 'Hat Interesse',
+}
 
 /**
  * «Aktivität empfehlen»: point this client to one published activity. The
@@ -10,7 +16,7 @@ import { recommendActivity, withdrawRecommendation } from '@/lib/actions/activit
  * client is in the viewer's world; the action checks again.
  */
 export async function RecommendActivityCard({ residentId }: { residentId: string }) {
-  const [activities, current] = await Promise.all([
+  const [activities, current, answers] = await Promise.all([
     listActivities({ publishedOnly: true, activeOn: new Date() }),
     db.query.activityRecommendation.findMany({
       where: eq(activityRecommendation.residentId, residentId),
@@ -21,7 +27,13 @@ export async function RecommendActivityCard({ residentId }: { residentId: string
       },
       orderBy: [desc(activityRecommendation.createdAt), asc(activityRecommendation.activityId)],
     }),
+    db.query.activityInterest.findMany({
+      where: eq(activityInterest.residentId, residentId),
+      columns: { activityId: true, status: true },
+    }),
   ])
+  // Only read for what was recommended; the rest of their evenings is theirs.
+  const answerTo = new Map(answers.map((row) => [row.activityId, row.status]))
   const taken = new Set(current.map((row) => row.activityId))
   const open = activities.filter((activity) => !taken.has(activity.id))
 
@@ -43,7 +55,11 @@ export async function RecommendActivityCard({ residentId }: { residentId: string
             >
               <span className="text-sm text-ui-text">
                 {row.activity?.title}
-                <span className="text-ui-muted"> · {row.recommendedBy?.name ?? '—'}</span>
+                <span className="text-ui-muted">
+                  {' '}
+                  · {row.recommendedBy?.name ?? '—'} ·{' '}
+                  {ANSWER_LABELS[answerTo.get(row.activityId) ?? ''] ?? 'Noch keine Antwort'}
+                </span>
               </span>
               <form action={withdrawRecommendation}>
                 <input type="hidden" name="residentId" value={residentId} />

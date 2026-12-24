@@ -37,6 +37,11 @@ const mockGetCurrentUser = vi.fn()
 vi.mock('@/lib/auth', async () => ({
   getCurrentUser: (...a: unknown[]) => mockGetCurrentUser(...a),
 }))
+const mockPerson = vi.fn()
+vi.mock('@/lib/db', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/db')>()),
+  db: { query: { user: { findFirst: () => mockPerson() } } },
+}))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))
 
 function req(url: string, method = 'GET', body?: unknown) {
@@ -121,6 +126,32 @@ describe('/api/auth/claim-invite', () => {
     const { POST } = await import('../claim-invite/route')
     expect((await POST(req('/api/auth/claim-invite', 'POST', { userId: 'u1' }))).status).toBe(403)
     expect(mockIssue).not.toHaveBeenCalled()
+  })
+
+  it('lets whoever runs the inspections hand out an inspector’s link, and nobody else’s', async () => {
+    mockGetCurrentUser.mockResolvedValue({
+      id: 'l',
+      role: 'LIEGENSCHAFTEN',
+      scope: 'OWN_DOMAIN',
+      isSystemAdmin: false,
+      isSimulated: false,
+    })
+    mockIssue.mockResolvedValue({ ok: true, token: 'raw', expiresAt: new Date('2026-11-04') })
+    const { POST } = await import('../claim-invite/route')
+    const ask = () => POST(req('/api/auth/claim-invite', 'POST', { userId: 'u1' }))
+
+    for (const person of [
+      { role: 'BETREUUNG', isSimulated: false },
+      { role: 'TANDEM', isSimulated: false },
+      { role: 'INSPEKTION', isSimulated: true },
+    ]) {
+      mockPerson.mockResolvedValue(person)
+      expect((await ask()).status).toBe(403)
+    }
+    expect(mockIssue).not.toHaveBeenCalled()
+
+    mockPerson.mockResolvedValue({ role: 'INSPEKTION', isSimulated: false })
+    expect((await ask()).status).toBe(200)
   })
 
   it('issues a link for an administrator and can revoke it', async () => {

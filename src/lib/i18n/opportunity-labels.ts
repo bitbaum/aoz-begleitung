@@ -128,6 +128,8 @@ const NEXT_STEP_KEYS: Record<ResidentNextStep, MessageKey> = {
   FINISHED: 'opportunities.nextFinished',
   NOT_THIS_TIME: 'opportunities.nextDeclined',
   YOU_DECLINED: 'opportunities.nextYouDeclined',
+  YOU_WITHDREW: 'opportunities.okWithdrawn',
+  PLACE_GONE: 'opportunities.nextGone',
 }
 
 export function residentNextStepKey(step: ResidentNextStep, hasStartDate: boolean): MessageKey {

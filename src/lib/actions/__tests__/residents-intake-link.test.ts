@@ -3,6 +3,8 @@
  * one link writer (world, self, duplicate checks live there), and a refused
  * link never loses the person just created.
  */
+import { DatabaseError } from 'pg'
+import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { createResident } from '../residents'
 
 const mockLink = vi.fn()
@@ -60,6 +62,16 @@ describe('createResident — zieht zusammen mit', () => {
   it('records nothing when nobody is chosen', async () => {
     await expect(createResident(form({ movesWithResidentId: '' }))).rejects.toThrow('REDIRECT')
     expect(mockLink).not.toHaveBeenCalled()
+  })
+
+  it('says it when the code is taken, instead of breaking the page', async () => {
+    mockInsert.mockRejectedValue(
+      Object.assign(new DatabaseError('duplicate', 9, 'error'), { code: '23505' }),
+    )
+    await expect(createResident(form({}))).resolves.toEqual({
+      success: false,
+      error: ERROR_MESSAGES.RESIDENT_CODE_EXISTS,
+    })
   })
 
   it('still creates the person when the link is refused', async () => {

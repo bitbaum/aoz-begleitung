@@ -1,9 +1,12 @@
 'use client'
 
 import { DateInput } from '@/components/ui/DateInput'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useT, useLocale } from '@/lib/i18n/LocaleProvider'
+import { showToast } from '@/components/ui/Toast'
+import { createEventAsResident } from '@/lib/actions/events'
+import { useLocale, useResidentError, useT } from '@/lib/i18n/LocaleProvider'
 import { HOUSE_EVENT_CATEGORY_LABEL_KEYS, HOUSE_EVENT_CATEGORIES } from '@/lib/config/events'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -14,10 +17,37 @@ import { TextBox } from '@/components/ui/TextBox'
  * resident saw was a blank form and the second was whether anything was
  * happening. The reason to open this page is the second one.
  */
-export function EventCreateForm({ action }: { action: (formData: FormData) => void }) {
+export function EventCreateForm() {
   const t = useT()
   const locale = useLocale()
+  const errorText = useResidentError()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Not a form action: React empties those afterwards, and a refused entry
+  // must stay in the fields.
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    setBusy(true)
+    setError(null)
+    try {
+      const result = await createEventAsResident(data)
+      if (!result.success) {
+        setError(errorText(result.error))
+        return
+      }
+      setOpen(false)
+      showToast('success', t('action.saved'))
+      router.refresh()
+    } catch {
+      setError(t('error.generic'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="card">
@@ -35,7 +65,7 @@ export function EventCreateForm({ action }: { action: (formData: FormData) => vo
       </button>
 
       {open ? (
-        <form action={action} className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label htmlFor="ev-title" className="label">
               {t('events.formTitle')}
@@ -83,8 +113,13 @@ export function EventCreateForm({ action }: { action: (formData: FormData) => vo
               className="input"
             />
           </div>
+          {error ? (
+            <p role="alert" className="alert-error text-sm sm:col-span-2">
+              {error}
+            </p>
+          ) : null}
           <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-            <button type="submit" className="btn-primary min-h-[44px] px-6">
+            <button type="submit" disabled={busy} className="btn-primary min-h-[44px] px-6">
               {t('events.submit')}
             </button>
             <button

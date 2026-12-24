@@ -936,8 +936,10 @@ export const moveInChecklistItemRelations = relations(housingOpsMoveInChecklistI
 import {
   directoryEntry as s4DirectoryEntry,
   tandem as s4Tandem,
+  tandemCheckIn as s4TandemCheckIn,
   tandemMeeting as s4TandemMeeting,
   tandemMessage as s4TandemMessage,
+  tandemPlan as s4TandemPlan,
   tandemRequest as s4TandemRequest,
   tandemVolunteer as s4TandemVolunteer,
 } from './schema-community'
@@ -963,6 +965,16 @@ export const tandemRelations = relations(s4Tandem, ({ many, one }) => ({
   }),
   meetings: many(s4TandemMeeting),
   messages: many(s4TandemMessage),
+  plans: many(s4TandemPlan),
+  checkIns: many(s4TandemCheckIn),
+}))
+
+export const tandemPlanRelations = relations(s4TandemPlan, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemPlan.tandemId], references: [s4Tandem.id] }),
+}))
+
+export const tandemCheckInRelations = relations(s4TandemCheckIn, ({ one }) => ({
+  tandem: one(s4Tandem, { fields: [s4TandemCheckIn.tandemId], references: [s4Tandem.id] }),
 }))
 
 export const tandemMeetingRelations = relations(s4TandemMeeting, ({ one }) => ({

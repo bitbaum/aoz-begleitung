@@ -293,6 +293,28 @@ export const CLAIM_INVITE_LABELS = {
   validUntil: (date: string) => `Gültig bis ${date}. Nur an diese Person weitergeben.`,
   failed: 'Link konnte nicht erstellt werden.',
   alreadyClaimed: 'Diese Person hat ihr Konto bereits übernommen.',
+  clientNeedsEmail: 'Zum Einrichten braucht die Person eine eigene E-Mail-Adresse.',
+} as const
+
+/** Taking an access back, on the client's file and in the team list. */
+export const ACCESS_LABELS = {
+  title: 'Zugang',
+  claimed: 'Meldet sich selbst an.',
+  notClaimed: 'Noch kein eigener Zugang.',
+  simulated: 'Demo-Person: Es gibt keine echte Anmeldung.',
+  reset: 'Zugang zurücksetzen',
+  resetTitle: (name: string) => `Zugang von ${name} zurücksetzen?`,
+  resetMessage:
+    'Passwort, zweiter Faktor und E-Mail-Adresse werden gelöscht, alle Geräte abgemeldet. Danach geben Sie der Person einen neuen Link. Einträge bleiben erhalten.',
+  resetDone: 'Zurückgesetzt. Geben Sie der Person jetzt einen neuen Link.',
+  failed: 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.',
+  exit: 'Austritt erfassen',
+  exitTitle: (name: string) => `Austritt von ${name} erfassen?`,
+  exitMessage:
+    'Die Akte bleibt erhalten und lässt sich wieder öffnen. Offene Links werden ungültig. Wer sich schon selbst anmeldet, kann das Portal weiter öffnen.',
+  exitBlocked: 'Austritt ist möglich, sobald der Aufenthalt in der Unterkunft beendet ist.',
+  restore: 'Wieder aufnehmen',
+  exited: 'Ausgetreten.',
 } as const
 
 /** The account page (/konto, /portal/konto): AccountKit's panel around AOZ's words. */

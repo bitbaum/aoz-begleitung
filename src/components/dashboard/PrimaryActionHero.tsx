@@ -7,6 +7,7 @@ import { VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
 import { fallbackCta, heroOrder, type HeroSource } from '@/lib/config/dashboard'
 import type { JobQueueItem } from '@/lib/jobcoach/queue'
 import type { VolunteeringQueueItem } from '@/lib/volunteering/queue'
+import { TEAM_TASKS, type TeamTask } from '@/lib/config/team-tasks'
 import type { WaitingApplication } from '@/lib/inbox/waiting'
 import { JOB_SIGNAL_COPY } from '@/lib/config/job-integration-docs'
 import { VOLUNTEERING_SIGNAL_COPY } from '@/lib/config/volunteering-signals'
@@ -70,6 +71,7 @@ export interface HeroData {
   /** Moved out, never moved in — same section, same desk as the transfers. */
   unfinishedMoves?: UnfinishedMove[]
   openMaintenance?: { id: string; title: string; unitCode: string }[]
+  teamTasks?: TeamTask[]
   viewer: StaffCapabilities
 }
 
@@ -315,6 +317,20 @@ const HERO_BUILDERS: Record<HeroSource, HeroBuilder> = {
           buttonText: DASHBOARD_LABELS.heroReview,
           count: openMaintenance.length,
         },
+
+  // The kinds are ordered by config; the first one with something leads.
+  teamTasks: ({ teamTasks = [] }) => {
+    if (teamTasks.length === 0) return null
+    const [first] = teamTasks
+    return {
+      type: 'problem',
+      title: TEAM_TASKS[first.kind].title,
+      description: first.detail ? `${first.label} — ${first.detail}` : first.label,
+      href: first.href,
+      buttonText: DASHBOARD_LABELS.heroReview,
+      count: teamTasks.filter((task) => task.kind === first.kind).length,
+    }
+  },
 }
 
 /**

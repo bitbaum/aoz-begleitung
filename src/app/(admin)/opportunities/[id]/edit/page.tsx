@@ -7,6 +7,7 @@ import { publishOpportunityFromEdit } from '@/lib/actions/opportunities'
 import { OpportunityFormFields } from '@/components/opportunities/OpportunityFormFields'
 import { PageHeader } from '@/components/ui/Page'
 import { directoryEntryOptions, getOpportunityDetail } from '@/lib/data/opportunities'
+import { losesPlace } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 
 export const metadata: Metadata = { title: L.editTitle }
@@ -27,6 +28,8 @@ export default async function EditOpportunityPage({ params, searchParams }: Prop
 
   const publish = publishOpportunityFromEdit.bind(null, id)
   const archive = archiveOpportunity.bind(null, id)
+  // Who would be left waiting for a place that is gone.
+  const openThreads = opportunity.applications.filter((a) => losesPlace('ARCHIVED', a.stage)).length
 
   return (
     <div className="max-w-3xl">
@@ -70,6 +73,9 @@ export default async function EditOpportunityPage({ params, searchParams }: Prop
           </form>
         ) : null}
       </div>
+      {opportunity.status !== 'ARCHIVED' && openThreads > 0 ? (
+        <p className="mt-2 text-sm text-ui-muted">{L.archiveOpenThreads(openThreads)}</p>
+      ) : null}
     </div>
   )
 }

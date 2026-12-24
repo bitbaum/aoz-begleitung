@@ -2,6 +2,7 @@
 
 import { and, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 
 import { logAudit } from '@/lib/audit'
 import { mayReviewFact, type ClientFactKind } from '@/lib/client-facts/policy'
@@ -13,8 +14,9 @@ import {
   clientPermit,
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import { tellClient } from '@/lib/notices/client'
 import { getPortalResident } from '@/lib/portal-auth'
-import { seatsForClient, staffViewerFor } from '@/lib/client-facts/access'
+import { factSeatsForClient, staffViewerFor } from '@/lib/client-facts/access'
 import { residentInWorld } from '@/lib/simulation/world'
 import {
   healthContactInputSchema,
@@ -388,7 +390,7 @@ export async function reviewClientFact(
     // Another world's client is "gone" for this viewer.
     if (!residentId || !(await residentInWorld(viewer, residentId))) return failure(L.errors.gone)
 
-    const seats = await seatsForClient(viewer.userId, residentId)
+    const seats = await factSeatsForClient(viewer, residentId)
     if (!mayReviewFact(kind, { scope: viewer.scope, seatsForClient: seats })) {
       return failure(L.errors.notYourClient)
     }
@@ -405,6 +407,7 @@ export async function reviewClientFact(
       userId: viewer.userId,
       reason: decision === 'CONFIRMED' ? L.audit.seenByStaff : L.audit.sentBack,
     })
+    after(() => tellClient(residentId, 'DOCUMENT', id))
   } catch (error) {
     logger.errorWithCause('Reviewing client fact failed', error, { kind, id })
     return failure(L.errors.saveFailed)

@@ -22,6 +22,7 @@ import {
   resident,
   tandem,
   tandemMeeting,
+  tandemPlan,
   tandemRequest,
   tandemVolunteer,
 } from '@/lib/db'
@@ -52,6 +53,7 @@ export const communityIds = {
     request: simId('tandem-req', 'persona'),
     tandem: simId('tandem', 'persona'),
     meeting: simId('tandem-meet', 'persona'),
+    plan: simId('tandem-plan', 'persona'),
   },
 }
 
@@ -105,6 +107,7 @@ export function planCommunity(input: CommunityPlanInput) {
     requests: [...built.requests, ...(personaTandem ? [personaTandem.request] : [])],
     tandems: [...built.tandems, ...(personaTandem ? [personaTandem.tandem] : [])],
     meetings: [...meetings, ...(personaTandem ? [personaTandem.meeting] : [])],
+    plans: personaTandem ? [personaTandem.plan] : [],
   }
 }
 
@@ -166,6 +169,9 @@ export async function simulateCommunity(
   }
   if (plan.meetings.length) {
     await db.insert(tandemMeeting).values(plan.meetings).onConflictDoNothing()
+  }
+  if (plan.plans.length) {
+    await db.insert(tandemPlan).values(plan.plans).onConflictDoNothing()
   }
 
   return {

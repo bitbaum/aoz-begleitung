@@ -2,11 +2,14 @@
 
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { OFFICE_BASE } from '@/lib/office/office'
 import { and, count, eq, isNull, ne, sql } from 'drizzle-orm'
 import { MemoryStore, slidingWindow } from 'limitkit'
 import { z } from 'zod'
 import { FIELDS } from '@bitbaum/adminkit'
 import { requirePermission } from '@/lib/auth'
+import { resetAccess } from '@/lib/auth/access-reset'
 import { getClientIp } from '@/lib/auth/rate-limit'
 import { ASSIGNABLE_STAFF_ROLES, STAFF_SCOPES } from '@/lib/auth/role-policy'
 import { logAudit } from '@/lib/audit'
@@ -16,6 +19,7 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { db, presentationLink, presentationQuestion, user } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
 import { escapeHtml } from '@/lib/email/escape'
+import { logger } from '@/lib/logger'
 import { inViewerWorld } from '@/lib/simulation/world'
 import { idSchema } from '@/lib/validation/schemas'
 
@@ -123,6 +127,39 @@ export async function setColleagueActive(id: string, active: boolean): Promise<O
   return { ok: true }
 }
 
+/**
+ * Take every way in away from a colleague's account, so they can take it over
+ * again with a new link: their address or phone is gone, or somebody else has
+ * it. Never one's own, and never the only administrator's: nobody would be
+ * left to hand out the new link.
+ */
+export async function resetColleagueAccess(id: string): Promise<OfficeResult> {
+  const viewer = await requirePermission('users:manage')
+  if (!idSchema.safeParse(id).success) return failed(ERROR_MESSAGES.INVALID_REQUEST)
+  if (id === viewer.id) return failed('Den eigenen Zugang können Sie nicht zurücksetzen.')
+  const target = await colleague(id)
+  if (!target || !inViewerWorld(viewer, target)) return failed('Diese Person gibt es nicht mehr.')
+  if (target.isSimulated) return failed('In der Demo gibt es keine echte Anmeldung.')
+  if (target.isSystemAdmin && (await isLastAdmin(id))) {
+    return failed('Mindestens eine Person muss verwalten können.')
+  }
+  try {
+    await resetAccess('staff', id)
+  } catch (error) {
+    logger.errorWithCause('Resetting a staff access failed', error, { staffId: id })
+    return failed(ERROR_MESSAGES.SAVE_ERROR)
+  }
+  await logAudit({
+    action: 'UPDATE',
+    entity: 'STAFF_USER',
+    entityId: id,
+    userId: viewer.id,
+    reason: 'Zugang zurückgesetzt',
+  })
+  revalidatePath('/manage', 'layout')
+  return { ok: true }
+}
+
 // ── Presentations ───────────────────────────────────────────────────────────
 
 export async function createPresentationLink(formData: FormData): Promise<void> {
@@ -203,6 +240,8 @@ export async function askPresentationQuestion(
 
 // ── Inbox ───────────────────────────────────────────────────────────────────
 
+const INBOX = `${OFFICE_BASE}/inbox`
+
 async function questionInWorld(id: string, isSimulated: boolean) {
   const [row] = await db
     .select({ id: presentationQuestion.id, email: presentationQuestion.email })
@@ -217,20 +256,28 @@ export async function replyToQuestion(formData: FormData): Promise<void> {
   const id = idSchema.parse(String(formData.get(FIELDS.id) ?? ''))
   const body = String(formData.get(FIELDS.body) ?? '').trim()
   const row = await questionInWorld(id, viewer.isSimulated === true)
-  if (!row?.email || body.length < 2) throw new Error(ERROR_MESSAGES.INVALID_REQUEST)
+  if (!row?.email || body.length < 2) redirect(`${INBOX}?notice=failed`)
   const sent = await sendEmail(
     [row.email],
     `Ihre Frage zu ${BRAND.productName}`,
     `<p>${escapeHtml(body).replace(/\n/g, '<br>')}</p>`,
     { text: body },
   )
-  if (!sent) throw new Error('Die Antwort konnte nicht gesendet werden.')
+  if (!sent) {
+    // Kept as the draft, so what was written is still in the field.
+    await db
+      .update(presentationQuestion)
+      .set({ reply: body })
+      .where(eq(presentationQuestion.id, id))
+    redirect(`${INBOX}?notice=failed`)
+  }
   const now = new Date()
   await db
     .update(presentationQuestion)
     .set({ reply: body, repliedAt: now, doneAt: now })
     .where(eq(presentationQuestion.id, id))
   revalidatePath('/manage', 'layout')
+  redirect(`${INBOX}?notice=sent`)
 }
 
 export async function setQuestionDone(formData: FormData): Promise<void> {

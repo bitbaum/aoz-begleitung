@@ -35,6 +35,9 @@ vi.mock('@/lib/db', async () => ({
   },
 }))
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
+vi.mock('next/server', async () => ({ after: (run: () => unknown) => run() }))
+const mockTell = vi.fn()
+vi.mock('@/lib/notices/client', () => ({ tellClient: (...a: unknown[]) => mockTell(...a) }))
 vi.mock('@/lib/audit', async () => ({ logAudit: vi.fn() }))
 
 const mockGetCurrentUser = vi.fn()
@@ -44,7 +47,7 @@ vi.mock('@/lib/auth', async () => ({
 
 const mockPortalAuth = vi.fn()
 vi.mock('@/lib/portal-auth', async () => ({
-  getPortalAuth: (...args: unknown[]) => mockPortalAuth(...args),
+  getPortalResident: (...args: unknown[]) => mockPortalAuth(...args),
 }))
 
 function form(entries: Record<string, string>): FormData {
@@ -66,10 +69,10 @@ function localInput(date: Date): string {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockPortalAuth.mockResolvedValue({ resident: { id: 'res-1' } })
+  mockPortalAuth.mockResolvedValue({ id: 'res-1' })
   mockGetCurrentUser.mockResolvedValue({ id: 'staff-1', role: 'SOZIALARBEIT' })
   mockAppointmentFindFirst.mockResolvedValue(null)
-  mockCareAssignmentFindFirst.mockResolvedValue({ staffId: 'staff-9' })
+  mockCareAssignmentFindFirst.mockResolvedValue({ staffId: 'staff-9', staff: { active: true } })
   mockInsertValues.mockResolvedValue(undefined)
   mockUpdateSet.mockResolvedValue(undefined)
 })
@@ -100,12 +103,18 @@ describe('a resident asks for a meeting', () => {
     expect(mockInsertValues.mock.calls[0][0].staffId).toBeNull()
   })
 
+  it('goes to nobody in particular when the seat holder has left', async () => {
+    mockCareAssignmentFindFirst.mockResolvedValue({ staffId: 'gone', staff: { active: false } })
+    await requestAppointment(form({ domain: 'JOB', startsAt: localInput(TOMORROW) }))
+    expect(mockInsertValues.mock.calls[0][0].staffId).toBeNull()
+  })
+
   it('refuses a time in the past, which would be invisible the moment it saved', async () => {
     const result = await requestAppointment(
       form({ domain: 'SOCIAL', startsAt: localInput(YESTERDAY) }),
     )
 
-    expect(result).toEqual({ success: false, error: CARE_LABELS.requestPastTime })
+    expect(result).toEqual({ success: false, problem: 'PAST' })
     expect(mockInsertValues).not.toHaveBeenCalled()
   })
 
@@ -118,7 +127,7 @@ describe('a resident asks for a meeting', () => {
       form({ domain: 'SOCIAL', startsAt: localInput(TOMORROW) }),
     )
 
-    expect(result).toEqual({ success: false, error: CARE_LABELS.requestDuplicate })
+    expect(result).toEqual({ success: false, problem: 'DUPLICATE' })
     expect(mockInsertValues).not.toHaveBeenCalled()
   })
 
@@ -175,6 +184,7 @@ describe('staff answer the request', () => {
     const [values] = mockUpdateSet.mock.calls[0]
     expect(values.status).toBe('CANCELLED')
     expect(values.staffNote).toBe('Diese Woche voll, nächste geht.')
+    expect(mockTell).toHaveBeenCalledWith('res-1', 'APPOINTMENT', 'a1')
   })
 
   it('refuses a staff member who does not work that seat', async () => {
@@ -218,6 +228,7 @@ describe('moving a meeting keeps the meeting', () => {
     expect(values.status).toBeUndefined()
     expect(values.startsAt).toBeInstanceOf(Date)
     expect(values.staffNote).toBe('Eine Stunde später.')
+    expect(mockTell).toHaveBeenCalledWith('res-1', 'APPOINTMENT', 'a1')
   })
 
   it.each(['COMPLETED', 'CANCELLED', 'NO_SHOW'])(

@@ -24,7 +24,7 @@ import {
   type ApplicationStageId,
   type OpportunityStatusId,
 } from '@/lib/config/opportunities'
-import { availableTransitions, isTerminalStage } from '@/lib/opportunities/pipeline'
+import { availableTransitions } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { TRIAL_END_REASON_LABELS, TRIAL_END_REASONS } from '@/lib/opportunities/trial'
@@ -42,11 +42,11 @@ const INITIAL: ApplicationActionState = {}
 export function ApplicationStageControls({ applicationId, stage, listingStatus, quiet }: Props) {
   const [state, formAction, pending] = useActionState(changeApplicationStage, INITIAL)
 
-  if (isTerminalStage(stage)) {
+  const next = availableTransitions(listingStatus, stage)
+  if (next.length === 0) {
     return <p className="mt-2 text-xs text-ui-muted">{L.noNextStep}</p>
   }
 
-  const next = availableTransitions(listingStatus, stage)
   const forward = next.filter((to) => to !== 'DECLINED')
   const canDecline = next.includes('DECLINED')
 
@@ -82,7 +82,7 @@ export function ApplicationStageControls({ applicationId, stage, listingStatus, 
             <button
               type="submit"
               disabled={pending}
-              className={`${index === 0 && !quiet ? 'btn-primary' : 'btn-outline'} min-h-[44px] disabled:opacity-60`}
+              className={`${index === 0 && !quiet && to !== 'INTERESTED' ? 'btn-primary' : 'btn-outline'} min-h-[44px] disabled:opacity-60`}
             >
               {APPLICATION_STAGE_ACTION_LABELS[to]}
             </button>

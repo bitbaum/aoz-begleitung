@@ -4,8 +4,9 @@ import {
   ACTIVITY_CATEGORY_VALUES,
   ACTIVITY_COST_BADGES,
   DISCOUNT_CARDS,
+  type ActivityStatus,
 } from '@/lib/config/activities'
-import type { listActivities } from '@/lib/data/activities'
+import type { listActivities, suggestionsBy } from '@/lib/data/activities'
 import type { MessageKey, Translator } from '@/lib/i18n'
 import { ACTIVITY_INTEREST_STATUSES } from '@/lib/db/schema-community'
 import { setActivityInterest } from '@/lib/actions/activity-interest'
@@ -146,14 +147,40 @@ export function ActivityCard({
   )
 }
 
+/** The same three words as for a place somebody found. */
+const SUGGESTION_STATUS_KEYS: Record<ActivityStatus, MessageKey> = {
+  DRAFT: 'board.findInReview',
+  PUBLISHED: 'board.findPublished',
+  ARCHIVED: 'board.findArchived',
+}
+
 /** «Aktivität vorschlagen»: a resident suggests one; it lands as a draft for staff. */
-export function ActivitySuggest({ t }: { t: Translator }) {
+export function ActivitySuggest({
+  suggestions,
+  t,
+}: {
+  suggestions: Awaited<ReturnType<typeof suggestionsBy>>
+  t: Translator
+}) {
   return (
     <section className="card" aria-labelledby="suggest-activity">
       <h3 id="suggest-activity" className="font-semibold text-ui-text">
         {t('activities.suggestTitle')}
       </h3>
       <p className="mt-1 text-sm text-ui-muted">{t('activities.suggestIntro')}</p>
+      {suggestions.length > 0 ? (
+        <ul className="mt-3 divide-y divide-ui-border">
+          {suggestions.map((suggestion) => (
+            <li
+              key={suggestion.id}
+              className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-sm"
+            >
+              <span className="text-ui-text">{suggestion.title}</span>
+              <span className="text-ui-muted">{t(SUGGESTION_STATUS_KEYS[suggestion.status])}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <ActivitySuggestForm
         categories={activityCategoryOptions(t, ACTIVITY_CATEGORY_VALUES)}
         costs={(['FREE', 'UNDER_10', 'DISCOUNT_CARD', 'PAID'] as const).map((value) => ({

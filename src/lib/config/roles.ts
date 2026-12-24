@@ -59,6 +59,7 @@ const BETREUUNG: StaffDesk = {
     'incidents',
     'proposals',
     'messages',
+    'teamTasks',
     'approvals',
     // Read-only for Betreuung: who asked about a place, so it can be raised
     // at the kitchen table. Answering stays with the integration roles.
@@ -73,6 +74,7 @@ const BETREUUNG: StaffDesk = {
     'checkIns',
     'followUps',
     'messages',
+    'teamTasks',
     'approvals',
     'conflictUnitsMonitor',
     // Only ever fires for a viewer who may answer (ALL_DOMAINS); the hero is
@@ -96,13 +98,14 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   BETREUUNG,
   SOZIALARBEIT: {
     description: 'Fallführung: Unterlagen, Fristen (Versicherung, Bewilligung), Ämter, Dokumente.',
-    sections: ['renewals', 'approvals', 'messages', 'criticalIncidents', 'incidents'],
+    sections: ['renewals', 'approvals', 'messages', 'teamTasks', 'criticalIncidents', 'incidents'],
     // A critical incident still comes first: this role works the ladder.
     hero: [
       'criticalIncidents',
       'renewals',
       'approvals',
       'messages',
+      'teamTasks',
       'followUps',
       'conflictUnits',
       'conflictUnitsMonitor',
@@ -118,13 +121,13 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   },
   JOBCOACH: {
     description: 'Arbeit & Ausbildung: Stellen, Bewerbungen, Kurse, Bewilligungen.',
-    sections: ['caseload', 'applications', 'approvals', 'learning'],
+    sections: ['caseload', 'applications', 'teamTasks', 'approvals', 'learning'],
     // An unanswered «Ich habe Interesse» leads, in caseload or not: a person
     // asked, and the clock is theirs. `applications` holds EVERY request on
     // this desk's listings; the caseload queue only the clients on this seat,
     // so a request from someone nobody holds would otherwise sit behind
     // "Noch kein Arbeitsmarktkontakt" for a client who asked for nothing.
-    hero: ['applications', 'jobQueue', 'approvals'],
+    hero: ['applications', 'jobQueue', 'teamTasks', 'approvals'],
     dossierTab: 'integration',
     integrationBoard: 'job',
     // "Lernen & Beruf" names the Jobcoach's domain — learning AND work.
@@ -133,9 +136,9 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   },
   FREIWILLIGENARBEIT: {
     description: 'Freiwilligenarbeit & Gemeinschaft: Einsätze, Anfragen, Anlässe.',
-    sections: ['caseload', 'applications', 'events', 'learning'],
+    sections: ['caseload', 'applications', 'teamTasks', 'events', 'learning'],
     // Same rule as the Jobcoach: a waiting request leads. @see JOBCOACH.hero
-    hero: ['applications', 'volunteeringQueue'],
+    hero: ['applications', 'volunteeringQueue', 'teamTasks'],
     dossierTab: 'integration',
     integrationBoard: 'volunteering',
     quietDay: {
@@ -148,10 +151,17 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   LIEGENSCHAFTEN: {
     description: 'Wohnungen, Zimmer, Platzierungen, Wartung, neue Mieter*innen aufnehmen.',
     // No check-ins: those are Betreuung's conversations, not the building's.
-    sections: ['matching', 'occupancy', 'transferRequests', 'maintenance', 'criticalIncidents'],
+    sections: [
+      'matching',
+      'occupancy',
+      'transferRequests',
+      'teamTasks',
+      'maintenance',
+      'criticalIncidents',
+    ],
     // A critical incident is READ-only here (the banner still shows it); the
     // hero names what this role can act on first.
-    hero: ['matching', 'transferRequests', 'maintenance', 'criticalIncidents'],
+    hero: ['matching', 'transferRequests', 'teamTasks', 'maintenance', 'criticalIncidents'],
     dossierTab: 'housing',
     integrationBoard: 'overview',
     quietDay: { permission: 'housing:read', href: '/housing', labelKey: 'actionOpenHousing' },

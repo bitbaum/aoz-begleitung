@@ -28,7 +28,7 @@ export default async function StaffMessagesPage() {
   const staff = await requirePermission('messages:read')
 
   const threads = await staffInbox(staff)
-  const waiting = threads.filter((thread) => thread.unreadCount > 0)
+  const waiting = threads.filter((thread) => thread.waitingCount > 0)
 
   return (
     <div className="space-y-6">
@@ -57,8 +57,8 @@ export default async function StaffMessagesPage() {
                     <span className="font-medium text-ui-text">
                       {residentName(thread.resident)}
                     </span>
-                    {thread.unreadCount > 0 && (
-                      <span className="chip-warning">{thread.unreadCount}</span>
+                    {thread.waitingCount > 0 && (
+                      <span className="chip-warning">{thread.waitingCount}</span>
                     )}
                   </div>
                   <p className="text-sm text-ui-muted mt-1 line-clamp-1">

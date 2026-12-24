@@ -43,6 +43,7 @@ import { sendFreizeitDigests } from '@/lib/notifications/freizeit-digest'
 import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
 import { isDigestDay } from '@/lib/notifications/lists'
 import { overdueCheckIns, overdueIncidentFollowUps } from '@/lib/notifications/staff-alerts'
+import { sendTandemReminders } from '@/lib/notifications/tandem-reminders'
 import { runChoreDay } from '@/lib/chores/reminders'
 
 // Route timeout for this cron run. Default is 10s; raise so the
@@ -88,6 +89,7 @@ export async function GET(request: Request) {
     personalReminders: {} as Record<string, number>,
     digests: {} as Record<string, number>,
     freizeit: {} as Record<string, number>,
+    tandem: {} as Record<string, number>,
     chores: null as Awaited<ReturnType<typeof runChoreDay>> | null,
     errors: [] as string[],
   }
@@ -160,6 +162,14 @@ export async function GET(request: Request) {
     } catch (freizeitError) {
       logger.errorWithCause('Freizeit digest failed', freizeitError)
       results.errors.push('freizeit')
+    }
+
+    // 2c''. The tandem pairs: a meeting tomorrow, "how is it going?" today.
+    try {
+      results.tandem = await sendTandemReminders(new Date())
+    } catch (tandemError) {
+      logger.errorWithCause('Tandem reminders failed', tandemError)
+      results.errors.push('tandem')
     }
 
     // 2d. Standing household tasks: rounds missed / handed on / created for

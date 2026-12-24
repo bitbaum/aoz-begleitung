@@ -1,9 +1,11 @@
 'use server'
 
 import { BRAND } from '@/lib/config/brand'
-import { and, eq, inArray } from 'drizzle-orm'
+import { z } from 'zod'
+import { and, eq, inArray, isNull, or } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { getCurrentVolunteer, requirePermission } from '@/lib/auth'
 import { issueClaimInvite, claimPath } from '@/lib/auth/claim-invites'
 import { generateStaffCode } from '@/lib/auth/code-generation'
@@ -12,32 +14,48 @@ import { attachInvitedEmail } from '@/lib/auth/shared/identity'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { logAudit } from '@/lib/audit'
 import { getAppUrl } from '@/lib/config/app-url'
-import type { TandemVolunteerStatusId } from '@/lib/config/tandem'
+import {
+  TANDEM_CHECK_IN_ANSWERS,
+  TANDEM_FOCUS_MAX,
+  TANDEM_PLACE_MAX,
+  type TandemCheckInAnswer,
+  type TandemVolunteerStatusId,
+} from '@/lib/config/tandem'
+import { isPublicLocale, PUBLIC_DEFAULT_LOCALE } from '@/lib/config/public-locales'
 import {
   account,
   db,
   isUniqueViolation,
   tandem,
+  tandemCheckIn,
   tandemMeeting,
+  tandemPlan,
   tandemRequest,
   tandemVolunteer,
   user,
 } from '@/lib/db'
-import { sendEmail } from '@/lib/email/service'
-import { tandemVolunteerWelcomeEmail } from '@/lib/email/templates'
+import { notifyStaff, sendEmail } from '@/lib/email/service'
+import {
+  tandemRegistrationReceivedEmail,
+  tandemRegistrationStaffEmail,
+  tandemVolunteerWelcomeEmail,
+} from '@/lib/email/templates'
 import { logger } from '@/lib/logger'
 import { getPortalResident } from '@/lib/portal-auth'
 import {
   agree,
   checkMeetingNote,
   endTandem,
+  isoDay,
   mayLogMeeting,
   moveVolunteer,
   type TandemPartyId,
   type TandemState,
 } from '@/lib/tandem/lifecycle'
 import { explainPairing } from '@/lib/tandem/pairing'
+import { planView, type TandemSide } from '@/lib/tandem/plan'
 import { isSendableBody, type MessageRow } from '@/lib/messaging/thread'
+import { notifyTandemEvent } from '@/lib/notifications/tandem-events'
 import { notifyTandemMessage } from '@/lib/notifications/tandem-messages'
 import {
   appendTandemMessage,
@@ -46,13 +64,11 @@ import {
   volunteerViewer,
 } from '@/lib/tandem/messages'
 import { memberParty, type TandemThreadViewer } from '@/lib/tandem/thread'
+import { mitmachenCopy } from '@/lib/tandem/public-copy'
+import { nextReview } from '@/lib/tandem/review'
+import { fromDatetimeLocalInput, toDatetimeLocalInput } from '@/lib/utils/local-time'
 import { allowRegistration, parseRegistration, parseTandemRequest } from '@/lib/tandem/registration'
-import {
-  assertInWorld,
-  inViewerWorld,
-  WorldMismatchError,
-  type WorldViewer,
-} from '@/lib/simulation/world'
+import { assertInWorld, inViewerWorld, type WorldViewer } from '@/lib/simulation/world'
 
 /**
  * Tandem actions (B15). Three audiences, each authorised on its own:
@@ -109,6 +125,15 @@ export async function registerTandemVolunteer(
         entityId: created.id,
         reason: 'Öffentliche Anmeldung',
       })
+      const locale = String(formData.get('locale') ?? '')
+      const copy = mitmachenCopy(isPublicLocale(locale) ? locale : PUBLIC_DEFAULT_LOCALE)
+      after(async () => {
+        // The answer they just read, to keep; and one line to the team address.
+        const receipt = tandemRegistrationReceivedEmail(copy)
+        await sendEmail([values.email], receipt.subject, receipt.html)
+        const notice = tandemRegistrationStaffEmail(`${getAppUrl()}/tandems`)
+        await notifyStaff(notice.subject, notice.html)
+      })
     }
   } catch (error) {
     logger.errorWithCause('Tandem registration failed', error)
@@ -129,7 +154,10 @@ async function volunteerInWorld(viewer: WorldViewer, id: string) {
 }
 
 /** Notes the vetting steps. Records THAT a check was seen, never its content. */
-export async function saveVolunteerVetting(formData: FormData): Promise<void> {
+export async function saveVolunteerVetting(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
   const me = await requirePermission('tandem:coordinate')
   const id = String(formData.get('id') ?? '')
   const day = (key: string) => {
@@ -137,15 +165,32 @@ export async function saveVolunteerVetting(formData: FormData): Promise<void> {
     return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
   }
   const checksDone = formData.getAll('checksDone').map(String)
-  if (!(await volunteerInWorld(me, id))) throw new WorldMismatchError()
-  await db
-    .update(tandemVolunteer)
-    .set({
-      introTalkOn: day('introTalkOn'),
-      codeOfConductSignedOn: day('codeOfConductSignedOn'),
-      checksDone,
-    })
-    .where(eq(tandemVolunteer.id, id))
+  const row = await volunteerInWorld(me, id)
+  if (!row) return { ok: false, error: 'NOT_FOUND' }
+  // A typing mistake can be put right as long as no account hangs on it.
+  const email = String(formData.get('email') ?? row.email)
+    .trim()
+    .toLowerCase()
+  if (!row.userId && !z.email().safeParse(email).success) return { ok: false, error: 'EMAIL' }
+  // The two dates ARE the first two checks: noted once, not ticked again.
+  const introTalkOn = day('introTalkOn')
+  const codeOfConductSignedOn = day('codeOfConductSignedOn')
+  if (introTalkOn && introTalkOn <= isoDay(new Date())) checksDone.push('INTRO_TALK')
+  if (codeOfConductSignedOn) checksDone.push('CODE_OF_CONDUCT')
+  try {
+    await db
+      .update(tandemVolunteer)
+      .set({
+        ...(row.userId ? {} : { email }),
+        introTalkOn,
+        codeOfConductSignedOn,
+        checksDone,
+      })
+      .where(eq(tandemVolunteer.id, id))
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, error: 'EMAIL_TAKEN' }
+    throw error
+  }
   await logAudit({
     action: 'UPDATE',
     entity: 'TANDEM_VOLUNTEER',
@@ -154,6 +199,7 @@ export async function saveVolunteerVetting(formData: FormData): Promise<void> {
     changes: { checksDone },
   })
   revalidatePath('/tandems')
+  return { ok: true }
 }
 
 /**
@@ -179,10 +225,11 @@ export async function moveTandemVolunteer(
     userId = provisioned.userId
   }
   if (userId) {
-    // PAUSED switches the account off; ACTIVE switches it back on.
+    // Pausing stops new proposals, not a running tandem: the person can still
+    // sign in. Only leaving the programme closes the account.
     await db
       .update(user)
-      .set({ active: to === 'ACTIVE' })
+      .set({ active: to !== 'DECLINED' })
       .where(eq(user.id, userId))
   }
 
@@ -194,6 +241,13 @@ export async function moveTandemVolunteer(
       ...(to === 'VETTED' ? { vettedByUserId: me.id, vettedAt: new Date() } : {}),
     })
     .where(eq(tandemVolunteer.id, id))
+  if (to === 'DECLINED') {
+    const open = await db.query.tandem.findMany({
+      where: and(eq(tandem.volunteerId, id), inArray(tandem.status, ['PROPOSED', 'ACTIVE'])),
+      columns: { id: true },
+    })
+    for (const { id: tandemId } of open) await applyEnd(tandemId, 'COORDINATOR')
+  }
 
   await logAudit({
     action: 'UPDATE',
@@ -202,7 +256,7 @@ export async function moveTandemVolunteer(
     userId: me.id,
     changes: { status: to },
   })
-  revalidatePath('/tandems')
+  revalidateAll()
   return { ok: true }
 }
 
@@ -234,7 +288,11 @@ async function provisionVolunteerAccount(
     })
     if (sharedAuthEnabled()) {
       const attached = await attachInvitedEmail('staff', created.id, row.email)
-      if (attached !== 'attached') return { ok: false, error: 'EMAIL_TAKEN' }
+      if (attached !== 'attached') {
+        // No half-made account may stay behind: a second try would add another.
+        await db.delete(user).where(eq(user.id, created.id))
+        return { ok: false, error: 'EMAIL_TAKEN' }
+      }
     }
 
     const invite = await issueClaimInvite(created.id, coordinatorId)
@@ -284,8 +342,8 @@ export async function proposeTandem(
   const open = await db.query.tandem.findFirst({
     where: and(
       eq(tandem.requestId, requestId),
-      eq(tandem.volunteerId, volunteerId),
-      inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
+      // One open proposal at a time, and nobody is asked twice.
+      or(inArray(tandem.status, ['PROPOSED', 'ACTIVE']), eq(tandem.volunteerId, volunteerId)),
     ),
     columns: { id: true },
   })
@@ -302,6 +360,10 @@ export async function proposeTandem(
     })
     .returning({ id: tandem.id })
   await logAudit({ action: 'CREATE', entity: 'TANDEM', entityId: created.id, userId: me.id })
+  after(async () => {
+    await notifyTandemEvent(created.id, 'CLIENT', 'PROPOSAL')
+    await notifyTandemEvent(created.id, 'VOLUNTEER', 'PROPOSAL')
+  })
   revalidateAll()
   return { ok: true }
 }
@@ -318,6 +380,10 @@ export async function endTandemAsCoordinator(tandemId: string): Promise<void> {
 }
 
 // ── The two people in a tandem ───────────────────────────────────────────────
+
+function otherSide(side: TandemSide): TandemSide {
+  return side === 'CLIENT' ? 'VOLUNTEER' : 'CLIENT'
+}
 
 type Party = { kind: 'CLIENT'; residentId: string } | { kind: 'VOLUNTEER'; volunteerId: string }
 
@@ -359,13 +425,32 @@ function stateOf(row: typeof tandem.$inferSelect): TandemState {
 }
 
 async function applyEnd(tandemId: string, by: TandemPartyId) {
-  const row = await db.query.tandem.findFirst({ where: eq(tandem.id, tandemId) })
-  if (!row) return
-  const next = endTandem(stateOf(row), by, new Date())
-  if (!next) return
-  await db.update(tandem).set(next).where(eq(tandem.id, tandemId))
+  const ended = await db.transaction(async (tx) => {
+    const [row] = await tx.select().from(tandem).where(eq(tandem.id, tandemId)).for('update')
+    if (!row) return null
+    const next = endTandem(stateOf(row), by, new Date())
+    if (!next) return null
+    await tx.update(tandem).set(next).where(eq(tandem.id, tandemId))
+    await tx
+      .update(tandemPlan)
+      .set({ closedAt: new Date() })
+      .where(and(eq(tandemPlan.tandemId, tandemId), isNull(tandemPlan.closedAt)))
+    return row
+  })
+  if (!ended) return
   // No reason is asked, so none is logged — only that it ended and by whom.
   await logAudit({ action: 'END', entity: 'TANDEM', entityId: tandemId, changes: { endedBy: by } })
+  // Whoever did not end it is told. A proposal they never answered is not news.
+  after(async () => {
+    const told: [TandemSide, Date | null][] = [
+      ['CLIENT', ended.clientAgreedAt],
+      ['VOLUNTEER', ended.volunteerAgreedAt],
+    ]
+    for (const [side, agreedAt] of told) {
+      if (side === by || !agreedAt) continue
+      await notifyTandemEvent(tandemId, side, ended.status === 'ACTIVE' ? 'ENDED' : 'NOT_STARTED')
+    }
+  })
   revalidateAll()
 }
 
@@ -384,14 +469,23 @@ export async function answerTandem(
     await applyEnd(tandemId, side)
     return { ok: true }
   }
-  const next = agree(stateOf(row), side, new Date())
+  // Locked: two people saying yes in the same moment must both be counted.
+  const next = await db.transaction(async (tx) => {
+    const [locked] = await tx.select().from(tandem).where(eq(tandem.id, tandemId)).for('update')
+    const agreed = locked ? agree(stateOf(locked), side, new Date()) : null
+    if (!agreed) return null
+    await tx.update(tandem).set(agreed).where(eq(tandem.id, tandemId))
+    if (agreed.status === 'ACTIVE') {
+      await tx
+        .update(tandemRequest)
+        .set({ status: 'PAIRED' })
+        .where(eq(tandemRequest.id, row.requestId))
+    }
+    return agreed
+  })
   if (!next) return { ok: false, error: 'NOT_OPEN' }
-  await db.update(tandem).set(next).where(eq(tandem.id, tandemId))
   if (next.status === 'ACTIVE') {
-    await db
-      .update(tandemRequest)
-      .set({ status: 'PAIRED' })
-      .where(eq(tandemRequest.id, row.requestId))
+    after(() => notifyTandemEvent(tandemId, otherSide(side), 'STARTED'))
   }
   await logAudit({
     action: 'UPDATE',
@@ -399,6 +493,151 @@ export async function answerTandem(
     entityId: tandemId,
     changes: { agreed: side, status: next.status },
   })
+  revalidateAll()
+  return { ok: true }
+}
+
+/** The running tandem this side is in, or the refusal to hand back. */
+async function runningTandem(
+  formData: FormData,
+): Promise<{ side: TandemSide; row: typeof tandem.$inferSelect } | { error: string }> {
+  const side = sideOf(formData)
+  const party = await currentParty(side)
+  if (!party) return { error: 'SIGNED_OUT' }
+  const row = await ownTandem(String(formData.get('tandemId') ?? ''), party)
+  if (!row) return { error: 'NOT_YOURS' }
+  return row.status === 'ACTIVE' ? { side, row } : { error: 'NOT_ACTIVE' }
+}
+
+// ── The next meeting ─────────────────────────────────────────────────────────
+
+/** Suggest a time and place. It replaces an earlier open suggestion. */
+export async function proposeTandemMeeting(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  const found = await runningTandem(formData)
+  if ('error' in found) return { ok: false, error: found.error }
+  const { side, row } = found
+  const startsAt = fromDatetimeLocalInput(String(formData.get('startsAt') ?? ''))
+  const place = String(formData.get('place') ?? '').trim()
+  if (!startsAt || startsAt.getTime() <= Date.now()) return { ok: false, error: 'PAST' }
+  if (!place || place.length > TANDEM_PLACE_MAX) return { ok: false, error: 'INVALID' }
+
+  const planId = await db.transaction(async (tx) => {
+    // The tandem's row lock makes "one open plan" hold when both suggest at once.
+    await tx.select({ id: tandem.id }).from(tandem).where(eq(tandem.id, row.id)).for('update')
+    await tx
+      .update(tandemPlan)
+      .set({ closedAt: new Date() })
+      .where(and(eq(tandemPlan.tandemId, row.id), isNull(tandemPlan.closedAt)))
+    const [created] = await tx
+      .insert(tandemPlan)
+      .values({ tandemId: row.id, startsAt, place, proposedBy: side })
+      .returning({ id: tandemPlan.id })
+    return created.id
+  })
+  after(() => notifyTandemEvent(row.id, otherSide(side), 'MEETING_PROPOSED', planId))
+  revalidateAll()
+  return { ok: true }
+}
+
+/** Yes to the other's suggestion, call it off, or say whether it took place. */
+export async function answerTandemMeeting(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  const found = await runningTandem(formData)
+  if ('error' in found) return { ok: false, error: found.error }
+  const { side, row } = found
+  const planId = String(formData.get('planId') ?? '')
+  const open = and(
+    eq(tandemPlan.id, planId),
+    eq(tandemPlan.tandemId, row.id),
+    isNull(tandemPlan.closedAt),
+  )
+  const plan = await db.query.tandemPlan.findFirst({ where: open })
+  if (!plan) return { ok: false, error: 'GONE' }
+  const view = planView(plan, side, new Date())
+  const answer = String(formData.get('answer') ?? '')
+
+  if (answer === 'accept' && view.kind === 'ANSWER') {
+    await db.update(tandemPlan).set({ confirmedAt: new Date() }).where(open)
+    after(() => notifyTandemEvent(row.id, otherSide(side), 'MEETING_AGREED', planId))
+  } else if (answer === 'cancel' && view.kind !== 'HELD') {
+    await db.update(tandemPlan).set({ closedAt: new Date() }).where(open)
+    after(() => notifyTandemEvent(row.id, otherSide(side), 'MEETING_CANCELLED', planId))
+  } else if ((answer === 'met' || answer === 'missed') && view.kind === 'HELD') {
+    await db.transaction(async (tx) => {
+      const [closed] = await tx
+        .update(tandemPlan)
+        .set({ closedAt: new Date() })
+        .where(open)
+        .returning({ id: tandemPlan.id })
+      // Both may tap it; the first one closes it and writes the one line.
+      if (!closed || answer === 'missed') return
+      const metOn = toDatetimeLocalInput(plan.startsAt).slice(0, 10)
+      await tx.insert(tandemMeeting).values({ tandemId: row.id, metOn, note: '', loggedBy: side })
+    })
+  } else {
+    return { ok: false, error: 'GONE' }
+  }
+  revalidateAll()
+  return { ok: true }
+}
+
+/** The pair's shared aim: one line, either may change it. */
+export async function saveTandemFocus(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  const found = await runningTandem(formData)
+  if ('error' in found) return { ok: false, error: found.error }
+  const focus = String(formData.get('focus') ?? '').trim()
+  if (focus.length > TANDEM_FOCUS_MAX) return { ok: false, error: 'INVALID' }
+  await db
+    .update(tandem)
+    .set({ focus: focus || null })
+    .where(eq(tandem.id, found.row.id))
+  revalidateAll()
+  return { ok: true }
+}
+
+/** "How is it going?", or at any time "I would like to talk". One tap, no words. */
+export async function tandemCheckInAnswer(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  const found = await runningTandem(formData)
+  if ('error' in found) return { ok: false, error: found.error }
+  const { side, row } = found
+  const answer = String(formData.get('answer') ?? '') as TandemCheckInAnswer
+  if (!TANDEM_CHECK_IN_ANSWERS.includes(answer)) return { ok: false, error: 'INVALID' }
+
+  await db.insert(tandemCheckIn).values({ tandemId: row.id, party: side, answer })
+  const checkIns = await db.query.tandemCheckIn.findMany({
+    where: eq(tandemCheckIn.tandemId, row.id),
+    columns: { party: true, answer: true, createdAt: true },
+  })
+  const reviewOn = nextReview(row, checkIns, new Date())
+  if (reviewOn) await db.update(tandem).set({ reviewOn }).where(eq(tandem.id, row.id))
+  revalidateAll()
+  return { ok: true }
+}
+
+/** The coordination has talked to them: the wish to talk is answered. */
+export async function settleTandemTalk(tandemId: string): Promise<{ ok: boolean; error?: string }> {
+  const me = await requirePermission('tandem:coordinate')
+  const row = await db.query.tandem.findFirst({
+    where: eq(tandem.id, tandemId),
+    columns: { residentId: true },
+  })
+  if (!row) return { ok: false, error: 'NOT_FOUND' }
+  await assertInWorld(me, { residentIds: [row.residentId] })
+  await db
+    .update(tandemCheckIn)
+    .set({ handledAt: new Date() })
+    .where(and(eq(tandemCheckIn.tandemId, tandemId), isNull(tandemCheckIn.handledAt)))
   revalidateAll()
   return { ok: true }
 }
@@ -546,16 +785,31 @@ export async function withdrawTandemRequestForm(formData: FormData): Promise<voi
   await withdrawTandemRequest(String(formData.get('requestId') ?? ''))
 }
 
-export async function proposeTandemForm(formData: FormData): Promise<void> {
-  await proposeTandem(
+// The coordination's buttons hand the refusal back, so it can be read.
+
+export async function proposeTandemForm(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  return proposeTandem(
     String(formData.get('requestId') ?? ''),
     String(formData.get('volunteerId') ?? ''),
   )
 }
 
-export async function moveTandemVolunteerForm(formData: FormData): Promise<void> {
+export async function moveTandemVolunteerForm(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
   const to = String(formData.get('to') ?? '') as TandemVolunteerStatusId
-  await moveTandemVolunteer(String(formData.get('id') ?? ''), to)
+  return moveTandemVolunteer(String(formData.get('id') ?? ''), to)
+}
+
+export async function settleTandemTalkForm(
+  _prev: TandemFormState,
+  formData: FormData,
+): Promise<TandemFormState> {
+  return settleTandemTalk(String(formData.get('tandemId') ?? ''))
 }
 
 export async function endTandemAsCoordinatorForm(formData: FormData): Promise<void> {

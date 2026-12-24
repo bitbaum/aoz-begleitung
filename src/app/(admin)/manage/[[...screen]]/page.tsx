@@ -53,12 +53,15 @@ const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<Reac
       <Overview {...KIT} {...await loadOverview(viewer)} all={params.all === '1'} />
     </>
   ),
-  inbox: async (viewer) => {
+  inbox: async (viewer, params) => {
     const canAnswer = hasPermission(viewer, 'system:configure')
     return (
       <Inbox
         {...KIT}
         items={await loadInbox(viewer)}
+        {...(params.notice === 'sent' || params.notice === 'failed'
+          ? { notice: params.notice }
+          : {})}
         {...(canAnswer ? { reply: replyToQuestion, setDone: setQuestionDone } : {})}
       />
     )

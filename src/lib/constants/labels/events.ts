@@ -59,6 +59,10 @@ export const EVENTS_ADMIN_LABELS = {
   unitChoose: 'Einheit wählen',
   unit: 'Einheit',
   rsvps: 'Zusagen',
+  maybes: 'Vielleicht',
+  created: 'Die Veranstaltung ist erstellt. Die Einheit sieht sie in ihrer Agenda.',
+  createFailed:
+    'Die Veranstaltung wurde nicht erstellt. Bitte prüfen Sie Einheit, Titel, Beschreibung und Beginn.',
   category: categoryLabels,
   status: {
     DRAFT: 'Entwurf',

@@ -13,6 +13,7 @@ export const MESSAGES_LABELS = {
   allAnswered: 'Alles beantwortet.',
   empty: 'Noch keine Gespräche.',
   threadTitle: 'Gespräch',
+  settle: 'Keine Antwort nötig',
   replyPlaceholder: 'Antwort schreiben …',
   send: 'Senden',
   sending: 'Wird gesendet …',

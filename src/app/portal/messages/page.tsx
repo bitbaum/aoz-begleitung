@@ -9,6 +9,8 @@ import { MessageThreadView } from '@/components/portal/MessageThread'
 import { getOrCreateThread, loadThreadMessages, markThreadRead } from '@/lib/messaging/queries'
 import { createTranslator, resolveLocale, LOCALE_COOKIE } from '@/lib/i18n'
 import { cookies, headers } from 'next/headers'
+import { hasPermission, NARROWEST_CAPABILITIES } from '@/lib/auth/role-policy'
+import { CARE_DOMAIN_STAFF_ROLE } from '@/lib/config/care'
 import { allHelpers } from '@/lib/config/who-helps'
 import { loadMyHelpers } from '@/lib/portal/who-helps'
 
@@ -61,6 +63,17 @@ export default async function PortalMessagesPage({
   const helpers = toId ? await loadMyHelpers() : null
   const addressee =
     toId && helpers ? allHelpers(helpers).find((h) => h.staffId === toId) : undefined
+  // Whoever does not read this inbox gets the message from those who do.
+  const readsItself =
+    !addressee ||
+    addressee.roles.some(
+      (role) =>
+        role !== 'PROPERTY' &&
+        hasPermission(
+          { ...NARROWEST_CAPABILITIES, role: CARE_DOMAIN_STAFF_ROLE[role] },
+          'messages:read',
+        ),
+    )
   const initialBody = addressee ? `${t('whoHelps.to')} ${addressee.name}: ` : ''
 
   return (
@@ -71,6 +84,9 @@ export default async function PortalMessagesPage({
         backHref="/portal"
         backLabel={t('action.back')}
       />
+      {addressee && !readsItself && (
+        <p className="alert-info">{t('whoHelps.readBy').replace('{name}', addressee.name)}</p>
+      )}
       <MessageThreadView
         threadId={thread.id}
         initialMessages={messages}

@@ -31,11 +31,14 @@ function Choices({ name, legend, options }: { name: string; legend: string; opti
 /** Public, rate-limited on the server. A hidden honeypot field catches simple bots. */
 export function VolunteerRegistrationForm({
   copy,
+  locale,
   languages,
   offers,
   slots,
 }: {
   copy: MitmachenCopy
+  /** The receipt by mail comes in the language they registered in. */
+  locale: string
   languages: Option[]
   offers: Option[]
   slots: Option[]
@@ -51,6 +54,7 @@ export function VolunteerRegistrationForm({
   const field = 'input min-h-[44px] w-full'
   return (
     <form action={action} className="card space-y-5">
+      <input type="hidden" name="locale" value={locale} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
           <span className="text-ui-muted">{copy.firstName}</span>

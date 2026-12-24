@@ -12,13 +12,14 @@
 import type { MockedFunction } from 'vitest'
 import { DatabaseError } from 'pg'
 import { getResidentCookie } from '@/lib/portal-auth'
-import { expressInterest, withdrawInterest } from '../opportunities'
+import { answerProposal, expressInterest, withdrawInterest } from '../opportunities'
 
 const mockResidentFindFirst = vi.fn()
 const mockOpportunityFindFirst = vi.fn()
 const mockApplicationFindFirst = vi.fn()
 const mockApplicationCreate = vi.fn()
 const mockApplicationDelete = vi.fn()
+const mockApplicationUpdate = vi.fn()
 
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
@@ -32,7 +33,14 @@ vi.mock('@/lib/db', async () => ({
     },
     // `await db.insert(t).values(v)` — the source awaits without .returning()
     insert: vi.fn(() => ({ values: (v: unknown) => mockApplicationCreate(v) })),
-    delete: vi.fn(() => ({ where: (w: unknown) => mockApplicationDelete(w) })),
+    delete: vi.fn(() => ({
+      where: (w: unknown) => ({ returning: async () => mockApplicationDelete(w) }),
+    })),
+    update: vi.fn(() => ({
+      set: (v: unknown) => ({
+        where: () => ({ returning: async () => mockApplicationUpdate(v) }),
+      }),
+    })),
   },
 }))
 
@@ -101,7 +109,8 @@ beforeEach(() => {
   mockResidentFindFirst.mockResolvedValue({ id: RESIDENT.id, isSimulated: false })
   mockOpportunityFindFirst.mockResolvedValue({ id: 'opp-1', isSimulated: false })
   mockApplicationCreate.mockResolvedValue(undefined)
-  mockApplicationDelete.mockResolvedValue(undefined)
+  mockApplicationDelete.mockResolvedValue([{ id: 'app-1' }])
+  mockApplicationUpdate.mockResolvedValue([{ id: 'app-1' }])
   mockNotifyStaff.mockResolvedValue(true)
 })
 
@@ -340,6 +349,25 @@ describe('withdrawInterest', () => {
     expect(mockApplicationDelete).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the row, closed, once a coach has taken it up', async () => {
+    mockApplicationFindFirst.mockResolvedValue({
+      id: 'app-1',
+      residentId: RESIDENT.id,
+      opportunityId: 'opp-1',
+      createdBy: 'RESIDENT',
+      stage: 'INTERESTED',
+      supportedByUserId: 'coach-1',
+    })
+
+    const to = await outcomeOf(() => withdrawInterest(form({ applicationId: 'app-1' })))
+
+    expect(to).toBe('/portal/opportunities?ok=withdrawn')
+    expect(mockApplicationDelete).not.toHaveBeenCalled()
+    expect(mockApplicationUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ stage: 'DECLINED', residentAnswer: 'DECLINED' }),
+    )
+  })
+
   it('will not delete another resident row, and does not admit that it exists', async () => {
     // Same answer as for an id that is not in the table at all. A different
     // message would confirm to the holder of a guessed id that some other
@@ -403,5 +431,32 @@ describe('withdrawInterest', () => {
 
     expect(to).toBe('/login')
     expect(mockApplicationFindFirst).not.toHaveBeenCalled()
+  })
+})
+
+describe('answerProposal', () => {
+  const answer = () =>
+    outcomeOf(() => answerProposal(form({ applicationId: 'app-1', answer: 'ACCEPTED' })))
+
+  beforeEach(() => {
+    mockApplicationFindFirst.mockResolvedValue({
+      id: 'app-1',
+      residentId: RESIDENT.id,
+      opportunityId: 'opp-1',
+      createdBy: 'STAFF',
+      stage: 'INTERESTED',
+      residentAnswer: null,
+    })
+  })
+
+  it('records the answer while the place is on offer', async () => {
+    mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false, status: 'PUBLISHED' })
+    expect(await answer()).toBe('/portal/opportunities?ok=proposalAccepted')
+  })
+
+  it('takes no answer about a place that has been archived', async () => {
+    mockOpportunityFindFirst.mockResolvedValue({ isSimulated: false, status: 'ARCHIVED' })
+    expect(await answer()).toBe('/portal/opportunities?error=unavailable')
+    expect(mockApplicationUpdate).not.toHaveBeenCalled()
   })
 })

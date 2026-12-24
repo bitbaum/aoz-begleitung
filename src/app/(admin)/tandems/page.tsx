@@ -2,9 +2,12 @@ import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
-import { and, desc, eq, inArray } from 'drizzle-orm'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
+import { ActionForm } from '@/components/ui/ActionForm'
+import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
+import { CopyLink } from '@/components/ui/CopyLink'
+import { SheetLink } from '@/components/ui/Sheet'
 import { DateInput } from '@/components/ui/DateInput'
 import { requirePermission } from '@/lib/auth'
 import {
@@ -12,6 +15,7 @@ import {
   moveTandemVolunteerForm,
   proposeTandemForm,
   saveVolunteerVetting,
+  settleTandemTalkForm,
 } from '@/lib/actions/tandem'
 import { COMMUNITY_LANGUAGE_ENDONYMS, isCommunityLanguage } from '@/lib/config/directory'
 import {
@@ -21,13 +25,22 @@ import {
   TANDEM_SLOT_LABELS,
   TANDEM_VOLUNTEER_STATUS_LABELS,
   TANDEM_VOLUNTEER_TRANSITIONS,
+  type TandemCheckInAnswer,
   type TandemOfferId,
   type TandemSlotId,
 } from '@/lib/config/tandem'
-import { db, tandem, tandemRequest, tandemVolunteer } from '@/lib/db'
+import { getAppUrl } from '@/lib/config/app-url'
+import { ATTENTION_LABELS } from '@/lib/tandem/attention-labels'
+import {
+  attentionOf,
+  loadCoordination,
+  pairName,
+  type Coordination,
+} from '@/lib/tandem/coordination'
+import { formatDate } from '@/lib/utils/formatting'
+import { formatMeetingTime } from '@/lib/utils/local-time'
 import { suggestPairings, type PairingGap, type PairingReason } from '@/lib/tandem/pairing'
-import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
-import { residentIdInWorld, volunteerWorldFilter } from '@/lib/simulation/world'
+import { residentName } from '@/lib/utils/resident-name'
 
 export const metadata: Metadata = { title: 'Tandems' }
 export const dynamic = 'force-dynamic'
@@ -49,6 +62,7 @@ const GAP_LABELS: Record<PairingGap, string> = {
   NO_COMMON_TIME: 'Keine gemeinsame Zeit angegeben',
   DIFFERENT_AREA: 'Unterschiedliche Gegend',
   AREA_UNKNOWN: 'Gegend unbekannt',
+  HAS_TANDEM: 'Hat schon ein Tandem',
 }
 function reasonValues(reason: PairingReason): string {
   if (reason.kind === 'LANGUAGE') return languages(reason.values)
@@ -62,6 +76,25 @@ const MOVE_LABELS: Record<string, string> = {
   ACTIVE: 'Aktivieren (Zugang per E-Mail)',
   PAUSED: 'Pausieren',
   DECLINED: 'Nicht aufnehmen',
+}
+function moveLabel(v: { status: string; userId: string | null }, to: string): string {
+  if (to === 'ACTIVE' && v.userId) return 'Wieder aktivieren'
+  if (to === 'DECLINED' && v.userId) return 'Austritt (beendet das Tandem)'
+  return MOVE_LABELS[to] ?? to
+}
+
+/** Every refusal the coordination can meet, in words that say what to do. */
+const REFUSALS = {
+  errors: {
+    CHECKS_MISSING: 'Zuerst das Erstgespräch und den Verhaltenskodex eintragen.',
+    EMAIL: 'Bitte die E-Mail-Adresse prüfen.',
+    EMAIL_TAKEN:
+      'Mit dieser E-Mail-Adresse gibt es schon einen Zugang. Bitte eine andere eintragen.',
+    ALREADY_PROPOSED: 'Für diese Anfrage läuft bereits ein Vorschlag.',
+    NO_MATCH: 'Es fehlt eine gemeinsame Sprache oder ein passendes Angebot.',
+    NOT_FOUND: 'Das hat sich gerade geändert. Bitte die Seite neu laden.',
+  },
+  fallbackError: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
 }
 
 /** The closed line of one request or volunteer; everything else is a tap away. */
@@ -83,6 +116,112 @@ function Row({ title, detail, chip }: { title: string; detail: string; chip: Rea
   )
 }
 
+const CHECK_IN_LABELS: Record<TandemCheckInAnswer, string> = {
+  GOOD: 'läuft gut',
+  OKAY: 'es geht',
+  TALK: 'möchte sprechen',
+}
+const SIDES = [
+  { party: 'CLIENT', label: BRAND.clientTerm },
+  { party: 'VOLUNTEER', label: 'Freiwillige*r' },
+] as const
+
+/** One pair. How it goes is on the closed line; the rest is one tap away. */
+function PairRow({
+  row,
+  open,
+  now,
+}: {
+  row: Coordination['tandems'][number]
+  open: boolean
+  now: Date
+}) {
+  const plan = row.plans[0]
+  const upcoming = plan && plan.startsAt > now ? plan : null
+  const last = row.meetings[0]?.metOn
+  const wantsTalk = row.checkIns.some((c) => c.answer === 'TALK' && !c.handledAt)
+  const meetings = row.meetings.length === 1 ? '1 Treffen' : `${row.meetings.length} Treffen`
+  return (
+    <details id={row.id} className="group scroll-mt-24" open={open || undefined}>
+      <Row
+        title={pairName(row)}
+        detail={
+          row.status === 'ACTIVE'
+            ? last
+              ? `${meetings}, zuletzt ${formatDate(last)}`
+              : 'Noch kein Treffen notiert'
+            : SIDES.map(
+                ({ party, label }) =>
+                  `${label}: ${(party === 'CLIENT' ? row.clientAgreedAt : row.volunteerAgreedAt) ? 'Ja' : 'offen'}`,
+              ).join(' · ')
+        }
+        chip={
+          wantsTalk ? (
+            <span className="chip chip-warning">Möchte sprechen</span>
+          ) : row.status === 'ACTIVE' ? null : (
+            <span className="chip chip-info">Vorgeschlagen</span>
+          )
+        }
+      />
+      <div className="space-y-3 px-4 pb-5 text-sm sm:px-5">
+        {row.status === 'ACTIVE' ? (
+          <ul className="space-y-1 text-ui-text">
+            {row.startsOn ? <li>Seit {formatDate(row.startsOn)}</li> : null}
+            <li>
+              Nächstes Treffen:{' '}
+              {upcoming
+                ? `${formatMeetingTime(upcoming.startsAt)}${upcoming.confirmedAt ? '' : ' (noch nicht bestätigt)'}`
+                : 'nicht abgemacht'}
+            </li>
+            {row.focus ? <li>Ziel: {row.focus}</li> : null}
+            {SIDES.map(({ party, label }) => {
+              const answer = row.checkIns.find((c) => c.party === party)
+              return answer ? (
+                <li key={party}>
+                  {label}: {CHECK_IN_LABELS[answer.answer]} ({formatDate(answer.createdAt)})
+                </li>
+              ) : null
+            })}
+          </ul>
+        ) : null}
+        <p className="text-ui-muted">
+          {row.volunteer.firstName}: {row.volunteer.email}
+          {row.volunteer.phone ? ` · ${row.volunteer.phone}` : ''}
+          {' · '}
+          <Link href={`/residents/${row.residentId}`} className="text-action hover:underline">
+            {row.request.shownName} öffnen
+          </Link>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {wantsTalk ? (
+            <ActionForm {...REFUSALS} action={settleTandemTalkForm} fields={{ tandemId: row.id }}>
+              <button type="submit" className="btn-primary min-h-[44px]">
+                Gespräch geführt
+              </button>
+            </ActionForm>
+          ) : null}
+          {row.status === 'ACTIVE' ? (
+            <Link href={`/tandems/${row.id}/nachrichten`} className="btn btn-outline">
+              Nachrichten einsehen
+            </Link>
+          ) : null}
+        </div>
+        <details>
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-ui-muted">
+            {row.status === 'ACTIVE' ? 'Tandem beenden' : 'Vorschlag zurückziehen'}
+          </summary>
+          <form action={endTandemAsCoordinatorForm}>
+            <input type="hidden" name="tandemId" value={row.id} />
+            <button type="submit" className="btn-outline min-h-[44px] text-status-error-text">
+              Ja, beenden und beide informieren
+            </button>
+          </form>
+        </details>
+      </div>
+    </details>
+  )
+}
+
 /**
  * Tandem coordination (B15): vet volunteers, see explainable pair
  * suggestions, propose — the coordinator decides, both people must say yes
@@ -97,50 +236,48 @@ export default async function TandemsPage({
   const params = await searchParams
   const shown = shownRows(params)
 
-  // Two worlds: volunteers carry their own flag; requests and tandems belong
-  // to their client's world. So suggestions only ever pair within one world.
-  const [volunteers, requests, tandems] = await Promise.all([
-    db.query.tandemVolunteer.findMany({
-      where: and(
-        inArray(tandemVolunteer.status, ['APPLIED', 'VETTED', 'ACTIVE', 'PAUSED']),
-        volunteerWorldFilter(viewer),
-      ),
-      orderBy: [desc(tandemVolunteer.createdAt)],
-    }),
-    db.query.tandemRequest.findMany({
-      where: and(
-        eq(tandemRequest.status, 'OPEN'),
-        residentIdInWorld(viewer, tandemRequest.residentId),
-      ),
-      orderBy: [desc(tandemRequest.createdAt)],
-      with: { resident: { columns: RESIDENT_NAME_SELECT } },
-    }),
-    db.query.tandem.findMany({
-      where: and(
-        inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
-        residentIdInWorld(viewer, tandem.residentId),
-      ),
-      orderBy: [desc(tandem.createdAt)],
-      with: {
-        volunteer: { columns: { firstName: true, lastName: true } },
-        request: { columns: { shownName: true } },
-      },
-    }),
-  ])
+  const now = new Date()
+  const data = await loadCoordination(viewer)
+  const { tandems } = data
+  // Whoever has no proposal yet comes first, the longest wait on top.
+  const isProposed = (r: (typeof data.requests)[number]) =>
+    r.tandems.some((row) => row.status === 'PROPOSED')
+  const requests = [...data.requests].sort((a, b) => Number(isProposed(a)) - Number(isProposed(b)))
+  // Clients without a partner are the list right below; not said twice.
+  const attention = attentionOf(data, now).filter((item) => item.kind !== 'FIND_PARTNER')
+  const open = typeof params.open === 'string' ? params.open : null
 
-  const busyByRequest = new Map<string, Set<string>>()
+  const running = new Map<string, number>()
   for (const row of tandems) {
-    const set = busyByRequest.get(row.requestId) ?? new Set<string>()
-    set.add(row.volunteerId)
-    busyByRequest.set(row.requestId, set)
+    running.set(row.volunteerId, (running.get(row.volunteerId) ?? 0) + 1)
   }
+  const volunteers = data.volunteers.map((v) => ({
+    ...v,
+    runningTandems: running.get(v.id) ?? 0,
+  }))
 
   return (
     <PageShell>
       <PageHeader
         title="Tandems"
-        description={`Freiwillige melden sich unter ${TANDEM_PUBLIC_PATH} an. Sie schlagen Paare vor. Erst wenn beide Ja sagen, wird etwas geteilt.`}
+        description="Sie schlagen Paare vor. Erst wenn beide Ja sagen, wird etwas geteilt."
       />
+
+      {attention.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-ui-text">Das braucht Sie</h2>
+          <div className="sheet">
+            {attention.map((item) => (
+              <SheetLink
+                key={`${item.kind}:${item.id}`}
+                href={`/tandems?open=${item.id}#${item.id}`}
+                title={item.name}
+                detail={ATTENTION_LABELS[item.kind]}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-ui-text">
@@ -150,19 +287,25 @@ export default async function TandemsPage({
           <EmptyState title="Keine offenen Anfragen" />
         ) : (
           <div className="sheet">
-            {requests.slice(0, shown).map((request, index) => {
-              const suggestions = suggestPairings(
-                request,
-                volunteers,
-                busyByRequest.get(request.id) ?? new Set(),
-              )
+            {requests.slice(0, open ? undefined : shown).map((request, index) => {
+              const proposed = isProposed(request)
+              // Whoever was proposed for this request before is not proposed again.
+              const tried = new Set(request.tandems.map((row) => row.volunteerId))
+              const suggestions = proposed ? [] : suggestPairings(request, volunteers, tried)
               return (
-                <details key={request.id} className="group" open={index === 0 || undefined}>
+                <details
+                  key={request.id}
+                  id={request.id}
+                  className="group scroll-mt-24"
+                  open={request.id === open || (!open && index === 0) || undefined}
+                >
                   <Row
                     title={residentName(request.resident)}
                     detail={offers(request.wants)}
                     chip={
-                      suggestions.length > 0 ? (
+                      proposed ? (
+                        <span className="chip chip-info">Wartet auf Antwort</span>
+                      ) : suggestions.length > 0 ? (
                         <span className="chip chip-success">
                           {suggestions.length === 1
                             ? '1 Vorschlag'
@@ -177,7 +320,12 @@ export default async function TandemsPage({
                       {slots(request.availability)}
                       {request.area ? ` · ${request.area}` : ''}
                     </p>
-                    {suggestions.length === 0 ? (
+                    {request.note ? <p className="text-sm">«{request.note}»</p> : null}
+                    {proposed ? (
+                      <p className="text-sm text-ui-muted">
+                        Ein Vorschlag läuft. Sie sehen ihn unten bei den Tandems.
+                      </p>
+                    ) : suggestions.length === 0 ? (
                       <p className="text-sm text-ui-muted">
                         Noch keine aktive freiwillige Person mit gemeinsamer Sprache und passendem
                         Angebot.
@@ -202,13 +350,15 @@ export default async function TandemsPage({
                                 ))}
                               </ul>
                             </div>
-                            <form action={proposeTandemForm}>
-                              <input type="hidden" name="requestId" value={request.id} />
-                              <input type="hidden" name="volunteerId" value={s.volunteerId} />
+                            <ActionForm
+                              {...REFUSALS}
+                              action={proposeTandemForm}
+                              fields={{ requestId: request.id, volunteerId: s.volunteerId }}
+                            >
                               <button type="submit" className="btn btn-outline">
                                 Vorschlagen
                               </button>
-                            </form>
+                            </ActionForm>
                           </li>
                         ))}
                       </ul>
@@ -234,34 +384,7 @@ export default async function TandemsPage({
         ) : (
           <div className="sheet">
             {tandems.map((row) => (
-              <div
-                key={row.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
-              >
-                <div className="text-sm">
-                  <p className="font-medium text-ui-text">
-                    {row.request.shownName} und {row.volunteer.firstName} {row.volunteer.lastName}
-                  </p>
-                  <p className="text-ui-muted">
-                    {row.status === 'ACTIVE'
-                      ? `Läuft seit ${row.startsOn ?? '—'} · Rückblick ${row.reviewOn ?? '—'}`
-                      : `Vorgeschlagen · ${BRAND.clientTerm} ${row.clientAgreedAt ? 'Ja' : 'offen'} · Freiwillige*r ${row.volunteerAgreedAt ? 'Ja' : 'offen'}`}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {row.status === 'ACTIVE' ? (
-                    <Link href={`/tandems/${row.id}/nachrichten`} className="btn btn-outline">
-                      Nachrichten einsehen
-                    </Link>
-                  ) : null}
-                  <form action={endTandemAsCoordinatorForm}>
-                    <input type="hidden" name="tandemId" value={row.id} />
-                    <button type="submit" className="btn btn-ghost">
-                      Beenden
-                    </button>
-                  </form>
-                </div>
-              </div>
+              <PairRow key={row.id} row={row} open={row.id === open} now={now} />
             ))}
           </div>
         )}
@@ -269,12 +392,26 @@ export default async function TandemsPage({
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-ui-text">Freiwillige</h2>
+        <div className="tile flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="min-w-0 flex-1 basis-56 text-sm text-ui-muted">
+            Neue Freiwillige melden sich auf dieser Seite an. Geben Sie den Link weiter.
+          </p>
+          <CopyLink
+            url={`${getAppUrl()}${TANDEM_PUBLIC_PATH}`}
+            label="Link zur Anmeldung für Freiwillige"
+          />
+        </div>
         {volunteers.length === 0 ? (
           <EmptyState title="Noch keine Anmeldungen" />
         ) : (
           <div className="sheet">
             {volunteers.map((v) => (
-              <details key={v.id} className="group">
+              <details
+                key={v.id}
+                id={v.id}
+                className="group scroll-mt-24"
+                open={v.id === open || undefined}
+              >
                 <Row
                   title={`${v.firstName} ${v.lastName}`}
                   detail={offers(v.offers)}
@@ -303,19 +440,46 @@ export default async function TandemsPage({
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {TANDEM_VOLUNTEER_TRANSITIONS[v.status].map((to) => (
-                        <form key={to} action={moveTandemVolunteerForm}>
-                          <input type="hidden" name="id" value={v.id} />
-                          <input type="hidden" name="to" value={to} />
+                        <ActionForm
+                          key={to}
+                          {...REFUSALS}
+                          action={moveTandemVolunteerForm}
+                          fields={{ id: v.id, to }}
+                        >
                           <button type="submit" className="btn btn-outline">
-                            {MOVE_LABELS[to] ?? to}
+                            {moveLabel(v, to)}
                           </button>
-                        </form>
+                        </ActionForm>
                       ))}
                     </div>
                   </div>
+                  {v.userId && v.status !== 'DECLINED' && !v.account?.lastLoginAt ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                      <p className="text-ui-muted">
+                        Hat sich noch nie angemeldet. Der Link öffnet den Zugang.
+                      </p>
+                      <ClaimLinkButton userId={v.userId} name={`${v.firstName} ${v.lastName}`} />
+                    </div>
+                  ) : null}
                   {v.status === 'APPLIED' || v.status === 'VETTED' ? (
-                    <form action={saveVolunteerVetting} className="grid gap-3 md:grid-cols-3">
-                      <input type="hidden" name="id" value={v.id} />
+                    <ActionForm
+                      {...REFUSALS}
+                      action={saveVolunteerVetting}
+                      fields={{ id: v.id }}
+                      className="grid gap-3 md:grid-cols-3"
+                    >
+                      {v.userId ? null : (
+                        <label className="space-y-1 text-sm md:col-span-3">
+                          <span className="text-ui-muted">E-Mail (für den Zugang)</span>
+                          <input
+                            name="email"
+                            type="email"
+                            required
+                            defaultValue={v.email}
+                            className="input min-h-[44px] w-full"
+                          />
+                        </label>
+                      )}
                       <label className="space-y-1 text-sm">
                         <span className="text-ui-muted">Erstgespräch am</span>
                         <DateInput
@@ -354,7 +518,7 @@ export default async function TandemsPage({
                           Prüfschritte speichern
                         </button>
                       </div>
-                    </form>
+                    </ActionForm>
                   ) : null}
                 </div>
               </details>

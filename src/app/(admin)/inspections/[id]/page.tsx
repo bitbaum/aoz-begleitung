@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/Page'
 import { TextBox } from '@/components/ui/TextBox'
 import { ScheduleInspectionForm } from '@/components/inspections/ScheduleInspectionForm'
 import { InspectionFillForm } from '@/components/inspections/InspectionFillForm'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { cancelInspection } from '@/lib/actions/inspections'
 import { getInspectionDetail } from '@/lib/housing-ops/queries'
 import { listInspectors } from '@/lib/housing-ops/inspector-accounts'
@@ -208,22 +209,23 @@ export default async function InspectionPage({ params }: Props) {
         </section>
       )}
 
-      {manager && canCancel(detail.status) && (
-        <section aria-labelledby="cancel" className="card space-y-3 p-4">
-          <h2 id="cancel" className="font-semibold text-ui-text">
-            {L.cancelTitle}
-          </h2>
-          <form action={cancelInspection} className="space-y-3">
-            <input type="hidden" name="inspectionId" value={detail.id} />
-            <TextBox name="reason" label={L.cancelReason} rows={2} maxLength={500} />
-            <button
-              type="submit"
-              className="min-h-[44px] rounded-md border border-ui-border-strong bg-ui-surface px-4 py-2 text-sm font-medium text-ui-muted hover:bg-ui-subtle"
-            >
-              {L.cancelSubmit}
-            </button>
-          </form>
-        </section>
+      {/* Stays mounted once cancelled: the answer says who still needs a call. */}
+      {manager && (canCancel(detail.status) || detail.status === 'CANCELLED') && (
+        <AnswerForm
+          action={cancelInspection}
+          className={canCancel(detail.status) ? 'card space-y-3 p-4' : 'space-y-3'}
+        >
+          {canCancel(detail.status) && (
+            <>
+              <h2 className="font-semibold text-ui-text">{L.cancelTitle}</h2>
+              <input type="hidden" name="inspectionId" value={detail.id} />
+              <TextBox name="reason" label={L.cancelReason} rows={2} maxLength={500} />
+              <button type="submit" className="btn-outline">
+                {L.cancelSubmit}
+              </button>
+            </>
+          )}
+        </AnswerForm>
       )}
     </div>
   )

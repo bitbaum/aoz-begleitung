@@ -56,7 +56,7 @@ describe('diffEdit', () => {
   })
 })
 
-import { canAnswerSwap } from '../edit'
+import { canAnswerSwap, declinedAsk } from '../edit'
 
 describe('canAnswerSwap', () => {
   const ask = { requestedById: 'misha', requestedResidentId: 'anna', isBroadcast: false }
@@ -68,5 +68,18 @@ describe('canAnswerSwap', () => {
     const broadcast = { ...ask, requestedResidentId: null, isBroadcast: true }
     expect(canAnswerSwap(broadcast, 'selam')).toBe(true)
     expect(canAnswerSwap(broadcast, 'misha')).toBe(false)
+  })
+})
+
+describe('declinedAsk', () => {
+  const ask = (id: string, by: string, status: string) => ({ id, status, requestedBy: { id: by } })
+  it('tells the person who asked that they were turned down', () => {
+    const asks = [ask('2', 'selam', 'PENDING'), ask('1', 'misha', 'DECLINED')]
+    expect(declinedAsk(asks, 'misha')?.id).toBe('1')
+    expect(declinedAsk(asks, 'selam')).toBeNull()
+  })
+  it('is over once they have asked again', () => {
+    const asks = [ask('2', 'misha', 'PENDING'), ask('1', 'misha', 'DECLINED')]
+    expect(declinedAsk(asks, 'misha')).toBeNull()
   })
 })

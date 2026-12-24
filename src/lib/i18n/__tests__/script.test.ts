@@ -118,6 +118,8 @@ const IDENTIFIER_KEYS = new Set<MessageKey>([
   'board.foundErrorBadUrl',
   'board.foundErrorPhotoType',
   'board.elsewhereHint',
+  // The German level as it is printed on the certificate: B1.
+  'tandem.focusHint',
 ])
 
 /** The characters in `value` that this locale has no business containing. */
@@ -140,7 +142,8 @@ describe('each dictionary is written in its own script', () => {
       .map(({ key, value }) => ({
         key,
         foreign: foreignCharacters(
-          value,
+          // `{name}` is filled in before anyone reads it.
+          value.replace(/\{\w+\}/g, ''),
           IDENTIFIER_KEYS.has(key) ? [...ALLOWED[id], ...LATIN] : ALLOWED[id],
         ),
       }))

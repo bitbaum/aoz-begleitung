@@ -12,7 +12,7 @@
  *     it is the moment the LearningRecord is generated. Evidence is then a
  *     by-product of the work instead of a second thing to type — and the two
  *     halves of the integration story stop being able to disagree.
- *  2. Terminal stages are terminal. ENDED and DECLINED are off the forward
+ *  2. Terminal stages need nobody. ENDED and DECLINED are off the forward
  *     path, so the board never suggests a "next step" for a thread that is over.
  */
 
@@ -21,7 +21,6 @@ import type {
   OpportunityKindId,
   OpportunityRecord,
   OpportunityStatusId,
-  StageTransitionTargetId,
   StaffStageId,
 } from '@/lib/config/opportunities'
 import type { LearningCategoryId } from '@/lib/config/learning'
@@ -112,20 +111,18 @@ export function nextPipelineStage(stage: ApplicationStageId): ApplicationStageId
  *   hours are asked for) — calling that a refusal would erase the work.
  * - APPLIED may go straight to ACCEPTED: plenty of places say yes without an
  *   interview, and forcing a fake "Gespräch" would make that stage a lie.
- * - ENDED and DECLINED are terminal. A mistake there is corrected by a person,
- *   in the audit trail, not by a button that walks evidence backwards.
+ * - ENDED is final: there is evidence behind it, and no button walks evidence
+ *   backwards. DECLINED may be taken up again, from the start: a «no» pressed by
+ *   mistake, or a changed mind, had no way back, and nothing was earned yet.
  */
-export const APPLICATION_TRANSITIONS: Record<
-  ApplicationStageId,
-  readonly StageTransitionTargetId[]
-> = {
+export const APPLICATION_TRANSITIONS: Record<ApplicationStageId, readonly ApplicationStageId[]> = {
   INTERESTED: ['APPLIED', 'DECLINED'],
   APPLIED: ['INTERVIEW', 'ACCEPTED', 'DECLINED'],
   INTERVIEW: ['ACCEPTED', 'DECLINED'],
   ACCEPTED: ['STARTED', 'DECLINED'],
   STARTED: ['ENDED'],
   ENDED: [],
-  DECLINED: [],
+  DECLINED: ['INTERESTED'],
 }
 
 export function canTransition(from: ApplicationStageId, to: ApplicationStageId): boolean {
@@ -163,7 +160,7 @@ export function stageChangeRefusal(
 export function availableTransitions(
   listingStatus: OpportunityStatusId,
   from: ApplicationStageId,
-): StageTransitionTargetId[] {
+): ApplicationStageId[] {
   return APPLICATION_TRANSITIONS[from].filter(
     (to) => stageChangeRefusal(listingStatus, from, to) === null,
   )
@@ -176,6 +173,15 @@ export function availableTransitions(
  */
 export function mayAttachPeople(listingStatus: OpportunityStatusId): boolean {
   return listingStatus === 'PUBLISHED'
+}
+
+/**
+ * A thread that lost its place: the listing is no longer on offer and the
+ * person had not started. They are told so, and are asked nothing more. Whoever
+ * has started keeps going, whatever happens to the advertisement.
+ */
+export function losesPlace(listingStatus: OpportunityStatusId, stage: ApplicationStageId): boolean {
+  return listingStatus !== 'PUBLISHED' && isActiveStage(stage) && stage !== 'STARTED'
 }
 
 /** Counts against a listing's seats: someone holding a place, or already in it. */
@@ -237,14 +243,15 @@ export function staffStage(application: ClientThreadState): StaffStageId {
 }
 
 /**
- * What staff see of a proposal: still open, accepted, or declined by the
- * client — null for a thread that was never a proposal.
+ * What the client said, for staff: a proposal still open, accepted or declined,
+ * or their own interest taken back after a coach had picked it up. Null when
+ * there is nothing of the kind to say.
  */
-export type ProposalState = 'PENDING' | 'ACCEPTED' | 'DECLINED'
+export type ProposalState = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN'
 
 export function proposalState(application: ClientThreadState): ProposalState | null {
-  if (application.createdBy !== 'STAFF') return null
   const answer = parseClientAnswer(application.residentAnswer)
+  if (application.createdBy !== 'STAFF') return answer === 'DECLINED' ? 'WITHDRAWN' : null
   if (answer) return answer
   return application.stage === 'INTERESTED' ? 'PENDING' : null
 }
@@ -271,13 +278,18 @@ export type ResidentNextStep =
   | 'FINISHED'
   | 'NOT_THIS_TIME'
   | 'YOU_DECLINED'
+  | 'YOU_WITHDREW'
+  | 'PLACE_GONE'
 
-export function residentNextStep(application: ClientThreadState): ResidentNextStep {
+export function residentNextStep(
+  application: ClientThreadState,
+  listingStatus: OpportunityStatusId = 'PUBLISHED',
+): ResidentNextStep {
   const { stage } = application
+  if (losesPlace(listingStatus, stage)) return 'PLACE_GONE'
   if (stage === 'DECLINED') {
-    return parseClientAnswer(application.residentAnswer) === 'DECLINED'
-      ? 'YOU_DECLINED'
-      : 'NOT_THIS_TIME'
+    if (parseClientAnswer(application.residentAnswer) !== 'DECLINED') return 'NOT_THIS_TIME'
+    return application.createdBy === 'STAFF' ? 'YOU_DECLINED' : 'YOU_WITHDREW'
   }
   if (stage === 'ENDED') return 'FINISHED'
   if (stage === 'STARTED') return 'UNDER_WAY'

@@ -71,6 +71,28 @@ export function messagesToMarkRead(messages: MessageRow[], party: MessageParty):
   return messages.filter((message) => isUnreadFor(message, party)).map((message) => message.id)
 }
 
+/**
+ * The client's messages nobody has answered, oldest first.
+ *
+ * Reading is not answering: opening a thread used to take the person off every
+ * list, and a colleague who opened it between two meetings was the last to know
+ * about it. They wait until somebody writes back, or says that nothing is left
+ * to answer (`settledAt`, for a «Danke!»).
+ */
+export function unansweredMessages<T extends Pick<MessageRow, 'authorResidentId' | 'createdAt'>>(
+  messages: readonly T[],
+  settledAt: Date | null,
+): T[] {
+  const answered = messages.reduce(
+    (last, message) =>
+      message.authorResidentId === null ? Math.max(last, message.createdAt.getTime()) : last,
+    settledAt?.getTime() ?? 0,
+  )
+  return messages.filter(
+    (message) => message.authorResidentId !== null && message.createdAt.getTime() > answered,
+  )
+}
+
 /** A body that is only whitespace is not a message. */
 export function isSendableBody(body: string): boolean {
   const trimmed = body.trim()

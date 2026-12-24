@@ -2,6 +2,7 @@
 
 import { requireStaffOrSelf, requireStaffReader } from './read-guards'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import {
   db,
   appointment as appointmentTable,
@@ -14,7 +15,7 @@ import {
 import type { AppointmentStatus, CareRole } from '@/lib/db'
 import { and, asc, eq, gte, or } from 'drizzle-orm'
 import { getCurrentUser } from '@/lib/auth'
-import { getPortalAuth } from '@/lib/portal-auth'
+import { getPortalResident } from '@/lib/portal-auth'
 import {
   inViewerWorld,
   residentIdInWorld,
@@ -41,6 +42,7 @@ import {
 import { fromDatetimeLocalInput } from '@/lib/utils/local-time'
 import { weeksBetween } from '@/lib/utils'
 import { logAudit } from '@/lib/audit'
+import { tellClient } from '@/lib/notices/client'
 
 export type CareSeat = {
   role: CareRoleId
@@ -115,6 +117,16 @@ function canWriteAnyCare(user: StaffCapabilities): boolean {
   return hasPermission(user, 'residents:write') || hasPermission(user, 'learning:write')
 }
 
+/** Whoever holds this seat and still works here, or null. */
+async function seatHolder(residentId: string, role: CareRole): Promise<string | null> {
+  const seat = await db.query.careAssignment.findFirst({
+    where: and(eq(careAssignment.residentId, residentId), eq(careAssignment.role, role)),
+    columns: { staffId: true },
+    with: { staff: { columns: { active: true } } },
+  })
+  return seat?.staff.active ? seat.staffId : null
+}
+
 function parseDomain(value: FormDataEntryValue | null): CareRole | null {
   if (typeof value !== 'string') return null
   return (CARE_ROLES as readonly string[]).includes(value) ? (value as CareRole) : null
@@ -140,10 +152,13 @@ export async function getCareTeam(residentId: string): Promise<CareSeat[]> {
   const assignments = visible
     ? await db.query.careAssignment.findMany({
         where: eq(careAssignment.residentId, residentId),
-        with: { staff: { columns: { id: true, name: true } } },
+        with: { staff: { columns: { id: true, name: true, active: true } } },
       })
     : []
-  const byRole = new Map(assignments.map((row) => [row.role, row]))
+  // The seat of somebody who has left is an open seat: nobody answers there.
+  const byRole = new Map(
+    assignments.filter((row) => row.staff.active).map((row) => [row.role, row]),
+  )
 
   return CARE_ROLES.map((role) => {
     const row = byRole.get(role)
@@ -387,22 +402,22 @@ export async function createAppointment(
     return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
   }
 
-  const assigned = await db.query.careAssignment.findFirst({
-    where: and(eq(careAssignment.residentId, residentId), eq(careAssignment.role, domain)),
-    columns: { staffId: true },
-  })
-  const staffId = assigned?.staffId || user.id
+  const staffId = (await seatHolder(residentId, domain)) ?? user.id
 
-  await db.insert(appointmentTable).values({
-    residentId,
-    staffId,
-    domain,
-    title,
-    startsAt,
-    location: String(formData.get('location') || '').trim() || null,
-    notes: String(formData.get('notes') || '').trim() || null,
-  })
+  const [created] = await db
+    .insert(appointmentTable)
+    .values({
+      residentId,
+      staffId,
+      domain,
+      title,
+      startsAt,
+      location: String(formData.get('location') || '').trim() || null,
+      notes: String(formData.get('notes') || '').trim() || null,
+    })
+    .returning({ id: appointmentTable.id })
 
+  after(() => tellClient(residentId, 'APPOINTMENT', created.id))
   revalidateResident(residentId)
   return { success: true }
 }
@@ -439,6 +454,9 @@ export async function setAppointmentStatus(
   const concerns = String(formData.get('concerns') || '').trim()
 
   await db.update(appointmentTable).set({ status }).where(eq(appointmentTable.id, id))
+  if (status === 'CANCELLED') {
+    after(() => tellClient(appointment.residentId, 'APPOINTMENT', id))
+  }
 
   if (status === 'COMPLETED' && rating !== null && !appointment.checkIn) {
     // The check-in hangs off a placement, so someone with no active placement
@@ -501,6 +519,9 @@ function parseSatisfaction(raw: FormDataEntryValue | null): number | null {
 // REQUESTING A MEETING — the resident's half
 // ===========================================================================
 
+/** Why a request was not sent, for the client's own language to say. */
+export type RequestProblem = 'SIGNED_OUT' | 'INCOMPLETE' | 'PAST' | 'DUPLICATE'
+
 /**
  * A resident asks for a meeting.
  *
@@ -520,20 +541,21 @@ function parseSatisfaction(raw: FormDataEntryValue | null): number | null {
  */
 export async function requestAppointment(
   formData: FormData,
-): Promise<{ success: boolean; error?: string }> {
-  const auth = await getPortalAuth()
-  if (!auth) return { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED }
+): Promise<{ success: true } | { success: false; problem: RequestProblem }> {
+  // Not `getPortalAuth`: somebody without a flat yet has the most to ask.
+  const me = await getPortalResident()
+  if (!me) return { success: false, problem: 'SIGNED_OUT' }
 
   const domain = parseDomain(formData.get('domain'))
   const startsAt = fromDatetimeLocalInput(String(formData.get('startsAt') || ''))
   const note = String(formData.get('residentNote') || '').trim()
 
-  if (!domain || !startsAt) return { success: false, error: ERROR_MESSAGES.SAVE_ERROR }
+  if (!domain || !startsAt) return { success: false, problem: 'INCOMPLETE' }
 
   // A time in the past is a typo, not a wish, and it would sort out of the
   // upcoming list the moment it was created — invisible to everyone.
   if (startsAt.getTime() <= Date.now()) {
-    return { success: false, error: CARE_LABELS.requestPastTime }
+    return { success: false, problem: 'PAST' }
   }
 
   // One open request per seat. Without this a resident who taps twice, or who
@@ -541,25 +563,22 @@ export async function requestAppointment(
   // the same ask — and nothing in the UI told them the first had landed.
   const existing = await db.query.appointment.findFirst({
     where: and(
-      eq(appointmentTable.residentId, auth.resident.id),
+      eq(appointmentTable.residentId, me.id),
       eq(appointmentTable.domain, domain),
       eq(appointmentTable.status, 'REQUESTED'),
     ),
     columns: { id: true },
   })
-  if (existing) return { success: false, error: CARE_LABELS.requestDuplicate }
+  if (existing) return { success: false, problem: 'DUPLICATE' }
 
   // Whoever holds the seat, if anyone does. Null is a real state: on a
   // deployment where the care team is not assigned yet, the request is still
   // worth making and lands unclaimed rather than being refused.
-  const assigned = await db.query.careAssignment.findFirst({
-    where: and(eq(careAssignment.residentId, auth.resident.id), eq(careAssignment.role, domain)),
-    columns: { staffId: true },
-  })
+  const staffId = await seatHolder(me.id, domain)
 
   await db.insert(appointmentTable).values({
-    residentId: auth.resident.id,
-    staffId: assigned?.staffId ?? null,
+    residentId: me.id,
+    staffId,
     domain,
     title: CARE_LABELS.requestTitle,
     startsAt,
@@ -567,7 +586,7 @@ export async function requestAppointment(
     residentNote: note || null,
   })
 
-  revalidateResident(auth.resident.id)
+  revalidateResident(me.id)
   return { success: true }
 }
 
@@ -637,6 +656,7 @@ export async function respondToAppointmentRequest(
     userId: user.id,
     changes: { type: 'APPOINTMENT_REQUEST', appointmentId: id, decision },
   })
+  after(() => tellClient(appointment.residentId, 'APPOINTMENT', id))
 
   revalidateResident(appointment.residentId)
   return { success: true }
@@ -689,6 +709,7 @@ export async function rescheduleAppointment(
     userId: user.id,
     changes: { type: 'APPOINTMENT_RESCHEDULED', appointmentId: id },
   })
+  after(() => tellClient(appointment.residentId, 'APPOINTMENT', id))
 
   revalidateResident(appointment.residentId)
   return { success: true }

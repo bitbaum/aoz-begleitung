@@ -978,6 +978,15 @@
   }
 }
 
+/* On paper only the page itself: no bars, no menu. */
+@media print {
+  .shell-topbar,
+  .shell-rail,
+  .tab-bar {
+    display: none;
+  }
+}
+
 /* A presentation prints as slides; everything else stays upright. */
 @page slides {
   size: A4 landscape;

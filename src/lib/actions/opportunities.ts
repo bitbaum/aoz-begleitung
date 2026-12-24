@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { requirePermission } from '@/lib/auth'
 import { getResidentCookie } from '@/lib/portal-auth'
 import {
@@ -14,6 +14,7 @@ import {
   stageAfterClientAnswer,
   type ClientAnswerId,
   isOpenForNewPeople,
+  losesPlace,
   mayAttachPeople,
   stageChangeRefusal,
 } from '@/lib/opportunities/pipeline'
@@ -21,6 +22,7 @@ import { OPPORTUNITIES_ADMIN_LABELS as ADMIN_LABELS } from '@/lib/constants/labe
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { notifyStaff } from '@/lib/email/service'
+import { tellClient } from '@/lib/notices/client'
 import {
   foldTaskMix,
   TASK_MIX_TASKS,
@@ -49,6 +51,7 @@ import {
 import {
   APPLICATION_STAGE_ACTION_LABELS,
   APPLICATION_STAGE_LABELS,
+  APPLICATION_STAGES,
   APPLICATIONS_REVIEW_PATH,
   isWorkKind,
   permitRequirementIsStated,
@@ -98,6 +101,25 @@ async function clearFoundPhoto(opportunityId: string): Promise<void> {
       .where(eq(clientFoundListing.opportunityId, opportunityId))
   } catch (error) {
     logger.errorWithCause('Failed to clear a found photo', error, { opportunityId })
+  }
+}
+
+/** The place is off the board: everyone still hoping for it learns that. */
+async function tellPlaceGone(opportunityId: string): Promise<void> {
+  try {
+    const waiting = await db.query.opportunityApplication.findMany({
+      where: and(
+        eq(opportunityApplication.opportunityId, opportunityId),
+        inArray(
+          opportunityApplication.stage,
+          APPLICATION_STAGES.filter((stage) => losesPlace('ARCHIVED', stage)),
+        ),
+      ),
+      columns: { id: true, residentId: true },
+    })
+    for (const row of waiting) await tellClient(row.residentId, 'PLACE', row.id)
+  } catch (error) {
+    logger.errorWithCause('Failed to tell clients a place is gone', error, { opportunityId })
   }
 }
 
@@ -282,7 +304,13 @@ export async function updateOpportunity(
   const directoryProblem = await directoryRefusal(data.directoryEntryId)
   if (directoryProblem) return directoryProblem
 
+  let wasPublished = false
   try {
+    const before = await db.query.opportunity.findFirst({
+      where: and(eq(opportunityTable.id, id), opportunityWorldFilter(user)),
+      columns: { status: true },
+    })
+    wasPublished = before?.status === 'PUBLISHED'
     const [updated] = await db
       .update(opportunityTable)
       .set({ ...listingColumns(data), updatedByUserId: user.id })
@@ -302,6 +330,11 @@ export async function updateOpportunity(
     logger.errorWithCause('Failed to update opportunity', error, { opportunityId: id })
     throw new Error('Einsatzplatz konnte nicht aktualisiert werden')
   }
+
+  // The same promise as the publish and archive buttons: once decided, the
+  // client's photo of the notice is gone.
+  if (data.status !== 'DRAFT') await clearFoundPhoto(id)
+  if (wasPublished && data.status !== 'PUBLISHED') after(() => tellPlaceGone(id))
 
   // After the write, so the hash is computed over the text as saved. Editing
   // the German invalidates the stored translations by hash, and this is what
@@ -359,6 +392,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
   // A photo a client sent of a notice has done its job once the coach decided:
   // minimum data, so it is deleted on publish or archive.
   if (status !== 'DRAFT') await clearFoundPhoto(opportunityId)
+  if (status === 'ARCHIVED') after(() => tellPlaceGone(opportunityId))
 
   // Only does anything when the listing is now PUBLISHED and something is
   // missing — publishing a draft is the usual case, and archiving costs
@@ -550,7 +584,10 @@ export async function claimApplication(formData: FormData): Promise<void> {
         isNull(opportunityApplication.supportedByUserId),
       ),
     )
-    .returning({ opportunityId: opportunityApplication.opportunityId })
+    .returning({
+      opportunityId: opportunityApplication.opportunityId,
+      residentId: opportunityApplication.residentId,
+    })
 
   if (claimed) {
     await logAudit({
@@ -560,6 +597,7 @@ export async function claimApplication(formData: FormData): Promise<void> {
       userId: user.id,
       changes: { supportedByUserId: user.id },
     })
+    after(() => tellClient(claimed.residentId, 'PLACE', applicationId))
     revalidateOpportunity(claimed.opportunityId)
   }
   revalidatePath('/', 'layout')
@@ -672,6 +710,11 @@ export async function changeApplicationStage(
           learningRecordId,
           supportedByUserId: application.supportedByUserId ?? user.id,
           ...(endReason ? { endReason } : {}),
+          // Taken up again after the client's «no»: that answer is no longer
+          // theirs, so a proposal asks them anew.
+          ...(stage === 'INTERESTED' && application.residentAnswer === 'DECLINED'
+            ? { residentAnswer: null, residentAnsweredAt: null }
+            : {}),
         })
         .where(eq(opportunityApplication.id, applicationId))
     })
@@ -693,6 +736,7 @@ export async function changeApplicationStage(
     return { error: ADMIN_LABELS.refusals.stageChangeFailed }
   }
 
+  after(() => tellClient(application.residentId, 'PLACE', applicationId))
   revalidateOpportunity(application.opportunityId)
   return {}
 }
@@ -835,11 +879,12 @@ export async function expressInterest(formData: FormData): Promise<void> {
 }
 
 /**
- * Take back an interest you registered yourself and nobody has acted on.
+ * Take back an interest you registered yourself.
  *
- * The two conditions are the whole point. Once staff have moved the thread
- * along, a conversation has happened and deleting the row would erase THEIR
- * record of it; and a row staff created is their note that they suggested this
+ * Untouched, the row simply goes. Once a coach has taken it up it is their
+ * record too, so it stays, closed, saying that the client withdrew: deleting it
+ * left the coach looking for somebody who had vanished from their list. Past
+ * INTERESTED a conversation has happened; and a row staff created is their note that they suggested this
  * person, which is not the resident's to remove. Changing your mind later is a
  * thing you say to a person, not a row you delete — so those cases send you to
  * your team instead of failing silently.
@@ -847,7 +892,14 @@ export async function expressInterest(formData: FormData): Promise<void> {
 async function removeInterest(applicationId: string, residentId: string): Promise<PortalOutcome> {
   const application = await db.query.opportunityApplication.findFirst({
     where: eq(opportunityApplication.id, applicationId),
-    columns: { id: true, residentId: true, opportunityId: true, createdBy: true, stage: true },
+    columns: {
+      id: true,
+      residentId: true,
+      opportunityId: true,
+      createdBy: true,
+      stage: true,
+      supportedByUserId: true,
+    },
   })
 
   // Same answer for "not yours" as for "does not exist": a distinguishable
@@ -863,15 +915,41 @@ async function removeInterest(applicationId: string, residentId: string): Promis
     return 'error=locked'
   }
 
+  const untouched = and(
+    eq(opportunityApplication.id, applicationId),
+    eq(opportunityApplication.stage, 'INTERESTED'),
+  )
+  let removed = false
   try {
-    await db.delete(opportunityApplication).where(eq(opportunityApplication.id, applicationId))
+    if (!application.supportedByUserId) {
+      // Still unclaimed at this very moment, or it is kept like a claimed one.
+      const gone = await db
+        .delete(opportunityApplication)
+        .where(and(untouched, isNull(opportunityApplication.supportedByUserId)))
+        .returning({ id: opportunityApplication.id })
+      removed = gone.length > 0
+    }
+    if (!removed) {
+      const now = new Date()
+      const kept = await db
+        .update(opportunityApplication)
+        .set({
+          stage: 'DECLINED',
+          stageChangedAt: now,
+          residentAnswer: 'DECLINED',
+          residentAnsweredAt: now,
+        })
+        .where(untouched)
+        .returning({ id: opportunityApplication.id })
+      if (kept.length === 0) return 'error=locked'
+    }
   } catch (error) {
     logger.errorWithCause('Failed to withdraw resident interest', error, { applicationId })
     return 'error=failed'
   }
 
   await logAudit({
-    action: 'DELETE',
+    action: removed ? 'DELETE' : 'UPDATE',
     entity: 'OPPORTUNITY_APPLICATION',
     entityId: application.opportunityId,
     changes: { residentId, actor: 'RESIDENT' },
@@ -917,6 +995,13 @@ async function recordClientAnswer(
   if (!self || !(await opportunityInWorld(self, application.opportunityId)))
     return 'error=unavailable'
   if (!clientAnswerPending(application)) return 'error=locked'
+  // An answer about a place that is off the board would promise something
+  // nobody can keep. @see losesPlace
+  const listing = await db.query.opportunity.findFirst({
+    where: eq(opportunityTable.id, application.opportunityId),
+    columns: { status: true },
+  })
+  if (listing?.status !== 'PUBLISHED') return 'error=unavailable'
 
   const now = new Date()
   const nextStage = stageAfterClientAnswer(answer)

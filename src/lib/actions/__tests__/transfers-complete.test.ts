@@ -10,6 +10,9 @@ const mockMove = vi.fn()
 const mockPlace = vi.fn()
 const mockAssertInWorld = vi.fn()
 
+// What runs after the response has its own tests; here it is switched off.
+vi.mock('next/server', () => ({ after: vi.fn() }))
+
 vi.mock('@/lib/housing-ops/move', () => ({
   moveResidentTx: (...a: unknown[]) => mockMove(...a),
   placeWithoutPlacementTx: (...a: unknown[]) => mockPlace(...a),

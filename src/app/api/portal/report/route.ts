@@ -18,6 +18,7 @@ import {
   newIncidentNotification,
   newMaintenanceRequestNotification,
 } from '@/lib/email'
+import { determineEntryStage } from '@/lib/governance/escalation'
 import { getResidentCookie } from '@/lib/portal-auth'
 import {
   isMaintenanceType,
@@ -164,6 +165,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true })
     }
 
+    const entry = determineEntryStage(data).stage
     const [incident] = await db
       .insert(incidentTable)
       .values({
@@ -174,6 +176,12 @@ export async function POST(request: NextRequest) {
         type: data.type,
         severity: data.severity,
         description: fullDescription,
+        // Asked for a mediation: the team mediates. Otherwise the same entry
+        // rule as for a report a colleague writes down.
+        resolutionStage:
+          data.category === 'INTERPERSONAL' && data.requestMediation && entry !== 'FORMAL_MEASURE'
+            ? 'STAFF_MEDIATION'
+            : entry,
         date: data.incidentDate ? new Date(data.incidentDate) : new Date(),
       })
       .returning()

@@ -1,7 +1,11 @@
-import { db, resident as residentTable, complaint } from '@/lib/db'
-import { eq } from 'drizzle-orm'
-import { NextRequest, NextResponse } from 'next/server'
+import { db, resident as residentTable, complaint, user } from '@/lib/db'
+import { and, eq } from 'drizzle-orm'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { getAppUrl } from '@/lib/config/app-url'
+import { sendEmail } from '@/lib/email/service'
+import { newComplaintEmail } from '@/lib/email/templates'
+import { accountEmailFor } from '@/lib/notifications/recipients'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { getResidentCookie } from '@/lib/portal-auth'
@@ -75,6 +79,28 @@ export async function POST(request: NextRequest) {
     // The body is a person's complaint. It never goes to the logger.
     logger.errorWithCause('Failed to record complaint', error)
     return NextResponse.json({ success: false, error: ERROR_MESSAGES.SAVE_ERROR }, { status: 500 })
+  }
+
+  // Not `notifyStaff`: that mailbox is read by the people a complaint may be
+  // about. Only those who may read complaints hear that there is one.
+  if (resident.isSimulated !== true) {
+    after(async () => {
+      try {
+        const leaders = await db
+          .select({ id: user.id })
+          .from(user)
+          .where(
+            and(eq(user.isSystemAdmin, true), eq(user.active, true), eq(user.isSimulated, false)),
+          )
+        const addresses = (
+          await Promise.all(leaders.map(({ id }) => accountEmailFor({ kind: 'staff', id })))
+        ).filter((address) => address !== null)
+        const mail = newComplaintEmail(`${getAppUrl()}/complaints`)
+        if (addresses.length > 0) await sendEmail(addresses, mail.subject, mail.html)
+      } catch (error) {
+        logger.errorWithCause('Failed to announce a complaint', error)
+      }
+    })
   }
 
   // No message: the confirmation is the CLIENT's to render, already

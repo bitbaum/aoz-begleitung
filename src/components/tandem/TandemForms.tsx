@@ -49,15 +49,20 @@ function Checkboxes({
 }
 
 export function TandemRequestForm({
-  defaultName,
-  defaultLanguages,
+  defaults,
   offers,
   slots,
   languages,
   labels,
 }: {
-  defaultName: string
-  defaultLanguages: readonly string[]
+  /** What we already know, so nothing is asked twice. */
+  defaults: {
+    shownName: string
+    wants: readonly string[]
+    languages: readonly string[]
+    availability: readonly string[]
+    area: string
+  }
   offers: Option[]
   slots: Option[]
   languages: Option[]
@@ -83,24 +88,34 @@ export function TandemRequestForm({
         <span className="text-ui-muted">{labels.shownName}</span>
         <input
           name="shownName"
-          defaultValue={defaultName}
+          defaultValue={defaults.shownName}
           required
           maxLength={40}
           className="input min-h-[44px] w-full"
         />
         <span className="block text-xs text-ui-muted">{labels.shownNameHint}</span>
       </label>
-      <Checkboxes name="wants" legend={labels.wants} options={offers} />
+      <Checkboxes name="wants" legend={labels.wants} options={offers} checked={defaults.wants} />
       <Checkboxes
         name="languages"
         legend={labels.languages}
         options={languages}
-        checked={defaultLanguages}
+        checked={defaults.languages}
       />
-      <Checkboxes name="availability" legend={labels.availability} options={slots} />
+      <Checkboxes
+        name="availability"
+        legend={labels.availability}
+        options={slots}
+        checked={defaults.availability}
+      />
       <label className="block space-y-1 text-sm">
         <span className="text-ui-muted">{labels.area}</span>
-        <input name="area" maxLength={80} className="input min-h-[44px] w-full" />
+        <input
+          name="area"
+          defaultValue={defaults.area}
+          maxLength={80}
+          className="input min-h-[44px] w-full"
+        />
       </label>
       <TextBox label={labels.note} name="note" maxLength={300} rows={2} />
       <p className="text-xs text-ui-muted">{labels.noteHint}</p>

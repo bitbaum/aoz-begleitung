@@ -12,6 +12,7 @@ import { redirect } from 'next/navigation'
 import { TransferRequestForm } from '@/components/portal/TransferRequestForm'
 import { buildTransferLabels } from '@/lib/i18n/portal-surfaces'
 import { requireResidentCookie } from '@/lib/portal-auth'
+import { unitWorldFilter } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { formatDate } from '@/lib/utils'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -75,6 +76,8 @@ export default async function TransferPage() {
         where: and(
           eq(housingUnit.status, 'AVAILABLE'),
           ne(housingUnit.id, placement.housingUnit.id),
+          // A /demo visitor is never offered a real address, nor the reverse.
+          unitWorldFilter(resident),
         ),
         columns: { id: true, code: true, address: true },
         orderBy: [asc(housingUnit.code)],

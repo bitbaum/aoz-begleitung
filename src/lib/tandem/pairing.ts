@@ -33,6 +33,8 @@ export interface PairingVolunteer {
   languages: readonly string[]
   availability: readonly string[]
   area: string | null
+  /** Tandems they are already in; somebody free comes first. */
+  runningTandems?: number
 }
 
 export type PairingReason =
@@ -41,7 +43,7 @@ export type PairingReason =
   | { kind: 'TIME'; values: string[] }
   | { kind: 'AREA'; values: string[] }
 
-export type PairingGap = 'NO_COMMON_TIME' | 'DIFFERENT_AREA' | 'AREA_UNKNOWN'
+export type PairingGap = 'NO_COMMON_TIME' | 'DIFFERENT_AREA' | 'AREA_UNKNOWN' | 'HAS_TANDEM'
 
 export interface PairingSuggestion {
   volunteerId: string
@@ -100,24 +102,43 @@ export function explainPairing(
     gaps.push('DIFFERENT_AREA')
   }
 
+  if ((volunteer.runningTandems ?? 0) > 0) gaps.push('HAS_TANDEM')
+
   return { volunteerId: volunteer.id, firstName: volunteer.firstName, score, reasons, gaps }
 }
 
 /**
- * Ranked suggestions for one request. `busyVolunteerIds` are volunteers with
- * an open proposal or a running tandem for this same client — a second offer
- * to the same pair is noise, not a suggestion.
+ * Ranked suggestions for one request: the free volunteers first, then by fit.
+ * `triedVolunteerIds` were already proposed for this request, whatever came of
+ * it: somebody who said no is not asked again.
  */
 export function suggestPairings(
   request: PairingRequest,
   volunteers: readonly PairingVolunteer[],
-  busyVolunteerIds: ReadonlySet<string> = new Set(),
+  triedVolunteerIds: ReadonlySet<string> = new Set(),
   limit = 5,
 ): PairingSuggestion[] {
   return volunteers
-    .filter((volunteer) => !busyVolunteerIds.has(volunteer.id))
+    .filter((volunteer) => !triedVolunteerIds.has(volunteer.id))
     .map((volunteer) => explainPairing(request, volunteer))
     .filter((s): s is PairingSuggestion => s !== null)
-    .sort((x, y) => y.score - x.score || x.firstName.localeCompare(y.firstName))
+    .sort(
+      (x, y) =>
+        Number(x.gaps.includes('HAS_TANDEM')) - Number(y.gaps.includes('HAS_TANDEM')) ||
+        y.score - x.score ||
+        x.firstName.localeCompare(y.firstName),
+    )
     .slice(0, limit)
+}
+
+/** What a proposed pair has in common, for the two people themselves. Never the area. */
+export function commonGround(
+  request: Pick<PairingRequest, 'wants' | 'languages' | 'availability'>,
+  volunteer: Pick<PairingVolunteer, 'offers' | 'languages' | 'availability'>,
+) {
+  return {
+    offers: common(request.wants, volunteer.offers),
+    languages: common(request.languages, volunteer.languages),
+    slots: common(request.availability, volunteer.availability),
+  }
 }

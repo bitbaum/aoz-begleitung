@@ -40,6 +40,27 @@ const OFFER_KEYS: Record<TandemOfferId, MessageKey> = {
   TRADE: 'tandem.offerTrade',
   SPORT: 'tandem.offerSport',
   GETTING_AROUND: 'tandem.offerGettingAround',
+  PAPERWORK: 'tandem.offerPaperwork',
+  FLAT_SEARCH: 'tandem.offerFlatSearch',
+  LEISURE: 'tandem.offerLeisure',
+}
+
+const IDEA_KEYS: Record<TandemOfferId, MessageKey> = {
+  CONVERSATION: 'tandem.ideaConversation',
+  HOMEWORK: 'tandem.ideaHomework',
+  CV_APPLICATIONS: 'tandem.ideaCv',
+  COMPUTER: 'tandem.ideaComputer',
+  TRADE: 'tandem.ideaTrade',
+  SPORT: 'tandem.ideaSport',
+  GETTING_AROUND: 'tandem.ideaGettingAround',
+  PAPERWORK: 'tandem.ideaPaperwork',
+  FLAT_SEARCH: 'tandem.ideaFlatSearch',
+  LEISURE: 'tandem.ideaLeisure',
+}
+
+/** One thing a pair could do together, for something they want to work on. */
+export function tandemIdea(t: Translator, offer: string): string | null {
+  return offer in IDEA_KEYS ? t(IDEA_KEYS[offer as TandemOfferId]) : null
 }
 
 export function tandemOfferLabel(t: Translator, offer: string): string {

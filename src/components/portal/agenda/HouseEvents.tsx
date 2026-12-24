@@ -2,28 +2,10 @@ import type { Translator } from '@/lib/i18n'
 import { EmptyState } from '@/components/ui/Page'
 import { EventCreateForm } from '@/components/portal/EventCreateForm'
 import { ConfirmEventAction } from '@/components/events/ConfirmEventAction'
+import { EventRsvp } from '@/components/events/EventRsvp'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
-import {
-  HOUSE_EVENT_CATEGORY_LABEL_KEYS,
-  EVENT_RSVP_LABEL_KEYS,
-  EVENT_RSVP_STATUSES,
-} from '@/lib/config/events'
-import {
-  createEventAsResident,
-  rsvpToEvent,
-  cancelEvent,
-  type HouseEventSummary,
-} from '@/lib/actions/events'
-
-async function submitCreateEvent(formData: FormData): Promise<void> {
-  'use server'
-  await createEventAsResident(formData)
-}
-
-async function submitRsvp(formData: FormData): Promise<void> {
-  'use server'
-  await rsvpToEvent(formData)
-}
+import { HOUSE_EVENT_CATEGORY_LABEL_KEYS } from '@/lib/config/events'
+import { cancelEvent, type HouseEventSummary } from '@/lib/actions/events'
 
 /**
  * One house event in the agenda: what, when, who is coming (by name — it is
@@ -89,23 +71,7 @@ export function HouseEventCard({
 
       {!isPast && event.status !== 'CANCELLED' ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {EVENT_RSVP_STATUSES.map((status) => (
-            <form key={status} action={submitRsvp}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <input type="hidden" name="status" value={status} />
-              <button
-                type="submit"
-                aria-pressed={myRsvp?.status === status}
-                className={
-                  myRsvp?.status === status
-                    ? 'btn-primary min-h-[44px] px-4'
-                    : 'btn-outline min-h-[44px] px-4'
-                }
-              >
-                {t(EVENT_RSVP_LABEL_KEYS[status])}
-              </button>
-            </form>
-          ))}
+          <EventRsvp eventId={event.id} mine={myRsvp?.status} />
           {isCreator ? (
             <ConfirmEventAction
               eventId={event.id}
@@ -133,9 +99,5 @@ export function HouseEventCard({
  * and the form would silently swallow the entry — same as the marketplace.
  */
 export function HouseEventCreate({ placed, t }: { placed: boolean; t: Translator }) {
-  return placed ? (
-    <EventCreateForm action={submitCreateEvent} />
-  ) : (
-    <EmptyState title={t('placement.none')} />
-  )
+  return placed ? <EventCreateForm /> : <EmptyState title={t('placement.none')} />
 }

@@ -36,6 +36,8 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
+import type { ClientNoticeKind } from '@/lib/config/client-notices'
+import type { TandemCheckInAnswer } from '@/lib/config/tandem'
 import { activity, resident, user } from './schema'
 
 // ── Directory (B12) ──────────────────────────────────────────────────────────
@@ -277,7 +279,10 @@ export const tandem = pgTable(
     clientAgreedAt: timestamp({ precision: 3, mode: 'date' }),
     volunteerAgreedAt: timestamp({ precision: 3, mode: 'date' }),
     startsOn: date({ mode: 'string' }),
+    /** The next "how is it going?"; moves on once both have answered. */
     reviewOn: date({ mode: 'string' }),
+    /** What the two want to manage together, one line, written by either. */
+    focus: text(),
     endedAt: timestamp({ precision: 3, mode: 'date' }),
     endedBy: tandemParty(),
   },
@@ -343,6 +348,70 @@ export const tandemMeeting = pgTable(
       .onUpdate('cascade')
       .onDelete('cascade'),
     check('TandemMeeting_note_short', sql`char_length("note") <= 160`),
+  ],
+)
+
+/**
+ * The next meeting of a pair: one proposes a time and place, the other says
+ * yes. At most one open per tandem; it closes as held or cancelled.
+ */
+export const tandemPlan = pgTable(
+  'TandemPlan',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    tandemId: text().notNull(),
+    startsAt: timestamp({ precision: 3, mode: 'date' }).notNull(),
+    place: text().notNull(),
+    proposedBy: tandemParty().notNull(),
+    confirmedAt: timestamp({ precision: 3, mode: 'date' }),
+    /** Held, cancelled or replaced: no longer the next meeting. */
+    closedAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    uniqueIndex('TandemPlan_one_open_key')
+      .using('btree', table.tandemId.asc().nullsLast())
+      .where(sql`"closedAt" IS NULL`),
+    foreignKey({
+      columns: [table.tandemId],
+      foreignColumns: [tandem.id],
+      name: 'TandemPlan_tandemId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    check('TandemPlan_place_short', sql`char_length("place") <= 120`),
+  ],
+)
+
+/**
+ * One tap on "how is it going?" (or "I would like to talk", any time). Only
+ * the coordination sees it. No free text, so nothing about a life lands here.
+ */
+export const tandemCheckIn = pgTable(
+  'TandemCheckIn',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    tandemId: text().notNull(),
+    party: tandemParty().notNull(),
+    answer: text().$type<TandemCheckInAnswer>().notNull(),
+    /** Set when the coordination has talked to them. */
+    handledAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    index('TandemCheckIn_tandemId_idx').using('btree', table.tandemId.asc().nullsLast()),
+    foreignKey({
+      columns: [table.tandemId],
+      foreignColumns: [tandem.id],
+      name: 'TandemCheckIn_tandemId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    check('TandemCheckIn_answer_known', sql`"answer" IN ('GOOD', 'OKAY', 'TALK')`),
   ],
 )
 
@@ -524,5 +593,41 @@ export const activityRecommendation = pgTable(
     })
       .onUpdate('cascade')
       .onDelete('set null'),
+  ],
+)
+
+/**
+ * "There is something new for you": one line on the client's home when the
+ * team decided or answered something. It holds WHAT KIND of thing and where to
+ * read it, never the content. @see lib/notices/client.ts
+ */
+export const clientNotice = pgTable(
+  'ClientNotice',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    /** Moves forward when the same thing changes again. */
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    residentId: text().notNull(),
+    kind: text().$type<ClientNoticeKind>().notNull(),
+    /** The row it is about, so one thing is one line. */
+    subjectId: text().notNull(),
+    seenAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    uniqueIndex('ClientNotice_residentId_kind_subjectId_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.kind.asc().nullsLast(),
+      table.subjectId.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ClientNotice_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
   ],
 )

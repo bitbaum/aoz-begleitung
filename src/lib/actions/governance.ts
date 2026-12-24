@@ -14,6 +14,8 @@
  */
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { tellClient } from '@/lib/notices/client'
 import {
   db,
   agreementParty,
@@ -392,12 +394,18 @@ export async function advanceResolutionStage(input: AdvanceStageInput): Promise<
       .set({
         resolutionStage: parsed.data.stage,
         stageEnteredAt: new Date(),
-        ...(parsed.data.stage === 'CLOSED' ? { resolvedAt: new Date() } : {}),
+        ...(parsed.data.stage === 'CLOSED'
+          ? { resolvedAt: new Date(), resolution: parsed.data.answer }
+          : {}),
       })
       .where(incidentInWorld(user, parsed.data.incidentId))
-      .returning({ id: incident.id })
+      .returning({ id: incident.id, reportedById: incident.reportedById })
     // Prisma threw on a missing incident; keep that outcome for a bad id.
     if (!moved) return { success: false, error: ERROR_MESSAGES.RESOLUTION_STAGE_ERROR }
+
+    if (parsed.data.stage === 'CLOSED') {
+      after(() => tellClient(moved.reportedById, 'REPORT', moved.id))
+    }
 
     // The stage change itself is the follow-up record — the incident history
     // must show why it moved, not just that it did.
@@ -469,6 +477,12 @@ export async function createAgreement(
             parsed.data.residentIds.map((residentId) => ({ agreementId: created.id, residentId })),
           )
       }
+      // The review date is a promise: it belongs in the follow-ups, or the
+      // agreement is never looked at again.
+      await tx
+        .update(incident)
+        .set({ nextFollowUpDate: parsed.data.reviewDate })
+        .where(eq(incident.id, parsed.data.incidentId))
       return created
     })
 

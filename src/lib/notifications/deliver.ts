@@ -56,6 +56,30 @@ export async function optOut(subscriber: Subscriber, list: NotificationList): Pr
     .onConflictDoNothing()
 }
 
+export async function optIn(subscriber: Subscriber, list: NotificationList): Promise<void> {
+  await db
+    .delete(notificationOptOut)
+    .where(
+      and(
+        eq(notificationOptOut.subjectKind, subscriber.kind),
+        eq(notificationOptOut.subjectId, subscriber.id),
+        eq(notificationOptOut.list, list),
+      ),
+    )
+}
+
+/** The lists this person has left. */
+export async function listsLeft(subscriber: Subscriber): Promise<string[]> {
+  const rows = await db.query.notificationOptOut.findMany({
+    where: and(
+      eq(notificationOptOut.subjectKind, subscriber.kind),
+      eq(notificationOptOut.subjectId, subscriber.id),
+    ),
+    columns: { list: true },
+  })
+  return rows.map((row) => row.list)
+}
+
 export interface PersonalMail {
   subscriber: Subscriber
   list: NotificationList

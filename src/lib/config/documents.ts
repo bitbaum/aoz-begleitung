@@ -101,6 +101,7 @@ export const DOCUMENT_LABELS = {
   titleLabel: 'Titel',
   categoryLabel: 'Art',
   upload: 'Hochladen',
+  uploaded: 'Hochgeladen.',
   uploading: 'Wird hochgeladen...',
   download: 'Herunterladen',
   remove: 'Entfernen',

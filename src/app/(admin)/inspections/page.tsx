@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { and, asc, ne } from 'drizzle-orm'
 import { db, housingUnit, placementSpot } from '@/lib/db'
 import { requirePermission } from '@/lib/auth'
-import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
+import { accessStates } from '@/lib/auth/claim-invites'
+import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
+import { unitIdInWorld, unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { InspectionList } from '@/components/inspections/InspectionList'
 import { InspectorAccountForm } from '@/components/inspections/InspectorAccountForm'
@@ -49,6 +51,11 @@ export default async function InspectionsPage() {
       .where(unitIdInWorld(user, placementSpot.housingUnitId))
       .orderBy(asc(placementSpot.code)),
   ])
+
+  const accessOf = await accessStates(
+    'staff',
+    inspectors.map((inspector) => inspector.id),
+  )
 
   return (
     <div className="space-y-8">
@@ -140,10 +147,16 @@ export default async function InspectionsPage() {
         {inspectors.length === 0 ? (
           <p className="text-sm text-ui-muted">{L.inspectorNone}</p>
         ) : (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="divide-y divide-ui-border">
             {inspectors.map((inspector) => (
-              <li key={inspector.id} className="badge">
-                {inspector.name}
+              <li
+                key={inspector.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-2"
+              >
+                <span className="font-medium text-ui-text">{inspector.name}</span>
+                {!viewerWorld(user) && !accessOf(inspector.id).claimed && (
+                  <ClaimLinkButton userId={inspector.id} name={inspector.name} />
+                )}
               </li>
             ))}
           </ul>

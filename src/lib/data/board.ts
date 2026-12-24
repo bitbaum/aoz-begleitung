@@ -9,7 +9,7 @@
  * board) see the real world only. @see lib/simulation/world.ts
  */
 
-import { and, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm'
 import {
   clientFoundListing,
   clientPermit,
@@ -24,6 +24,7 @@ import {
 } from '@/lib/db'
 import { permitLetterFromClientPermit, type ClientPermitLetter } from '@/lib/config/work-permits'
 import { isActiveStage, isOpenForNewPeople } from '@/lib/opportunities/pipeline'
+import { trialCheckInDue } from '@/lib/opportunities/trial'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import type { ApplicationStageId } from '@/lib/config/opportunities'
 import {
@@ -95,6 +96,19 @@ export async function foundListingsBy(residentId: string) {
     createdAt: row.createdAt,
     opportunity: row.opportunity as unknown as { id: string; title: string; status: string },
   }))
+}
+
+/** Started places this client has not yet said how they went. Drives a line on the home. */
+export async function trialCheckInsDue(residentId: string): Promise<number> {
+  const started = await db.query.opportunityApplication.findMany({
+    where: and(
+      eq(opportunityApplication.residentId, residentId),
+      eq(opportunityApplication.stage, 'STARTED'),
+    ),
+    columns: { id: true, stage: true, stageChangedAt: true },
+  })
+  const answered = await clientCheckInsAnswered(started.map((row) => row.id))
+  return started.filter((row) => trialCheckInDue(row, answered.has(row.id))).length
 }
 
 /** Applications this client already answered the trial check-in for. */
@@ -342,6 +356,16 @@ export async function recentExternalApplications(viewer: WorldViewer, limit = 50
     orderBy: [desc(externalApplication.appliedOn), desc(externalApplication.createdAt)],
     limit,
   })
+}
+
+/** The listing whose correction has waited longest: where the count leads. */
+export async function oldestPendingCorrection(viewer: WorldViewer): Promise<string | null> {
+  const row = await db.query.listingCorrection.findFirst({
+    where: and(eq(listingCorrection.status, 'PENDING'), correctionInWorld(viewer)),
+    columns: { opportunityId: true },
+    orderBy: [asc(listingCorrection.createdAt)],
+  })
+  return row?.opportunityId ?? null
 }
 
 /** Pending corrections across the board — a number the coach should see. */

@@ -32,12 +32,9 @@ export async function loadClientFilterOptionSources(
     db
       .select({ id: user.id, name: user.name })
       .from(user)
-      .where(
-        and(
-          eq(user.active, true),
-          inArray(user.id, db.select({ id: careAssignment.staffId }).from(careAssignment)),
-        ),
-      )
+      // Colleagues who have left stay in the list while they still hold a seat:
+      // their clients are the ones to hand over.
+      .where(inArray(user.id, db.select({ id: careAssignment.staffId }).from(careAssignment)))
       .orderBy(asc(user.name)),
   ])
   return { units, staff, viewerHasCaseload }

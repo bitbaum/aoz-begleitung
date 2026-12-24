@@ -40,7 +40,11 @@ import {
   SCHEDULE_ERROR_TEXT,
   storedQuestions,
 } from '@/lib/housing-ops/inspections'
-import { inspectionAssignedMail, inspectorClaimMail } from '@/lib/housing-ops/mail'
+import {
+  inspectionAssignedMail,
+  inspectionWithdrawnMail,
+  inspectorClaimMail,
+} from '@/lib/housing-ops/mail'
 import {
   listInspectors,
   provisionInspector,
@@ -135,6 +139,23 @@ export async function createInspection(formData: FormData): Promise<void> {
 // Schedule — and tell the inspector and the household
 // =============================================================================
 
+/** Mail the inspector who is no longer coming, and say on screen what happened. */
+async function tellInspectorOff(
+  actor: Parameters<typeof viewerWorld>[0],
+  inspector: { id: string; name: string },
+  visit: Parameters<typeof inspectionWithdrawnMail>[0],
+): Promise<string> {
+  const email = await staffEmail(inspector.id)
+  let sent = false
+  if (email && !viewerWorld(actor)) {
+    const mail = inspectionWithdrawnMail(visit)
+    sent = await sendEmail([email], mail.subject, mail.html)
+  }
+  return sent
+    ? `${inspector.name} weiss per E-Mail, dass der Termin entfällt.`
+    : `Bitte rufen Sie ${inspector.name} an: Die Absage ging nicht per E-Mail raus.`
+}
+
 export async function scheduleInspection(
   _previous: InspectionActionState,
   formData: FormData,
@@ -160,6 +181,7 @@ export async function scheduleInspection(
     with: {
       housingUnit: { columns: { id: true, code: true, address: true } },
       spot: { columns: { code: true, label: true } },
+      inspector: { columns: { id: true, name: true } },
     },
   })
   if (!current) return { error: 'Inspektion nicht gefunden.' }
@@ -207,6 +229,26 @@ export async function scheduleInspection(
     emailSent = await sendEmail([email], mail.subject, mail.html)
   }
 
+  // Somebody else was booked until now: they must not turn up.
+  const before = current.inspector as unknown as { id: string; name: string } | null
+  let replaced: string | null = null
+  if (
+    before &&
+    before.id !== inspector.id &&
+    current.status === 'SCHEDULED' &&
+    current.scheduledFor &&
+    current.scheduledUntil
+  ) {
+    replaced = await tellInspectorOff(user, before, {
+      kindLabel: INSPECTION_KIND_LABELS[current.kind],
+      address: unit.address,
+      unitCode: unit.code,
+      from: current.scheduledFor,
+      until: current.scheduledUntil,
+      reassigned: true,
+    })
+  }
+
   // Each resident with a confirmed address also gets the notice by mail, in
   // their language. Never fails the booking: the portal card shows it anyway.
   let householdEmailed = 0
@@ -252,7 +294,10 @@ export async function scheduleInspection(
         ? `${household} Bewohner*innen sehen den Termin im Portal` +
           (householdEmailed > 0 ? `, ${householdEmailed} davon auch per E-Mail.` : '.')
         : 'In der Wohnung lebt zurzeit niemand.',
-    ].join(' '),
+      replaced,
+    ]
+      .filter(Boolean)
+      .join(' '),
   }
 }
 
@@ -260,10 +305,10 @@ export async function scheduleInspection(
 // Cancel
 // =============================================================================
 
-export async function cancelInspection(formData: FormData): Promise<void> {
+export async function cancelInspection(formData: FormData): Promise<InspectionActionState> {
   const user = await requirePermission('inspections:manage')
   const id = idSchema.safeParse(formData.get('inspectionId'))
-  if (!id.success) redirect('/inspections')
+  if (!id.success) return { error: 'Inspektion nicht gefunden.' }
   const reason =
     String(formData.get('reason') ?? '')
       .trim()
@@ -271,30 +316,75 @@ export async function cancelInspection(formData: FormData): Promise<void> {
 
   const current = await db.query.inspection.findFirst({
     where: and(eq(inspection.id, id.data), unitIdInWorld(user, inspection.housingUnitId)),
-    columns: { id: true, status: true },
+    with: {
+      housingUnit: { columns: { id: true, code: true, address: true } },
+      inspector: { columns: { id: true, name: true } },
+    },
   })
-  if (current && canCancel(current.status)) {
-    const updated = await db
-      .update(inspection)
-      .set({ status: 'CANCELLED', cancelledAt: new Date(), cancelReason: reason })
-      .where(
-        and(eq(inspection.id, id.data), inArray(inspection.status, ['TO_SCHEDULE', 'SCHEDULED'])),
+  if (!current) return { error: 'Inspektion nicht gefunden.' }
+  if (!canCancel(current.status)) return { error: 'Diese Inspektion ist abgeschlossen.' }
+  const updated = await db
+    .update(inspection)
+    .set({ status: 'CANCELLED', cancelledAt: new Date(), cancelReason: reason })
+    .where(
+      and(eq(inspection.id, id.data), inArray(inspection.status, ['TO_SCHEDULE', 'SCHEDULED'])),
+    )
+    .returning({ id: inspection.id })
+  if (updated.length === 0) return { error: 'Diese Inspektion ist abgeschlossen.' }
+
+  // Whoever was told that somebody is coming is told that nobody is.
+  const told: string[] = []
+  const { scheduledFor: from, scheduledUntil: until } = current
+  if (current.status === 'SCHEDULED' && from && until) {
+    const unit = current.housingUnit as unknown as { id: string; code: string; address: string }
+    const inspector = current.inspector as unknown as { id: string; name: string } | null
+    if (inspector) {
+      told.push(
+        await tellInspectorOff(user, inspector, {
+          kindLabel: INSPECTION_KIND_LABELS[current.kind],
+          address: unit.address,
+          unitCode: unit.code,
+          from,
+          until,
+          reassigned: false,
+        }),
       )
-      .returning({ id: inspection.id })
-    if (updated.length > 0) {
-      await logAudit({
-        action: 'UPDATE',
-        entity: 'INSPECTION',
-        entityId: id.data,
-        userId: user.id,
-        changes: { status: 'CANCELLED' },
-        reason: reason ?? undefined,
+    }
+    const household = await residentsLivingIn(unit.id)
+    let emailed = 0
+    try {
+      const outcomes = await sendInspectionNotices(
+        user,
+        unit.id,
+        { id: current.id, kind: current.kind, from, until, inspectorName: inspector?.name ?? null },
+        { cancelled: true },
+      )
+      emailed = outcomes.sent ?? 0
+    } catch (error) {
+      logger.errorWithCause('Failed to mail a cancelled inspection', error, {
+        inspectionId: current.id,
       })
     }
+    if (household > 0) {
+      told.push(
+        emailed >= household
+          ? 'Alle in der Wohnung wissen es per E-Mail.'
+          : `In der Wohnung leben ${household} Personen, ${emailed} davon wissen es per E-Mail. Bitte sagen Sie es den anderen telefonisch.`,
+      )
+    }
   }
+
+  await logAudit({
+    action: 'UPDATE',
+    entity: 'INSPECTION',
+    entityId: id.data,
+    userId: user.id,
+    changes: { status: 'CANCELLED' },
+    reason: reason ?? undefined,
+  })
   revalidateInspection(id.data)
   revalidatePath('/portal')
-  redirect(`/inspections/${id.data}`)
+  return { ok: true, message: ['Abgesagt.', ...told].join(' ') }
 }
 
 // =============================================================================

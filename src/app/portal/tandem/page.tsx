@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/ui/Page'
-import { MeetingLogForm, TandemRequestForm } from '@/components/tandem/TandemForms'
+import { PairPanel } from '@/components/tandem/PairPanel'
+import { TandemRequestForm } from '@/components/tandem/TandemForms'
 import { TandemThread } from '@/components/tandem/TandemThread'
-import { answerTandemForm, endOwnTandemForm, withdrawTandemRequestForm } from '@/lib/actions/tandem'
+import { answerTandemForm, withdrawTandemRequestForm } from '@/lib/actions/tandem'
 import { loadCareerProfile } from '@/lib/career/data'
 import { knownLanguages } from '@/lib/client-facts/languages'
 import {
@@ -12,11 +13,12 @@ import {
   COMMUNITY_LANGUAGE_ENDONYMS,
   isCommunityLanguage,
 } from '@/lib/config/directory'
-import { TANDEM_AVAILABILITY, TANDEM_OFFERS } from '@/lib/config/tandem'
-import { db, resident, tandem, tandemRequest } from '@/lib/db'
+import { TANDEM_AVAILABILITY, TANDEM_ENDED_VISIBLE_DAYS, TANDEM_OFFERS } from '@/lib/config/tandem'
+import { db, resident, tandem, tandemPlan, tandemRequest } from '@/lib/db'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import type { Translator } from '@/lib/i18n'
 import { tandemOfferLabel, tandemSlotLabel } from '@/lib/i18n/community-labels'
+import { commonGround } from '@/lib/tandem/pairing'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import { formatDate } from '@/lib/utils/formatting'
 import { LOCALES } from '@/lib/i18n/locales'
@@ -54,24 +56,40 @@ export default async function PortalTandemPage() {
   if (!me) redirect('/portal')
   const intl = LOCALES[locale].intlTag
 
-  const [openRequest, tandems, { profile: career }] = await Promise.all([
+  const now = new Date()
+  const endedSince = new Date(now.getTime() - TANDEM_ENDED_VISIBLE_DAYS * 86_400_000)
+
+  const [lastRequest, tandems, { profile: career }] = await Promise.all([
     db.query.tandemRequest.findFirst({
-      where: and(eq(tandemRequest.residentId, me.id), eq(tandemRequest.status, 'OPEN')),
+      where: eq(tandemRequest.residentId, me.id),
+      orderBy: [desc(tandemRequest.createdAt)],
     }),
     db.query.tandem.findMany({
-      where: and(eq(tandem.residentId, me.id), inArray(tandem.status, ['PROPOSED', 'ACTIVE'])),
+      where: and(
+        eq(tandem.residentId, me.id),
+        or(
+          inArray(tandem.status, ['PROPOSED', 'ACTIVE']),
+          // One that ran and is over stays a while: it must not just vanish.
+          and(isNotNull(tandem.startsOn), gte(tandem.endedAt, endedSince)),
+        ),
+      ),
       orderBy: [desc(tandem.createdAt)],
       with: {
         volunteer: {
           columns: { firstName: true, offers: true, languages: true, availability: true },
         },
+        request: { columns: { wants: true, languages: true, availability: true } },
         meetings: { orderBy: (m, { desc: d }) => [d(m.metOn)] },
+        plans: { where: isNull(tandemPlan.closedAt) },
+        checkIns: true,
       },
     }),
     loadCareerProfile(me.id),
   ])
+  const openRequest = lastRequest?.status === 'OPEN' ? lastRequest : null
   const active = tandems.filter((row) => row.status === 'ACTIVE')
   const proposed = tandems.filter((row) => row.status === 'PROPOSED')
+  const ended = active.length > 0 ? [] : tandems.filter((row) => row.status === 'ENDED')
 
   // The pair thread of each ACTIVE tandem. `openThread` re-checks membership,
   // status and world; opening the page is reading it, so the other member's
@@ -90,15 +108,6 @@ export default async function PortalTandemPage() {
       }),
     ),
   )
-  const meetingErrors = {
-    EMPTY: t('tandem.errorNoteEmpty'),
-    TOO_LONG: t('tandem.errorNoteLong'),
-    INVALID: t('tandem.errorInvalid'),
-    NOT_ACTIVE: t('tandem.errorInvalid'),
-    NOT_YOURS: t('tandem.errorInvalid'),
-    SIGNED_OUT: t('tandem.errorInvalid'),
-  }
-
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <PageHeader
@@ -109,58 +118,29 @@ export default async function PortalTandemPage() {
       />
 
       {active.map((row) => (
-        <section key={row.id} className="card space-y-3">
+        <PairPanel
+          key={row.id}
+          t={t}
+          intl={intl}
+          side="CLIENT"
+          partnerName={row.volunteer.firstName}
+          shared={commonGround(row.request, row.volunteer).offers}
+          tandem={row}
+          now={now}
+          messages={
+            threads.get(row.id) ? (
+              <TandemThreadSection t={t} intl={intl} self={self} thread={threads.get(row.id)!} />
+            ) : null
+          }
+        />
+      ))}
+
+      {ended.map((row) => (
+        <section key={row.id} className="card space-y-1">
           <h2 className="font-semibold text-ui-text">
-            {t('tandem.activeWith')} {row.volunteer.firstName}
+            {t('tandem.endedTitle')}: {row.volunteer.firstName}
           </h2>
-          <p className="text-sm text-ui-muted">
-            {row.startsOn ? `${t('tandem.since')} ${formatDate(row.startsOn, intl)}` : null}
-            {row.reviewOn ? ` · ${t('tandem.reviewOn')} ${formatDate(row.reviewOn, intl)}` : null}
-          </p>
-          <p className="text-sm text-ui-muted">{t('tandem.firstMeetingHint')}</p>
-          {row.meetings.length > 0 ? (
-            <ul className="space-y-1 text-sm">
-              {row.meetings.map((meeting) => (
-                <li key={meeting.id} className="border-t border-ui-border pt-1">
-                  <span className="numeric text-ui-muted">{formatDate(meeting.metOn, intl)}</span>{' '}
-                  {meeting.note}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {threads.get(row.id) ? (
-            <TandemThreadSection t={t} intl={intl} self={self} thread={threads.get(row.id)!} />
-          ) : null}
-          <details>
-            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
-              {t('tandem.logMeeting')}
-            </summary>
-            <MeetingLogForm
-              tandemId={row.id}
-              side="CLIENT"
-              locale={locale}
-              labels={{
-                metOn: t('tandem.metOn'),
-                note: t('tandem.meetingNote'),
-                noteHint: t('tandem.meetingNoteHint'),
-                submit: t('tandem.logMeeting'),
-                errors: meetingErrors,
-              }}
-            />
-          </details>
-          <details>
-            <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-ui-muted">
-              {t('tandem.end')}
-            </summary>
-            <p className="mb-2 text-sm text-ui-muted">{t('tandem.endHint')}</p>
-            <form action={endOwnTandemForm}>
-              <input type="hidden" name="side" value="CLIENT" />
-              <input type="hidden" name="tandemId" value={row.id} />
-              <button type="submit" className="btn-outline min-h-[44px] text-status-error-text">
-                {t('tandem.end')}
-              </button>
-            </form>
-          </details>
+          <p className="text-sm text-ui-muted">{t('tandem.endedBody')}</p>
         </section>
       ))}
 
@@ -169,6 +149,7 @@ export default async function PortalTandemPage() {
           <h2 className="font-semibold text-ui-text">
             {t('tandem.proposalFrom')} {row.volunteer.firstName}
           </h2>
+          <CommonGround t={t} common={commonGround(row.request, row.volunteer)} />
           <VolunteerFacts t={t} volunteer={row.volunteer} />
           {row.clientAgreedAt ? (
             <p className="text-sm text-ui-muted">{t('tandem.waitingForOther')}</p>
@@ -203,6 +184,9 @@ export default async function PortalTandemPage() {
             {openRequest.wants.map((id) => tandemOfferLabel(t, id)).join(' · ')}
           </p>
           <p className="text-sm text-ui-muted">{languageNames(openRequest.languages)}</p>
+          {proposed.length === 0 ? (
+            <p className="text-sm text-ui-text">{t('tandem.requestNext')}</p>
+          ) : null}
           <form action={withdrawTandemRequestForm}>
             <input type="hidden" name="requestId" value={openRequest.id} />
             <button type="submit" className="btn-ghost min-h-[44px]">
@@ -215,8 +199,15 @@ export default async function PortalTandemPage() {
           <h2 className="font-semibold text-ui-text">{t('tandem.askTitle')}</h2>
           <p className="text-sm text-ui-muted">{t('tandem.askIntro')}</p>
           <TandemRequestForm
-            defaultLanguages={knownLanguages(me.languages, career.languages)}
-            defaultName={(me.displayName ?? '').trim().split(/\s+/)[0] ?? ''}
+            // What they wrote last time is still true: ask once.
+            defaults={{
+              shownName:
+                lastRequest?.shownName ?? (me.displayName ?? '').trim().split(/\s+/)[0] ?? '',
+              wants: lastRequest?.wants ?? [],
+              languages: lastRequest?.languages ?? knownLanguages(me.languages, career.languages),
+              availability: lastRequest?.availability ?? [],
+              area: lastRequest?.area ?? '',
+            }}
             offers={TANDEM_OFFERS.map((value) => ({ value, label: tandemOfferLabel(t, value) }))}
             slots={TANDEM_AVAILABILITY.map((value) => ({
               value,
@@ -292,6 +283,19 @@ function TandemThreadSection({
         }}
       />
     </div>
+  )
+}
+
+function CommonGround({ t, common }: { t: Translator; common: ReturnType<typeof commonGround> }) {
+  return (
+    <p className="text-sm text-ui-text">
+      <span className="font-medium">{t('tandem.matches')}</span>{' '}
+      {[
+        ...common.offers.map((id) => tandemOfferLabel(t, id)),
+        ...common.languages.map((code) => languageNames([code])),
+        ...common.slots.map((id) => tandemSlotLabel(t, id)),
+      ].join(' · ')}
+    </p>
   )
 }
 

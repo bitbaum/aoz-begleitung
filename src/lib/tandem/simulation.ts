@@ -224,7 +224,7 @@ export interface PersonaTandemInput {
   /** The first name the client chose to show. */
   shownName: string
   now: Date
-  ids: { volunteer: string; request: string; tandem: string; meeting: string }
+  ids: { volunteer: string; request: string; tandem: string; meeting: string; plan: string }
 }
 
 /**
@@ -238,6 +238,7 @@ export function buildPersonaTandem(input: PersonaTandemInput): {
   request: SimRequest
   tandem: SimTandem
   meeting: SimMeeting & { id: string }
+  plan: { id: string; tandemId: string; startsAt: Date; place: string; proposedBy: 'CLIENT' }
 } {
   const [firstName, ...rest] = input.name.trim().split(/\s+/)
   const volunteer: SimVolunteer & { userId: string } = {
@@ -278,6 +279,9 @@ export function buildPersonaTandem(input: PersonaTandemInput): {
     endedBy: null,
   }
   const state = agree(agree(proposed, 'VOLUNTEER', started)!, 'CLIENT', started)!
+  // The client suggested a time: the demo opens on a decision to take.
+  const startsAt = new Date(input.now.getTime() + 5 * 86_400_000)
+  startsAt.setUTCHours(16, 0, 0, 0)
   const metOn = new Date(started.getTime() + 7 * 86_400_000).toISOString().slice(0, 10)
   return {
     volunteer,
@@ -296,6 +300,13 @@ export function buildPersonaTandem(input: PersonaTandemInput): {
       metOn,
       note: MEETING_NOTES[0],
       loggedBy: 'VOLUNTEER',
+    },
+    plan: {
+      id: input.ids.plan,
+      tandemId: input.ids.tandem,
+      startsAt,
+      place: 'Bibliothek Altstetten',
+      proposedBy: 'CLIENT',
     },
   }
 }
