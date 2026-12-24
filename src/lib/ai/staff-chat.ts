@@ -2,7 +2,11 @@ import { RICH_ANSWERS_INSTRUCTION } from '@bitbaum/chatkit'
 import { BRAND } from '@/lib/config/brand'
 import { withProviderFallback, type AIProvider, type AIProviderConfig } from '@/lib/ai/provider'
 import { completeProviderRequest } from '@/lib/ai/transport'
-import { executeStaffChatTool, STAFF_CHAT_TOOLS } from '@/lib/ai/staff-chat-tools'
+import {
+  executeStaffChatTool,
+  STAFF_CHAT_TOOLS,
+  type StaffChatViewer,
+} from '@/lib/ai/staff-chat-tools'
 
 export const STAFF_CHAT_SYSTEM_PROMPT =
   RICH_ANSWERS_INSTRUCTION +
@@ -82,7 +86,11 @@ async function chatCompletion(
  * Run the staff assistant with tool use. Uses the fleet provider chain
  * (Groq → OpenRouter) via OpenAI-compatible chat completions.
  */
-export async function runStaffChat(turns: StaffChatTurn[], signal?: AbortSignal): Promise<string> {
+export async function runStaffChat(
+  turns: StaffChatTurn[],
+  viewer: StaffChatViewer,
+  signal?: AbortSignal,
+): Promise<string> {
   // The whole tool-use loop runs against ONE provider. Switching vendors
   // mid-conversation would carry a half-finished tool exchange — assistant
   // `tool_calls` already pushed, their `tool` results not yet — to a model that
@@ -94,7 +102,7 @@ export async function runStaffChat(turns: StaffChatTurn[], signal?: AbortSignal)
       ...turns.map((t) => ({ role: t.role, content: t.content })),
     ]
 
-    return runChatLoop(config.provider, config, messages, signal)
+    return runChatLoop(config.provider, config, messages, viewer, signal)
   })
 }
 
@@ -102,6 +110,7 @@ async function runChatLoop(
   provider: AIProvider,
   config: Parameters<typeof chatCompletion>[1],
   messages: OpenAIMessage[],
+  viewer: StaffChatViewer,
   signal?: AbortSignal,
 ): Promise<string> {
   for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
@@ -121,6 +130,7 @@ async function runChatLoop(
         const result = await executeStaffChatTool(
           call.function.name,
           parseToolArguments(call.function.arguments),
+          viewer,
         )
         messages.push({
           role: 'tool',
