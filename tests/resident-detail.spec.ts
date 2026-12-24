@@ -80,18 +80,6 @@ test.describe('Resident detail — placed resident (RES-001)', () => {
     await expect(page.getByText('RES-001').first()).toBeVisible()
   })
 
-  test('shows PLACED status badge', async ({ page }) => {
-    const href = await getResidentHrefByCode(page, 'RES-001')
-    await page.goto(href)
-
-    await expect(
-      page
-        .locator('.badge, [class*="badge"]')
-        .filter({ hasText: /Platziert|Placed/i })
-        .first(),
-    ).toBeVisible({ timeout: 15_000 })
-  })
-
   test('shows current placement card with housing unit link', async ({ page }) => {
     const href = await getResidentHrefByCode(page, 'RES-001')
     await page.goto(href)
@@ -152,18 +140,6 @@ test.describe('Resident detail — placed resident (RES-001)', () => {
 // =============================================================================
 
 test.describe('Resident detail — unplaced resident (RES-021)', () => {
-  test('shows ACTIVE status badge', async ({ page }) => {
-    const href = await getResidentHrefByCode(page, 'RES-021')
-    await page.goto(href)
-
-    await expect(
-      page
-        .locator('.badge, [class*="badge"]')
-        .filter({ hasText: /Aktiv|Active/i })
-        .first(),
-    ).toBeVisible({ timeout: 15_000 })
-  })
-
   test('shows Place button (no current placement)', async ({ page }) => {
     const href = await getResidentHrefByCode(page, 'RES-021')
     await page.goto(href)

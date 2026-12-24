@@ -168,7 +168,7 @@ export const PRESENTATIONS: readonly Presentation[] = [
         points: [
           {
             title: 'Es beurteilt niemanden',
-            text: 'Keine Noten, keine Risikowerte über Personen.',
+            text: 'Es gibt keine Noten für Personen. Verglichen wird nur, ob Gewohnheiten in einer Wohnung zusammenpassen.',
           },
           {
             title: 'Es überwacht Sie nicht',

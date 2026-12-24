@@ -6,7 +6,7 @@ import { FoldSection } from '@/components/ui/FoldSection'
 import { SectionHeader } from '@/components/ui/Page'
 import type { AuthUser } from '@/lib/auth'
 import { hasPermission, isExternalRole } from '@/lib/auth/role-policy'
-import { ROLE_LABELS, SCOPE_LABELS, SETTINGS_LABELS, SYSTEM_ADMIN_LABEL } from '@/lib/constants'
+import { ROLE_LABELS, SCOPE_LABELS, TEAM_LABELS, SYSTEM_ADMIN_LABEL } from '@/lib/constants'
 import { careAssignment, db, user } from '@/lib/db'
 import { EMAIL_CONFIG } from '@/lib/email/config'
 import { userIdInWorld, userWorldFilter } from '@/lib/simulation/world'
@@ -52,8 +52,8 @@ function Summary({ person, lastSeen }: { person: Colleague; lastSeen: boolean })
       {lastSeen && (
         <span className="block text-sm text-ui-muted">
           {person.lastLoginAt
-            ? `${SETTINGS_LABELS.lastSeen} ${formatDate(person.lastLoginAt)}`
-            : SETTINGS_LABELS.neverLoggedIn}
+            ? `${TEAM_LABELS.lastSeen} ${formatDate(person.lastLoginAt)}`
+            : TEAM_LABELS.neverLoggedIn}
         </span>
       )}
     </span>
@@ -85,7 +85,7 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
         <FoldSection title="Jemanden einladen" hint="Die Person erhält einen Link per E-Mail.">
           {!EMAIL_CONFIG.enabled && (
             <p className="alert-warning" role="alert">
-              {SETTINGS_LABELS.emailWarning}
+              {TEAM_LABELS.emailWarning}
             </p>
           )}
           <InviteForm />

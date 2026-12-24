@@ -36,6 +36,11 @@
 .adk-nav-row {
   gap: 0.25rem;
 }
+@media (min-width: 1024px) {
+  .adk-nav-row {
+    flex-wrap: wrap;
+  }
+}
 .adk-nav-link {
   border-color: transparent;
   border-radius: 999px;

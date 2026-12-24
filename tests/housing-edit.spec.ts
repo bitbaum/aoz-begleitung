@@ -86,7 +86,8 @@ test.describe('Housing edit page', () => {
 
     await expect(page.locator('input[name="code"]')).toBeVisible({ timeout: 10_000 })
     await expect(page.locator('input[name="address"]')).toBeVisible()
-    await expect(page.locator('input[name="totalBeds"]')).toBeVisible()
+    // Folded with the other facts that rarely change, and still submitted.
+    await expect(page.locator('input[name="totalBeds"]')).toHaveValue(/\d+/)
   })
 
   test('save and cancel buttons are present', async ({ page }) => {

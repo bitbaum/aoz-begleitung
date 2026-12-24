@@ -365,51 +365,38 @@ export const COMPATIBILITY_MATRIX_LABELS = {
 } as const
 
 export const PILOT_BASELINE_LABELS = {
-  sectionTitle: 'Pilot-Baseline',
-  sectionDesc: 'Erfassen Sie die Werte von vor dem System-Einsatz, um den Fortschritt zu messen.',
-  startDateLabel: 'Pilot-Startdatum',
-  startDateHint: 'Ab wann wird das System für alle Platzzuweisungen verwendet?',
-  incidentsLabel: 'Konflikte pro Monat (vor System)',
-  incidentsHint: 'Durchschnittliche Anzahl Zimmerkonflikte pro Monat (Phase 1)',
-  relocationsLabel: 'Konflikt-Umzüge pro Monat (vor System)',
-  relocationsHint: 'Durchschnittliche Anzahl Umzüge wegen Unverträglichkeit pro Monat (Phase 1)',
-  mediationHoursLabel: 'Mediationsstunden pro Woche (vor System)',
-  mediationHoursHint:
-    'Durchschnittlich aufgewendete Stunden für Konfliktmediation pro Woche (Phase 1)',
-  saveButton: 'Baseline speichern',
-  saveSuccess: 'Baseline gespeichert',
+  sectionTitle: 'Werte vor dem Start',
+  sectionDesc: 'Ohne sie lässt sich später nicht zeigen, was sich verändert hat.',
+  startDateLabel: 'Start des Pilots',
+  startDateHint: 'Ab wann werden alle Plätze mit dem Produkt vergeben?',
+  incidentsLabel: 'Konflikte pro Monat',
+  incidentsHint: 'Durchschnitt der letzten Monate vor dem Start',
+  relocationsLabel: 'Umzüge wegen Konflikten pro Monat',
+  relocationsHint: 'Durchschnitt der letzten Monate vor dem Start',
+  mediationHoursLabel: 'Mediationsstunden pro Woche',
+  mediationHoursHint: 'Stunden des ganzen Teams, geschätzt genügt',
+  saveButton: 'Speichern',
+  saveSuccess: 'Gespeichert',
   notSet: 'Nicht erfasst',
   comparedToBaseline: (pct: number, direction: 'up' | 'down' | 'same') =>
     direction === 'down'
-      ? `${pct}% weniger als Baseline`
+      ? `${pct}% weniger als vor dem Start`
       : direction === 'up'
-        ? `${pct}% mehr als Baseline`
-        : 'Unverändert zur Baseline',
-  baselineLabel: 'Baseline',
+        ? `${pct}% mehr als vor dem Start`
+        : 'Gleich wie vor dem Start',
+  baselineLabel: 'Vor dem Start',
   currentLabel: 'Aktuell',
   targetLabel: 'Ziel',
   progressLabel: 'Fortschritt',
   noBaselineHint:
-    'Die Werte von vor dem Start fehlen noch. Wer verwaltet, trägt sie unter «Wirkung» ein.',
+    'Die Werte von vor dem Start fehlen noch. Sie werden in der Verwaltung unter «Wirkung» eingetragen.',
 } as const
 
-export const SETTINGS_LABELS = {
-  title: 'Einstellungen',
-  subtitle: 'Teamverwaltung und Systemkonfiguration',
-  inviteTitle: 'Mitarbeiter einladen',
-  inviteSubtitle: 'Erstellt einen Zugangscode und sendet eine Einladungs-E-Mail.',
+export const TEAM_LABELS = {
   emailWarning:
-    'E-Mail nicht konfiguriert (kein RESEND_API_KEY). Der Code wird nach dem Senden angezeigt — bitte manuell übermitteln.',
-  teamTitle: 'Team',
+    'E-Mail ist nicht eingerichtet. Der Zugangscode erscheint nach dem Senden, bitte geben Sie ihn persönlich weiter.',
   lastSeen: 'Zuletzt:',
   neverLoggedIn: 'Noch nie angemeldet',
-  emailConfigTitle: 'E-Mail-Konfiguration',
-  brevoConnected: 'Resend API: Verbunden',
-  brevoNotConfigured: 'Resend API: Nicht konfiguriert',
-  senderPrefix: 'Absender:',
-  notificationsPrefix: 'Benachrichtigungen:',
-  noRecipients: 'Keine Empfänger konfiguriert',
-  addBrevoHint: 'Fügen Sie RESEND_API_KEY zur .env-Datei hinzu, um E-Mails zu aktivieren.',
 } as const
 
 export const INVITE_FORM_LABELS = {

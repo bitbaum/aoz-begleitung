@@ -270,7 +270,8 @@ test.describe('Portal navigation', () => {
 
     await expect(page).toHaveURL('/portal', { timeout: 15_000 })
 
-    // Nav links visible (either in sidebar or quick actions)
+    // Preferences are a setting, so they live in the account menu.
+    await page.locator('button[aria-haspopup="true"]:visible').first().click()
     const prefLink = page.locator('a[href="/portal/preferences"]:visible').first()
     const reportLink = page.locator('a[href="/portal/report"]:visible').first()
 

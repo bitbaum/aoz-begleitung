@@ -1,5 +1,9 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import { MATCH_RESULTS_LABELS } from '../src/lib/constants/labels'
 import { expandResidentIntakeDetails } from './helpers'
+
+const resultsHeading = (page: Page) =>
+  page.getByRole('heading', { name: new RegExp(`^${MATCH_RESULTS_LABELS.heading('')}`) })
 
 // storageState from playwright.config handles staff auth.
 //
@@ -61,7 +65,7 @@ test.describe('Resident selection', () => {
     await expect(page).toHaveURL(/[?&]resident=/, { timeout: 15_000 })
 
     // Right panel switches to match results
-    await expect(page.getByText(/Matches für/i)).toBeVisible()
+    await expect(resultsHeading(page)).toBeVisible()
   })
 
   test('selected resident button changes to "Ausgewählt"', async ({ page }) => {
@@ -85,7 +89,7 @@ test.describe('Resident selection', () => {
 
     await matchingBtn.click()
     await expect(page).toHaveURL(/[?&]resident=/, { timeout: 15_000 })
-    await expect(page.getByText(/Matches für/i)).toBeVisible()
+    await expect(resultsHeading(page)).toBeVisible()
 
     // At least one unit card should show a percentage score
     const scorePattern = /\d{1,3}%/
@@ -93,7 +97,7 @@ test.describe('Resident selection', () => {
     await expect(scoreLocator.first()).toBeVisible({ timeout: 10_000 })
   })
 
-  test('Ausführlich / Kurzliste toggle is visible after selecting a resident', async ({ page }) => {
+  test('the two result views are offered after selecting a resident', async ({ page }) => {
     await page.goto('/matching')
 
     const matchingBtn = page.getByRole('link', { name: 'Unterkunft finden' }).first()
@@ -102,11 +106,11 @@ test.describe('Resident selection', () => {
     await matchingBtn.click()
     await expect(page).toHaveURL(/[?&]resident=/, { timeout: 15_000 })
 
-    await expect(page.getByRole('link', { name: 'Ausführlich' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Kurzliste' })).toBeVisible()
+    await expect(page.getByRole('link', { name: MATCH_RESULTS_LABELS.modeStandard })).toBeVisible()
+    await expect(page.getByRole('link', { name: MATCH_RESULTS_LABELS.modeFast })).toBeVisible()
   })
 
-  test('Kurzliste toggle updates URL and preserves resident param', async ({ page }) => {
+  test('the short view updates URL and preserves resident param', async ({ page }) => {
     await page.goto('/matching')
 
     const matchingBtn = page.getByRole('link', { name: 'Unterkunft finden' }).first()
@@ -115,10 +119,10 @@ test.describe('Resident selection', () => {
     await matchingBtn.click()
     await expect(page).toHaveURL(/[?&]resident=/, { timeout: 15_000 })
 
-    await page.getByRole('link', { name: 'Kurzliste' }).click()
+    await page.getByRole('link', { name: MATCH_RESULTS_LABELS.modeFast }).click()
     await expect(page).toHaveURL(/mode=fast/, { timeout: 10_000 })
     await expect(page).toHaveURL(/resident=/)
-    await expect(page.getByText(/Matches für/i)).toBeVisible()
+    await expect(resultsHeading(page)).toBeVisible()
   })
 })
 
@@ -213,7 +217,7 @@ test.describe('Full placement flow', () => {
     await expect(page).toHaveURL(/resident=/)
 
     // Right panel shows matches for the new resident
-    await expect(page.getByText(/Matches für/)).toBeVisible({ timeout: 15_000 })
+    await expect(resultsHeading(page)).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText(code).first()).toBeVisible()
 
     // 3. Check for available placement
