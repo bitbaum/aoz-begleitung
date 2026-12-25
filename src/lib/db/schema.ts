@@ -2161,6 +2161,8 @@ export const message = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     readAt: timestamp({ precision: 3, mode: 'date' }),
+    /** The message this one answers. Its id only: checked against the thread on write. */
+    replyToId: text(),
   },
   (table) => [
     index('Message_threadId_createdAt_idx').using(

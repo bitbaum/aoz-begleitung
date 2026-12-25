@@ -5,6 +5,7 @@
  */
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { db, resident, tandem, tandemMessage, tandemVolunteer } from '@/lib/db'
+import { conversationForPair, type Conversation } from '@/lib/messaging/conversation'
 import {
   messageAuthor,
   messagesToMarkRead,
@@ -13,6 +14,7 @@ import {
 } from '@/lib/messaging/thread'
 import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import {
+  memberParty,
   tandemThreadAccess,
   unreadByTandem,
   type TandemThreadAccess,
@@ -27,6 +29,7 @@ const MESSAGE_COLUMNS = {
   body: true,
   createdAt: true,
   readAt: true,
+  replyToId: true,
 } as const
 
 /** The tandem as the rules see it, plus the names the thread shows. */
@@ -112,10 +115,23 @@ export async function appendTandemMessage(
   tandemId: string,
   party: MessageParty,
   body: string,
+  replyToId: string | null = null,
 ): Promise<MessageRow> {
+  // Only a message of this pair can be answered here.
+  const answered = replyToId
+    ? await db.query.tandemMessage.findFirst({
+        where: and(eq(tandemMessage.id, replyToId), eq(tandemMessage.tandemId, tandemId)),
+        columns: { id: true },
+      })
+    : undefined
   const [row] = await db
     .insert(tandemMessage)
-    .values({ tandemId, body: body.trim(), ...messageAuthor(party) })
+    .values({
+      tandemId,
+      body: body.trim(),
+      replyToId: answered?.id ?? null,
+      ...messageAuthor(party),
+    })
     .returning({
       id: tandemMessage.id,
       authorResidentId: tandemMessage.authorResidentId,
@@ -123,13 +139,14 @@ export async function appendTandemMessage(
       body: tandemMessage.body,
       createdAt: tandemMessage.createdAt,
       readAt: tandemMessage.readAt,
+      replyToId: tandemMessage.replyToId,
     })
   return row!
 }
 
 /** A member opening the thread reads the other member's messages. */
-export async function markTandemThreadRead(tandemId: string, party: MessageParty) {
-  const ids = messagesToMarkRead(await loadTandemMessages(tandemId), party)
+async function markRead(rows: MessageRow[], party: MessageParty) {
+  const ids = messagesToMarkRead(rows, party)
   if (ids.length === 0) return 0
   const updated = await db
     .update(tandemMessage)
@@ -137,6 +154,31 @@ export async function markTandemThreadRead(tandemId: string, party: MessageParty
     .where(inArray(tandemMessage.id, ids))
     .returning({ id: tandemMessage.id })
   return updated.length
+}
+
+/**
+ * The pair's conversation for this viewer, or null when it is not theirs. A
+ * member opening it has read it; the coordination's visit marks nothing.
+ */
+export async function openPairConversation(
+  tandemId: string,
+  viewer: TandemThreadViewer,
+): Promise<{ subject: LoadedTandemThread; conversation: Conversation } | null> {
+  const opened = await openThread(tandemId, viewer)
+  if (!opened) return null
+  const { subject } = opened
+  const party = opened.access === 'write' ? memberParty(viewer) : null
+  const rows = await loadTandemMessages(subject.id)
+  if (party) await markRead(rows, party)
+  return {
+    subject,
+    conversation: conversationForPair(
+      subject,
+      rows,
+      { client: subject.clientName, volunteer: subject.volunteerName },
+      party,
+    ),
+  }
 }
 
 /** The volunteer's running tandems, by the first name the client chose. */

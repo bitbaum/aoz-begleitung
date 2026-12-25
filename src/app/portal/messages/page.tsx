@@ -4,9 +4,8 @@ import { redirect } from 'next/navigation'
 import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { requireResidentCookie } from '@/lib/portal-auth'
-import { PageHeader } from '@/components/ui/Page'
-import { MessageThreadView } from '@/components/portal/MessageThread'
-import { getOrCreateThread, loadThreadMessages, markThreadRead } from '@/lib/messaging/queries'
+import { ClientChat } from '@/components/portal/ClientChat'
+import { openAsClient } from '@/lib/messaging/queries'
 import { createTranslator, resolveLocale, LOCALE_COOKIE } from '@/lib/i18n'
 import { cookies, headers } from 'next/headers'
 import { hasPermission, NARROWEST_CAPABILITIES } from '@/lib/auth/role-policy'
@@ -42,18 +41,18 @@ export default async function PortalMessagesPage({
   })
   if (!resident) redirect('/portal?error=account_not_found')
 
-  const thread = await getOrCreateThread(resident.id)
-  // Opening the page is reading it. A badge that stays lit after someone has
-  // plainly read the messages teaches them to ignore badges.
-  await markThreadRead(thread.id, { kind: 'resident', residentId: resident.id })
-  const messages = await loadThreadMessages(thread.id)
-
   const cookieStore = await cookies()
   const locale = resolveLocale({
     cookieValue: cookieStore.get(LOCALE_COOKIE)?.value,
     acceptLanguage: (await headers()).get('accept-language'),
   })
   const t = createTranslator(locale)
+  // Opening the page is reading it. A badge that stays lit after someone has
+  // plainly read the messages teaches them to ignore badges.
+  const conversation = await openAsClient(resident.id, {
+    you: t('messages.you'),
+    team: t('messages.staff'),
+  })
 
   // «Schreiben» from a «Wer hilft» card: address the message to that person.
   // Only someone on the reader's own team resolves; any other id is ignored,
@@ -77,21 +76,17 @@ export default async function PortalMessagesPage({
   const initialBody = addressee ? `${t('whoHelps.to')} ${addressee.name}: ` : ''
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={t('messages.title')}
-        description={t('messages.subtitle')}
-        backHref="/portal"
-        backLabel={t('action.back')}
+    <>
+      <h1 className="sr-only">{t('messages.title')}</h1>
+      <ClientChat
+        conversation={conversation}
+        initialDraft={initialBody}
+        notice={
+          addressee && !readsItself
+            ? t('whoHelps.readBy').replace('{name}', addressee.name)
+            : undefined
+        }
       />
-      {addressee && !readsItself && (
-        <p className="alert-info">{t('whoHelps.readBy').replace('{name}', addressee.name)}</p>
-      )}
-      <MessageThreadView
-        threadId={thread.id}
-        initialMessages={messages}
-        initialBody={initialBody}
-      />
-    </div>
+    </>
   )
 }

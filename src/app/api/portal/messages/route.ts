@@ -3,12 +3,8 @@ import { z } from 'zod'
 import { getPortalResident } from '@/lib/portal-auth'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
-import {
-  appendMessage,
-  getOrCreateThread,
-  loadThreadMessages,
-  markThreadRead,
-} from '@/lib/messaging/queries'
+import { appendMessage, getOrCreateThread, openAsClient } from '@/lib/messaging/queries'
+import { clientMessageForClient } from '@/lib/messaging/conversation'
 import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
 
 /**
@@ -21,6 +17,7 @@ import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
 
 const sendSchema = z.object({
   body: z.string().trim().min(1).max(MESSAGE_BODY_MAX_LENGTH),
+  replyToId: z.string().max(64).nullish(),
 })
 
 export async function GET() {
@@ -33,13 +30,12 @@ export async function GET() {
   }
 
   try {
-    const thread = await getOrCreateThread(resident.id)
     // Opening the conversation IS reading it. Leaving the badge lit after the
     // resident has plainly read the messages trains people to ignore it.
-    await markThreadRead(thread.id, { kind: 'resident', residentId: resident.id })
-    const messages = await loadThreadMessages(thread.id)
+    // The names were drawn with the page, in the reader's language.
+    const conversation = await openAsClient(resident.id, { you: '', team: '' })
 
-    return NextResponse.json({ success: true, data: { messages } })
+    return NextResponse.json({ success: true, data: { conversation } })
   } catch (error) {
     logger.errorWithCause('Failed to load resident message thread', error)
     return NextResponse.json(
@@ -59,6 +55,7 @@ export async function POST(request: NextRequest) {
   }
 
   let body: string
+  let replyToId: string | null
   try {
     const parsed = sendSchema.safeParse(await request.json())
     if (!parsed.success || !isSendableBody(parsed.data.body)) {
@@ -68,6 +65,7 @@ export async function POST(request: NextRequest) {
       )
     }
     body = parsed.data.body
+    replyToId = parsed.data.replyToId ?? null
   } catch {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.INVALID_INPUT },
@@ -81,9 +79,13 @@ export async function POST(request: NextRequest) {
       threadId: thread.id,
       party: { kind: 'resident', residentId: resident.id },
       body,
+      replyToId,
     })
 
-    return NextResponse.json({ success: true, data: { message } })
+    return NextResponse.json({
+      success: true,
+      data: { message: clientMessageForClient(message) },
+    })
   } catch (error) {
     logger.errorWithCause('Failed to send resident message', error)
     return NextResponse.json(

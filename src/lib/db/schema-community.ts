@@ -439,6 +439,8 @@ export const tandemMessage = pgTable(
       .notNull(),
     /** When the OTHER member opened the thread. A coordinator's read never sets it. */
     readAt: timestamp({ precision: 3, mode: 'date' }),
+    /** The message this one answers. Its id only: checked against the thread on write. */
+    replyToId: text(),
   },
   (table) => [
     index('TandemMessage_tandemId_createdAt_idx').using(

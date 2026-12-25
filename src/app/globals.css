@@ -928,6 +928,31 @@
   --ck-line-2: rgb(var(--color-ui-border-strong));
 }
 
+/* A conversation between people (chatkit's Messenger). On a phone it is the
+   screen: over the bars, under the presenter strip, with its own way back. */
+.chat-room {
+  position: fixed;
+  inset: var(--shell-top) 0 0;
+  z-index: 45;
+  background: rgb(var(--color-ui-surface));
+}
+.chat-room .ck-msgr {
+  --ck-msgr-own: rgb(var(--color-action));
+  --ck-msgr-on-own: rgb(var(--color-on-action));
+  height: calc(var(--ck-viewport-height, 100dvh) - var(--shell-top));
+}
+@media (min-width: 1024px) {
+  .chat-room {
+    position: static;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+  .chat-room .ck-msgr {
+    height: calc(100dvh - var(--shell-top) - 7rem);
+    min-height: 24rem;
+  }
+}
+
 /* Shared chart roles mapped to this product's RGB palette. */
 :root {
   --ck-ink: rgb(var(--color-ui-text));

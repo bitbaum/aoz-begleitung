@@ -1,0 +1,55 @@
+name: Demo data
+
+# Brings the invented people of the demo up to date on the server, after a
+# release that added something for them to show. The script writes only rows
+# with isSimulated = true and their children, and stops before writing if one
+# of its codes belongs to a real row (scripts/db/seed-simulation.ts).
+#   gh workflow run demo-data.yml
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: One file, so the server needs nothing installed
+        run: >
+          pnpm exec esbuild scripts/db/seed-simulation.ts --bundle --platform=node
+          --external:pg --external:pg-native --outfile=out/demo-data/seed.js
+      - name: Run on the server
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
+          IP: ${{ vars.HETZNER_IP }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/demo-data/scripts/db/simulation
+          cp -r scripts/db/simulation/photos out/demo-data/scripts/db/simulation/
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts 2>/dev/null
+          DIR=$(ssh -o BatchMode=yes "ubuntu@$IP" 'mktemp -d /tmp/aoz-demo-data.XXXXXX')
+          scp -qr out/demo-data/. "ubuntu@$IP:$DIR/"
+          ssh -o BatchMode=yes "ubuntu@$IP" "bash -s" <<REMOTE
+          set -euo pipefail
+          trap 'rm -rf "$DIR"' EXIT
+          APP=/opt/aoz-wohnen/app
+          DATABASE_URL=\$(grep -E '^DATABASE_URL=' /opt/aoz-wohnen/shared/.env | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')
+          [ -n "\$DATABASE_URL" ] || { echo "::error::no database address"; exit 1; }
+          cd "$DIR"
+          DATABASE_URL="\$DATABASE_URL" NODE_PATH="\$APP/node_modules" node seed.js --yes
+          REMOTE

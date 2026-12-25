@@ -193,6 +193,24 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(client.getByText('Abgemacht')).toBeVisible()
   })
 
+  await test.step('they write to each other, and nobody has to reload', async () => {
+    await client.locator('main a[href^="/portal/tandem/"]').click()
+    await volunteer.locator('main a[href^="/freiwillig/tandem/"]').click()
+    const write = async (page: typeof client, text: string) => {
+      await page.getByRole('textbox').fill(text)
+      await page.getByRole('button', { name: 'Senden', exact: true }).click()
+      await expect(page.getByText(text, { exact: true })).toHaveCount(1)
+    }
+    await write(client, 'Ich freue mich auf Donnerstag.')
+    await expect(volunteer.getByText('Ich freue mich auf Donnerstag.')).toBeVisible({
+      timeout: 20_000,
+    })
+    await write(volunteer, 'Ich mich auch!')
+    await expect(client.getByText('Ich mich auch!')).toBeVisible({ timeout: 20_000 })
+    await volunteer.goto('/freiwillig')
+    await client.goto('/portal/tandem')
+  })
+
   await test.step('they set a goal both see, and note a meeting', async () => {
     await volunteer.locator('input[name="focus"]').fill('Die Prüfung B1 bestehen')
     await volunteer.getByRole('button', { name: 'Speichern' }).first().click()

@@ -8,8 +8,20 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-24
-last_modified_summary: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_date: 2026-12-25
+last_modified_summary: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-25 — Messages that work like messages
+
+- Client and team, and a tandem pair, now write in the shared messenger
+  (`Messenger` from `@bitbaum/chatkit`) instead of screens built here: the
+  whole screen on a phone, days, delivered and read ticks, an answer that
+  quotes what it answers, a failed message that can be sent again.
+- What the other side writes appears by itself, and so does «Gelesen».
+- The client's tandem conversation has a page of its own, as the volunteer's.
+- The coordination still only reads, and its visit still marks nothing read.
+- The demo's tandem has a conversation in it, and `demo-data.yml` brings the
+  demo's invented people up to date on the server with one click.
 
 ## 2026-12-24 (fifth) — One link to send
 

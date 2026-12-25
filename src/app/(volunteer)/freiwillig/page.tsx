@@ -103,17 +103,8 @@ export default async function VolunteerHomePage() {
           shared={commonGround(row.request, volunteer).offers}
           tandem={row}
           now={now}
-          messages={
-            <Link
-              href={`/freiwillig/tandem/${row.id}`}
-              className="btn-outline inline-flex min-h-[44px] items-center gap-2"
-            >
-              Nachrichten
-              {(unread.get(row.id) ?? 0) > 0 ? (
-                <span className="chip-neutral numeric">{unread.get(row.id)} neu</span>
-              ) : null}
-            </Link>
-          }
+          messagesHref={`/freiwillig/tandem/${row.id}`}
+          unread={unread.get(row.id) ?? 0}
         />
       ))}
 

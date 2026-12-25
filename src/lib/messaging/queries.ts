@@ -1,8 +1,15 @@
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
-import { db, message as messageTable, messageThread, resident as residentTable } from '@/lib/db'
+import {
+  db,
+  message as messageTable,
+  messageThread,
+  resident as residentTable,
+  user,
+} from '@/lib/db'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
-import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
+import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
+import { conversationForClient, conversationForTeam, type Conversation } from './conversation'
 import {
   messageAuthor,
   messagesToMarkRead,
@@ -24,6 +31,7 @@ const MESSAGE_SELECT = {
   body: true,
   createdAt: true,
   readAt: true,
+  replyToId: true,
 } as const
 
 /** The message columns as insert-returning shape — mirrors MESSAGE_SELECT. */
@@ -34,6 +42,7 @@ const MESSAGE_RETURNING = {
   body: messageTable.body,
   createdAt: messageTable.createdAt,
   readAt: messageTable.readAt,
+  replyToId: messageTable.replyToId,
 } as const
 
 const THREAD_RETURNING = {
@@ -88,15 +97,29 @@ export async function appendMessage({
   threadId,
   party,
   body,
+  replyToId = null,
 }: {
   threadId: string
   party: MessageParty
   body: string
+  replyToId?: string | null
 }) {
   return db.transaction(async (tx) => {
+    // Only a message of this conversation can be answered in it.
+    const answered = replyToId
+      ? await tx.query.message.findFirst({
+          where: and(eq(messageTable.id, replyToId), eq(messageTable.threadId, threadId)),
+          columns: { id: true },
+        })
+      : undefined
     const [message] = await tx
       .insert(messageTable)
-      .values({ threadId, body: body.trim(), ...messageAuthor(party) })
+      .values({
+        threadId,
+        body: body.trim(),
+        replyToId: answered?.id ?? null,
+        ...messageAuthor(party),
+      })
       .returning(MESSAGE_RETURNING)
 
     await tx
@@ -109,9 +132,8 @@ export async function appendMessage({
 }
 
 /** Mark the other side's messages read. Returns how many changed. */
-export async function markThreadRead(threadId: string, party: MessageParty): Promise<number> {
-  const messages = await loadThreadMessages(threadId)
-  const ids = messagesToMarkRead(messages, party)
+async function markRead(rows: MessageRow[], party: MessageParty): Promise<number> {
+  const ids = messagesToMarkRead(rows, party)
   if (ids.length === 0) return 0
 
   const updated = await db
@@ -120,6 +142,51 @@ export async function markThreadRead(threadId: string, party: MessageParty): Pro
     .where(inArray(messageTable.id, ids))
     .returning({ id: messageTable.id })
   return updated.length
+}
+
+/**
+ * Open a client's conversation, as one of its two sides: opening it is reading
+ * it. The rows are taken before they are marked, so the screen can still say
+ * where the new ones begin.
+ */
+async function openTeamThread(residentId: string, party: MessageParty) {
+  const thread = await getOrCreateThread(residentId)
+  const rows = await loadThreadMessages(thread.id)
+  await markRead(rows, party)
+  return { thread, rows }
+}
+
+export async function openAsClient(
+  residentId: string,
+  names: { you: string; team: string },
+): Promise<Conversation> {
+  const { thread, rows } = await openTeamThread(residentId, { kind: 'resident', residentId })
+  return conversationForClient(thread, rows, names)
+}
+
+/** The caller has checked that this colleague may see this client (`findMessageResident`). */
+export async function openAsTeam(
+  resident: NamedResident & { id: string },
+  staff: { id: string; name: string },
+): Promise<{ conversation: Conversation; waiting: number }> {
+  const { thread, rows } = await openTeamThread(resident.id, { kind: 'staff', userId: staff.id })
+  const authors = [...new Set(rows.flatMap((row) => row.authorUserId ?? []))]
+  const colleagues = authors.length
+    ? await db.query.user.findMany({
+        where: inArray(user.id, authors),
+        columns: { id: true, name: true },
+      })
+    : []
+  return {
+    conversation: conversationForTeam(
+      thread,
+      rows,
+      staff,
+      residentName(resident),
+      new Map(colleagues.map((row) => [row.id, row.name])),
+    ),
+    waiting: unansweredMessages(rows, thread.settledAt).length,
+  }
 }
 
 /** How many messages are waiting for this resident. Drives the portal badge. */
