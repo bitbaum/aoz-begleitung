@@ -197,9 +197,12 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.locator('main a[href^="/portal/tandem/"]').click()
     await volunteer.locator('main a[href^="/freiwillig/tandem/"]').click()
     const write = async (page: typeof client, text: string) => {
-      await page.getByRole('textbox').fill(text)
-      await page.getByRole('button', { name: 'Senden', exact: true }).click()
-      await expect(page.getByText(text, { exact: true })).toHaveCount(1)
+      // The page before this one has a box of its own.
+      const room = page.locator('.chat-room')
+      await room.getByRole('textbox').fill(text)
+      await expect(room.getByRole('textbox')).toHaveValue(text)
+      await room.getByRole('button', { name: 'Senden', exact: true }).click()
+      await expect(room.getByText(text, { exact: true })).toHaveCount(1)
     }
     await write(client, 'Ich freue mich auf Donnerstag.')
     await expect(volunteer.getByText('Ich freue mich auf Donnerstag.')).toBeVisible({
