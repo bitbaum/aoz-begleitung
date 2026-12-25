@@ -145,6 +145,16 @@ export function PairPanel({
         ) : null}
       </div>
 
+      <Link href={messagesHref} className="btn-outline inline-flex min-h-[44px] items-center gap-2">
+        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+        {t('tandem.threadTitle')}
+        {unread > 0 ? (
+          <span className="chip-neutral numeric">
+            {unread} {t('messages.unread')}
+          </span>
+        ) : null}
+      </Link>
+
       <div className="tile space-y-3 p-4">
         <h3 className="font-semibold text-ui-text">
           {view.kind === 'HELD' ? t('tandem.planHeld') : t('tandem.planTitle')}
@@ -246,16 +256,6 @@ export function PairPanel({
           </ul>
         </div>
       ) : null}
-
-      <Link href={messagesHref} className="btn-outline inline-flex min-h-[44px] items-center gap-2">
-        <MessageSquare className="h-4 w-4" aria-hidden="true" />
-        {t('tandem.threadTitle')}
-        {unread > 0 ? (
-          <span className="chip-neutral numeric">
-            {unread} {t('messages.unread')}
-          </span>
-        ) : null}
-      </Link>
 
       {tandem.meetings.length > 0 ? (
         <ul className="text-sm">
