@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   Messenger,
   quoteOf,
@@ -207,18 +207,10 @@ function ChatRoom({
   const locale = useLocale()
   const router = useRouter()
 
-  // One transport per conversation: a refreshed page must not start it over,
-  // but it sends the way the newest render says.
-  const sender = useRef(send)
-  useEffect(() => {
-    sender.current = send
-  }, [send])
+  // One transport for as long as the conversation is open: a refreshed page
+  // must not start it over.
   const [transport] = useState(() =>
-    transportFor(
-      conversation,
-      url ? () => fetchConversation(url) : null,
-      send ? (body, replyToId) => (sender.current ?? send)(body, replyToId) : null,
-    ),
+    transportFor(conversation, url ? () => fetchConversation(url) : null, send),
   )
 
   return (
