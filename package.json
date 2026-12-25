@@ -31,7 +31,7 @@
     "@bitbaum/adminkit": "0.9.1",
     "@bitbaum/ai-kit": "^1.42.0",
     "@bitbaum/chartkit": "^0.10.2",
-    "@bitbaum/chatkit": "^0.58.0",
+    "@bitbaum/chatkit": "^0.61.0",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/listkit": "^0.2.3",
     "@bitbaum/mail-kit": "^0.4.1",
@@ -60,7 +60,6 @@
     "react-dom": "^19.3.1",
     "shiki": "^4.6.0",
     "tailwindcss": "^4.3.4",
-    "threadkit": "^0.1.1",
     "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
