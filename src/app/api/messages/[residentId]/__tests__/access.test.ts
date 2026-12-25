@@ -5,8 +5,7 @@ const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   resident: vi.fn(),
   thread: vi.fn(),
-  load: vi.fn(),
-  read: vi.fn(),
+  open: vi.fn(),
   append: vi.fn(),
   audit: vi.fn(),
 }))
@@ -14,8 +13,7 @@ vi.mock('@/lib/auth', () => ({ requireStaffAuth: mocks.auth }))
 vi.mock('@/lib/messaging/queries', () => ({
   findMessageResident: mocks.resident,
   getOrCreateThread: mocks.thread,
-  loadThreadMessages: mocks.load,
-  markThreadRead: mocks.read,
+  openAsTeam: mocks.open,
   appendMessage: mocks.append,
 }))
 vi.mock('@/lib/audit', () => ({ logAudit: mocks.audit }))
@@ -47,8 +45,8 @@ beforeEach(() => {
   mocks.auth.mockResolvedValue(staff)
   mocks.resident.mockResolvedValue({ id: 'resident-1' })
   mocks.thread.mockResolvedValue({ id: 'thread-1' })
-  mocks.load.mockResolvedValue([])
-  mocks.append.mockResolvedValue({ id: 'saved-1' })
+  mocks.open.mockResolvedValue({ conversation: { id: 'thread-1' }, waiting: 0 })
+  mocks.append.mockResolvedValue({ id: 'saved-1', createdAt: new Date() })
 })
 
 for (const [method, handler] of [
@@ -63,6 +61,7 @@ for (const [method, handler] of [
         expect((await handler(request(method), params)).status).toBe(403)
         expect(mocks.resident).not.toHaveBeenCalled()
         expect(mocks.thread).not.toHaveBeenCalled()
+        expect(mocks.open).not.toHaveBeenCalled()
         expect(mocks.append).not.toHaveBeenCalled()
       },
     )
@@ -71,7 +70,7 @@ for (const [method, handler] of [
       expect((await handler(request(method), params)).status).toBe(404)
       expect(mocks.resident).toHaveBeenCalledWith('resident-1', staff)
       expect(mocks.thread).not.toHaveBeenCalled()
-      expect(mocks.read).not.toHaveBeenCalled()
+      expect(mocks.open).not.toHaveBeenCalled()
       expect(mocks.append).not.toHaveBeenCalled()
     })
     it('requires a staff session', async () => {
@@ -83,7 +82,7 @@ for (const [method, handler] of [
       expect((await handler(request(method), params)).status).toBe(200)
       expect(mocks.resident).toHaveBeenCalledWith('resident-1', staff)
       expect(mocks.resident.mock.invocationCallOrder[0]).toBeLessThan(
-        mocks.thread.mock.invocationCallOrder[0],
+        (method === 'GET' ? mocks.open : mocks.thread).mock.invocationCallOrder[0],
       )
     })
   })

@@ -193,6 +193,27 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(client.getByText('Abgemacht')).toBeVisible()
   })
 
+  await test.step('they write to each other, and nobody has to reload', async () => {
+    await client.locator('main a[href^="/portal/tandem/"]').click()
+    await volunteer.locator('main a[href^="/freiwillig/tandem/"]').click()
+    const write = async (page: typeof client, text: string) => {
+      // The page before this one has a box of its own.
+      const room = page.locator('.chat-room')
+      await room.getByRole('textbox').fill(text)
+      await expect(room.getByRole('textbox')).toHaveValue(text)
+      await room.getByRole('button', { name: 'Senden', exact: true }).click()
+      await expect(room.getByText(text, { exact: true })).toHaveCount(1)
+    }
+    await write(client, 'Ich freue mich auf Donnerstag.')
+    await expect(volunteer.getByText('Ich freue mich auf Donnerstag.')).toBeVisible({
+      timeout: 20_000,
+    })
+    await write(volunteer, 'Ich mich auch!')
+    await expect(client.getByText('Ich mich auch!')).toBeVisible({ timeout: 20_000 })
+    await volunteer.goto('/freiwillig')
+    await client.goto('/portal/tandem')
+  })
+
   await test.step('they set a goal both see, and note a meeting', async () => {
     await volunteer.locator('input[name="focus"]').fill('Die Prüfung B1 bestehen')
     await volunteer.getByRole('button', { name: 'Speichern' }).first().click()

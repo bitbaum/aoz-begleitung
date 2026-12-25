@@ -1,18 +1,17 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PageHeader, PageShell } from '@/components/ui/Page'
-import { TandemThread } from '@/components/tandem/TandemThread'
+import { PeopleChat } from '@/components/messaging/PeopleChat'
 import { requirePermission } from '@/lib/auth'
 import { viewerWorld } from '@/lib/simulation/world'
-import { loadTandemMessages, openThread } from '@/lib/tandem/messages'
+import { openPairConversation } from '@/lib/tandem/messages'
 
 export const metadata: Metadata = { title: 'Tandem-Nachrichten' }
 export const dynamic = 'force-dynamic'
 
 /**
  * The coordination reads a pair's thread for safeguarding — and only reads:
- * no composer, and its visit marks nothing read (the badge belongs to the
- * two members). A tandem of the other world is "not found".
+ * no box, and its visit marks nothing read (the badge belongs to the two
+ * members). A tandem of the other world is "not found".
  */
 export default async function TandemThreadForCoordinatorPage({
   params,
@@ -21,34 +20,25 @@ export default async function TandemThreadForCoordinatorPage({
 }) {
   const me = await requirePermission('tandem:coordinate')
   const { id } = await params
-  const opened = await openThread(id, { kind: 'COORDINATOR', isSimulated: viewerWorld(me) })
+  const opened = await openPairConversation(id, {
+    kind: 'COORDINATOR',
+    isSimulated: viewerWorld(me),
+  })
   if (!opened) notFound()
-  const messages = await loadTandemMessages(opened.subject.id)
 
   return (
-    <PageShell>
-      <PageHeader
-        title={`${opened.subject.clientName} ↔ ${opened.subject.volunteerName}`}
-        description="Nur lesen, zum Schutz beider. Die beiden wissen, dass die Koordination mitlesen kann; Ihr Lesen markiert nichts als gelesen."
+    <>
+      <h1 className="sr-only">
+        Nachrichten von {opened.subject.clientName} und {opened.subject.volunteerName}
+      </h1>
+      <PeopleChat
+        conversation={opened.conversation}
+        url={null}
+        send={null}
         backHref="/tandems"
-        backLabel="Tandems"
+        empty="Noch keine Nachrichten."
+        readOnly="Sie lesen mit, zum Schutz beider. Die beiden wissen das."
       />
-      <section className="card">
-        <TandemThread
-          tandemId={opened.subject.id}
-          initialMessages={messages}
-          self={null}
-          names={{ client: opened.subject.clientName, volunteer: opened.subject.volunteerName }}
-          intlTag="de-CH"
-          labels={{
-            empty: 'Noch keine Nachrichten.',
-            placeholder: '',
-            send: '',
-            sendFailed: '',
-            you: '',
-          }}
-        />
-      </section>
-    </PageShell>
+    </>
   )
 }

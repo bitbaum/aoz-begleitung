@@ -1,8 +1,7 @@
-/** Resident/team messaging conventions. ThreadKit owns reconciliation;
- * the app retains author columns, team read semantics and route authorization.
+/**
+ * Messaging conventions: author columns, team read semantics, who is waiting.
+ * What the browser shows is `conversation.ts`, drawn by chatkit's Messenger.
  */
-import { mergeMessages } from 'threadkit'
-
 export const MESSAGE_BODY_MAX_LENGTH = 4000
 
 /** Who is writing or reading. Mirrors the two identities the product has. */
@@ -11,13 +10,13 @@ export type MessageParty =
 
 export interface MessageRow {
   id: string
-  /** Browser correlation only; not persisted by the existing message API. */
-  clientId?: string
   authorResidentId: string | null
   authorUserId: string | null
   body: string
   createdAt: Date
   readAt: Date | null
+  /** The message this one answers, in the same conversation. */
+  replyToId?: string | null
 }
 
 /**
@@ -97,36 +96,4 @@ export function unansweredMessages<T extends Pick<MessageRow, 'authorResidentId'
 export function isSendableBody(body: string): boolean {
   const trimmed = body.trim()
   return trimmed.length > 0 && trimmed.length <= MESSAGE_BODY_MAX_LENGTH
-}
-
-/** Merge rows from one already-authorized conversation, retaining domain fields. */
-export function mergeMessageRows(
-  threadId: string,
-  existing: readonly MessageRow[],
-  incoming: readonly MessageRow[],
-): MessageRow[] {
-  const rows = new Map(
-    [...existing, ...incoming].map((row) => [
-      row.id,
-      {
-        ...row,
-        createdAt: new Date(row.createdAt),
-        readAt: row.readAt === null ? null : new Date(row.readAt),
-      },
-    ]),
-  )
-  const canonical = (row: MessageRow) => ({
-    id: row.id,
-    clientId: row.clientId,
-    threadId,
-    authorId:
-      row.authorResidentId !== null
-        ? `resident:${row.authorResidentId}`
-        : `staff:${row.authorUserId}`,
-    body: row.body,
-    createdAt: new Date(row.createdAt),
-  })
-  return mergeMessages(existing.map(canonical), incoming.map(canonical)).map((row) =>
-    rows.get(row.id)!,
-  )
 }

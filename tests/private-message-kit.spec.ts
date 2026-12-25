@@ -40,10 +40,10 @@ for (const [width, colorScheme] of [
             message: {
               id: `confirmed-${width}`,
               body,
-              authorUserId: 'fixture-staff',
-              authorResidentId: null,
+              // Whoever is signed in: the page itself says who that is.
+              authorId: 'account:fixture-staff',
               createdAt: new Date().toISOString(),
-              readAt: null,
+              replyToId: null,
             },
           },
         },
@@ -56,8 +56,7 @@ for (const [width, colorScheme] of [
     releaseReply()
     await expect(page.getByRole('button', { name: 'Senden', exact: true })).toBeVisible()
     await expect(page.getByText(text, { exact: true })).toHaveCount(1)
-    const composer = page.locator('form').filter({ has: page.getByRole('textbox') })
-    await expect(composer.getByRole('alert')).toHaveCount(0)
+    await expect(page.locator('.chat-room').getByRole('alert')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
     )

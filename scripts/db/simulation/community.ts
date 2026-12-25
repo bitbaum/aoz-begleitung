@@ -22,6 +22,7 @@ import {
   resident,
   tandem,
   tandemMeeting,
+  tandemMessage,
   tandemPlan,
   tandemRequest,
   tandemVolunteer,
@@ -111,6 +112,58 @@ export function planCommunity(input: CommunityPlanInput) {
   }
 }
 
+/** What the demo's pair has written, hours ago. The last word is unread. */
+const PAIR_MESSAGES: { from: 'client' | 'volunteer'; hoursAgo: number; body: string }[] = [
+  {
+    from: 'volunteer',
+    hoursAgo: 73,
+    body: 'Hallo Selam! Danke für den schönen Spaziergang. Dein Deutsch wird jede Woche besser.',
+  },
+  {
+    from: 'client',
+    hoursAgo: 71,
+    body: 'Danke! Ich habe zu Hause noch die neuen Wörter geschrieben.',
+  },
+  {
+    from: 'client',
+    hoursAgo: 71 - 1 / 30,
+    body: 'Was bedeutet «Feierabend» genau?',
+  },
+  {
+    from: 'volunteer',
+    hoursAgo: 70,
+    body: 'Das ist die Zeit nach der Arbeit. «Schönen Feierabend!» sagt man, wenn jemand nach Hause geht.',
+  },
+  { from: 'client', hoursAgo: 69, body: 'Das ist ein schönes Wort.' },
+  {
+    from: 'client',
+    hoursAgo: 3,
+    body: 'Können wir das nächste Mal das Telefonieren üben? Ich muss beim Arzt anrufen.',
+  },
+]
+
+/** The demo pair's conversation; empty when that pair was not seeded. */
+export function planPairMessages(
+  pair: { tandemId: string; residentId: string; volunteerUserId: string } | null,
+  now: Date,
+) {
+  if (!pair) return []
+  return PAIR_MESSAGES.map(({ from, hoursAgo, body }, index) => {
+    const createdAt = new Date(now.getTime() - hoursAgo * 3_600_000)
+    return {
+      id: simId('tandem-msg', 'persona', index),
+      tandemId: pair.tandemId,
+      authorResidentId: from === 'client' ? pair.residentId : null,
+      authorUserId: from === 'volunteer' ? pair.volunteerUserId : null,
+      body,
+      // «Feierabend» is answered as an answer: the word stays in sight.
+      replyToId: index === 3 ? simId('tandem-msg', 'persona', 2) : null,
+      createdAt,
+      readAt: index < PAIR_MESSAGES.length - 1 ? new Date(createdAt.getTime() + 20 * 60_000) : null,
+    }
+  })
+}
+
 /** Ids and emails of every simulated volunteer, for the seed's collision check. */
 export function plannedVolunteerKeys(count = SIMULATED_VOLUNTEER_COUNT) {
   const now = new Date(0)
@@ -174,6 +227,25 @@ export async function simulateCommunity(
     await db.insert(tandemPlan).values(plan.plans).onConflictDoNothing()
   }
 
+  // Written at an afternoon already past, so nobody writes at four in the morning.
+  const afternoon = new Date(now)
+  afternoon.setUTCHours(16, 40, 0, 0)
+  if (afternoon > now) afternoon.setUTCDate(afternoon.getUTCDate() - 1)
+  const tandemPersonaUserId = ctx.staffByPersona.get('tandem')
+  const messages = planPairMessages(
+    tandemPersonaUserId && personaResidentId
+      ? {
+          tandemId: communityIds.persona.tandem,
+          residentId: personaResidentId,
+          volunteerUserId: tandemPersonaUserId,
+        }
+      : null,
+    afternoon,
+  )
+  if (messages.length) {
+    await db.insert(tandemMessage).values(messages).onConflictDoNothing()
+  }
+
   return {
     volunteers: plan.volunteers.length,
     requests: plan.requests.length,
@@ -202,6 +274,10 @@ export function communityResetSteps(db: SimulationDb): ResetStep[] {
     {
       label: 'tandem meetings',
       query: db.delete(tandemMeeting).where(inArray(tandemMeeting.tandemId, simTandems)),
+    },
+    {
+      label: 'tandem messages',
+      query: db.delete(tandemMessage).where(inArray(tandemMessage.tandemId, simTandems)),
     },
     {
       label: 'tandems',

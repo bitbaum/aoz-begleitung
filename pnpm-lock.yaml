@@ -33,8 +33,8 @@ importers:
         specifier: ^0.10.2
         version: 0.10.2(react@19.3.1)
       '@bitbaum/chatkit':
-        specifier: ^0.58.0
-        version: 0.58.0(react@19.3.1)
+        specifier: ^0.61.0
+        version: 0.61.0(react@19.3.1)
       '@bitbaum/design-tokens':
         specifier: ^1.9.2
         version: 1.9.2
@@ -119,9 +119,6 @@ importers:
       tailwindcss:
         specifier: ^4.3.4
         version: 4.3.4
-      threadkit:
-        specifier: ^0.1.1
-        version: 0.1.1
       unpdf:
         specifier: ^2.2.3
         version: 2.2.3(@napi-rs/canvas@1.0.13)(pdfjs-dist@6.4.299)
@@ -463,8 +460,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/chatkit@0.58.0':
-    resolution: {integrity: sha512-+ZEcPImoJuIs3eI0v+NqqRoSF5Tj3IOMe0v5zKhl7lZutrI5w7WrTYODW3oyQtR371D+9oACvE38veisXy925Q==}
+  '@bitbaum/chatkit@0.61.0':
+    resolution: {integrity: sha512-hHBq2KFHlGv9onUJkGudiMhp2v+rfi0flQLNVJRZpLvzFVbXnqu5/91vFP0Pqrepxf/PzNIQDqUjRjOC/2vVMw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -5016,10 +5013,6 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  threadkit@0.1.1:
-    resolution: {integrity: sha512-8QaApyuvVx43XFFiwop7ySC0SsXlXvWtgFFBiGH6rIZEFtZmCIWERPK8OjhMnuu30PDB3fijNi6f5Av+qJ/fTw==}
-    engines: {node: '>=18'}
-
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
 
@@ -5651,7 +5644,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/chatkit@0.58.0(react@19.3.1)':
+  '@bitbaum/chatkit@0.61.0(react@19.3.1)':
     dependencies:
       '@bitbaum/threadkit': 0.1.3
       pdfjs-dist: 6.4.299
@@ -10102,8 +10095,6 @@ snapshots:
       acorn: 8.16.0
       commander: 2.20.3
       source-map-support: 0.5.21
-
-  threadkit@0.1.1: {}
 
   tinybench@2.9.0: {}
 

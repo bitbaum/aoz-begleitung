@@ -78,7 +78,15 @@ beforeEach(() => {
   volunteerSession.mockResolvedValue(null)
   volunteerRow.mockResolvedValue(undefined)
   subject.mockReturnValue(TANDEM)
-  append.mockImplementation(async (_t, party, body) => ({ id: 'm1', party, body }))
+  append.mockImplementation(async (_t, party, body, replyToId) => ({
+    id: 'm1',
+    authorResidentId: party.kind === 'resident' ? party.residentId : null,
+    authorUserId: party.kind === 'staff' ? party.userId : null,
+    body,
+    createdAt: new Date(),
+    readAt: null,
+    replyToId,
+  }))
   notify.mockResolvedValue('sent')
 })
 
@@ -86,14 +94,14 @@ it('the client posts as the resident, and the volunteer is told', async () => {
   asClient()
   const result = await sendTandemMessage('CLIENT', 't1', 'Hallo!')
   expect(result.ok).toBe(true)
-  expect(append).toHaveBeenCalledWith('t1', { kind: 'resident', residentId: 'r1' }, 'Hallo!')
+  expect(append).toHaveBeenCalledWith('t1', { kind: 'resident', residentId: 'r1' }, 'Hallo!', null)
   expect(notify).toHaveBeenCalledWith(TANDEM, 'CLIENT')
 })
 
 it('the volunteer posts as their TANDEM account', async () => {
   asVolunteer()
   expect((await sendTandemMessage('VOLUNTEER', 't1', 'Grüezi')).ok).toBe(true)
-  expect(append).toHaveBeenCalledWith('t1', { kind: 'staff', userId: 'u1' }, 'Grüezi')
+  expect(append).toHaveBeenCalledWith('t1', { kind: 'staff', userId: 'u1' }, 'Grüezi', null)
 })
 
 it('a third party — another client or volunteer — is refused and nothing is written', async () => {

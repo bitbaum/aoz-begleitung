@@ -77,7 +77,11 @@ export async function notifyTandemMessage(
         heading: words.heading,
         blocks: [
           { type: 'paragraph', text: words.body },
-          { type: 'button', label: words.action, url: `${getAppUrl()}/portal/tandem` },
+          {
+            type: 'button',
+            label: words.action,
+            url: `${getAppUrl()}/portal/tandem/${subject.id}`,
+          },
         ],
         footer: { reason: words.reason },
       },

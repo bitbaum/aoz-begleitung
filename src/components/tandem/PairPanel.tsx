@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { MessageSquare } from 'lucide-react'
 import { MeetingLogForm } from '@/components/tandem/TandemForms'
 import { ActionForm } from '@/components/ui/ActionForm'
 import { DateInput } from '@/components/ui/DateInput'
@@ -50,7 +52,8 @@ export function PairPanel({
   partnerName,
   shared,
   tandem,
-  messages,
+  messagesHref,
+  unread,
   now,
 }: {
   t: Translator
@@ -60,7 +63,9 @@ export function PairPanel({
   /** What one wants and the other offers: decides which ideas are shown. */
   shared: readonly string[]
   tandem: PairPanelTandem
-  messages: React.ReactNode
+  /** The pair's conversation, a page of its own. */
+  messagesHref: string
+  unread: number
   now: Date
 }) {
   const fields = { side, tandemId: tandem.id }
@@ -139,6 +144,16 @@ export function PairPanel({
           </p>
         ) : null}
       </div>
+
+      <Link href={messagesHref} className="btn-outline inline-flex min-h-[44px] items-center gap-2">
+        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+        {t('tandem.threadTitle')}
+        {unread > 0 ? (
+          <span className="chip-neutral numeric">
+            {unread} {t('messages.unread')}
+          </span>
+        ) : null}
+      </Link>
 
       <div className="tile space-y-3 p-4">
         <h3 className="font-semibold text-ui-text">
@@ -241,8 +256,6 @@ export function PairPanel({
           </ul>
         </div>
       ) : null}
-
-      {messages}
 
       {tandem.meetings.length > 0 ? (
         <ul className="text-sm">

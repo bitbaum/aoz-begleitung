@@ -1,19 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PageHeader } from '@/components/ui/Page'
-import { StaffReplyThread } from '@/components/messaging/StaffReplyThread'
-import {
-  getOrCreateThread,
-  loadThreadMessages,
-  markThreadRead,
-  findMessageResident,
-} from '@/lib/messaging/queries'
+import { TeamChat } from '@/components/messaging/TeamChat'
 import { AnswerForm } from '@/components/ui/AnswerForm'
 import { settleMessageThread } from '@/lib/actions/messages'
-import { unansweredMessages } from '@/lib/messaging/thread'
 import { requirePermission } from '@/lib/auth'
-import { residentName } from '@/lib/utils/resident-name'
 import { MESSAGES_LABELS } from '@/lib/constants/labels'
+import { findMessageResident, openAsTeam } from '@/lib/messaging/queries'
+import { residentName } from '@/lib/utils/resident-name'
 
 export const metadata: Metadata = { title: MESSAGES_LABELS.threadTitle }
 
@@ -32,28 +25,30 @@ export default async function StaffThreadPage({
   const resident = await findMessageResident(residentId, staff)
   if (!resident) notFound()
 
-  const thread = await getOrCreateThread(residentId)
-  // Opening the conversation is reading it, so the inbox count reflects what
-  // is actually outstanding rather than what has merely never been clicked.
-  await markThreadRead(thread.id, { kind: 'staff', userId: staff.id })
-  const messages = await loadThreadMessages(thread.id)
+  const { conversation, waiting } = await openAsTeam(resident, staff)
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={residentName(resident)}
-        description={MESSAGES_LABELS.languageHint}
-        backHref="/messages"
+    <>
+      <h1 className="sr-only">
+        {MESSAGES_LABELS.threadTitle}: {residentName(resident)}
+      </h1>
+      <TeamChat
+        residentId={residentId}
+        conversation={conversation}
+        notice={
+          <div className="flex flex-wrap items-center justify-center gap-x-3">
+            <span>{MESSAGES_LABELS.languageHint}</span>
+            {waiting > 0 && (
+              <AnswerForm action={settleMessageThread}>
+                <input type="hidden" name="residentId" value={residentId} />
+                <button type="submit" className="btn-ghost">
+                  {MESSAGES_LABELS.settle}
+                </button>
+              </AnswerForm>
+            )}
+          </div>
+        }
       />
-      <StaffReplyThread residentId={residentId} threadId={thread.id} initialMessages={messages} />
-      {unansweredMessages(messages, thread.settledAt).length > 0 && (
-        <AnswerForm action={settleMessageThread} className="flex flex-col items-start gap-2">
-          <input type="hidden" name="residentId" value={residentId} />
-          <button type="submit" className="btn-outline min-h-[44px]">
-            {MESSAGES_LABELS.settle}
-          </button>
-        </AnswerForm>
-      )}
-    </div>
+    </>
   )
 }

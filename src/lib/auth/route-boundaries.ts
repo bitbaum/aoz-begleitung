@@ -62,6 +62,7 @@ export const STAFF_ROUTES = [
   '/tandems',
   '/freiwillig',
   '/api/messages',
+  '/api/freiwillig',
   '/api/export',
   '/api/import',
 ]
@@ -93,6 +94,7 @@ export const RESIDENT_ROUTES = [
   '/api/portal/apartment',
   '/api/portal/residents',
   '/api/portal/messages',
+  '/api/portal/tandem',
 ]
 
 // Routes that remain public.

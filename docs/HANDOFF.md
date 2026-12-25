@@ -157,7 +157,8 @@ chain is `0016` → `0017` → `0018` → `0019` and each snapshot carries
      `https://aoz.orangecat.ch/api/health` returns `ok`.
    - The migrations apply during deploy.
 4. **After deploy, on the server:**
-   - Re-run `pnpm db:seed:simulation --yes`. It is idempotent and adds chores
+   - Re-run the demo data: `gh workflow run demo-data.yml` (it is
+     `pnpm db:seed:simulation --yes` on the server). It is idempotent and adds chores
      rhythms and the new data to the simulated world.
    - Do NOT call the cron route to test it: it sends real e-mails.
 5. **Walk it through in a real browser at 390px and 1280px**, as staff and as

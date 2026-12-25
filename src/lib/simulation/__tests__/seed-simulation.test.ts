@@ -19,7 +19,11 @@ import {
   SIMULATION_RESET_HOOKS,
   SIMULATION_STREAM_RESETS,
 } from '../../../../scripts/db/simulation'
-import { planCommunity, plannedVolunteerKeys } from '../../../../scripts/db/simulation/community'
+import {
+  planCommunity,
+  planPairMessages,
+  plannedVolunteerKeys,
+} from '../../../../scripts/db/simulation/community'
 import { inspectionIds } from '../../../../scripts/db/simulation/housing-ops'
 import { buildSimulatedInspections } from '@/lib/housing-ops/simulation'
 import { SIMULATED_EMAIL_DOMAIN } from '@/lib/tandem/simulation'
@@ -248,6 +252,21 @@ describe('the community module', () => {
       expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
       for (const row of rows) expect(row.id).toMatch(/^sim-tandem/)
     }
+  })
+
+  it('gives the demo pair a conversation: both write, only the last word is unread', () => {
+    const pair = { tandemId: 't', residentId: 'r', volunteerUserId: 'u' }
+    const messages = planPairMessages(pair, now)
+    expect(new Set(messages.map((m) => m.authorResidentId ?? m.authorUserId))).toEqual(
+      new Set(['r', 'u']),
+    )
+    expect(messages.map((m) => m.createdAt.getTime())).toEqual(
+      messages.map((m) => m.createdAt.getTime()).toSorted((a, b) => a - b),
+    )
+    expect(messages.filter((m) => !m.readAt)).toEqual([messages.at(-1)])
+    const ids = messages.map((m) => m.id)
+    for (const m of messages) if (m.replyToId) expect(ids).toContain(m.replyToId)
+    expect(planPairMessages(null, now)).toEqual([])
   })
 
   it('marks every volunteer simulated, on the reserved domain, with unique emails', () => {

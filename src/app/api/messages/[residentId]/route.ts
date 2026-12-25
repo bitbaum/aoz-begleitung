@@ -9,9 +9,9 @@ import {
   appendMessage,
   findMessageResident,
   getOrCreateThread,
-  loadThreadMessages,
-  markThreadRead,
+  openAsTeam,
 } from '@/lib/messaging/queries'
+import { messageForMember } from '@/lib/messaging/conversation'
 import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
 
 /**
@@ -25,6 +25,7 @@ import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
 
 const replySchema = z.object({
   body: z.string().trim().min(1).max(MESSAGE_BODY_MAX_LENGTH),
+  replyToId: z.string().max(64).nullish(),
 })
 
 export async function GET(
@@ -53,17 +54,16 @@ export async function GET(
   }
 
   try {
-    if (!(await findMessageResident(params.residentId, staff))) {
+    const resident = await findMessageResident(params.residentId, staff)
+    if (!resident) {
       return NextResponse.json(
         { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND },
         { status: 404 },
       )
     }
-    const thread = await getOrCreateThread(params.residentId)
-    await markThreadRead(thread.id, { kind: 'staff', userId: staff.id })
-    const messages = await loadThreadMessages(thread.id)
+    const { conversation } = await openAsTeam(resident, staff)
 
-    return NextResponse.json({ success: true, data: { messages } })
+    return NextResponse.json({ success: true, data: { conversation } })
   } catch (error) {
     logger.errorWithCause('Failed to load staff message thread', error)
     return NextResponse.json(
@@ -96,6 +96,7 @@ export async function POST(
   }
 
   let body: string
+  let replyToId: string | null
   try {
     const parsed = replySchema.safeParse(await request.json())
     if (!parsed.success || !isSendableBody(parsed.data.body)) {
@@ -105,6 +106,7 @@ export async function POST(
       )
     }
     body = parsed.data.body
+    replyToId = parsed.data.replyToId ?? null
   } catch {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.INVALID_INPUT },
@@ -124,6 +126,7 @@ export async function POST(
       threadId: thread.id,
       party: { kind: 'staff', userId: staff.id },
       body,
+      replyToId,
     })
 
     // Audited: a staff message to a resident is an official contact, and
@@ -135,7 +138,7 @@ export async function POST(
       changes: { residentId: params.residentId, by: staff.name },
     })
 
-    return NextResponse.json({ success: true, data: { message } })
+    return NextResponse.json({ success: true, data: { message: messageForMember(message) } })
   } catch (error) {
     logger.errorWithCause('Failed to send staff message', error)
     return NextResponse.json(

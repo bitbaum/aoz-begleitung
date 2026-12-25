@@ -54,7 +54,8 @@ import {
 } from '@/lib/tandem/lifecycle'
 import { explainPairing } from '@/lib/tandem/pairing'
 import { planView, type TandemSide } from '@/lib/tandem/plan'
-import { isSendableBody, type MessageRow } from '@/lib/messaging/thread'
+import { messageForMember, type ConversationMessage } from '@/lib/messaging/conversation'
+import { isSendableBody } from '@/lib/messaging/thread'
 import { notifyTandemEvent } from '@/lib/notifications/tandem-events'
 import { notifyTandemMessage } from '@/lib/notifications/tandem-messages'
 import {
@@ -693,7 +694,8 @@ export async function sendTandemMessage(
   side: 'CLIENT' | 'VOLUNTEER',
   tandemId: string,
   body: string,
-): Promise<{ ok: true; message: MessageRow } | { ok: false; error: string }> {
+  replyToId: string | null = null,
+): Promise<{ ok: true; message: ConversationMessage } | { ok: false; error: string }> {
   const party = await currentParty(side)
   if (!party) return { ok: false, error: 'SIGNED_OUT' }
   const viewer = await threadViewerOf(party)
@@ -704,14 +706,19 @@ export async function sendTandemMessage(
   const thread = await openThread(String(tandemId), viewer)
   if (!thread || thread.access !== 'write') return { ok: false, error: 'NOT_YOURS' }
 
-  const message = await appendTandemMessage(thread.subject.id, author, body)
+  const message = await appendTandemMessage(
+    thread.subject.id,
+    author,
+    body,
+    typeof replyToId === 'string' ? replyToId : null,
+  )
   // The mail is a courtesy: a failure to send must not fail the message.
   notifyTandemMessage(thread.subject, side).catch((error) =>
     logger.errorWithCause('Tandem message mail failed', error, { tandemId: thread.subject.id }),
   )
   revalidatePath('/portal/tandem')
   revalidatePath('/freiwillig')
-  return { ok: true, message }
+  return { ok: true, message: messageForMember(message) }
 }
 
 // ── The client's request ─────────────────────────────────────────────────────
