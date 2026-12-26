@@ -100,7 +100,11 @@ export function DemoGuide({ role }: { role: string }) {
   const isHere = (step?: GuideStep) => step?.as === role && step.path === pathname
   // Somebody who opens the next page without our button is simply one step on.
   const index =
-    run && guide && !isHere(guide.steps[run.step]) && isHere(guide.steps[run.step + 1])
+    run &&
+    guide &&
+    run.step >= 0 &&
+    !isHere(guide.steps[run.step]) &&
+    isHere(guide.steps[run.step + 1])
       ? run.step + 1
       : (run?.step ?? -1)
   const step = guide?.steps[index]
