@@ -204,7 +204,7 @@ function ChatRoom({ conversation, url, send, backHref, empty, readOnly, notice }
   )
 
   return (
-    <div className="chat-room">
+    <div data-guide="chat" className="chat-room">
       <Messenger
         viewer={{ id: conversation.viewerId }}
         transport={transport}

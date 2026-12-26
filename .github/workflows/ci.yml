@@ -197,6 +197,7 @@ jobs:
           NEXT_PUBLIC_APP_URL: 'http://localhost:3101'
 
       # Day one on an empty database: first administrator, job coach, client.
+      # Then the demo's walkthroughs, every role to the end.
       - name: Rehearse a new installation
         run: |
           PGPASSWORD=aoz_test psql -h localhost -U aoz_test -d aoz_housing_test -c 'CREATE DATABASE aoz_launch'

@@ -15,7 +15,7 @@
     "verify": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:launch": "playwright test -c playwright.launch.config.ts",
+    "test:launch": "playwright test -c playwright.launch.config.ts start && DEMO_ACCESS_CODE=test-demo playwright test -c playwright.launch.config.ts walkthrough",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:migrate": "drizzle-kit migrate",

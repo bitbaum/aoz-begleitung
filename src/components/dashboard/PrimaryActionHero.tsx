@@ -379,7 +379,7 @@ export function HeroAction({ action }: { action: PrimaryActionType }) {
 
   return (
     // The one filled block on the page: it names the single thing to do now.
-    <section className="rounded-lg bg-action-soft p-5 sm:p-7">
+    <section data-guide="next" className="rounded-lg bg-action-soft p-5 sm:p-7">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ui-surface text-action">

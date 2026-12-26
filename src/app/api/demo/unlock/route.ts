@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server'
 import { joinRoute } from '@/lib/auth/route-boundaries'
 import { getAppUrl } from '@/lib/config/app-url'
 import { accessCodeMatches, demoEnabled } from '@/lib/simulation/demo-ticket'
+import { personaByKey } from '@/lib/simulation/personas'
 import { unlockCookie } from '@/lib/simulation/demo-access'
 import { allowDemoUnlock } from '@/lib/simulation/demo-limit'
 
@@ -21,10 +22,11 @@ export async function POST(request: Request) {
   if (!allowDemoUnlock(request)) return to('/demo?error=rate')
   const form = await request.formData().catch(() => null)
   const next = joinRoute(form?.get('next'))
+  const role = personaByKey(String(form?.get('rolle') ?? ''))?.key
   if (!accessCodeMatches(form?.get('code'))) {
-    return to(`/demo?error=code${next ? `&next=${next}` : ''}`)
+    return to(`/demo?error=code${next ? `&next=${next}` : ''}${role ? `&rolle=${role}` : ''}`)
   }
-  const response = to(next ?? '/demo')
+  const response = to(next ?? (role ? `/demo?rolle=${role}` : '/demo'))
   response.cookies.set(unlockCookie())
   return response
 }

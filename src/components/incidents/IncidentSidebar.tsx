@@ -4,7 +4,7 @@ import { resolveIncident, updateMediationTime } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
-import { INCIDENT_SIDEBAR_LABELS } from '@/lib/constants'
+import { INCIDENT_SIDEBAR_LABELS, INVOLVEMENT_ROLE_LABELS } from '@/lib/constants'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -96,7 +96,9 @@ export function IncidentSidebar({ incident }: Props) {
                   className="flex items-center gap-3 p-2 bg-ui-subtle rounded hover:bg-ui-subtle"
                 >
                   <span className="font-medium text-ui-text">{residentName(inv.resident)}</span>
-                  <span className="text-xs text-ui-muted">({inv.role})</span>
+                  <span className="text-xs text-ui-muted">
+                    ({INVOLVEMENT_ROLE_LABELS[inv.role] ?? inv.role})
+                  </span>
                 </Link>
               ))}
             </div>

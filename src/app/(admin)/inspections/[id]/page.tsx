@@ -151,7 +151,7 @@ export default async function InspectionPage({ params }: Props) {
       )}
 
       {detail.status === 'DONE' && (
-        <section aria-labelledby="results" className="card space-y-4 p-4">
+        <section data-guide="results" aria-labelledby="results" className="card space-y-4 p-4">
           <h2 id="results" className="text-lg font-semibold text-ui-text">
             {L.resultsTitle}
           </h2>

@@ -76,7 +76,9 @@ export default async function ReportPage() {
           <p className="text-sm text-ui-muted font-medium">{contactFallbackSentence(t)}</p>
         </div>
       ) : (
-        <ReportForm roommates={roommates} />
+        <div data-guide="report">
+          <ReportForm roommates={roommates} />
+        </div>
       )}
 
       <div className="mt-8">

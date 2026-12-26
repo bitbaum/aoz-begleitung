@@ -105,11 +105,13 @@ export default async function ApprovalsPage() {
 
       {items.length === 0 ? (
         <div className="card">
-          <p className="text-ui-text">{L.queueEmpty}</p>
+          <p data-guide="approvals" className="text-ui-text">
+            {L.queueEmpty}
+          </p>
           <p className="mt-1 text-sm text-ui-muted">{L.queueEmptyHint}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul data-guide="approvals" className="space-y-3">
           {items.map((item) => (
             <li key={`${item.kind}-${item.id}`} className="card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

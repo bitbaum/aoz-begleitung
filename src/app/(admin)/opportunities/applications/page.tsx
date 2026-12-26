@@ -229,7 +229,11 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       {groups.length === 0 ? (
         <EmptyState title={listing ? L.reviewEmptyFiltered : L.reviewEmpty} />
       ) : (
-        groups.map((group) => <ReviewSection key={group.id} group={group} canWrite={canWrite} />)
+        <div data-guide="applications" className="space-y-6 sm:space-y-8">
+          {groups.map((group) => (
+            <ReviewSection key={group.id} group={group} canWrite={canWrite} />
+          ))}
+        </div>
       )}
 
       {/* Applications clients made elsewhere and logged themselves («Ich habe

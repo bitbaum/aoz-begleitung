@@ -263,11 +263,13 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
               no parties to mediate between — maintenance closes with a plain
               resolution note in the sidebar instead. */}
           {incident.category !== 'MAINTENANCE' && (
-            <ResolutionLadder
-              incidentId={incident.id}
-              currentStage={incident.resolutionStage}
-              recommendation={nextStep}
-            />
+            <div data-guide="ladder">
+              <ResolutionLadder
+                incidentId={incident.id}
+                currentStage={incident.resolutionStage}
+                recommendation={nextStep}
+              />
+            </div>
           )}
 
           {incident.category !== 'MAINTENANCE' && (

@@ -267,7 +267,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
         </section>
       ) : null}
 
-      <section className="mb-8">
+      <section data-guide="board" className="mb-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-ui-text">{t('opportunities.open')}</h2>
           <Link

@@ -493,7 +493,11 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column: Profile details */}
         <div className="min-w-0 space-y-4 lg:col-span-2">
-          {staff && <ResidentGoals residentId={resident.id} viewer={staff} />}
+          {staff && (
+            <div data-guide="goals">
+              <ResidentGoals residentId={resident.id} viewer={staff} />
+            </div>
+          )}
           {/* The dossier in sections — the person first, then the places they
               could go, their roof, living together, their papers. It was one
               column of ten cards in the order they were added.
