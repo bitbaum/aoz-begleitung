@@ -97,6 +97,7 @@ describe('a restricted viewer sees only their places', () => {
   })
 
   it('gives a demo persona the invented world, and nothing else', () => {
+    const dialect = new PgDialect()
     const got = residentScopeFilter({ ...twoHouses, isSimulated: true })
     expect(dialect.sqlToQuery(got as NonNullable<typeof got>)).toEqual(
       dialect.sqlToQuery(eq(resident.isSimulated, true)),

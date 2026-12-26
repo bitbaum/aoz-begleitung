@@ -142,8 +142,8 @@ describe('the registry', () => {
 
   it('has a reset hook for every stream and the platform tables', () => {
     expect(SIMULATION_RESET_HOOKS.map((h) => h.name)).toEqual([
-      'career',
       'board',
+      'career',
       'housing-ops',
       'community',
       'platform',
