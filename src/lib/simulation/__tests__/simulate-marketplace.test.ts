@@ -24,8 +24,9 @@ import {
 const now = new Date('2026-12-08T10:00:00Z')
 const units: SimulatedUnitRef[] = Array.from({ length: 6 }, (_, u) => ({
   id: `sim-unit-${u}`,
-  code: `SIM-ZH-A0${u}`,
-  buildingCode: u < 3 ? 'SIM-A' : 'SIM-B',
+  key: `SIM-ZH-A0${u}`,
+  code: `Birkenweg Whg. ${u}`,
+  buildingKey: u < 3 ? 'SIM-A' : 'SIM-B',
   residentIds: [`sim-res-${u}-0`, `sim-res-${u}-1`],
   placementIds: [],
 }))

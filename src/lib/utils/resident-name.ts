@@ -24,7 +24,7 @@ export interface NamedResident {
 }
 
 /**
- * The columns the helpers below need, as a Prisma `select` fragment.
+ * The columns the helpers below need, as a column selection.
  *
  * Spread this into every query whose rows reach the UI. Selecting only `code`
  * type-checks and renders — as a bare login code, silently — which is exactly

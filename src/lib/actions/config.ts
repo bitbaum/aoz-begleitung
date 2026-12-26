@@ -36,7 +36,7 @@ export async function saveSystemConfig(formData: FormData): Promise<void> {
   const pilotStartRaw = formData.get('pilotStartDate')
   const pilotStartDate = pilotStartRaw ? new Date(pilotStartRaw as string) : null
 
-  // Prisma's upsert had identical create and update payloads, so the insert
+  // Create and update write the same values, so the insert
   // values double as the conflict-update set.
   const values = {
     pilotBaselineIncidentsPerMonth: parseFloat(formData.get('pilotBaselineIncidentsPerMonth')),

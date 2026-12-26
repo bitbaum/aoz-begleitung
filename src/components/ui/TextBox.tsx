@@ -14,7 +14,7 @@ import { DictationField } from '@bitbaum/chatkit/react'
  * Voice is OFF here, for every field, on purpose. Speech is sent to a
  * transcription vendor, and everything typed in this app is personal data
  * about refugees (social-work notes, complaints, incidents, care
- * appointments). docs/AOZ-OFFERTE.md §5a/§5b: AI help is off by default in the
+ * appointments). AI help is off by default in the
  * pilot and only an AOZ-approved model (Swiss hosting or a vendor under an
  * AVV, no storage, no training) may receive real data; no speech vendor is
  * approved or listed in /ki-datenschutz. When AOZ approves one, give this

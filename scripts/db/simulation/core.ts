@@ -143,12 +143,38 @@ function personaKeyOf(code: string, personas: readonly DemoPersona[]): string {
 
 /** Some households have named their home, most have not — as in real life. */
 const HOME_NAMES = ['Sonnenblick', 'Zum Kirschbaum', 'Casa Harmonie', 'Morgenrot', 'Die Bunte']
-function homeName(unitCode: string): string | null {
-  const index = Number(unitCode.slice(-2)) - 1
+function homeName(unitKey: string): string | null {
+  const index = Number(unitKey.slice(-2)) - 1
   return index % 3 === 0
-    ? (HOME_NAMES[(unitCode.charCodeAt(unitCode.length - 3) + index) % 5] ?? null)
+    ? (HOME_NAMES[(unitKey.charCodeAt(unitKey.length - 3) + index) % 5] ?? null)
     : null
 }
+
+/**
+ * The rest of the invented team. Nobody signs in as them: they hold the cases
+ * the personas do not, because one reference person cannot look after 120.
+ */
+export const SIMULATED_COLLEAGUES: readonly DemoPersona[] = (
+  [
+    ['Andrea Vogt', 'BETREUUNG'],
+    ['Reto Zimmermann', 'BETREUUNG'],
+    ['Milena Kovac', 'BETREUUNG'],
+    ['Thomas Egli', 'SOZIALARBEIT'],
+    ['Jasmin Roth', 'SOZIALARBEIT'],
+    ['Fabian Lang', 'SOZIALARBEIT'],
+  ] as const
+).map(([name, role], index) => ({
+  key: `kollegium-${index + 1}`,
+  side: 'staff',
+  label: '',
+  description: '',
+  name,
+  role,
+  scope: 'OWN_DOMAIN',
+}))
+
+/** The newest arrivals nobody looks after yet, so assigning can be shown. */
+const WITHOUT_TEAM = 2
 
 export interface Foundation {
   staffByPersona: Map<string, string>
@@ -169,7 +195,7 @@ export async function writeFoundation(
       code: unit.code,
       address: unit.address,
       buildingCode: unit.buildingCode,
-      nickname: homeName(unit.code),
+      nickname: homeName(unit.key),
       totalBeds: unit.beds,
       totalRooms: unit.rooms,
       sharedRooms: unit.spots.filter((spot) => spot.type === 'BED').length / 2,
@@ -272,7 +298,7 @@ export async function writeFoundation(
   // every simulated flat — kept inside the simulated world wherever the site
   // filter applies.
   const staffByPersona = new Map<string, string>()
-  for (const persona of personas) {
+  for (const persona of [...personas, ...SIMULATED_COLLEAGUES]) {
     const id = simId('staff', persona.key)
     const values = {
       id,
@@ -286,11 +312,11 @@ export async function writeFoundation(
       isSimulated: true,
     }
     await db.insert(user).values(values).onConflictDoUpdate({ target: user.id, set: values })
-    staffByPersona.set(persona.key, id)
+    if (personas.includes(persona)) staffByPersona.set(persona.key, id)
     for (const unit of plan.units) {
       await db
         .insert(staffUnit)
-        .values({ id: simId('su', persona.key, unit.code), staffId: id, housingUnitId: unit.id })
+        .values({ id: simId('su', persona.key, unit.key), staffId: id, housingUnitId: unit.id })
         .onConflictDoNothing()
     }
   }
@@ -309,6 +335,35 @@ export async function writeFoundation(
       await db
         .insert(careAssignment)
         .values({ id: simId('care', domain, residentId), residentId, staffId, role: domain })
+        .onConflictDoNothing()
+    }
+  }
+
+  // Whoever is on no persona's list belongs to a colleague, except the newest.
+  const assigned = new Set(
+    (
+      await db
+        .select({ residentId: careAssignment.residentId })
+        .from(careAssignment)
+        .where(inArray(careAssignment.residentId, people))
+    ).map((row) => row.residentId),
+  )
+  const newest = people.filter((id) => !assigned.has(id)).slice(-WITHOUT_TEAM)
+  for (const domain of ['HOUSING', 'SOCIAL'] as const) {
+    const colleagues = SIMULATED_COLLEAGUES.filter(
+      ({ role }) => STAFF_ROLE_CARE_DOMAIN[role as StaffRole] === domain,
+    )
+    for (const [index, residentId] of people.entries()) {
+      if (newest.includes(residentId)) continue
+      const colleague = colleagues[index % colleagues.length]
+      await db
+        .insert(careAssignment)
+        .values({
+          id: simId('care', domain, residentId),
+          residentId,
+          staffId: simId('staff', colleague.key),
+          role: domain,
+        })
         .onConflictDoNothing()
     }
   }
@@ -454,7 +509,7 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
   // Chores and the last few completions in every lived-in flat.
   for (const unit of ctx.units.filter((u) => u.residentIds.length > 0)) {
     for (const [index, chore] of CHORES.entries()) {
-      const taskId = simId('task', unit.code, index + 1)
+      const taskId = simId('task', unit.key, index + 1)
       await db
         .insert(householdTask)
         .values({
@@ -474,7 +529,7 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
         await db
           .insert(taskCompletion)
           .values({
-            id: simId('done', unit.code, index + 1, week),
+            id: simId('done', unit.key, index + 1, week),
             taskId,
             completedById: unit.residentIds[(week + index) % unit.residentIds.length],
             completedAt: daysFrom(now, -7 * week + rng.int(0, 2)),
@@ -488,16 +543,16 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
   // House events: one past and one upcoming per building.
   const byBuilding = new Map<string, SimulationContext['units'][number]>()
   for (const unit of ctx.units)
-    if (!byBuilding.has(unit.buildingCode)) byBuilding.set(unit.buildingCode, unit)
-  for (const [buildingCode, unit] of byBuilding) {
+    if (!byBuilding.has(unit.buildingKey)) byBuilding.set(unit.buildingKey, unit)
+  for (const [buildingKey, unit] of byBuilding) {
     for (const [index, offset] of [-10, rng.int(3, 20)].entries()) {
-      const template = EVENTS[(index + buildingCode.length) % EVENTS.length]
+      const template = EVENTS[(index + buildingKey.length) % EVENTS.length]
       const startsAt = daysFrom(now, offset)
       startsAt.setUTCHours(17, 0, 0, 0)
       await db
         .insert(houseEvent)
         .values({
-          id: simId('evt', buildingCode, index + 1),
+          id: simId('evt', buildingKey, index + 1),
           housingUnitId: unit.id,
           title: template.title,
           description: template.description,

@@ -26,7 +26,6 @@
  * - **Nothing invented.** Empty sections are omitted from the CV; the AI
  *   helper proposes, the client confirms, nothing is saved without a tap.
  *
- * @see docs/PRODUCT-STRATEGY.md §3.1, §3.13, B6, B8
  */
 
 import { z } from 'zod'

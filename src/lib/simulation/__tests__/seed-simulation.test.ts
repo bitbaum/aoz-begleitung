@@ -63,8 +63,11 @@ describe('the world plan', () => {
     expect(new Set(plan.units.map((u) => u.code)).size).toBe(30)
   })
 
-  it('uses only simulated codes, never a shape a real flat or client has', () => {
-    for (const unit of plan.units) expect(unit.code).toMatch(/^SIM-ZH-[A-E]\d{2}$/)
+  it('keeps its ids recognisable as invented, and names flats the way people do', () => {
+    for (const unit of plan.units) {
+      expect(unit.id).toMatch(/^sim-unit-SIM-ZH-[A-E]\d{2}$/)
+      expect(unit.code).toMatch(/^\p{Lu}\p{Ll}+ Whg\. \d$/u)
+    }
     for (const person of plan.residents) expect(person.code).toMatch(/^KL-SIM/)
   })
 

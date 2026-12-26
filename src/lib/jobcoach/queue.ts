@@ -77,7 +77,7 @@ import {
  * alone — the row is still work — but coaching time goes where it is asked for.
  * Each row carries the level, so the desk can say it.
  *
- * Pure. No Prisma, no dates read from the clock — `now` is passed in, so the
+ * Pure. No database, no dates read from the clock — `now` is passed in, so the
  * same input always produces the same queue.
  */
 

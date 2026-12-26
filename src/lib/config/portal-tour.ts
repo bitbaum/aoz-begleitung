@@ -1,5 +1,5 @@
 /**
- * The first-run tour on the portal home (PRODUCT-STRATEGY §3.14, B14).
+ * The first-run tour on the portal home.
  *
  * Icons and short sentences, 4–6 steps, in the reader's language through the
  * `tour.*` dictionary keys. Each step points at a real place, so the tour is

@@ -205,7 +205,7 @@ export async function archiveRule(ruleId: string): Promise<ActionResult> {
       .set({ status: 'ARCHIVED', effectiveUntil: new Date() })
       .where(eq(houseRule.id, ruleId))
       .returning({ id: houseRule.id })
-    // Prisma threw on a missing rule; keep that outcome for a bad id.
+    // A missing rule is an error, not a silent success.
     if (!archived) return { success: false, error: ERROR_MESSAGES.ARCHIVE_ERROR }
 
     await logAudit({ action: 'ARCHIVE', entity: 'HOUSE_RULE', entityId: ruleId, userId: user.id })
@@ -400,7 +400,7 @@ export async function advanceResolutionStage(input: AdvanceStageInput): Promise<
       })
       .where(incidentInWorld(user, parsed.data.incidentId))
       .returning({ id: incident.id, reportedById: incident.reportedById })
-    // Prisma threw on a missing incident; keep that outcome for a bad id.
+    // A missing incident is an error, not a silent success.
     if (!moved) return { success: false, error: ERROR_MESSAGES.RESOLUTION_STAGE_ERROR }
 
     if (parsed.data.stage === 'CLOSED') {
@@ -540,7 +540,7 @@ export async function reviewAgreement(input: ReviewAgreementInput): Promise<Acti
         ),
       )
       .returning({ id: conflictAgreement.id, incidentId: conflictAgreement.incidentId })
-    // Prisma threw on a missing agreement; keep that outcome for a bad id.
+    // A missing agreement is an error, not a silent success.
     if (!agreement) return { success: false, error: ERROR_MESSAGES.AGREEMENT_SAVE_ERROR }
 
     await logAudit({

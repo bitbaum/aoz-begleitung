@@ -3,7 +3,7 @@
  *
  * The category and RSVP labels were rebuilt inline on the portal page and
  * again on the staff page, both times as a hand-written object literal keyed by
- * the Prisma enum. Two copies means a category added to the schema renders as
+ * the database enum. Two copies means a category added to the schema renders as
  * `undefined` on whichever page nobody remembered — silently, since indexing a
  * plain object with a missing key is not a type error once the map is inferred
  * rather than declared.

@@ -316,7 +316,7 @@ export async function updateOpportunity(
       .set({ ...listingColumns(data), updatedByUserId: user.id })
       .where(and(eq(opportunityTable.id, id), opportunityWorldFilter(user)))
       .returning({ id: opportunityTable.id })
-    // Prisma's update threw when the id matched no row; keep that error path.
+    // No such row is an error, not a silent success.
     if (!updated) throw new Error('Einsatzplatz nicht gefunden')
 
     await logAudit({
@@ -374,7 +374,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
       .set({ status, updatedByUserId: user.id })
       .where(and(eq(opportunityTable.id, opportunityId), opportunityWorldFilter(user)))
       .returning({ id: opportunityTable.id })
-    // Prisma's update threw when the id matched no row; keep that error path.
+    // No such row is an error, not a silent success.
     if (!updated) throw new Error('Einsatzplatz nicht gefunden')
 
     await logAudit({

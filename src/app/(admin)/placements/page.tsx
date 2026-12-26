@@ -118,7 +118,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
   const totalPlacements = statusGroups.reduce((sum, g) => sum + g.count, 0)
   const activeCount = statusCounts.ACTIVE ?? 0
 
-  // avg() comes back as string | null from node-postgres (Prisma returned number | null)
+  // avg() comes back as string | null from node-postgres
   const avgSatisfactionRaw = avgSatisfactionAgg[0]?.avg ?? null
 
   const stats = {

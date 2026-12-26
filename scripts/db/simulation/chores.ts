@@ -78,7 +78,7 @@ export async function simulateChores(ctx: SimulationContext): Promise<{
   let swaps = 0
   const swapUnit = plan.swapUnit
   if (swapUnit) {
-    const kitchen = coreTaskId(swapUnit.code, 1)
+    const kitchen = coreTaskId(swapUnit.key, 1)
     const [round] = await db
       .select()
       .from(choreOccurrence)
@@ -90,7 +90,7 @@ export async function simulateChores(ctx: SimulationContext): Promise<{
       const [inserted] = await db
         .insert(taskRequest)
         .values({
-          id: simChoreId('swap', swapUnit.code),
+          id: simChoreId('swap', swapUnit.key),
           taskId: kitchen,
           requestedById: holder,
           requestedResidentId: taker,
@@ -108,7 +108,7 @@ export async function simulateChores(ctx: SimulationContext): Promise<{
         await db
           .insert(choreChange)
           .values({
-            id: simChoreId('change', 'swap', swapUnit.code),
+            id: simChoreId('change', 'swap', swapUnit.key),
             taskId: kitchen,
             housingUnitId: swapUnit.id,
             kind: 'SWAPPED',

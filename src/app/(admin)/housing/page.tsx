@@ -113,7 +113,7 @@ export default async function HousingListPage({ searchParams }: Props) {
     { name: 'buildingCode', get: (u) => u.buildingCode },
   ])
 
-  // Prisma's `_count` selects have no query-API equivalent — the filtered
+  // The query API has no filtered counts — the filtered
   // relations are fetched as id-only rows and counted here instead.
   const units = unitRows.map(({ placements, incidents, ...rest }) => ({
     ...rest,

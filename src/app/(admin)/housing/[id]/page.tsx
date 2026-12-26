@@ -188,7 +188,7 @@ export default async function HousingDetailPage({ params }: Props) {
   const hasAvailableSpace = unit.placements.length < unit.totalBeds
 
   if (hasAvailableSpace) {
-    // Get unplaced residents (no active placement — Prisma's `none` relation
+    // Get unplaced residents (no active placement — a `none` relation
     // filter, expressed as a NOT IN subquery)
     const unplacedResidents = await db.query.resident.findMany({
       where: and(

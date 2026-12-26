@@ -139,7 +139,7 @@ export function natureOfKind(kind: MarketplacePostKind): MarketplaceNature {
 }
 
 /**
- * Status labels, keyed by the Prisma enum.
+ * Status labels, keyed by the database enum.
  *
  * A map rather than a chain of ternaries at the call site: the ternary version
  * silently renders the last branch for a status added later, and it needed an

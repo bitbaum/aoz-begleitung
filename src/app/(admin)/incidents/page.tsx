@@ -108,7 +108,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
         subject: {
           columns: RESIDENT_NAME_SELECT,
         },
-        // Prisma's `_count.followUps`: fetched id-only and counted below.
+        // Follow-ups: fetched id-only and counted below.
         followUps: {
           columns: { id: true },
         },

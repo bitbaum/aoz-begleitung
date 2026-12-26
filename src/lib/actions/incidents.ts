@@ -109,7 +109,7 @@ export async function resolveIncident(formData: FormData): Promise<void> {
       })
       .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id, reportedById: incident.reportedById })
-    // Prisma threw when the incident was missing — keep that error path
+    // A missing incident is an error, not a silent success
     if (!updated) throw new Error(ERROR_MESSAGES.INCIDENT_RESOLVE_ERROR)
     after(() => tellClient(updated.reportedById, 'REPORT', incidentId))
 
@@ -139,7 +139,7 @@ export async function updateMediationTime(formData: FormData): Promise<void> {
       .set({ mediationMinutes })
       .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id })
-    // Prisma threw when the incident was missing — keep that error path
+    // A missing incident is an error, not a silent success
     if (!updated) throw new Error(ERROR_MESSAGES.INCIDENT_UPDATE_MEDIATION_ERROR)
 
     await logAudit({
@@ -365,7 +365,7 @@ export async function getIncidentsNeedingFollowUp(_viewer?: WorldViewer | null) 
     orderBy: [asc(incident.followUpPriority)],
   })
 
-  // Rebuild Prisma's `_count: { followUps }` shape — the query API has no
+  // Add `_count: { followUps }` — the query API has no
   // count-include, so we fetched the follow-up ids and count them in memory.
   const withFollowUpCount = ({
     followUps,
@@ -394,7 +394,7 @@ export async function clearFollowUpReminder(formData: FormData): Promise<void> {
       })
       .where(and(eq(incident.id, incidentId), unitIdInWorld(user, incident.housingUnitId)))
       .returning({ id: incident.id })
-    // Prisma threw when the incident was missing — keep that error path
+    // A missing incident is an error, not a silent success
     if (!updated) throw new Error(ERROR_MESSAGES.REMINDER_DELETE_ERROR)
 
     await logAudit({

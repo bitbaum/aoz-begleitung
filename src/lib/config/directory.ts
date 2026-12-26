@@ -1,5 +1,5 @@
 /**
- * The directory's kinds — DOMAIN CONFIGURATION, not schema (PRODUCT-STRATEGY §3.16).
+ * The directory's kinds — DOMAIN CONFIGURATION, not schema.
  *
  * `DirectoryEntry.kind` is plain text validated against this list, so another
  * deployment swaps it without a migration: a student residence lists the

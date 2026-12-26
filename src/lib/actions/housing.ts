@@ -72,7 +72,7 @@ export async function updateHousingUnit(formData: FormData): Promise<void> {
       .set(updateData)
       .where(and(eq(housingUnit.id, id), unitWorldFilter(user)))
       .returning({ id: housingUnit.id })
-    // Prisma threw when the unit was missing — keep that error path
+    // A missing unit is an error, not a silent success
     if (!updated) throw new Error(ERROR_MESSAGES.UNIT_UPDATE_ERROR)
 
     await logAudit({

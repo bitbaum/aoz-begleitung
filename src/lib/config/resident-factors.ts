@@ -5,8 +5,8 @@
  *
  * To add a new factor:
  * 1. Add to RESIDENT_FACTORS below
- * 2. Add corresponding field to Prisma schema (if not using JSON storage)
- * 3. Run prisma migrate
+ * 2. Add the column to src/lib/db/schema.ts (if not using JSON storage)
+ * 3. Run pnpm db:generate
  *
  * Everything else (forms, labels, compatibility) auto-generates from this config.
  */

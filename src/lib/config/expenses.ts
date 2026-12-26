@@ -1,7 +1,7 @@
 /**
  * Shared-expenses configuration — SSOT
  *
- * Categories are config, not a Prisma enum, so adding one is a config change
+ * Categories are config, not a database enum, so adding one is a config change
  * (this file only), never a migration. The DB stores the id string and the
  * Zod schema in lib/validation/expenses.ts is derived from this list.
  */

@@ -116,7 +116,7 @@ export async function updateMaintenanceStatus(formData: FormData): Promise<void>
         housingUnitId: maintenanceRequest.housingUnitId,
         reportedById: maintenanceRequest.reportedById,
       })
-    // Prisma threw when the request was missing — keep that error path
+    // A missing request is an error, not a silent success
     if (!request) throw new Error(ERROR_MESSAGES.MAINTENANCE_STATUS_UPDATE_ERROR)
 
     await logAudit({
@@ -161,7 +161,7 @@ export async function assignMaintenanceRequest(formData: FormData): Promise<void
         ),
       )
       .returning({ housingUnitId: maintenanceRequest.housingUnitId })
-    // Prisma threw when the request was missing — keep that error path
+    // A missing request is an error, not a silent success
     if (!request) throw new Error(ERROR_MESSAGES.MAINTENANCE_ASSIGN_ERROR)
 
     await logAudit({

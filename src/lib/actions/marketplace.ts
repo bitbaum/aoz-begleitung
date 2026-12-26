@@ -652,7 +652,7 @@ export async function hideMarketplacePost(formData: FormData): Promise<Marketpla
     .set({ hiddenByStaff: true, hiddenReason: reason })
     .where(eq(marketplacePost.id, id))
     .returning({ id: marketplacePost.id })
-  // Prisma's update threw when the id matched no row; keep that error path.
+  // No such row is an error, not a silent success.
   if (hidden.length === 0) throw new Error(ERROR_MESSAGES.SAVE_ERROR)
 
   await resolveReports(id, user.id)
@@ -673,7 +673,7 @@ export async function unhideMarketplacePost(formData: FormData): Promise<Marketp
     .set({ hiddenByStaff: false, hiddenReason: null })
     .where(eq(marketplacePost.id, id))
     .returning({ id: marketplacePost.id })
-  // Prisma's update threw when the id matched no row; keep that error path.
+  // No such row is an error, not a silent success.
   if (unhidden.length === 0) throw new Error(ERROR_MESSAGES.SAVE_ERROR)
 
   revalidateMarketplace()

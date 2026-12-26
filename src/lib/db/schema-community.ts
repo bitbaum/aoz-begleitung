@@ -1,5 +1,5 @@
 /**
- * S4 — the people and places around a client (PRODUCT-STRATEGY §3.14–3.17).
+ * The people and places around a client.
  *
  * Re-exported from `schema.ts` by one line at its end, so `@/lib/db` and
  * drizzle-kit see these tables like every other.
