@@ -60,6 +60,8 @@ export interface ClientBoardProps {
 
 /** What the viewer's own domain wants to know, in one line. */
 function domainLine(client: ClientBoardItem, domain: CareRoleId | undefined): string | null {
+  // What they said they want is the better answer to "nothing known yet".
+  const nothing = client.goals.length > 0 ? null : CLIENT_BOARD_LABELS.nothingYet
   const attr = (key: string) => client.careAttributes.find((a) => a.key === key)?.value
   const L = CLIENT_BOARD_LABELS
   if (domain === 'JOB') {
@@ -70,14 +72,14 @@ function domainLine(client: ClientBoardItem, domain: CareRoleId | undefined): st
       attr('job_goal'),
       german && german !== 'none' && `Deutsch: ${german}`,
     ].filter(Boolean)
-    return parts.length ? parts.join(' · ') : L.nothingYet
+    return parts.length ? parts.join(' · ') : nothing
   }
   if (domain === 'VOLUNTEERING') {
     const status = attr('engagement_status')
     const parts = [status && (L.engagementStatus[status] ?? status), attr('interest_area')].filter(
       Boolean,
     )
-    return parts.length ? parts.join(' · ') : L.nothingYet
+    return parts.length ? parts.join(' · ') : nothing
   }
   if (domain === 'SOCIAL') return attr('next_step') ?? L.noNextStep
   // HOUSING: the check-in at the end of the row already is the domain's signal.

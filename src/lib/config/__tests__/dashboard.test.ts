@@ -98,6 +98,7 @@ describe('DASHBOARD_SECTIONS', () => {
     expect(dashboardSections(own('JOBCOACH'))).toEqual([
       'caseload',
       'applications',
+      'messages',
       'teamTasks',
       'approvals',
       'learning',
@@ -108,6 +109,7 @@ describe('DASHBOARD_SECTIONS', () => {
     expect(dashboardSections(own('FREIWILLIGENARBEIT'))).toEqual([
       'caseload',
       'applications',
+      'messages',
       'teamTasks',
       'events',
       'learning',

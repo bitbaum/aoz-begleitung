@@ -2036,7 +2036,7 @@ export const tr: Dictionary = {
   'goals.HELPING': 'Başkalarına yardım etmek',
   'goals.step.courseRuns': 'Bir kurstasınız. Kursu görün',
   'goals.step.findCourse': 'Almanca kurslarını görün',
-  'goals.step.practiseGerman': 'Biriyle Almanca pratiği yapın: tandem isteyin',
+  'goals.step.practiseGerman': 'Biriyle Almanca pratiği yapın',
   'goals.step.answerProposal': 'Ekibiniz size bir yer önerdi. Yanıtlayın',
   'goals.step.seeApplication': 'Başvurunuz sürüyor. Durumunu görün',
   'goals.step.careerProfile': 'Neler yapabildiğinizi yazın',

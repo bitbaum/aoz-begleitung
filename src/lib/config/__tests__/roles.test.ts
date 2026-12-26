@@ -97,16 +97,17 @@ describe('what each desk is FOR', () => {
     expect(dashboardSections(own('LIEGENSCHAFTEN'))).toContain('maintenance')
   })
 
-  it('leads Freiwilligenarbeit with waiting requests, then its own volunteering queue', () => {
-    expect(heroOrder(own('FREIWILLIGENARBEIT')).slice(0, 2)).toEqual([
+  it('leads Freiwilligenarbeit with waiting requests and messages, then its own volunteering queue', () => {
+    expect(heroOrder(own('FREIWILLIGENARBEIT')).slice(0, 3)).toEqual([
       'applications',
+      'messages',
       'volunteeringQueue',
     ])
     expect(caseloadQueueFor('FREIWILLIGENARBEIT')).toBe('volunteering')
   })
 
-  it('leads the Jobcoach with waiting requests, then the job queue', () => {
-    expect(heroOrder(own('JOBCOACH')).slice(0, 2)).toEqual(['applications', 'jobQueue'])
+  it('leads the Jobcoach with waiting requests and messages, then the job queue', () => {
+    expect(heroOrder(own('JOBCOACH')).slice(0, 3)).toEqual(['applications', 'messages', 'jobQueue'])
     expect(caseloadQueueFor('JOBCOACH')).toBe('job')
   })
 

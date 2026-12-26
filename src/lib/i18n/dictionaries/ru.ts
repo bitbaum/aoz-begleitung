@@ -2013,7 +2013,7 @@ export const ru: Dictionary = {
   'goals.HELPING': 'Помогать другим',
   'goals.step.courseRuns': 'Вы посещаете курс. Посмотреть курс',
   'goals.step.findCourse': 'Посмотреть курсы немецкого',
-  'goals.step.practiseGerman': 'Практиковать немецкий с кем-то: попросить о тандеме',
+  'goals.step.practiseGerman': 'Практиковать немецкий с кем-то',
   'goals.step.answerProposal': 'Ваша команда предложила вам место. Ответить',
   'goals.step.seeApplication': 'Ваша заявка рассматривается. Посмотреть состояние',
   'goals.step.careerProfile': 'Запишите, что вы умеете',

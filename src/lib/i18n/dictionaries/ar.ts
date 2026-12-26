@@ -1942,7 +1942,7 @@ export const ar: Dictionary = {
   'goals.HELPING': 'مساعدة الآخرين',
   'goals.step.courseRuns': 'أنت في دورة. عرض الدورة',
   'goals.step.findCourse': 'عرض دورات الألمانية',
-  'goals.step.practiseGerman': 'التدرّب على الألمانية مع شخص: طلب تاندم',
+  'goals.step.practiseGerman': 'التدرّب على الألمانية مع شخص',
   'goals.step.answerProposal': 'اقترح عليك فريقك مكانًا. أجب',
   'goals.step.seeApplication': 'طلبك قيد المتابعة. عرض الحالة',
   'goals.step.careerProfile': 'اكتب ما تستطيع القيام به',

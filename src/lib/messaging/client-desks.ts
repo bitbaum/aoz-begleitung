@@ -48,7 +48,8 @@ async function desksOf(residentId: string, threads: readonly { desk: MessageDesk
   const direct = DIRECT_DESKS.filter(
     (desk) => holder(desk) || threads.some((thread) => thread.desk === desk),
   )
-  return [TEAM_DESK, ...direct].map((desk): ClientDesk => ({
+  const desks: MessageDesk[] = [TEAM_DESK, ...direct]
+  return desks.map((desk): ClientDesk => ({
     desk,
     holder: isDirectDesk(desk) ? holder(desk) : null,
     ...DESK_TEXT[desk],

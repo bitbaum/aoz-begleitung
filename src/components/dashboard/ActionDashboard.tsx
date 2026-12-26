@@ -29,6 +29,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile } from './ActionTilesGrid'
+import { GOAL_LABELS } from '@/lib/constants/labels/goals'
 import { MyDay, type MyDayEntry } from './MyDay'
 import { AllClearState } from './AllClearState'
 import { EmptyWorkspaceState } from './EmptyWorkspaceState'
@@ -103,6 +104,8 @@ interface ActionDashboardProps {
   /** The Job domain's own work, one row per (client, signal). @see lib/jobcoach/queue.ts */
   jobQueue: JobQueueItem[]
   volunteeringQueue: VolunteeringQueueItem[]
+  /** What each client on the caseload said they want, in words. */
+  wantsOf?: ReadonlyMap<string, string>
   /** Klient*innen waiting for an answer, longest wait first. */
   waitingThreads: { id: string; href: string; name: string; waitingSince: Date }[]
   /** The viewer's own appointments of the next days. @see lib/inbox/my-day.ts */
@@ -583,9 +586,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
         items={tile.rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.name,
           // The tile already says what is up and what to do; a row adds only
-          // what differs: the help this client asked for (rows are sorted by it).
-          sublabel:
-            'supportLevel' in row ? CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel] : undefined,
+          // what differs: what this client wants, or how much help they asked for.
+          sublabel: props.wantsOf?.get(row.residentId)
+            ? `${GOAL_LABELS.wants}: ${props.wantsOf.get(row.residentId)}`
+            : 'supportLevel' in row
+              ? CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel]
+              : undefined,
           href: rowHref(row),
         }))}
         allHref={tile.allHref}

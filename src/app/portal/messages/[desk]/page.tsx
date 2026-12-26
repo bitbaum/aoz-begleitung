@@ -36,7 +36,7 @@ export default async function PortalConversationPage({
       <ClientChat
         desk={desk.desk}
         conversation={conversation}
-        notice={t(desk.noticeKey).replace('{name}', name)}
+        notice={t(desk.noticeKey).replaceAll('{name}', name)}
       />
     </>
   )

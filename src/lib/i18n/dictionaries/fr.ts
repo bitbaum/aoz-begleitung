@@ -2028,7 +2028,7 @@ export const fr: Dictionary = {
   'goals.HELPING': 'Aider les autres',
   'goals.step.courseRuns': 'Vous suivez un cours. Voir le cours',
   'goals.step.findCourse': 'Voir les cours d’allemand',
-  'goals.step.practiseGerman': 'Pratiquer l’allemand avec quelqu’un : demander un tandem',
+  'goals.step.practiseGerman': 'Pratiquer l’allemand avec quelqu’un',
   'goals.step.answerProposal': 'Votre équipe vous a proposé une place. Répondre',
   'goals.step.seeApplication': 'Votre candidature est en cours. Voir où elle en est',
   'goals.step.careerProfile': 'Notez ce que vous savez faire',

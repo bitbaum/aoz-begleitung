@@ -132,6 +132,7 @@ describe('the registry', () => {
       'community',
       'marketplace',
       'office',
+      'accompany',
       'chores',
     ])
   })

@@ -2062,7 +2062,7 @@ export const de = {
   'goals.HELPING': 'Anderen helfen',
   'goals.step.courseRuns': 'Sie sind in einem Kurs. Kurs ansehen',
   'goals.step.findCourse': 'Deutschkurse ansehen',
-  'goals.step.practiseGerman': 'Mit jemandem Deutsch üben: ein Tandem anfragen',
+  'goals.step.practiseGerman': 'Mit jemandem Deutsch üben',
   'goals.step.answerProposal': 'Ihr Team hat Ihnen einen Platz vorgeschlagen. Antworten',
   'goals.step.seeApplication': 'Ihre Bewerbung läuft. Stand ansehen',
   'goals.step.careerProfile': 'Schreiben Sie auf, was Sie können',

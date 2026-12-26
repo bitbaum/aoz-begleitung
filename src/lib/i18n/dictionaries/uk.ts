@@ -1995,7 +1995,7 @@ export const uk: Dictionary = {
   'goals.HELPING': 'Допомагати іншим',
   'goals.step.courseRuns': 'Ви відвідуєте курс. Переглянути курс',
   'goals.step.findCourse': 'Переглянути курси німецької',
-  'goals.step.practiseGerman': 'Практикувати німецьку з кимось: попросити про тандем',
+  'goals.step.practiseGerman': 'Практикувати німецьку з кимось',
   'goals.step.answerProposal': 'Ваша команда запропонувала вам місце. Відповісти',
   'goals.step.seeApplication': 'Вашу заявку розглядають. Переглянути стан',
   'goals.step.careerProfile': 'Запишіть, що ви вмієте',

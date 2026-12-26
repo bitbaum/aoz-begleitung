@@ -67,6 +67,7 @@ export const residentRelations = relations(resident, ({ one, many }) => ({
   documents: many(residentDocument),
   complaints: many(complaint),
   messageThreads: many(messageThread),
+  goals: many(s4ClientGoal),
   messagesWritten: many(message, { relationName: 'MessageAuthor' }),
   account: one(account),
   placements: many(placement),
@@ -948,10 +949,6 @@ import {
 export const clientGoalRelations = relations(s4ClientGoal, ({ one }) => ({
   resident: one(resident, { fields: [s4ClientGoal.residentId], references: [resident.id] }),
   takenBy: one(user, { fields: [s4ClientGoal.takenById], references: [user.id] }),
-}))
-
-export const residentGoalRelations = relations(resident, ({ many }) => ({
-  goals: many(s4ClientGoal),
 }))
 
 export const tandemVolunteerRelations = relations(s4TandemVolunteer, ({ many, one }) => ({

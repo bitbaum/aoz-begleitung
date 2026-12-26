@@ -1993,7 +1993,7 @@ export const en: Dictionary = {
   'goals.HELPING': 'Help others',
   'goals.step.courseRuns': 'You are taking a course. See the course',
   'goals.step.findCourse': 'See German courses',
-  'goals.step.practiseGerman': 'Practise German with someone: ask for a tandem',
+  'goals.step.practiseGerman': 'Practise German with someone',
   'goals.step.answerProposal': 'Your team has suggested a place. Answer',
   'goals.step.seeApplication': 'Your application is under way. See where it stands',
   'goals.step.careerProfile': 'Write down what you can do',

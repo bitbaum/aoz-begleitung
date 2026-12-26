@@ -63,6 +63,8 @@ import { caseloadQueueFor, deskFor } from '@/lib/config/roles'
 import { placeableBeds } from '@/lib/config/capacity'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { GOALS } from '@/lib/config/goals'
+import { createTranslator } from '@/lib/i18n'
 import { deskHref } from '@/lib/config/message-desks'
 import { loadMyDay } from '@/lib/inbox/my-day'
 import { loadTeamTasks } from '@/lib/inbox/team-tasks'
@@ -375,6 +377,7 @@ export default async function AdminDashboard() {
               // `displayName`; naming `id` again would be redundant, not wrong.
               columns: { ...RESIDENT_NAME_SELECT, createdAt: true },
               with: {
+                goals: { columns: { goal: true } },
                 learningRecords: { columns: { kind: true, status: true, updatedAt: true } },
                 // `createdBy` and `supportedByUserId` are what separate contact
                 // from a request for one. @see lib/jobcoach/queue.ts
@@ -495,6 +498,14 @@ export default async function AdminDashboard() {
         )
         .map((application) => ({ ...application, taskMix: application.opportunity.taskMix })),
     }),
+  )
+  // Shown beside the name only; it neither sorts nor selects anybody.
+  const t = createTranslator('de')
+  const wantsOf = new Map(
+    (jobCaseload ?? []).map(({ resident }) => [
+      resident.id,
+      resident.goals.map(({ goal }) => t(GOALS[goal].labelKey)).join(', '),
+    ]),
   )
   // The help each client asked for, and — only where they shared their
   // profile — the goals they stated. @see lib/career/caseload.ts
@@ -729,6 +740,7 @@ export default async function AdminDashboard() {
         name: residentName(item.resident),
         summary: item.summary,
       }))}
+      wantsOf={wantsOf}
       jobQueue={jobQueue}
       volunteeringQueue={volunteeringQueue}
       waitingThreads={waitingThreads}

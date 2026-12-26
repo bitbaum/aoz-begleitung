@@ -28,6 +28,7 @@ function client(overrides: Partial<ClientBoardItem> & { id: string }): ClientBoa
     placements: [],
     careSeats: [],
     careAttributes: [],
+    goals: [],
     incidentCount: 0,
     daysSinceCheckIn: null,
     checkInIntervalDays: 30,
