@@ -1,17 +1,11 @@
 import type { Metadata } from 'next'
+import { SheetLink } from '@/components/ui/Sheet'
+import { PageHeader, PageShell } from '@/components/ui/Page'
 import { getRequestTranslator } from '@/lib/i18n/request'
-import { redirect } from 'next/navigation'
-import { db, resident as residentTable } from '@/lib/db'
-import { eq } from 'drizzle-orm'
-import { requireResidentCookie } from '@/lib/portal-auth'
-import { ClientChat } from '@/components/portal/ClientChat'
-import { openAsClient } from '@/lib/messaging/queries'
-import { createTranslator, resolveLocale, LOCALE_COOKIE } from '@/lib/i18n'
-import { cookies, headers } from 'next/headers'
-import { hasPermission, NARROWEST_CAPABILITIES } from '@/lib/auth/role-policy'
-import { CARE_DOMAIN_STAFF_ROLE } from '@/lib/config/care'
-import { allHelpers } from '@/lib/config/who-helps'
-import { loadMyHelpers } from '@/lib/portal/who-helps'
+import { LOCALES } from '@/lib/i18n/locales'
+import { clientConversations } from '@/lib/messaging/client-desks'
+import { requirePortalResident } from '@/lib/portal-auth'
+import { formatZurichDateTime } from '@/lib/utils/local-time'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getRequestTranslator()
@@ -19,74 +13,60 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = 'force-dynamic'
 
-/**
- * A resident's conversation with the staff team.
- *
- * Every other channel in this product is one-directional and typed — a report
- * goes to a desk, a transfer request comes back approved or denied, a proposal
- * gets voted on. None of them answer "can I ask you something?", and the
- * absence showed up as questions filed as MAINTENANCE reports, because that was
- * the only box on offer.
- */
-export default async function PortalMessagesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ an?: string | string[] }>
-}) {
-  const residentCode = await requireResidentCookie('/portal')
-
-  const resident = await db.query.resident.findFirst({
-    where: eq(residentTable.code, residentCode),
-    columns: { id: true },
-  })
-  if (!resident) redirect('/portal?error=account_not_found')
-
-  const cookieStore = await cookies()
-  const locale = resolveLocale({
-    cookieValue: cookieStore.get(LOCALE_COOKIE)?.value,
-    acceptLanguage: (await headers()).get('accept-language'),
-  })
-  const t = createTranslator(locale)
-  // Opening the page is reading it. A badge that stays lit after someone has
-  // plainly read the messages teaches them to ignore badges.
-  const conversation = await openAsClient(resident.id, {
-    you: t('messages.you'),
-    team: t('messages.staff'),
-  })
-
-  // «Schreiben» from a «Wer hilft» card: address the message to that person.
-  // Only someone on the reader's own team resolves; any other id is ignored,
-  // so the parameter cannot be used to learn a staff member's name.
-  const { an } = await searchParams
-  const toId = typeof an === 'string' ? an : undefined
-  const helpers = toId ? await loadMyHelpers() : null
-  const addressee =
-    toId && helpers ? allHelpers(helpers).find((h) => h.staffId === toId) : undefined
-  // Whoever does not read this inbox gets the message from those who do.
-  const readsItself =
-    !addressee ||
-    addressee.roles.some(
-      (role) =>
-        role !== 'PROPERTY' &&
-        hasPermission(
-          { ...NARROWEST_CAPABILITIES, role: CARE_DOMAIN_STAFF_ROLE[role] },
-          'messages:read',
-        ),
-    )
-  const initialBody = addressee ? `${t('whoHelps.to')} ${addressee.name}: ` : ''
+/** Everyone this client can write to, one row each: whoever wrote last is on top. */
+export default async function PortalMessagesPage() {
+  const me = await requirePortalResident()
+  const { t, locale } = await getRequestTranslator()
+  const rows = await clientConversations(me)
 
   return (
-    <>
-      <h1 className="sr-only">{t('messages.title')}</h1>
-      <ClientChat
-        conversation={conversation}
-        initialDraft={initialBody}
-        notice={
-          addressee && !readsItself
-            ? t('whoHelps.readBy').replace('{name}', addressee.name)
-            : undefined
-        }
-      />
-    </>
+    <PageShell>
+      <PageHeader title={t('messages.title')} description={t('messages.who')} />
+      <div className="sheet">
+        {rows.map((row) => {
+          const title = row.name ?? t(row.titleKey)
+          return (
+            <SheetLink
+              key={row.href}
+              href={row.href}
+              leading={
+                <span className="avatar" aria-hidden="true">
+                  {title
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part) => part[0])
+                    .join('')}
+                </span>
+              }
+              title={title}
+              detail={
+                <>
+                  {row.name ? <span className="block">{t(row.titleKey)}</span> : null}
+                  {row.last ? (
+                    <span className="line-clamp-1 text-ui-text" dir="auto">
+                      {row.last.mine ? `${t('messages.you')}: ` : ''}
+                      {row.last.body}
+                    </span>
+                  ) : (
+                    <span className="block">{t(row.aboutKey)}</span>
+                  )}
+                </>
+              }
+              trailing={
+                row.unread > 0 ? (
+                  <span className="chip chip-info">
+                    {row.unread} {t('messages.unread')}
+                  </span>
+                ) : row.last ? (
+                  <span className="numeric text-sm text-ui-muted">
+                    {formatZurichDateTime(row.last.at, LOCALES[locale].intlTag)}
+                  </span>
+                ) : undefined
+              }
+            />
+          )
+        })}
+      </div>
+    </PageShell>
   )
 }

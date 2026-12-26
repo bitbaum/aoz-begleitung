@@ -20,7 +20,12 @@ import { daysSinceCeil, getDateDaysAgo } from '@/lib/utils'
 export const metadata: Metadata = { title: DASHBOARD_LABELS.pageTitle }
 import { ActionDashboard } from '@/components/dashboard/ActionDashboard'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
-import { dayPartAt, formatWeekdayDate, type DayPart } from '@/lib/utils/local-time'
+import {
+  dayPartAt,
+  formatMeetingTime,
+  formatWeekdayDate,
+  type DayPart,
+} from '@/lib/utils/local-time'
 import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 
@@ -58,6 +63,8 @@ import { caseloadQueueFor, deskFor } from '@/lib/config/roles'
 import { placeableBeds } from '@/lib/config/capacity'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
 import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { deskHref } from '@/lib/config/message-desks'
+import { loadMyDay } from '@/lib/inbox/my-day'
 import { loadTeamTasks } from '@/lib/inbox/team-tasks'
 import { waitingApplications } from '@/lib/inbox/waiting'
 import { listUnfinishedMoves } from '@/lib/housing-ops/queries'
@@ -102,6 +109,8 @@ export default async function AdminDashboard() {
   // Which care seat this person works. Derived from the role — the bijection is
   // already SSOT in config/care.ts and must never be restated as a literal.
   const viewerSeat = STAFF_ROLE_CARE_DOMAIN[viewer.role]
+
+  const myDayQuery = user ? loadMyDay(user, now) : Promise.resolve([])
 
   // «Umzug nicht abgeschlossen» rides with the transfer queue: the same
   // desk (Liegenschaften) finishes the move. Started here, awaited below.
@@ -419,8 +428,9 @@ export default async function AdminDashboard() {
   const waitingThreads = inboxThreads
     .filter((thread) => thread.waitingCount > 0 && thread.waitingSince)
     .map((thread) => ({
-      residentId: thread.resident.id,
+      id: thread.id,
       name: residentName(thread.resident),
+      href: deskHref(thread.resident.id, thread.desk),
       waitingSince: thread.waitingSince as Date,
     }))
 
@@ -722,6 +732,10 @@ export default async function AdminDashboard() {
       jobQueue={jobQueue}
       volunteeringQueue={volunteeringQueue}
       waitingThreads={waitingThreads}
+      myDay={(await myDayQuery).map((entry) => ({
+        ...entry,
+        at: formatMeetingTime(entry.at),
+      }))}
       overdueFollowUps={overdueFollowUps}
       expiringFacts={expiringRenewals}
       occupiedBeds={occupiedBeds}

@@ -29,6 +29,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile } from './ActionTilesGrid'
+import { MyDay, type MyDayEntry } from './MyDay'
 import { AllClearState } from './AllClearState'
 import { EmptyWorkspaceState } from './EmptyWorkspaceState'
 import { WaitingApplications } from './WaitingApplications'
@@ -103,7 +104,9 @@ interface ActionDashboardProps {
   jobQueue: JobQueueItem[]
   volunteeringQueue: VolunteeringQueueItem[]
   /** Klient*innen waiting for an answer, longest wait first. */
-  waitingThreads: { residentId: string; name: string; waitingSince: Date }[]
+  waitingThreads: { id: string; href: string; name: string; waitingSince: Date }[]
+  /** The viewer's own appointments of the next days. @see lib/inbox/my-day.ts */
+  myDay?: MyDayEntry[]
   /** Review dates the caseworker set that have passed, incident still open. */
   overdueFollowUps: {
     id: string
@@ -557,12 +560,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
           title={DASHBOARD_LABELS.tileMessagesWaiting}
           count={waitingThreads.length}
           description={`${waitingThreads[0].name} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`}
-          href={`/messages/${waitingThreads[0].residentId}`}
+          href={waitingThreads[0].href}
           urgency={urgencyForOpenCount(waitingThreads.length)}
           items={waitingThreads.slice(0, DISPLAY_LIMITS.dashboardItems).map((thread) => ({
             label: thread.name,
             sublabel: DASHBOARD_LABELS.tileWaitingSinceDays(calendarDaysSince(thread.waitingSince)),
-            href: `/messages/${thread.residentId}`,
+            href: thread.href,
           }))}
           allHref="/messages"
         />
@@ -722,6 +725,8 @@ export function ActionDashboard(props: ActionDashboardProps) {
       </header>
 
       {criticalIncidents.length > 0 && <CriticalAlertBanner incidents={criticalIncidents} />}
+
+      <MyDay entries={props.myDay ?? []} />
 
       {/* Exactly ONE summary panel. The hero names the next ACTION, so when
           there is none it yields to the block that carries the numbers. */}

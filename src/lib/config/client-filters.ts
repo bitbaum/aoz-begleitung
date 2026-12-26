@@ -29,11 +29,20 @@
 import { z } from 'zod'
 import { and, arrayOverlaps, eq, gte, inArray, notInArray, type SQL } from 'drizzle-orm'
 import { QueryBuilder } from 'drizzle-orm/pg-core'
-import { careAssignment, opportunityApplication, placement, resident, user } from '@/lib/db'
+import {
+  careAssignment,
+  clientGoal,
+  opportunityApplication,
+  placement,
+  resident,
+  user,
+} from '@/lib/db'
 import { awaitingAnswerFilter } from '@/lib/data/opportunities'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { CARE_ROLES, CARE_ROLE_LABELS } from '@/lib/config/care'
+import { GOALS, GOAL_IDS } from '@/lib/config/goals'
+import { createTranslator } from '@/lib/i18n'
 import { idSchema } from '@/lib/validation/schemas'
 import {
   CLIENT_FILTER_LABELS as L,
@@ -288,6 +297,28 @@ const seat = defineFilter({
   },
 })
 
+const goal = defineFilter({
+  id: 'goal',
+  param: 'goal',
+  label: L.goal,
+  kind: 'multiselect',
+  presentation: 'bar',
+  schema: z.array(z.enum(GOAL_IDS)).min(1),
+  options: () => {
+    const t = createTranslator('de')
+    return GOAL_IDS.map((id) => ({ value: id, label: t(GOALS[id].labelKey) }))
+  },
+  // Said by the client so that somebody helps: "who wants to work?"
+  where: (goals) =>
+    inArray(
+      resident.id,
+      qb
+        .select({ id: clientGoal.residentId })
+        .from(clientGoal)
+        .where(inArray(clientGoal.goal, goals)),
+    ),
+})
+
 const MOVED_IN_WINDOWS = ['30', '90'] as const
 
 const movedIn = defineFilter({
@@ -332,6 +363,7 @@ export const CLIENT_FILTERS = [
   unit,
   language,
   ageRange,
+  goal,
   movedIn,
   awaitingAnswer,
 ] as const

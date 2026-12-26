@@ -13,7 +13,11 @@ export const MESSAGES_LABELS = {
   threadEmpty: 'Noch keine Nachrichten. Schreiben Sie die erste.',
   threadTitle: 'Gespräch',
   settle: 'Keine Antwort nötig',
-  /** Said where staff write, because a resident reads this in their language. */
-  languageHint:
-    'Die Bewohnenden lesen das Portal in ihrer eigenen Sprache — Ihre Nachricht wird nicht übersetzt.',
+  write: 'Nachricht',
+  /** Who reads along, and that nothing is translated: said where staff write. */
+  readBy: {
+    TEAM: 'Das lesen Betreuung und Sozialarbeit. Ihre Nachricht wird nicht übersetzt.',
+    JOB: 'Das liest nur das Jobcoaching. Ihre Nachricht wird nicht übersetzt.',
+    VOLUNTEERING: 'Das liest nur die Freiwilligenarbeit. Ihre Nachricht wird nicht übersetzt.',
+  },
 } as const

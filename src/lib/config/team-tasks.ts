@@ -19,6 +19,7 @@ import { hasModule } from './brand'
 export const TEAM_TASK_KINDS = [
   'reports',
   'appointments',
+  'goals',
   'clientMoves',
   'drafts',
   'tandems',
@@ -53,6 +54,13 @@ export const TEAM_TASKS: Record<TeamTaskKind, TeamTaskDef> = {
     roles: ['BETREUUNG', 'SOZIALARBEIT', 'JOBCOACH', 'FREIWILLIGENARBEIT'],
     title: 'Terminwünsche',
     action: 'Bestätigen oder absagen',
+    href: '/residents',
+  },
+  goals: {
+    permission: 'residents:read',
+    roles: ['BETREUUNG', 'SOZIALARBEIT', 'JOBCOACH', 'FREIWILLIGENARBEIT'],
+    title: 'Ziele ohne Hilfe',
+    action: 'Jemand möchte etwas erreichen: übernehmen und den ersten Schritt machen',
     href: '/residents',
   },
   clientMoves: {

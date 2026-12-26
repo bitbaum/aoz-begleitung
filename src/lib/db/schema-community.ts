@@ -37,6 +37,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import type { ClientNoticeKind } from '@/lib/config/client-notices'
+import type { GoalId } from '@/lib/config/goals'
 import type { TandemCheckInAnswer } from '@/lib/config/tandem'
 import { activity, resident, user } from './schema'
 
@@ -631,5 +632,45 @@ export const clientNotice = pgTable(
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
+  ],
+)
+
+/**
+ * What a client says they want to achieve. Chosen by them, seen by their team;
+ * `takenById` is the colleague who said "I will help with this". Never an
+ * input to a decision. @see config/goals.ts
+ */
+export const clientGoal = pgTable(
+  'ClientGoal',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    residentId: text().notNull(),
+    goal: text().$type<GoalId>().notNull(),
+    takenById: text(),
+    takenAt: timestamp({ precision: 3, mode: 'date' }),
+  },
+  (table) => [
+    uniqueIndex('ClientGoal_residentId_goal_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.goal.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'ClientGoal_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.takenById],
+      foreignColumns: [user.id],
+      name: 'ClientGoal_takenById_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
   ],
 )

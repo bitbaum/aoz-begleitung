@@ -63,7 +63,7 @@ export interface HeroData {
    * may answer. A read-only list is not work and must not claim the hero.
    */
   waitingApplications?: WaitingApplication[]
-  waitingThreads?: { residentId: string; name: string; waitingSince: Date }[]
+  waitingThreads?: { href: string; name: string; waitingSince: Date }[]
   overdueFollowUps?: { id: string; subject: string | null; unitCode: string | null }[]
   expiringFacts?: { name: string; label: string }[]
   pendingApprovals?: { name: string; summary: string }[]
@@ -240,7 +240,7 @@ const HERO_BUILDERS: Record<HeroSource, HeroBuilder> = {
           type: 'problem',
           title: DASHBOARD_LABELS.heroMessagesTitle(waitingThreads.length),
           description: `${waitingThreads[0].name} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
-          href: `/messages/${waitingThreads[0].residentId}`,
+          href: waitingThreads[0].href,
           buttonText: DASHBOARD_LABELS.heroAnswer,
           count: waitingThreads.length,
         },

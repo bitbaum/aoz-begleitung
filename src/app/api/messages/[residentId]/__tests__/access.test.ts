@@ -29,8 +29,8 @@ const staff = {
   assignedUnitIds: ['house-1'],
 }
 const params = { params: Promise.resolve({ residentId: 'resident-1' }) }
-function request(method: string) {
-  return new NextRequest('http://localhost/api/messages/resident-1', {
+function request(method: string, desk = '') {
+  return new NextRequest(`http://localhost/api/messages/resident-1${desk}`, {
     method,
     ...(method === 'POST'
       ? {
@@ -68,10 +68,21 @@ for (const [method, handler] of [
     it('returns not found for a resident outside the staff unit scope', async () => {
       mocks.resident.mockResolvedValue(undefined)
       expect((await handler(request(method), params)).status).toBe(404)
-      expect(mocks.resident).toHaveBeenCalledWith('resident-1', staff)
+      expect(mocks.resident).toHaveBeenCalledWith('resident-1', 'TEAM', staff)
       expect(mocks.thread).not.toHaveBeenCalled()
       expect(mocks.open).not.toHaveBeenCalled()
       expect(mocks.append).not.toHaveBeenCalled()
+    })
+    it.each([
+      ['JOBCOACH', 'JOB', 200],
+      ['JOBCOACH', 'VOLUNTEERING', 403],
+      ['FREIWILLIGENARBEIT', 'JOB', 403],
+      ['SOZIALARBEIT', 'JOB', 403],
+      ['JOBCOACH', 'made-up', 403],
+    ])('%s on the desk %s gets %i', async (role, desk, status) => {
+      mocks.auth.mockResolvedValue({ ...staff, role })
+      expect((await handler(request(method, `?desk=${desk}`), params)).status).toBe(status)
+      expect(mocks.resident).toHaveBeenCalledTimes(status === 200 ? 1 : 0)
     })
     it('requires a staff session', async () => {
       mocks.auth.mockRejectedValue(new Error('no session'))
@@ -80,7 +91,7 @@ for (const [method, handler] of [
     })
     it('allows care staff only after the scoped resident check', async () => {
       expect((await handler(request(method), params)).status).toBe(200)
-      expect(mocks.resident).toHaveBeenCalledWith('resident-1', staff)
+      expect(mocks.resident).toHaveBeenCalledWith('resident-1', 'TEAM', staff)
       expect(mocks.resident.mock.invocationCallOrder[0]).toBeLessThan(
         (method === 'GET' ? mocks.open : mocks.thread).mock.invocationCallOrder[0],
       )

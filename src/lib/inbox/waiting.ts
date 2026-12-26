@@ -41,6 +41,7 @@ import {
   transferRequest,
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import { readableThreadWhere } from '@/lib/messaging/queries'
 import { loadTeamTasks } from './team-tasks'
 import { residentName } from '@/lib/utils/resident-name'
 
@@ -149,7 +150,7 @@ async function waitingApplicationCount(viewer: StaffCapabilities): Promise<numbe
  * every message, because this runs on every staff page.
  */
 async function waitingThreadCount(viewer: WaitingViewer): Promise<number> {
-  if (!hasPermission(viewer, 'messages:read') || !sectionVisible(viewer, 'messages')) return 0
+  if (!hasPermission(viewer, 'messages:desk') || !sectionVisible(viewer, 'messages')) return 0
   const [row] = await db
     .select({ n: countDistinct(message.threadId) })
     .from(message)
@@ -157,6 +158,7 @@ async function waitingThreadCount(viewer: WaitingViewer): Promise<number> {
     .innerJoin(resident, eq(messageThread.residentId, resident.id))
     .where(
       and(
+        readableThreadWhere(viewer),
         isNotNull(message.authorResidentId),
         or(isNull(messageThread.settledAt), gt(message.createdAt, messageThread.settledAt)),
         sql`not exists (

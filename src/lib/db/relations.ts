@@ -66,7 +66,7 @@ export const residentRelations = relations(resident, ({ one, many }) => ({
   photo: one(residentPhoto),
   documents: many(residentDocument),
   complaints: many(complaint),
-  messageThread: one(messageThread),
+  messageThreads: many(messageThread),
   messagesWritten: many(message, { relationName: 'MessageAuthor' }),
   account: one(account),
   placements: many(placement),
@@ -934,6 +934,7 @@ export const moveInChecklistItemRelations = relations(housingOpsMoveInChecklistI
 // ── S4 community ── directory, tandem. @see schema-community.ts
 // Imported here rather than in the list above so this stream's block stays one block.
 import {
+  clientGoal as s4ClientGoal,
   directoryEntry as s4DirectoryEntry,
   tandem as s4Tandem,
   tandemCheckIn as s4TandemCheckIn,
@@ -943,6 +944,15 @@ import {
   tandemRequest as s4TandemRequest,
   tandemVolunteer as s4TandemVolunteer,
 } from './schema-community'
+
+export const clientGoalRelations = relations(s4ClientGoal, ({ one }) => ({
+  resident: one(resident, { fields: [s4ClientGoal.residentId], references: [resident.id] }),
+  takenBy: one(user, { fields: [s4ClientGoal.takenById], references: [user.id] }),
+}))
+
+export const residentGoalRelations = relations(resident, ({ many }) => ({
+  goals: many(s4ClientGoal),
+}))
 
 export const tandemVolunteerRelations = relations(s4TandemVolunteer, ({ many, one }) => ({
   tandems: many(s4Tandem),

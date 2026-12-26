@@ -4,6 +4,7 @@ import { join } from 'path'
 import { describe, expect, it } from 'vitest'
 
 import { ROLE_PERMISSIONS, hasPermission, type StaffRole } from '@/lib/auth/role-policy'
+import { readableDesks } from '@/lib/config/message-desks'
 import { DASHBOARD_SECTIONS, sectionVisible } from '@/lib/config/dashboard'
 
 /**
@@ -84,13 +85,26 @@ describe('who may read a resident conversation', () => {
   })
 })
 
+describe('which conversation each role may open', () => {
+  it.each([
+    ['BETREUUNG', ['TEAM']],
+    ['SOZIALARBEIT', ['TEAM']],
+    ['JOBCOACH', ['JOB']],
+    ['FREIWILLIGENARBEIT', ['VOLUNTEERING']],
+    ['LIEGENSCHAFTEN', []],
+    ['INSPEKTION', []],
+  ] as const)('%s: %j', (role, desks) => {
+    expect(readableDesks(subject(role))).toEqual(desks)
+  })
+})
+
 describe('both message surfaces are actually guarded', () => {
   const surfaces = [
     'src/app/(admin)/messages/page.tsx',
     'src/app/(admin)/messages/[residentId]/page.tsx',
   ]
 
-  it.each(surfaces)('%s requires messages:read', (relative) => {
+  it.each(surfaces)('%s requires messages:desk', (relative) => {
     // Comments are stripped so the doc block explaining the guard cannot BE the
     // guard — the same self-alibi that would have made this file useless.
     const source = readFileSync(join(ROOT, relative), 'utf8')
@@ -98,7 +112,7 @@ describe('both message surfaces are actually guarded', () => {
       .map((line) => line.replace(/\/\/.*$/, ''))
       .join('\n')
 
-    expect(source).toMatch(/requirePermission\(\s*'messages:read'\s*\)/)
+    expect(source).toMatch(/requirePermission\(\s*'messages:desk'\s*\)/)
     expect(source).not.toMatch(/requireStaffAuth\s*\(/)
   })
 })
@@ -111,17 +125,18 @@ describe('the dashboard tile follows the same boundary as the inbox', () => {
    * would be a coach seeing "Hana wartet seit 4 Tagen" on a thread they are
    * not allowed to read.
    */
-  it('is gated on messages:read, exactly like /messages', () => {
-    expect(DASHBOARD_SECTIONS.messages).toBe('messages:read')
+  it('is gated on messages:desk, exactly like /messages', () => {
+    expect(DASHBOARD_SECTIONS.messages).toBe('messages:desk')
   })
 
-  it('so the integration roles get no tile', () => {
-    expect(sectionVisible(subject('JOBCOACH'), 'messages')).toBe(false)
-    expect(sectionVisible(subject('FREIWILLIGENARBEIT'), 'messages')).toBe(false)
+  it('so roles that write with nobody get no tile', () => {
+    expect(sectionVisible(subject('INSPEKTION'), 'messages')).toBe(false)
     expect(sectionVisible(subject('LIEGENSCHAFTEN'), 'messages')).toBe(false)
   })
 
-  it('and the correspondence roles do', () => {
+  it('and whoever has a conversation of their own does', () => {
+    expect(sectionVisible(subject('JOBCOACH'), 'messages')).toBe(true)
+    expect(sectionVisible(subject('FREIWILLIGENARBEIT'), 'messages')).toBe(true)
     expect(sectionVisible(subject('BETREUUNG'), 'messages')).toBe(true)
     expect(sectionVisible(subject('SOZIALARBEIT'), 'messages')).toBe(true)
   })

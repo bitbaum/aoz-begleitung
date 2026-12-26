@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireStaffAuth } from '@/lib/auth'
-import { hasPermission } from '@/lib/auth/role-policy'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
@@ -11,6 +10,12 @@ import {
   getOrCreateThread,
   openAsTeam,
 } from '@/lib/messaging/queries'
+import {
+  parseMessageDesk,
+  readableDesks,
+  TEAM_DESK,
+  type MessageDesk,
+} from '@/lib/config/message-desks'
 import { messageForMember } from '@/lib/messaging/conversation'
 import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
 
@@ -23,13 +28,19 @@ import { isSendableBody, MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
  * mean to open.
  */
 
+/** The conversation the address names; without one it is the team's. */
+function deskOf(request: NextRequest): MessageDesk | null {
+  const raw = request.nextUrl.searchParams.get('desk')
+  return raw === null ? TEAM_DESK : parseMessageDesk(raw)
+}
+
 const replySchema = z.object({
   body: z.string().trim().min(1).max(MESSAGE_BODY_MAX_LENGTH),
   replyToId: z.string().max(64).nullish(),
 })
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   props: { params: Promise<{ residentId: string }> },
 ) {
   const params = await props.params
@@ -46,7 +57,10 @@ export async function GET(
     )
   }
 
-  if (!hasPermission(staff, 'messages:read')) {
+  // Denied here as well as in the query: a job coach asking for the household
+  // conversation learns nothing about the resident, not even that they exist.
+  const desk = deskOf(request)
+  if (!desk || !readableDesks(staff).includes(desk)) {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS },
       { status: 403 },
@@ -54,14 +68,14 @@ export async function GET(
   }
 
   try {
-    const resident = await findMessageResident(params.residentId, staff)
+    const resident = await findMessageResident(params.residentId, desk, staff)
     if (!resident) {
       return NextResponse.json(
         { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND },
         { status: 404 },
       )
     }
-    const { conversation } = await openAsTeam(resident, staff)
+    const { conversation } = await openAsTeam(resident, desk, staff)
 
     return NextResponse.json({ success: true, data: { conversation } })
   } catch (error) {
@@ -88,7 +102,10 @@ export async function POST(
     )
   }
 
-  if (!hasPermission(staff, 'messages:read')) {
+  // Denied here as well as in the query: a job coach asking for the household
+  // conversation learns nothing about the resident, not even that they exist.
+  const desk = deskOf(request)
+  if (!desk || !readableDesks(staff).includes(desk)) {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS },
       { status: 403 },
@@ -115,13 +132,13 @@ export async function POST(
   }
 
   try {
-    if (!(await findMessageResident(params.residentId, staff))) {
+    if (!(await findMessageResident(params.residentId, desk, staff))) {
       return NextResponse.json(
         { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND },
         { status: 404 },
       )
     }
-    const thread = await getOrCreateThread(params.residentId)
+    const thread = await getOrCreateThread(params.residentId, desk)
     const message = await appendMessage({
       threadId: thread.id,
       party: { kind: 'staff', userId: staff.id },
@@ -135,7 +152,7 @@ export async function POST(
       action: 'CREATE',
       entity: 'MESSAGE',
       entityId: message.id,
-      changes: { residentId: params.residentId, by: staff.name },
+      changes: { residentId: params.residentId, desk, by: staff.name },
     })
 
     return NextResponse.json({ success: true, data: { message: messageForMember(message) } })

@@ -51,6 +51,8 @@ interface CareWorkspaceProps {
    * different job. Leitung still receives all four here.
    */
   writableDomains: CareRoleId[]
+  /** The seat whose appointment form is open on arrival. */
+  addingTo?: CareRoleId
 }
 
 export function CareWorkspace({
@@ -59,6 +61,7 @@ export function CareWorkspace({
   attributes,
   appointments,
   writableDomains,
+  addingTo,
 }: CareWorkspaceProps) {
   // Ordered by CARE_ROLES rather than by the caller's array, so the panels sit
   // in the same order for everyone who sees more than one.
@@ -80,6 +83,7 @@ export function CareWorkspace({
             domain={domain}
             attributes={attributes.filter((item) => item.domain === domain)}
             appointments={appointments.filter((item) => item.domain === domain)}
+            adding={domain === addingTo}
           />
         ))}
       </div>
@@ -93,12 +97,14 @@ function DomainPanel({
   domain,
   attributes,
   appointments,
+  adding,
 }: {
   residentId: string
   interpreterNeed: InterpreterNeed
   domain: CareRoleId
   attributes: CareAttributeValue[]
   appointments: CareAppointment[]
+  adding: boolean
 }) {
   const byKey = new Map(attributes.map((item) => [item.key, item.value]))
   // Requests first: they are the only ones waiting on this staff member, and
@@ -109,7 +115,7 @@ function DomainPanel({
     (item) => item.status !== 'SCHEDULED' && item.status !== 'REQUESTED',
   )
   // Something is coming up or waiting: that domain is what the visit is about.
-  const isOpen = requests.length > 0 || upcoming.length > 0
+  const isOpen = adding || requests.length > 0 || upcoming.length > 0
   const hasContent = attributes.some((item) => item.value?.trim()) || appointments.length > 0
 
   return (
@@ -167,6 +173,7 @@ function DomainPanel({
             residentId={residentId}
             domain={domain}
             interpreterNeed={interpreterNeed}
+            open={adding}
           />
         </div>
       </div>
@@ -234,10 +241,12 @@ function AppointmentForm({
   residentId,
   domain,
   interpreterNeed,
+  open,
 }: {
   residentId: string
   domain: CareRoleId
   interpreterNeed: InterpreterNeed
+  open: boolean
 }) {
   /**
    * The chosen time, so the interpreter warning can be about THIS appointment.
@@ -263,7 +272,7 @@ function AppointmentForm({
   )
 
   return (
-    <details className="mt-4">
+    <details className="mt-4" open={open || undefined}>
       <summary className="min-h-[44px] cursor-pointer text-sm font-medium text-action list-none [&::-webkit-details-marker]:hidden">
         {CARE_LABELS.appointmentAdd}
       </summary>

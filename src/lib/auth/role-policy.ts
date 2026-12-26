@@ -250,11 +250,19 @@ const CAREER_DOCUMENTS_WRITE = 'documents:write'
  * every conversation. `residents:read` does not fix that: all four care roles
  * hold it, so gating on it would have been a check that nobody fails.
  *
- * ⚠️ A DECISION, not a derivation: if AOZ wants the Jobcoach or the Freiwilligenarbeit coordinator answering
- * residents directly, this is one line in each list. Better to have to grant
- * it than to have never noticed it was ungranted.
+ * The Jobcoach and the Freiwilligenarbeit coordinator answer residents
+ * directly through a conversation of their own (`messages:desk`), which never
+ * shows them this one.
  */
 const MESSAGES_READ = 'messages:read'
+
+/**
+ * Conversations addressed to one's own desk. The client's job coach and the
+ * volunteering coordinator each have one with their own clients; the
+ * household conversation stays behind `messages:read`.
+ * @see config/message-desks.ts
+ */
+const MESSAGES_DESK = 'messages:desk'
 
 /**
  * Opening the queue of facts clients entered about their own admin life.
@@ -356,6 +364,7 @@ export const ROLE_PERMISSIONS = {
     'opportunities:write',
     'activities:write',
     MESSAGES_READ,
+    MESSAGES_DESK,
     CLIENT_FACTS_READ,
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
@@ -367,6 +376,7 @@ export const ROLE_PERMISSIONS = {
   BETREUUNG: [
     ...OPERATIONAL,
     MESSAGES_READ,
+    MESSAGES_DESK,
     CLIENT_FACTS_READ,
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
@@ -395,6 +405,7 @@ export const ROLE_PERMISSIONS = {
     CAREER_DOCUMENTS_READ,
     CAREER_DOCUMENTS_WRITE,
     MESSAGES_READ,
+    MESSAGES_DESK,
     CLIENT_FACTS_READ,
     GOVERNANCE_CONFIRM,
     SURVEYS_READ,
@@ -428,6 +439,7 @@ export const ROLE_PERMISSIONS = {
     // Permits only, and only for clients they hold — see policy.ts.
     CLIENT_FACTS_READ,
     CAREER_READ,
+    MESSAGES_DESK,
     ...S4_DIRECTORY_CURATORS,
   ],
   /**
@@ -497,6 +509,7 @@ export const ROLE_PERMISSIONS = {
     'ai:assist',
     CAREER_DOCUMENTS_READ,
     CAREER_READ,
+    MESSAGES_DESK,
     ...S4_DIRECTORY_CURATORS,
     TANDEM_COORDINATE,
   ],

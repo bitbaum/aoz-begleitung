@@ -117,7 +117,6 @@ export const sq: Dictionary = {
   'whoHelps.title': 'Kush ndihmon',
   'whoHelps.write': 'Shkruani',
   'whoHelps.empty': 'Ende askush nuk është caktuar për këtë temë. Shkruajini ekipit:',
-  'whoHelps.to': 'Për',
   'whoHelps.property': 'Administrimi i pronës',
   'documents.legalContacts': 'Kontaktet juridike',
   'documents.legalContactsEmpty': 'Ende askush i regjistruar.',

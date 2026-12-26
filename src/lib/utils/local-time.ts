@@ -109,3 +109,9 @@ export function fromDatetimeLocalInput(value: string): Date | null {
   const fallback = new Date(`${wall}:00+01:00`)
   return Number.isNaN(fallback.getTime()) ? null : fallback
 }
+
+/** Midnight in Zurich of the day `now` falls on. */
+export function startOfZurichDay(now: Date): Date {
+  const day = toDatetimeLocalInput(now).slice(0, 10)
+  return fromDatetimeLocalInput(`${day}T00:00`) ?? now
+}

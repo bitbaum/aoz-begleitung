@@ -51,7 +51,7 @@ export default async function PortalStaffProfilePage({
         backLabel={t('nav.team')}
         actions={
           <Link
-            href={messageToHref(helper.staffId)}
+            href={messageToHref(helper.roles)}
             className="btn-primary min-h-[44px] inline-flex items-center gap-2"
           >
             <MessageSquare className="h-4 w-4" aria-hidden="true" />

@@ -121,13 +121,13 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   },
   JOBCOACH: {
     description: 'Arbeit & Ausbildung: Stellen, Bewerbungen, Kurse, Bewilligungen.',
-    sections: ['caseload', 'applications', 'teamTasks', 'approvals', 'learning'],
+    sections: ['caseload', 'applications', 'messages', 'teamTasks', 'approvals', 'learning'],
     // An unanswered «Ich habe Interesse» leads, in caseload or not: a person
     // asked, and the clock is theirs. `applications` holds EVERY request on
     // this desk's listings; the caseload queue only the clients on this seat,
     // so a request from someone nobody holds would otherwise sit behind
     // "Noch kein Arbeitsmarktkontakt" for a client who asked for nothing.
-    hero: ['applications', 'jobQueue', 'teamTasks', 'approvals'],
+    hero: ['applications', 'messages', 'jobQueue', 'teamTasks', 'approvals'],
     dossierTab: 'integration',
     integrationBoard: 'job',
     // "Lernen & Beruf" names the Jobcoach's domain — learning AND work.
@@ -136,9 +136,9 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   },
   FREIWILLIGENARBEIT: {
     description: 'Freiwilligenarbeit & Gemeinschaft: Einsätze, Anfragen, Anlässe.',
-    sections: ['caseload', 'applications', 'teamTasks', 'events', 'learning'],
+    sections: ['caseload', 'applications', 'messages', 'teamTasks', 'events', 'learning'],
     // Same rule as the Jobcoach: a waiting request leads. @see JOBCOACH.hero
-    hero: ['applications', 'volunteeringQueue', 'teamTasks'],
+    hero: ['applications', 'messages', 'volunteeringQueue', 'teamTasks'],
     dossierTab: 'integration',
     integrationBoard: 'volunteering',
     quietDay: {

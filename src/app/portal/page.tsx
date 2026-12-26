@@ -54,6 +54,7 @@ import { PortalMoveInCard, PortalVisitNoticeCard } from '@/components/portal/Por
 import { moveInForResident, upcomingVisitsForUnit } from '@/lib/housing-ops/queries'
 import { residentPart } from '@/lib/housing-ops/move-in'
 import { formatWindow } from '@/lib/housing-ops/format'
+import { PortalGoals } from '@/components/portal/PortalGoals'
 import { PortalTour } from '@/components/portal/PortalTour'
 
 export const dynamic = 'force-dynamic'
@@ -186,8 +187,10 @@ export default async function ResidentPortal() {
     columns: { residentId: true },
   })
 
+  const myBalance = expenseData?.balances[resident.id] ?? 0
+
   return (
-    // What closes or waits on the reader first, then the shortcuts, then answers
+    // What they want to achieve, then what waits on them, then the shortcuts, then answers
     // to what they asked, then the flat and the people. The order is pinned by
     // `__tests__/home-order.test.ts`. The flat has its own page, and the menu
     // is one tap away, so neither is repeated here.
@@ -202,7 +205,7 @@ export default async function ResidentPortal() {
         </h1>
       </header>
 
-      {!tourDismissed ? <PortalTour t={t} /> : null}
+      <PortalGoals residentId={resident.id} now={now} t={t} />
 
       <PortalSurveyCard
         t={t}
@@ -279,6 +282,8 @@ export default async function ResidentPortal() {
 
       {pendingChores.length > 0 && <PortalPendingChores chores={pendingChores} />}
 
+      {!tourDismissed ? <PortalTour t={t} /> : null}
+
       {/* The tour names the same places in full sentences; one or the other. */}
       {tourDismissed && <PortalQuickActions pendingChoresCount={pendingChores.length} />}
 
@@ -333,7 +338,8 @@ export default async function ResidentPortal() {
         </section>
       )}
 
-      {expenseData && <PortalExpensesCard myBalance={expenseData.balances[resident.id] ?? 0} />}
+      {/* Settled is not news. */}
+      {myBalance !== 0 && <PortalExpensesCard myBalance={myBalance} />}
 
       <PortalTeamSheet seats={careSeats} t={t} />
 

@@ -11,6 +11,9 @@ import { SUPPORT_LEVEL_LABELS, CLIENT_BOARD_LABELS } from '@/lib/constants/label
 import { SheetLink } from '@/components/ui/Sheet'
 import { STAFF_ROLE_CARE_DOMAIN, type CareRoleId } from '@/lib/config/care'
 import { VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
+import { GOALS, type GoalId } from '@/lib/config/goals'
+import { GOAL_LABELS } from '@/lib/constants/labels/goals'
+import { createTranslator } from '@/lib/i18n'
 import { deskFor } from '@/lib/config/roles'
 import { residentInitials, residentName } from '@/lib/utils/resident-name'
 import type { StaffRole } from '@/lib/auth/role-policy'
@@ -43,6 +46,8 @@ export interface ClientBoardItem {
   }[]
   /** Key/value care attributes from the viewer's domain */
   careAttributes: { key: string; value: string }[]
+  /** What they want to achieve, as they chose it. */
+  goals: GoalId[]
   incidentCount: number
   daysSinceCheckIn: number | null
   checkInIntervalDays: number
@@ -101,6 +106,7 @@ function CheckInState({ days, interval }: { days: number | null; interval: numbe
 
 function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole: StaffRole }) {
   const L = CLIENT_BOARD_LABELS
+  const t = createTranslator('de')
   const placement = client.placements[0]
   const team = client.careSeats.flatMap((seat) =>
     seat.staff ? [seat.staff.name.split(' ')[0]] : [],
@@ -140,6 +146,11 @@ function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole
         }
         detail={
           <>
+            {client.goals.length > 0 && (
+              <span className="block text-ui-text">
+                {GOAL_LABELS.wants}: {client.goals.map((id) => t(GOALS[id].labelKey)).join(', ')}
+              </span>
+            )}
             {domain && <span className="block text-ui-text">{domain}</span>}
             {facts.join(' · ')}
           </>

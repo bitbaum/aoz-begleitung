@@ -49,7 +49,7 @@ export const DASHBOARD_SECTIONS = {
    */
   proposals: 'governance:confirm',
   /** Klient*innen waiting for an answer to a message. Same gate as the inbox. */
-  messages: 'messages:read',
+  messages: 'messages:desk',
   /**
    * Everything else that waits on this viewer, one tile per kind. Which kinds
    * is decided per permission and role in `config/team-tasks.ts`.

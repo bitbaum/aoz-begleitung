@@ -9,6 +9,7 @@
  * against their own context are adapted here, without changing their rules.
  */
 import { officeResetSteps, simulateOffice } from './office'
+import { simulateAccompany } from './accompany'
 import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import { boardResetSteps, simulateBoard } from './board'
 import { careerResetSteps, simulateCareerInWorld } from './career'
@@ -88,6 +89,13 @@ export const SIMULATION_MODULES: SimulationModule[] = [
   },
   { name: 'marketplace', run: simulateMarketplace },
   { name: 'office', run: simulateOffice },
+  {
+    name: 'accompany',
+    run: async (ctx) => {
+      const result = await simulateAccompany(ctx)
+      ctx.log(`accompany: ${result.goals} goals, ${result.appointments} appointments`)
+    },
+  },
   {
     // Standing tasks with fair turns: rhythms, rounds, one person away, one swap.
     name: 'chores',
