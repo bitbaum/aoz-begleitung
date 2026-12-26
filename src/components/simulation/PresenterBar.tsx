@@ -57,10 +57,10 @@ export function PresenterBar({
           type="button"
           onClick={() => setGuide({ run: { role: viewing, step: -1 } })}
           aria-label="Rundgang starten"
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-1 text-xs font-semibold hover:bg-ui-inverse/15 sm:min-h-[36px] sm:px-3 sm:text-sm"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full text-xs font-semibold hover:bg-ui-inverse/15 sm:min-h-[36px] sm:px-3 sm:text-sm"
         >
-          <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="sm:hidden">Demo</span>
+          <Play className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
+          <span className="underline decoration-dotted underline-offset-4 sm:hidden">Demo</span>
           <span className="hidden sm:inline">Rundgang</span>
         </button>
 
