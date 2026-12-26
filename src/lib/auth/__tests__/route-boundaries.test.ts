@@ -8,6 +8,7 @@ import {
   LANDING_ROUTE,
   PRIVATE_FRONT_ROUTE,
   isShowcaseRoute,
+  joinRoute,
 } from '@/lib/auth/route-boundaries'
 
 describe('the declared boundary matches the app on disk', () => {
@@ -106,6 +107,13 @@ describe('what the bare domain does', () => {
     'a private site keeps %s open',
     (path) => expect(isShowcaseRoute(path)).toBe(false),
   )
+
+  test('the password form leads on to registering, and nowhere it was not told to', () => {
+    expect(joinRoute('/register')).toBe('/register')
+    expect(joinRoute('/start')).toBe('/start')
+    for (const path of ['/', '//elsewhere.example', '/register/x', null, undefined])
+      expect(joinRoute(path)).toBeNull()
+  })
 
   test('rewrites rather than redirects, so the URL stays the bare domain', () => {
     // A redirect would park every visitor on /willkommen and make each share of

@@ -19,10 +19,11 @@ const ACTIONS_DIR = join(process.cwd(), 'src', 'lib', 'actions')
  * Calls that establish who is asking. `resolvePartnerLink` authenticates a
  * partner by its link token; `currentParty` resolves the client's portal
  * session or the volunteer's TANDEM account (tandem.ts), and `runningTandem`
- * adds that the tandem is theirs and running.
+ * adds that the tandem is theirs and running. `getOwnAccount` is the signed-in
+ * account itself, before it may open anything.
  */
 const GUARD =
-  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId|resolvePartnerLink|currentParty|runningTandem)\(/
+  /\b(getCurrentUser|requireStaffAuth|requirePermission|requireRole|requireStaffReader|requireStaffOrSelf|getPortalAuth|getPortalResident|getResidentCookie|getCurrentResident|staffWriter|staffViewerFor|actingResident|actingResidentId|resolvePartnerLink|currentParty|runningTandem|getOwnAccount)\(/
 
 /**
  * Exports that check by delegating to ONE guarded function, named here with

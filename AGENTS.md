@@ -1648,11 +1648,16 @@ Exactly the staff shape: the code is minted first, the human arrives later.
 This supersedes the code-as-root-identity wording above wherever they disagree.
 
 - **Nobody signs in with a code.** `KL-`/`RES-`/`AOZ-` codes are internal
-  record identifiers. The shared runtime has no code door, `/register` leads to
-  `/login`, `/api/auth/signup` and the code branch of `/api/auth/login` answer
+  record identifiers. The shared runtime has no code door, `/api/auth/signup` and the code branch of `/api/auth/login` answer
   410. No "Weiter mit OrangeCat", no Lightning: `aozAuthEnv`
   (`lib/auth/shared/runtime.ts`) hides their env from this runtime. Offered:
   Google (shared sign-in broker), email + password, sign-in link, passkeys.
+- **Anybody registers themselves (owner, 2026-12-26).** `/register` is AccountKit's
+  sign-up; `/start` opens a NEW client file (`lib/auth/shared/own-client.ts`).
+  It never opens a file or a team place that exists: that takes a personal
+  link. Signed in, the link needs one button and no password
+  (`lib/auth/shared/take-over.ts`). While the site is private, both pages ask
+  for its password first.
 - **Claim links for clients too.** `ResidentClaimInvite` (`schema-platform.ts`)
   has the staff link's rules (SHA-256 at rest, 14 days, single-use, newest
   wins). Staff with `residents:write` issue it on the client's page. It is the

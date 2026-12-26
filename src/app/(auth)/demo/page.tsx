@@ -1,4 +1,4 @@
-import { LANDING_ROUTE } from '@/lib/auth/route-boundaries'
+import { LANDING_ROUTE, joinRoute } from '@/lib/auth/route-boundaries'
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-type Props = { searchParams: Promise<{ error?: string }> }
+type Props = { searchParams: Promise<{ error?: string; next?: string }> }
 
 /** The personas whose simulated row exists — the seed decides, not this list. */
 async function seededPersonas(): Promise<DemoPersona[]> {
@@ -54,7 +54,8 @@ export default async function DemoPage({ searchParams }: Props) {
   await connection()
   if (!demoEnabled() || !sharedAuthEnabled()) notFound()
   const t = createTranslator('de')
-  const { error } = await searchParams
+  const { error, next: asked } = await searchParams
+  const next = joinRoute(asked)
   const unlocked = await mayOpenDemo()
   const errorText =
     error === 'rate'
@@ -79,6 +80,7 @@ export default async function DemoPage({ searchParams }: Props) {
           </div>
         )}
         <form action="/api/demo/unlock" method="POST" className="flex flex-col gap-4">
+          {next && <input type="hidden" name="next" value={next} />}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="demo-code" className="label">
               {t('demo.accessCode')}
@@ -139,6 +141,9 @@ export default async function DemoPage({ searchParams }: Props) {
           </section>
         )}
         <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
+        <Link href="/register" className="btn-outline w-full">
+          {t('demo.ownAccount')}
+        </Link>
         <Link href={LANDING_ROUTE} className="btn-ghost self-start">
           {t('demo.about')}
         </Link>

@@ -140,6 +140,21 @@ export const en: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'See exactly what each role sees — in a simulated organisation with invented people.',
+  'demo.ownAccount': 'Create my own account',
+  'register.title': 'Create an account',
+  'register.intro': 'Free, and done in a minute. Then you have your own area.',
+  'start.title': 'Welcome',
+  'start.intro': 'What is your name? Then we open your own area.',
+  'start.name': 'Your name',
+  'start.nameMissing': 'Please write your name.',
+  'start.open': 'Open my area',
+  'start.team':
+    'Do you work in the team here? Open your personal link. It will then work for this account.',
+  'start.failed': 'That did not work. Please try again.',
+  'start.link.invalid': 'This link has expired or was already used. Ask for a new one.',
+  'start.link.taken':
+    'This account already has such an access. Sign out and use another email address.',
+  'start.link.failed': 'That did not work. The link is still valid, please try again.',
   'demo.withAccount': 'I already have an account',
   'demo.intro': 'See everything here with invented people. The password is in your invitation.',
   'demo.accessCode': 'Password',

@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { authLabelsFor } from '@bitbaum/accountkit/auth'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { SignInForm } from '@/components/auth/AuthForms'
@@ -22,7 +23,7 @@ function landing(from: string | undefined): string {
  * AccountKit's SignInForm with the methods this deployment offers (Google via
  * the shared sign-in broker, email + password, sign-in link, passkeys). There
  * is NO code door: login codes were retired as a way in (2026-12) and a person
- * without an account gets a personal claim link instead. It lands on `from`, or on `/`, which
+ * without an account makes one at `/register`. It lands on `from`, or on `/`, which
  * sends staff to their dashboard and residents to the portal (proxy.ts).
  * Without the shared runtime the legacy screen answers, in German.
  *
@@ -59,18 +60,23 @@ export function LoginScreen({
             {copy.emailVerifyFailed}
           </div>
         )}
-        {/* AccountKit renders `<p>{labels.noAccount} {signUpLink}</p>`. AOZ has no
-            sign-up page (a person gets a claim link), so its sentence goes in as
-            `noAccount` and the slot stays empty: passing a <p> here nested it in
-            AccountKit's <p>, which is invalid HTML and threw React hydration
-            error 418 on every load (2026-12-08). */}
+        {/* AccountKit renders `<p>{labels.noAccount} {signUpLink}</p>`: a link goes
+            in, never a <p>, which nested and threw React hydration error 418
+            (2026-12-08). */}
         <SignInForm
           labels={{ ...authLabelsFor(locale), noAccount: copy.noAccount }}
           methods={aozMethods()}
           next={landing(from)}
           signInPath={loginPath(locale)}
           initialError={Boolean(error) && verified === undefined}
-          signUpLink={null}
+          signUpLink={
+            <Link
+              href="/register"
+              className="inline-flex items-center min-h-[44px] font-medium text-ui-text underline underline-offset-2"
+            >
+              {copy.registerLink}
+            </Link>
+          }
         />
       </div>
       <p className="mt-6 text-center text-xs text-ui-muted">{copy.help}</p>

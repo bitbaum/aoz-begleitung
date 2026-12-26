@@ -146,6 +146,21 @@ export const fr: Dictionary = {
   'demo.title': 'Démo',
   'demo.subtitle':
     'Voyez exactement ce que voit chaque rôle — dans une organisation simulée aux personnes inventées.',
+  'demo.ownAccount': 'Créer mon propre compte',
+  'register.title': 'Créer un compte',
+  'register.intro': 'Gratuit et fait en une minute. Vous avez ensuite votre propre espace.',
+  'start.title': 'Bienvenue',
+  'start.intro': 'Comment vous appelez-vous ? Nous ouvrons ensuite votre espace.',
+  'start.name': 'Votre nom',
+  'start.nameMissing': 'Veuillez écrire votre nom.',
+  'start.open': 'Ouvrir mon espace',
+  'start.team':
+    'Vous travaillez ici dans l’équipe ? Ouvrez votre lien personnel. Il vaudra pour ce compte.',
+  'start.failed': 'Cela n’a pas fonctionné. Veuillez réessayer.',
+  'start.link.invalid': 'Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.',
+  'start.link.taken':
+    'Ce compte a déjà un tel accès. Déconnectez-vous et utilisez une autre adresse e-mail.',
+  'start.link.failed': 'Cela n’a pas fonctionné. Le lien reste valable, veuillez réessayer.',
   'demo.withAccount': 'J’ai déjà un compte',
   'demo.intro':
     'Découvrez tout ici avec des personnes inventées. Le mot de passe figure dans votre invitation.',

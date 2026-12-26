@@ -109,6 +109,8 @@ export const RESIDENT_ROUTES = [
 export const PUBLIC_ROUTES = [
   '/login',
   '/register',
+  // Where somebody who just registered begins; the page asks for the session itself.
+  '/start',
   '/forgot-password',
   '/reset-password',
   '/claim',
@@ -164,6 +166,14 @@ export const PRIVATE_FRONT_ROUTE = '/demo'
 
 /** The pages that present the product or invite strangers in. */
 const SHOWCASE_ROUTES = [...LANDING_ROUTES, ...MITMACHEN_ROUTES, '/blog', '/changelog', '/roadmap']
+
+/** Making an account and beginning with it. While the site is private, its password comes first. */
+const JOIN_ROUTES = ['/register', '/start'] as const
+
+/** The one of these pages an address names; also what the password form may lead on to. */
+export function joinRoute(path: unknown): (typeof JOIN_ROUTES)[number] | null {
+  return JOIN_ROUTES.find((route) => route === path) ?? null
+}
 
 /** Closed to a stranger while the site is private. Sign-in, personal links and legal pages never are. */
 export function isShowcaseRoute(pathname: string): boolean {

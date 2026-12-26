@@ -5,6 +5,7 @@ import {
   ClaimForm as SharedClaimForm,
   PasswordRecoveryForm,
   SignInForm as SharedSignInForm,
+  SignUpForm as SharedSignUpForm,
   type AuthClasses,
   type ClaimProof,
   type CodeDoor,
@@ -46,7 +47,11 @@ type Common = {
 export function SignInForm(
   props: Common & { initialError: boolean; signUpLink: ReactNode; codeDoor?: CodeDoor },
 ) {
-  return <SharedSignInForm {...props} client={authClient} classes={AUTH_CLASSES} />
+  return <SharedSignInForm {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
+}
+
+export function SignUpForm(props: Common & { signUpPath: string; signInLink: ReactNode }) {
+  return <SharedSignUpForm {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
 }
 
 /** Claiming a code or a claim link: an email and a first password (AccountKit's ClaimForm). */
@@ -82,5 +87,7 @@ export function AccountPanel(
     | 'ownProfile'
   >,
 ) {
-  return <SharedAccountPanel {...props} client={authClient} classes={AUTH_CLASSES} />
+  return (
+    <SharedAccountPanel {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
+  )
 }

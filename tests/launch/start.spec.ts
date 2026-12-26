@@ -170,6 +170,35 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(admin.locator('#goals').getByText('Anna Beides hilft')).toBeVisible()
   })
 
+  await test.step('somebody registers by themselves, and joins the team with that account', async () => {
+    const newcomer = await person(browser)
+    await newcomer.goto('/login')
+    await newcomer.getByRole('link', { name: 'Konto erstellen' }).click()
+    await newcomer.waitForURL(/\/register$/)
+    await newcomer.locator('input[type="email"]').fill('nora@example.test')
+    await newcomer.locator('input[type="password"]').first().fill(PASSWORD)
+    await newcomer.getByRole('button', { name: 'Konto erstellen', exact: true }).click()
+    await newcomer.waitForURL(/\/start$/)
+    await newcomer.getByLabel('Ihr Name').fill('Nora Selbst')
+    await newcomer.getByRole('button', { name: 'Meinen Bereich öffnen' }).click()
+    await newcomer.waitForURL(/\/portal$/)
+
+    await admin.goto('/manage/people')
+    const invite = admin.locator('details').filter({ hasText: 'Jemanden einladen' }).first()
+    if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
+    await admin.locator('#invite-name').fill('Nora Selbst')
+    await admin.locator('#invite-email').fill('nora.team@example.test')
+    await admin.locator('#invite-role').selectOption('SOZIALARBEIT')
+    await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
+    const link = await admin
+      .getByRole('textbox', { name: 'Übernahme-Link: Nora Selbst' })
+      .inputValue()
+    await newcomer.goto(link)
+    await newcomer.getByRole('button', { name: 'Zugang übernehmen' }).click()
+    await newcomer.waitForURL((url) => url.pathname === '/')
+    await expect(newcomer.getByRole('heading', { name: /Nora/ })).toBeVisible()
+  })
+
   await test.step('somebody signs up as a tandem partner on the public page', async () => {
     await volunteer.goto('/mitmachen')
     await volunteer.locator('input[name="firstName"]').fill('Lena')

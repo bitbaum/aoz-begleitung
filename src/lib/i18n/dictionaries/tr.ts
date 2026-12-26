@@ -171,6 +171,22 @@ export const tr: Dictionary = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
+  'demo.ownAccount': 'Kendi hesabımı oluştur',
+  'register.title': 'Hesap oluştur',
+  'register.intro': 'Ücretsiz ve bir dakikada. Sonra kendi bölümünüz olur.',
+  'start.title': 'Hoş geldiniz',
+  'start.intro': 'Adınız nedir? Sonra kendi bölümünüzü açarız.',
+  'start.name': 'Adınız',
+  'start.nameMissing': 'Lütfen adınızı yazın.',
+  'start.open': 'Bölümümü aç',
+  'start.team':
+    'Burada ekipte mi çalışıyorsunuz? Kişisel bağlantınızı açın. Bu hesap için geçerli olur.',
+  'start.failed': 'Olmadı. Lütfen tekrar deneyin.',
+  'start.link.invalid':
+    'Bu bağlantının süresi doldu veya daha önce kullanıldı. Yeni bir bağlantı isteyin.',
+  'start.link.taken':
+    'Bu hesabın zaten böyle bir erişimi var. Çıkış yapın ve başka bir e-posta adresi kullanın.',
+  'start.link.failed': 'Olmadı. Bağlantı hâlâ geçerli, lütfen tekrar deneyin.',
   'demo.withAccount': 'Zaten bir hesabım var',
   'demo.intro': 'Burada her şeyi uydurma kişilerle görebilirsiniz. Parola davetiyenizde yazıyor.',
   'demo.accessCode': 'Parola',
