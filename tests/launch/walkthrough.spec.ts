@@ -8,7 +8,8 @@ import { GUIDES } from '../../src/lib/simulation/guides'
  * answer at the end arrives. A moved page or a renamed part fails here instead
  * of in front of a customer.
  *
- * After `start.spec.ts`: it fills the database with the invented world.
+ * After `start.spec.ts` and apart from it: this fills the database with the
+ * invented world, and a demo password puts the demo in front of /register.
  * PHOTOS=<dir> also keeps a picture of every step, PHONE=0 shows a desktop.
  */
 const { DEMO_ACCESS_CODE = '', PHOTOS, PHONE } = process.env
