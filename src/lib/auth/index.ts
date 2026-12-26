@@ -114,9 +114,6 @@ export async function requireRole(allowedRoles: AuthUser['role'][]): Promise<Aut
 }
 
 /**
- * Check if current user has required permission
- */
-/**
  * Page-level permission gate. REDIRECTS rather than throws.
  *
  * It used to `throw new Error(...)`, which the (admin) error boundary caught
@@ -158,12 +155,4 @@ export async function authorizeStaff(
   if (!user) return { ok: false, status: 401 }
   if (!hasPermission(user, permission)) return { ok: false, status: 403 }
   return { ok: true, user }
-}
-
-/**
- * Check if current request is from authenticated staff
- */
-export async function isAuthenticated(): Promise<boolean> {
-  const user = await getCurrentUser()
-  return user !== null
 }
