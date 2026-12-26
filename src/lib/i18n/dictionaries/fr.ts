@@ -18,6 +18,8 @@ export const fr: Dictionary = {
   'nav.rules': 'Règles de la maison',
   'nav.decisions': 'Voter',
   'nav.report': 'Signaler quelque chose',
+  'nav.tabWork': 'Travail',
+  'nav.tabReport': 'Signaler',
   'nav.reports': 'Mes signalements',
   'nav.messages': 'Messages',
   'nav.housing': 'Logements',
@@ -144,8 +146,6 @@ export const fr: Dictionary = {
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
   'demo.title': 'Démo',
-  'demo.subtitle':
-    'Voyez exactement ce que voit chaque rôle — dans une organisation simulée aux personnes inventées.',
   'demo.ownAccount': 'Créer mon propre compte',
   'demo.backToAccount': 'Retour à mon compte',
   'register.title': 'Créer un compte',

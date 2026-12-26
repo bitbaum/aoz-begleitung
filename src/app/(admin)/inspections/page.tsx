@@ -5,6 +5,7 @@ import { requirePermission } from '@/lib/auth'
 import { accessStates } from '@/lib/auth/claim-invites'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
 import { unitIdInWorld, unitWorldFilter, viewerWorld } from '@/lib/simulation/world'
+import { FoldSection } from '@/components/ui/FoldSection'
 import { PageHeader } from '@/components/ui/Page'
 import { InspectionList } from '@/components/inspections/InspectionList'
 import { InspectorAccountForm } from '@/components/inspections/InspectorAccountForm'
@@ -18,6 +19,9 @@ import { formatDate } from '@/lib/utils'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
+
+/** Due checks the page opens with; the rest is one tap away. */
+const DUE_SHOWN = 6
 
 /**
  * The housing manager's inspection desk: what needs a date, what is booked,
@@ -83,35 +87,14 @@ export default async function InspectionsPage() {
         {due.length === 0 ? (
           <p className="text-sm text-ui-muted">{L.dueEmpty}</p>
         ) : (
-          <ul className="space-y-2">
-            {due.map((row) => (
-              <li
-                key={`${row.housingUnitId}-${row.kind}`}
-                className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-medium text-ui-text">
-                    {INSPECTION_KIND_LABELS[row.kind]} · {row.unit.code}
-                  </p>
-                  <p className="text-sm text-ui-muted">
-                    {row.unit.address} · {L.dueLast}{' '}
-                    {row.lastDoneAt ? formatDate(row.lastDoneAt) : L.dueNever}
-                    {' · '}
-                    {row.overdue
-                      ? L.dueOverdue
-                      : `${L.dueOn} ${row.dueAt ? formatDate(row.dueAt) : ''}`}
-                  </p>
-                </div>
-                <form action={createInspection}>
-                  <input type="hidden" name="housingUnitId" value={row.housingUnitId} />
-                  <input type="hidden" name="kind" value={row.kind} />
-                  <button type="submit" className="btn-outline min-h-[44px] w-full sm:w-auto">
-                    {L.createForDue}
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
+          <>
+            <DueList rows={due.slice(0, DUE_SHOWN)} />
+            {due.length > DUE_SHOWN && (
+              <FoldSection title={L.dueMore(due.length - DUE_SHOWN)}>
+                <DueList rows={due.slice(DUE_SHOWN)} />
+              </FoldSection>
+            )}
+          </>
         )}
       </section>
 
@@ -132,12 +115,11 @@ export default async function InspectionsPage() {
         />
       </section>
 
-      <section aria-labelledby="done" className="space-y-3">
-        <h2 id="done" className="text-lg font-semibold text-ui-text">
-          {L.queueDone}
-        </h2>
-        <InspectionList rows={done} showStatus={false} />
-      </section>
+      {done.length > 0 && (
+        <FoldSection title={L.queueDone} hint={L.doneHint}>
+          <InspectionList rows={done} showStatus={false} />
+        </FoldSection>
+      )}
 
       <section aria-labelledby="inspectors" className="card space-y-4 p-4">
         <h2 id="inspectors" className="text-lg font-semibold text-ui-text">
@@ -164,5 +146,37 @@ export default async function InspectionsPage() {
         <InspectorAccountForm />
       </section>
     </div>
+  )
+}
+
+function DueList({ rows }: { rows: Awaited<ReturnType<typeof listPeriodicDue>> }) {
+  return (
+    <ul className="space-y-2">
+      {rows.map((row) => (
+        <li
+          key={`${row.housingUnitId}-${row.kind}`}
+          className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="font-medium text-ui-text">
+              {INSPECTION_KIND_LABELS[row.kind]} · {row.unit.code}
+            </p>
+            <p className="text-sm text-ui-muted">
+              {row.unit.address} · {L.dueLast}{' '}
+              {row.lastDoneAt ? formatDate(row.lastDoneAt) : L.dueNever}
+              {' · '}
+              {row.overdue ? L.dueOverdue : `${L.dueOn} ${row.dueAt ? formatDate(row.dueAt) : ''}`}
+            </p>
+          </div>
+          <form action={createInspection}>
+            <input type="hidden" name="housingUnitId" value={row.housingUnitId} />
+            <input type="hidden" name="kind" value={row.kind} />
+            <button type="submit" className="btn-outline min-h-[44px] w-full sm:w-auto">
+              {L.createForDue}
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
   )
 }

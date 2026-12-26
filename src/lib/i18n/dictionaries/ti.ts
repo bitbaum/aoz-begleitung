@@ -13,6 +13,8 @@ export const ti: Dictionary = {
   'nav.rules': 'ሕጊ ገዛ',
   'nav.decisions': 'ድምጺ',
   'nav.report': 'ገለ ነገር ሓብር',
+  'nav.tabWork': 'ስራሕ',
+  'nav.tabReport': 'ሓብር',
   'nav.reports': 'ዜናታተይ',
   'nav.housing': 'መንበሪ',
   'nav.activities': 'ንጥፈታት',

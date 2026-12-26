@@ -116,8 +116,6 @@ function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole
   const domain = domainLine(client, STAFF_ROLE_CARE_DOMAIN[viewerRole])
   const facts = [
     placement ? placement.housingUnit.code : L.notPlaced,
-    // Without a chosen name, residentName() already shows the code.
-    client.displayName ? client.code /* resident-code-intentional */ : null,
     team.length ? team.join(', ') : null,
   ].filter(Boolean)
 

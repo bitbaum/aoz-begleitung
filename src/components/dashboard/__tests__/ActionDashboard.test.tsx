@@ -170,20 +170,26 @@ describe('ActionDashboard', () => {
     expect(screen.getByText('Alles unter Kontrolle heute.')).toBeInTheDocument()
   })
 
-  it('shows singular task message when exactly 1 issue', () => {
-    render(<ActionDashboard {...BASE_PROPS} overdueCheckIns={[makeCheckIn('c1')]} />)
-    expect(screen.getByText('1 Aufgabe wartet auf Sie.')).toBeInTheDocument()
-  })
-
-  it('shows plural tasks message when more than 1 issue', () => {
-    render(
+  // The headline and the badge beside «Eingang» are one number: people who
+  // asked. Work the desk plans itself is listed below, and is not in it.
+  it('says how many people wait for an answer', () => {
+    const { rerender } = render(
+      <ActionDashboard {...BASE_PROPS} pendingTransfers={[makeTransfer('t1')]} />,
+    )
+    expect(screen.getByText(DASHBOARD_LABELS.oneWaiting)).toBeInTheDocument()
+    rerender(
       <ActionDashboard
         {...BASE_PROPS}
         overdueCheckIns={[makeCheckIn('c1')]}
-        unplacedResidents={[makeResident('r1')]}
+        pendingTransfers={[makeTransfer('t1'), makeTransfer('t2')]}
       />,
     )
-    expect(screen.getByText(/2 Aufgaben warten auf Sie/)).toBeInTheDocument()
+    expect(screen.getByText(DASHBOARD_LABELS.waiting(2))).toBeInTheDocument()
+  })
+
+  it('says so when nobody waits and there is only planned work', () => {
+    render(<ActionDashboard {...BASE_PROPS} overdueCheckIns={[makeCheckIn('c1')]} />)
+    expect(screen.getByText(DASHBOARD_LABELS.nobodyWaiting)).toBeInTheDocument()
   })
 
   // ── CTA hierarchy ─────────────────────────────────────────────────────────
@@ -269,9 +275,9 @@ describe('ActionDashboard', () => {
     expect(stats).toEqual(['Freie Plätze', 'Wartung'])
     // A check-in handed to the component is still not this desk's work.
     expect(screen.queryByText(new RegExp(DASHBOARD_LABELS.tileCheckIns))).not.toBeInTheDocument()
-    // Maintenance is listed, and counted as the one open task.
+    // Maintenance is listed; nobody is waiting for an answer.
     expect(screen.getByText(`${DASHBOARD_LABELS.tileMaintenanceOpen} (1)`)).toBeInTheDocument()
-    expect(screen.getByText(DASHBOARD_LABELS.oneTaskWaiting)).toBeInTheDocument()
+    expect(screen.getByText(DASHBOARD_LABELS.nobodyWaiting)).toBeInTheDocument()
   })
 
   // The team tile's SUBTEXT ("n Konten waren noch nie angemeldet") is not
@@ -485,13 +491,12 @@ describe('ActionDashboard', () => {
   it('renders transfer-requests ActionTile and counts it as a waiting task', () => {
     render(<ActionDashboard {...BASE_PROPS} pendingTransfers={[makeTransfer('t1')]} />)
     expect(screen.getByTestId('action-tile')).toHaveTextContent('Verlegungsanfragen prüfen (1)')
-    expect(screen.getByText('1 Aufgabe wartet auf Sie.')).toBeInTheDocument()
+    expect(screen.getByText(DASHBOARD_LABELS.oneWaiting)).toBeInTheDocument()
   })
 
-  it('renders proposals ActionTile and counts it as a waiting task', () => {
+  it('renders proposals ActionTile', () => {
     render(<ActionDashboard {...BASE_PROPS} proposalsAwaitingStaff={[makeProposal('p1')]} />)
     expect(screen.getByTestId('action-tile')).toHaveTextContent('Beschlüsse bestätigen (1)')
-    expect(screen.getByText('1 Aufgabe wartet auf Sie.')).toBeInTheDocument()
   })
 
   // ── Due-soon section ──────────────────────────────────────────────────────
@@ -672,7 +677,7 @@ describe('ActionDashboard', () => {
       expect(screen.getByText('Anfragen zu Einsatzplätzen')).toBeInTheDocument()
       expect(screen.getAllByRole('button', { name: 'Übernehmen' })).toHaveLength(2)
       expect(screen.getByText('Person r1').closest('a')).toHaveAttribute('href', '/residents/r1')
-      expect(screen.getByText('2 Aufgaben warten auf Sie.')).toBeInTheDocument()
+      expect(screen.getByText(DASHBOARD_LABELS.waiting(2))).toBeInTheDocument()
       expect(screen.queryByTestId('all-clear-state')).not.toBeInTheDocument()
     })
 
@@ -694,7 +699,7 @@ describe('ActionDashboard', () => {
       )
       const tiles = screen.queryAllByTestId('action-tile').map((el) => el.textContent ?? '')
       expect(tiles.some((t) => t.includes('Interesse wartet auf Antwort'))).toBe(false)
-      expect(screen.getByText('1 Aufgabe wartet auf Sie.')).toBeInTheDocument()
+      expect(screen.getByText(DASHBOARD_LABELS.oneWaiting)).toBeInTheDocument()
     })
 
     it('keeps a caseload request the section does not show', () => {

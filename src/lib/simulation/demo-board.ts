@@ -112,6 +112,53 @@ export function buildBoardRows(ctx: DemoBoardParents) {
   return { listings, applications }
 }
 
+/** One person in five on a list has nothing yet: that is the work that is left. */
+const WITHOUT_PLACE_EVERY = 5
+
+/**
+ * Applications for the people on one specialist's list. First contact came
+ * within weeks of arriving; whoever has been here longer has started.
+ */
+export function planCaseloadApplications({
+  people,
+  desk,
+  staffId,
+  now,
+}: {
+  people: readonly { id: string; createdAt: Date }[]
+  desk: 'jobcoach' | 'coordinator'
+  staffId: string
+  now: Date
+}) {
+  const listings = DEMO_LISTINGS.filter((row) => row.desk === desk && !row.status)
+  return people.flatMap((person, index) => {
+    if (index % WITHOUT_PLACE_EVERY === WITHOUT_PLACE_EVERY - 1) return []
+    const contact = new Date(
+      Math.min(
+        person.createdAt.getTime() + (10 + ((index * 7) % 35)) * DAY_MS,
+        now.getTime() - DAY_MS,
+      ),
+    )
+    const settled = now.getTime() - contact.getTime() > 90 * DAY_MS
+    const stage = settled
+      ? ('STARTED' as const)
+      : (['APPLIED', 'INTERVIEW', 'ACCEPTED'] as const)[index % 3]
+    return [
+      {
+        residentId: person.id,
+        opportunityId: listingId(listings[index % listings.length].key),
+        stage,
+        createdAt: contact,
+        stageChangedAt: settled ? new Date(contact.getTime() + 21 * DAY_MS) : contact,
+        createdBy: 'STAFF' as const,
+        supportedByUserId: staffId,
+        residentAnswer: 'ACCEPTED',
+        residentAnsweredAt: contact,
+      },
+    ]
+  })
+}
+
 /** Put the board as described above, whatever a presenter changed on it. */
 export async function writeDemoBoard(db: Db, parents: DemoBoardParents) {
   const [people, staff] = await Promise.all([

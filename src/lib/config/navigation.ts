@@ -628,6 +628,8 @@ export interface PortalNavItem {
   tab?: 1 | 2 | 3 | 4
   /** In the bottom bar, show the GROUP's name ("Zuhause") instead of the item's. */
   tabShowsGroup?: true
+  /** One short word for the bottom bar, where the full label would be cut. */
+  tabLabelKey?: 'tabWork' | 'tabReport'
   group: PortalNavGroup
   requiresFeature?: keyof BrandFeatures
   /**
@@ -723,6 +725,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     labelKey: 'opportunities',
     icon: 'opportunities',
     tab: 3,
+    tabLabelKey: 'tabWork',
     group: 'integration',
   },
   { href: '/portal/learning', labelKey: 'learning', icon: 'learning', group: 'integration' },
@@ -748,6 +751,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
     labelKey: 'report',
     icon: 'alert',
     tab: 4,
+    tabLabelKey: 'tabReport',
     hint: true,
     group: 'concerns',
   },

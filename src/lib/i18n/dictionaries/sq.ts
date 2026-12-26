@@ -15,6 +15,8 @@ export const sq: Dictionary = {
   'nav.rules': 'Rregullat e shtëpisë',
   'nav.decisions': 'Votimi',
   'nav.report': 'Njofto diçka',
+  'nav.tabWork': 'Punë',
+  'nav.tabReport': 'Njofto',
   'nav.reports': 'Raportimet e mia',
   'nav.messages': 'Mesazhet',
   'nav.housing': 'Banesat',

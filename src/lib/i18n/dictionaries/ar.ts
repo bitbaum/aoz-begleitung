@@ -20,6 +20,8 @@ export const ar: Dictionary = {
   'nav.rules': 'قواعد السكن',
   'nav.decisions': 'التصويت',
   'nav.report': 'الإبلاغ عن شيء',
+  'nav.tabWork': 'العمل',
+  'nav.tabReport': 'إبلاغ',
   'nav.reports': 'بلاغاتي',
   'nav.messages': 'الرسائل',
   'nav.housing': 'السكن',
@@ -141,7 +143,6 @@ export const ar: Dictionary = {
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
   'demo.title': 'عرض تجريبي',
-  'demo.subtitle': 'شاهدوا بالضبط ما يراه كل دور — في منظمة محاكاة بأشخاص مختلَقين.',
   'demo.ownAccount': 'إنشاء حسابي الخاص',
   'demo.backToAccount': 'العودة إلى حسابي',
   'register.title': 'إنشاء حساب',

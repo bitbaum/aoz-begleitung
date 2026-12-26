@@ -242,10 +242,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const openMaintenance = when('maintenance', props.openMaintenance)
   const teamTasks = when('teamTasks', props.teamTasks ?? [])
 
-  // Only someone who may answer a request has it as work. Betreuung sees who
-  // asked, without the button and without it counting as a task.
-  const canClaim = hasPermission(viewer, 'opportunities:write')
-  const claimableApplications = canClaim ? waitingApplications : []
+  const canOffer = hasPermission(viewer, 'opportunities:write')
 
   const freeBeds = totalBeds - occupiedBeds
   const onTimeCheckIns = totalPlacements - overdueCheckIns.length
@@ -259,7 +256,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     freeBeds,
     problemUnits,
     proposalsAwaitingStaff,
-    waitingApplications: claimableApplications,
+    waitingApplications,
     waitingThreads,
     overdueFollowUps,
     expiringFacts,
@@ -317,7 +314,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
     messages: waitingThreads.length,
     approvals: pendingApprovals.length,
     renewals: expiringFacts.length,
-    applications: claimableApplications.length,
+    applications: waitingApplications.length,
     caseload: careTiles.reduce((sum, tile) => sum + tile.rows.length, 0),
     matching: unplacedResidents.length,
     transferRequests: pendingTransfers.length + unfinishedMoves.length,
@@ -325,6 +322,16 @@ export function ActionDashboard(props: ActionDashboardProps) {
     teamTasks: teamTasks.length,
   }
   const totalIssues = Object.values(taskCounts).reduce((sum, n) => sum + (n ?? 0), 0)
+
+  // The headline says the SAME number as the badge beside «Eingang»: people who
+  // asked and have no answer yet. Work this desk schedules itself is listed
+  // below and counted there. @see lib/inbox/waiting.ts
+  const waitingCount =
+    waitingApplications.length +
+    pendingApprovals.length +
+    waitingThreads.length +
+    pendingTransfers.length +
+    teamTasks.length
 
   // "Nothing to do" and "nothing entered yet" are different facts and get
   // different screens. @see lib/config/dashboard.ts
@@ -684,7 +691,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const folds = tileRow.length > UNFOLDED_TILES + 1
 
   const waitingSection = waitingApplications.length > 0 && (
-    <WaitingApplications applications={waitingApplications} canClaim={canClaim} />
+    <WaitingApplications applications={waitingApplications} />
   )
   const hasWork = tileRow.length > 0 || Boolean(waitingSection)
 
@@ -695,9 +702,11 @@ export function ActionDashboard(props: ActionDashboardProps) {
         ? DASHBOARD_LABELS.unassignedSummary
         : totalIssues === 0
           ? DASHBOARD_LABELS.allClearSummary
-          : totalIssues === 1
-            ? DASHBOARD_LABELS.oneTaskWaiting
-            : `${totalIssues} ${DASHBOARD_LABELS.tasksWaitingSuffix}`
+          : waitingCount === 0
+            ? DASHBOARD_LABELS.nobodyWaiting
+            : waitingCount === 1
+              ? DASHBOARD_LABELS.oneWaiting
+              : DASHBOARD_LABELS.waiting(waitingCount)
 
   // Somebody is expected today: that comes first. An appointment on Tuesday
   // waits behind the one thing to do now.
@@ -714,7 +723,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
           <p className="mt-0.5 text-ui-muted">{summary}</p>
         </div>
         {/* The one thing the job and volunteering desks create themselves. */}
-        {canClaim && show('caseload') && (
+        {canOffer && show('caseload') && (
           <ButtonLink href="/opportunities/new" variant="outline">
             {OPPORTUNITIES_ADMIN_LABELS.newAction}
           </ButtonLink>
@@ -752,15 +761,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
             <h2 id="open-tasks" className="text-lg font-semibold text-ui-text">
               {DASHBOARD_LABELS.sectionOpenTasks}
             </h2>
-            {/* For a viewer who may answer, a waiting person comes first;
-                otherwise it is only good to know, and comes last. */}
-            {canClaim && waitingSection}
+            {waitingSection}
             <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4 md:[&>*:only-child]:col-span-2">
               {tileRow.map(({ id, ...tile }, index) => (
                 <ActionTile key={id} {...tile} folded={folds && index >= UNFOLDED_TILES} />
               ))}
             </div>
-            {!canClaim && waitingSection}
           </section>
         )}
 

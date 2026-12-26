@@ -61,9 +61,6 @@ const BETREUUNG: StaffDesk = {
     'messages',
     'teamTasks',
     'approvals',
-    // Read-only for Betreuung: who asked about a place, so it can be raised
-    // at the kitchen table. Answering stays with the integration roles.
-    'applications',
     'learning',
   ],
   hero: [
@@ -77,9 +74,6 @@ const BETREUUNG: StaffDesk = {
     'teamTasks',
     'approvals',
     'conflictUnitsMonitor',
-    // Only ever fires for a viewer who may answer (ALL_DOMAINS); the hero is
-    // handed claimable requests only.
-    'applications',
   ],
   dossierTab: 'overview',
   integrationBoard: 'overview',

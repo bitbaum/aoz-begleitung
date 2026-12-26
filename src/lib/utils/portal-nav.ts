@@ -32,10 +32,12 @@ export function isPortalPathActive(pathname: string, href: string): boolean {
 
 /**
  * The bottom bar's words for an item: the GROUP's name for an item that stands
- * for its whole life area ("Zuhause"), the item's own label otherwise.
+ * for its whole life area ("Zuhause"), its short word when it has one ("Melden"),
+ * the item's own label otherwise.
  */
 export function portalTabMessageKey(item: PortalNavItem): MessageKey {
-  return item.tabShowsGroup ? (`navGroup.${item.group}` as MessageKey) : portalNavMessageKey(item)
+  if (item.tabShowsGroup) return `navGroup.${item.group}` as MessageKey
+  return item.tabLabelKey ? `nav.${item.tabLabelKey}` : portalNavMessageKey(item)
 }
 
 /** A tab that stands for a life area stays lit on every page of that area. */

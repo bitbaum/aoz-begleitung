@@ -39,9 +39,9 @@ function some<T>(rng: Rng, items: readonly T[], min = 1, max = 2): T[] {
   return out
 }
 
-/** Obviously invented — the `Sim` prefix keeps them from passing for a real person. */
-const FIRST = ['Simona', 'Simon', 'Silja', 'Sina', 'Sami', 'Sira', 'Silvan', 'Simea']
-const LAST = ['Testmann', 'Probst-Sim', 'Beispiel', 'Musterli']
+/** Invented. The address (`sim.invalid`) and `isSimulated` are what tell them apart. */
+const FIRST = ['Simona', 'Beat', 'Silja', 'Regula', 'Noah', 'Ursina', 'Silvan', 'Hannah']
+const LAST = ['Brunner', 'Gerber', 'Widmer', 'Frei']
 const AREAS = ['Altstetten', 'Oerlikon', 'Wiedikon', 'Schwamendingen', null] as const
 const LANG_POOL = ['de', 'en', 'fr', 'ar', 'ti', 'fa', 'uk', 'tr'] as const
 
@@ -244,7 +244,7 @@ export function buildPersonaTandem(input: PersonaTandemInput): {
   const volunteer: SimVolunteer & { userId: string } = {
     id: input.ids.volunteer,
     firstName,
-    lastName: rest.join(' ') || 'Beispiel',
+    lastName: rest.join(' ') || 'Frei',
     email: PERSONA_VOLUNTEER_EMAIL,
     languages: ['de', 'en'],
     offers: ['CONVERSATION', 'CV_APPLICATIONS'],

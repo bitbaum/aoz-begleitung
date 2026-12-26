@@ -29,6 +29,8 @@ export const ru: Dictionary = {
   'nav.rules': 'Правила дома',
   'nav.decisions': 'Голосование',
   'nav.report': 'Сообщить о проблеме',
+  'nav.tabWork': 'Работа',
+  'nav.tabReport': 'Сообщить',
   'nav.reports': 'Мои обращения',
   'nav.messages': 'Сообщения',
   'nav.housing': 'Жильё',
@@ -152,8 +154,6 @@ export const ru: Dictionary = {
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
   'demo.title': 'Демо',
-  'demo.subtitle':
-    'Посмотрите, что именно видит каждая роль, — в смоделированной организации с вымышленными людьми.',
   'demo.ownAccount': 'Создать свою учётную запись',
   'demo.backToAccount': 'Назад в мою учётную запись',
   'register.title': 'Создать учётную запись',

@@ -87,20 +87,13 @@ export function waitingApplicationsWhere(
 }
 
 /**
- * Requests nobody has picked up yet, oldest first. Empty without the verb —
- * unless the caller asks for the READ-ONLY view, which a viewer who may read
- * the board (Betreuung) gets for every kind: who asked, so it can be raised
- * with the person, without it becoming that viewer's task.
- */
+ * Requests nobody has picked up yet, oldest first. Empty without the verb. */
 export async function waitingApplications(
   viewer: StaffCapabilities,
-  { includeReadOnly = false }: { includeReadOnly?: boolean } = {},
 ): Promise<WaitingApplication[]> {
   const kinds = hasPermission(viewer, 'opportunities:write')
     ? answerableOpportunityKinds(viewer)
-    : includeReadOnly && hasPermission(viewer, 'opportunities:read')
-      ? boardOpportunityKinds('overview')
-      : []
+    : []
   if (kinds.length === 0) return []
 
   const rows = await db

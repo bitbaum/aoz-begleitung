@@ -17,6 +17,8 @@ export const INSPECTION_LABELS = {
   queueToSchedule: 'Zu planen',
   queueScheduled: 'Geplant',
   queueDone: 'Kürzlich erledigt',
+  doneHint: 'Die letzten 20',
+  dueMore: (count: number) => `Weitere ${count} fällige`,
   doneMore: (n: number) => (n === 1 ? '1 weitere' : `${n} weitere`),
   queueEmpty: 'Nichts in dieser Liste.',
   dueTitle: 'Fällige periodische Kontrollen',

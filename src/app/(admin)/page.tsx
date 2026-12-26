@@ -405,7 +405,7 @@ export default async function AdminDashboard() {
     // Every request a resident raised that nobody has taken up, for everyone
     // who may answer it — not only the holder of that resident's seat.
     // @see lib/inbox/waiting.ts
-    show('applications') ? waitingApplications(viewer, { includeReadOnly: true }) : [],
+    show('applications') ? waitingApplications(viewer) : [],
     show('approvals') && user
       ? pendingFactQueue(
           { userId: user.id, scope: viewer.scope, ownDomain: ownSeat(viewer.role) },

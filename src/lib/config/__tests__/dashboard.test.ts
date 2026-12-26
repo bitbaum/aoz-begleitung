@@ -60,7 +60,6 @@ describe('DASHBOARD_SECTIONS', () => {
       'messages',
       'teamTasks',
       'approvals',
-      'applications',
       'learning',
     ])
   })

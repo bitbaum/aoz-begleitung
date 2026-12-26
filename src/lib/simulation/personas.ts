@@ -39,8 +39,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     key: 'admin',
     side: 'staff',
     label: 'Admin',
-    description:
-      'Übersicht über alle Demobereiche. Echte Konten und Einstellungen bleiben geschützt.',
+    description: 'Leitung: sieht und macht alles, vom Wohnen bis zur Arbeit.',
     name: 'Simone Keller',
     role: 'BETREUUNG',
     scope: 'ALL_DOMAINS',

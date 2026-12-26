@@ -112,7 +112,12 @@ export default async function DemoPage({ searchParams }: Props) {
   const client = personas.find((persona) => persona.side === 'resident')
   const team = personas.filter((persona) => persona.side === 'staff')
   return (
-    <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')} showAudienceHint={false}>
+    <AuthShell
+      title={t('demo.title')}
+      subtitle={t('demo.simulatedNote')}
+      showAudienceHint={false}
+      isHome={siteIsPrivate()}
+    >
       <div className="flex flex-col gap-6">
         {errorText && (
           <div className="alert-warning" role="status">
@@ -142,7 +147,6 @@ export default async function DemoPage({ searchParams }: Props) {
             </ul>
           </section>
         )}
-        <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
         {hasOwnAccount ? (
           <form action="/api/demo/sign-out" method="POST">
             <Button type="submit" variant="outline" className="w-full">
