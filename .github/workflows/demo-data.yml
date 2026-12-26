@@ -4,6 +4,8 @@ name: Demo data
 # release that added something for them to show. The script writes only rows
 # with isSimulated = true and their children, and stops before writing if one
 # of its codes belongs to a real row (scripts/db/seed-simulation.ts).
+# Then it counts whether anything invented is tied to anything real
+# (scripts/ops/world-check.ts, read-only, counts only).
 #   gh workflow run demo-data.yml
 on:
   workflow_dispatch: {}
@@ -31,6 +33,8 @@ jobs:
         run: >
           pnpm exec esbuild scripts/db/seed-simulation.ts --bundle --platform=node
           --external:pg --external:pg-native --outfile=out/demo-data/seed.js
+          && pnpm exec esbuild scripts/ops/world-check.ts --bundle --platform=node
+          --external:pg --external:pg-native --outfile=out/demo-data/world-check.js
       - name: Run on the server
         env:
           SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
@@ -52,4 +56,5 @@ jobs:
           [ -n "\$DATABASE_URL" ] || { echo "::error::no database address"; exit 1; }
           cd "$DIR"
           DATABASE_URL="\$DATABASE_URL" NODE_PATH="\$APP/node_modules" node seed.js --yes
+          DATABASE_URL="\$DATABASE_URL" NODE_PATH="\$APP/node_modules" node world-check.js
           REMOTE

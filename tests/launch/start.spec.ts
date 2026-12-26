@@ -86,6 +86,19 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await claim(coach, link, 'marco@example.test')
   })
 
+  await test.step('the administrator looks through the coach’s eyes and comes back', async () => {
+    await admin.goto('/manage/people')
+    await admin.locator('details').filter({ hasText: 'Marco Neu' }).locator('summary').click()
+    await admin.getByRole('button', { name: 'Ansicht öffnen: Marco Neu' }).click()
+    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeVisible()
+    // The cookie the switch wrote used to be unreadable: the next page asked to sign in.
+    await admin.goto('/residents')
+    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeVisible()
+    await admin.getByRole('button', { name: 'Zurück zu meinem Konto' }).first().click()
+    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeHidden()
+    await expect(admin.getByRole('heading', { name: /Anna/ })).toBeVisible()
+  })
+
   await test.step('the coach publishes a position', async () => {
     await coach.goto('/opportunities/new')
     await coach.locator('input[name="title"]').fill(JOB)

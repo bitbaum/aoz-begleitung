@@ -63,10 +63,9 @@ import { MEGAMENU_GROUPS, staffTabItems, type MegaMenuGroup } from '@/lib/config
 import { MobileNav } from '../MobileNav'
 import { UserMenu } from '../UserMenu'
 
-const NO_VIEWS = { views: null, colleagues: false, back: false, demo: false }
+const NO_VIEWS = { views: null, back: false, demo: false }
 const BOTH_VIEWS = {
   views: { staff: true, portal: true, current: 'staff' as const },
-  colleagues: false,
   back: false,
   demo: false,
 }
@@ -239,6 +238,13 @@ describe('UserMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
     expect(screen.queryByTestId('view-switcher')).not.toBeInTheDocument()
     expect(screen.queryByText('Zum Portal wechseln')).not.toBeInTheDocument()
+  })
+
+  it('offers no «Abmelden» inside a view: the way back is the only way out', () => {
+    render(<UserMenu user={BASE_USER} viewAccess={{ ...NO_VIEWS, back: true }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Benutzermenü' }))
+    expect(screen.getByRole('button', { name: 'Zurück zu meinem Konto' })).toBeInTheDocument()
+    expect(screen.queryByText('Abmelden')).not.toBeInTheDocument()
   })
 
   it('offers both views, marks the current one, and links to /portal', () => {

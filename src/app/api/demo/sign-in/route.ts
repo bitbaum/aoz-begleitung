@@ -13,6 +13,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
 import { signInAsPersona } from '@/lib/auth/shared/bridge'
+import { getOwnSessionId } from '@/lib/auth/shared/session'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { personaByKey } from '@/lib/simulation/personas'
 import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
@@ -39,11 +40,12 @@ export async function POST(request: Request) {
   if (!persona) return to('/demo')
 
   await ensureDemoBoard()
-  const answer = await signInAsPersona(request, persona.key)
+  const answer = await signInAsPersona(request, persona.key, await getOwnSessionId())
   if (answer.status !== 200) return to('/demo?error=persona')
 
   const response = to(presenterLanding(persona, String(form?.get('from') ?? '')))
-  // The persona replaces the colleague's own session; the demo stays open.
+  // The persona takes the place of the person's own session, which it remembers
+  // (sign-out returns to it); the demo stays open.
   response.cookies.set(unlockCookie())
   if (persona.side === 'staff') {
     response.cookies.set(PRESENTER_COOKIE, persona.key, {

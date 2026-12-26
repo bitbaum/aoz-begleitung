@@ -8,6 +8,7 @@ const { signInAsPersona, unlocked, allowed } = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => ({ value: 'unlocked' }) }) }))
 vi.mock('@/lib/config/app-url', () => ({ getAppUrl: () => 'https://demo.example' }))
 vi.mock('@/lib/auth/shared/bridge', () => ({ signInAsPersona }))
+vi.mock('@/lib/auth/shared/session', () => ({ getOwnSessionId: async () => 'own-session' }))
 vi.mock('@/lib/auth/shared/runtime', () => ({ sharedAuthEnabled: () => true }))
 vi.mock('../demo-limit', () => ({ allowDemoSignIn: allowed }))
 vi.mock('../demo-ticket', () => ({ demoEnabled: () => true }))
@@ -35,6 +36,8 @@ it.each([
   expect(response.headers.get('location')).toBe(`https://demo.example${path}`)
   // Still open after the persona has replaced the colleague's own session.
   if (status === 200) expect(response.headers.get('set-cookie')).toContain('demo-unlock=signed')
+  // The persona's session remembers whose it replaced, so leaving returns there.
+  expect(signInAsPersona).toHaveBeenCalledWith(expect.anything(), 'klient', 'own-session')
 })
 
 // This route skips the shared guessing limit, so its own two gates carry the weight.

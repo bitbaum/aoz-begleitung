@@ -1,55 +1,45 @@
 import { IMPERSONATION_LABELS } from './impersonation'
-import type { Colleague } from './view-switcher'
 
 /**
  * Browser-side calls to /api/auth/impersonate, shared by the view switcher,
  * the banner and the team roster so the three never drift. Each returns an
- * error sentence (or null) and leaves navigation to the caller: after a
- * successful change the caller MUST hard-navigate, because every server
- * component on the page was rendered for the old identity.
+ * error sentence, or null after it has hard-navigated: every server component
+ * on the page was rendered for the old identity.
  */
 
-interface Reply {
-  success: boolean
-  error?: string
-  colleagues?: Colleague[]
-}
-
-async function call(init: RequestInit): Promise<Reply> {
-  const response = await fetch('/api/auth/impersonate', init)
-  const data = (await response.json()) as Reply
-  return response.ok && data.success
-    ? data
-    : { success: false, error: data.error ?? IMPERSONATION_LABELS.notPermitted }
+function reloadAs(path: string) {
+  window.location.assign(path)
 }
 
 export async function startView(userId: string): Promise<string | null> {
   try {
-    const reply = await call({
+    const response = await fetch('/api/auth/impersonate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
     })
-    return reply.success ? null : (reply.error ?? IMPERSONATION_LABELS.notPermitted)
+    if (!response.ok) {
+      const reply = (await response.json()) as { error?: string }
+      return reply.error ?? IMPERSONATION_LABELS.notPermitted
+    }
+    reloadAs('/')
+    return null
   } catch {
     return IMPERSONATION_LABELS.notPermitted
   }
 }
 
+/**
+ * Leave the view and go to one's own account. When that sign-in has ended in
+ * the meantime there is nothing to go back to: the sign-in page, not an error.
+ */
 export async function endView(): Promise<string | null> {
   try {
-    const reply = await call({ method: 'DELETE' })
-    return reply.success ? null : (reply.error ?? IMPERSONATION_LABELS.notPermitted)
+    const response = await fetch('/api/auth/impersonate', { method: 'DELETE' })
+    if (!response.ok && response.status !== 401) return IMPERSONATION_LABELS.notPermitted
+    reloadAs(response.ok ? '/' : '/login')
+    return null
   } catch {
     return IMPERSONATION_LABELS.notPermitted
-  }
-}
-
-export async function loadColleagues(): Promise<Colleague[] | null> {
-  try {
-    const reply = await call({ method: 'GET' })
-    return reply.success ? (reply.colleagues ?? []) : null
-  } catch {
-    return null
   }
 }

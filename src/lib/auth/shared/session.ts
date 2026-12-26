@@ -7,14 +7,19 @@ import { cookies } from 'next/headers'
 import { eq } from 'drizzle-orm'
 import { db, user } from '@/lib/db'
 import { logger } from '@/lib/logger'
-import { cookieFor, deleteSharedSession, type SessionCookie } from './borrowed'
+import {
+  closeBorrowedSession,
+  cookieFor,
+  deleteSharedSession,
+  type SessionCookie,
+} from './borrowed'
 import {
   identitiesForSession,
   readSessionScope,
   type SessionIdentities,
   type SessionScope,
 } from './identity'
-import { sharedAuth } from './runtime'
+import { sharedAuth, sharedAuthEnabled } from './runtime'
 
 const SIGNED_OUT: SessionIdentities = { staff: null, resident: null }
 
@@ -90,11 +95,43 @@ export async function writeSessionCookie(cookie: SessionCookie): Promise<void> {
   store.set(cookie.name, cookie.value, cookie.options)
 }
 
-/** Sign out: the shared session is deleted, not just forgotten by this browser. */
+/**
+ * The person's own session: this one, or the one behind the view they are in
+ * (a colleague's, a demo persona's). Null for a visitor of the demo.
+ */
+export const getOwnSessionId = cache(async (): Promise<string | null> => {
+  const current = await getSharedSession()
+  if (!current) return null
+  const scope = await readSessionScope(current.session.id)
+  return isOwnSignIn(scope) ? current.session.id : scope.returnSessionId
+})
+
+/** In somebody else's view, with one's own account to go back to? */
+export async function isVisiting(): Promise<boolean> {
+  if (!sharedAuthEnabled()) return false
+  const own = await getOwnSessionId()
+  return own !== null && own !== (await getSharedSession())?.session.id
+}
+
+/** Leave a view. True: back in one's own account; false: signed out. */
+export async function leaveView(): Promise<boolean> {
+  const current = await getSharedSession()
+  if (!current) return false
+  const back = await closeBorrowedSession(current.session.id)
+  await writeSessionCookie(back)
+  return back.value !== ''
+}
+
+/**
+ * Sign out: the shared session is deleted, not just forgotten by this browser,
+ * and with it the own session behind a view, or signing out would leave it open.
+ */
 export async function endSharedSession(): Promise<void> {
   const current = await getSharedSession()
   if (current) {
+    const own = await getOwnSessionId()
     await deleteSharedSession(current.session.id)
+    if (own && own !== current.session.id) await deleteSharedSession(own)
   }
   await writeSessionCookie(await cookieFor(null))
 }

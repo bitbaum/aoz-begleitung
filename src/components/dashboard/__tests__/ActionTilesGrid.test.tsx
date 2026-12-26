@@ -46,6 +46,15 @@ const BASE = {
 }
 
 describe('ActionTile', () => {
+  it('folded: its name and count, the people one tap away', () => {
+    const { container } = render(<ActionTile {...BASE} folded />)
+    const details = container.querySelector('details')!
+    expect(details.open).toBe(false)
+    expect(details.querySelector('summary')).toHaveTextContent('Check-ins durchführen2')
+    expect(details.querySelector('summary')).not.toHaveTextContent('RES-001')
+    expect(details).toHaveTextContent('RES-001')
+  })
+
   it('renders the title', () => {
     render(<ActionTile {...BASE} />)
     expect(screen.getByRole('heading', { name: 'Check-ins durchführen' })).toBeInTheDocument()

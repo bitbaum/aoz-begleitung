@@ -28,7 +28,7 @@ import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ButtonLink } from '@/components/ui/Button'
 import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
 import { QuickStat } from './QuickStatsRow'
-import { ActionTile } from './ActionTilesGrid'
+import { ActionTile, type ActionTileProps } from './ActionTilesGrid'
 import { GOAL_LABELS } from '@/lib/constants/labels/goals'
 import { MyDay, type MyDayEntry } from './MyDay'
 import { AllClearState } from './AllClearState'
@@ -61,6 +61,12 @@ export interface OpenMaintenanceItem {
   priority: string
   daysOpen: number
 }
+
+/** One kind of work: what the tile shows, and which it is. */
+type DashboardTile = Omit<ActionTileProps, 'folded'> & { id: string }
+
+/** How many kinds of work are listed open before the rest folds. */
+const UNFOLDED_TILES = 2
 
 interface ActionDashboardProps {
   /**
@@ -439,264 +445,243 @@ export function ActionDashboard(props: ActionDashboardProps) {
   }
 
   // ── Work tiles, per section, rendered in the desk's order ────────────────
-  const tiles: Partial<Record<DashboardSection, ReactNode[]>> = {
+  const tiles: Partial<Record<DashboardSection, (DashboardTile | false | null)[]>> = {
     checkIns: [
-      overdueCheckIns.length > 0 && (
-        <ActionTile
-          key="checkIns"
-          title={DASHBOARD_LABELS.tileCheckIns}
-          count={overdueCheckIns.length}
-          description={`${residentName({ code: overdueCheckIns[0].residentCode, displayName: overdueCheckIns[0].residentDisplayName })} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`}
-          href={`/residents/${overdueCheckIns[0].residentId}`}
-          urgency={urgencyForOpenCount(overdueCheckIns.length)}
-          items={overdueCheckIns.slice(0, DISPLAY_LIMITS.dashboardItems).map((c) => ({
-            label: residentName({ code: c.residentCode, displayName: c.residentDisplayName }),
-            sublabel: `${c.daysSinceLastCheckIn} ${daysWord(c.daysSinceLastCheckIn)} · ${c.unitCode}`,
-            href: `/residents/${c.residentId}`,
-          }))}
-          allHref="/placements?status=active&overdue=1"
-        />
-      ),
+      overdueCheckIns.length > 0 && {
+        id: 'checkIns',
+        title: DASHBOARD_LABELS.tileCheckIns,
+        count: overdueCheckIns.length,
+        description: `${residentName({ code: overdueCheckIns[0].residentCode, displayName: overdueCheckIns[0].residentDisplayName })} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
+        href: `/residents/${overdueCheckIns[0].residentId}`,
+        urgency: urgencyForOpenCount(overdueCheckIns.length),
+        items: overdueCheckIns.slice(0, DISPLAY_LIMITS.dashboardItems).map((c) => ({
+          label: residentName({ code: c.residentCode, displayName: c.residentDisplayName }),
+          sublabel: `${c.daysSinceLastCheckIn} ${daysWord(c.daysSinceLastCheckIn)} · ${c.unitCode}`,
+          href: `/residents/${c.residentId}`,
+        })),
+        allHref: '/placements?status=active&overdue=1',
+      },
     ],
     incidents: [
       // A review date that has passed is the ladder failing quietly: the whole
       // mechanism is somebody coming back on the day they said they would.
-      overdueFollowUps.length > 0 && (
-        <ActionTile
-          key="followUps"
-          title={DASHBOARD_LABELS.tileFollowUpsOverdue}
-          count={overdueFollowUps.length}
-          description={DASHBOARD_LABELS.tileFollowUpsAction}
-          href={`/incidents/${overdueFollowUps[0].id}`}
-          urgency={urgencyForOpenCount(overdueFollowUps.length)}
-          items={overdueFollowUps.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-            label: row.subject ?? row.unitCode ?? DASHBOARD_LABELS.tileFollowUpsOverdue,
-            sublabel: DASHBOARD_LABELS.tileOverdueByDays(row.daysOverdue),
-            href: `/incidents/${row.id}`,
-          }))}
-          allHref="/incidents?status=open"
-        />
-      ),
-      problemUnits.length > 0 && (
-        <ActionTile
-          key="conflictUnits"
-          title={DASHBOARD_LABELS.tileConflictUnits}
-          count={problemUnits.length}
-          description={DASHBOARD_LABELS.tileConflictUnitsDesc}
-          href={`/housing/${problemUnits[0].id}`}
-          urgency="critical"
-          items={problemUnits.slice(0, DISPLAY_LIMITS.dashboardItems).map((u) => ({
-            label: u.code,
-            sublabel: `${u.incidentCount} ${DASHBOARD_LABELS.tileIncidents} · ${INCIDENT_TYPE_LABELS_SHORT[u.primaryIssue] || u.primaryIssue}`,
-            href: `/housing/${u.id}`,
-          }))}
-          allHref="/incidents"
-        />
-      ),
+      overdueFollowUps.length > 0 && {
+        id: 'followUps',
+        title: DASHBOARD_LABELS.tileFollowUpsOverdue,
+        count: overdueFollowUps.length,
+        description: DASHBOARD_LABELS.tileFollowUpsAction,
+        href: `/incidents/${overdueFollowUps[0].id}`,
+        urgency: urgencyForOpenCount(overdueFollowUps.length),
+        items: overdueFollowUps.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+          label: row.subject ?? row.unitCode ?? DASHBOARD_LABELS.tileFollowUpsOverdue,
+          sublabel: DASHBOARD_LABELS.tileOverdueByDays(row.daysOverdue),
+          href: `/incidents/${row.id}`,
+        })),
+        allHref: '/incidents?status=open',
+      },
+      problemUnits.length > 0 && {
+        id: 'conflictUnits',
+        title: DASHBOARD_LABELS.tileConflictUnits,
+        count: problemUnits.length,
+        description: DASHBOARD_LABELS.tileConflictUnitsDesc,
+        href: `/housing/${problemUnits[0].id}`,
+        urgency: 'critical',
+        items: problemUnits.slice(0, DISPLAY_LIMITS.dashboardItems).map((u) => ({
+          label: u.code,
+          sublabel: `${u.incidentCount} ${DASHBOARD_LABELS.tileIncidents} · ${INCIDENT_TYPE_LABELS_SHORT[u.primaryIssue] || u.primaryIssue}`,
+          href: `/housing/${u.id}`,
+        })),
+        allHref: '/incidents',
+      },
     ],
     // An insurance or permit running out — the tile the client-facts feature
     // exists for.
     renewals: [
-      expiringFacts.length > 0 && (
-        <ActionTile
-          key="renewals"
-          title={DASHBOARD_LABELS.tileRenewalsDue}
-          count={expiringFacts.length}
-          description={DASHBOARD_LABELS.tileRenewalsAction}
-          href="/approvals"
-          urgency={urgencyForOpenCount(expiringFacts.length)}
-          items={expiringFacts.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-            label: row.name,
-            sublabel:
-              row.daysLeft < 0
-                ? DASHBOARD_LABELS.tileRenewalExpired(Math.abs(row.daysLeft))
-                : DASHBOARD_LABELS.tileRenewalDue(row.daysLeft),
-            href: '/approvals',
-          }))}
-          allHref="/approvals"
-        />
-      ),
+      expiringFacts.length > 0 && {
+        id: 'renewals',
+        title: DASHBOARD_LABELS.tileRenewalsDue,
+        count: expiringFacts.length,
+        description: DASHBOARD_LABELS.tileRenewalsAction,
+        href: '/approvals',
+        urgency: urgencyForOpenCount(expiringFacts.length),
+        items: expiringFacts.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+          label: row.name,
+          sublabel:
+            row.daysLeft < 0
+              ? DASHBOARD_LABELS.tileRenewalExpired(Math.abs(row.daysLeft))
+              : DASHBOARD_LABELS.tileRenewalDue(row.daysLeft),
+          href: '/approvals',
+        })),
+        allHref: '/approvals',
+      },
     ],
     approvals: [
-      pendingApprovals.length > 0 && (
-        <ActionTile
-          key="approvals"
-          title={DASHBOARD_LABELS.tileApprovals}
-          count={pendingApprovals.length}
-          description={DASHBOARD_LABELS.tileApprovalsAction}
-          href="/approvals"
-          urgency={urgencyForOpenCount(pendingApprovals.length)}
-          items={pendingApprovals.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-            label: row.name,
-            sublabel: row.summary,
-            href: '/approvals',
-          }))}
-          allHref="/approvals"
-        />
-      ),
+      pendingApprovals.length > 0 && {
+        id: 'approvals',
+        title: DASHBOARD_LABELS.tileApprovals,
+        count: pendingApprovals.length,
+        description: DASHBOARD_LABELS.tileApprovalsAction,
+        href: '/approvals',
+        urgency: urgencyForOpenCount(pendingApprovals.length),
+        items: pendingApprovals.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+          label: row.name,
+          sublabel: row.summary,
+          href: '/approvals',
+        })),
+        allHref: '/approvals',
+      },
     ],
     teamTasks: TEAM_TASK_KINDS.map((kind) => {
       const rows = teamTasks.filter((task) => task.kind === kind)
       if (rows.length === 0) return null
-      return (
-        <ActionTile
-          key={`team:${kind}`}
-          title={TEAM_TASKS[kind].title}
-          count={rows.length}
-          description={TEAM_TASKS[kind].action}
-          href={rows[0].href}
-          urgency={urgencyForOpenCount(rows.length)}
-          items={rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-            label: row.label,
-            sublabel: row.detail,
-            href: row.href,
-          }))}
-          allHref={TEAM_TASKS[kind].href}
-        />
-      )
+      return {
+        id: `team:${kind}`,
+        title: TEAM_TASKS[kind].title,
+        count: rows.length,
+        description: TEAM_TASKS[kind].action,
+        href: rows[0].href,
+        urgency: urgencyForOpenCount(rows.length),
+        items: rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+          label: row.label,
+          sublabel: row.detail,
+          href: row.href,
+        })),
+        allHref: TEAM_TASKS[kind].href,
+      }
     }),
     // Somebody asked and is still waiting.
     messages: [
-      waitingThreads.length > 0 && (
-        <ActionTile
-          key="messages"
-          title={DASHBOARD_LABELS.tileMessagesWaiting}
-          count={waitingThreads.length}
-          description={`${waitingThreads[0].name} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`}
-          href={waitingThreads[0].href}
-          urgency={urgencyForOpenCount(waitingThreads.length)}
-          items={waitingThreads.slice(0, DISPLAY_LIMITS.dashboardItems).map((thread) => ({
-            label: thread.name,
-            sublabel: DASHBOARD_LABELS.tileWaitingSinceDays(calendarDaysSince(thread.waitingSince)),
-            href: thread.href,
-          }))}
-          allHref="/messages"
-        />
-      ),
+      waitingThreads.length > 0 && {
+        id: 'messages',
+        title: DASHBOARD_LABELS.tileMessagesWaiting,
+        count: waitingThreads.length,
+        description: `${waitingThreads[0].name} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
+        href: waitingThreads[0].href,
+        urgency: urgencyForOpenCount(waitingThreads.length),
+        items: waitingThreads.slice(0, DISPLAY_LIMITS.dashboardItems).map((thread) => ({
+          label: thread.name,
+          sublabel: DASHBOARD_LABELS.tileWaitingSinceDays(calendarDaysSince(thread.waitingSince)),
+          href: thread.href,
+        })),
+        allHref: '/messages',
+      },
     ],
     // The integration domains' work, one tile per signal, naming clients.
-    caseload: careTiles.map((tile) => (
-      <ActionTile
-        key={tile.key}
-        title={tile.copy.title}
-        count={tile.rows.length}
-        description={tile.copy.action}
-        href={rowHref(tile.rows[0])}
-        urgency={urgencyForOpenCount(tile.rows.length)}
-        items={tile.rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-          label: row.name,
-          // The tile already says what is up and what to do; a row adds only
-          // what differs: what this client wants, or how much help they asked for.
-          sublabel: props.wantsOf?.get(row.residentId)
-            ? `${GOAL_LABELS.wants}: ${props.wantsOf.get(row.residentId)}`
-            : 'supportLevel' in row
-              ? CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel]
-              : undefined,
-          href: rowHref(row),
-        }))}
-        allHref={tile.allHref}
-      />
-    )),
+    caseload: careTiles.map((tile) => ({
+      id: tile.key,
+      title: tile.copy.title,
+      count: tile.rows.length,
+      description: tile.copy.action,
+      href: rowHref(tile.rows[0]),
+      urgency: urgencyForOpenCount(tile.rows.length),
+      items: tile.rows.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+        label: row.name,
+        // The tile already says what is up and what to do; a row adds only
+        // what differs: what this client wants, or how much help they asked for.
+        sublabel: props.wantsOf?.get(row.residentId)
+          ? `${GOAL_LABELS.wants}: ${props.wantsOf.get(row.residentId)}`
+          : 'supportLevel' in row
+            ? CAREER_SUPPORT_LEVEL_STAFF_TEXT[row.supportLevel]
+            : undefined,
+        href: rowHref(row),
+      })),
+      allHref: tile.allHref,
+    })),
     matching: [
-      unplacedResidents.length > 0 && (
-        <ActionTile
-          key="matching"
-          title={DASHBOARD_LABELS.tilePlaceResidents}
-          count={unplacedResidents.length}
-          description={`${residentName(unplacedResidents[0])} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`}
-          href="/matching"
-          urgency="neutral"
-          items={unplacedResidents.slice(0, DISPLAY_LIMITS.dashboardItems).map((r) => ({
-            label: residentName(r),
-            sublabel: `${DASHBOARD_LABELS.tileSincePrefix} ${formatDaysAgo(r.createdAt)}`,
-            href: `/matching?resident=${r.id}`,
-          }))}
-          allHref="/matching"
-        />
-      ),
+      unplacedResidents.length > 0 && {
+        id: 'matching',
+        title: DASHBOARD_LABELS.tilePlaceResidents,
+        count: unplacedResidents.length,
+        description: `${residentName(unplacedResidents[0])} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
+        href: '/matching',
+        urgency: 'neutral',
+        items: unplacedResidents.slice(0, DISPLAY_LIMITS.dashboardItems).map((r) => ({
+          label: residentName(r),
+          sublabel: `${DASHBOARD_LABELS.tileSincePrefix} ${formatDaysAgo(r.createdAt)}`,
+          href: `/matching?resident=${r.id}`,
+        })),
+        allHref: '/matching',
+      },
     ],
     transferRequests: [
-      unfinishedMoves.length > 0 && (
-        <ActionTile
-          key="unfinishedMoves"
-          title={UNFINISHED_MOVE_LABELS.title}
-          count={unfinishedMoves.length}
-          description={UNFINISHED_MOVE_LABELS.tileDesc}
-          href={`/transfer-requests/complete?resident=${unfinishedMoves[0].residentId}`}
-          urgency={urgencyForOpenCount(unfinishedMoves.length)}
-          items={unfinishedMoves.slice(0, DISPLAY_LIMITS.dashboardItems).map((m) => ({
-            label: m.name,
-            sublabel: [
-              m.unitCode ? `${UNFINISHED_MOVE_LABELS.from} ${m.unitCode}` : null,
-              m.daysSince !== null
-                ? `${UNFINISHED_MOVE_LABELS.since} ${m.daysSince} ${daysWord(m.daysSince)}`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(' · '),
-            href: `/transfer-requests/complete?resident=${m.residentId}`,
-          }))}
-          allHref="/transfer-requests"
-        />
-      ),
-      pendingTransfers.length > 0 && (
-        <ActionTile
-          key="transferRequests"
-          title={DASHBOARD_LABELS.tileTransferRequests}
-          count={pendingTransfers.length}
-          description={DASHBOARD_LABELS.tileTransferRequestsDesc}
-          href="/transfer-requests"
-          urgency={urgencyForOpenCount(pendingTransfers.length)}
-          items={pendingTransfers.slice(0, DISPLAY_LIMITS.dashboardItems).map((t) => ({
-            label: residentName({ code: t.residentCode, displayName: t.residentDisplayName }),
-            sublabel: `${t.unitCode ? `${t.unitCode} · ` : ''}${DASHBOARD_LABELS.tileSincePrefix} ${t.daysSinceCreated} ${daysWord(t.daysSinceCreated)}`,
-            href: '/transfer-requests',
-          }))}
-          allHref="/transfer-requests"
-        />
-      ),
+      unfinishedMoves.length > 0 && {
+        id: 'unfinishedMoves',
+        title: UNFINISHED_MOVE_LABELS.title,
+        count: unfinishedMoves.length,
+        description: UNFINISHED_MOVE_LABELS.tileDesc,
+        href: `/transfer-requests/complete?resident=${unfinishedMoves[0].residentId}`,
+        urgency: urgencyForOpenCount(unfinishedMoves.length),
+        items: unfinishedMoves.slice(0, DISPLAY_LIMITS.dashboardItems).map((m) => ({
+          label: m.name,
+          sublabel: [
+            m.unitCode ? `${UNFINISHED_MOVE_LABELS.from} ${m.unitCode}` : null,
+            m.daysSince !== null
+              ? `${UNFINISHED_MOVE_LABELS.since} ${m.daysSince} ${daysWord(m.daysSince)}`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          href: `/transfer-requests/complete?resident=${m.residentId}`,
+        })),
+        allHref: '/transfer-requests',
+      },
+      pendingTransfers.length > 0 && {
+        id: 'transferRequests',
+        title: DASHBOARD_LABELS.tileTransferRequests,
+        count: pendingTransfers.length,
+        description: DASHBOARD_LABELS.tileTransferRequestsDesc,
+        href: '/transfer-requests',
+        urgency: urgencyForOpenCount(pendingTransfers.length),
+        items: pendingTransfers.slice(0, DISPLAY_LIMITS.dashboardItems).map((t) => ({
+          label: residentName({ code: t.residentCode, displayName: t.residentDisplayName }),
+          sublabel: `${t.unitCode ? `${t.unitCode} · ` : ''}${DASHBOARD_LABELS.tileSincePrefix} ${t.daysSinceCreated} ${daysWord(t.daysSinceCreated)}`,
+          href: '/transfer-requests',
+        })),
+        allHref: '/transfer-requests',
+      },
     ],
     // Listed, not just counted: Liegenschaften works these one at a time.
     maintenance: [
-      openMaintenance.length > 0 && (
-        <ActionTile
-          key="maintenance"
-          title={DASHBOARD_LABELS.tileMaintenanceOpen}
-          count={openMaintenance.length}
-          description={DASHBOARD_LABELS.tileMaintenanceAction}
-          href={`/maintenance/${openMaintenance[0].id}`}
-          urgency={urgencyForOpenCount(openMaintenance.length)}
-          items={openMaintenance.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
-            label: row.title,
-            sublabel: `${row.unitCode} · ${MAINTENANCE_PRIORITY_LABELS[row.priority] ?? row.priority} · ${DASHBOARD_LABELS.tileSincePrefix} ${row.daysOpen} ${daysWord(row.daysOpen)}`,
-            href: `/maintenance/${row.id}`,
-          }))}
-          allHref="/maintenance"
-        />
-      ),
+      openMaintenance.length > 0 && {
+        id: 'maintenance',
+        title: DASHBOARD_LABELS.tileMaintenanceOpen,
+        count: openMaintenance.length,
+        description: DASHBOARD_LABELS.tileMaintenanceAction,
+        href: `/maintenance/${openMaintenance[0].id}`,
+        urgency: urgencyForOpenCount(openMaintenance.length),
+        items: openMaintenance.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
+          label: row.title,
+          sublabel: `${row.unitCode} · ${MAINTENANCE_PRIORITY_LABELS[row.priority] ?? row.priority} · ${DASHBOARD_LABELS.tileSincePrefix} ${row.daysOpen} ${daysWord(row.daysOpen)}`,
+          href: `/maintenance/${row.id}`,
+        })),
+        allHref: '/maintenance',
+      },
     ],
     proposals: [
-      proposalsAwaitingStaff.length > 0 && (
-        <ActionTile
-          key="proposals"
-          title={DASHBOARD_LABELS.tileProposals}
-          count={proposalsAwaitingStaff.length}
-          description={DASHBOARD_LABELS.tileProposalsDesc}
-          href="/rules"
-          urgency={urgencyForOpenCount(proposalsAwaitingStaff.length)}
-          items={proposalsAwaitingStaff.slice(0, DISPLAY_LIMITS.dashboardItems).map((p) => ({
-            label: p.title,
-            sublabel: `${p.unitCode} · ${DASHBOARD_LABELS.tileSincePrefix} ${p.daysWaiting} ${daysWord(p.daysWaiting)}`,
-            href: '/rules',
-          }))}
-          allHref="/rules"
-        />
-      ),
+      proposalsAwaitingStaff.length > 0 && {
+        id: 'proposals',
+        title: DASHBOARD_LABELS.tileProposals,
+        count: proposalsAwaitingStaff.length,
+        description: DASHBOARD_LABELS.tileProposalsDesc,
+        href: '/rules',
+        urgency: urgencyForOpenCount(proposalsAwaitingStaff.length),
+        items: proposalsAwaitingStaff.slice(0, DISPLAY_LIMITS.dashboardItems).map((p) => ({
+          label: p.title,
+          sublabel: `${p.unitCode} · ${DASHBOARD_LABELS.tileSincePrefix} ${p.daysWaiting} ${daysWord(p.daysWaiting)}`,
+          href: '/rules',
+        })),
+        allHref: '/rules',
+      },
     ],
   }
 
   const statRow = sections.map((section) => stats[section]).filter(Boolean)
-  const tileRow = sections.flatMap((section) => tiles[section] ?? []).filter(Boolean)
+  const tileRow = sections
+    .flatMap((section) => tiles[section] ?? [])
+    .filter((tile): tile is DashboardTile => Boolean(tile))
+  // Many kinds of work: the first ones are open, the rest one line each. Every
+  // list open made an administrator scroll through thirteen of them.
+  const folds = tileRow.length > UNFOLDED_TILES + 1
 
   const waitingSection = waitingApplications.length > 0 && (
     <WaitingApplications applications={waitingApplications} canClaim={canClaim} />
@@ -713,6 +698,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
           : totalIssues === 1
             ? DASHBOARD_LABELS.oneTaskWaiting
             : `${totalIssues} ${DASHBOARD_LABELS.tasksWaitingSuffix}`
+
+  // Somebody is expected today: that comes first. An appointment on Tuesday
+  // waits behind the one thing to do now.
+  const entries = props.myDay ?? []
+  const meetsToday = entries.some((entry) => entry.isToday)
+  const myDay = <MyDay entries={entries} />
 
   return (
     <div className="space-y-6 lg:space-y-8">
@@ -732,7 +723,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
       {criticalIncidents.length > 0 && <CriticalAlertBanner incidents={criticalIncidents} />}
 
-      <MyDay entries={props.myDay ?? []} />
+      {meetsToday && myDay}
 
       {/* Exactly ONE summary panel. The hero names the next ACTION, so when
           there is none it yields to the block that carries the numbers. */}
@@ -751,6 +742,8 @@ export function ActionDashboard(props: ActionDashboardProps) {
         <HeroAction action={primaryAction} />
       )}
 
+      {!meetsToday && myDay}
+
       {/* The work, then what is coming and the figures beside it. On a phone
           that is one column in the same order: people before numbers. */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
@@ -763,7 +756,9 @@ export function ActionDashboard(props: ActionDashboardProps) {
                 otherwise it is only good to know, and comes last. */}
             {canClaim && waitingSection}
             <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4 md:[&>*:only-child]:col-span-2">
-              {tileRow}
+              {tileRow.map(({ id, ...tile }, index) => (
+                <ActionTile key={id} {...tile} folded={folds && index >= UNFOLDED_TILES} />
+              ))}
             </div>
             {!canClaim && waitingSection}
           </section>
@@ -776,6 +771,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
                 {DASHBOARD_LABELS.sectionDueSoon}
               </h2>
               <ActionTile
+                folded={folds}
                 title={DASHBOARD_LABELS.tileCheckInsThisWeek}
                 count={dueSoonCheckIns.length}
                 description={DASHBOARD_LABELS.tilePlanProactively}

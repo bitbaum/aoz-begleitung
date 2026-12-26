@@ -5,14 +5,15 @@ export interface MyDayEntry {
   id: string
   /** Written on the server, in Zurich time. */
   at: string
+  isToday: boolean
   label: string
   detail: string
   href: string
 }
 
-const SHOWN = 4
+const SHOWN = 3
 
-/** The viewer's own next appointments, first thing on their home. */
+/** The viewer's own next appointments. */
 export function MyDay({ entries }: { entries: readonly MyDayEntry[] }) {
   if (entries.length === 0) return null
   const row = (entry: MyDayEntry) => (

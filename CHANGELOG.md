@@ -9,7 +9,18 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-26
-last_modified_summary: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-26 — Looking at other roles, and shorter start pages
+
+- Opening a colleague's view signed the administrator out: the sign-in cookie
+  was encoded twice. Fixed, and walked in a browser on every change.
+- One way to look at another role: «Als andere Rolle ansehen», always with
+  invented people. A real colleague's view opens on the team page only.
+- Leaving a view or the demo always returns to your own account.
+- Start page of the team: the next step first, the two most important lists
+  open, the rest one line each.
+- A new client gets one question and the shortcuts, instead of three lists.
 
 ## 2026-12-26 — Register yourself
 

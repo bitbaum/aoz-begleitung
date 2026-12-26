@@ -143,6 +143,7 @@ export const ar: Dictionary = {
   'demo.title': 'عرض تجريبي',
   'demo.subtitle': 'شاهدوا بالضبط ما يراه كل دور — في منظمة محاكاة بأشخاص مختلَقين.',
   'demo.ownAccount': 'إنشاء حسابي الخاص',
+  'demo.backToAccount': 'العودة إلى حسابي',
   'register.title': 'إنشاء حساب',
   'register.intro': 'مجانًا وفي دقيقة واحدة. بعدها تحصل على قسمك الخاص.',
   'start.title': 'مرحبًا بك',
@@ -859,6 +860,7 @@ export const ar: Dictionary = {
   'events.createdBy': 'من',
 
   'dashboard.welcome': 'مرحباً بعودتك',
+  'dashboard.welcomeFirst': 'مرحباً',
   'home.livesWithYou': 'يسكن معك',
   'dashboard.moveIn': 'تاريخ الانتقال',
   'dashboard.rooms': 'الغرف',
@@ -875,16 +877,8 @@ export const ar: Dictionary = {
   'dashboard.nothingDue': 'لا توجد مهام منزلية معلّقة',
   'dashboard.nothingDueDesc': 'لا توجد مهام منزلية في انتظاركم حالياً.',
   'dashboard.quickLearning': 'الدورات',
-  'dashboard.onboarding.title': 'الخطوات الأولى',
-  'dashboard.onboarding.subtitle': 'كيف تبدأ في البوابة.',
-  'dashboard.onboarding.step1': 'أكمل ملفك الشخصي',
-  'dashboard.onboarding.step2': 'حدّد تفضيلاتك',
-  'dashboard.onboarding.step3': 'استكشف سكنك',
-  'dashboard.onboarding.step4': 'تعرّف على شركاء السكن',
   'dashboard.onboarding.completePreferences': 'حدّد التفضيلات',
   'dashboard.onboarding.completePreferencesHint': 'حتى نتمكن من عرض السكن المناسب لك.',
-  'dashboard.onboarding.browseHousing': 'استكشف السكن',
-  'dashboard.onboarding.browseHousingHint': 'اطّلع على مكان إقامتك.',
 
   'housing.subtitle': 'سكن يتوافق مع تفضيلاتك',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

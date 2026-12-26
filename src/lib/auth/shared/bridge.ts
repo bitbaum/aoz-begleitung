@@ -13,7 +13,7 @@ import { getAppUrl } from '@/lib/config/app-url'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { DEMO_CREDENTIAL_PREFIX, signTicket } from '@/lib/simulation/demo-ticket'
 import type { SessionIdentities } from './identity'
-import { identitiesForSession, readSessionScope } from './identity'
+import { identitiesForSession, readSessionScope, rememberOwnSession } from './identity'
 import { sharedAuth, CLAIM_PROOF } from './runtime'
 
 interface SharedAnswer {
@@ -64,21 +64,36 @@ export async function callShared(
  * everybody in the same office. There is nothing to guess here: the ticket is
  * signed in this function, for a persona key, so no caller can hand in a
  * credential of their own. The route checks the demo unlock and its own limit.
+ *
+ * `ownSessionId` is the session of whoever is looking: the persona's session
+ * remembers it, and leaving the demo returns to it.
  */
-export async function signInAsPersona(request: Request, personaKey: string): Promise<SharedAnswer> {
+export async function signInAsPersona(
+  request: Request,
+  personaKey: string,
+  ownSessionId: string | null = null,
+): Promise<SharedAnswer> {
   if (!sharedAuth.authStatus().ready) return { status: 503, body: {}, cookies: [] }
   const credential = `${DEMO_CREDENTIAL_PREFIX}${signTicket(personaKey)}`
-  return readAnswer(
+  const answer = await readAnswer(
     await sharedAuth.getAuth().handler(sharedRequest(request, '/sign-in/domain', { credential })),
   )
+  if (answer.status === 200 && ownSessionId) {
+    const opened = await sessionFromCookies(answer.cookies)
+    if (opened) await rememberOwnSession(opened.session.id, ownSessionId)
+  }
+  return answer
+}
+
+/** The session these Set-Cookie headers just opened. */
+async function sessionFromCookies(cookies: string[]) {
+  const cookie = cookies.map((c) => c.split(';')[0]).join('; ')
+  return cookie ? sharedAuth.sessionFor(new Headers({ cookie })).catch(() => null) : null
 }
 
 /** Who the session these Set-Cookie headers just opened may act as. */
 async function identitiesFromCookies(cookies: string[]): Promise<SessionIdentities> {
-  const cookie = cookies.map((c) => c.split(';')[0]).join('; ')
-  const session = cookie
-    ? await sharedAuth.sessionFor(new Headers({ cookie })).catch(() => null)
-    : null
+  const session = await sessionFromCookies(cookies)
   if (!session) return { staff: null, resident: null }
   return identitiesForSession(session.user.id, await readSessionScope(session.session.id))
 }

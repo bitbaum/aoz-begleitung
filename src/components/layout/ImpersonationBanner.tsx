@@ -34,13 +34,7 @@ export function ImpersonationBanner({ viewingAsName, roleLabel }: ImpersonationB
     if (failure) {
       setError(failure)
       setLeaving(false)
-      return
     }
-    // Full reload, not router.push: every server component on the page was
-    // rendered for the borrowed identity, and a client-side navigation would
-    // leave that cache in place — showing a colleague's data under your own
-    // name, which is the exact confusion this banner exists to prevent.
-    window.location.assign('/')
   }
 
   return (

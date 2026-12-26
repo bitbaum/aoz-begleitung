@@ -226,6 +226,49 @@ test('a claim link is single-use and given back when the claim fails', async () 
   expect((await claim('invited@example.test')).status).toBe(401)
 })
 
+/** The cookie as a browser sends it back after the app's own response wrote it. */
+async function sentBack(cookie: { name: string; value: string; options: object }) {
+  const { NextResponse } = await import('next/server')
+  const response = new NextResponse()
+  response.cookies.set(cookie.name, cookie.value, cookie.options)
+  return response.headers.getSetCookie()[0].split(';')[0]
+}
+
+test('leaving a demo persona returns to the account it was opened from', async () => {
+  process.env.DEMO_ACCESS_CODE = 'synthetic-demo-code'
+  try {
+    const { post, cookieOf, who } = await runtime()
+    const { sharedAuth } = await import('@/lib/auth/shared/runtime')
+    const { closeBorrowedSession } = await import('@/lib/auth/shared/borrowed')
+    const { signInAsPersona } = await import('../shared/bridge')
+    const { personaCode, personaByKey } = await import('@/lib/simulation/personas')
+    await pg.query(
+      `INSERT INTO "User" (id, "updatedAt", name, code, role, active, "isSimulated")
+       VALUES ('persona-jobcoach', now(), 'Synthetic persona', $1, 'JOBCOACH', true, true)`,
+      [personaCode(personaByKey('jobcoach')!)],
+    )
+    const own = await sharedAuth.sessionFor(
+      new Headers({
+        cookie: cookieOf(
+          await post('/sign-in/email', { email: 'dual@example.test', password: PASSWORD }),
+        ),
+      }),
+    )
+    const answer = await signInAsPersona(
+      new Request('https://app.example.test/'),
+      'jobcoach',
+      own!.session.id,
+    )
+    const personaCookie = answer.cookies[0].split(';')[0]
+    expect((await who(personaCookie))?.staff?.id).toBe('persona-jobcoach')
+    const persona = await sharedAuth.sessionFor(new Headers({ cookie: personaCookie }))
+    const back = await sentBack(await closeBorrowedSession(persona!.session.id))
+    expect((await who(back))?.staff?.id).toBe('staff-dual')
+  } finally {
+    delete process.env.DEMO_ACCESS_CODE
+  }
+})
+
 test('a borrowed view opens only the colleague’s staff side and returns to its opener', async () => {
   const { post, cookieOf, who } = await runtime()
   const { sharedAuth } = await import('@/lib/auth/shared/runtime')
@@ -239,7 +282,7 @@ test('a borrowed view opens only the colleague’s staff side and returns to its
     openerStaffId: 'staff-dual',
     openerSessionId: admin!.session.id,
   })
-  const borrowedCookie = `${opened!.name}=${opened!.value}`
+  const borrowedCookie = await sentBack(opened!)
   // Read first: the shared refresh used to push a written 8-hour expiry to 14 days.
   await who(borrowedCookie)
   const [{ expires_at }] = (
@@ -258,7 +301,7 @@ test('a borrowed view opens only the colleague’s staff side and returns to its
   const borrowedSession = await sharedAuth.sessionFor(new Headers({ cookie: borrowedCookie }))
   const back = await closeBorrowedSession(borrowedSession!.session.id)
   expect(await who(borrowedCookie)).toBeNull()
-  expect((await who(`${back.name}=${back.value}`))?.staff?.id).toBe('staff-dual')
+  expect((await who(await sentBack(back)))?.staff?.id).toBe('staff-dual')
 
   const again = await openBorrowedSession({
     targetStaffId: 'staff-code',
@@ -266,7 +309,7 @@ test('a borrowed view opens only the colleague’s staff side and returns to its
     openerSessionId: admin!.session.id,
   })
   await pg.exec(`UPDATE "User" SET active = false WHERE id = 'staff-dual'`)
-  expect((await who(`${again!.name}=${again!.value}`))?.staff).toBeNull()
+  expect((await who(await sentBack(again!)))?.staff).toBeNull()
 })
 
 test('staff sessions keep the 8-hour idle limit; resident-only accounts keep the default', async () => {

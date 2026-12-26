@@ -11,7 +11,7 @@ import {
 } from '@/lib/db'
 import { eq, desc } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
-import { Handshake, Home } from 'lucide-react'
+import { ClipboardCheck, Handshake, Home } from 'lucide-react'
 
 // The portal's name is the brand's decision, not this file's — the tab used to
 // say "Mein Bereich" while the nav in the same page said "Mein Zuhause".
@@ -21,7 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { SatisfactionRating } from '@/components/portal/SatisfactionRating'
-import { PortalOnboardingCard } from '@/components/portal/PortalHousingCard'
 import { PortalTeamSheet } from '@/components/portal/PortalTeamSheet'
 import { hasModule } from '@/lib/config/brand'
 import { PageShell } from '@/components/ui/Page'
@@ -54,6 +53,7 @@ import { PortalMoveInCard, PortalVisitNoticeCard } from '@/components/portal/Por
 import { moveInForResident, upcomingVisitsForUnit } from '@/lib/housing-ops/queries'
 import { residentPart } from '@/lib/housing-ops/move-in'
 import { formatWindow } from '@/lib/housing-ops/format'
+import { goalsOfClient } from '@/lib/goals/queries'
 import { PortalGoals } from '@/components/portal/PortalGoals'
 import { PortalTour } from '@/components/portal/PortalTour'
 
@@ -182,10 +182,16 @@ export default async function ResidentPortal() {
     hasModule('integration') ? trialCheckInsDue(resident.id) : 0,
   ])
   // S4 first-run tour (B14): shown until this resident closes it.
-  const tourDismissed = await db.query.portalTourDismissal.findFirst({
-    where: eq(portalTourDismissal.residentId, resident.id),
-    columns: { residentId: true },
-  })
+  const [tourDismissed, goals] = await Promise.all([
+    db.query.portalTourDismissal.findFirst({
+      where: eq(portalTourDismissal.residentId, resident.id),
+      columns: { residentId: true },
+    }),
+    goalsOfClient(resident.id),
+  ])
+  // First visit: one question, and the places people open most.
+  const isNew = goals.length === 0 && !tourDismissed
+  const showsTour = !isNew && !tourDismissed
 
   const myBalance = expenseData?.balances[resident.id] ?? 0
 
@@ -199,13 +205,13 @@ export default async function ResidentPortal() {
         <ResidentAvatar resident={resident} photoVersion={resident.photo?.updatedAt} size="lg" />
         <h1 className="page-title min-w-0">
           <span className="block text-base font-normal text-ui-muted">
-            {t('dashboard.welcome')}
+            {t(isNew ? 'dashboard.welcomeFirst' : 'dashboard.welcome')}
           </span>
           {residentName(resident)}
         </h1>
       </header>
 
-      <PortalGoals residentId={resident.id} now={now} t={t} />
+      <PortalGoals goals={goals} residentId={resident.id} now={now} t={t} />
 
       <PortalSurveyCard
         t={t}
@@ -275,17 +281,31 @@ export default async function ResidentPortal() {
         />
       )}
 
-      {/* Not placed yet: finishing the profile IS the next step. */}
-      {!currentPlacement && (
-        <PortalOnboardingCard preferencesCompleted={resident.preferencesCompletedAt !== null} />
+      {/* Not placed yet, and we do not know how they want to live. */}
+      {!isNew && !currentPlacement && !resident.preferencesCompletedAt && (
+        <div className="sheet">
+          <SheetLink
+            href="/portal/preferences"
+            leading={
+              <span className="icon-container shrink-0" aria-hidden="true">
+                <ClipboardCheck className="h-5 w-5" />
+              </span>
+            }
+            title={t('dashboard.onboarding.completePreferences')}
+            detail={t('dashboard.onboarding.completePreferencesHint')}
+          />
+        </div>
       )}
 
       {pendingChores.length > 0 && <PortalPendingChores chores={pendingChores} />}
 
-      {!tourDismissed ? <PortalTour t={t} /> : null}
-
-      {/* The tour names the same places in full sentences; one or the other. */}
-      {tourDismissed && <PortalQuickActions pendingChoresCount={pendingChores.length} />}
+      {/* The tour names the same places in full sentences; one or the other,
+          and never beside the first question. */}
+      {showsTour ? (
+        <PortalTour t={t} />
+      ) : (
+        <PortalQuickActions nothingDue={Boolean(currentPlacement) && pendingChores.length === 0} />
+      )}
 
       <PortalAppointmentsCard
         canRequest

@@ -141,6 +141,7 @@ export const en: Dictionary = {
   'demo.subtitle':
     'See exactly what each role sees — in a simulated organisation with invented people.',
   'demo.ownAccount': 'Create my own account',
+  'demo.backToAccount': 'Back to my account',
   'register.title': 'Create an account',
   'register.intro': 'Free, and done in a minute. Then you have your own area.',
   'start.title': 'Welcome',
@@ -965,6 +966,7 @@ export const en: Dictionary = {
   'events.createdBy': 'By',
 
   'dashboard.welcome': 'Welcome back',
+  'dashboard.welcomeFirst': 'Welcome',
   'home.livesWithYou': 'Lives with you',
   'dashboard.moveIn': 'Move-in',
   'dashboard.rooms': 'Rooms',
@@ -981,16 +983,8 @@ export const en: Dictionary = {
   'dashboard.nothingDue': 'No household tasks open',
   'dashboard.nothingDueDesc': 'There are no household tasks waiting for you.',
   'dashboard.quickLearning': 'Courses',
-  'dashboard.onboarding.title': 'Getting started',
-  'dashboard.onboarding.subtitle': 'Here is how to get started in the portal.',
-  'dashboard.onboarding.step1': 'Complete your profile',
-  'dashboard.onboarding.step2': 'Set your preferences',
-  'dashboard.onboarding.step3': 'Explore your accommodation',
-  'dashboard.onboarding.step4': 'Get to know your housemates',
   'dashboard.onboarding.completePreferences': 'Set preferences',
   'dashboard.onboarding.completePreferencesHint': 'So we can show you the right accommodation.',
-  'dashboard.onboarding.browseHousing': 'Explore accommodation',
-  'dashboard.onboarding.browseHousingHint': 'See where you are staying.',
 
   'housing.subtitle': 'Accommodation that matches your preferences',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

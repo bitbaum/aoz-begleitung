@@ -5,6 +5,7 @@ import { Eye, X } from 'lucide-react'
 import { PRESENTER_ROLES } from '@/lib/simulation/presenter'
 import type { PersonaSide } from '@/lib/simulation/personas'
 import { BRAND } from '@/lib/config/brand'
+import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
 
 /**
  * The strip above every /demo session: one tap between the two sides.
@@ -18,7 +19,17 @@ import { BRAND } from '@/lib/config/brand'
  * server component on the page was rendered for somebody else. German in
  * every language of the portal — it speaks to the presenter, not the client.
  */
-export function PresenterBar({ side, role }: { side: PersonaSide; role?: string }) {
+export function PresenterBar({
+  side,
+  role,
+  visiting,
+}: {
+  side: PersonaSide
+  role?: string
+  /** The person came with an account of their own and returns to it. */
+  visiting: boolean
+}) {
+  const leaveLabel = visiting ? IMPERSONATION_LABELS.exit : 'Demo beenden'
   const pathname = usePathname()
   const sides = [
     { id: 'staff', label: 'Team' },
@@ -89,10 +100,11 @@ export function PresenterBar({ side, role }: { side: PersonaSide; role?: string 
       <form action="/api/demo/sign-out" method="POST" className="flex">
         <button
           type="submit"
-          aria-label="Demo beenden"
-          className="inline-flex min-h-[44px] min-w-[36px] items-center justify-center rounded-full hover:bg-ui-inverse/15"
+          aria-label={leaveLabel}
+          className="inline-flex min-h-[44px] min-w-[36px] items-center justify-center gap-1.5 rounded-full font-medium hover:bg-ui-inverse/15 lg:px-3"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="hidden lg:inline">{leaveLabel}</span>
         </button>
       </form>
     </div>
