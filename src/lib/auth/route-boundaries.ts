@@ -224,7 +224,7 @@ export function destinationForRoot({
   isPrivate?: boolean
 }): RootDestination {
   // Staff wins when someone holds both: it is the bigger surface, and the nav
-  // offers the switch. Same rule as `establishSessions()` uses at login.
+  // offers the switch.
   if (hasValidStaffSession) return { kind: 'staff-dashboard' }
   if (hasResidentSession) return { kind: 'redirect', to: '/portal' }
   return { kind: 'rewrite', to: isPrivate ? PRIVATE_FRONT_ROUTE : LANDING_ROUTE }

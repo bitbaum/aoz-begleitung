@@ -54,4 +54,5 @@ next-env.d.ts
 /*.png
 .playwright-mcp/
 
-browser-smoke-artifacts/
+# Local lists of real flats and people, should any still lie around: never committed.
+scripts/db/real/

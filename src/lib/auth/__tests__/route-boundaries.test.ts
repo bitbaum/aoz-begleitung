@@ -42,7 +42,7 @@ describe('auth route boundaries', () => {
     expect(isPublicRoute('/portal')).toBe(true)
     expect(isPublicRoute('/portal/help')).toBe(true)
     expect(isPublicRoute('/login')).toBe(true)
-    expect(isPublicRoute('/api/auth/login')).toBe(true)
+    expect(isPublicRoute('/api/auth/sign-in/email')).toBe(true)
   })
 
   test('the portal entry is public, its pages are not', () => {
@@ -69,7 +69,7 @@ describe('auth route boundaries', () => {
     expect(requiresResidentAuth('/api/portal/preferences')).toBe(true)
     expect(requiresResidentAuth('/api/portal/chores/abc/complete')).toBe(true)
     expect(requiresResidentAuth('/login')).toBe(false)
-    expect(requiresResidentAuth('/api/auth/login')).toBe(false)
+    expect(requiresResidentAuth('/api/auth/sign-in/email')).toBe(false)
   })
 
   test('staff and resident boundaries stay separated', () => {
@@ -131,7 +131,7 @@ describe('what the bare domain does', () => {
   })
 
   test('gives staff the dashboard when one person holds both roles', () => {
-    // Matches what establishSessions() does at login: staff wins the landing
+    // Staff wins the landing
     // page because it is the bigger surface, and the nav offers the switch.
     expect(at(true, true)).toEqual({ kind: 'staff-dashboard' })
   })

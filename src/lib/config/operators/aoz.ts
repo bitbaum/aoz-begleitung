@@ -41,9 +41,6 @@ export const aoz: Operator = {
     householdVotes: false,
     householdPrimaryNav: false,
     matchingFastDefault: true,
-    // See the field docs: a public identity-minting door into a database of
-    // asylum seekers' records is not a feature this brand may have.
-    selfServeHousehold: false,
     // The AOZ pilot is judged on these numbers. @see CLAUDE.md "Measuring Success"
     pilotMeasurement: true,
     // Owner decision 2026-12-08: selling one's own belongings is a private sale.

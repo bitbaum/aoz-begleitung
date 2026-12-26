@@ -1,43 +1,63 @@
-import { request, FullConfig } from '@playwright/test'
-import fs from 'fs'
-import path from 'path'
-import { BRAND } from '../src/lib/config/brand'
+import { execSync } from 'node:child_process'
+import fs from 'node:fs'
+import { request, type FullConfig } from '@playwright/test'
+import { eq } from 'drizzle-orm'
+import { issueResidentClaimInvite } from '../src/lib/auth/claim-invites'
+import { db, resident } from '../src/lib/db'
+import { AUTH_DIR, E2E_ADMIN, E2E_CLIENTS, E2E_PASSWORD, statePath } from './people'
 
-const AUTH_DIR = path.join(process.cwd(), 'tests', '.auth')
-const STAFF_STATE_PATH = path.join(AUTH_DIR, 'staff.json')
-
+/**
+ * Everybody signs in the way real people do: they take their account over with
+ * a personal link, set a password, and the browser keeps AccountKit's session.
+ * A second run on the same database finds the accounts and signs in.
+ */
 export default async function globalSetup(config: FullConfig) {
-  const baseURL = config.projects[0]?.use?.baseURL as string | undefined
-  if (!baseURL) {
-    throw new Error('Playwright baseURL is not configured')
-  }
-
+  const baseURL = config.projects[0]?.use?.baseURL
+  if (!baseURL) throw new Error('Playwright baseURL is not configured')
   fs.mkdirSync(AUTH_DIR, { recursive: true })
 
-  const ctx = await request.newContext({ baseURL })
+  await signIn(baseURL, 'staff', E2E_ADMIN.email, administratorToken())
+  for (const [name, client] of Object.entries(E2E_CLIENTS)) {
+    await signIn(baseURL, name, client.email, await clientToken(client.code))
+  }
+}
 
-  const staffCode = process.env.E2E_STAFF_CODE || `${BRAND.codePrefix}E2E001`
+/** The first administrator's link, from the command a new installation uses. */
+function administratorToken(): string | null {
+  const output = execSync('pnpm run db:seed:admin', {
+    env: { ...process.env, ADMIN_NAME: E2E_ADMIN.name, ADMIN_EMAIL: E2E_ADMIN.email },
+    encoding: 'utf8',
+  })
+  const token = output.match(/\/claim\?token=(\S+)/)?.[1]
+  return token ? decodeURIComponent(token) : null
+}
 
-  // Login with staff code (assumes DB is seeded with this user).
-  //
-  // Explicit timeout: the suite runs against `next dev`, which compiles a route
-  // on its first request — /api/auth/login alone takes ~30s on a cold .next
-  // cache, right at Playwright's 30s API default. When it loses that race the
-  // client aborts mid-request and the server logs
-  // `SyntaxError: Unexpected end of JSON input` from the truncated body.
-  const loginRes = await ctx.post('/api/auth/login', {
-    data: { code: staffCode },
+async function clientToken(code: string): Promise<string | null> {
+  const row = await db.query.resident.findFirst({
+    where: eq(resident.code, code),
+    columns: { id: true },
+  })
+  if (!row) throw new Error(`No client ${code}: run "pnpm run db:seed" first.`)
+  const invite = await issueResidentClaimInvite(row.id, null)
+  if (invite.ok) return invite.token
+  if (invite.reason === 'already_claimed') return null
+  throw new Error(`No link for ${code}: ${invite.reason}`)
+}
+
+async function signIn(baseURL: string, name: string, email: string, token: string | null) {
+  const context = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL } })
+  const [route, body] = token
+    ? ['/api/auth/provision/claim', { credential: `link:${token}` }]
+    : ['/api/auth/sign-in/email', {}]
+  // `next dev` compiles a route on its first request, which can take longer
+  // than Playwright's default of 30 seconds.
+  const answer = await context.post(route, {
+    data: { ...body, email, password: E2E_PASSWORD },
     timeout: 120_000,
   })
-
-  if (!loginRes.ok()) {
-    const body = await loginRes.text()
-    throw new Error(
-      `E2E global setup: login failed (${loginRes.status()}). ` +
-        `Ensure DB is seeded with code "${staffCode}". Response: ${body}`,
-    )
+  if (!answer.ok()) {
+    throw new Error(`E2E sign-in as ${name}: ${answer.status()} ${await answer.text()}`)
   }
-
-  await ctx.storageState({ path: STAFF_STATE_PATH })
-  await ctx.dispose()
+  await context.storageState({ path: statePath(name) })
+  await context.dispose()
 }

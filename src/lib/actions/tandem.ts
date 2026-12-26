@@ -11,7 +11,6 @@ import { issueClaimInvite, claimPath } from '@/lib/auth/claim-invites'
 import { generateStaffCode } from '@/lib/auth/code-generation'
 import { getClientIp } from '@/lib/auth/rate-limit'
 import { attachInvitedEmail } from '@/lib/auth/shared/identity'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { logAudit } from '@/lib/audit'
 import { getAppUrl } from '@/lib/config/app-url'
 import {
@@ -266,34 +265,25 @@ async function provisionVolunteerAccount(
   coordinatorId: string,
 ): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
   try {
-    const created = await db.transaction(async (tx) => {
-      const [staffRow] = await tx
-        .insert(user)
-        .values({
-          code: generateStaffCode(),
-          name: `${row.firstName} ${row.lastName}`,
-          role: 'TANDEM',
-          // Stated, never inherited: a volunteer reaches nothing beyond its role.
-          scope: 'OWN_DOMAIN',
-          isSystemAdmin: false,
-          active: true,
-          // The account lives in its volunteer's world: a simulated volunteer
-          // signs in as a simulated user and reaches only simulated tandems.
-          isSimulated: row.isSimulated,
-        })
-        .returning({ id: user.id })
-      if (!sharedAuthEnabled()) {
-        await tx.insert(account).values({ email: row.email, userId: staffRow.id })
-      }
-      return staffRow
-    })
-    if (sharedAuthEnabled()) {
-      const attached = await attachInvitedEmail('staff', created.id, row.email)
-      if (attached !== 'attached') {
-        // No half-made account may stay behind: a second try would add another.
-        await db.delete(user).where(eq(user.id, created.id))
-        return { ok: false, error: 'EMAIL_TAKEN' }
-      }
+    const [created] = await db
+      .insert(user)
+      .values({
+        code: generateStaffCode(),
+        name: `${row.firstName} ${row.lastName}`,
+        role: 'TANDEM',
+        // Stated, never inherited: a volunteer reaches nothing beyond its role.
+        scope: 'OWN_DOMAIN',
+        isSystemAdmin: false,
+        active: true,
+        // The account lives in its volunteer's world: a simulated volunteer
+        // signs in as a simulated user and reaches only simulated tandems.
+        isSimulated: row.isSimulated,
+      })
+      .returning({ id: user.id })
+    if ((await attachInvitedEmail('staff', created.id, row.email)) !== 'attached') {
+      // No half-made account may stay behind: a second try would add another.
+      await db.delete(user).where(eq(user.id, created.id))
+      return { ok: false, error: 'EMAIL_TAKEN' }
     }
 
     const invite = await issueClaimInvite(created.id, coordinatorId)

@@ -137,7 +137,7 @@ pnpm run verify         # format, lint, typecheck, tests — what CI runs
 | Variable | Purpose |
 |----------|---------|
 | `DATABASE_URL` | Postgres connection |
-| `SESSION_SECRET` | Session signing key (a production build refuses to start without it) |
+| `BETTER_AUTH_SECRET` | Signs sessions, at least 32 characters (a production server refuses to start without it) |
 | `NEXT_PUBLIC_APP_URL` | Absolute links in emails |
 | `NEXT_PUBLIC_BRAND` | Brand preset, inlined at build time (`src/lib/config/brand.ts`) |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | AI features (test access; see `/ki-datenschutz`) |

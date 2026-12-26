@@ -10,10 +10,7 @@
  * Nothing here reads an email to decide who someone is.
  */
 import { and, eq } from 'drizzle-orm'
-import { ALL_CODE_PREFIXES } from '@/lib/config/brand'
-import { ALL_RESIDENT_CODE_PREFIXES } from '@/lib/auth/code-prefixes'
 import { db, accountIdentity, accountSessionScope, resident, sharedAuthUser, user } from '@/lib/db'
-import { isPublishedCode } from '../published-codes'
 import { effectiveScope } from '../role-policy'
 import type { AuthResident, AuthUser } from '../index'
 
@@ -34,43 +31,6 @@ export interface SessionIdentities {
 }
 
 const NONE: SessionIdentities = { staff: null, resident: null }
-
-/** The side a login code belongs to, by every prefix ever issued. */
-export function sideOfCode(code: string): IdentitySide | null {
-  // A published code names nobody. @see ../published-codes.ts
-  if (isPublishedCode(code)) return null
-  if (ALL_CODE_PREFIXES.some((prefix) => code.startsWith(prefix))) return 'staff'
-  if (ALL_RESIDENT_CODE_PREFIXES.some((prefix) => code.startsWith(prefix))) return 'resident'
-  return null
-}
-
-/**
- * The shared user that holds the identity an exact login code names. A
- * deactivated staff code names nobody; an identity the import never mapped
- * names nobody either, rather than being attached to a guess.
- */
-export async function sharedUserForCode(
-  code: string,
-): Promise<{ sharedUserId: string; side: IdentitySide; actorId: string } | null> {
-  const side = sideOfCode(code)
-  if (side === 'staff') {
-    const row = await db.query.user.findFirst({
-      where: eq(user.code, code),
-      columns: { id: true, active: true },
-    })
-    if (!row?.active) return null
-    return { sharedUserId: await ensureSharedUser(side, row.id), side, actorId: row.id }
-  }
-  if (side === 'resident') {
-    const row = await db.query.resident.findFirst({
-      where: eq(resident.code, code),
-      columns: { id: true },
-    })
-    if (!row) return null
-    return { sharedUserId: await ensureSharedUser(side, row.id), side, actorId: row.id }
-  }
-  return null
-}
 
 /**
  * The shared user holding an identity, created on first use for one made

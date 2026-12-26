@@ -9,7 +9,7 @@
  * Run again with a new hash for a fresh link: an account nobody has taken over
  * yet is used again instead of leaving a second one behind.
  *
- * env: DATABASE_URL, AUTH_RUNTIME, TOKEN_HASH
+ * env: DATABASE_URL, TOKEN_HASH
  */
 import { and, asc, eq } from 'drizzle-orm'
 import { accessStates, CLAIM_INVITE_TTL_MS, revokeClaimInvites } from '@/lib/auth/claim-invites'

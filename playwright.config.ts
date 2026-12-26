@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import path from 'path'
-
-const STAFF_STATE_PATH = path.join(__dirname, 'tests', '.auth', 'staff.json')
+import { statePath } from './tests/people'
 
 export default defineConfig({
   testDir: './tests',
@@ -24,7 +22,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3101',
     trace: 'on-first-retry',
-    storageState: STAFF_STATE_PATH,
+    storageState: statePath('staff'),
   },
   projects: [
     {

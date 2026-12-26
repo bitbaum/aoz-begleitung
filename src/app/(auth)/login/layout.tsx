@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { APP_LABELS, LOGIN_LABELS } from '@/lib/constants/labels'
+import { APP_LABELS, LOGIN_COPY } from '@/lib/constants/labels'
 
 export const metadata: Metadata = {
-  title: LOGIN_LABELS.title,
+  title: LOGIN_COPY.de.title,
   description: APP_LABELS.metaDescription,
 }
 

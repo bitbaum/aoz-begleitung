@@ -36,9 +36,6 @@ export const wg: Operator = {
     householdVotes: true,
     householdPrimaryNav: true,
     matchingFastDefault: false,
-    // A WG deployment IS one flat, and the person signing up lives in it. This
-    // is what makes the product usable without an administrator to issue codes.
-    selfServeHousehold: true,
     // There is no pilot in a real WG, and no baseline month to compare against.
     pilotMeasurement: false,
     marketplaceSales: true,

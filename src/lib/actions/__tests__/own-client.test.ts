@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
 }))
 vi.mock('@/lib/auth', () => ({ requirePermission: vi.fn(async () => mocks.me) }))
-vi.mock('@/lib/auth/shared/runtime', () => ({ sharedAuthEnabled: () => true }))
 vi.mock('@/lib/auth/shared/session', () => ({ getOwnAccount: mocks.account }))
 vi.mock('@/lib/auth/shared/own-client', () => ({ ensureOwnClientSide: mocks.open }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))

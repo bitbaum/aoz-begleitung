@@ -18,8 +18,8 @@ const envSchema = z.object({
   // Database — required everywhere except tests (they mock the db module)
   DATABASE_URL: z.string().url().optional(),
 
-  // Auth secrets
-  SESSION_SECRET: z.string().min(32).optional(),
+  // Sign-in (AccountKit). Its secret is checked below, for production.
+  BETTER_AUTH_SECRET: z.string().optional(),
   SESSION_DURATION: z.coerce.number().int().positive().default(28800),
   LOGIN_RATE_LIMIT: z.coerce.number().int().positive().default(10),
 
@@ -79,10 +79,14 @@ if (!result.success) {
 // Production-only required-field checks. Done here instead of via the schema
 // so dev/test can boot with a partial env.
 if (process.env.NODE_ENV === 'production') {
-  const required = ['DATABASE_URL', 'SESSION_SECRET'] as const
-  const missing = required.filter((k) => !process.env[k])
+  const required = ['DATABASE_URL', 'BETTER_AUTH_SECRET'] as const
+  const missing = required.filter((k) => !process.env[k]?.trim())
   if (missing.length > 0) {
     throw new Error(`Missing required production environment variables: ${missing.join(', ')}`)
+  }
+  // AccountKit answers every sign-in with 503 on a shorter one: say so at boot.
+  if (process.env.BETTER_AUTH_SECRET!.trim().length < 32) {
+    throw new Error('BETTER_AUTH_SECRET must be at least 32 characters')
   }
 }
 

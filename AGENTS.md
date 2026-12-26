@@ -140,7 +140,7 @@ pnpm run test:e2e              # browser tests
 pnpm run test:launch           # a new installation from an empty database
 ```
 
-`verify` does not build. A production build needs `SESSION_SECRET` and
+`verify` does not build. A production build needs
 `BETTER_AUTH_SECRET`; when it fails, read down to `[cause]`.
 
 - **Migrations only add.** A `DROP` blocks every later deploy, an applied

@@ -5,7 +5,7 @@ const baseURL = `http://localhost:${PORT}`
 
 /**
  * The start rehearsal: the real sign-in on an empty, migrated database.
- * Needs DATABASE_URL, SESSION_SECRET and BETTER_AUTH_SECRET.
+ * Needs DATABASE_URL and BETTER_AUTH_SECRET.
  */
 export default defineConfig({
   testDir: './tests/launch',

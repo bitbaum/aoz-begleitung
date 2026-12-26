@@ -45,7 +45,7 @@ describe('every staff role has a German label', () => {
 
 describe('a label does not claim a rank the role does not confer', () => {
   it('does not call ADMIN "Leitung"', () => {
-    // ADMIN is RETIRED — kept so live JWTs and existing rows resolve. What it
+    // ADMIN is RETIRED — kept so existing rows resolve. What it
     // grants is ALL_DOMAINS scope plus isSystemAdmin: reconfiguring the
     // product. "Leitung" names an organisational rank AOZ genuinely has; this
     // file used to hand that word to the one role that does not confer it,

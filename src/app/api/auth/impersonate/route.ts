@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { eq } from 'drizzle-orm'
 import { db, user as userTable } from '@/lib/db'
-import { getCurrentUser, setSessionCookie } from '@/lib/auth'
+import { getCurrentUser } from '@/lib/auth'
 import { hasPermission, isVolunteerRole } from '@/lib/auth/role-policy'
 import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
-import { STAFF_COOKIE } from '@/lib/auth/constants'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getSharedSession, leaveView, writeSessionCookie } from '@/lib/auth/shared/session'
 import { openBorrowedSession } from '@/lib/auth/shared/borrowed'
 import { readSessionScope } from '@/lib/auth/shared/identity'
@@ -54,7 +52,7 @@ export async function POST(request: NextRequest) {
   }
 
   // No chaining. Without this, A views B, then from inside B's session opens
-  // C's — and the token would record B as the opener, quietly laundering who
+  // C's — and the scope would record B as the opener, quietly laundering who
   // is actually driving. One hop, always attributable to a real administrator.
   if (currentUser.impersonatorId) {
     return NextResponse.json(
@@ -112,33 +110,23 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (sharedAuthEnabled()) {
-    // A real shared session for the colleague, scoped to their staff side,
-    // read-only by its scope row, remembering the administrator's own session.
-    const own = await getSharedSession()
-    const opened = own
-      ? await openBorrowedSession({
-          targetStaffId: target.id,
-          openerStaffId: currentUser.id,
-          openerSessionId: own.session.id,
-        })
-      : null
-    if (!opened) {
-      return NextResponse.json(
-        { success: false, error: IMPERSONATION_LABELS.unknownTarget },
-        { status: 404 },
-      )
-    }
-    await writeSessionCookie(opened)
-  } else {
-    // The email is the ADMIN's, deliberately: it is what the token carries for
-    // display, and a borrowed session should not hand out a colleague's address.
-    // Identity for every permission and query is `sub`, which is the target's id.
-    await setSessionCookie(
-      { id: target.id, email: currentUser.email, name: target.name, role: target.role },
-      currentUser.id,
+  // A real session for the colleague, scoped to their staff side, read-only by
+  // its scope row, remembering the administrator's own session.
+  const own = await getSharedSession()
+  const opened = own
+    ? await openBorrowedSession({
+        targetStaffId: target.id,
+        openerStaffId: currentUser.id,
+        openerSessionId: own.session.id,
+      })
+    : null
+  if (!opened) {
+    return NextResponse.json(
+      { success: false, error: IMPERSONATION_LABELS.unknownTarget },
+      { status: 404 },
     )
   }
+  await writeSessionCookie(opened)
 
   await logAudit({
     action: 'UPDATE',
@@ -152,66 +140,12 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ success: true, viewingAs: { id: target.id, name: target.name } })
 }
 
-export async function DELETE() {
-  if (sharedAuthEnabled()) return closeShared()
-  const currentUser = await getCurrentUser()
-  if (!currentUser) {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.AUTH_REQUIRED },
-      { status: 401 },
-    )
-  }
-
-  const adminId = currentUser.impersonatorId
-  if (!adminId) {
-    // Not an error worth a failure status: pressing "back to my account" when
-    // you are already in it should be a no-op, not a red banner.
-    return NextResponse.json({ success: true, restored: false })
-  }
-
-  const admin = await db.query.user.findFirst({
-    where: eq(userTable.id, adminId),
-    columns: TARGET_COLUMNS,
-  })
-
-  // The administrator was deactivated while the borrowed view was open. There
-  // is no session to go back to, so end the borrowed one rather than leaving
-  // someone stranded inside a colleague's account.
-  if (!admin?.active) {
-    const response = NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.AUTH_REQUIRED },
-      { status: 401 },
-    )
-    response.cookies.delete(STAFF_COOKIE)
-    return response
-  }
-
-  await setSessionCookie({
-    id: admin.id,
-    email: currentUser.email,
-    name: admin.name,
-    role: admin.role,
-  })
-
-  await logAudit({
-    action: 'UPDATE',
-    entity: 'STAFF_USER',
-    entityId: currentUser.id,
-    userId: admin.id,
-    reason: `Ansicht beendet (${currentUser.name})`,
-  })
-  logger.info('Impersonation ended', { adminId: admin.id, targetId: currentUser.id })
-
-  return NextResponse.json({ success: true, restored: true })
-}
-
 /**
- * Shared-session form of DELETE, for a colleague's view and a demo persona
- * alike. Reads the scope row, not the resolved user: a borrowed view whose
- * administrator was deactivated resolves to nobody, and must still be closable
- * rather than left standing.
+ * Closes a colleague's view and a demo persona alike. Reads the scope row, not
+ * the resolved user: a borrowed view whose administrator was deactivated
+ * resolves to nobody, and must still be closable rather than left standing.
  */
-async function closeShared() {
+export async function DELETE() {
   const own = await getSharedSession()
   const scope = own ? await readSessionScope(own.session.id) : null
   if (!own || (!scope?.impersonatorStaffId && !scope?.returnSessionId)) {

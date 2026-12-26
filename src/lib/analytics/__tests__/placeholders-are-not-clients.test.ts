@@ -83,23 +83,11 @@ describe('loadPlaceholderScope collects them', () => {
 })
 
 describe('claiming a profile makes it a person', () => {
-  const source = sourceOf('src/lib/auth/account.ts')
-
-  it('clears the flag on registration', () => {
+  // Behaviour: auth/__tests__/accountkit-runtime.test.ts, "stops being a placeholder".
+  it('clears the flag once, where every claim completes, and never for staff', () => {
+    const source = sourceOf('src/lib/auth/shared/runtime.ts')
     expect(source).toMatch(/isPlaceholder:\s*false/)
-  })
-
-  it('does so on EVERY successful resident claim, not one branch', () => {
-    // registerAccount succeeds down three paths. A claim through the wrong one
-    // would leave a real client flagged fictional: dropped from the caseload
-    // KPIs, and labelled a placeholder on a staff screen beside their name.
-    const calls = [...source.matchAll(/clearPlaceholderFlag\(/g)].length
-    // One definition plus a call at each of the two success returns.
-    expect(calls).toBeGreaterThanOrEqual(3)
-  })
-
-  it('is a no-op for staff', () => {
-    // Only a resident row carries the flag; a staff claim must not try.
-    expect(source).toMatch(/identity\.kind !== 'resident'/)
+    expect(source).toMatch(/complete: \(\) => clearPlaceholder\(/)
+    expect(source).toMatch(/side !== 'resident'/)
   })
 })

@@ -16,7 +16,7 @@ Verified 2026-12-08 by SSH, systemd and PostgreSQL:
 - Service: `aoz-wohnen-app`, active at inspection.
 - Database: `aoz_wohnen`, PostgreSQL 17 on the app box, loopback-only.
 - Environment source: `/opt/aoz-wohnen/shared/.env`.
-- Product preset: `NEXT_PUBLIC_BRAND=aoz`; authentication: `AUTH_RUNTIME=accountkit`.
+- Product preset: `NEXT_PUBLIC_BRAND=aoz`; sign-in: see [SIGN-IN.md](SIGN-IN.md).
 
 The historical `aoz-wohnen` deployment and database addresses do not rename the
 product. Read the current host and ownership from the register before operating.

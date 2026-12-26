@@ -9,11 +9,12 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
 // --- Mocks ---
 
-const mockCookieGet = vi.fn()
-vi.mock('next/headers', async () => ({
-  cookies: vi.fn().mockResolvedValue({
-    get: (name: string) => mockCookieGet(name),
-  }),
+const mockClientCode = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  getSharedIdentities: async () => {
+    const code = mockClientCode()
+    return { staff: null, resident: code ? { code } : null }
+  },
 }))
 
 const mockFindFirst = vi.fn()
@@ -91,8 +92,8 @@ describe('POST /api/portal/preferences', () => {
     vi.clearAllMocks()
   })
 
-  test('returns 401 when no resident_code cookie', async () => {
-    mockCookieGet.mockReturnValue(undefined)
+  test('returns 401 when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const req = createPreferencesRequest(VALID_PREFS)
     const res = await POST(req)
@@ -104,7 +105,7 @@ describe('POST /api/portal/preferences', () => {
   })
 
   test('returns 404 when resident code not found in DB', async () => {
-    mockCookieGet.mockReturnValue({ value: 'INVALID-CODE' })
+    mockClientCode.mockReturnValue('INVALID-CODE')
     mockFindFirst.mockResolvedValue(null)
 
     const req = createPreferencesRequest(VALID_PREFS)
@@ -118,7 +119,7 @@ describe('POST /api/portal/preferences', () => {
 
   test('updates preferences and returns success', async () => {
     const resident = { id: 'res-1', code: 'RES-001' }
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(resident)
     mockUpdate.mockResolvedValue(resident)
 
@@ -145,7 +146,7 @@ describe('POST /api/portal/preferences', () => {
 
   test('builds roommatePreferences text from optional fields — never a region or culture', async () => {
     const resident = { id: 'res-2', code: 'RES-002' }
-    mockCookieGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockFindFirst.mockResolvedValue(resident)
     mockUpdate.mockResolvedValue(resident)
 
@@ -172,7 +173,7 @@ describe('POST /api/portal/preferences', () => {
   })
 
   test('returns 400 on validation error (invalid sleepSchedule)', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue({ id: 'res-1', code: 'RES-001' })
 
     const invalidPrefs = { ...VALID_PREFS, sleepSchedule: 'INVALID_VALUE' }
@@ -185,7 +186,7 @@ describe('POST /api/portal/preferences', () => {
   })
 
   test('returns 500 when database update fails', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue({ id: 'res-1', code: 'RES-001' })
     mockUpdate.mockRejectedValue(new Error('DB connection failed'))
 
@@ -204,7 +205,7 @@ describe('POST /api/portal/preferences', () => {
 
   test('always updates the resident identified by cookie, never request body', async () => {
     const ownResident = { id: 'res-own', code: 'RES-OWN' }
-    mockCookieGet.mockReturnValue({ value: 'RES-OWN' })
+    mockClientCode.mockReturnValue('RES-OWN')
     mockFindFirst.mockResolvedValue(ownResident)
     mockUpdate.mockResolvedValue(ownResident)
 
@@ -227,7 +228,7 @@ describe('POST /api/portal/preferences', () => {
   test('cannot update another resident by cookie swap — only cookie-identified resident is updated', async () => {
     // Resident A has their own cookie
     const residentA = { id: 'res-a', code: 'RES-AAA' }
-    mockCookieGet.mockReturnValue({ value: 'RES-AAA' })
+    mockClientCode.mockReturnValue('RES-AAA')
     mockFindFirst.mockResolvedValue(residentA)
     mockUpdate.mockResolvedValue(residentA)
 
@@ -249,7 +250,7 @@ describe('POST /api/portal/preferences', () => {
   // store nothing: no neutral guess may become an answer nobody gave.
 
   test('saving an untouched form for a person with unknown facts stores nothing', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-NEW' })
+    mockClientCode.mockReturnValue('RES-NEW')
     mockFindFirst.mockResolvedValue({
       id: 'res-new',
       code: 'RES-NEW',
@@ -281,7 +282,7 @@ describe('POST /api/portal/preferences', () => {
   })
 
   test('stores only the facts the person changed, and keeps stored roommate wishes', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-PART' })
+    mockClientCode.mockReturnValue('RES-PART')
     mockFindFirst.mockResolvedValue({
       id: 'res-part',
       code: 'RES-PART',

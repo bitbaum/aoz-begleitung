@@ -1,56 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { BRAND } from '../src/lib/config/brand'
-import { LOGIN_LABELS } from '../src/lib/constants/labels'
 import { LOCALE_COOKIE } from '../src/lib/i18n/locales'
 
-const STAFF_CODE = process.env.E2E_STAFF_CODE || `${BRAND.codePrefix}E2E001`
-
-/**
- * Ensure the page has a valid staff session.
- * With storageState in playwright.config, we should already be authenticated.
- * This function falls back to UI login if the session is missing.
- */
-export async function ensureStaffLogin(page: Page) {
-  // Navigate to dashboard — middleware will redirect to /login if no session
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
-
-  // If we got redirected to login, do a UI login
-  if (page.url().includes('/login')) {
-    await openCodeLoginForm(page)
-    await page.locator('#code').fill(STAFF_CODE)
-    await page
-      .locator('form')
-      .getByRole('button', { name: /^Anmelden$/i })
-      .click()
-    await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30000 })
-  }
-}
-
-async function waitForLoginDoors(page: Page) {
-  await page.waitForLoadState('networkidle')
-  await expect(page.locator('#email, #code').first()).toBeVisible({ timeout: 15_000 })
-}
-
-/**
- * The login page's primary door depends on the brand: AOZ/AOZH open on the
- * printed code, WG on email. Both doors stay one toggle away. Idempotent.
- */
-export async function openCodeLoginForm(page: Page) {
-  await waitForLoginDoors(page)
-  const codeInput = page.locator('#code')
-  if (!(await codeInput.isVisible())) {
-    await page.getByRole('button', { name: LOGIN_LABELS.useCode }).click()
-    await expect(codeInput).toBeVisible()
-  }
-}
-
-export async function openEmailLoginForm(page: Page) {
-  await waitForLoginDoors(page)
-  const emailInput = page.locator('#email')
-  if (!(await emailInput.isVisible())) {
-    await page.getByRole('button', { name: LOGIN_LABELS.useEmail }).click()
-    await expect(emailInput).toBeVisible()
-  }
+/** AccountKit's sign-in form. */
+export async function expectSignInForm(page: Page) {
+  await expect(page.locator('#acct-email')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('#acct-password')).toBeVisible()
 }
 
 /** Short intake hides matching detail fields behind this control. */

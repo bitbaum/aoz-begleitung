@@ -56,43 +56,6 @@ const NO_TV_DISTINCTION: Partial<Record<LocaleId, string>> = {
   ti: 'Tigrinya marks respect with the plural; not offered, and nobody on the team can check it.',
 }
 
-/**
- * Strings that keep "du" deliberately, each with the reason. Matched as a
- * substring of the offending literal, scoped to one file.
- */
-const ALLOWED: { file: string; contains: string; reason: string }[] = [
-  // The self-serve household door only opens on a WG deployment, where the
-  // reader is setting up their own shared flat — not an AOZ client.
-  {
-    file: 'src/lib/constants/labels/auth.ts',
-    contains: 'lade deine Mitbewohner',
-    reason: 'WG only',
-  },
-  {
-    file: 'src/lib/constants/labels/auth.ts',
-    contains: 'so heisst eure Wohnung',
-    reason: 'WG only',
-  },
-  { file: 'src/lib/constants/labels/auth.ts', contains: 'Dein Name (optional)', reason: 'WG only' },
-  {
-    file: 'src/lib/constants/labels/auth.ts',
-    contains: 'Kannst du leer lassen',
-    reason: 'WG only',
-  },
-  { file: 'src/lib/constants/labels/auth.ts', contains: 'du bist angemeldet', reason: 'WG only' },
-  {
-    file: 'src/lib/constants/labels/auth.ts',
-    contains: 'Dein persönlicher Code',
-    reason: 'WG only',
-  },
-  { file: 'src/lib/constants/labels/auth.ts', contains: 'Notiere ihn dir', reason: 'WG only' },
-  {
-    file: 'src/lib/constants/error-messages.ts',
-    contains: 'gib deiner Wohnung',
-    reason: 'WG only',
-  },
-]
-
 /** German sources a client reads, outside the dictionaries. Dirs are walked. */
 const CLIENT_GERMAN_SOURCES = [
   'src/lib/constants/labels/portal.ts',
@@ -145,7 +108,6 @@ function informalInSource(file: string, source: string): string[] {
   const pattern = INFORMAL.de!
   return visibleText(source)
     .filter((text) => pattern.test(text))
-    .filter((text) => !ALLOWED.some((a) => a.file === file && text.includes(a.contains)))
     .map((text) => `${file}: "${text.trim().slice(0, 100)}"`)
 }
 
@@ -192,12 +154,5 @@ describe('clients are addressed formally (Sie / vous / Вы / Ви)', () => {
       informalInSource(relative(ROOT, join(ROOT, file)), readFileSync(join(ROOT, file), 'utf8')),
     )
     expect(offenders).toEqual([])
-  })
-
-  it('every exception still matches something — a stale one hides nothing but itself', () => {
-    const stale = ALLOWED.filter(
-      (a) => !readFileSync(join(ROOT, a.file), 'utf8').includes(a.contains),
-    )
-    expect(stale).toEqual([])
   })
 })

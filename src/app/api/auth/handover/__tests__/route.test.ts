@@ -1,15 +1,9 @@
-/**
- * Handing an already-provisioned colleague their own login.
- *
- * The case this exists for is real and was unreachable: three staff members
- * were created by `ensure-aoz-team.ts`, so they hold codes and have no email.
- * Nothing in the product could give them access without an administrator
- * reading a colleague's credential out of the database by hand.
- */
+/** Giving a colleague who has a staff record, but no address, their own login. */
 
 const mockGetCurrentUser = vi.fn()
 const mockFindFirst = vi.fn()
-const mockInsertValues = vi.fn()
+const mockAttach = vi.fn()
+const mockIssue = vi.fn()
 const mockSendEmail = vi.fn()
 const mockLogAudit = vi.fn()
 let emailEnabled = true
@@ -19,13 +13,15 @@ vi.mock('@/lib/auth', () => ({
 }))
 
 vi.mock('@/lib/db', () => ({
-  db: {
-    query: { user: { findFirst: (...args: unknown[]) => mockFindFirst(...args) } },
-    insert: () => ({ values: (v: unknown) => mockInsertValues(v) }),
-  },
+  db: { query: { user: { findFirst: (...args: unknown[]) => mockFindFirst(...args) } } },
   user: {},
-  account: {},
-  isUniqueViolation: (e: unknown) => (e as { unique?: boolean })?.unique === true,
+}))
+vi.mock('@/lib/auth/shared/identity', () => ({
+  attachInvitedEmail: (...a: unknown[]) => mockAttach(...a),
+}))
+vi.mock('@/lib/auth/claim-invites', () => ({
+  issueClaimInvite: (...a: unknown[]) => mockIssue(...a),
+  claimPath: (raw: string) => `/claim?token=${raw}`,
 }))
 
 vi.mock('@/lib/email/service', () => ({ sendEmail: (...a: unknown[]) => mockSendEmail(...a) }))
@@ -33,12 +29,6 @@ vi.mock('@/lib/email/config', () => ({
   get EMAIL_CONFIG() {
     return { enabled: emailEnabled }
   },
-}))
-vi.mock('@/lib/email/templates', () => ({
-  staffInviteEmail: ({ staffCode }: { staffCode: string }) => ({
-    subject: 'Ihr Zugang',
-    html: `code:${staffCode}`,
-  }),
 }))
 vi.mock('@/lib/audit', () => ({ logAudit: (...a: unknown[]) => mockLogAudit(...a) }))
 
@@ -57,12 +47,9 @@ const COACH = {
   isSystemAdmin: false,
 }
 
-const SIMON_ROW = {
+const COACH_ROW = {
   id: 'coach-1',
-  name: 'Jonas M.',
-  code: 'AOZ-HWGA8G',
   active: true,
-  account: null,
 }
 
 function post(body: unknown) {
@@ -76,24 +63,25 @@ beforeEach(() => {
   vi.clearAllMocks()
   emailEnabled = true
   mockGetCurrentUser.mockResolvedValue(ADMIN)
-  mockFindFirst.mockResolvedValue(SIMON_ROW)
-  mockInsertValues.mockResolvedValue(undefined)
+  mockFindFirst.mockResolvedValue(COACH_ROW)
+  mockAttach.mockResolvedValue('attached')
+  mockIssue.mockResolvedValue({ ok: true, token: 'raw', expiresAt: new Date() })
   mockSendEmail.mockResolvedValue(true)
   mockLogAudit.mockResolvedValue(undefined)
 })
 
 describe('POST /api/auth/handover', () => {
-  it('attaches the address and mails the person their EXISTING code', async () => {
+  it('attaches the address and mails the person their claim link', async () => {
     const { POST } = await import('../route')
     const response = await POST(post({ userId: 'coach-1', email: 'Coach@AOZ.ch ' }))
 
     expect(response.status).toBe(200)
-    expect(mockInsertValues).toHaveBeenCalledWith({ email: 'coach@aoz.ch', userId: 'coach-1' })
-    // The code is the one already on the row — this route never mints a new
-    // one, because the person may already have been handed it on paper.
+    expect(mockAttach).toHaveBeenCalledWith('staff', 'coach-1', 'coach@aoz.ch')
     const [recipients, , html] = mockSendEmail.mock.calls[0] as [string[], string, string]
     expect(recipients).toEqual(['coach@aoz.ch'])
-    expect(html).toContain('AOZ-HWGA8G')
+    expect(html).toContain('/claim?token=raw')
+    // The link goes to the mailbox, not back through the administrator's screen.
+    expect(await response.json()).toEqual({ success: true, email: 'coach@aoz.ch' })
   })
 
   it('refuses when nobody may manage users', async () => {
@@ -103,7 +91,7 @@ describe('POST /api/auth/handover', () => {
     const response = await POST(post({ userId: 'coach-1', email: 'a@b.ch' }))
 
     expect(response.status).toBe(403)
-    expect(mockInsertValues).not.toHaveBeenCalled()
+    expect(mockAttach).not.toHaveBeenCalled()
   })
 
   it('refuses LOUDLY when email is not configured, rather than reporting a send', async () => {
@@ -115,24 +103,24 @@ describe('POST /api/auth/handover', () => {
     const response = await POST(post({ userId: 'coach-1', email: 'a@b.ch' }))
 
     expect(response.status).toBe(503)
-    expect(mockInsertValues).not.toHaveBeenCalled()
+    expect(mockAttach).not.toHaveBeenCalled()
     expect(mockSendEmail).not.toHaveBeenCalled()
   })
 
   it('will not silently move an account to a different mailbox', async () => {
-    mockFindFirst.mockResolvedValue({ ...SIMON_ROW, account: { email: 'old@aoz.ch' } })
+    mockAttach.mockResolvedValue('has_email')
     const { POST } = await import('../route')
 
     const response = await POST(post({ userId: 'coach-1', email: 'new@aoz.ch' }))
 
     expect(response.status).toBe(409)
-    expect(mockInsertValues).not.toHaveBeenCalled()
+    expect(mockSendEmail).not.toHaveBeenCalled()
   })
 
   it('reports a taken address instead of a generic failure', async () => {
     // One email namespace across the product: the address may already belong
     // to a resident identity.
-    mockInsertValues.mockRejectedValue({ unique: true })
+    mockAttach.mockResolvedValue('taken')
     const { POST } = await import('../route')
 
     const response = await POST(post({ userId: 'coach-1', email: 'taken@aoz.ch' }))
@@ -150,11 +138,11 @@ describe('POST /api/auth/handover', () => {
     const response = await POST(post({ userId: 'coach-1', email: 'coach@aoz.ch' }))
 
     expect(response.status).toBe(502)
-    expect(mockInsertValues).toHaveBeenCalled()
+    expect(mockAttach).toHaveBeenCalled()
   })
 
   it('refuses a deactivated colleague', async () => {
-    mockFindFirst.mockResolvedValue({ ...SIMON_ROW, active: false })
+    mockFindFirst.mockResolvedValue({ ...COACH_ROW, active: false })
     const { POST } = await import('../route')
 
     expect((await POST(post({ userId: 'coach-1', email: 'a@b.ch' }))).status).toBe(409)

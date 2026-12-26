@@ -96,7 +96,7 @@ test('a /demo ticket opens only its SIMULATED persona, on its own side', async (
     expect(persona?.resident).toBeNull()
 
     // A presentation switches sides far more often than anybody types a password.
-    const { signInAsPersona } = await import('../shared/bridge')
+    const { signInAsPersona } = await import('../shared/persona-session')
     const tap = () => signInAsPersona(new Request('https://app.example.test/'), 'jobcoach')
     for (let i = 0; i < 12; i++) expect((await tap()).status).toBe(200)
 
@@ -240,7 +240,7 @@ test('leaving a demo persona returns to the account it was opened from', async (
     const { post, cookieOf, who } = await runtime()
     const { sharedAuth } = await import('@/lib/auth/shared/runtime')
     const { closeBorrowedSession } = await import('@/lib/auth/shared/borrowed')
-    const { signInAsPersona } = await import('../shared/bridge')
+    const { signInAsPersona } = await import('../shared/persona-session')
     const { personaCode, personaByKey } = await import('@/lib/simulation/personas')
     await pg.query(
       `INSERT INTO "User" (id, "updatedAt", name, code, role, active, "isSimulated")

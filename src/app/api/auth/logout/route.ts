@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { clearSessionCookie, getCurrentUser } from '@/lib/auth'
+import { getCurrentUser } from '@/lib/auth'
+import { endSharedSession } from '@/lib/auth/shared/session'
 import { logger } from '@/lib/logger'
 
 export async function POST() {
@@ -7,8 +8,7 @@ export async function POST() {
     // A /demo persona goes back to /demo to pick the next role; read before
     // the session ends.
     const persona = (await getCurrentUser())?.isSimulated === true
-    // Clear both staff and resident cookies on logout
-    await clearSessionCookie(true)
+    await endSharedSession()
     return NextResponse.json({ success: true, next: persona ? '/demo' : '/login' })
   } catch (error) {
     logger.errorWithCause('Logout failed', error)

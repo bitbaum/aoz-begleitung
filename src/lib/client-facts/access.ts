@@ -28,9 +28,8 @@ export interface StaffViewer {
 /**
  * The signed-in staff member, or null.
  *
- * `scope` comes from the user row rather than the JWT, matching the rule the
- * rest of the product follows: privileges in a token go stale, and revoking
- * oversight must take effect on the next request, not at expiry.
+ * `scope` comes from the user row on every request: revoking oversight must take
+ * effect on the next one, not when a session ends.
  */
 export async function staffViewerFor(): Promise<StaffViewer | null> {
   const user = await getCurrentUser()

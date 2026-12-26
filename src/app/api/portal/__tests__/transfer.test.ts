@@ -10,11 +10,12 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
 // --- Mocks ---
 
-const mockCookieGet = vi.fn()
-vi.mock('next/headers', async () => ({
-  cookies: vi.fn().mockResolvedValue({
-    get: (name: string) => mockCookieGet(name),
-  }),
+const mockClientCode = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  getSharedIdentities: async () => {
+    const code = mockClientCode()
+    return { staff: null, resident: code ? { code } : null }
+  },
 }))
 
 const mockFindFirst = vi.fn()
@@ -105,8 +106,8 @@ describe('POST /api/portal/transfer', () => {
     vi.clearAllMocks()
   })
 
-  test('returns 401 when no resident_code cookie', async () => {
-    mockCookieGet.mockReturnValue(undefined)
+  test('returns 401 when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const req = createTransferRequest({ reason: VALID_REASON })
     const res = await POST(req)
@@ -119,7 +120,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 400 for invalid input (reason too short)', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
 
     const req = createTransferRequest({ reason: 'kurz' })
     const res = await POST(req)
@@ -131,7 +132,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 404 when resident not found', async () => {
-    mockCookieGet.mockReturnValue({ value: 'UNKNOWN-CODE' })
+    mockClientCode.mockReturnValue('UNKNOWN-CODE')
     mockFindFirst.mockResolvedValue(null)
 
     const req = createTransferRequest({ reason: VALID_REASON })
@@ -144,7 +145,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 400 when no active placement', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-003' })
+    mockClientCode.mockReturnValue('RES-003')
     mockFindFirst.mockResolvedValue(RESIDENT_NO_PLACEMENT)
 
     const req = createTransferRequest({ reason: VALID_REASON })
@@ -157,7 +158,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 409 when pending request already exists', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PENDING_TRANSFER)
 
     const req = createTransferRequest({ reason: VALID_REASON })
@@ -170,7 +171,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 200 with success and id on happy path', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockTransferCreate.mockResolvedValue([{ id: 'tr-new' }])
     mockHousingUnitFindFirst.mockResolvedValue({ code: 'WE-001' })
@@ -192,7 +193,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('creates audit log on success', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockTransferCreate.mockResolvedValue([{ id: 'tr-audit' }])
     mockHousingUnitFindFirst.mockResolvedValue({ code: 'WE-001' })
@@ -209,7 +210,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('returns 500 on database error', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockTransferCreate.mockRejectedValue(new Error('DB connection failed'))
 
@@ -224,7 +225,7 @@ describe('POST /api/portal/transfer', () => {
   })
 
   test('passes targetUnitId when provided', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockTransferCreate.mockResolvedValue([{ id: 'tr-target' }])
     mockHousingUnitFindFirst.mockResolvedValue({ code: 'WE-002' })

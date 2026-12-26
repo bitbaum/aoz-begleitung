@@ -7,8 +7,7 @@
  * /settings answered it only by hiding its nav link. On 2026-08-31, signed in
  * to production as the Jobcoach (JOBCOACH / OWN_DOMAIN / isSystemAdmin false),
  * typing the URL served the whole page, including a roster of every
- * colleague's login CODE. A staff code is the credential — `loginByCode` takes
- * it with no password — so the narrowest role in the product could read
+ * colleague's login CODE. A staff code was the credential then, with no password, so the narrowest role in the product could read
  * `AOZ-ADMIN1` and sign in as the system administrator.
  *
  * The page was not careless: it gated the invite form and the config fields.
