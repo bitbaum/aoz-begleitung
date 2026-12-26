@@ -28,10 +28,10 @@
   },
   "dependencies": {
     "@bitbaum/accountkit": "^0.42.2",
-    "@bitbaum/adminkit": "0.9.1",
+    "@bitbaum/adminkit": "0.10.0",
     "@bitbaum/ai-kit": "^1.43.0",
     "@bitbaum/chartkit": "^0.10.2",
-    "@bitbaum/chatkit": "^0.64.0",
+    "@bitbaum/chatkit": "^0.67.0",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/listkit": "^0.2.3",
     "@bitbaum/mail-kit": "^0.4.1",
