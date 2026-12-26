@@ -23,6 +23,7 @@ const optionalText = (max: number) =>
     .transform((value) => (value ? value : null))
 
 const staffProfileSchema = z.object({
+  name: z.string().trim().min(2).max(100),
   bio: optionalText(600),
   reachability: optionalText(200),
   /** Comma-separated as typed; stored as a list, empty entries dropped. */
@@ -54,11 +55,15 @@ export async function saveStaffProfile(
   if (me.impersonatorId) return { ok: false, error: L.errors.borrowedView }
 
   const parsed = staffProfileSchema.safeParse({
+    name: formData.get('name')?.toString() ?? '',
     bio: formData.get('bio')?.toString() ?? '',
     reachability: formData.get('reachability')?.toString() ?? '',
     languages: formData.get('languages')?.toString() ?? '',
   })
-  if (!parsed.success) return { ok: false, error: L.errors.tooLong }
+  if (!parsed.success) {
+    const name = parsed.error.issues.some((issue) => issue.path[0] === 'name')
+    return { ok: false, error: name ? L.errors.name : L.errors.tooLong }
+  }
 
   try {
     await db.update(user).set(parsed.data).where(eq(user.id, me.id))

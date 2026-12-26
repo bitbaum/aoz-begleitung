@@ -368,8 +368,8 @@ export const INVITE_FORM_LABELS = {
   fieldEmail: 'E-Mail-Adresse',
   fieldEmailPlaceholder: 'name@example.com',
   fieldRole: 'Rolle',
-  fieldScope: 'Reichweite',
-  fieldScopeHint: 'Nur den eigenen Bereich, oder alle Bereiche mitbetreuen.',
+  fieldScope: 'Zugang',
+  fieldScopeHint: '«Administration» geben Sie danach in der Teamliste.',
   sending: 'Wird gesendet...',
   submit: 'Einladen',
 } as const

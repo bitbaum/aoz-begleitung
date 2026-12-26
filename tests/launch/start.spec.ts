@@ -145,8 +145,29 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.goto('/portal')
     await expect(client.locator('#goals').getByText(/hilft/)).toBeVisible()
     await client.goto('/portal/messages')
-    await client.locator('a[href="/portal/messages/JOB"]').click()
+    await client.locator('a[href="/portal/messages/job"]').click()
     await expect(client.getByText('Haben Sie am Montag Zeit?')).toBeVisible()
+  })
+
+  await test.step('the administrator is a client too, and helps themselves', async () => {
+    await admin.goto('/konto')
+    await admin.locator('input[name="name"]').fill('Anna Beides')
+    await admin.getByRole('button', { name: 'Speichern', exact: true }).first().click()
+    await expect(admin.getByText('Gespeichert.').first()).toBeVisible()
+    await admin.reload()
+    await admin.getByRole('button', { name: /beginnen$/ }).click()
+    await admin.waitForURL(/\/portal/)
+    const goals = admin.locator('#goals')
+    await goals.getByRole('checkbox', { name: 'Eine Ausbildung machen' }).check()
+    await goals.getByRole('button', { name: 'Speichern' }).click()
+    await expect(goals.getByRole('link', { name: /Ausbildung/ })).toBeVisible()
+
+    await admin.goto('/residents?seat=all&goal=TRAINING')
+    await admin.locator('a[href^="/residents/"]', { hasText: 'Anna Beides' }).first().click()
+    await admin.getByRole('button', { name: 'Ich kümmere mich' }).click()
+    await expect(admin.getByText(/hilft dabei/)).toBeVisible()
+    await admin.goto('/portal')
+    await expect(admin.locator('#goals').getByText('Anna Beides hilft')).toBeVisible()
   })
 
   await test.step('somebody signs up as a tandem partner on the public page', async () => {

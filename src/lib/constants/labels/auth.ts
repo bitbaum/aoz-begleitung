@@ -52,9 +52,6 @@ export const SCOPE_LABELS: Record<string, string> = {
   ALL_DOMAINS: 'alle Bereiche',
 }
 
-/** Marks the people who may reconfigure the product, distinct from reach. */
-export const SYSTEM_ADMIN_LABEL = 'Systemverwaltung'
-
 /**
  * The access-denied page.
  *

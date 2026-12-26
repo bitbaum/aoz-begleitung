@@ -26,6 +26,13 @@ last_modified_summary: Everyone reaches their goals in fewer steps. Before that:
 - Learning starts with courses; without one, it leads to a tandem partner.
 - Recommending an activity and creating an event say when something went wrong
   and keep what was typed.
+- One plain question per colleague instead of three settings: «Eigener Bereich»,
+  «Alle Bereiche» or «Administration», which can do the work of every role.
+- An administrator can open a client side of their own under «Konto», with the
+  same sign-in, and switch between both. Everybody in the team can change their
+  own name there.
+- The first administrator of the live installation gets a personal link without
+  any name, address or code passing through the public build log.
 
 ## 2026-12-25 — Messages that work like messages
 

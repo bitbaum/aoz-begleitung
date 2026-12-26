@@ -2,12 +2,19 @@ import type { Metadata } from 'next'
 import { AccountSecurity } from '@/components/auth/AccountSecurity'
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { eq } from 'drizzle-orm'
-import { requireStaffAuth } from '@/lib/auth'
+import Link from 'next/link'
+import { AnswerForm } from '@/components/ui/AnswerForm'
+import { openOwnClientSide } from '@/lib/actions/own-client'
+import { hasPermission, requireStaffAuth } from '@/lib/auth'
+import { getPortalResident } from '@/lib/portal-auth'
+import { STAFF_PROFILE_LABELS } from '@/lib/constants/labels/staff-profile'
 import { db, user as userTable } from '@/lib/db'
 import { StaffProfileForm } from '@/components/auth/StaffProfileForm'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { BRAND } from '@/lib/config/brand'
 import { ACCOUNT_SECURITY_LABELS } from '@/lib/constants/labels'
+
+const OWN = STAFF_PROFILE_LABELS.ownClient
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: ACCOUNT_SECURITY_LABELS.title }
@@ -22,6 +29,12 @@ export default async function StaffAccountPage() {
     where: eq(userTable.id, me.id),
     columns: { bio: true, languages: true, reachability: true },
   })
+  const mayOpenClientSide =
+    sharedAuthEnabled() &&
+    !me.impersonatorId &&
+    !me.isSimulated &&
+    hasPermission(me, 'users:manage')
+  const hasClientSide = mayOpenClientSide && (await getPortalResident()) !== null
   return (
     <PageShell>
       <PageHeader
@@ -29,10 +42,30 @@ export default async function StaffAccountPage() {
         description={ACCOUNT_SECURITY_LABELS.description}
       />
       <StaffProfileForm
+        name={me.name}
         bio={profile?.bio ?? null}
         languages={profile?.languages ?? []}
         reachability={profile?.reachability ?? null}
       />
+      {mayOpenClientSide && (
+        <section className="card space-y-3" aria-labelledby="own-client">
+          <h2 id="own-client" className="text-lg font-semibold text-ui-text">
+            {OWN.title}
+          </h2>
+          <p className="text-sm text-ui-muted">{OWN.intro}</p>
+          {hasClientSide ? (
+            <Link href="/portal" className="btn-outline min-h-[44px]">
+              {OWN.go}
+            </Link>
+          ) : (
+            <AnswerForm action={openOwnClientSide}>
+              <button type="submit" className="btn-primary min-h-[44px]">
+                {OWN.open}
+              </button>
+            </AnswerForm>
+          )}
+        </section>
+      )}
       {sharedAuthEnabled() ? (
         <AccountSecurity
           locale="de"
