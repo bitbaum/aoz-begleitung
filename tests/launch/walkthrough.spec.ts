@@ -32,6 +32,10 @@ async function photo(page: Page, name: string) {
 
 for (const [role, guide] of Object.entries(GUIDES)) {
   test(`the walkthrough «${role}» reaches its end`, async ({ page }) => {
+    const complaints: string[] = []
+    page.on('console', (message) => {
+      if (/hydrat/i.test(message.text())) complaints.push(message.text().slice(0, 200))
+    })
     await page.goto(`/demo?rolle=${role}`)
     await page.locator('#demo-code').fill(DEMO_ACCESS_CODE)
     await page.getByRole('button', { name: 'Öffnen' }).click()
@@ -51,8 +55,9 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     for (const [index, step] of guide.steps.entries()) {
       await page.waitForURL((url) => url.pathname === step.path)
       await expect(card).toContainText(step.text)
-      const spot = page.locator(`[data-guide="${step.spot}"][data-guide-on]`)
+      const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
       await expect(spot, `${role} ${index + 1}: ${step.spot}`).toBeInViewport()
+      await expect(spot).toHaveCSS('outline-style', 'solid')
       await photo(page, `${role}-${index + 1}`)
       const last = index + 1 === guide.steps.length
       await card.getByRole('button', { name: last ? 'Fertig' : 'Weiter' }).click()
@@ -64,5 +69,6 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     await expect(card.getByRole('status')).toContainText('angekommen')
     await card.getByRole('button', { name: 'Selbst umsehen' }).click()
     await expect(card).toBeHidden()
+    expect(complaints).toEqual([])
   })
 }

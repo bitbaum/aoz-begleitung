@@ -30,21 +30,24 @@ function enterAs(step: GuideStep) {
   form.submit()
 }
 
-/** Marks the part of the page a step is about, once it is there, and brings it into view. */
+/**
+ * Brings the part of the page a step is about into view, once it is there. It
+ * is only looked at, never changed: marking an element while React is still
+ * taking over the page made React complain and lost the mark again. The ring
+ * is the `<style>` below.
+ */
 function useSpot(name: string | null) {
   useEffect(() => {
     if (!name) return
-    let marked: Element | null = null
+    let found: Element | null = null
     const find = () => {
-      if (marked?.isConnected) return
+      if (found?.isConnected) return
       // The same thing can exist twice, for phone and desktop: take the visible one.
-      const spot = [...document.querySelectorAll(`[data-guide="${name}"]`)].find(
-        (element) => element.getClientRects().length > 0,
-      )
-      if (!spot) return
-      marked = spot
-      spot.setAttribute('data-guide-on', '')
-      spot.scrollIntoView({ block: 'start' })
+      found =
+        [...document.querySelectorAll(`[data-guide="${name}"]`)].find(
+          (element) => element.getClientRects().length > 0,
+        ) ?? null
+      found?.scrollIntoView({ block: 'start' })
     }
     find()
     const observer = new MutationObserver(find)
@@ -53,7 +56,6 @@ function useSpot(name: string | null) {
     return () => {
       window.clearTimeout(timer)
       observer.disconnect()
-      marked?.removeAttribute('data-guide-on')
     }
   }, [name])
 }
@@ -144,6 +146,9 @@ export function DemoGuide({ role }: { role: string }) {
       dir="ltr"
       className="guide-card"
     >
+      {here && step && (
+        <style>{`[data-guide="${step.spot}"] { outline: var(--guide-ring); outline-offset: 6px; border-radius: var(--radius-md); }`}</style>
+      )}
       <div className="flex items-center gap-1">
         <p className="min-w-0 flex-1 truncate text-sm font-medium text-action">
           {step ? `${label} · ${index + 1} von ${count}` : `Rundgang ${label}`}

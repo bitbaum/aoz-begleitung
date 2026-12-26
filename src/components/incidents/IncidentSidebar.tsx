@@ -96,7 +96,9 @@ export function IncidentSidebar({ incident }: Props) {
                   className="flex items-center gap-3 p-2 bg-ui-subtle rounded hover:bg-ui-subtle"
                 >
                   <span className="font-medium text-ui-text">{residentName(inv.resident)}</span>
-                  <span className="text-xs text-ui-muted">({inv.role})</span>
+                  <span className="text-xs text-ui-muted">
+                    ({INVOLVEMENT_ROLE_LABELS[inv.role] ?? inv.role})
+                  </span>
                 </Link>
               ))}
             </div>

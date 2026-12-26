@@ -643,12 +643,8 @@
     @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ui-muted hover:bg-ui-subtle;
   }
   [data-guide] {
+    --guide-ring: 3px solid rgb(var(--color-action));
     scroll-margin-top: calc(var(--shell-top) + 5rem);
-  }
-  [data-guide-on] {
-    border-radius: var(--radius-md, 0.75rem);
-    outline: 3px solid rgb(var(--color-action));
-    outline-offset: 6px;
   }
 
   /* The sheet that slides up from the bottom on a phone. */

@@ -237,7 +237,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
           </Link>
         </div>
       ) : (
-        <div data-guide="repairs" className="sheet">>
+        <div data-guide="repairs" className="sheet">
           {requests.map((request) => (
             <RequestRow key={request.id} request={request} />
           ))}
