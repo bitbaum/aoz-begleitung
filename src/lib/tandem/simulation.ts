@@ -82,8 +82,8 @@ export function buildSimulatedVolunteers(
     const vetted = status !== 'APPLIED' && status !== 'DECLINED'
     return {
       id: newId(),
-      firstName: pick(rng, FIRST),
-      lastName: pick(rng, LAST),
+      firstName: FIRST[i % FIRST.length],
+      lastName: LAST[(i * 3) % LAST.length],
       email: `freiwillig-${i + 1}@${SIMULATED_EMAIL_DOMAIN}`,
       // Every simulated volunteer speaks German, so pairs actually form.
       languages: Array.from(new Set(['de', ...some(rng, LANG_POOL, 0, 2)])),
