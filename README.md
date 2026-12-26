@@ -1,9 +1,5 @@
 # AOZ Begleitung
 
-created_date: 2025-06-01
-last_modified_date: 2026-12-24
-last_modified_summary: The redesign: back office, presentations by link, a presenter switch in the demo, renaming for another organisation. Before that: Team access by claim links only, /demo behind an access code with a flagged simulated world, the board/career/housing/community features of 2026-12-08, and their env vars.
-
 A platform for **accompanying people** in refugee accommodation and
 integration work. It is organised around the two questions staff arrive with —
 *who is waiting for me?* and *how is this person doing?* — and the things staff
@@ -16,20 +12,17 @@ It is meant to sit **beside** an organisation's case-management system
 integration layer those systems do not cover, plus a portal residents use in
 their own language.
 
-**Team access:** nobody signs in with a code any more (codes are internal
-record numbers). Each colleague claims their own account through a personal,
-single-use link (valid 14 days) that an administrator issues under
-Verwaltung → Team → «Übernahme-Link»; a client claims their profile the same
-way, with a link staff issue from the client's page (needs `residents:write`).
-After that: Google (shared sign-in), email + password, a sign-in link or a
-passkey. There is no public one-click login. **Demo:** `/demo`, opened
-by «Demo öffnen» in the Verwaltung or by one access code (`DEMO_ACCESS_CODE` on
-the box), signs you in as a simulated person
-in each role — Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
-Sozialarbeit, Inspektion, Tandem, Klient\*in — to see exactly what that role
-sees. A strip at the top switches between team and client in one tap and lands
-on the matching page. Everything there is invented (`isSimulated`), kept out of every KPI and
-never shown to real staff.
+**Accounts:** anybody registers with Google or an e-mail address and starts as
+a client. A place in the team, or a client file that already exists, is taken
+over with a personal link (single use, 14 days) that an administrator or the
+person's team sends. One account can hold both.
+
+**Demo:** the address itself, behind one password (`DEMO_ACCESS_CODE` on the
+server). It opens an invented organisation and lets a visitor step into any
+role: Admin, Betreuung, Jobcoach, Freiwilligenarbeit, Liegenschaften,
+Sozialarbeit, Inspektion, Tandem, Klient\*in. A strip at the top changes role
+in one tap. Nothing invented enters a real list, figure or e-mail.
+
 **Where AI is used and what it sends:** <https://aoz.orangecat.ch/ki-datenschutz>.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -124,8 +117,8 @@ volunteer: real staff never see it in a list, a number or a mail, and a demo
 persona sees only it (`src/lib/simulation/world.ts`, enforced for every staff
 page and API route by `world-guard.test.ts`). It is created on purpose with
 `pnpm db:seed:simulation --yes` (idempotent; `--reset --yes` removes only
-flagged rows) — never by a deploy. The old unflagged demo world and its nightly
-reset were removed on 2026-10-01.
+flagged rows) or the workflow `demo-data.yml`, never
+by a deploy.
 
 Self-hosted on Hetzner (box `bitbaum`). Deploy is push to `master` → CI →
 `.github/workflows/deploy.yml`. Env SSOT is `/opt/<app>/shared/.env` on the
