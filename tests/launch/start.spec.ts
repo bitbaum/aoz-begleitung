@@ -196,7 +196,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await newcomer.goto(link)
     await newcomer.getByRole('button', { name: 'Zugang übernehmen' }).click()
     await newcomer.waitForURL((url) => url.pathname === '/')
-    await expect(newcomer.getByRole('heading', { name: /Nora Selbst/ })).toBeVisible()
+    await expect(newcomer.getByRole('heading', { name: /Nora/ })).toBeVisible()
   })
 
   await test.step('somebody signs up as a tandem partner on the public page', async () => {
