@@ -58,6 +58,24 @@ function pairsOf(table: string, own: Reference[], isFlagged: boolean): Pair[] {
   return ends.slice(1).map((right) => ({ table, left: ends[0], right }))
 }
 
+/** Real team accounts nobody ever used are how a team list fills with strangers. */
+async function teamAccounts(client: Client): Promise<void> {
+  const { rows } = await client.query<Record<string, string>>(
+    `SELECT count(*) FILTER (WHERE u.active) AS "may sign in",
+            count(*) FILTER (WHERE NOT u.active) AS "access ended",
+            count(*) FILTER (WHERE u.active AND u."isSystemAdmin") AS "administrators",
+            count(*) FILTER (WHERE u.active AND u."lastLoginAt" IS NOT NULL) AS "were here",
+            count(*) FILTER (WHERE u.active AND s.email NOT LIKE '%.invalid') AS "have an address",
+            count(*) FILTER (WHERE u.active AND u.code ~* 'demo|test|e2e') AS "test accounts"
+     FROM "User" u
+     LEFT JOIN "AccountIdentity" i ON i."staffId" = u.id
+     LEFT JOIN users s ON s.id = i."sharedUserId"
+     WHERE NOT u."isSimulated"`,
+  )
+  const facts = Object.entries(rows[0]).map(([label, n]) => `${n} ${label}`)
+  console.log(`Real team accounts: ${facts.join(', ')}`)
+}
+
 async function main() {
   const client = new Client({ connectionString: process.env.DATABASE_URL })
   await client.connect()
@@ -71,6 +89,8 @@ async function main() {
       )
       console.log(`${table}: ${rows[0].real} real, ${rows[0].invented} invented`)
     }
+
+    await teamAccounts(client)
 
     const all = await references(client, flagged)
     let mixed = 0
