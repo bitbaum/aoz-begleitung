@@ -1,3 +1,4 @@
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { asc, desc, eq } from 'drizzle-orm'
 import { activityInterest, activityRecommendation, db } from '@/lib/db'
 import { listActivities } from '@/lib/data/activities'
@@ -61,13 +62,13 @@ export async function RecommendActivityCard({ residentId }: { residentId: string
                   {ANSWER_LABELS[answerTo.get(row.activityId) ?? ''] ?? 'Noch keine Antwort'}
                 </span>
               </span>
-              <form action={withdrawRecommendation}>
+              <AnswerForm action={withdrawRecommendation}>
                 <input type="hidden" name="residentId" value={residentId} />
                 <input type="hidden" name="activityId" value={row.activityId} />
                 <button type="submit" className="btn-ghost min-h-[44px] text-sm">
                   Zurücknehmen
                 </button>
-              </form>
+              </AnswerForm>
             </li>
           ))}
         </ul>
@@ -76,7 +77,7 @@ export async function RecommendActivityCard({ residentId }: { residentId: string
       {open.length === 0 ? (
         <p className="text-sm text-ui-muted">Keine weiteren veröffentlichten Aktivitäten.</p>
       ) : (
-        <form action={recommendActivity} className="flex flex-wrap items-end gap-2">
+        <AnswerForm action={recommendActivity} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="residentId" value={residentId} />
           <label className="block min-w-[14rem] flex-1">
             <span className="block text-xs font-medium text-ui-text">Aktivität</span>
@@ -94,7 +95,7 @@ export async function RecommendActivityCard({ residentId }: { residentId: string
           <button type="submit" className="btn-primary min-h-[44px]">
             Empfehlen
           </button>
-        </form>
+        </AnswerForm>
       )}
     </section>
   )
