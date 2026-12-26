@@ -43,9 +43,7 @@ type Common = {
   signInPath: string
 }
 
-export function SignInForm(
-  props: Common & { initialError: boolean; signUpLink: ReactNode },
-) {
+export function SignInForm(props: Common & { initialError: boolean; signUpLink: ReactNode }) {
   return <SharedSignInForm {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
 }
 

@@ -29,9 +29,7 @@ export default async function StaffAccountPage() {
     columns: { bio: true, languages: true, reachability: true },
   })
   const mayOpenClientSide =
-    !me.impersonatorId &&
-    !me.isSimulated &&
-    hasPermission(me, 'users:manage')
+    !me.impersonatorId && !me.isSimulated && hasPermission(me, 'users:manage')
   const hasClientSide = mayOpenClientSide && (await getPortalResident()) !== null
   return (
     <PageShell>

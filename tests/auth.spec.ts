@@ -98,8 +98,8 @@ test.describe('Signed in', () => {
     }
     // Names live on the product's own rows, and nobody deletes their own login.
     await expect(page.locator('#acct-display-name')).toHaveCount(0)
-    await expect(
-      page.getByRole('button', { name: WORDS.account.delete, exact: true }),
-    ).toHaveCount(0)
+    await expect(page.getByRole('button', { name: WORDS.account.delete, exact: true })).toHaveCount(
+      0,
+    )
   })
 })

@@ -6,10 +6,6 @@
 import { readdirSync } from 'node:fs'
 import type { PGlite } from '@electric-sql/pglite'
 import { CLAIM_ERRORS } from '@bitbaum/accountkit/auth'
-import { peekClaimInvite } from '../claim-invites'
-import { attachInvitedEmail, identitiesForSession, readSessionScope } from '../shared/identity'
-import { sharedAuth, sharedAuthMailer } from '../shared/runtime'
-import { GET, POST } from '@/app/api/auth/[...all]/route'
 import {
   PASSWORD,
   SHARED_DB_SETUP_TIMEOUT_MS,
@@ -30,6 +26,15 @@ vi.mock('@/lib/db', async (importOriginal) => {
   }
 })
 
+/** Fresh for each test: the runtime decides once, on first use, whether it has mail. */
+const load = async () => ({
+  ...(await import('../claim-invites')),
+  ...(await import('../shared/identity')),
+  ...(await import('../shared/runtime')),
+  ...(await import('@/app/api/auth/[...all]/route')),
+})
+
+let app: Awaited<ReturnType<typeof load>>
 let pg: PGlite
 let ip = 0
 
@@ -39,7 +44,11 @@ beforeAll(async () => {
 
 afterAll(async () => pg?.close())
 
-beforeEach(async () => seedAndImport(pg))
+beforeEach(async () => {
+  vi.resetModules()
+  await seedAndImport(pg)
+  app = await load()
+})
 afterEach(() => vi.restoreAllMocks())
 
 /** A fresh caller each time, so the per-caller limiter never decides a test. */
@@ -53,7 +62,7 @@ function headers() {
 }
 
 const post = (route: string, body: unknown) =>
-  POST(
+  app.POST(
     new Request(`${SITE}/api/auth${route}`, {
       method: 'POST',
       headers: headers(),
@@ -72,16 +81,16 @@ const claim = (token: string, email: string, password: string) =>
   })
 
 async function signedInAs(cookie: string) {
-  const session = await sharedAuth.sessionFor(new Headers({ cookie }))
+  const session = await app.sharedAuth.sessionFor(new Headers({ cookie }))
   if (!session) return null
-  return identitiesForSession(session.user.id, await readSessionScope(session.session.id))
+  return app.identitiesForSession(session.user.id, await app.readSessionScope(session.session.id))
 }
 
 /** Switch mail on and capture what would be sent. */
 function withMail() {
   const sent: Array<{ kind: string; to: string; url: string }> = []
-  vi.spyOn(sharedAuthMailer, 'configured', 'get').mockReturnValue(true)
-  vi.spyOn(sharedAuthMailer, 'send').mockImplementation(async (kind, to, url) => {
+  vi.spyOn(app.sharedAuthMailer, 'configured', 'get').mockReturnValue(true)
+  vi.spyOn(app.sharedAuthMailer, 'send').mockImplementation(async (kind, to, url) => {
     sent.push({ kind, to, url })
   })
   return sent
@@ -90,7 +99,7 @@ function withMail() {
 test('no route of our own stands in front of one of AccountKit’s', () => {
   // `/api/auth/reset-password` once did, and answered every new password with
   // 400: a file beats the catch-all.
-  const theirs = Object.values(sharedAuth.getAuth().api).flatMap((endpoint) => {
+  const theirs = Object.values(app.sharedAuth.getAuth().api).flatMap((endpoint) => {
     const path = (endpoint as { path?: string }).path
     return path ? [path.split('/')[1]] : []
   })
@@ -129,11 +138,11 @@ test('a profile is claimed by its link, and a second one joins on proof', async 
   )
   expect([both?.staff?.id, both?.resident?.id]).toEqual(['staff-code', 'resident-code'])
 
-  // An invited address that never had a password proves its mailbox first.
+  // A profile somebody already uses is not handed over again.
   await insertClaimLink(pg, 'resident', 'resident-password', 'password-link')
-  const invited = await claim('password-link', 'invited@example.test', 'synthetic password')
-  expect((await invited.json()).code).toBe(CLAIM_ERRORS.emailNeedsRecovery)
-  expect(cookieOf(invited)).toBe('')
+  const again = await claim('password-link', 'other@example.test', 'synthetic password')
+  expect((await again.json()).code).toBe(CLAIM_ERRORS.alreadyClaimed)
+  expect(cookieOf(again)).toBe('')
 })
 
 test('with mail: confirm before signing in, ask for the mail again, recover a password', async () => {
@@ -155,7 +164,7 @@ test('with mail: confirm before signing in, ask for the mail again, recover a pa
   expect(again.status).toBe(200)
 
   const mail = sent.filter((m) => m.kind === 'verify').at(-1)!
-  const confirmed = await GET(new Request(mail.url, { headers: headers() }))
+  const confirmed = await app.GET(new Request(mail.url, { headers: headers() }))
   expect(confirmed.status).toBe(302)
   expect(confirmed.headers.get('location')).toContain('/login?verified=1')
   expect((await signedInAs(cookieOf(confirmed)))?.resident?.id).toBe('resident-code')
@@ -183,9 +192,9 @@ test('an invited address is attached unverified, and the link knows whom it gree
   withMail()
   await pg.exec(`INSERT INTO "User" (id, "updatedAt", name, code, active) VALUES
     ('staff-new', now(), 'Synthetic new', 'AOZ-SYNTHETIC9', true)`)
-  expect(await attachInvitedEmail('staff', 'staff-new', 'New@Example.test')).toBe('attached')
-  expect(await attachInvitedEmail('staff', 'staff-new', 'other@example.test')).toBe('has_email')
-  expect(await attachInvitedEmail('staff', 'staff-code', 'dual@example.test')).toBe('taken')
+  expect(await app.attachInvitedEmail('staff', 'staff-new', 'New@Example.test')).toBe('attached')
+  expect(await app.attachInvitedEmail('staff', 'staff-new', 'other@example.test')).toBe('has_email')
+  expect(await app.attachInvitedEmail('staff', 'staff-code', 'dual@example.test')).toBe('taken')
   const mapped = await pg.query<{ sharedUserId: string; email: string; email_verified: boolean }>(
     `SELECT i."sharedUserId", u.email, u.email_verified FROM "AccountIdentity" i
      JOIN users u ON u.id = i."sharedUserId" WHERE i."staffId" = 'staff-new'`,
@@ -195,17 +204,17 @@ test('an invited address is attached unverified, and the link knows whom it gree
   ])
 
   await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
-  expect(await peekClaimInvite('new-colleague-link')).toEqual({
+  expect(await app.peekClaimInvite('new-colleague-link')).toEqual({
     name: 'Synthetic new',
     email: 'new@example.test',
   })
   // A reserved placeholder address is never shown.
   await insertClaimLink(pg, 'staff', 'staff-code', 'code-colleague-link')
-  expect((await peekClaimInvite('code-colleague-link'))?.email).toBeNull()
+  expect((await app.peekClaimInvite('code-colleague-link'))?.email).toBeNull()
 
   const claimed = await claim('new-colleague-link', 'new@example.test', 'synthetic first password')
   expect((await claimed.json()).status).toBe('verify_email')
   // Used: it greets nobody any more, and neither does one that never existed.
-  expect(await peekClaimInvite('new-colleague-link')).toBeNull()
-  expect(await peekClaimInvite('no-such-link')).toBeNull()
+  expect(await app.peekClaimInvite('new-colleague-link')).toBeNull()
+  expect(await app.peekClaimInvite('no-such-link')).toBeNull()
 })
