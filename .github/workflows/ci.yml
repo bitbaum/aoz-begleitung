@@ -124,9 +124,6 @@ jobs:
         run: pnpm run build
         env:
           DATABASE_URL: 'postgresql://fake:fake@localhost:5432/fake'
-          # Not a real secret: page-data collection imports auth/constants,
-          # whose production fail-fast requires this to be set (>=32 chars).
-          SESSION_SECRET: 'ci-build-only-dummy-0123456789abcdef'
 
   e2e-tests:
     name: E2E Tests
@@ -185,14 +182,9 @@ jobs:
       # broke the moment the seed stopped re-implementing the algorithm.
       # Guarded by src/lib/__tests__/scoring-ssot.test.ts.
       - name: Seed E2E data
-        run: |
-          pnpm run db:seed
-          pnpm run db:seed:admin
+        run: pnpm run db:seed
         env:
           DATABASE_URL: 'postgresql://aoz_test:aoz_test@localhost:5432/aoz_housing_test'
-          # A test-only code, matching the default in tests/helpers.ts. The old
-          # seed default was published and is refused at login.
-          ADMIN_CODE: 'AOZ-E2E001'
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
@@ -201,11 +193,10 @@ jobs:
         run: pnpm run test:e2e
         env:
           DATABASE_URL: 'postgresql://aoz_test:aoz_test@localhost:5432/aoz_housing_test'
-          SESSION_SECRET: 'ci-test-secret-not-for-production'
-          STAFF_INVITE_CODE: '0000'
+          BETTER_AUTH_SECRET: 'ci-test-secret-not-for-production'
+          NEXT_PUBLIC_APP_URL: 'http://localhost:3101'
 
-      # Day one on an empty database with the live sign-in (AccountKit), which
-      # the suite above does not use: first administrator, job coach, client.
+      # Day one on an empty database: first administrator, job coach, client.
       - name: Rehearse a new installation
         run: |
           PGPASSWORD=aoz_test psql -h localhost -U aoz_test -d aoz_housing_test -c 'CREATE DATABASE aoz_launch'
@@ -213,8 +204,6 @@ jobs:
           pnpm run test:launch
         env:
           DATABASE_URL: 'postgresql://aoz_test:aoz_test@localhost:5432/aoz_launch'
-          AUTH_RUNTIME: 'accountkit'
-          SESSION_SECRET: 'ci-test-secret-not-for-production'
           BETTER_AUTH_SECRET: 'ci-test-secret-not-for-production'
           NEXT_PUBLIC_APP_URL: 'http://localhost:3102'
 

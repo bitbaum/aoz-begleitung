@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation'
 import { requirePermission } from '@/lib/auth'
 import { ensureOwnClientSide } from '@/lib/auth/shared/own-client'
 import { getOwnAccount } from '@/lib/auth/shared/session'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { logger } from '@/lib/logger'
 
@@ -18,7 +17,7 @@ import { logger } from '@/lib/logger'
 export async function openOwnClientSide(): Promise<{ success: boolean; error?: string }> {
   const me = await requirePermission('users:manage')
   // A borrowed view is somebody else's account; a persona already has a client to switch to.
-  if (me.impersonatorId || me.isSimulated || !sharedAuthEnabled()) {
+  if (me.impersonatorId || me.isSimulated) {
     return { success: false, error: ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS }
   }
   const own = await getOwnAccount()

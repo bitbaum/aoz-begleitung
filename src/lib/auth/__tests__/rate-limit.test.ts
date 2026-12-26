@@ -136,9 +136,7 @@ describe('no route may gate on a counter nothing increments', () => {
     const offenders = routeFiles(API_DIR).filter((file) => {
       const source = readFileSync(file, 'utf8')
       if (!source.includes('checkRateLimit(')) return false
-      // Either it records directly, or it delegates to loginByCode, which
-      // records failed attempts itself.
-      return !source.includes('recordLoginAttempt(') && !source.includes('loginByCode(')
+      return !source.includes('recordLoginAttempt(')
     })
 
     expect(offenders.map((f) => f.replace(process.cwd() + '/', ''))).toEqual([])

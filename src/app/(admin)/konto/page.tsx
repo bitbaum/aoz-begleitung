@@ -10,7 +10,6 @@ import { getPortalResident } from '@/lib/portal-auth'
 import { STAFF_PROFILE_LABELS } from '@/lib/constants/labels/staff-profile'
 import { db, user as userTable } from '@/lib/db'
 import { StaffProfileForm } from '@/components/auth/StaffProfileForm'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { BRAND } from '@/lib/config/brand'
 import { ACCOUNT_SECURITY_LABELS } from '@/lib/constants/labels'
 
@@ -30,7 +29,6 @@ export default async function StaffAccountPage() {
     columns: { bio: true, languages: true, reachability: true },
   })
   const mayOpenClientSide =
-    sharedAuthEnabled() &&
     !me.impersonatorId &&
     !me.isSimulated &&
     hasPermission(me, 'users:manage')
@@ -66,20 +64,16 @@ export default async function StaffAccountPage() {
           )}
         </section>
       )}
-      {sharedAuthEnabled() ? (
-        <AccountSecurity
-          locale="de"
-          accountPath="/konto"
-          homePath="/"
-          words={{
-            deletion: ACCOUNT_SECURITY_LABELS.deletion(BRAND.shortName),
-            help: ACCOUNT_SECURITY_LABELS.help,
-          }}
-          simulated={me.isSimulated === true}
-        />
-      ) : (
-        <p className="alert-info">{ACCOUNT_SECURITY_LABELS.unavailable}</p>
-      )}
+      <AccountSecurity
+        locale="de"
+        accountPath="/konto"
+        homePath="/"
+        words={{
+          deletion: ACCOUNT_SECURITY_LABELS.deletion(BRAND.shortName),
+          help: ACCOUNT_SECURITY_LABELS.help,
+        }}
+        simulated={me.isSimulated === true}
+      />
     </PageShell>
   )
 }

@@ -70,7 +70,7 @@ const CODE_ACCESS = /\{[^{}]*?([A-Za-z0-9_]+)(?:\[[^[\]]*\])?\??\.code\b/g
 const PASSES_CODE_AS_DATA = /\bcode:\s*[A-Za-z0-9_.?[\]]*\.code\b/
 const PASSES_CODE_AS_PROP = /[Cc]ode=\{/
 
-/** `LOGIN_LABELS.code` is a label key on a constants object, not a person. */
+/** `SOME_LABELS.code` is a label key on a constants object, not a person. */
 const IS_CONSTANTS_OBJECT = /^[A-Z0-9_]+$/
 
 function rendersResidentCode(line: string): boolean {

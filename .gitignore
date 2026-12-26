@@ -62,4 +62,3 @@ next-env.d.ts
 # scripts/db/real/*.example.json; loaders: load.ts and aoz-team.ts.
 scripts/db/real/*.local.json
 scripts/db/real/*.local.ts
-browser-smoke-artifacts/

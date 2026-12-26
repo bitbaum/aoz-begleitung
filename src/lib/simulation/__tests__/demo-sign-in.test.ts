@@ -7,9 +7,8 @@ const { signInAsPersona, unlocked, allowed } = vi.hoisted(() => ({
 }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => ({ value: 'unlocked' }) }) }))
 vi.mock('@/lib/config/app-url', () => ({ getAppUrl: () => 'https://demo.example' }))
-vi.mock('@/lib/auth/shared/bridge', () => ({ signInAsPersona }))
+vi.mock('@/lib/auth/shared/persona-session', () => ({ signInAsPersona }))
 vi.mock('@/lib/auth/shared/session', () => ({ getOwnSessionId: async () => 'own-session' }))
-vi.mock('@/lib/auth/shared/runtime', () => ({ sharedAuthEnabled: () => true }))
 vi.mock('../demo-limit', () => ({ allowDemoSignIn: allowed }))
 vi.mock('../demo-ticket', () => ({ demoEnabled: () => true }))
 vi.mock('../demo-access', () => ({

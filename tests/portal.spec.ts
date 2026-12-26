@@ -1,44 +1,21 @@
 import { test, expect } from '@playwright/test'
 import { portalLocaleCookie } from './helpers'
+import { CLIENT_PLACED, CLIENT_UNPLACED, SIGNED_OUT } from './people'
 
 /**
- * Portal E2E tests — resident self-service interface
- *
- * Auth model:
- *   - Staff session (default storageState) has no resident_code cookie
- *   - Portal pages require resident_code cookie → redirect to /login without it
- *   - We inject the cookie directly via addCookies() — no login round-trip needed
- *
- * Seed data used (from scripts/db/seed.ts):
- *   - RES-001: status=PLACED (has active placement)
- *   - RES-021: status=ACTIVE (unplaced, no placement)
+ * The portal, as the client it belongs to. Both clients took their profile
+ * over with a personal link in auth.setup.ts; one has a flat, one is waiting.
  */
-
-const BASE_URL = 'http://localhost:3101'
-
-/** Add a resident_code cookie directly — faster than going through /login */
-async function setResidentCookie(page: import('@playwright/test').Page, code: string) {
-  await page.context().addCookies([
-    {
-      name: 'resident_code',
-      value: code,
-      domain: 'localhost',
-      path: '/',
-      httpOnly: true,
-      secure: false,
-      sameSite: 'Lax',
-    },
-    portalLocaleCookie('de'),
-  ])
-}
+test.beforeEach(async ({ page }) => {
+  await page.context().addCookies([portalLocaleCookie('de')])
+})
 
 // =============================================================================
-// Auth guard — all portal sub-pages redirect when no resident cookie
+// Auth guard — all portal sub-pages redirect when nobody is signed in
 // =============================================================================
 
 test.describe('Portal auth guard', () => {
-  // Override storageState — empty (no staff session, no resident cookie)
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: SIGNED_OUT })
 
   for (const path of [
     '/portal/preferences',
@@ -46,7 +23,7 @@ test.describe('Portal auth guard', () => {
     '/portal/report',
     '/portal/chores',
   ]) {
-    test(`${path} redirects to /login without resident cookie`, async ({ page }) => {
+    test(`${path} redirects to /login without a session`, async ({ page }) => {
       await page.goto(path)
       // Middleware redirects /portal/* → /portal → /login
       // Use pathname-exact predicate to avoid early match on /portal/sub-page URLs
@@ -69,9 +46,7 @@ test.describe('Portal auth guard', () => {
 // =============================================================================
 
 test.describe('Portal Preferences', () => {
-  test.beforeEach(async ({ page }) => {
-    await setResidentCookie(page, 'RES-001')
-  })
+  test.use({ storageState: CLIENT_PLACED })
 
   test('loads preferences form for placed resident', async ({ page }) => {
     await page.goto('/portal/preferences')
@@ -113,9 +88,7 @@ test.describe('Portal Preferences', () => {
 // =============================================================================
 
 test.describe('Portal Report', () => {
-  test.beforeEach(async ({ page }) => {
-    await setResidentCookie(page, 'RES-001')
-  })
+  test.use({ storageState: CLIENT_PLACED })
 
   test('loads report page for placed resident', async ({ page }) => {
     await page.goto('/portal/report')
@@ -140,17 +113,6 @@ test.describe('Portal Report', () => {
     // Category / templates first; the <form> mounts after a category is chosen.
     await expect(page.getByRole('heading', { level: 3 }).first()).toBeVisible({ timeout: 15_000 })
   })
-
-  test('shows no-placement message for unplaced resident', async ({ page }) => {
-    await setResidentCookie(page, 'RES-021')
-    await page.goto('/portal/report')
-
-    // No placement → informational message, no report form
-    // Text: "Du hast noch keine Unterkunft zugewiesen bekommen."
-    await expect(page.getByText(/keine.*unterkunft|kein.*platz|nicht platziert/i)).toBeVisible({
-      timeout: 15_000,
-    })
-  })
 })
 
 // =============================================================================
@@ -158,9 +120,7 @@ test.describe('Portal Report', () => {
 // =============================================================================
 
 test.describe('Portal Transfer', () => {
-  test.beforeEach(async ({ page }) => {
-    await setResidentCookie(page, 'RES-001')
-  })
+  test.use({ storageState: CLIENT_PLACED })
 
   test('loads transfer page for placed resident', async ({ page }) => {
     await page.goto('/portal/transfer')
@@ -186,16 +146,6 @@ test.describe('Portal Transfer', () => {
     expect(hasReasonField || hasPending).toBe(true)
   })
 
-  test('shows no-placement message for unplaced resident', async ({ page }) => {
-    await setResidentCookie(page, 'RES-021')
-    await page.goto('/portal/transfer')
-
-    // Text: "Du hast noch keine Unterkunft zugewiesen bekommen."
-    await expect(page.getByText(/keine.*unterkunft|kein.*platz|nicht platziert/i)).toBeVisible({
-      timeout: 15_000,
-    })
-  })
-
   test('transfer form has reason field', async ({ page }) => {
     await page.goto('/portal/transfer')
 
@@ -217,9 +167,7 @@ test.describe('Portal Transfer', () => {
 // =============================================================================
 
 test.describe('Portal Chores', () => {
-  test.beforeEach(async ({ page }) => {
-    await setResidentCookie(page, 'RES-001')
-  })
+  test.use({ storageState: CLIENT_PLACED })
 
   test('loads chores page for placed resident', async ({ page }) => {
     await page.goto('/portal/chores')
@@ -232,18 +180,6 @@ test.describe('Portal Chores', () => {
     await page.goto('/portal/chores')
 
     await expect(page.getByRole('link', { name: /neu|erstellen|hinzufügen|\+/i })).toBeVisible({
-      timeout: 15_000,
-    })
-  })
-
-  test('shows no-placement message for unplaced resident', async ({ page }) => {
-    await setResidentCookie(page, 'RES-021')
-    await page.goto('/portal/chores')
-
-    // No placement → chores page still loads but shows info message
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
-    // Should show some indication there's no placement
-    await expect(page.getByText(/kein.*platz|nicht platziert|keine.*unterkunft/i)).toBeVisible({
       timeout: 15_000,
     })
   })
@@ -261,9 +197,7 @@ test.describe('Portal Chores', () => {
 // =============================================================================
 
 test.describe('Portal navigation', () => {
-  test.beforeEach(async ({ page }) => {
-    await setResidentCookie(page, 'RES-001')
-  })
+  test.use({ storageState: CLIENT_PLACED })
 
   test('portal dashboard shows navigation links to key pages', async ({ page }) => {
     await page.goto('/portal')
@@ -288,4 +222,22 @@ test.describe('Portal navigation', () => {
       await expect(backLink).toBeVisible({ timeout: 10_000 })
     }
   })
+})
+
+// =============================================================================
+// A client who has no flat yet
+// =============================================================================
+
+test.describe('Portal without a placement', () => {
+  test.use({ storageState: CLIENT_UNPLACED })
+
+  for (const path of ['/portal/report', '/portal/transfer', '/portal/chores']) {
+    test(`${path} says there is no home yet`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText(/keine.*unterkunft|kein.*platz|nicht platziert/i)).toBeVisible({
+        timeout: 15_000,
+      })
+    })
+  }
 })

@@ -39,7 +39,7 @@ describe('client code prefixes', () => {
   })
 
   it('never collides with a staff prefix', () => {
-    // loginByCode routes on the prefix. A prefix that is both would send a
+    // The prefix says whose record a code names. A prefix that is both would send a
     // person to the wrong table — and a resident code that resolves as staff
     // is a privilege escalation, not a cosmetic bug.
     for (const residentPrefix of ALL_RESIDENT_CODE_PREFIXES) {

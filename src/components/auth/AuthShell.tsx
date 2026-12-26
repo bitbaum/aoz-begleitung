@@ -1,6 +1,6 @@
 /**
  * Shared chrome for the account pages (login, register, forgot/reset
- * password): logo header, theme toggle, the card, and the success state.
+ * password): logo header, theme toggle and the card.
  * SSOT — the four pages differ only in their form.
  *
  * Two things this shell exists to prevent, both of which it used to cause:
@@ -122,32 +122,6 @@ export function AuthShell({
 
         <LegalLinks locale={locale} className="mt-6" />
       </div>
-    </div>
-  )
-}
-
-interface AuthSuccessProps {
-  message: string
-  detail?: string
-}
-
-/** Green checkmark confirmation, shared by login/register/reset outcomes. */
-export function AuthSuccess({ message, detail }: AuthSuccessProps) {
-  return (
-    <div className="text-center py-4" role="status" aria-live="polite">
-      <div className="w-12 h-12 mx-auto mb-3 rounded-md bg-status-success/15 ring-1 ring-status-success/25 flex items-center justify-center">
-        <svg
-          className="w-6 h-6 text-status-success-text"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-        </svg>
-      </div>
-      <p className="text-status-success-text font-medium">{message}</p>
-      {detail ? <p className="text-sm text-ui-muted mt-2">{detail}</p> : null}
     </div>
   )
 }

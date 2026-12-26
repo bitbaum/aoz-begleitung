@@ -19,7 +19,7 @@ import {
   type SessionIdentities,
   type SessionScope,
 } from './identity'
-import { sharedAuth, sharedAuthEnabled } from './runtime'
+import { sharedAuth } from './runtime'
 
 const SIGNED_OUT: SessionIdentities = { staff: null, resident: null }
 
@@ -108,7 +108,6 @@ export const getOwnSessionId = cache(async (): Promise<string | null> => {
 
 /** In somebody else's view, with one's own account to go back to? */
 export async function isVisiting(): Promise<boolean> {
-  if (!sharedAuthEnabled()) return false
   const own = await getOwnSessionId()
   return own !== null && own !== (await getSharedSession())?.session.id
 }

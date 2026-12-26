@@ -7,8 +7,8 @@
  *
  * An administrator issues a link for ONE person. It is single-use, expires
  * after CLAIM_INVITE_TTL_MS, and only its SHA-256 hash is stored. Opening it
- * lets that person set their own email + password (the normal account flow,
- * `registerAccount`), after which they sign in like everyone else.
+ * lets that person set their own email + password, after which they sign in
+ * like everyone else.
  *
  * This replaced the public one-click quick-access buttons on /login, which
  * signed anyone holding the URL into real, named staff accounts.
@@ -22,12 +22,10 @@ import {
   residentClaimInvite,
   resident,
   user,
-  account,
   accountIdentity,
   sharedAuthAccount,
   sharedAuthUser,
 } from '@/lib/db'
-import { sharedAuthEnabled } from './shared/runtime'
 
 export const CLAIM_INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000
 
@@ -87,14 +85,14 @@ export interface AccessState {
 
 const NO_ACCESS: AccessState = { email: null, claimed: false }
 
-/** Who of these people can sign in, in whichever store owns the passwords. */
+/** Who of these people can sign in. */
 export async function accessStates(
   side: ClaimSide,
   actorIds: readonly string[],
 ): Promise<(actorId: string) => AccessState> {
   const states = new Map<string, AccessState>()
   const ids = [...actorIds]
-  if (ids.length > 0 && sharedAuthEnabled()) {
+  if (ids.length > 0) {
     const actor = side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId
     const rows = await db
       .select({ actorId: actor, email: sharedAuthUser.email, credential: sharedAuthAccount.id })
@@ -114,20 +112,11 @@ export async function accessStates(
         claimed: row.credential !== null,
       })
     }
-  } else if (ids.length > 0) {
-    const actor = side === 'staff' ? account.userId : account.residentId
-    const rows = await db
-      .select({ actorId: actor, email: account.email, passwordHash: account.passwordHash })
-      .from(account)
-      .where(inArray(actor, ids))
-    for (const row of rows) {
-      states.set(row.actorId!, { email: row.email, claimed: Boolean(row.passwordHash) })
-    }
   }
   return (actorId) => states.get(actorId) ?? NO_ACCESS
 }
 
-/** Whether this identity already has a password, in whichever store owns them. */
+/** Whether this identity already has a password. */
 async function hasPassword(side: ClaimSide, actorId: string): Promise<boolean> {
   return (await accessStates(side, [actorId]))(actorId).claimed
 }
@@ -258,8 +247,6 @@ export interface TakenClaim {
   id: string
   side: ClaimSide
   actorId: string
-  /** The identity's record code (legacy runtime's `registerAccount` keys on it). */
-  code: string
 }
 
 /**
@@ -280,10 +267,10 @@ export async function takeClaimInvite(
   if (taken) {
     const staff = await db.query.user.findFirst({
       where: and(eq(user.id, taken.userId), eq(user.active, true)),
-      columns: { id: true, code: true },
+      columns: { id: true },
     })
     if (!staff) return null
-    return { id: taken.id, side: 'staff', actorId: staff.id, code: staff.code }
+    return { id: taken.id, side: 'staff', actorId: staff.id }
   }
   const [client] = await db
     .update(residentClaimInvite)
@@ -293,10 +280,10 @@ export async function takeClaimInvite(
   if (!client) return null
   const row = await db.query.resident.findFirst({
     where: and(eq(resident.id, client.residentId), eq(resident.isSimulated, false)),
-    columns: { id: true, code: true },
+    columns: { id: true },
   })
   if (!row) return null
-  return { id: client.id, side: 'resident', actorId: row.id, code: row.code }
+  return { id: client.id, side: 'resident', actorId: row.id }
 }
 
 export async function releaseClaimInvite(taken: Pick<TakenClaim, 'id' | 'side'>): Promise<void> {

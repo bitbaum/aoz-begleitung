@@ -35,43 +35,34 @@ vi.mock('@/lib/auth/code-generation', async () => ({
 
 const mockUserFindFirst = vi.fn()
 const mockUserInsertReturning = vi.fn()
-const mockAccountFindFirst = vi.fn()
-const mockAccountInsertReturning = vi.fn()
-vi.mock('@/lib/db', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/db')>('@/lib/db')
-  return {
-    ...actual,
-    db: {
-      query: {
-        user: { findFirst: (...args: unknown[]) => mockUserFindFirst(...args) },
-        // Email lives on the Account, not the User.
-        account: { findFirst: (...args: unknown[]) => mockAccountFindFirst(...args) },
-      },
-      // The route creates User + Account inside one transaction; dispatch each
-      // tx.insert to the mock for the table it targets.
-      transaction: (fn: (tx: unknown) => unknown) =>
-        fn({
-          insert: (table: unknown) => ({
-            values: (v: unknown) => ({
-              returning: (): Promise<unknown[]> =>
-                table === actual.user ? mockUserInsertReturning(v) : mockAccountInsertReturning(v),
-            }),
-          }),
-        }),
+const mockLoginFindFirst = vi.fn()
+const mockUserDelete = vi.fn()
+vi.mock('@/lib/db', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/db')>('@/lib/db')),
+  db: {
+    query: {
+      user: { findFirst: (...args: unknown[]) => mockUserFindFirst(...args) },
+      // Addresses belong to logins, not to staff rows.
+      sharedAuthUser: { findFirst: (...args: unknown[]) => mockLoginFindFirst(...args) },
     },
-  }
-})
+    insert: () => ({ values: (v: unknown) => ({ returning: () => mockUserInsertReturning(v) }) }),
+    delete: () => ({ where: () => mockUserDelete() }),
+  },
+}))
+
+const mockAttach = vi.fn()
+vi.mock('@/lib/auth/shared/identity', () => ({
+  attachInvitedEmail: (...args: unknown[]) => mockAttach(...args),
+}))
+const mockIssue = vi.fn()
+vi.mock('@/lib/auth/claim-invites', () => ({
+  issueClaimInvite: (...args: unknown[]) => mockIssue(...args),
+  claimPath: (raw: string) => `/claim?token=${raw}`,
+}))
 
 const mockSendEmail = vi.fn()
 vi.mock('@/lib/email/service', async () => ({
   sendEmail: (...args: unknown[]) => mockSendEmail(...args),
-}))
-
-vi.mock('@/lib/email/templates', async () => ({
-  staffInviteEmail: vi.fn(() => ({
-    subject: 'Ihr AOZ Housing Zugangscode',
-    html: '<p>Your code</p>',
-  })),
 }))
 
 // --- Import after mocks ---
@@ -110,11 +101,12 @@ describe('POST /api/auth/invite', () => {
     mockCheckRateLimit.mockReturnValue({ allowed: true })
     mockGetCurrentUser.mockResolvedValue(ADMIN_USER)
     mockUserFindFirst.mockResolvedValue(null) // code not taken
-    mockAccountFindFirst.mockResolvedValue(null) // email not taken
+    mockLoginFindFirst.mockResolvedValue(null) // email not taken
     mockUserInsertReturning.mockResolvedValue([
       { id: 'new-1', code: 'AOZ-GEN001', name: 'New Staff' },
     ])
-    mockAccountInsertReturning.mockResolvedValue([{ email: 'new@aoz.ch' }])
+    mockAttach.mockResolvedValue('attached')
+    mockIssue.mockResolvedValue({ ok: true, token: 'raw', expiresAt: new Date() })
     mockSendEmail.mockResolvedValue(true)
   })
 
@@ -213,7 +205,7 @@ describe('POST /api/auth/invite', () => {
   // ── Email uniqueness ───────────────────────────────────────────────────────
 
   test('returns 409 when email already registered', async () => {
-    mockAccountFindFirst.mockResolvedValue({ id: 'existing-1' }) // email already taken
+    mockLoginFindFirst.mockResolvedValue({ id: 'existing-1' }) // email already taken
 
     const req = createJsonRequest({ email: 'existing@aoz.ch', name: 'Duplicate' })
     const res = await POST(req)
@@ -284,24 +276,35 @@ describe('POST /api/auth/invite', () => {
         active: true,
       }),
     )
-    // The Account row is a second insert in the same transaction, linked by FK.
-    expect(mockAccountInsertReturning).toHaveBeenCalledWith(
-      expect.objectContaining({ email: 'new@aoz.ch', userId: 'new-1' }),
-    )
-    expect(mockSendEmail).toHaveBeenCalledWith(
-      ['new@aoz.ch'],
-      expect.any(String),
-      expect.any(String),
-    )
+    expect(mockAttach).toHaveBeenCalledWith('staff', 'new-1', 'new@aoz.ch')
+    // The mail carries the personal link, never the record code.
+    const [recipients, , html] = mockSendEmail.mock.calls[0] as [string[], string, string]
+    expect(recipients).toEqual(['new@aoz.ch'])
+    expect(html).toContain('/claim?token=raw')
+    expect(html).not.toContain('AOZ-GEN001')
+    expect(body.claimUrl).toMatch(/\/claim\?token=raw$/)
   })
 
-  test('lowercases email before storing', async () => {
-    const req = createJsonRequest({ email: 'Upper@AOZ.CH', name: 'Mixed Case' })
-    await POST(req)
+  test('leaves no half-made colleague behind when the address was taken meanwhile', async () => {
+    mockAttach.mockResolvedValue('taken')
+    const res = await POST(createJsonRequest({ email: 'raced@aoz.ch', name: 'New Staff' }))
 
-    expect(mockAccountInsertReturning).toHaveBeenCalledWith(
-      expect.objectContaining({ email: 'upper@aoz.ch' }),
+    expect(res.status).toBe(409)
+    expect(mockUserDelete).toHaveBeenCalledOnce()
+    expect(mockSendEmail).not.toHaveBeenCalled()
+  })
+
+  test('states the narrowest rights, and refuses the retired all-in-one role', async () => {
+    await POST(createJsonRequest({ email: 'new@aoz.ch', name: 'New Staff' }))
+    expect(mockUserInsertReturning).toHaveBeenCalledWith(
+      expect.objectContaining({ role: 'BETREUUNG', scope: 'OWN_DOMAIN', isSystemAdmin: false }),
     )
+    mockUserInsertReturning.mockClear()
+    const res = await POST(
+      createJsonRequest({ email: 'new@aoz.ch', name: 'New Staff', role: 'ADMIN' }),
+    )
+    expect(res.status).toBe(400)
+    expect(mockUserInsertReturning).not.toHaveBeenCalled()
   })
 
   test('trims name before storing', async () => {

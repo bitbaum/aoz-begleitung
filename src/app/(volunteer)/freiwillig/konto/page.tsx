@@ -3,7 +3,6 @@ import { eq } from 'drizzle-orm'
 import { AccountSecurity } from '@/components/auth/AccountSecurity'
 import { PageHeader, SectionHeader } from '@/components/ui/Page'
 import { getCurrentVolunteer } from '@/lib/auth'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { BRAND } from '@/lib/config/brand'
 import { ACCOUNT_SECURITY_LABELS } from '@/lib/constants/labels'
 import { db, tandemVolunteer } from '@/lib/db'
@@ -48,20 +47,16 @@ export default async function VolunteerAccountPage() {
           </dl>
         </section>
       ) : null}
-      {sharedAuthEnabled() ? (
-        <AccountSecurity
-          locale="de"
-          accountPath="/freiwillig/konto"
-          homePath="/freiwillig"
-          words={{
-            deletion: ACCOUNT_SECURITY_LABELS.deletion(BRAND.shortName),
-            help: ACCOUNT_SECURITY_LABELS.help,
-          }}
-          simulated={me.isSimulated === true}
-        />
-      ) : (
-        <p className="alert-info">{ACCOUNT_SECURITY_LABELS.unavailable}</p>
-      )}
+      <AccountSecurity
+        locale="de"
+        accountPath="/freiwillig/konto"
+        homePath="/freiwillig"
+        words={{
+          deletion: ACCOUNT_SECURITY_LABELS.deletion(BRAND.shortName),
+          help: ACCOUNT_SECURITY_LABELS.help,
+        }}
+        simulated={me.isSimulated === true}
+      />
     </div>
   )
 }

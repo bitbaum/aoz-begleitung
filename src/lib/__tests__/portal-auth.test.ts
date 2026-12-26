@@ -1,8 +1,8 @@
 /**
  * Tests for getPortalAuth (src/lib/portal-auth.ts)
  *
- * This is the security boundary for all portal routes — it reads the
- * resident_code cookie and validates it against the database.
+ * This is the security boundary for all portal routes — it takes
+ * the client from the session and reads their row from the database.
  * Every code path must be verified.
  */
 
@@ -13,11 +13,12 @@ import { eqParts, whereParts } from '@/test-utils/drizzle-where'
 // MOCKS
 // =============================================================================
 
-const mockGet = vi.fn()
-const mockCookies = vi.fn().mockResolvedValue({ get: mockGet })
-
-vi.mock('next/headers', async () => ({
-  cookies: () => mockCookies(),
+const mockClientCode = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  getSharedIdentities: async () => {
+    const code = mockClientCode()
+    return { staff: null, resident: code ? { code } : null }
+  },
 }))
 
 const mockResidentFindFirst = vi.fn()
@@ -58,19 +59,10 @@ describe('getPortalAuth', () => {
     vi.clearAllMocks()
   })
 
-  // ── Cookie absent ─────────────────────────────────────────────────────────
+  // ── Nobody signed in ──────────────────────────────────────────────────────
 
-  test('returns null when resident_code cookie is not set', async () => {
-    mockGet.mockReturnValue(undefined)
-
-    const result = await getPortalAuth()
-
-    expect(result).toBeNull()
-    expect(mockResidentFindFirst).not.toHaveBeenCalled()
-  })
-
-  test('returns null when resident_code cookie has no value', async () => {
-    mockGet.mockReturnValue({ value: undefined })
+  test('returns null when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const result = await getPortalAuth()
 
@@ -81,7 +73,7 @@ describe('getPortalAuth', () => {
   // ── Resident not found ────────────────────────────────────────────────────
 
   test('returns null when resident code does not match any resident', async () => {
-    mockGet.mockReturnValue({ value: 'RES-INVALID' })
+    mockClientCode.mockReturnValue('RES-INVALID')
     mockResidentFindFirst.mockResolvedValue(null)
 
     const result = await getPortalAuth()
@@ -89,8 +81,8 @@ describe('getPortalAuth', () => {
     expect(result).toBeNull()
   })
 
-  test('queries resident by exact code from cookie', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+  test('queries resident by the exact code of the session', async () => {
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue(null)
 
     await getPortalAuth()
@@ -102,7 +94,7 @@ describe('getPortalAuth', () => {
   // ── Resident found but no active placement ────────────────────────────────
 
   test('returns null when resident has no active placement', async () => {
-    mockGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockResidentFindFirst.mockResolvedValue(RESIDENT_WITHOUT_PLACEMENT)
 
     const result = await getPortalAuth()
@@ -113,7 +105,7 @@ describe('getPortalAuth', () => {
   // ── Happy path ────────────────────────────────────────────────────────────
 
   test('returns resident and placement when authentication succeeds', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
     const result = await getPortalAuth()
@@ -126,7 +118,7 @@ describe('getPortalAuth', () => {
   })
 
   test('uses the first active placement when multiple exist', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue({
       ...RESIDENT_WITH_PLACEMENT,
       placements: [
@@ -143,7 +135,7 @@ describe('getPortalAuth', () => {
   // ── Query correctness ─────────────────────────────────────────────────────
 
   test('only selects active placements in the query', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
     await getPortalAuth()
@@ -153,7 +145,7 @@ describe('getPortalAuth', () => {
   })
 
   test('limits placement query to 1 record', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
     await getPortalAuth()
@@ -163,7 +155,7 @@ describe('getPortalAuth', () => {
   })
 
   test('selects minimal fields (id, code, placement id, housingUnitId)', async () => {
-    mockGet.mockReturnValue({ value: RESIDENT_CODE })
+    mockClientCode.mockReturnValue(RESIDENT_CODE)
     mockResidentFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
     await getPortalAuth()

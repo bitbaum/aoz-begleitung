@@ -1,7 +1,6 @@
 /**
- * AOZ on AccountKit: the shared credential lifecycle, wired to AOZ's
- * identities. Off until AUTH_RUNTIME=accountkit; the legacy handlers stay
- * authoritative until the final import and switch (docs/ACCOUNTKIT-MIGRATION.md).
+ * Sign-in: AccountKit's credential lifecycle, wired to this product's
+ * identities. The only one there is.
  *
  * - Login codes are RETIRED as a way in (owner decision 2026-12): they remain
  *   internal record identifiers. The only domain credential left is a /demo
@@ -22,15 +21,10 @@ import { BRAND } from '@/lib/config/brand'
 import { getAppUrl } from '@/lib/config/app-url'
 import { db, resident } from '@/lib/db'
 import { releaseClaimInvite, takeClaimInvite } from '../claim-invites'
-import { SESSION_DURATION_SECONDS } from '../constants'
+import { SESSION_DURATION_SECONDS } from '../config'
 import { renderAuthMail } from '@/lib/email/auth-mail'
 import { demoDomainCredentials } from '@/lib/simulation/demo-credential'
 import { ensureSharedUser, linkIdentity, sharedUserHoldsStaff } from './identity'
-
-/** Whether the shared runtime answers. The legacy handlers answer otherwise. */
-export function sharedAuthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.AUTH_RUNTIME === 'accountkit'
-}
 
 /**
  * The one proof a claim may carry: a personal claim link (a colleague's or a
@@ -127,8 +121,9 @@ export const sharedAuth = createAuthRuntime({
   site: site(),
   env: aozAuthEnv(),
   mail: sharedAuthMailer,
-  isDatabaseConfigured: (env) => sharedAuthEnabled(env) && Boolean(env.DATABASE_URL),
+  isDatabaseConfigured: (env) => Boolean(env.DATABASE_URL),
   getDatabase: () => db,
+  // Passwords set before AccountKit are bcrypt hashes; they stay valid.
   legacyBcrypt: bcrypt,
   domainCredentials,
   provisioning,

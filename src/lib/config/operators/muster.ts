@@ -48,7 +48,6 @@ export const muster: Operator = {
     householdVotes: true,
     householdPrimaryNav: false,
     matchingFastDefault: true,
-    selfServeHousehold: false,
     pilotMeasurement: false,
     marketplaceSales: true,
     productStory: false,

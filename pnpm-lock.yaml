@@ -86,9 +86,6 @@ importers:
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
-      jose:
-        specifier: ^6.2.15
-        version: 6.2.15
       limitkit:
         specifier: ^0.2.1
         version: 0.2.1

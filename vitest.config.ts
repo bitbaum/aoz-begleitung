@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 // component tests in jsdom with the RTL setup file. The `@/` alias mirrors
 // tsconfig `paths`. No transformIgnorePatterns equivalent is needed: Vitest
 // runs ESM natively, so the ESM-only git deps (ai-kit, @fleet/ai-forms,
-// bip-kit, jose) just work.
+// bip-kit) just work.
 export default defineConfig({
   resolve: {
     alias: {

@@ -1,61 +1,29 @@
-/**
- * Tests for portal auth routes:
- * - POST /api/portal/logout
- */
+/** POST /api/portal/logout ends the session, then leads on. */
+const order: string[] = []
+const mockRedirect = vi.fn((to: string) => {
+  order.push(`redirect ${to}`)
+  throw new Error('NEXT_REDIRECT')
+})
+vi.mock('next/navigation', () => ({ redirect: (to: string) => mockRedirect(to) }))
 
-// --- Mocks ---
-
-// Mock redirect to capture calls (next/navigation redirect throws by design)
-const mockRedirect = vi.fn()
-vi.mock('next/navigation', async () => ({
-  redirect: (...args: unknown[]) => {
-    mockRedirect(...args)
-    throw new Error('NEXT_REDIRECT')
-  },
+const mockIdentities = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  endSharedSession: async () => order.push('session ended'),
+  getSharedIdentities: () => mockIdentities(),
 }))
 
-// Mock cookies
-const mockCookieDelete = vi.fn()
-vi.mock('next/headers', async () => ({
-  cookies: vi.fn().mockResolvedValue({
-    delete: (...args: unknown[]) => mockCookieDelete(...args),
-  }),
-}))
+import { POST } from '../logout/route'
 
-// --- Import after mocks ---
-import { POST as logoutPOST } from '../logout/route'
+beforeEach(() => {
+  order.length = 0
+})
 
-// --- Tests ---
-
-describe('POST /api/portal/logout', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  test('deletes the resident_code cookie', async () => {
-    await expect(logoutPOST()).rejects.toThrow('NEXT_REDIRECT')
-
-    expect(mockCookieDelete).toHaveBeenCalledWith('resident_code')
-  })
-
-  test('redirects to /portal after deleting cookie', async () => {
-    await expect(logoutPOST()).rejects.toThrow('NEXT_REDIRECT')
-
-    expect(mockRedirect).toHaveBeenCalledWith('/portal')
-  })
-
-  test('deletes cookie before redirecting', async () => {
-    const callOrder: string[] = []
-    mockCookieDelete.mockImplementation(() => {
-      callOrder.push('delete')
-    })
-    mockRedirect.mockImplementation(() => {
-      callOrder.push('redirect')
-      throw new Error('NEXT_REDIRECT')
-    })
-
-    await expect(logoutPOST()).rejects.toThrow('NEXT_REDIRECT')
-
-    expect(callOrder).toEqual(['delete', 'redirect'])
-  })
+test.each([
+  ['a client goes back to /portal', { isSimulated: false }, '/portal'],
+  ['a persona goes back to /demo', { isSimulated: true }, '/demo'],
+  ['somebody whose session is gone goes to /portal', null, '/portal'],
+])('%s, after the session has ended', async (_name, resident, to) => {
+  mockIdentities.mockResolvedValue({ staff: null, resident })
+  await expect(POST()).rejects.toThrow('NEXT_REDIRECT')
+  expect(order).toEqual(['session ended', `redirect ${to}`])
 })

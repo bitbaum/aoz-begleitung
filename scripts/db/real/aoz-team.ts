@@ -20,9 +20,7 @@
  * product asks). Running the house is not configuring the product:
  * `isSystemAdmin` is a deliberate, separate grant.
  *
- * ⚠️ The operator account is NOT part of this list and must not be added. It
- * is provisioned by `ensure-operator.ts`, matched by code, and keeps the
- * retired ADMIN role on purpose.
+ * ⚠️ The operator's own account is NOT part of this list and must not be added.
  *
  * ⚠️ People are matched by NAME. Changing a name in the local file later does
  * not rename anybody — it mints a SECOND user. Correct a name in the database,

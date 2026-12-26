@@ -10,11 +10,12 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
 // --- Mocks ---
 
-const mockCookieGet = vi.fn()
-vi.mock('next/headers', async () => ({
-  cookies: vi.fn().mockResolvedValue({
-    get: (name: string) => mockCookieGet(name),
-  }),
+const mockClientCode = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  getSharedIdentities: async () => {
+    const code = mockClientCode()
+    return { staff: null, resident: code ? { code } : null }
+  },
 }))
 
 const mockFindFirst = vi.fn()
@@ -152,8 +153,8 @@ describe('POST /api/portal/report', () => {
     vi.clearAllMocks()
   })
 
-  test('returns 401 when no resident_code cookie', async () => {
-    mockCookieGet.mockReturnValue(undefined)
+  test('returns 401 when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const req = createFormDataRequest({ description: 'test' })
     const res = await POST(req)
@@ -166,7 +167,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('returns 404 when resident not found', async () => {
-    mockCookieGet.mockReturnValue({ value: 'UNKNOWN-CODE' })
+    mockClientCode.mockReturnValue('UNKNOWN-CODE')
     mockFindFirst.mockResolvedValue(null)
 
     const req = createFormDataRequest({ description: 'test' })
@@ -179,7 +180,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('returns 400 when no active placement', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockFindFirst.mockResolvedValue(RESIDENT_NO_PLACEMENT)
 
     const req = createFormDataRequest({ description: 'test' })
@@ -192,7 +193,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('returns 400 when validation fails with ValidationError', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockImplementation(() => {
       throw new MockValidationError('Beschreibung ist erforderlich')
@@ -208,7 +209,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('returns 400 with generic message for non-validation errors during parsing', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockImplementation(() => {
       throw new Error('Unexpected parse failure')
@@ -227,7 +228,7 @@ describe('POST /api/portal/report', () => {
     // The staff maintenance board reads MaintenanceRequest. Filing this as an
     // Incident left the report invisible to the people who fix things, and
     // inflated the incident count AOZ uses to measure conflict.
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'MAINTENANCE',
@@ -264,7 +265,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test("severity maps onto the maintenance board's own urgency scale", async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'MAINTENANCE',
@@ -284,7 +285,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('notifies staff about maintenance as a request, not as a Vorfall', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'MAINTENANCE',
@@ -306,7 +307,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('creates interpersonal incident with mediation note appended', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'INTERPERSONAL',
@@ -336,7 +337,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('sets subjectId when involvedResident is a roommate in the same unit', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     // Validation lookup: res-99 IS in the same unit, so insert proceeds.
     mockPlacementFindFirst.mockResolvedValue({ residentId: 'res-99' })
@@ -359,7 +360,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('rejects involvedResident that does not live in the same unit', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     // Validation lookup: stranger NOT in this unit → null.
     mockPlacementFindFirst.mockResolvedValue(null)
@@ -381,7 +382,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('uses provided incidentDate when present', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'INTERPERSONAL',
@@ -402,7 +403,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('calls logAudit with correct data after incident creation', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'INTERPERSONAL',
@@ -435,7 +436,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('audits a maintenance report against the maintenance entity', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'MAINTENANCE',
@@ -466,7 +467,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('sends staff notification after successful incident creation', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'INTERPERSONAL',
@@ -499,7 +500,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('returns 500 when the incident insert fails', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'INTERPERSONAL',
@@ -523,7 +524,7 @@ describe('POST /api/portal/report', () => {
   })
 
   test('falls back to location value when label not found in PORTAL_LABELS', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockValidateFormData.mockReturnValue({
       category: 'MAINTENANCE',

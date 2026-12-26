@@ -8,7 +8,6 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { ChevronRight } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/Button'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getOwnSessionId } from '@/lib/auth/shared/session'
 import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
@@ -53,7 +52,7 @@ async function seededPersonas(): Promise<DemoPersona[]> {
  */
 export default async function DemoPage({ searchParams }: Props) {
   await connection()
-  if (!demoEnabled() || !sharedAuthEnabled()) notFound()
+  if (!demoEnabled()) notFound()
   const t = createTranslator('de')
   const { error, next: asked } = await searchParams
   const next = joinRoute(asked)

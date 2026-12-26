@@ -1,10 +1,15 @@
 /**
- * AOZ's sign-in screens on the shared runtime: the same route handlers the
- * screens call, answered by AccountKit through the bridge, on the real schema
- * and import. Mail is captured at the shared mailer; nothing is sent.
+ * Every way into the product, through the route the browser calls
+ * (`/api/auth/[...all]`), on the real schema and import. Mail is captured at
+ * the shared mailer; nothing is sent.
  */
+import { readdirSync } from 'node:fs'
 import type { PGlite } from '@electric-sql/pglite'
-import { NextRequest } from 'next/server'
+import { CLAIM_ERRORS } from '@bitbaum/accountkit/auth'
+import { peekClaimInvite } from '../claim-invites'
+import { attachInvitedEmail, identitiesForSession, readSessionScope } from '../shared/identity'
+import { sharedAuth, sharedAuthMailer } from '../shared/runtime'
+import { GET, POST } from '@/app/api/auth/[...all]/route'
 import {
   PASSWORD,
   SHARED_DB_SETUP_TIMEOUT_MS,
@@ -34,36 +39,46 @@ beforeAll(async () => {
 
 afterAll(async () => pg?.close())
 
-beforeEach(async () => {
-  vi.resetModules()
-  await seedAndImport(pg)
-})
+beforeEach(async () => seedAndImport(pg))
+afterEach(() => vi.restoreAllMocks())
 
-/** A fresh caller each time, so AccountKit's per-caller limiter never decides a test. */
-function request(route: string, body?: unknown, cookie = '') {
+/** A fresh caller each time, so the per-caller limiter never decides a test. */
+function headers() {
   ip += 1
-  return new NextRequest(`${SITE}${route}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-forwarded-for': `198.51.100.${ip % 250}`,
-      cookie,
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  })
+  return {
+    origin: SITE,
+    'content-type': 'application/json',
+    'x-forwarded-for': `198.51.100.${ip % 250}`,
+  }
 }
 
+const post = (route: string, body: unknown) =>
+  POST(
+    new Request(`${SITE}/api/auth${route}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify(body),
+    }),
+  )
+
+const signIn = (email: string, password: string) => post('/sign-in/email', { email, password })
+
+const claim = (token: string, email: string, password: string) =>
+  post('/provision/claim', {
+    credential: `link:${token}`,
+    email,
+    password,
+    callbackURL: '/login?verified=1',
+  })
+
 async function signedInAs(cookie: string) {
-  const { sharedAuth } = await import('@/lib/auth/shared/runtime')
-  const { identitiesForSession, readSessionScope } = await import('@/lib/auth/shared/identity')
   const session = await sharedAuth.sessionFor(new Headers({ cookie }))
   if (!session) return null
   return identitiesForSession(session.user.id, await readSessionScope(session.session.id))
 }
 
-/** Switch mail on for this test's runtime and capture what it would send. */
-async function withMail() {
-  const { sharedAuthMailer } = await import('@/lib/auth/shared/runtime')
+/** Switch mail on and capture what would be sent. */
+function withMail() {
   const sent: Array<{ kind: string; to: string; url: string }> = []
   vi.spyOn(sharedAuthMailer, 'configured', 'get').mockReturnValue(true)
   vi.spyOn(sharedAuthMailer, 'send').mockImplementation(async (kind, to, url) => {
@@ -72,174 +87,100 @@ async function withMail() {
   return sent
 }
 
-test('the login screen signs in by password (both roles) and never by code', async () => {
-  const { POST } = await import('@/app/api/auth/login/route')
-  const byPassword = await POST(
-    request('/api/auth/login', { email: 'dual@example.test', password: PASSWORD }),
-  )
-  expect(await byPassword.json()).toEqual({
-    success: true,
-    type: 'staff',
-    roles: ['staff', 'resident'],
+test('no route of our own stands in front of one of AccountKit’s', () => {
+  // `/api/auth/reset-password` once did, and answered every new password with
+  // 400: a file beats the catch-all.
+  const theirs = Object.values(sharedAuth.getAuth().api).flatMap((endpoint) => {
+    const path = (endpoint as { path?: string }).path
+    return path ? [path.split('/')[1]] : []
   })
-  expect((await signedInAs(cookieOf(byPassword)))?.resident?.id).toBe('resident-dual')
-
-  const wrong = await POST(
-    request('/api/auth/login', { email: 'dual@example.test', password: 'wrong' }),
-  )
-  expect(wrong.status).toBe(401)
-  expect(cookieOf(wrong)).toBe('')
-
-  // Login codes are retired (2026-12): the door answers 410 and opens nothing.
-  const byCode = await POST(request('/api/auth/login', { code: 'res-synthetic1' }))
-  expect(byCode.status).toBe(410)
-  expect(cookieOf(byCode)).toBe('')
+  expect(theirs).toContain('reset-password')
+  const ours = readdirSync('src/app/api/auth', { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !/^(\[|__)/.test(entry.name))
+    .map((entry) => entry.name)
+  expect(ours.filter((name) => theirs.includes(name))).toEqual([])
 })
 
-test('a profile is claimed only by its claim link, and a second joins on proof', async () => {
-  const signup = (await import('@/app/api/auth/signup/route')).POST
-  const { POST } = await import('@/app/api/auth/claim/route')
-  // The retired door: claiming with a code answers 410.
-  const byCode = await signup(
-    request('/api/auth/signup', {
-      code: 'RES-SYNTHETIC2',
-      email: 'resident@example.test',
-      password: 'synthetic resident password',
-    }),
-  )
-  expect(byCode.status).toBe(410)
+test('a password opens both sides; a wrong one and an unknown address answer alike', async () => {
+  const both = await signedInAs(cookieOf(await signIn('dual@example.test', PASSWORD)))
+  expect([both?.staff?.id, both?.resident?.id]).toEqual(['staff-dual', 'resident-dual'])
 
+  const wrong = await signIn('dual@example.test', 'not the password')
+  const unknown = await signIn('nobody@example.test', 'not the password')
+  expect(wrong.status).toBe(401)
+  expect(unknown.status).toBe(wrong.status)
+  expect(await unknown.json()).toEqual(await wrong.json())
+  expect(cookieOf(wrong) + cookieOf(unknown)).toBe('')
+})
+
+test('a profile is claimed by its link, and a second one joins on proof', async () => {
+  const password = 'synthetic resident password'
   await insertClaimLink(pg, 'resident', 'resident-code', 'client-link')
-  const first = await POST(
-    request('/api/auth/claim', {
-      token: 'client-link',
-      email: 'resident@example.test',
-      password: 'synthetic resident password',
-    }),
-  )
-  expect(await first.json()).toEqual({ success: true, type: 'resident', roles: ['resident'] })
+  const first = await claim('client-link', 'resident@example.test', password)
+  expect((await signedInAs(cookieOf(first)))?.resident?.id).toBe('resident-code')
 
   await insertClaimLink(pg, 'staff', 'staff-code', 'staff-link')
-  const mismatch = await POST(
-    request('/api/auth/claim', {
-      token: 'staff-link',
-      email: 'resident@example.test',
-      password: 'not that password',
-    }),
-  )
+  const mismatch = await claim('staff-link', 'resident@example.test', 'not that password')
   expect(mismatch.status).toBe(401)
-  expect((await mismatch.json()).error).toMatch(/Passwort dieses Kontos/)
+  expect((await mismatch.json()).code).toBe(CLAIM_ERRORS.linkPasswordMismatch)
 
-  const linked = await POST(
-    request('/api/auth/claim', {
-      token: 'staff-link',
-      email: 'resident@example.test',
-      password: 'synthetic resident password',
-    }),
+  const both = await signedInAs(
+    cookieOf(await claim('staff-link', 'resident@example.test', password)),
   )
-  expect((await linked.json()).roles).toEqual(['staff', 'resident'])
+  expect([both?.staff?.id, both?.resident?.id]).toEqual(['staff-code', 'resident-code'])
 
+  // An invited address that never had a password proves its mailbox first.
   await insertClaimLink(pg, 'resident', 'resident-password', 'password-link')
-  const invited = await POST(
-    request('/api/auth/claim', {
-      token: 'password-link',
-      email: 'invited@example.test',
-      password: 'synthetic password',
-    }),
-  )
-  expect(invited.status).toBe(400)
-  expect((await invited.json()).error).toMatch(/Passwort vergessen/)
+  const invited = await claim('password-link', 'invited@example.test', 'synthetic password')
+  expect((await invited.json()).code).toBe(CLAIM_ERRORS.emailNeedsRecovery)
+  expect(cookieOf(invited)).toBe('')
 })
 
-test('a claim link works once, and an expired one answers 410 as the screen expects', async () => {
-  const { hashClaimToken } = await import('@/lib/auth/claim-invites')
-  await pg.query(
-    `INSERT INTO "ClaimInvite" (id, "tokenHash", "userId", "expiresAt")
-     VALUES ('invite', $1, 'staff-invited', now() + interval '1 day')`,
-    [hashClaimToken('synthetic-link')],
-  )
-  const { POST } = await import('@/app/api/auth/claim/route')
-  const body = {
-    token: 'synthetic-link',
-    email: 'invited@example.test',
-    password: 'first password',
-  }
-  const claimed = await POST(request('/api/auth/claim', body))
-  expect(await claimed.json()).toEqual({ success: true, type: 'staff', roles: ['staff'] })
-  expect((await POST(request('/api/auth/claim', body))).status).toBe(410)
-})
-
-test('with mail: confirm before signing in, resend from the refusal, and recover a password', async () => {
-  const sent = await withMail()
-  const login = (await import('@/app/api/auth/login/route')).POST
-  const resend = (await import('@/app/api/auth/resend-verification/route')).POST
-  const verify = (await import('@/app/api/auth/verify-email/route')).GET
-  const forgot = (await import('@/app/api/auth/forgot-password/route')).POST
-  const reset = (await import('@/app/api/auth/reset-password/route')).POST
-
-  const claim = (await import('@/app/api/auth/claim/route')).POST
+test('with mail: confirm before signing in, ask for the mail again, recover a password', async () => {
+  const sent = withMail()
+  const password = 'synthetic mailbox password'
   await insertClaimLink(pg, 'resident', 'resident-code', 'mailbox-link')
-  const claimed = await claim(
-    request('/api/auth/claim', {
-      token: 'mailbox-link',
-      email: 'mailbox@example.test',
-      password: 'synthetic mailbox password',
-    }),
-  )
-  expect(await claimed.json()).toEqual({ success: true, verifyEmail: true })
+  const claimed = await claim('mailbox-link', 'mailbox@example.test', password)
+  expect((await claimed.json()).status).toBe('verify_email')
   expect(cookieOf(claimed)).toBe('')
 
-  const refused = await login(
-    request('/api/auth/login', {
-      email: 'mailbox@example.test',
-      password: 'synthetic mailbox password',
-    }),
-  )
+  const refused = await signIn('mailbox@example.test', password)
   expect(refused.status).toBe(403)
-  expect((await refused.json()).needsVerification).toBe(true)
+  expect((await refused.json()).code).toBe('EMAIL_NOT_VERIFIED')
 
-  expect(
-    (await resend(request('/api/auth/resend-verification', { email: 'mailbox@example.test' })))
-      .status,
-  ).toBe(200)
-  expect(sent.map((m) => m.kind)).toEqual(['verify', 'verify'])
+  const again = await post('/send-verification-email', {
+    email: 'mailbox@example.test',
+    callbackURL: '/login?verified=1',
+  })
+  expect(again.status).toBe(200)
 
-  const link = new URL(sent[1].url)
-  const confirmed = await verify(request(`${link.pathname}${link.search}`))
+  const mail = sent.filter((m) => m.kind === 'verify').at(-1)!
+  const confirmed = await GET(new Request(mail.url, { headers: headers() }))
   expect(confirmed.status).toBe(302)
   expect(confirmed.headers.get('location')).toContain('/login?verified=1')
   expect((await signedInAs(cookieOf(confirmed)))?.resident?.id).toBe('resident-code')
 
-  // The imported legacy account with an unverified address recovers through mail.
-  expect(
-    (await forgot(request('/api/auth/forgot-password', { email: 'password@example.test' }))).status,
-  ).toBe(200)
-  const resetMail = sent.at(-1)!
-  expect(resetMail.kind).toBe('reset')
-  const token = new URL(resetMail.url).pathname.split('/').at(-1)!
-  expect(
-    (
-      await reset(
-        request('/api/auth/reset-password', { token, password: 'synthetic new password' }),
-      )
-    ).status,
-  ).toBe(200)
-  const after = await login(
-    request('/api/auth/login', {
-      email: 'password@example.test',
-      password: 'synthetic new password',
-    }),
-  )
-  expect(await after.json()).toEqual({ success: true, type: 'resident', roles: ['resident'] })
-  const old = await login(
-    request('/api/auth/login', { email: 'password@example.test', password: PASSWORD }),
-  )
-  expect(old.status).toBe(401)
+  // Recovery says the same whether or not the address has an account.
+  const recover = (email: string) =>
+    post('/request-password-reset', { email, redirectTo: '/login' })
+  const known = await recover('password@example.test')
+  const unknown = await recover('nobody@example.test')
+  expect(known.status).toBe(200)
+  expect(await unknown.json()).toEqual(await known.json())
+
+  const resets = sent.filter((m) => m.kind === 'reset')
+  expect(resets.map((m) => m.to)).toEqual(['password@example.test'])
+  const token = new URL(resets[0].url).pathname.split('/').at(-1)!
+  const newPassword = 'synthetic new password'
+  // The body AccountKit's own recovery form sends.
+  expect((await post('/reset-password', { token, newPassword })).status).toBe(200)
+  expect((await signIn('password@example.test', newPassword)).status).toBe(200)
+  expect((await signIn('password@example.test', PASSWORD)).status).toBe(401)
+  expect((await post('/reset-password', { token, newPassword })).status).toBe(400)
 })
 
-test('an invited colleague’s address is attached unverified, and their claim link claims it', async () => {
-  await withMail()
-  const { attachInvitedEmail } = await import('@/lib/auth/shared/identity')
+test('an invited address is attached unverified, and the link knows whom it greets', async () => {
+  withMail()
   await pg.exec(`INSERT INTO "User" (id, "updatedAt", name, code, active) VALUES
     ('staff-new', now(), 'Synthetic new', 'AOZ-SYNTHETIC9', true)`)
   expect(await attachInvitedEmail('staff', 'staff-new', 'New@Example.test')).toBe('attached')
@@ -252,35 +193,19 @@ test('an invited colleague’s address is attached unverified, and their claim l
   expect(mapped.rows).toEqual([
     { sharedUserId: 'aoz-staff:staff-new', email: 'new@example.test', email_verified: false },
   ])
-  const { GET, POST } = await import('@/app/api/auth/claim/route')
-  await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
-  // The link knows the address it was sent to: the form fills it in.
-  const peeked = await GET(request('/api/auth/claim?token=new-colleague-link'))
-  expect((await peeked.json()).data).toEqual({ name: 'Synthetic new', email: 'new@example.test' })
-  // An identity with no real address yet (synthetic placeholder) prefills nothing.
-  await insertClaimLink(pg, 'staff', 'staff-code', 'code-colleague-link')
-  const blank = await GET(request('/api/auth/claim?token=code-colleague-link'))
-  expect((await blank.json()).data.email).toBeNull()
-  const claimed = await POST(
-    request('/api/auth/claim', {
-      token: 'new-colleague-link',
-      email: 'new@example.test',
-      password: 'synthetic first password',
-    }),
-  )
-  expect(await claimed.json()).toEqual({ success: true, verifyEmail: true })
-})
 
-test('the legacy routes are untouched while the flag is off', async () => {
-  process.env.AUTH_RUNTIME = 'legacy'
-  try {
-    const { GET } = await import('@/app/api/auth/[...all]/route')
-    expect((await GET(new Request(`${SITE}/api/auth/get-session`))).status).toBe(404)
-    const { POST } = await import('@/app/api/auth/login/route')
-    const legacy = await POST(request('/api/auth/login', { code: 'AOZ-NOBODY' }))
-    expect((await legacy.json()).error).toBe('Ungültiger Code')
-    expect((await pg.query('SELECT * FROM sessions')).rows).toEqual([])
-  } finally {
-    process.env.AUTH_RUNTIME = 'accountkit'
-  }
+  await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
+  expect(await peekClaimInvite('new-colleague-link')).toEqual({
+    name: 'Synthetic new',
+    email: 'new@example.test',
+  })
+  // A reserved placeholder address is never shown.
+  await insertClaimLink(pg, 'staff', 'staff-code', 'code-colleague-link')
+  expect((await peekClaimInvite('code-colleague-link'))?.email).toBeNull()
+
+  const claimed = await claim('new-colleague-link', 'new@example.test', 'synthetic first password')
+  expect((await claimed.json()).status).toBe('verify_email')
+  // Used: it greets nobody any more, and neither does one that never existed.
+  expect(await peekClaimInvite('new-colleague-link')).toBeNull()
+  expect(await peekClaimInvite('no-such-link')).toBeNull()
 })

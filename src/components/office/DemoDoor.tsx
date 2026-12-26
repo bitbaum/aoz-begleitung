@@ -1,5 +1,4 @@
 import type { AuthUser } from '@/lib/auth'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { BRAND } from '@/lib/config/brand'
 import { demoEnabled } from '@/lib/simulation/demo-ticket'
 
@@ -10,7 +9,7 @@ const SIDES = [
 
 /** The way into the demo for whoever runs the product: one tap, no code. */
 export function DemoDoor({ viewer }: { viewer: AuthUser }) {
-  if (viewer.isSimulated || !demoEnabled() || !sharedAuthEnabled()) return null
+  if (viewer.isSimulated || !demoEnabled()) return null
   return (
     <section aria-labelledby="demo-door" className="card mb-8 space-y-4">
       <div>

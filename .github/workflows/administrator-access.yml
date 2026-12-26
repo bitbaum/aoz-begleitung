@@ -60,6 +60,6 @@ jobs:
           value() { grep -E "^\$1=" /opt/aoz-wohnen/shared/.env | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
           DATABASE_URL=\$(value DATABASE_URL)
           [ -n "\$DATABASE_URL" ] || { echo "::error::no database address"; exit 1; }
-          DATABASE_URL="\$DATABASE_URL" AUTH_RUNTIME="\$(value AUTH_RUNTIME)" TOKEN_HASH=$TOKEN_HASH \
+          DATABASE_URL="\$DATABASE_URL" TOKEN_HASH=$TOKEN_HASH \
             NODE_PATH="\$APP/node_modules" node "$DIR/open.js"
           REMOTE

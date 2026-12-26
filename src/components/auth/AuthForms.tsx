@@ -8,11 +8,10 @@ import {
   SignUpForm as SharedSignUpForm,
   type AuthClasses,
   type ClaimProof,
-  type CodeDoor,
 } from '@bitbaum/accountkit/auth/react'
 // Types only: the runtime half of this entry point pulls in node:crypto.
 import type { AuthLabels, SignInMethods } from '@bitbaum/accountkit/auth'
-import type { ComponentProps, ReactNode } from 'react'
+import { useEffect, type ComponentProps, type ReactNode } from 'react'
 import { authClient } from '@/lib/auth/client'
 
 /** AccountKit's shared forms in AOZ's component classes (src/app/globals.css). */
@@ -45,7 +44,7 @@ type Common = {
 }
 
 export function SignInForm(
-  props: Common & { initialError: boolean; signUpLink: ReactNode; codeDoor?: CodeDoor },
+  props: Common & { initialError: boolean; signUpLink: ReactNode },
 ) {
   return <SharedSignInForm {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
 }
@@ -54,14 +53,34 @@ export function SignUpForm(props: Common & { signUpPath: string; signInLink: Rea
   return <SharedSignUpForm {...props} client={authClient} classes={AUTH_CLASSES} moreWays={false} />
 }
 
-/** Claiming a code or a claim link: an email and a first password (AccountKit's ClaimForm). */
-export function ClaimForm(
-  props: Omit<Common, 'methods'> & {
-    methods: SignInMethods
-    signInLink: ReactNode
-    proof: ClaimProof
-  },
-) {
+/** The id AccountKit gives the claim form's address field. */
+const CLAIM_EMAIL_FIELD = 'acct-claim-email'
+
+/**
+ * Put `value` into a React-controlled input that is not ours: the native
+ * setter plus a bubbling `input` event, which the owning component's onChange
+ * reads, so its state follows. Leaves a field that already holds text alone.
+ */
+function prefillInput(id: string, value: string): void {
+  const input = document.getElementById(id)
+  if (!(input instanceof HTMLInputElement) || input.value) return
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+  setter?.call(input, value)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+/**
+ * Taking over an account with a claim link: an address and a first password.
+ * `invitedEmail` is where the invitation went. It is filled in and stays
+ * editable; AccountKit's form has no prop for it.
+ */
+export function ClaimForm({
+  invitedEmail,
+  ...props
+}: Common & { signInLink: ReactNode; proof: ClaimProof; invitedEmail: string | null }) {
+  useEffect(() => {
+    if (invitedEmail) prefillInput(CLAIM_EMAIL_FIELD, invitedEmail)
+  }, [invitedEmail])
   return <SharedClaimForm {...props} client={authClient} classes={AUTH_CLASSES} />
 }
 

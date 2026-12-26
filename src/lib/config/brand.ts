@@ -15,13 +15,9 @@
  *  - infrastructure identifiers (repo, deploy app `aoz-wohnen`, domain, the
  *    `aoz_wohnen` database, systemd units). Those are addresses, not branding;
  *    renaming them means DNS, Caddy and service churn for zero user benefit.
- *  - existing resident codes. `codePrefix` applies to NEWLY generated codes
- *    only; login resolves a code by exact string, so codes issued under a
- *    previous brand keep working forever. Nobody is locked out by a rebrand.
- *  - `JWT_ISSUER` ('aoz-housing') and the theme storage key ('aoz-theme').
- *    Rebranding those would invalidate every live session and silently reset
- *    everyone's light/dark preference — a cosmetic change must not log people
- *    out. They are opaque identifiers that users never read.
+ *  - existing record codes. `codePrefix` applies to NEWLY generated codes only.
+ *  - the theme storage key ('aoz-theme'). Rebranding it would silently reset
+ *    everyone's light/dark preference. It is an opaque identifier nobody reads.
  *
  * Colours are NOT a field here. They live in `globals.css` as the
  * `--color-brand-*` tokens, because a colour belongs in the stylesheet that
