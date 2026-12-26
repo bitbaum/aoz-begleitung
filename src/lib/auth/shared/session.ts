@@ -103,7 +103,7 @@ export const getOwnSessionId = cache(async (): Promise<string | null> => {
   const current = await getSharedSession()
   if (!current) return null
   const scope = await readSessionScope(current.session.id)
-  return isOwnSignIn(scope) ? current.session.id : scope.returnSessionId
+  return isOwnSignIn(scope) ? current.session.id : (scope.returnSessionId ?? null)
 })
 
 /** In somebody else's view, with one's own account to go back to? */
