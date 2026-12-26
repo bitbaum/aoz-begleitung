@@ -55,7 +55,7 @@ export function InspectionList({
               {row.scheduledFor && row.scheduledUntil
                 ? formatWindow(row.scheduledFor, row.scheduledUntil)
                 : L.unscheduled}
-              {showInspector && <> · {row.inspectorName ?? L.nobody}</>}
+              {showInspector && row.inspectorName && <> · {row.inspectorName}</>}
             </p>
           </Link>
         </li>

@@ -16,7 +16,7 @@
  * Row building is pure and tested in src/lib/tandem/__tests__/simulation.test.ts;
  * this file only writes.
  */
-import { eq, inArray, or } from 'drizzle-orm'
+import { and, eq, inArray, or } from 'drizzle-orm'
 import {
   portalTourDismissal,
   resident,
@@ -210,9 +210,30 @@ export async function simulateCommunity(
         })),
       )
       .onConflictDoNothing()
+    for (const { id, firstName, lastName } of plan.volunteers)
+      await db
+        .update(tandemVolunteer)
+        .set({ firstName, lastName })
+        .where(and(eq(tandemVolunteer.id, id), eq(tandemVolunteer.isSimulated, true)))
   }
   if (plan.requests.length) {
     await db.insert(tandemRequest).values(plan.requests).onConflictDoNothing()
+    // A request carries the first name of the person who made it.
+    const people = await db
+      .select({ id: resident.id, displayName: resident.displayName })
+      .from(resident)
+      .where(
+        inArray(
+          resident.id,
+          plan.requests.map((row) => row.residentId),
+        ),
+      )
+    for (const { id, displayName } of people)
+      if (displayName)
+        await db
+          .update(tandemRequest)
+          .set({ shownName: displayName.split(/\s+/)[0] })
+          .where(eq(tandemRequest.residentId, id))
   }
   if (plan.tandems.length) {
     await db

@@ -33,8 +33,6 @@
  *   with residents".
  * - The task list is configuration, not code: another domain (a student-job
  *   board, a prison workshop) replaces it without touching a component.
- *
- * @see docs/PRODUCT-STRATEGY.md §3.12
  */
 
 import { z } from 'zod'

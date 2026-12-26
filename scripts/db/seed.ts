@@ -39,7 +39,7 @@ import { seedIntegrationEvidence } from '@/lib/seed/integration-evidence'
 import { seedOpportunities } from '@/lib/seed/opportunities'
 import { BRAND } from '@/lib/config/brand'
 
-/** Insert one row and return it — the seed's replacement for `prisma.x.create`. */
+/** Insert one row and return it — as every insert here needs. */
 async function createRow<T extends PgTable>(
   table: T,
   data: InferInsertModel<T>,

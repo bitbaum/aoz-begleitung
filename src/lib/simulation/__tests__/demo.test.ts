@@ -134,11 +134,6 @@ describe('two worlds', () => {
 
 describe('real people never get a persona door', () => {
   it('the sign-in screen does not link to /demo', () => {
-    for (const file of [
-      'src/app/(auth)/login/LoginScreen.tsx',
-      'src/app/(auth)/login/LoginForm.tsx',
-    ]) {
-      expect(readFileSync(file, 'utf8')).not.toMatch(/\/demo\b/)
-    }
+    expect(readFileSync('src/app/(auth)/login/LoginScreen.tsx', 'utf8')).not.toMatch(/\/demo\b/)
   })
 })

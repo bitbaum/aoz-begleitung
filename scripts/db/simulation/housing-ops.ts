@@ -8,8 +8,7 @@
  * `src/lib/housing-ops/simulation.ts`; this file only inserts.
  *
  * Idempotent: inspection, finding and repair ids are deterministic
- * (`sim-insp-<unit>-<n>`, …) and every insert is `onConflictDoNothing`, so a
- * second run changes nothing.
+ * (`sim-insp-<unit>-<n>`, …), so a second run moves the same rows along.
  */
 
 import { and, eq, inArray, or } from 'drizzle-orm'
@@ -79,19 +78,16 @@ export async function simulateHousingOps(ctx: HousingOpsSimulationContext) {
       await tx
         .insert(inspection)
         .values({ ...row.values, id: inspectionId })
-        .onConflictDoNothing()
+        // The world is relative to today, so a later seed moves it along.
+        .onConflictDoUpdate({ target: inspection.id, set: row.values })
       for (const [n, finding] of row.findings.entries()) {
         let maintenanceRequestId: string | null = null
         if (finding.repair) {
           maintenanceRequestId = simId('repair', inspectionId, n + 1)
           await tx
             .insert(maintenanceRequest)
-            .values({
-              ...finding.repair,
-              id: maintenanceRequestId,
-              reporterName: finding.repair.reporterName.replace('simulated', inspectionId),
-            })
-            .onConflictDoNothing()
+            .values({ ...finding.repair, id: maintenanceRequestId })
+            .onConflictDoUpdate({ target: maintenanceRequest.id, set: finding.repair })
           repairs++
         }
         await tx
@@ -105,7 +101,7 @@ export async function simulateHousingOps(ctx: HousingOpsSimulationContext) {
             category: finding.category,
             maintenanceRequestId,
           })
-          .onConflictDoNothing()
+          .onConflictDoUpdate({ target: inspectionFinding.id, set: { maintenanceRequestId } })
         findings++
       }
     }

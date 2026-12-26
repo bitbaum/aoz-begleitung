@@ -8,7 +8,6 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { ChevronRight } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/Button'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getOwnSessionId } from '@/lib/auth/shared/session'
 import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
@@ -53,7 +52,7 @@ async function seededPersonas(): Promise<DemoPersona[]> {
  */
 export default async function DemoPage({ searchParams }: Props) {
   await connection()
-  if (!demoEnabled() || !sharedAuthEnabled()) notFound()
+  if (!demoEnabled()) notFound()
   const t = createTranslator('de')
   const { error, next: asked } = await searchParams
   const next = joinRoute(asked)
@@ -112,7 +111,12 @@ export default async function DemoPage({ searchParams }: Props) {
   const client = personas.find((persona) => persona.side === 'resident')
   const team = personas.filter((persona) => persona.side === 'staff')
   return (
-    <AuthShell title={t('demo.title')} subtitle={t('demo.subtitle')} showAudienceHint={false}>
+    <AuthShell
+      title={t('demo.title')}
+      subtitle={t('demo.simulatedNote')}
+      showAudienceHint={false}
+      isHome={siteIsPrivate()}
+    >
       <div className="flex flex-col gap-6">
         {errorText && (
           <div className="alert-warning" role="status">
@@ -142,7 +146,6 @@ export default async function DemoPage({ searchParams }: Props) {
             </ul>
           </section>
         )}
-        <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
         {hasOwnAccount ? (
           <form action="/api/demo/sign-out" method="POST">
             <Button type="submit" variant="outline" className="w-full">

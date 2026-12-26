@@ -2,8 +2,10 @@
  * The invented board: written by `writeDemoBoard`, cleared here.
  * @see src/lib/simulation/demo-board.ts
  */
-import { and, eq, inArray, ne, notInArray } from 'drizzle-orm'
+import { and, eq, inArray, ne, notInArray, notLike } from 'drizzle-orm'
 import {
+  careAssignment,
+  careerProfile,
   clientFoundListing,
   externalApplication,
   listingCorrection,
@@ -12,8 +14,8 @@ import {
   resident,
   trialCheckIn,
 } from '@/lib/db'
-import { writeDemoBoard } from '@/lib/simulation/demo-board'
-import type { SimulationContext, SimulationDb } from './context'
+import { planCaseloadApplications, writeDemoBoard } from '@/lib/simulation/demo-board'
+import { simId, type SimulationContext, type SimulationDb } from './context'
 import { simulatedParents, type ResetStep } from './reset'
 
 export async function simulateBoard(ctx: SimulationContext) {
@@ -22,13 +24,63 @@ export async function simulateBoard(ctx: SimulationContext) {
   const coordinatorId = ctx.staffByPersona.get('freiwilligenarbeit')
   if (!clientId || !jobcoachId || !coordinatorId)
     return { written: 0, reason: 'demo personas missing' }
-  return writeDemoBoard(ctx.db, {
+  const board = await writeDemoBoard(ctx.db, {
     now: ctx.now,
     clientId,
     jobcoachId,
     coordinatorId,
     otherResidentIds: ctx.residentIds.filter((id) => id !== clientId).slice(0, 12),
   })
+  if (board.written === 0) return board
+  const written =
+    (await writeCaseload(ctx, 'jobcoach', jobcoachId)) +
+    (await writeCaseload(ctx, 'coordinator', coordinatorId))
+  return { ...board, written: board.written + written }
+}
+
+/** Where the people on a specialist's list stand: most of them already have a place. */
+async function writeCaseload(
+  { db, now, clientPersonaResidentId }: SimulationContext,
+  desk: 'jobcoach' | 'coordinator',
+  staffId: string,
+): Promise<number> {
+  const caseload = await db
+    .select({
+      id: resident.id,
+      createdAt: resident.createdAt,
+      goalTasks: careerProfile.goalTasks,
+    })
+    .from(careAssignment)
+    .innerJoin(resident, eq(careAssignment.residentId, resident.id))
+    .leftJoin(careerProfile, eq(careerProfile.residentId, resident.id))
+    .where(and(eq(careAssignment.staffId, staffId), eq(resident.isSimulated, true)))
+    .orderBy(resident.id)
+  // Whoever the board itself already gave a request keeps just that one.
+  const prefix = simId('case', desk)
+  const taken = new Set(
+    (
+      await db
+        .select({ residentId: opportunityApplication.residentId })
+        .from(opportunityApplication)
+        .innerJoin(resident, eq(opportunityApplication.residentId, resident.id))
+        .where(
+          and(eq(resident.isSimulated, true), notLike(opportunityApplication.id, 'sim-case-%')),
+        )
+    ).map((row) => row.residentId),
+  )
+  const rows = planCaseloadApplications({
+    people: caseload.filter((row) => row.id !== clientPersonaResidentId && !taken.has(row.id)),
+    desk,
+    staffId,
+    now,
+  })
+  for (const { residentId, ...values } of rows) {
+    await db
+      .insert(opportunityApplication)
+      .values({ id: `${prefix}-${residentId}`, residentId, ...values })
+      .onConflictDoUpdate({ target: opportunityApplication.id, set: values })
+  }
+  return rows.length
 }
 
 export function boardResetSteps(db: SimulationDb): ResetStep[] {

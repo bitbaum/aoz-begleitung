@@ -27,7 +27,6 @@ export const SHARED_DB_SETUP_TIMEOUT_MS = 180_000
 
 export async function openSharedDb(holder: { db: unknown }): Promise<PGlite> {
   Object.assign(process.env, {
-    AUTH_RUNTIME: 'accountkit',
     DATABASE_URL: 'postgres://synthetic',
     NEXT_PUBLIC_APP_URL: SITE,
     BETTER_AUTH_SECRET: 'synthetic-aoz-runtime-secret-at-least-32-characters',

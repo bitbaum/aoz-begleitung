@@ -10,11 +10,12 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
 // --- Mocks ---
 
-const mockCookieGet = vi.fn()
-vi.mock('next/headers', async () => ({
-  cookies: vi.fn().mockResolvedValue({
-    get: (name: string) => mockCookieGet(name),
-  }),
+const mockClientCode = vi.fn()
+vi.mock('@/lib/auth/shared/session', () => ({
+  getSharedIdentities: async () => {
+    const code = mockClientCode()
+    return { staff: null, resident: code ? { code } : null }
+  },
 }))
 
 // Transaction mock objects — these are used inside the db.transaction callback.
@@ -127,8 +128,8 @@ describe('POST /api/portal/satisfaction', () => {
     })
   })
 
-  test('returns 401 when no resident_code cookie', async () => {
-    mockCookieGet.mockReturnValue(undefined)
+  test('returns 401 when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const req = createJsonRequest({ rating: 4 })
     const res = await POST(req)
@@ -141,7 +142,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('returns 400 when validation fails', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: false, error: { issues: [] } })
 
     const req = createJsonRequest({ rating: 99 })
@@ -155,7 +156,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('returns 404 when resident not found', async () => {
-    mockCookieGet.mockReturnValue({ value: 'UNKNOWN' })
+    mockClientCode.mockReturnValue('UNKNOWN')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 4, concerns: null } })
     mockFindFirst.mockResolvedValue(null)
 
@@ -169,7 +170,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('returns 400 when no active placement', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 3, concerns: null } })
     mockFindFirst.mockResolvedValue(RESIDENT_NO_PLACEMENT)
 
@@ -183,7 +184,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('saves rating and returns success with rating value', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 4, concerns: null } })
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
@@ -216,7 +217,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('creates incident for low rating (rating = 2)', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 2, concerns: 'Lärm nachts' } })
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
@@ -245,7 +246,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('creates incident with HIGH severity for rating = 1', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 1, concerns: null } })
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
@@ -270,7 +271,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('does not create incident for rating = 3', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 3, concerns: null } })
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
@@ -281,7 +282,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('passes concerns to check-in when provided', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({
       success: true,
       data: { rating: 4, concerns: 'Küche ist oft schmutzig' },
@@ -296,7 +297,7 @@ describe('POST /api/portal/satisfaction', () => {
   })
 
   test('returns 500 on database transaction error', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockSafeParse.mockReturnValue({ success: true, data: { rating: 5, concerns: null } })
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
     mockTransaction.mockRejectedValue(new Error('Transaction failed'))
@@ -318,8 +319,8 @@ describe('GET /api/portal/satisfaction', () => {
     vi.clearAllMocks()
   })
 
-  test('returns 401 when no resident_code cookie', async () => {
-    mockCookieGet.mockReturnValue(undefined)
+  test('returns 401 when no client is signed in', async () => {
+    mockClientCode.mockReturnValue(null)
 
     const res = await GET()
     const body = await res.json()
@@ -330,7 +331,7 @@ describe('GET /api/portal/satisfaction', () => {
   })
 
   test('returns null values when resident not found', async () => {
-    mockCookieGet.mockReturnValue({ value: 'UNKNOWN' })
+    mockClientCode.mockReturnValue('UNKNOWN')
     mockFindFirst.mockResolvedValue(null)
 
     const res = await GET()
@@ -342,7 +343,7 @@ describe('GET /api/portal/satisfaction', () => {
   })
 
   test('returns null values when no active placement', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-002' })
+    mockClientCode.mockReturnValue('RES-002')
     mockFindFirst.mockResolvedValue(RESIDENT_NO_PLACEMENT)
 
     const res = await GET()
@@ -354,7 +355,7 @@ describe('GET /api/portal/satisfaction', () => {
   })
 
   test('returns lastCheckIn and rating when data exists', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue(RESIDENT_WITH_PLACEMENT)
 
     const res = await GET()
@@ -366,7 +367,7 @@ describe('GET /api/portal/satisfaction', () => {
   })
 
   test('returns null lastCheckIn when no check-ins exist', async () => {
-    mockCookieGet.mockReturnValue({ value: 'RES-001' })
+    mockClientCode.mockReturnValue('RES-001')
     mockFindFirst.mockResolvedValue({
       id: 'res-1',
       code: 'RES-001',

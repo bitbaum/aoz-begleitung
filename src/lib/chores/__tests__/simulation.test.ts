@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { buildSimulatedChores, coreTaskId } from '../simulation'
 
 const units = [
-  { id: 'u1', code: 'SIM-A', residentIds: ['r1', 'r2', 'r3'] },
-  { id: 'u2', code: 'SIM-B', residentIds: [] },
+  { id: 'u1', key: 'SIM-A', residentIds: ['r1', 'r2', 'r3'] },
+  { id: 'u2', key: 'SIM-B', residentIds: [] },
 ]
 const completions = [
   {

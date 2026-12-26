@@ -18,17 +18,7 @@ import type { WaitingApplication } from '@/lib/inbox/waiting'
  * person among its applicants and press there. Taking a request up is the
  * whole job of this row, so it happens on the row.
  */
-export function WaitingApplications({
-  applications,
-  canClaim = true,
-}: {
-  applications: WaitingApplication[]
-  /**
-   * False for a viewer who may read the board but not answer (Betreuung): the
-   * rows still say who asked, without a button that would end in a refusal.
-   */
-  canClaim?: boolean
-}) {
+export function WaitingApplications({ applications }: { applications: WaitingApplication[] }) {
   const [pending, startTransition] = useTransition()
   if (applications.length === 0) return null
 
@@ -50,9 +40,7 @@ export function WaitingApplications({
         </h3>
         <span className="chip-warning ms-auto">{applications.length}</span>
       </div>
-      <p className="mt-1 text-sm text-ui-muted">
-        {canClaim ? L.applicationsHint : L.applicationsHintReadOnly}
-      </p>
+      <p className="mt-1 text-sm text-ui-muted">{L.applicationsHint}</p>
 
       <ul className="mt-3 divide-y divide-ui-border/70">
         {shown.map((row) => (
@@ -73,18 +61,16 @@ export function WaitingApplications({
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {canClaim && (
-                <form action={(formData) => startTransition(() => claimApplication(formData))}>
-                  <input type="hidden" name="applicationId" value={row.applicationId} />
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-60"
-                  >
-                    {L.applicationClaim}
-                  </button>
-                </form>
-              )}
+              <form action={(formData) => startTransition(() => claimApplication(formData))}>
+                <input type="hidden" name="applicationId" value={row.applicationId} />
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-60"
+                >
+                  {L.applicationClaim}
+                </button>
+              </form>
               <Link
                 href={`/opportunities/${row.opportunityId}`}
                 className="btn-ghost min-h-[44px] px-3 text-sm"

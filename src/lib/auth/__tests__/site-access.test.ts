@@ -95,6 +95,14 @@ describe('a restricted viewer sees only their places', () => {
     expect(got).not.toBeNull()
     expect(dialect.sqlToQuery(got as NonNullable<typeof got>)).toEqual(dialect.sqlToQuery(expected))
   })
+
+  it('gives a demo persona the invented world, and nothing else', () => {
+    const dialect = new PgDialect()
+    const got = residentScopeFilter({ ...twoHouses, isSimulated: true })
+    expect(dialect.sqlToQuery(got as NonNullable<typeof got>)).toEqual(
+      dialect.sqlToQuery(eq(resident.isSimulated, true)),
+    )
+  })
 })
 
 describe('a restricted viewer with no units is misconfigured, not idle', () => {
@@ -145,20 +153,12 @@ describe('the boards that enforce it', () => {
   })
 })
 
-describe('site access is read from the row, never the token', () => {
-  it('getCurrentUser selects it and derives the assigned ids', () => {
-    // Same rule as `scope` and `isSystemAdmin`: a privilege in a JWT goes
-    // stale, and with sliding refresh "stale" means indefinitely. Revoking
-    // someone's reach has to take effect on the next request.
-    const source = fs.readFileSync(path.resolve(__dirname, '../index.ts'), 'utf8')
-    const currentUser = source.slice(
-      source.indexOf('export async function getCurrentUser'),
-      source.indexOf('export async function getTokenPayload'),
-    )
-    expect(currentUser).toMatch(/siteAccess:\s*true/)
-    expect(currentUser).toMatch(
-      /unitAccess:\s*\{\s*columns:\s*\{\s*housingUnitId:\s*true\s*\}\s*\}/,
-    )
-    expect(currentUser).not.toMatch(/payload\.siteAccess/)
+describe('site access is read from the row on every request', () => {
+  it('the session resolver selects it and derives the assigned ids', () => {
+    // Revoking somebody's reach has to take effect on the next request.
+    // Behaviour: accountkit-runtime.test.ts, "authorization is reread".
+    const source = fs.readFileSync(path.resolve(__dirname, '../shared/identity.ts'), 'utf8')
+    expect(source).toMatch(/siteAccess:\s*true/)
+    expect(source).toMatch(/unitAccess:\s*\{\s*columns:\s*\{\s*housingUnitId:\s*true\s*\}\s*\}/)
   })
 })

@@ -1,22 +1,11 @@
 /**
- * Shared portal authentication helpers
- *
- * Extracts the repeated patterns of reading the `resident_code` cookie,
- * finding the resident, and getting their active placement.
- *
- * DRY: Used by all portal API routes and server components.
+ * Who is asking in the portal: the signed-in client, and the flat they live in.
+ * Used by every portal page and API route.
  */
-
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { db, resident, placement } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
-import { RESIDENT_COOKIE, RESIDENT_COOKIE_MAX_AGE_SECONDS } from '@/lib/auth/constants'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getSharedIdentities } from '@/lib/auth/shared/session'
-
-// Re-export so existing call sites continue to import from '@/lib/portal-auth'.
-export { RESIDENT_COOKIE }
 
 export interface PortalAuthResult {
   resident: {
@@ -29,31 +18,19 @@ export interface PortalAuthResult {
   }
 }
 
-/**
- * The signed-in resident's code: from the shared session when that runtime is
- * on, else from the legacy cookie. The ONE place the portal learns who is
- * asking; every helper below goes through it.
- */
+/** The ONE place the portal learns who is asking; every helper below goes through it. */
 async function currentResidentCode(): Promise<string | null> {
-  if (sharedAuthEnabled()) return (await getSharedIdentities()).resident?.code ?? null
-  const cookieStore = await cookies()
-  return cookieStore.get(RESIDENT_COOKIE)?.value ?? null
+  return (await getSharedIdentities()).resident?.code ?? null
 }
 
-/**
- * Read the resident_code cookie, or redirect to the given path if missing.
- * Use from server components when you need to perform a custom Prisma query.
- */
+/** The signed-in client's record code, or a redirect. For pages. */
 export async function requireResidentCookie(redirectTo = '/login'): Promise<string> {
   const code = await currentResidentCode()
   if (!code) redirect(redirectTo)
   return code
 }
 
-/**
- * Read the resident_code cookie without redirecting.
- * Use from API routes that should return JSON 401 instead of redirecting.
- */
+/** The signed-in client's record code, or null. For API routes that answer 401. */
 export async function getResidentCookie(): Promise<string | null> {
   return currentResidentCode()
 }
@@ -61,18 +38,6 @@ export async function getResidentCookie(): Promise<string | null> {
 /** Whether a resident session is present, for navigation (not authorization). */
 export async function hasResidentSession(): Promise<boolean> {
   return (await currentResidentCode()) !== null
-}
-
-/** Set the resident_code cookie after successful login. SSOT for cookie options. */
-export async function setResidentCookie(code: string): Promise<void> {
-  const cookieStore = await cookies()
-  cookieStore.set(RESIDENT_COOKIE, code, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: RESIDENT_COOKIE_MAX_AGE_SECONDS,
-    path: '/',
-  })
 }
 
 /**

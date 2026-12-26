@@ -4,7 +4,7 @@
  * SSOT COMPLIANCE: Enum values are DERIVED from config/labels to ensure
  * validation stays in sync with the rest of the application.
  *
- * Type assertions are used to maintain Prisma type compatibility while
+ * Type assertions are used to keep the database types while
  * deriving values from config.
  */
 
@@ -92,7 +92,7 @@ import { isProgramme } from '@/lib/config/programmes'
 // =============================================================================
 
 /**
- * Creates a Zod enum schema from an object's keys, typed as the Prisma enum
+ * Creates a Zod enum schema from an object's keys, typed as the database enum
  */
 function enumFromKeys<T>(obj: Record<string, unknown>): z.ZodType<T> {
   const keys = Object.keys(obj) as [string, ...string[]]
@@ -100,7 +100,7 @@ function enumFromKeys<T>(obj: Record<string, unknown>): z.ZodType<T> {
 }
 
 /**
- * Creates a Zod enum schema from a factor's options array, typed as the Prisma enum
+ * Creates a Zod enum schema from a factor's options array, typed as the database enum
  */
 function enumFromFactor<T>(factorId: keyof typeof RESIDENT_FACTORS): z.ZodType<T> {
   const factor = RESIDENT_FACTORS[factorId]
@@ -146,7 +146,7 @@ function enumFromFactor<T>(factorId: keyof typeof RESIDENT_FACTORS): z.ZodType<T
 export const idSchema = z.string().min(1).max(64)
 
 // =============================================================================
-// ENUM SCHEMAS (derived from config/labels - SSOT, typed as Prisma enums)
+// ENUM SCHEMAS (derived from config/labels - SSOT, typed as the database enums)
 // =============================================================================
 
 // Resident factors - derived from RESIDENT_FACTORS config

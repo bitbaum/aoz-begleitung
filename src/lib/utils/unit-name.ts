@@ -30,7 +30,7 @@ export interface NamedUnit {
 }
 
 /**
- * The columns the helpers below need, as a Prisma `select` fragment. Spread it
+ * The columns the helpers below need, as a column selection. Spread it
  * into any unit query whose rows reach the UI.
  */
 export const UNIT_NAME_SELECT = {

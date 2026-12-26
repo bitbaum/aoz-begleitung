@@ -1,5 +1,5 @@
 /**
- * Tandem — one-to-one help from people in the city (PRODUCT-STRATEGY §3.17, B15).
+ * Tandem — one-to-one help from people in the city.
  *
  * Domain configuration: what volunteers can offer, when they are free, which
  * checks the operator requires, and the lifecycle a volunteer moves through.

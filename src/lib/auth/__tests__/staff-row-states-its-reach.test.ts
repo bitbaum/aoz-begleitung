@@ -178,7 +178,7 @@ describe('every staff-row creation site states its reach', () => {
 
 describe('the retired all-in-one role is not minted anywhere new', () => {
   /**
-   * ADMIN survives in the enum so live JWTs and existing rows resolve. What it
+   * ADMIN survives in the enum so existing rows resolve. What it
    * used to grant is now `scope` + `isSystemAdmin`, which any role can be
    * given — so there is no reason left to write a new one, and every place
    * that did has been converted. The last exception, the generated demo

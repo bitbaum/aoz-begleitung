@@ -1,7 +1,6 @@
 /**
  * Where a person's own mail goes: the CONFIRMED address on their account
- * (AccountKit's shared user mapped to the staff or resident identity, or the
- * legacy Account with the runtime off). An unconfirmed or reserved `.invalid`
+ * (AccountKit's shared user mapped to the staff or resident identity). An unconfirmed or reserved `.invalid`
  * address gets nothing — a reminder about someone's permit must not reach a
  * mailbox nobody proved they own.
  *
@@ -10,8 +9,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { isDeliverable } from '@bitbaum/accountkit/auth'
-import { account, accountIdentity, db, resident, sharedAuthUser, user } from '@/lib/db'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
+import { accountIdentity, db, resident, sharedAuthUser, user } from '@/lib/db'
 import type { Subscriber } from './unsubscribe'
 
 /** Pure: the address to use, or null. */
@@ -44,24 +42,17 @@ export async function accountEmailFor(subscriber: Subscriber): Promise<string | 
   // Unknown, deactivated or simulated: nobody to write to.
   if (simulated !== false) return null
 
-  if (sharedAuthEnabled()) {
-    const mapped = await db.query.accountIdentity.findFirst({
-      where: eq(
-        subscriber.kind === 'staff' ? accountIdentity.staffId : accountIdentity.residentId,
-        subscriber.id,
-      ),
-      columns: { sharedUserId: true },
-    })
-    if (!mapped) return null
-    const shared = await db.query.sharedAuthUser.findFirst({
-      where: eq(sharedAuthUser.id, mapped.sharedUserId),
-      columns: { email: true, emailVerified: true },
-    })
-    return usableAddress(shared?.email, Boolean(shared?.emailVerified), false)
-  }
-  const legacy = await db.query.account.findFirst({
-    where: eq(subscriber.kind === 'staff' ? account.userId : account.residentId, subscriber.id),
-    columns: { email: true, emailVerifiedAt: true },
+  const mapped = await db.query.accountIdentity.findFirst({
+    where: eq(
+      subscriber.kind === 'staff' ? accountIdentity.staffId : accountIdentity.residentId,
+      subscriber.id,
+    ),
+    columns: { sharedUserId: true },
   })
-  return usableAddress(legacy?.email, Boolean(legacy?.emailVerifiedAt), false)
+  if (!mapped) return null
+  const login = await db.query.sharedAuthUser.findFirst({
+    where: eq(sharedAuthUser.id, mapped.sharedUserId),
+    columns: { email: true, emailVerified: true },
+  })
+  return usableAddress(login?.email, Boolean(login?.emailVerified), false)
 }

@@ -26,13 +26,13 @@ describe('simulated housing operations', () => {
     expect(seededRandom(1)()).toBe(seededRandom(1)())
   })
 
-  it('gives every unit a done periodic check with valid answers and findings', () => {
+  it('gives every unit all its periodic checks, with valid answers and findings', () => {
     const rows = buildSimulatedInspections(input)
     for (const unit of input.units) {
       const done = rows.filter(
         (r) => r.values.housingUnitId === unit.id && r.values.status === 'DONE',
       )
-      expect(done).toHaveLength(1)
+      expect(new Set(done.map((r) => r.values.kind)).size).toBe(3)
     }
     for (const row of rows) {
       expect(surveyQuestionsSchema.safeParse(row.values.questions).success).toBe(true)

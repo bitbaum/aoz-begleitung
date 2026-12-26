@@ -90,18 +90,8 @@ export const CHECK_IN_TYPE_LABELS: Record<string, string> = {
   EXIT: 'Abschluss',
 }
 
-// Language labels (includes uppercase from config and lowercase ISO-639-1 codes for all stored variants)
-export const LANGUAGE_LABELS: Record<string, string> = {
+const LANGUAGE_CODE_LABELS: Record<string, string> = {
   ...getLabelsFromFactor('languages'),
-  // Lowercase ISO-639-1 codes (from portal self-entry and CSV import)
-  de: 'Deutsch',
-  en: 'Englisch',
-  fr: 'Französisch',
-  ar: 'Arabisch',
-  tr: 'Türkisch',
-  uk: 'Ukrainisch',
-  ru: 'Russisch',
-  // Uppercase variants for the above additions
   ES: 'Spanisch',
   SO: 'Somali',
   AM: 'Amharisch',
@@ -116,6 +106,15 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   HA: 'Hausa',
   OM: 'Oromo',
   RW: 'Kinyarwanda',
+  TA: 'Tamil',
+}
+
+/** Codes are stored in both cases (form: `DE`, portal and import: `de`). */
+export const LANGUAGE_LABELS: Record<string, string> = {
+  ...LANGUAGE_CODE_LABELS,
+  ...Object.fromEntries(
+    Object.entries(LANGUAGE_CODE_LABELS).map(([code, label]) => [code.toLowerCase(), label]),
+  ),
   // English full-name aliases (from older import paths)
   German: 'Deutsch',
   Turkish: 'Türkisch',

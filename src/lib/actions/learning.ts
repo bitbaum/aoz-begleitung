@@ -402,7 +402,7 @@ export async function listLearningBoard(filters: LearningBoardFilters) {
   const query = filters.query?.trim() || ''
   const kinds = boardKinds(filters.board)
 
-  // Residents assigned to me (Prisma's `careAssignments: { some: { staffId } }`)
+  // Residents assigned to me
   const myResidentIds = db
     .select({ id: careAssignment.residentId })
     .from(careAssignment)

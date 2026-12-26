@@ -9,7 +9,23 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-26
-last_modified_summary: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-26 — House cleaning
+
+- One sign-in system. The old one ran beside it, switched off, with its own
+  screens, sessions and address checks; about 9,000 lines are gone.
+- The greeting on the start page and the number beside «Eingang» are the same
+  number: people who wait for an answer. Planned work is listed below it.
+- Phones: short words in the bottom bar, figures two by two, nothing cut off.
+  Long lists of inspections and of people who have already started are folded.
+- Languages are written out everywhere instead of «ti» or «so».
+- Betreuung no longer sees requests for work places it cannot answer.
+- The demo shows a team that keeps up: flats have names, every person has a
+  reference person, most have a place to work or help, repairs get done and
+  conflicts become fewer.
+- Finished plans, business papers, unused scripts and import tools left the
+  repository. One guide for developers instead of 2,000 lines.
 
 ## 2026-12-26 — Looking at other roles, and shorter start pages
 

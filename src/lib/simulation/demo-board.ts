@@ -18,6 +18,7 @@ import {
   user,
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import type { TaskMixTaskId } from '@/lib/config/task-mix'
 import { DEMO_LISTINGS } from './demo-listings'
 import { personaByKey, personaCode } from './personas'
 
@@ -110,6 +111,61 @@ export function buildBoardRows(ctx: DemoBoardParents) {
     ...others,
   ]
   return { listings, applications }
+}
+
+/** One person in five on a list has nothing yet: that is the work that is left. */
+const WITHOUT_PLACE_EVERY = 5
+
+/**
+ * Applications for the people on one specialist's list. First contact came
+ * within weeks of arriving; whoever has been here longer has started.
+ */
+export function planCaseloadApplications({
+  people,
+  desk,
+  staffId,
+  now,
+}: {
+  people: readonly { id: string; createdAt: Date; goalTasks: readonly TaskMixTaskId[] | null }[]
+  desk: 'jobcoach' | 'coordinator'
+  staffId: string
+  now: Date
+}) {
+  const listings = DEMO_LISTINGS.filter((row) => row.desk === desk && !row.status)
+  // Somewhere they said they want to work, where the board has such a place.
+  const place = (goals: readonly TaskMixTaskId[], index: number) => {
+    const wanted = listings.filter((row) =>
+      goals.some((task) => ['MAIN', 'ALSO'].includes(row.taskMix?.[task] ?? '')),
+    )
+    const choice = wanted.length > 0 ? wanted : listings
+    return choice[index % choice.length]
+  }
+  return people.flatMap((person, index) => {
+    if (index % WITHOUT_PLACE_EVERY === WITHOUT_PLACE_EVERY - 1) return []
+    const contact = new Date(
+      Math.min(
+        person.createdAt.getTime() + (10 + ((index * 7) % 35)) * DAY_MS,
+        now.getTime() - DAY_MS,
+      ),
+    )
+    const settled = now.getTime() - contact.getTime() > 90 * DAY_MS
+    const stage = settled
+      ? ('STARTED' as const)
+      : (['APPLIED', 'INTERVIEW', 'ACCEPTED'] as const)[index % 3]
+    return [
+      {
+        residentId: person.id,
+        opportunityId: listingId(place(person.goalTasks ?? [], index).key),
+        stage,
+        createdAt: contact,
+        stageChangedAt: settled ? new Date(contact.getTime() + 21 * DAY_MS) : contact,
+        createdBy: 'STAFF' as const,
+        supportedByUserId: staffId,
+        residentAnswer: 'ACCEPTED',
+        residentAnsweredAt: contact,
+      },
+    ]
+  })
 }
 
 /** Put the board as described above, whatever a presenter changed on it. */

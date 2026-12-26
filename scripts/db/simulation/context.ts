@@ -68,8 +68,11 @@ export const SIMULATION_SEED = 20261207
 
 export interface SimulatedUnitRef {
   id: string
+  /** For ids only. */
+  key: string
+  /** The name people read. */
   code: string
-  buildingCode: string
+  buildingKey: string
   residentIds: string[]
   placementIds: string[]
 }

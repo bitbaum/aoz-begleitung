@@ -1,18 +1,6 @@
 /**
- * Login code prefixes — pure re-exports, safe to import from anywhere.
- *
- * This module exists SEPARATELY from `auth/constants.ts` on purpose. That file
- * throws at module load when `SESSION_SECRET` is missing in production — a
- * correct fail-fast for the server, but fatal if the module is ever pulled
- * into the client bundle, because the browser has no `SESSION_SECRET` and the
- * throw takes the whole page down during hydration.
- *
- * The German UI strings need the prefix ("Codes beginnen mit AOZ- oder KL-"),
- * and label modules are imported by client components. So the prefixes are
- * reached through here, with no side effects, and nothing a client component
- * can touch ever reaches the server's env guard. `config/brand.ts` is equally
- * side-effect-free (its only input is the build-inlined `NEXT_PUBLIC_BRAND`)
- * and is already in the client bundle via the navigation config.
+ * Record-code prefixes: pure re-exports, safe to import from anywhere, the
+ * client bundle included. Codes name a record; nobody signs in with one.
  */
 
 import { ALL_RESIDENT_CODE_PREFIXES, BRAND, LEGACY_RESIDENT_CODE_PREFIXES } from '../config/brand'

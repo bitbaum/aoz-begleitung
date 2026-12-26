@@ -1,4 +1,4 @@
-import { db, user as userTable, account, isUniqueViolation } from '@/lib/db'
+import { db, sharedAuthUser, user as userTable, isUniqueViolation } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { DatabaseError } from 'pg'
 import { NextRequest, NextResponse } from 'next/server'
@@ -20,15 +20,13 @@ import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { generateStaffCode } from '@/lib/auth/code-generation'
 import { checkRateLimit, recordLoginAttempt, getClientIp } from '@/lib/auth/rate-limit'
 import { logger } from '@/lib/logger'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { attachInvitedEmail } from '@/lib/auth/shared/identity'
-import { sharedAuthUser } from '@/lib/db'
 
 /**
  * The violated constraint name from a pg unique-violation, walking wrapped
  * causes (drizzle wraps the driver error). Prisma exposed the violated
  * COLUMNS via `error.meta.target`; pg names the CONSTRAINT instead
- * ('Account_email_key' / 'User_code_key').
+ * ('users_email_unique' / 'User_code_key').
  */
 function uniqueViolationConstraint(error: unknown): string | undefined {
   if (error instanceof DatabaseError) return error.constraint
@@ -108,12 +106,8 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // ASSIGNABLE, not `isStaffRole`. The latter accepts ADMIN — the retired
-  // all-in-one role — so this endpoint would happily mint a new one, while its
-  // sibling /api/auth/register has refused since the split. Two provisioning
-  // paths disagreeing is the exact defect the register route's own comment
-  // describes about the `users:manage` check; this was the same divergence left
-  // standing in the role allowlist, and the settings form pointed at THIS one.
+  // ASSIGNABLE, not `isStaffRole`: the latter accepts ADMIN, the retired
+  // all-in-one role, and this form must never mint a new one.
   const assignable = ASSIGNABLE_STAFF_ROLES as readonly string[]
   if (rawRole !== undefined && !assignable.includes(rawRole)) {
     recordLoginAttempt(ip)
@@ -156,16 +150,10 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // Check if email already registered — in whichever store owns addresses.
-  const existingEmail = sharedAuthEnabled()
-    ? await db.query.sharedAuthUser.findFirst({
-        where: eq(sharedAuthUser.email, email.toLowerCase()),
-        columns: { id: true },
-      })
-    : await db.query.account.findFirst({
-        where: eq(account.email, email.toLowerCase()),
-        columns: { id: true },
-      })
+  const existingEmail = await db.query.sharedAuthUser.findFirst({
+    where: eq(sharedAuthUser.email, email.toLowerCase()),
+    columns: { id: true },
+  })
   if (existingEmail) {
     return NextResponse.json(
       { success: false, error: 'Diese E-Mail-Adresse ist bereits registriert' },
@@ -176,43 +164,30 @@ export async function POST(request: NextRequest) {
   // Create user
   let user
   try {
-    // The invited person's email is KNOWN but they have no password yet —
-    // exactly the shape an unclaimed Account has, so /register (or
-    // /forgot-password) completes it without an admin doing anything else.
-    user = await db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(userTable)
-        .values({
-          code,
-          name: name.trim(),
-          role,
-          // Reach as chosen; administration never. Both stated rather than
-          // inherited from the column defaults, so a future change to those
-          // cannot quietly widen every invite.
-          scope,
-          isSystemAdmin: NARROWEST_CAPABILITIES.isSystemAdmin,
-          active: true,
-        })
-        .returning({ id: userTable.id, code: userTable.code, name: userTable.name })
-      // On the shared runtime the address goes on the shared account below,
-      // never on a legacy Account row nobody would read.
-      if (sharedAuthEnabled()) return { ...created, account: { email: email.toLowerCase() } }
-      const [createdAccount] = await tx
-        .insert(account)
-        .values({ email: email.toLowerCase(), userId: created.id })
-        .returning({ email: account.email })
-      return { ...created, account: { email: createdAccount.email } }
-    })
-    if (sharedAuthEnabled()) {
-      // Unverified: a claim with this address, or recovery through it, gives
-      // the colleague their first password, and the mailbox proves it.
-      const attached = await attachInvitedEmail('staff', user.id, email)
-      if (attached !== 'attached') {
-        return NextResponse.json(
-          { success: false, error: 'Diese E-Mail-Adresse ist bereits registriert' },
-          { status: 409 },
-        )
-      }
+    const [created] = await db
+      .insert(userTable)
+      .values({
+        code,
+        name: name.trim(),
+        role,
+        // Reach as chosen; administration never. Both stated rather than
+        // inherited from the column defaults, so a future change to those
+        // cannot quietly widen every invite.
+        scope,
+        isSystemAdmin: NARROWEST_CAPABILITIES.isSystemAdmin,
+        active: true,
+      })
+      .returning({ id: userTable.id, name: userTable.name })
+    user = created
+    // Unverified: a claim with this address, or recovery through it, gives the
+    // colleague their first password, and the mailbox proves it.
+    if ((await attachInvitedEmail('staff', user.id, email)) !== 'attached') {
+      // No half-made colleague may stay behind: a second try would add another.
+      await db.delete(userTable).where(eq(userTable.id, user.id))
+      return NextResponse.json(
+        { success: false, error: 'Diese E-Mail-Adresse ist bereits registriert' },
+        { status: 409 },
+      )
     }
   } catch (error) {
     // Race between pre-check and insert: surface conflict explicitly.
@@ -230,17 +205,13 @@ export async function POST(request: NextRequest) {
   // Fire-and-forget email send. The admin caller shouldn't wait on Brevo —
   // the user record is already created. Failures are logged by sendEmail.
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001'
-  // On the account runtime nobody signs in by code: the mail carries the
-  // colleague's single-use claim link instead (@see lib/auth/claim-invites.ts).
-  const claim = sharedAuthEnabled() ? await issueClaimInvite(user.id, currentUser.id) : null
-  const claimUrl = claim?.ok ? `${appUrl}${claimPath(claim.token)}` : undefined
-  const { subject, html } = staffInviteEmail({
-    recipientEmail: email,
-    staffCode: code,
-    invitedByName: currentUser.name,
-    appUrl,
-    claimUrl,
-  })
+  const claim = await issueClaimInvite(user.id, currentUser.id)
+  if (!claim.ok) {
+    logger.error('No claim link for a new colleague', { userId: user.id, reason: claim.reason })
+    return NextResponse.json({ success: false, error: ERROR_MESSAGES.SAVE_ERROR }, { status: 500 })
+  }
+  const claimUrl = `${appUrl}${claimPath(claim.token)}`
+  const { subject, html } = staffInviteEmail({ invitedByName: currentUser.name, claimUrl })
 
   sendEmail([email], subject, html).catch((err) =>
     logger.errorWithCause('Failed to send staff invite email', err, { userId: user.id }),
@@ -248,7 +219,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    user: { id: user.id, name: user.name, email: user.account?.email ?? email },
+    user: { id: user.id, name: user.name, email: email.toLowerCase() },
     // Whether mail is set up at all. Delivery itself cannot be awaited without
     // hanging the form, so the administrator always gets the link as well.
     emailSent: EMAIL_CONFIG.enabled,

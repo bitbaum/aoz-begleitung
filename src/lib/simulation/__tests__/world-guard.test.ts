@@ -86,7 +86,6 @@ const NOT_PERSON_DATA = [
   '@/lib/simulation/world',
   '@/lib/auth',
   '@/lib/auth/index',
-  '@/lib/auth/account',
   '@/lib/portal-auth',
 ]
 
@@ -144,7 +143,6 @@ const ALLOW_LIST: Record<string, string> = {
     'system admins only; SIMULATED_WITHHELD denies it to every persona',
   'src/app/api/auth/invite/route.ts':
     'users:manage only; SIMULATED_WITHHELD denies it to every persona',
-  'src/app/api/auth/register/route.ts': 'claims the caller’s own invite',
   // The portal reads the signed-in client's OWN household; a simulated client
   // lives in a simulated flat, so their household is simulated by construction.
   'src/app/api/portal/apartment/route.ts': 'the caller’s own household only',
@@ -177,8 +175,6 @@ const ALLOW_LIST: Record<string, string> = {
     'only the poster’s own post (postedById = the caller)',
   'src/app/api/portal/satisfaction/route.ts': 'the caller’s own resident row only',
   'src/app/api/portal/settlements/route.ts': 'the caller’s own household only',
-  'src/app/api/auth/household/route.ts': 'the caller’s own household only',
-  'src/app/api/auth/claim/route.ts': 'redeems the caller’s own claim link',
   'src/app/api/auth/claim-invite/route.ts': 'redeems the caller’s own claim link',
   'src/app/api/notifications/unsubscribe/route.ts': 'a signed token for one recipient only',
   'src/app/api/demo/sign-in/route.ts': 'reads persona rows, which are simulated by definition',

@@ -64,6 +64,44 @@ export function inventAnswers(questions: readonly SurveyQuestion[], rand: () => 
   return answers
 }
 
+export interface SimulatedRepair extends Omit<ReturnType<typeof maintenanceFromFinding>, 'status'> {
+  createdAt: Date
+  status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED'
+  assignedTo: string | null
+  assignedAt: Date | null
+  startedAt: Date | null
+  completedAt: Date | null
+  resolution: string | null
+}
+
+/** Every fourth repair is new, the next one under way, the rest long done. */
+function repairOf(
+  finding: Finding,
+  unitId: string,
+  kind: InspectionKindId,
+  n: number,
+  foundAt: Date,
+): SimulatedRepair {
+  const status = n % 4 === 0 ? 'OPEN' : n % 4 === 1 ? 'IN_PROGRESS' : 'COMPLETED'
+  const after = (days: number) => new Date(foundAt.getTime() + days * DAY)
+  return {
+    ...maintenanceFromFinding(finding, {
+      id: 'simulated',
+      housingUnitId: unitId,
+      spotId: null,
+      kindLabel: INSPECTION_KIND_LABELS[kind],
+    }),
+    reporterName: INSPECTION_KIND_LABELS[kind],
+    createdAt: foundAt,
+    status,
+    assignedTo: status === 'OPEN' ? null : 'Hausdienst',
+    assignedAt: status === 'OPEN' ? null : after(1),
+    startedAt: status === 'OPEN' ? null : after(3),
+    completedAt: status === 'COMPLETED' ? after(6) : null,
+    resolution: status === 'COMPLETED' ? 'Repariert und geprüft.' : null,
+  }
+}
+
 export interface SimulatedInspection {
   values: Omit<ReturnType<typeof newInspectionValues>, 'status'> & {
     status: 'TO_SCHEDULE' | 'SCHEDULED' | 'DONE'
@@ -77,7 +115,7 @@ export interface SimulatedInspection {
     summary: string | null
     completedAt: Date | null
   }
-  findings: (Finding & { repair: ReturnType<typeof maintenanceFromFinding> | null })[]
+  findings: (Finding & { repair: SimulatedRepair | null })[]
 }
 
 export interface SimulationInput {
@@ -101,11 +139,12 @@ export function buildSimulatedInspections(input: SimulationInput): SimulatedInsp
     input.users.find((u) => u.role === 'ADMIN')?.id ??
     null
   const rows: SimulatedInspection[] = []
+  let repairs = 0
 
-  for (const unit of input.units) {
+  for (const [unitIndex, unit] of input.units.entries()) {
     // A periodic check, done some months ago.
     const kind: InspectionKindId = pick(rand, PERIODIC_INSPECTION_KINDS)
-    const doneAt = new Date(input.now.getTime() - Math.floor(60 + rand() * 300) * DAY)
+    let doneAt = new Date(input.now.getTime() - Math.floor(60 + rand() * 240) * DAY)
     doneAt.setUTCHours(9 + (rows.length % 6), 0, 0, 0)
     const base = newInspectionValues({ kind, housingUnitId: unit.id, createdById: manager })
     const findings: SimulatedInspection['findings'] = []
@@ -117,16 +156,13 @@ export function buildSimulatedInspections(input: SimulationInput): SimulatedInsp
         needsRepair: invented.repair,
         category: defaultFindingCategory(kind),
       }
+      // What is still open was found lately; what was found long ago is repaired.
+      const n = finding.needsRepair ? repairs++ : null
+      if (n !== null && n % 4 < 2)
+        doneAt = new Date(input.now.getTime() - (n % 4 === 0 ? 2 + n : 9 + n) * DAY)
       findings.push({
         ...finding,
-        repair: finding.needsRepair
-          ? maintenanceFromFinding(finding, {
-              id: 'simulated',
-              housingUnitId: unit.id,
-              spotId: null,
-              kindLabel: INSPECTION_KIND_LABELS[kind],
-            })
-          : null,
+        repair: n === null ? null : repairOf(finding, unit.id, kind, n, doneAt),
       })
     }
     const inspectorId = inspectors.length > 0 ? pick(rand, inspectors) : null
@@ -192,6 +228,34 @@ export function buildSimulatedInspections(input: SimulationInput): SimulatedInsp
           answers: null,
           summary: null,
           completedAt: null,
+        },
+        findings: [],
+      })
+    }
+
+    // The other periodic checks, done too. Now and then one is overdue.
+    for (const [n, other] of PERIODIC_INSPECTION_KINDS.filter((k) => k !== kind).entries()) {
+      const daysAgo = unitIndex % 10 === 9 && n === 1 ? 380 : 40 + ((unitIndex * 37 + n * 53) % 260)
+      const at = new Date(input.now.getTime() - daysAgo * DAY)
+      at.setUTCHours(9 + (unitIndex % 6), 0, 0, 0)
+      const check = newInspectionValues({
+        kind: other,
+        housingUnitId: unit.id,
+        createdById: manager,
+      })
+      rows.push({
+        values: {
+          ...check,
+          status: 'DONE',
+          inspectorId,
+          scheduledFor: new Date(at.getTime() - 2 * 3_600_000),
+          scheduledUntil: at,
+          scheduledById: manager,
+          scheduledAt: new Date(at.getTime() - 14 * DAY),
+          residentsNotifiedAt: new Date(at.getTime() - 14 * DAY),
+          answers: inventAnswers(check.questions, rand),
+          summary: 'Wohnung in gutem Zustand.',
+          completedAt: at,
         },
         findings: [],
       })

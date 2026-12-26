@@ -21,7 +21,7 @@ export const SIMULATED_FREQUENCIES: readonly Frequency[] = [
 
 export interface SimUnit {
   id: string
-  code: string
+  key: string
   residentIds: string[]
 }
 
@@ -47,7 +47,7 @@ export function buildSimulatedChores(
   const lived = units.filter((u) => u.residentIds.length > 0)
   const tasks = lived.flatMap((unit) =>
     SIMULATED_FREQUENCIES.map((frequency, index) => ({
-      id: coreTaskId(unit.code, index),
+      id: coreTaskId(unit.key, index),
       housingUnitId: unit.id,
       frequency,
     })),
@@ -95,7 +95,7 @@ export function buildSimulatedChores(
   const shared = lived.filter((u) => u.residentIds.length >= 2)
   const missedUnit = shared[0]
   if (missedUnit) {
-    const task = taskById.get(coreTaskId(missedUnit.code, 0))!
+    const task = taskById.get(coreTaskId(missedUnit.key, 0))!
     const window = windowContaining(task.frequency, addDays(today, -28))
     rounds.push({
       id: simChoreId('round', task.id, window.due),
@@ -117,7 +117,7 @@ export function buildSimulatedChores(
   const pauses = pauseUnit
     ? [
         {
-          id: simChoreId('pause', pauseUnit.code),
+          id: simChoreId('pause', pauseUnit.key),
           residentId: pauseUnit.residentIds[pauseUnit.residentIds.length - 1],
           housingUnitId: pauseUnit.id,
           startsOn: today,

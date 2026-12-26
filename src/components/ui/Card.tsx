@@ -37,11 +37,12 @@ interface StatCardProps {
 /**
  * The figures of a list page, on one quiet line above the list. They used to
  * be a grid of big tiles that pushed the work itself off a phone screen; a
- * figure is context for the list, not the page.
+ * figure is context for the list, not the page. On a phone four figures stand
+ * two by two, so none is cut off.
  */
 export function StatStrip({ children }: { children: React.ReactNode }) {
   return (
-    <dl className="scroll-fade flex divide-x divide-ui-border rounded-lg bg-ui-surface py-3">
+    <dl className="grid grid-cols-3 gap-y-3 rounded-lg bg-ui-surface py-3 has-[>:nth-child(4)]:grid-cols-2 sm:flex sm:gap-y-0 sm:divide-x sm:divide-ui-border">
       {children}
     </dl>
   )
@@ -59,7 +60,7 @@ export function StatCard({ label, value, subtitle, trend = 'neutral', href }: St
     </>
   )
   return (
-    <div className="relative flex flex-1 shrink-0 flex-col-reverse justify-end whitespace-nowrap px-4">
+    <div className="relative flex min-w-0 flex-1 flex-col-reverse justify-end px-4">
       <dt className="text-xs leading-snug text-ui-muted">{label}</dt>
       <dd>
         {href ? (

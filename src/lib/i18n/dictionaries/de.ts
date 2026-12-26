@@ -27,6 +27,8 @@ export const de = {
   'nav.rules': 'Hausregeln',
   'nav.decisions': 'Abstimmen',
   'nav.report': 'Etwas melden',
+  'nav.tabWork': 'Arbeit',
+  'nav.tabReport': 'Melden',
   'nav.reports': 'Meine Meldungen',
   'nav.messages': 'Nachrichten',
   'nav.housing': 'Unterkünfte',
@@ -162,8 +164,6 @@ export const de = {
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
   'demo.title': 'Demo',
-  'demo.subtitle':
-    'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
   'demo.ownAccount': 'Eigenes Konto erstellen',
   'demo.backToAccount': 'Zurück zu meinem Konto',
   'register.title': 'Konto erstellen',

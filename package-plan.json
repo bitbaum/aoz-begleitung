@@ -12,16 +12,15 @@
     },
     "identity": {
       "package": "@bitbaum/accountkit",
-      "status": "partial",
-      "remaining": "Shared runtime is wired behind AUTH_RUNTIME=accountkit (off by default): exact code login scoped to its side, first-password claims and proof-gated linking through AccountKit's provisioning, revocable sessions read with role/site/unit reloaded per request, read-only borrowed views, and the existing screens served through the shared lifecycle. Open: the final locked import and switch of all credential writers, the self-serve household flow (off for AOZ), AccountKit's own account screens (passkeys, second factor, sessions), configured-provider journeys and deployed proof with an approved test identity. See docs/ACCOUNTKIT-MIGRATION.md.",
+      "status": "deployed-and-publicly-exercised",
       "bindings": [
-        {
-          "file": "src/lib/auth/passwords.ts",
-          "symbols": ["createPasswordHasher"]
-        },
         {
           "file": "src/lib/auth/shared/runtime.ts",
           "symbols": ["createAuthRuntime", "createAuthMailer"]
+        },
+        {
+          "file": "src/components/auth/AuthForms.tsx",
+          "symbols": ["SharedSignInForm", "SharedAccountPanel"]
         }
       ]
     },

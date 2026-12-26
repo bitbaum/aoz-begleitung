@@ -1,5 +1,5 @@
 /**
- * Freizeit filters for the portal activities page (PRODUCT-STRATEGY §3.15, B13).
+ * Freizeit filters for the portal activities page.
  *
  * Pure, applied to the already-published list. The cost filter answers the
  * question a client actually asks — "can I afford it?" — so each level

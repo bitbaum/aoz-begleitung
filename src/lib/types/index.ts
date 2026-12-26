@@ -1,10 +1,10 @@
 /**
- * Shared UI Types - derived from Prisma models
+ * Shared UI Types - derived from the database rows
  *
- * These are Pick/subset types for components that don't need full Prisma models.
- * The Prisma schema remains the SSOT — these types are derived, not duplicated.
+ * These are Pick/subset types for components that don't need the whole row.
+ * The Drizzle schema is the source of truth — these types are derived, not duplicated.
  *
- * @see prisma/schema.prisma (source of truth)
+ * @see src/lib/db/schema.ts
  */
 
 import type { Resident, PlacementSpot, HousingUnit } from '@/lib/db'
@@ -31,7 +31,7 @@ export type ResidentSummary = Pick<
   | 'cleanlinessPractice'
   | 'privacyNeed'
 > & {
-  // The DB column is a nullable TEXT[] (Prisma typed it string[], writing []
+  // The DB column is a nullable TEXT[] (writing []
   // on create). The UI contract stays non-null; toResidentUiSummary and every
   // other projection normalises `?? []` at the boundary.
   languages: string[]

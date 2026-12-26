@@ -57,9 +57,6 @@ describe('brand presets', () => {
         householdVotes: false,
         householdPrimaryNav: false,
         matchingFastDefault: true,
-        // Safeguarding, not preference: AOZ provisions every identity through
-        // intake. @see auth/__tests__/household-aoz-gate.test.ts
-        selfServeHousehold: false,
         // There is a pilot, and it is judged on these numbers.
         pilotMeasurement: true,
         // Owner decision 2026-12-08: residents may sell their own goods.

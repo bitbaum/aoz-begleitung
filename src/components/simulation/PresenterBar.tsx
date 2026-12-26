@@ -42,7 +42,7 @@ export function PresenterBar({
       data-presenter
       lang="de"
       dir="ltr"
-      className="sticky top-0 z-[45] flex h-[var(--presenter-height)] items-center gap-2 bg-ui-text px-3 text-sm text-ui-inverse sm:gap-3 sm:px-5"
+      className="sticky top-0 z-[45] flex h-[var(--presenter-height)] items-center gap-1.5 bg-ui-text px-2 text-sm text-ui-inverse sm:gap-3 sm:px-5"
     >
       <p className="flex min-w-0 items-center gap-2 text-xs sm:text-sm" role="status">
         <Eye className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function PresenterBar({
               name="side"
               value={id}
               aria-pressed={current}
-              className={`min-h-[44px] rounded-full px-3 font-medium transition-colors sm:min-h-[36px] sm:px-4 ${
+              className={`min-h-[44px] rounded-full px-2.5 font-medium transition-colors sm:min-h-[36px] sm:px-4 ${
                 current ? 'bg-ui-inverse text-ui-text' : 'hover:bg-ui-inverse/15'
               }`}
             >
@@ -86,7 +86,7 @@ export function PresenterBar({
             aria-label="Rolle"
             value={role ?? ''}
             onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            className="min-h-[44px] w-full max-w-[7.5rem] truncate rounded-full border-0 bg-ui-inverse/15 px-3 text-sm font-medium text-ui-inverse sm:min-h-[36px] sm:max-w-none"
+            className="min-h-[44px] w-full truncate rounded-full border-0 bg-ui-inverse/15 px-2 text-xs font-medium text-ui-inverse sm:min-h-[36px] sm:px-3 sm:text-sm"
           >
             {PRESENTER_ROLES.map(({ key, label }) => (
               <option key={key} value={key} className="bg-ui-elevated text-ui-text">

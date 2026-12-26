@@ -1,25 +1,8 @@
 /**
- * The two ways to create a colleague must accept the same roles.
- *
- * This product has provisioned staff through two endpoints since the role split:
- * `/api/auth/register` (admin-only, code returned) and `/api/auth/invite`
- * (admin-only, code emailed). They have now diverged TWICE.
- *
- * The first time was the permission check — `register`'s docstring said
- * admin-only while the code checked only that you were signed in, so any
- * authenticated Jobcoach could mint themselves a Leitung account. Fixed, and
- * the comment left behind in that file says "the two provisioning paths simply
- * disagreed".
- *
- * The second time was this one, and it survived because nobody looked for the
- * same class again: `invite` validated with `isStaffRole`, which accepts the
- * RETIRED `ADMIN`, while `register` had refused it since the split. The
- * settings form — the only staff-creation UI in the product — posts to
- * `invite`, and its dropdown offered "Leitung".
- *
- * So the rule is asserted about the SHARED source of truth rather than about
- * either route's implementation, and the source files are read to prove that
- * neither has quietly gone back to its own list.
+ * Who may be created, and as what. The retired all-in-one role once stayed
+ * creatable through the invite form for months, because the route accepted
+ * every role in the enum. So the rule is asserted about the SHARED source of
+ * truth, and the files are read to prove none has gone back to its own list.
  */
 
 import { readFileSync } from 'node:fs'
@@ -27,24 +10,19 @@ import { join } from 'node:path'
 import { ASSIGNABLE_STAFF_ROLES, STAFF_ROLES } from '../role-policy'
 
 const INVITE = join(process.cwd(), 'src/app/api/auth/invite/route.ts')
-const REGISTER = join(process.cwd(), 'src/app/api/auth/register/route.ts')
 const FORM = join(process.cwd(), 'src/components/office/InviteForm.tsx')
 
 const read = (path: string) => readFileSync(path, 'utf8')
 
 describe('ADMIN is retired, and every path that creates staff knows it', () => {
   it('is in the enum but never assignable', () => {
-    // It stays in STAFF_ROLES so existing rows and live JWTs keep resolving.
+    // It stays in STAFF_ROLES so existing rows keep resolving.
     expect(STAFF_ROLES).toContain('ADMIN')
     expect(ASSIGNABLE_STAFF_ROLES).not.toContain('ADMIN')
   })
 
-  it.each([
-    ['invite', INVITE],
-    ['register', REGISTER],
-  ])('/api/auth/%s validates against ASSIGNABLE_STAFF_ROLES', (_name, path) => {
-    const source = read(path)
-    expect(source).toContain('ASSIGNABLE_STAFF_ROLES')
+  it('/api/auth/invite validates against ASSIGNABLE_STAFF_ROLES', () => {
+    expect(read(INVITE)).toContain('ASSIGNABLE_STAFF_ROLES')
   })
 
   it('the settings form offers only assignable roles', () => {

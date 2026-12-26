@@ -20,7 +20,7 @@
  * exists to catch (a coach told there is nothing to do while holding a client)
  * is precisely the kind that preview would hide.
  *
- * So the session really is theirs, and the token records who opened it.
+ * So the session really is theirs, and its scope row records who opened it.
  *
  * ## Why it is READ-ONLY, enforced at the request and not in the UI
  *
@@ -44,14 +44,6 @@
  */
 
 /**
- * JWT claim holding the id of the administrator who opened this view.
- *
- * Short, because it rides in every request's cookie. Its PRESENCE is the whole
- * signal: a session carrying it is a borrowed one.
- */
-export const IMPERSONATION_CLAIM = 'imp'
-
-/**
  * Paths that must keep working while a borrowed session is open.
  *
  * Without this the read-only rule would trap you inside it: the button that
@@ -71,23 +63,6 @@ export function isImpersonationExempt(pathname: string): boolean {
   return IMPERSONATION_EXEMPT_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
-}
-
-/**
- * May this request proceed on a borrowed session?
- *
- * The single sentence the proxy asks. Kept here rather than inline in the
- * proxy so the test can state the rule directly, and so the exemption list and
- * the rule that reads it cannot drift apart.
- */
-export function impersonationAllowsRequest(args: {
-  isImpersonating: boolean
-  method: string
-  pathname: string
-}): boolean {
-  if (!args.isImpersonating) return true
-  if (isReadOnlyMethod(args.method)) return true
-  return isImpersonationExempt(args.pathname)
 }
 
 export const IMPERSONATION_LABELS = {

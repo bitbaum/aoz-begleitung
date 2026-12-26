@@ -6,7 +6,6 @@
 import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
 import { getOwnAccount, getSharedIdentities, leaveView } from '@/lib/auth/shared/session'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 
 async function isBackInOwnAccount(): Promise<boolean> {
   const { staff, resident } = await getSharedIdentities()
@@ -15,7 +14,6 @@ async function isBackInOwnAccount(): Promise<boolean> {
 }
 
 export async function POST() {
-  if (!sharedAuthEnabled()) return new NextResponse(null, { status: 404 })
   const path = (await isBackInOwnAccount()) ? '/' : '/demo'
   return NextResponse.redirect(new URL(path, getAppUrl()), 303)
 }

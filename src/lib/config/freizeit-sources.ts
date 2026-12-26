@@ -6,7 +6,7 @@ import type { MessageKey } from '@/lib/i18n'
  * staff page `/activities/sources`.
  *
  * No source publishes a usable official feed of dated events (checked against
- * the live sites 2026-12-08, `docs/HANDOFF-F4.md` → Feed research), so these
+ * the live sites 2026-12-08), so these
  * are links, not imports. Staff — or residents via «Aktivität vorschlagen» —
  * paste a link and the user-invoked AI fill drafts the activity. If a source
  * ever opens a feed, it gets an adapter and a per-source auto-publish setting

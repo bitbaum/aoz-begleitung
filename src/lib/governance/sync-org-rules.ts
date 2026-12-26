@@ -12,7 +12,7 @@
  */
 
 import { eq } from 'drizzle-orm'
-// Relative rather than the usual '@/' alias: prisma/seed.ts imports this module
+// Relative rather than the usual '@/' alias: scripts/db/seed.ts imports this module
 // through ts-node, which does not resolve tsconfig path aliases.
 import { houseRule, type db } from '../db'
 import { ORG_RULE_CATALOG } from '../config/house-rules'

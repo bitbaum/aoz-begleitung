@@ -14,7 +14,10 @@ import { DEMO_PERSONAS, personaCode } from '@/lib/simulation/personas'
 import { simId, type Rng } from './context'
 
 export interface PlannedBuilding {
-  code: string
+  /** Part of every id under it; never shown. */
+  key: string
+  /** What the team calls it; its flats are «Birkenweg Whg. 1», «Whg. 2», … */
+  name: string
   street: string
   postcode: string
   units: number
@@ -22,11 +25,23 @@ export interface PlannedBuilding {
 
 /** Five invented buildings in Zurich — 30 flats. */
 export const SIMULATED_BUILDINGS: readonly PlannedBuilding[] = [
-  { code: 'SIM-ZH-A', street: 'Birkenweg 117', postcode: '8050', units: 7 },
-  { code: 'SIM-ZH-B', street: 'Lindenhofstrasse 242', postcode: '8048', units: 6 },
-  { code: 'SIM-ZH-C', street: 'Ahornweg 308', postcode: '8052', units: 6 },
-  { code: 'SIM-ZH-D', street: 'Kastanienstrasse 423', postcode: '8004', units: 6 },
-  { code: 'SIM-ZH-E', street: 'Eschenweg 505', postcode: '8046', units: 5 },
+  { key: 'SIM-ZH-A', name: 'Birkenweg', street: 'Birkenweg 117', postcode: '8050', units: 7 },
+  {
+    key: 'SIM-ZH-B',
+    name: 'Lindenhofstrasse',
+    street: 'Lindenhofstrasse 242',
+    postcode: '8048',
+    units: 6,
+  },
+  { key: 'SIM-ZH-C', name: 'Ahornweg', street: 'Ahornweg 308', postcode: '8052', units: 6 },
+  {
+    key: 'SIM-ZH-D',
+    name: 'Kastanienstrasse',
+    street: 'Kastanienstrasse 423',
+    postcode: '8004',
+    units: 6,
+  },
+  { key: 'SIM-ZH-E', name: 'Eschenweg', street: 'Eschenweg 505', postcode: '8046', units: 5 },
 ] as const
 
 export interface Origin {
@@ -135,7 +150,10 @@ export interface PlannedSpot {
 
 export interface PlannedUnit {
   id: string
+  /** Part of every id under it; never shown. */
+  key: string
   code: string
+  buildingKey: string
   buildingCode: string
   address: string
   floor: number
@@ -188,18 +206,19 @@ export function simulatedResidentCode(index: number): string {
   return `${BRAND.residentCodePrefix}SIM${String(index).padStart(4, '0')}`
 }
 
-export function simulatedUnitCode(building: PlannedBuilding, index: number): string {
-  return `${building.code}${String(index).padStart(2, '0')}`
+/** The stable id key of a flat. Its code may be reworded; this may not. */
+export function simulatedUnitKey(building: PlannedBuilding, index: number): string {
+  return `${building.key}${String(index).padStart(2, '0')}`
 }
 
 function planUnit(rng: Rng, building: PlannedBuilding, index: number): PlannedUnit {
-  const code = simulatedUnitCode(building, index)
-  const id = simId('unit', code)
+  const key = simulatedUnitKey(building, index)
+  const id = simId('unit', key)
   const floor = Math.floor((index - 1) / 2)
   const rooms = rng.int(2, 5)
   const spots: PlannedSpot[] = []
   for (let room = 1; room <= rooms; room++) {
-    const roomId = simId('spot', code, `R${room}`)
+    const roomId = simId('spot', key, `R${room}`)
     // About one room in four is shared by two people.
     const shared = rng.chance(0.25)
     spots.push({
@@ -214,7 +233,7 @@ function planUnit(rng: Rng, building: PlannedBuilding, index: number): PlannedUn
     if (shared) {
       for (const bed of ['A', 'B']) {
         spots.push({
-          id: simId('spot', code, `R${room}`, `B${bed}`),
+          id: simId('spot', key, `R${room}`, `B${bed}`),
           code: `R${room}-B${bed}`,
           label: `Bett ${bed}`,
           type: 'BED',
@@ -227,8 +246,10 @@ function planUnit(rng: Rng, building: PlannedBuilding, index: number): PlannedUn
   const side = index % 2 === 1 ? 'links' : 'rechts'
   return {
     id,
-    code,
-    buildingCode: building.code,
+    key,
+    code: `${building.name} Whg. ${index}`,
+    buildingKey: building.key,
+    buildingCode: building.street,
     address: `${building.street}, ${building.postcode} Zürich (${floor === 0 ? 'EG' : `${floor}. OG`} ${side})`,
     floor,
     rooms,

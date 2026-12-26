@@ -32,23 +32,6 @@ export interface BrandFeatures {
   /** Open matching in compact Top-3 mode. */
   matchingFastDefault: boolean
   /**
-   * Sign up with no code at all and create your own household.
-   *
-   * OFF for AOZ, and that is a safeguarding decision rather than a preference.
-   * On an AOZ deployment every identity arrives through intake or a staff
-   * invite, and the database holds real asylum seekers' records; a public door
-   * that mints identities into it is precisely the thing that must not exist.
-   *
-   * ON for WG, where the deployment IS a flat and the person signing up is the
-   * one who lives there. Note what the flow may create even then: a RESIDENT in
-   * the household it just made, never a staff user. Staff permissions are
-   * global — `requirePermission` checks a role, not a household — so a
-   * self-serve staff account would be able to read every resident in the
-   * database. The portal is unit-scoped (`getPortalAuth`), which is why the
-   * self-serve door opens onto it and nowhere else.
-   */
-  selfServeHousehold: boolean
-  /**
    * The pilot evaluation instrument: the Mission-KPI block on /analytics and
    * the Pilot-Baseline fieldset on /settings that feeds it.
    *

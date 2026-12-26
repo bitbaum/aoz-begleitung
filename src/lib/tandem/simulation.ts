@@ -39,9 +39,9 @@ function some<T>(rng: Rng, items: readonly T[], min = 1, max = 2): T[] {
   return out
 }
 
-/** Obviously invented — the `Sim` prefix keeps them from passing for a real person. */
-const FIRST = ['Simona', 'Simon', 'Silja', 'Sina', 'Sami', 'Sira', 'Silvan', 'Simea']
-const LAST = ['Testmann', 'Probst-Sim', 'Beispiel', 'Musterli']
+/** Invented. The address (`sim.invalid`) and `isSimulated` are what tell them apart. */
+const FIRST = ['Simona', 'Beat', 'Silja', 'Regula', 'Noah', 'Ursina', 'Silvan', 'Hannah']
+const LAST = ['Brunner', 'Gerber', 'Widmer', 'Frei']
 const AREAS = ['Altstetten', 'Oerlikon', 'Wiedikon', 'Schwamendingen', null] as const
 const LANG_POOL = ['de', 'en', 'fr', 'ar', 'ti', 'fa', 'uk', 'tr'] as const
 
@@ -82,8 +82,8 @@ export function buildSimulatedVolunteers(
     const vetted = status !== 'APPLIED' && status !== 'DECLINED'
     return {
       id: newId(),
-      firstName: pick(rng, FIRST),
-      lastName: pick(rng, LAST),
+      firstName: FIRST[i % FIRST.length],
+      lastName: LAST[(i * 3) % LAST.length],
       email: `freiwillig-${i + 1}@${SIMULATED_EMAIL_DOMAIN}`,
       // Every simulated volunteer speaks German, so pairs actually form.
       languages: Array.from(new Set(['de', ...some(rng, LANG_POOL, 0, 2)])),
@@ -244,7 +244,7 @@ export function buildPersonaTandem(input: PersonaTandemInput): {
   const volunteer: SimVolunteer & { userId: string } = {
     id: input.ids.volunteer,
     firstName,
-    lastName: rest.join(' ') || 'Beispiel',
+    lastName: rest.join(' ') || 'Frei',
     email: PERSONA_VOLUNTEER_EMAIL,
     languages: ['de', 'en'],
     offers: ['CONVERSATION', 'CV_APPLICATIONS'],

@@ -47,7 +47,7 @@ export async function respondToComplaint(formData: FormData): Promise<void> {
       })
       .where(eq(complaint.id, complaintId))
       .returning({ id: complaint.id })
-    // Prisma's update threw on a missing row; keep that path so a bad id still
+    // A missing row is an error, so a bad id still
     // surfaces as SAVE_ERROR instead of a silent no-op.
     if (!updated) throw new Error('Complaint not found')
   } catch (error) {

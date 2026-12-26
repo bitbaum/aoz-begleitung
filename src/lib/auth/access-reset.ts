@@ -16,7 +16,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 import {
-  account,
   accountIdentity,
   db,
   sharedAuthAccount,
@@ -36,7 +35,6 @@ export function placeholderAddress(sharedUserId: string): string {
 export async function resetAccess(side: ClaimSide, actorId: string): Promise<void> {
   const field = side === 'staff' ? 'staffId' : 'residentId'
   const otherField = side === 'staff' ? 'residentId' : 'staffId'
-  const legacyColumn = side === 'staff' ? account.userId : account.residentId
 
   await db.transaction(async (tx) => {
     const mapped = await tx.query.accountIdentity.findFirst({
@@ -65,23 +63,6 @@ export async function resetAccess(side: ClaimSide, actorId: string): Promise<voi
         .update(sharedAuthUser)
         .set({ email: placeholderAddress(id), emailVerified: false, twoFactorEnabled: false })
         .where(eq(sharedAuthUser.id, id))
-    }
-
-    // The earlier runtime's row, kept for a rollback: its password goes too.
-    const legacy = await tx.query.account.findFirst({
-      where: eq(legacyColumn, actorId),
-      columns: { id: true, userId: true, residentId: true },
-    })
-    if (legacy) {
-      const shared = side === 'staff' ? legacy.residentId : legacy.userId
-      if (shared) {
-        await tx
-          .update(account)
-          .set(side === 'staff' ? { userId: null } : { residentId: null })
-          .where(eq(account.id, legacy.id))
-      } else {
-        await tx.delete(account).where(eq(account.id, legacy.id))
-      }
     }
   })
 

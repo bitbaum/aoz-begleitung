@@ -1,6 +1,6 @@
 /**
- * Login-code generation — Single Source of Truth
- * Shared by /api/auth/register, /api/auth/invite and the seed scripts.
+ * Record-code generation — Single Source of Truth
+ * Shared by /api/auth/invite, the other provisioning paths and the seed scripts.
  *
  * Relative imports on purpose: prisma/seed-real.ts runs under ts-node,
  * which does not resolve tsconfig path aliases.

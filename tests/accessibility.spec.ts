@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import type { Result } from 'axe-core'
+import { CLIENT_PLACED } from './people'
 
 // storageState from playwright.config handles staff auth
 test.setTimeout(90_000)
@@ -104,25 +105,12 @@ test.describe('Accessibility — login', () => {
 })
 
 // =============================================================================
-// Portal pages (resident auth via cookie injection)
+// Portal pages (as the client)
 // =============================================================================
 
 test.describe('Accessibility — portal pages', () => {
-  // Override storageState to start with staff session, then inject resident cookie
-  // RES-001 is PLACED so all portal sub-pages render full content
-  test.beforeEach(async ({ page }) => {
-    await page.context().addCookies([
-      {
-        name: 'resident_code',
-        value: 'RES-001',
-        domain: 'localhost',
-        path: '/',
-        httpOnly: true,
-        secure: false,
-        sameSite: 'Lax',
-      },
-    ])
-  })
+  // This client has a flat, so all portal sub-pages render full content.
+  test.use({ storageState: CLIENT_PLACED })
 
   const portalPages = [
     { name: 'Portal dashboard', url: '/portal' },

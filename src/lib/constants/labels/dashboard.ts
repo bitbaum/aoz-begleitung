@@ -16,14 +16,14 @@ export const DASHBOARD_LABELS = {
   daysAgo: 'Tagen',
 
   allClearSummary: 'Alles unter Kontrolle heute.',
-  oneTaskWaiting: '1 Aufgabe wartet auf Sie.',
-  tasksWaitingSuffix: 'Aufgaben warten auf Sie.',
+  oneWaiting: '1 Anliegen wartet auf Ihre Antwort.',
+  waiting: (count: number) => `${count} Anliegen warten auf Ihre Antwort.`,
+  nobodyWaiting: 'Niemand wartet auf eine Antwort. Geplantes steht unten.',
 
   pageTitle: 'Eingang',
 
   applicationsTitle: 'Anfragen zu Einsatzplätzen',
   applicationsHint: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Übernehmen Sie eine Anfrage, dann weiss das Team, dass sich jemand kümmert.`,
-  applicationsHintReadOnly: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Beantwortet werden die Anfragen von Jobcoaching und Freiwilligenarbeit.`,
   applicationInterest: (title: string) => `Interesse an «${title}»`,
   applicationSince: sinceDaysPhrase,
   applicationClaim: 'Übernehmen',
@@ -241,7 +241,7 @@ export const DASHBOARD_LABELS = {
   // Analytics page
   analyticsPageSubtitle: 'Übersicht über Belegung, Check-ins und Konflikte',
   analyticsConflictsTitle: (days: number) => `Konflikte (${days} Tage)`,
-  analyticsUnresolved: (count: number) => `${count} ungelöst`,
+  analyticsUnresolved: (count: number) => `davon ${count} ungelöst`,
   analyticsEndReasonsTitle: 'Beendigungsgründe (gesamt)',
   analyticsNoEndedPlacements: 'Keine beendeten Platzierungen',
   // Analytics metric card subtitles

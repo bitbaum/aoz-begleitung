@@ -38,6 +38,8 @@ export const tr: Dictionary = {
   'nav.rules': 'Ev kuralları',
   'nav.decisions': 'Oylama',
   'nav.report': 'Bir şey bildir',
+  'nav.tabWork': 'İş',
+  'nav.tabReport': 'Bildir',
   'nav.reports': 'Bildirimlerim',
   'nav.messages': 'Mesajlar',
   'nav.housing': 'Konutlar',
@@ -169,8 +171,6 @@ export const tr: Dictionary = {
   // ── S5 platform ── /demo personas, the client expiry reminder email and
   // its unsubscribe page (formal address).
   'demo.title': 'Demo',
-  'demo.subtitle':
-    'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
   'demo.ownAccount': 'Kendi hesabımı oluştur',
   'demo.backToAccount': 'Hesabıma dön',
   'register.title': 'Hesap oluştur',

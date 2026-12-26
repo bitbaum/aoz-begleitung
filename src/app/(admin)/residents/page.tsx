@@ -203,7 +203,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     // The matching banner is a call to action, not a description of the list:
     // it counts everyone the viewer covers.
     db.$count(resident, and(siteFilter ?? undefined, unplacedClientsWhere())),
-    // Recent interpersonal incidents per subject (was Prisma's filtered
+    // Recent interpersonal incidents per subject (a filtered
     // `_count.incidentsAsSubject` select — the query API has no filtered
     // relation count, so it is one grouped query joined in application code)
     db

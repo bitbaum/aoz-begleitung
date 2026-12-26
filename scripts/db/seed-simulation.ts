@@ -27,7 +27,12 @@ import {
   SIMULATION_SEED,
   type SimulationContext,
 } from './simulation/context'
-import { assertNoRealCollisions, seedablePersonas, writeFoundation } from './simulation/core'
+import {
+  assertNoRealCollisions,
+  seedablePersonas,
+  SIMULATED_COLLEAGUES,
+  writeFoundation,
+} from './simulation/core'
 import { SIMULATION_MODULES, SIMULATION_RESET_HOOKS } from './simulation'
 import { plannedVolunteerKeys } from './simulation/community'
 import { resetSimulation } from './simulation/reset'
@@ -44,14 +49,19 @@ async function seed(): Promise<void> {
     log(`persona «${persona.label}» skipped: role ${persona.role} not in this database yet`)
   }
 
-  await assertNoRealCollisions(db, plan, seedable, plannedVolunteerKeys())
+  await assertNoRealCollisions(
+    db,
+    plan,
+    [...seedable, ...SIMULATED_COLLEAGUES],
+    plannedVolunteerKeys(),
+  )
 
   const foundation = await db.transaction(async (tx) =>
     writeFoundation(tx as unknown as typeof db, rng, plan, seedable, now),
   )
   log(
     `${plan.units.length} flats, ${plan.residents.length} people, ` +
-      `${plan.placements.length} placements, ${seedable.length} staff personas`,
+      `${plan.placements.length} placements, ${seedable.length} staff personas, ${SIMULATED_COLLEAGUES.length} colleagues`,
   )
 
   const ctx: SimulationContext = {
@@ -62,8 +72,9 @@ async function seed(): Promise<void> {
       const placements = plan.placements.filter((row) => row.unitId === unit.id)
       return {
         id: unit.id,
+        key: unit.key,
         code: unit.code,
-        buildingCode: unit.buildingCode,
+        buildingKey: unit.buildingKey,
         residentIds: placements.map((row) => row.residentId),
         placementIds: placements.map((row) => row.id),
       }

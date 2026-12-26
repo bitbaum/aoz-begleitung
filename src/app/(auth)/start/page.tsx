@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { AnswerForm } from '@/components/ui/AnswerForm'
 import { startAsClient } from '@/lib/actions/newcomer'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { getOwnAccount } from '@/lib/auth/shared/session'
 import { getRequestTranslator } from '@/lib/i18n/request'
 
@@ -16,7 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 /** /start: signed in, with nothing to open yet. One name, one button, and the portal is theirs. */
 export default async function StartPage() {
   await connection()
-  if (!sharedAuthEnabled()) notFound()
   const own = await getOwnAccount()
   if (!own) redirect('/login?from=/start')
   if (own.identities.staff) redirect('/')

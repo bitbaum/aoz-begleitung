@@ -12,9 +12,8 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
-import { signInAsPersona } from '@/lib/auth/shared/bridge'
+import { signInAsPersona } from '@/lib/auth/shared/persona-session'
 import { getOwnSessionId } from '@/lib/auth/shared/session'
-import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
 import { personaByKey } from '@/lib/simulation/personas'
 import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
 import { mayOpenDemo, unlockCookie } from '@/lib/simulation/demo-access'
@@ -27,7 +26,7 @@ function to(path: string): NextResponse {
 }
 
 export async function POST(request: Request) {
-  if (!demoEnabled() || !sharedAuthEnabled()) return new NextResponse(null, { status: 404 })
+  if (!demoEnabled()) return new NextResponse(null, { status: 404 })
   const jar = await cookies()
   if (!(await mayOpenDemo())) return to('/demo')
   if (!allowDemoSignIn(request)) return to('/demo?error=rate')

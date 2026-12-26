@@ -18,6 +18,8 @@ export const so: Dictionary = {
   'nav.rules': 'Xeerarka guriga',
   'nav.decisions': 'Codbixin',
   'nav.report': 'Wax soo sheeg',
+  'nav.tabWork': 'Shaqo',
+  'nav.tabReport': 'Soo sheeg',
   'nav.reports': 'Warbixinnadayda',
   'nav.messages': 'Farriimaha',
   'nav.housing': 'Guryaha',

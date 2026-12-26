@@ -13,6 +13,8 @@ export const fa: Dictionary = {
   'nav.rules': 'قوانین خانه',
   'nav.decisions': 'رأی',
   'nav.report': 'گزارش یک مشکل',
+  'nav.tabWork': 'کار',
+  'nav.tabReport': 'گزارش',
   'nav.reports': 'گزارش‌های من',
   'nav.housing': 'مسکن',
   'nav.activities': 'فعالیت‌ها',

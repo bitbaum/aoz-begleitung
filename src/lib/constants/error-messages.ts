@@ -15,36 +15,7 @@ export const ERROR_MESSAGES = {
   AUTH_REQUIRED: 'Authentifizierung erforderlich',
   INSUFFICIENT_PERMISSIONS: 'Unzureichende Berechtigungen',
   INVALID_CREDENTIALS: 'Ungültige E-Mail oder Passwort',
-  ACCOUNT_NOT_SETUP: 'Konto nicht vollständig eingerichtet',
   SESSION_ERROR: 'Ein Fehler ist aufgetreten',
-
-  // ─── Account (register, email login, password reset) ───────────
-  AUTH_CODE_REQUIRED: 'Code erforderlich',
-  // S5 platform: login codes are retired as a way in (2026-12).
-  AUTH_CODES_RETIRED:
-    'Die Anmeldung mit Code gibt es nicht mehr. Melden Sie sich mit E-Mail an oder bitten Sie Ihre Ansprechperson um Ihren persönlichen Link.',
-  AUTH_HOUSEHOLD_NAME_REQUIRED: 'Bitte gib deiner Wohnung einen Namen',
-  AUTH_HOUSEHOLD_NAME_TOO_LONG: 'Der Name ist zu lang (max. 80 Zeichen)',
-  AUTH_EMAIL_INVALID: 'Gültige E-Mail-Adresse erforderlich',
-  AUTH_PASSWORD_REQUIRED: 'Bitte gib ein Passwort ein',
-  AUTH_PASSWORD_TOO_LONG: 'Passwort darf höchstens 128 Zeichen haben',
-  AUTH_CODE_UNKNOWN: 'Ungültiger Code. Verwenden Sie den Code, den Sie erhalten haben.',
-  AUTH_ALREADY_REGISTERED:
-    'Für diesen Code existiert bereits ein Konto. Verwenden Sie «Passwort vergessen», falls Sie das Passwort nicht mehr wissen.',
-  AUTH_EMAIL_TAKEN: 'Diese E-Mail-Adresse wird bereits verwendet',
-  AUTH_ROLE_ALREADY_LINKED:
-    'Mit dieser E-Mail-Adresse ist bereits ein Zugang dieser Art verknüpft.',
-  AUTH_LINK_PASSWORD_MISMATCH:
-    'Für diese E-Mail-Adresse existiert bereits ein Konto. Geben Sie das Passwort dieses Kontos ein, um den Code damit zu verknüpfen.',
-  AUTH_EMAIL_NOT_VERIFIED:
-    'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Wir können Ihnen den Link erneut senden.',
-  AUTH_EMAIL_NEEDS_RECOVERY:
-    'Zu dieser E-Mail-Adresse gibt es bereits ein Konto ohne Passwort. Setzen Sie zuerst über «Passwort vergessen?» ein Passwort und verknüpfen Sie dann diesen Code.',
-  AUTH_VERIFIED_EMAIL_MISMATCH:
-    'Dieses Konto hat bereits eine bestätigte E-Mail-Adresse. Verwenden Sie diese Adresse.',
-  AUTH_RESET_TOKEN_INVALID: 'Dieser Link ist ungültig oder abgelaufen. Fordern Sie einen neuen an.',
-  AUTH_EMAIL_NOT_CONFIGURED:
-    'E-Mail-Versand ist auf dieser Installation nicht eingerichtet. Bitte wenden Sie sich an die Verwaltung.',
 
   // ─── Generic validation ────────────────────────────────────────
   INVALID_INPUT: 'Ungültige Eingabe',

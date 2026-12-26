@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/lib/auth/shared/runtime', () => ({ sharedAuthEnabled: () => true }))
 vi.mock('@/lib/auth/methods', () => ({
   aozMethods: () => ({ password: true, magicLink: true, passwordReset: true, passkey: false }),
 }))
