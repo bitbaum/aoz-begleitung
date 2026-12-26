@@ -2036,7 +2036,7 @@ export const ru: Dictionary = {
   'messages.aboutVolunteering': 'Волонтёрство, тандем, мероприятия',
   'messages.aboutTandem': 'Договариваться о встречах, практиковать немецкий',
   'messages.reads': 'Это читают ваша команда сопровождения и социальная служба.',
-  'messages.readsOne': 'Это читает {name}. В отсутствие читает коллега.',
+  'messages.readsOne': 'Это читают {name} и замещающий сотрудник.',
   'notice.goal': 'Кто-то из вашей команды помогает вам с вашей целью.',
   'whoHelps.title': 'Кто помогает',
   'whoHelps.write': 'Написать',

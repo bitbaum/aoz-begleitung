@@ -2016,7 +2016,7 @@ export const en: Dictionary = {
   'messages.aboutVolunteering': 'Volunteering, tandem, events',
   'messages.aboutTandem': 'Arrange meetings, practise German',
   'messages.reads': 'Your care team and social workers read this.',
-  'messages.readsOne': '{name} reads this. When {name} is away, a colleague does.',
+  'messages.readsOne': '{name} and their deputy read this.',
   'notice.goal': 'Someone from your team is helping you with a goal.',
   'whoHelps.title': 'Who helps',
   'whoHelps.write': 'Write',

@@ -2018,7 +2018,7 @@ export const uk: Dictionary = {
   'messages.aboutVolunteering': 'Волонтерство, тандем, події',
   'messages.aboutTandem': 'Домовлятися про зустрічі, практикувати німецьку',
   'messages.reads': 'Це читають ваша команда супроводу та соціальна служба.',
-  'messages.readsOne': 'Це читає {name}. За відсутності читає колега.',
+  'messages.readsOne': 'Це читають {name} та особа, яка заміщає.',
   'notice.goal': 'Хтось із вашої команди допомагає вам із вашою ціллю.',
   'whoHelps.title': 'Хто допомагає',
   'whoHelps.write': 'Написати',

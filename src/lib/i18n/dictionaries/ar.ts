@@ -1965,7 +1965,7 @@ export const ar: Dictionary = {
   'messages.aboutVolunteering': 'التطوع والتاندم والفعاليات',
   'messages.aboutTandem': 'الاتفاق على اللقاءات والتدرّب على الألمانية',
   'messages.reads': 'يقرأ هذا فريق المرافقة والعمل الاجتماعي.',
-  'messages.readsOne': 'يقرأ هذا {name}، وعند الغياب يقرؤه من ينوب عنه.',
+  'messages.readsOne': 'يقرأ هذا {name} ومن ينوب عنه.',
   'notice.goal': 'أحد أعضاء فريقك يساعدك في تحقيق هدف.',
   'whoHelps.title': 'من يساعد',
   'whoHelps.write': 'اكتب',

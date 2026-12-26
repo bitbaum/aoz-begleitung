@@ -2059,7 +2059,7 @@ export const tr: Dictionary = {
   'messages.aboutVolunteering': 'Gönüllülük, tandem, etkinlikler',
   'messages.aboutTandem': 'Buluşma ayarlamak, Almanca pratiği yapmak',
   'messages.reads': 'Bunu bakım ekibiniz ve sosyal hizmet okur.',
-  'messages.readsOne': 'Bunu {name} okur. Yokluğunda bir meslektaşı okur.',
+  'messages.readsOne': 'Bunu {name} ve vekili okur.',
   'notice.goal': 'Ekibinizden biri bir hedefinizde size yardım ediyor.',
   'whoHelps.title': 'Kim yardım eder',
   'whoHelps.write': 'Yaz',

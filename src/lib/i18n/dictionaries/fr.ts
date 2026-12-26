@@ -2051,7 +2051,7 @@ export const fr: Dictionary = {
   'messages.aboutVolunteering': 'Bénévolat, tandem, événements',
   'messages.aboutTandem': 'Fixer des rencontres, pratiquer l’allemand',
   'messages.reads': 'Votre équipe d’accompagnement et le service social lisent ceci.',
-  'messages.readsOne': '{name} lit ceci. En son absence, un ou une collègue le lit.',
+  'messages.readsOne': '{name} et sa suppléance lisent ceci.',
   'notice.goal': 'Quelqu’un de votre équipe vous aide pour un objectif.',
   'whoHelps.title': 'Qui aide',
   'whoHelps.write': 'Écrire',

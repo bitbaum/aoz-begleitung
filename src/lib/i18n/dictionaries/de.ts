@@ -2085,7 +2085,7 @@ export const de = {
   'messages.aboutVolunteering': 'Freiwilligenarbeit, Tandem, Anlässe',
   'messages.aboutTandem': 'Treffen abmachen, Deutsch üben',
   'messages.reads': 'Das lesen Ihre Betreuung und die Sozialarbeit.',
-  'messages.readsOne': 'Das liest {name}. Ist {name} nicht da, liest es die Vertretung.',
+  'messages.readsOne': 'Das lesen {name} und die Stellvertretung.',
   'notice.goal': 'Jemand aus Ihrem Team hilft Ihnen bei einem Ziel.',
   'whoHelps.title': 'Wer hilft',
   'whoHelps.write': 'Schreiben',
