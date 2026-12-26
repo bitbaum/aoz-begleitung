@@ -211,7 +211,9 @@ export default async function ResidentPortal() {
         </h1>
       </header>
 
-      <PortalGoals goals={goals} residentId={resident.id} now={now} t={t} />
+      <div data-guide="home">
+        <PortalGoals goals={goals} residentId={resident.id} now={now} t={t} />
+      </div>
 
       <PortalSurveyCard
         t={t}

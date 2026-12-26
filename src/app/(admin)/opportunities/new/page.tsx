@@ -14,7 +14,7 @@ export default async function NewOpportunityPage() {
   const directoryEntries = await directoryEntryOptions()
 
   return (
-    <div className="max-w-3xl">
+    <div data-guide="listing" className="max-w-3xl">
       <div className="mb-6">
         <PageHeader
           title={L.createTitle}

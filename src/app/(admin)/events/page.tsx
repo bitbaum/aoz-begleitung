@@ -252,7 +252,7 @@ export default async function EventsAdminPage({
       ) : (
         <>
           {upcoming.length > 0 ? (
-            rows(upcoming)
+            <div data-guide="events">{rows(upcoming)}</div>
           ) : (
             <EmptyState title={EVENTS_ADMIN_LABELS.noneUpcoming} />
           )}

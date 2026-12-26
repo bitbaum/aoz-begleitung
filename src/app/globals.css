@@ -632,6 +632,25 @@
     top: var(--shell-top);
   }
 
+  /* The demo's walkthrough: beside the page, never over the part it explains. */
+  .guide-card {
+    @apply fixed inset-x-3 z-[46] rounded-lg bg-ui-elevated p-4 pt-2 text-ui-text shadow-overlay
+         lg:inset-x-auto lg:bottom-6 lg:end-6 lg:w-96;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    animation: slide-up var(--speed-calm) var(--ease-calm);
+  }
+  .guide-icon {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ui-muted hover:bg-ui-subtle;
+  }
+  [data-guide] {
+    scroll-margin-top: calc(var(--shell-top) + 5rem);
+  }
+  [data-guide-on] {
+    border-radius: var(--radius-md, 0.75rem);
+    outline: 3px solid rgb(var(--color-action));
+    outline-offset: 6px;
+  }
+
   /* The sheet that slides up from the bottom on a phone. */
   .bottom-sheet {
     @apply fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto overscroll-contain

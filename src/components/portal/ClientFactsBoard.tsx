@@ -550,7 +550,7 @@ export function ClientFactsBoard({
       <LegalContactsSection rows={legalContacts} options={legalOptions} labels={labels} />
 
       {/* Aufenthaltsstatus */}
-      <section className="card">
+      <section data-guide="permit" className="card">
         <h2 className="font-semibold text-ui-text">{labels.permit}</h2>
         <p className="mt-1 text-xs text-ui-muted">{labels.permitHint}</p>
 

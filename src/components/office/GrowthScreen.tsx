@@ -7,8 +7,10 @@ import { SectionHeader } from '@/components/ui/Page'
 import { markProspect } from '@/lib/actions/growth'
 import { createPresentationLink } from '@/lib/actions/office'
 import type { AuthUser } from '@/lib/auth'
-import { demoDoor, loadGrowth } from '@/lib/office/growth'
+import { demoAnswers, demoDoor, loadGrowth } from '@/lib/office/growth'
 import { isSeller } from '@/lib/office/seller'
+import { DEMO_ANSWER_LABELS } from '@/lib/simulation/demo-answers'
+import { personaByKey } from '@/lib/simulation/personas'
 import { formatDate } from '@/lib/utils'
 import { LetterForm } from './LetterForm'
 import { ProspectForm } from './ProspectForm'
@@ -156,7 +158,7 @@ export async function GrowthScreen({
   notice?: string | string[]
 }) {
   if (!(await isSeller(viewer))) notFound()
-  const { views, due } = await loadGrowth(viewer)
+  const [{ views, due }, answers] = await Promise.all([loadGrowth(viewer), demoAnswers()])
   const door = demoDoor()
   const invitation = `${door.site}\nPasswort: ${door.password ?? ''}`
   const rest = views.filter((view) => !due.includes(view))
@@ -185,6 +187,30 @@ export async function GrowthScreen({
           </p>
           <p className="whitespace-pre-line text-ui-text">{invitation}</p>
           <CopyLink url={invitation} label="Adresse und Passwort kopieren" text="Kopieren" />
+        </section>
+      ) : null}
+
+      {answers.length > 0 ? (
+        <section className="space-y-3">
+          <SectionHeader
+            title="Antworten aus der Demo"
+            description="Am Ende des Rundgangs: Würde Ihnen das im Alltag helfen? Ohne Namen."
+          />
+          <ul className="sheet">
+            {answers.map((row) => (
+              <li key={row.id} className="sheet-row">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-ui-text">
+                    {DEMO_ANSWER_LABELS[row.answer] ?? row.answer}
+                  </span>
+                  {row.text ? <span className="block text-ui-text">{row.text}</span> : null}
+                  <span className="block text-sm text-ui-muted">
+                    {personaByKey(row.role)?.label ?? row.role} · {formatDate(row.at)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

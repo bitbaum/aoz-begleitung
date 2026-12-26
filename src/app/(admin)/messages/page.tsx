@@ -45,7 +45,7 @@ export default async function StaffMessagesPage() {
         <EmptyState title={MESSAGES_LABELS.empty} />
       ) : (
         <ListShell>
-          <div className="divide-y divide-ui-border">
+          <div data-guide="messages" className="divide-y divide-ui-border">
             {threads.map((thread) => (
               <Link
                 key={thread.id}

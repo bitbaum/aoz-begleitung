@@ -150,7 +150,7 @@ function ReviewSection({
   }
 
   return (
-    <section className="card" aria-label={group.label}>
+    <section data-guide="applications" className="card" aria-label={group.label}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ui-text">{group.label}</h2>
         <span className={`numeric ${awaiting ? 'chip chip-warning' : 'text-sm text-ui-muted'}`}>

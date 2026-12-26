@@ -45,7 +45,9 @@ export function PortalNav({
     <div className={`flex items-center gap-1 ${placement === 'rail' ? 'justify-between' : ''}`}>
       <AccountMenu viewAccess={viewAccess} label={t('nav.accountMenu')} placement={placement} />
       <div className="flex items-center">
-        <LanguageSwitcher variant="compact" />
+        <span data-guide="language">
+          <LanguageSwitcher variant="compact" />
+        </span>
         <ThemeToggle />
       </div>
     </div>

@@ -65,7 +65,7 @@ export default async function InspectionsPage() {
     <div className="space-y-8">
       <PageHeader title={L.pageTitle} description={L.pageDesc} />
 
-      <section aria-labelledby="to-schedule" className="space-y-3">
+      <section data-guide="inspections" aria-labelledby="to-schedule" className="space-y-3">
         <h2 id="to-schedule" className="text-lg font-semibold text-ui-text">
           {L.queueToSchedule} <span className="numeric text-ui-muted">{toSchedule.length}</span>
         </h2>

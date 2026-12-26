@@ -26,7 +26,7 @@ export default async function MyInspectionsPage() {
         <p className="alert-info">{L.mineEmpty}</p>
       ) : (
         <>
-          <section aria-labelledby="mine-open" className="space-y-3">
+          <section data-guide="visits" aria-labelledby="mine-open" className="space-y-3">
             <h2 id="mine-open" className="text-lg font-semibold text-ui-text">
               {L.queueScheduled}
             </h2>

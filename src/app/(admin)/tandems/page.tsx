@@ -279,7 +279,7 @@ export default async function TandemsPage({
         </section>
       ) : null}
 
-      <section className="space-y-3">
+      <section data-guide="tandems" className="space-y-3">
         <h2 className="text-lg font-semibold text-ui-text">
           Anfragen von {BRAND.clientTermPlural}
         </h2>

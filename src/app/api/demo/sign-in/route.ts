@@ -6,7 +6,7 @@
  * NORMAL shared session (cookies, idle limit, sign-out) — scoped to the
  * persona's side, holding exactly its role's permissions. The presenter bar
  * posts `side` (the other half of the story) and `from` (the page it was on),
- * and lands on the counterpart page. Only simulated rows
+ * and lands on the counterpart page; a walkthrough posts `to`, one of its own pages. Only simulated rows
  * can be reached this way (`lib/simulation/demo-credential.ts`).
  */
 import { cookies } from 'next/headers'
@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server'
 import { getAppUrl } from '@/lib/config/app-url'
 import { signInAsPersona } from '@/lib/auth/shared/persona-session'
 import { getOwnSessionId } from '@/lib/auth/shared/session'
+import { guidePath } from '@/lib/simulation/guides'
 import { personaByKey } from '@/lib/simulation/personas'
 import { PRESENTER_COOKIE, personaForSide, presenterLanding } from '@/lib/simulation/presenter'
 import { mayOpenDemo, unlockCookie } from '@/lib/simulation/demo-access'
@@ -42,7 +43,10 @@ export async function POST(request: Request) {
   const answer = await signInAsPersona(request, persona.key, await getOwnSessionId())
   if (answer.status !== 200) return to('/demo?error=persona')
 
-  const response = to(presenterLanding(persona, String(form?.get('from') ?? '')))
+  const response = to(
+    guidePath(persona.key, form?.get('to')) ??
+      presenterLanding(persona, String(form?.get('from') ?? '')),
+  )
   // The persona takes the place of the person's own session, which it remembers
   // (sign-out returns to it); the demo stays open.
   response.cookies.set(unlockCookie())

@@ -4,6 +4,7 @@ import type { AuthUser } from '@/lib/auth'
 import { publicSiteUrl } from '@/lib/config/app-url'
 import { FIRST_PROSPECT, letter } from '@/lib/config/growth'
 import { db, growthEvent, growthProspect, presentationLink } from '@/lib/db'
+import { DEMO_SUBJECT } from '@/lib/simulation/demo-answers'
 
 /** What the reader needs to get in: the address and the password, or null while there is none. */
 export function demoDoor() {
@@ -76,4 +77,20 @@ export async function loadGrowth(viewer: AuthUser) {
       })
     },
   })
+}
+
+/** What visitors of the demo answered at the end of a walkthrough, newest first. */
+export async function demoAnswers() {
+  const rows = await db.query.growthEvent.findMany({
+    where: eq(growthEvent.prospectId, DEMO_SUBJECT),
+    orderBy: [desc(growthEvent.at)],
+    limit: 50,
+  })
+  return rows.map((row) => ({
+    id: row.id,
+    at: row.at,
+    role: String(row.data?.role ?? ''),
+    answer: String(row.data?.answer ?? ''),
+    text: String(row.data?.text ?? ''),
+  }))
 }

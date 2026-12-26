@@ -311,33 +311,35 @@ export default async function AnalyticsPage({ searchParams }: Props) {
       />
 
       {canReadHousing ? (
-        <StatStrip>
-          <StatCard
-            label={DASHBOARD_LABELS.analyticsOccupancyRate}
-            value={`${occupancyRate}%`}
-            subtitle={DASHBOARD_LABELS.analyticsBedSubtitle(occupiedBeds, totalBeds)}
-          />
-          <StatCard
-            label={DASHBOARD_LABELS.analyticsOverdueCheckIns}
-            value={overdueCheckIns.length}
-            subtitle={DASHBOARD_LABELS.analyticsActiveSuffix(placements.length)}
-            href="/placements?status=active&overdue=1"
-          />
-          <StatCard
-            label={DASHBOARD_LABELS.analyticsConflictsTitle(days)}
-            value={recentIncidents.length}
-            subtitle={DASHBOARD_LABELS.analyticsUnresolved(unresolvedIncidents.length)}
-            href="/incidents?category=INTERPERSONAL"
-          />
-          <StatCard
-            label={DASHBOARD_LABELS.analyticsConflictEnded}
-            value={`${conflictRate}%`}
-            subtitle={DASHBOARD_LABELS.analyticsEndingSubtitle(
-              conflictEnds,
-              endedPlacements.length,
-            )}
-          />
-        </StatStrip>
+        <div data-guide="figures">
+          <StatStrip>
+            <StatCard
+              label={DASHBOARD_LABELS.analyticsOccupancyRate}
+              value={`${occupancyRate}%`}
+              subtitle={DASHBOARD_LABELS.analyticsBedSubtitle(occupiedBeds, totalBeds)}
+            />
+            <StatCard
+              label={DASHBOARD_LABELS.analyticsOverdueCheckIns}
+              value={overdueCheckIns.length}
+              subtitle={DASHBOARD_LABELS.analyticsActiveSuffix(placements.length)}
+              href="/placements?status=active&overdue=1"
+            />
+            <StatCard
+              label={DASHBOARD_LABELS.analyticsConflictsTitle(days)}
+              value={recentIncidents.length}
+              subtitle={DASHBOARD_LABELS.analyticsUnresolved(unresolvedIncidents.length)}
+              href="/incidents?category=INTERPERSONAL"
+            />
+            <StatCard
+              label={DASHBOARD_LABELS.analyticsConflictEnded}
+              value={`${conflictRate}%`}
+              subtitle={DASHBOARD_LABELS.analyticsEndingSubtitle(
+                conflictEnds,
+                endedPlacements.length,
+              )}
+            />
+          </StatStrip>
+        </div>
       ) : null}
 
       {/* Mission KPIs — pilot brands only (@see BrandFeatures.pilotMeasurement),

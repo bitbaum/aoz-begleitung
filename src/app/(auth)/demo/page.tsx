@@ -5,13 +5,18 @@ import { connection } from 'next/server'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { and, eq, inArray } from 'drizzle-orm'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Play } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/Button'
 import { getOwnSessionId } from '@/lib/auth/shared/session'
 import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
-import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
+import {
+  DEMO_PERSONAS,
+  personaByKey,
+  personaCode,
+  type DemoPersona,
+} from '@/lib/simulation/personas'
 import { mayOpenDemo } from '@/lib/simulation/demo-access'
 import { demoEnabled, siteIsPrivate } from '@/lib/simulation/demo-ticket'
 
@@ -20,7 +25,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-type Props = { searchParams: Promise<{ error?: string; next?: string }> }
+type Props = { searchParams: Promise<{ error?: string; next?: string; rolle?: string }> }
 
 /** The personas whose simulated row exists — the seed decides, not this list. */
 async function seededPersonas(): Promise<DemoPersona[]> {
@@ -54,7 +59,9 @@ export default async function DemoPage({ searchParams }: Props) {
   await connection()
   if (!demoEnabled()) notFound()
   const t = createTranslator('de')
-  const { error, next: asked } = await searchParams
+  const { error, next: asked, rolle } = await searchParams
+  // A link to one role (`/demo?rolle=jobcoach`): that role comes first.
+  const wanted = rolle ? personaByKey(rolle)?.key : undefined
   const next = joinRoute(asked)
   const unlocked = await mayOpenDemo()
   const errorText =
@@ -81,6 +88,7 @@ export default async function DemoPage({ searchParams }: Props) {
         )}
         <form action="/api/demo/unlock" method="POST" className="flex flex-col gap-4">
           {next && <input type="hidden" name="next" value={next} />}
+          {wanted && <input type="hidden" name="rolle" value={wanted} />}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="demo-code" className="label">
               {t('demo.accessCode')}
@@ -108,8 +116,10 @@ export default async function DemoPage({ searchParams }: Props) {
 
   const [personas, ownSession] = await Promise.all([seededPersonas(), getOwnSessionId()])
   const hasOwnAccount = ownSession !== null
-  const client = personas.find((persona) => persona.side === 'resident')
-  const team = personas.filter((persona) => persona.side === 'staff')
+  const first = personas.find((persona) => persona.key === wanted)
+  const rest = personas.filter((persona) => persona !== first)
+  const client = rest.find((persona) => persona.side === 'resident')
+  const team = rest.filter((persona) => persona.side === 'staff')
   return (
     <AuthShell
       title={t('demo.title')}
@@ -124,12 +134,19 @@ export default async function DemoPage({ searchParams }: Props) {
           </div>
         )}
         {personas.length === 0 && <p className="alert-info">{t('demo.noPersonas')}</p>}
+        {personas.length > 0 && (
+          <p className="flex items-center gap-2 text-sm text-ui-text">
+            <Play className="h-4 w-4 shrink-0 text-action" aria-hidden="true" />
+            Zu jeder Rolle gibt es einen kurzen Rundgang, auf Wunsch mit Ton.
+          </p>
+        )}
+        {first && <PersonaDoor persona={first} t={t} primary />}
         {client && (
           <section aria-labelledby="demo-client">
             <h2 id="demo-client" className="mb-2 text-sm font-medium text-ui-muted">
               {BRAND.clientTerm}
             </h2>
-            <PersonaDoor persona={client} t={t} primary />
+            <PersonaDoor persona={client} t={t} primary={!first} />
           </section>
         )}
         {team.length > 0 && (
@@ -187,7 +204,9 @@ function PersonaDoor({
         aria-label={t('demo.signInAs').replace('«0»', persona.label)}
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{primary ? persona.name : persona.label}</span>
+          <span className="block font-medium">
+            {persona.side === 'resident' ? persona.name : persona.label}
+          </span>
           <span className={`block text-sm ${primary ? 'opacity-80' : 'text-ui-muted'}`}>
             {persona.description}
           </span>

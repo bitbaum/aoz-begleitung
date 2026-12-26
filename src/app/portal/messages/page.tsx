@@ -22,7 +22,7 @@ export default async function PortalMessagesPage() {
   return (
     <PageShell>
       <PageHeader title={t('messages.title')} description={t('messages.who')} />
-      <div className="sheet">
+      <div data-guide="messages" className="sheet">
         {rows.map((row) => {
           const title = row.name ?? t(row.titleKey)
           return (

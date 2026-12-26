@@ -133,7 +133,7 @@ export function PairPanel({
   )
 
   return (
-    <section className="card space-y-5">
+    <section data-guide="pair" className="card space-y-5">
       <div>
         <h2 className="text-lg font-semibold text-ui-text">
           {t('tandem.activeWith')} {partnerName}

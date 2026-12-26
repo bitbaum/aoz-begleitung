@@ -68,7 +68,7 @@ const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<Reac
       />
     )
   },
-  people: async (viewer) => <TeamScreen viewer={viewer} />,
+  people: async (viewer) => (<div data-guide="team"><TeamScreen viewer={viewer} /></div>),
   numbers: async (viewer) => (
     <Numbers {...KIT} report={await loadUsage(viewer)} words={NUMBERS_WORDS} who={false}>
       <p className="mt-6 text-sm text-ui-muted">
