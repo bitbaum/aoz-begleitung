@@ -43,6 +43,8 @@ export interface SiteCapabilities {
   siteAccess: SiteAccess
   /** Unit ids joined through StaffUnit. Empty unless ASSIGNED_UNITS. */
   assignedUnitIds: readonly string[]
+  /** A demo persona: the invented world is its site. */
+  isSimulated?: boolean
 }
 
 /**
@@ -106,8 +108,12 @@ export function housingUnitScopeFilter(
  * site answer for them — placing them is `placements:write` work, which a
  * site-restricted specialist does not do. This is the one case worth
  * re-examining if AOZ ever restricts a Betreuer who also does intake.
+ *
+ * A demo persona's site is the whole invented world, unplaced people included:
+ * otherwise its list says nobody waits for a flat while its Eingang names them.
  */
 export function residentScopeFilter(viewer: SiteCapabilities): SQL | null {
+  if (viewer.isSimulated) return eq(resident.isSimulated, true)
   if (viewer.siteAccess === 'ALL_UNITS') return null
   return inArray(
     resident.id,

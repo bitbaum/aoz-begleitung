@@ -5,6 +5,7 @@
 import { and, eq, inArray, ne, notInArray, notLike } from 'drizzle-orm'
 import {
   careAssignment,
+  careerProfile,
   clientFoundListing,
   externalApplication,
   listingCorrection,
@@ -44,9 +45,14 @@ async function writeCaseload(
   staffId: string,
 ): Promise<number> {
   const caseload = await db
-    .select({ id: resident.id, createdAt: resident.createdAt })
+    .select({
+      id: resident.id,
+      createdAt: resident.createdAt,
+      goalTasks: careerProfile.goalTasks,
+    })
     .from(careAssignment)
     .innerJoin(resident, eq(careAssignment.residentId, resident.id))
+    .leftJoin(careerProfile, eq(careerProfile.residentId, resident.id))
     .where(and(eq(careAssignment.staffId, staffId), eq(resident.isSimulated, true)))
     .orderBy(resident.id)
   // Whoever the board itself already gave a request keeps just that one.

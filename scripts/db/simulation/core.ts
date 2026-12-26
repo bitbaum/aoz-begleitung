@@ -147,12 +147,7 @@ function personaKeyOf(code: string, personas: readonly DemoPersona[]): string {
 
 /** Some households have named their home, most have not — as in real life. */
 const HOME_NAMES = ['Sonnenblick', 'Zum Kirschbaum', 'Casa Harmonie', 'Morgenrot', 'Die Bunte']
-function homeName(unitKey: string): string | null {
-  const index = Number(unitKey.slice(-2)) - 1
-  return index % 3 === 0
-    ? (HOME_NAMES[(unitKey.charCodeAt(unitKey.length - 3) + index) % 5] ?? null)
-    : null
-}
+const homeName = (index: number) => (index % 6 === 0 ? (HOME_NAMES[index / 6] ?? null) : null)
 
 /**
  * The rest of the invented team. Nobody signs in as them: they hold the cases
@@ -193,13 +188,13 @@ export async function writeFoundation(
   personas: readonly DemoPersona[],
   now: Date,
 ): Promise<Foundation> {
-  for (const unit of plan.units) {
+  for (const [index, unit] of plan.units.entries()) {
     const values = {
       id: unit.id,
       code: unit.code,
       address: unit.address,
       buildingCode: unit.buildingCode,
-      nickname: homeName(unit.key),
+      nickname: homeName(index),
       totalBeds: unit.beds,
       totalRooms: unit.rooms,
       sharedRooms: unit.spots.filter((spot) => spot.type === 'BED').length / 2,
@@ -596,7 +591,7 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
         .values({ id: eventId, ...event })
         .onConflictDoUpdate({ target: houseEvent.id, set: event })
       for (const [n, residentId] of neighbours.entries()) {
-        if (n % 5 > 2) continue
+        if (n % 3 !== 0) continue
         await db
           .insert(eventRsvp)
           .values({ id: simId('rsvp', buildingKey, index + 1, residentId), eventId, residentId })

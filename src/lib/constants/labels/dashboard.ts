@@ -241,7 +241,7 @@ export const DASHBOARD_LABELS = {
   // Analytics page
   analyticsPageSubtitle: 'Übersicht über Belegung, Check-ins und Konflikte',
   analyticsConflictsTitle: (days: number) => `Konflikte (${days} Tage)`,
-  analyticsUnresolved: (count: number) => `${count} ungelöst`,
+  analyticsUnresolved: (count: number) => `davon ${count} ungelöst`,
   analyticsEndReasonsTitle: 'Beendigungsgründe (gesamt)',
   analyticsNoEndedPlacements: 'Keine beendeten Platzierungen',
   // Analytics metric card subtitles

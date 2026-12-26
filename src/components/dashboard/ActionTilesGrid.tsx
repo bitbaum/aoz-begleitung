@@ -81,7 +81,10 @@ export function ActionTile({
         <div className="min-w-0">
           {/* A real heading: screen-reader users move through this page by them. */}
           <h3 id={headingId} className="font-semibold text-ui-text">
-            <Link href={href} className="tap-target transition-colors hover:text-action">
+            <Link
+              href={href}
+              className="tap-target py-1.5 leading-snug transition-colors hover:text-action"
+            >
               {title}
             </Link>
           </h3>

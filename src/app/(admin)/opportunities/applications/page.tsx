@@ -133,8 +133,9 @@ function ReviewSection({
     </ul>
   )
 
-  // Finished threads stay reachable but closed: nothing on them is work.
-  if (group.closed) {
+  // Finished threads and people who have started stay reachable but folded:
+  // nobody on them waits for the next step.
+  if (group.closed || group.id === 'STARTED') {
     return (
       <section className="card" aria-label={group.label}>
         <details>

@@ -47,18 +47,19 @@ export function personaUsers(ctx: Pick<SimulationContext, 'staffByPersona'>) {
 export const SIMULATION_MODULES: SimulationModule[] = [
   { name: 'core', run: simulateCore },
   {
-    // Explicitly simulated offers never enter the real board.
-    name: 'board',
-    run: async (ctx) => {
-      const result = await simulateBoard(ctx)
-      ctx.log(`board: ${result.written} rows — ${result.reason}`)
-    },
-  },
-  {
     name: 'career',
     run: async (ctx) => {
       const { inserted } = await simulateCareerInWorld(ctx)
       ctx.log(`career: ${inserted} new career profiles`)
+    },
+  },
+  {
+    // After the profiles: people are placed where they want to work. Explicitly
+    // simulated offers never enter the real board.
+    name: 'board',
+    run: async (ctx) => {
+      const result = await simulateBoard(ctx)
+      ctx.log(`board: ${result.written} rows — ${result.reason}`)
     },
   },
   {
