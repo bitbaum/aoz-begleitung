@@ -8,7 +8,12 @@ import { eq } from 'drizzle-orm'
 import { db, user } from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { cookieFor, deleteSharedSession, type SessionCookie } from './borrowed'
-import { identitiesForSession, readSessionScope, type SessionIdentities } from './identity'
+import {
+  identitiesForSession,
+  readSessionScope,
+  type SessionIdentities,
+  type SessionScope,
+} from './identity'
 import { sharedAuth } from './runtime'
 
 const SIGNED_OUT: SessionIdentities = { staff: null, resident: null }
@@ -47,17 +52,34 @@ export async function recordSignIn(staffId: string, sessionId: string): Promise<
 export async function sharedRequestFor(requestHeaders: Headers): Promise<{
   identities: SessionIdentities
   borrowed: boolean
+  /** Signed in as themselves, with nothing to open yet: they just registered. */
+  isNewcomer: boolean
 }> {
   const session = await sharedAuth.sessionFor(requestHeaders).catch(() => null)
-  if (!session) return { identities: SIGNED_OUT, borrowed: false }
+  if (!session) return { identities: SIGNED_OUT, borrowed: false, isNewcomer: false }
   const scope = await readSessionScope(session.session.id)
   const identities = await identitiesForSession(session.user.id, scope)
   const borrowed = scope.impersonatorStaffId !== null
   if (identities.staff && !borrowed) {
     await recordSignIn(identities.staff.id, session.session.id)
   }
-  return { identities, borrowed }
+  const isNewcomer = isOwnSignIn(scope) && !identities.staff && !identities.resident
+  return { identities, borrowed, isNewcomer }
 }
+
+/** A full sign-in by the person: not a borrowed view, and not a demo persona's one side. */
+function isOwnSignIn(scope: SessionScope): boolean {
+  return scope.side === null && scope.impersonatorStaffId === null
+}
+
+/** The account that is signed in as itself, whatever it may open; null for anybody else. */
+export const getOwnAccount = cache(
+  async (): Promise<{ sharedUserId: string; identities: SessionIdentities } | null> => {
+    const session = await sharedAuth.getSession()
+    if (!session || !isOwnSignIn(await readSessionScope(session.session.id))) return null
+    return { sharedUserId: session.user.id, identities: await getSharedIdentities() }
+  },
+)
 
 /** The raw shared session of this request (id and token), for the routes that end or swap it. */
 export const getSharedSession = cache(async () => sharedAuth.getSession())

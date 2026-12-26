@@ -11,6 +11,16 @@ created_date: 2026-01-15
 last_modified_date: 2026-12-26
 last_modified_summary: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
 
+## 2026-12-26 — Register yourself
+
+- «Konto erstellen» on the sign-in page and in the demo: e-mail and password, or
+  Google, then your name, and your own area as a client is open.
+- Whoever signs in for the first time with Google or a mail link lands there
+  too, instead of on the demo password page.
+- A personal link works with an account you already have: sign in, press
+  «Zugang übernehmen». It used to refuse an address that was already known.
+- Registering with a known address now really sends a link to sign in.
+
 ## 2026-12-26 — Everyone reaches their goals in fewer steps
 
 - Clients choose what they want to achieve: German, work, training, a home of

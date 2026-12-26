@@ -164,6 +164,23 @@ export const de = {
   'demo.title': 'Demo',
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
+  'demo.ownAccount': 'Eigenes Konto erstellen',
+  'register.title': 'Konto erstellen',
+  'register.intro': 'Kostenlos und in einer Minute. Danach haben Sie Ihren eigenen Bereich.',
+  'start.title': 'Willkommen',
+  'start.intro': 'Wie heissen Sie? Danach öffnen wir Ihren eigenen Bereich.',
+  'start.name': 'Ihr Name',
+  'start.nameMissing': 'Bitte schreiben Sie Ihren Namen.',
+  'start.open': 'Meinen Bereich öffnen',
+  'start.team':
+    'Sie arbeiten hier im Team? Öffnen Sie Ihren persönlichen Link. Er gilt dann für dieses Konto.',
+  'start.failed': 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.',
+  'start.link.invalid':
+    'Dieser Link ist abgelaufen oder wurde schon benutzt. Bitten Sie um einen neuen.',
+  'start.link.taken':
+    'Dieses Konto hat schon einen solchen Zugang. Melden Sie sich ab und nehmen Sie eine andere E-Mail-Adresse.',
+  'start.link.failed':
+    'Das hat nicht geklappt. Der Link gilt weiter, bitte versuchen Sie es noch einmal.',
   'demo.withAccount': 'Ich habe schon ein Konto',
   'demo.intro':
     'Hier sehen Sie alles mit erfundenen Personen. Das Passwort steht in Ihrer Einladung.',

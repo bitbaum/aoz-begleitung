@@ -43,7 +43,13 @@ export function prefillInput(id: string, value: string): boolean {
  * /claim?token=… — a colleague takes over the account provisioned for them.
  * The link is personal and single-use; see lib/auth/claim-invites.ts.
  */
-function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
+function ClaimFormLegacy({
+  accountkit,
+  subtitle = CLAIM_LABELS.subtitle,
+}: {
+  accountkit?: ReactNode
+  subtitle?: string
+}) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get('token') || ''
@@ -124,7 +130,7 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
   }
 
   return (
-    <AuthShell title={CLAIM_LABELS.title} subtitle={CLAIM_LABELS.subtitle} showAudienceHint={false}>
+    <AuthShell title={CLAIM_LABELS.title} subtitle={subtitle} showAudienceHint={false}>
       {state.status === 'checking' ? (
         <p className="text-center text-sm text-ui-muted" role="status">
           {CLAIM_LABELS.checking}
@@ -215,10 +221,10 @@ function ClaimFormLegacy({ accountkit }: { accountkit?: ReactNode }) {
  * With the shared runtime, `accountkit` is AccountKit's ClaimForm for this
  * link and takes the place of the legacy form below.
  */
-export function ClaimScreen({ accountkit }: { accountkit?: ReactNode }) {
+export function ClaimScreen(props: { accountkit?: ReactNode; subtitle?: string }) {
   return (
     <Suspense>
-      <ClaimFormLegacy accountkit={accountkit} />
+      <ClaimFormLegacy {...props} />
     </Suspense>
   )
 }

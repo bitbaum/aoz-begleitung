@@ -83,7 +83,7 @@ describe('a code is not a credential', () => {
   it('the login screen has no code door and the brand flag is gone', () => {
     const screen = readFileSync('src/app/(auth)/login/LoginScreen.tsx', 'utf8')
     expect(screen).not.toMatch(/codeDoor/)
-    expect(screen).not.toMatch(/href="\/register"/)
+    // Registering makes a NEW account; it never opens a profile that exists.
     expect(readFileSync('src/lib/config/brand.ts', 'utf8')).not.toMatch(/codeFirstLogin/)
   })
 })

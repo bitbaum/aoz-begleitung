@@ -5,6 +5,7 @@ import {
   destinationForRoot,
   isPublicRoute,
   isShowcaseRoute,
+  joinRoute,
   requiresResidentAuth,
   requiresStaffAuth,
 } from '@/lib/auth/route-boundaries'
@@ -206,7 +207,7 @@ export async function proxy(request: NextRequest) {
  */
 async function sharedProxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const { identities, borrowed } = await sharedRequestFor(request.headers)
+  const { identities, borrowed, isNewcomer } = await sharedRequestFor(request.headers)
 
   if (borrowed && !isReadOnlyMethod(request.method) && !isImpersonationExempt(pathname)) {
     return NextResponse.json(
@@ -218,14 +219,23 @@ async function sharedProxy(request: NextRequest) {
   // A client's site stays private until they agree to be shown. Only here: the
   // demo and its password need the shared accounts.
   const isPrivate = siteIsPrivate()
-  if (
+  const isShut =
     isPrivate &&
-    isShowcaseRoute(pathname) &&
     !identities.staff &&
     !identities.resident &&
     !isUnlocked(request.cookies.get(DEMO_UNLOCK_COOKIE)?.value)
-  ) {
+  if (isShut && isShowcaseRoute(pathname)) {
     return NextResponse.redirect(new URL('/', publicOrigin(request)))
+  }
+  const joining = joinRoute(pathname)
+  if (isShut && joining) {
+    return NextResponse.redirect(new URL(`/demo?next=${joining}`, publicOrigin(request)))
+  }
+
+  // Registered, or signed in for the first time with Google or a mail link:
+  // there is nothing to open yet, and the front page would look like a failure.
+  if (isNewcomer && (pathname === '/' || pathname === '/portal')) {
+    return NextResponse.redirect(new URL('/start', publicOrigin(request)))
   }
 
   if (isPublicRoute(pathname)) return NextResponse.next()
