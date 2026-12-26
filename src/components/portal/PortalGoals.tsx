@@ -3,7 +3,7 @@ import { SheetLink } from '@/components/ui/Sheet'
 import { saveMyGoals } from '@/lib/actions/goals'
 import { GOALS, GOAL_IDS, type GoalId } from '@/lib/config/goals'
 import { nextStep } from '@/lib/goals/next-step'
-import { goalFacts, goalsOfClient } from '@/lib/goals/queries'
+import { goalFacts, type ClientGoalRow } from '@/lib/goals/queries'
 import type { Translator } from '@/lib/i18n'
 
 /**
@@ -11,15 +11,16 @@ import type { Translator } from '@/lib/i18n'
  * that is possible now and, once somebody took it on, who helps.
  */
 export async function PortalGoals({
+  goals,
   residentId,
   now,
   t,
 }: {
+  goals: readonly ClientGoalRow[]
   residentId: string
   now: Date
   t: Translator
 }) {
-  const goals = await goalsOfClient(residentId)
   if (goals.length === 0) {
     return (
       <section id="goals" className="card scroll-mt-24" aria-labelledby="goals-title">

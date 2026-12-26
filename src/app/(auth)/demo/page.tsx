@@ -9,6 +9,7 @@ import { ChevronRight } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/Button'
 import { sharedAuthEnabled } from '@/lib/auth/shared/runtime'
+import { getOwnSessionId } from '@/lib/auth/shared/session'
 import { db, resident, user } from '@/lib/db'
 import { createTranslator } from '@/lib/i18n'
 import { DEMO_PERSONAS, personaCode, type DemoPersona } from '@/lib/simulation/personas'
@@ -106,7 +107,8 @@ export default async function DemoPage({ searchParams }: Props) {
     )
   }
 
-  const personas = await seededPersonas()
+  const [personas, ownSession] = await Promise.all([seededPersonas(), getOwnSessionId()])
+  const hasOwnAccount = ownSession !== null
   const client = personas.find((persona) => persona.side === 'resident')
   const team = personas.filter((persona) => persona.side === 'staff')
   return (
@@ -141,9 +143,17 @@ export default async function DemoPage({ searchParams }: Props) {
           </section>
         )}
         <p className="text-sm text-ui-muted">{t('demo.simulatedNote')}</p>
-        <Link href="/register" className="btn-outline w-full">
-          {t('demo.ownAccount')}
-        </Link>
+        {hasOwnAccount ? (
+          <form action="/api/demo/sign-out" method="POST">
+            <Button type="submit" variant="outline" className="w-full">
+              {t('demo.backToAccount')}
+            </Button>
+          </form>
+        ) : (
+          <Link href="/register" className="btn-outline w-full">
+            {t('demo.ownAccount')}
+          </Link>
+        )}
         <Link href={LANDING_ROUTE} className="btn-ghost self-start">
           {t('demo.about')}
         </Link>

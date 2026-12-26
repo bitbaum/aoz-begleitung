@@ -9,6 +9,7 @@ import { PortalNav, PortalTitle } from '@/components/portal/PortalNav'
 import { PresenterBar } from '@/components/simulation/PresenterBar'
 import { PortalSidebar } from '@/components/portal/PortalSidebar'
 import { PortalTabBar } from '@/components/portal/PortalTabBar'
+import { isVisiting } from '@/lib/auth/shared/session'
 import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
 import { BRAND } from '@/lib/config/brand'
 import { hasStaffSession } from '@/lib/auth'
@@ -52,8 +53,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const residentCode = await getResidentCookie()
   const hasStaffAccess = await hasStaffSession()
+  const visiting = await isVisiting()
   const viewAccess = viewSwitcherAccess({
     user: null,
+    visiting,
     hasStaffAccess,
     hasPortalAccess: Boolean(residentCode),
     current: 'portal',
@@ -114,7 +117,7 @@ export default async function PortalLayout({ children }: { children: React.React
         <PortalUrlFeedback />
         {/* Every form's "please fill in" in the reader's language, not the browser's. */}
         <LocalizedValidity />
-        {resident?.isSimulated && <PresenterBar side="resident" />}
+        {resident?.isSimulated && <PresenterBar side="resident" visiting={visiting} />}
         <a href="#portal-main" className="skip-link">
           {t('nav.skipToContent')}
         </a>

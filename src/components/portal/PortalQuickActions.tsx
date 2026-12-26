@@ -26,14 +26,14 @@ const SHORTCUTS = [
 /**
  * The shortcuts of the portal home. With chores open the page shows the chores
  * themselves; with none it says so here, because on a quiet day «nothing is
- * open» is worth reading, and it must be true.
+ * open» is worth reading, and it must be true: only for somebody with a flat.
  */
-export async function PortalQuickActions({ pendingChoresCount }: { pendingChoresCount: number }) {
+export async function PortalQuickActions({ nothingDue }: { nothingDue: boolean }) {
   const { t } = await getRequestTranslator()
 
   return (
     <section className="space-y-3">
-      {pendingChoresCount === 0 && (
+      {nothingDue && (
         <div className="sheet">
           <SheetLink
             href="/portal/chores"

@@ -165,6 +165,7 @@ export const de = {
   'demo.subtitle':
     'Sehen Sie genau, was jede Rolle sieht — in einer simulierten Organisation mit erfundenen Personen.',
   'demo.ownAccount': 'Eigenes Konto erstellen',
+  'demo.backToAccount': 'Zurück zu meinem Konto',
   'register.title': 'Konto erstellen',
   'register.intro': 'Kostenlos und in einer Minute. Danach haben Sie Ihren eigenen Bereich.',
   'start.title': 'Willkommen',
@@ -1083,6 +1084,7 @@ export const de = {
 
   // Portal dashboard
   'dashboard.welcome': 'Willkommen zurück',
+  'dashboard.welcomeFirst': 'Willkommen',
   'home.livesWithYou': 'Wohnt mit Ihnen',
   'dashboard.moveIn': 'Einzug',
   'dashboard.rooms': 'Zimmer',
@@ -1102,17 +1104,9 @@ export const de = {
   'dashboard.nothingDue': 'Keine Haushaltsaufgabe offen',
   'dashboard.nothingDueDesc': 'Im Haushalt ist im Moment nichts für Sie offen.',
   'dashboard.quickLearning': 'Kurse',
-  'dashboard.onboarding.title': 'Erste Schritte',
-  'dashboard.onboarding.subtitle': 'So starten Sie im Portal.',
-  'dashboard.onboarding.step1': 'Profil vervollständigen',
-  'dashboard.onboarding.step2': 'Präferenzen angeben',
-  'dashboard.onboarding.step3': 'Unterkunft erkunden',
-  'dashboard.onboarding.step4': 'Mitbewohnende kennenlernen',
   'dashboard.onboarding.completePreferences': 'Präferenzen angeben',
   'dashboard.onboarding.completePreferencesHint':
     'Damit wir Ihnen die passende Unterkunft zeigen können.',
-  'dashboard.onboarding.browseHousing': 'Unterkunft erkunden',
-  'dashboard.onboarding.browseHousingHint': 'Sehen Sie sich an, wo Sie untergebracht sind.',
 
   'housing.subtitle': 'Unterkünfte, die zu Ihren Einstellungen passen',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

@@ -731,3 +731,41 @@ describe('ActionDashboard', () => {
     })
   })
 })
+
+describe('what comes first', () => {
+  const meeting = (isToday: boolean) => [
+    { id: 'm1', at: 'Mo., 10:00', label: 'Selam', detail: 'Büro', href: '/residents/r1', isToday },
+  ]
+  const isBefore = (a: HTMLElement, b: HTMLElement) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  const parts = () => ({
+    appointments: screen.getByRole('heading', { name: 'Ihre nächsten Termine' }),
+    tasks: screen.getByRole('heading', { name: 'Offene Aufgaben' }),
+    next: screen.getByTestId('hero-action'),
+  })
+
+  it('an appointment on another day waits behind the next step', () => {
+    render(
+      <ActionDashboard
+        {...BASE_PROPS}
+        overdueCheckIns={[makeCheckIn('c1')]}
+        myDay={meeting(false)}
+      />,
+    )
+    const { appointments, next, tasks } = parts()
+    expect(isBefore(next, appointments)).toBe(true)
+    expect(isBefore(appointments, tasks)).toBe(true)
+  })
+
+  it('one today comes before everything', () => {
+    render(
+      <ActionDashboard
+        {...BASE_PROPS}
+        overdueCheckIns={[makeCheckIn('c1')]}
+        myDay={meeting(true)}
+      />,
+    )
+    const { appointments, next } = parts()
+    expect(isBefore(appointments, next)).toBe(true)
+  })
+})

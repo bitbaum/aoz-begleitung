@@ -162,6 +162,17 @@ export async function bindSessionScope(sessionId: string, scope: SessionScope): 
   await db.insert(accountSessionScope).values({ sessionId, ...scope })
 }
 
+/** Let a demo persona's session remember the person's own, to return to. */
+export async function rememberOwnSession(
+  sessionId: string,
+  returnSessionId: string,
+): Promise<void> {
+  await db
+    .update(accountSessionScope)
+    .set({ returnSessionId })
+    .where(eq(accountSessionScope.sessionId, sessionId))
+}
+
 export async function readSessionScope(sessionId: string): Promise<SessionScope> {
   const row = await db.query.accountSessionScope.findFirst({
     where: eq(accountSessionScope.sessionId, sessionId),

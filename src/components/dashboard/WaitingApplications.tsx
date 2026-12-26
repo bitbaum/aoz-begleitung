@@ -32,7 +32,7 @@ export function WaitingApplications({
   const [pending, startTransition] = useTransition()
   if (applications.length === 0) return null
 
-  const shown = applications.slice(0, DISPLAY_LIMITS.dashboardItems * 2)
+  const shown = applications.slice(0, DISPLAY_LIMITS.dashboardItems)
   const hidden = applications.length - shown.length
 
   return (

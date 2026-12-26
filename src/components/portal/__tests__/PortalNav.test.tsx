@@ -36,7 +36,6 @@ function renderNav(hasStaffAccess?: boolean) {
   // An account with a staff session AND a client session holds both views.
   const viewAccess = {
     views: hasStaffAccess ? { staff: true, portal: true, current: 'portal' as const } : null,
-    colleagues: false,
     back: false,
     demo: false,
   }

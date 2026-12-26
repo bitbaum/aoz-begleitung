@@ -149,6 +149,7 @@ export const uk: Dictionary = {
   'demo.subtitle':
     'Подивіться, що саме бачить кожна роль, — у змодельованій організації з вигаданими людьми.',
   'demo.ownAccount': 'Створити власний обліковий запис',
+  'demo.backToAccount': 'Назад до мого облікового запису',
   'register.title': 'Створити обліковий запис',
   'register.intro': 'Безкоштовно, за одну хвилину. Потім у вас буде власний розділ.',
   'start.title': 'Вітаємо',
@@ -880,6 +881,7 @@ export const uk: Dictionary = {
   'events.createdBy': 'Від',
 
   'dashboard.welcome': 'З поверненням',
+  'dashboard.welcomeFirst': 'Ласкаво просимо',
   'home.livesWithYou': 'Живе з вами',
   'dashboard.moveIn': 'Заселення',
   'dashboard.rooms': 'Кімнати',
@@ -896,16 +898,8 @@ export const uk: Dictionary = {
   'dashboard.nothingDue': 'Немає відкритих побутових завдань',
   'dashboard.nothingDueDesc': 'Наразі для Вас немає відкритих побутових завдань.',
   'dashboard.quickLearning': 'Курси',
-  'dashboard.onboarding.title': 'Перші кроки',
-  'dashboard.onboarding.subtitle': 'Як почати роботу в порталі.',
-  'dashboard.onboarding.step1': 'Заповнити профіль',
-  'dashboard.onboarding.step2': 'Вказати налаштування',
-  'dashboard.onboarding.step3': 'Дослідити житло',
-  'dashboard.onboarding.step4': 'Познайомитися з сусідами',
   'dashboard.onboarding.completePreferences': 'Вказати налаштування',
   'dashboard.onboarding.completePreferencesHint': 'Щоб ми могли показати Вам відповідне житло.',
-  'dashboard.onboarding.browseHousing': 'Дослідити житло',
-  'dashboard.onboarding.browseHousingHint': 'Подивіться, де Ви проживаєте.',
 
   'housing.subtitle': 'Житло, яке відповідає Вашим налаштуванням',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

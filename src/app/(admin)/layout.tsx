@@ -13,9 +13,11 @@ import { presenterRoleOf } from '@/lib/simulation/presenter'
 import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
+import { ACCESS_LEVELS } from '@/lib/config/access-levels'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
 import { waitingBadgeCount } from '@/lib/inbox/waiting'
+import { isVisiting } from '@/lib/auth/shared/session'
 import { viewSwitcherAccess } from '@/lib/auth/view-switcher'
 import { demoEnabled } from '@/lib/simulation/demo-ticket'
 
@@ -41,8 +43,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // @see lib/inbox/waiting.ts
   const megaMenuGroups = withInboxBadge(visibleMegaMenuGroups(user), await waitingBadgeCount(user))
   const systemLinks = visibleSystemLinks(user)
+  const visiting = await isVisiting()
   const viewAccess = viewSwitcherAccess({
     user,
+    visiting,
     hasStaffAccess: true,
     hasPortalAccess,
     current: 'staff',
@@ -52,7 +56,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const userMenu = (position: 'topbar' | 'rail') => (
     <UserMenu
       user={{ name: user.name, email: user.email, role: user.role }}
-      deskDescription={deskFor(user.role).description}
+      roleLabel={user.isSystemAdmin ? ACCESS_LEVELS.ADMINISTRATION.label : undefined}
+      deskDescription={
+        user.isSystemAdmin ? ACCESS_LEVELS.ADMINISTRATION.hint : deskFor(user.role).description
+      }
       viewAccess={viewAccess}
       systemLinks={systemLinks}
       position={position}
@@ -70,7 +77,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           roleLabel={ROLE_LABELS[user.role] ?? user.role}
         />
       )}
-      {user.isSimulated && <PresenterBar side="staff" role={presenterRoleOf(user)} />}
+      {user.isSimulated && (
+        <PresenterBar side="staff" role={presenterRoleOf(user)} visiting={visiting} />
+      )}
       <a href="#admin-main" className="skip-link">
         Zum Inhalt springen
       </a>

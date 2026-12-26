@@ -24,6 +24,7 @@ import {
   dayPartAt,
   formatMeetingTime,
   formatWeekdayDate,
+  startOfZurichDay,
   type DayPart,
 } from '@/lib/utils/local-time'
 import { getCurrentUser } from '@/lib/auth'
@@ -747,6 +748,7 @@ export default async function AdminDashboard() {
       myDay={(await myDayQuery).map((entry) => ({
         ...entry,
         at: formatMeetingTime(entry.at),
+        isToday: entry.at < startOfZurichDay(new Date(now.getTime() + 86_400_000)),
       }))}
       overdueFollowUps={overdueFollowUps}
       expiringFacts={expiringRenewals}

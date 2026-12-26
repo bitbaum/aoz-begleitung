@@ -172,6 +172,7 @@ export const tr: Dictionary = {
   'demo.subtitle':
     'Her rolün tam olarak neyi gördüğünü, uydurma kişilerden oluşan simüle bir kurumda görün.',
   'demo.ownAccount': 'Kendi hesabımı oluştur',
+  'demo.backToAccount': 'Hesabıma dön',
   'register.title': 'Hesap oluştur',
   'register.intro': 'Ücretsiz ve bir dakikada. Sonra kendi bölümünüz olur.',
   'start.title': 'Hoş geldiniz',
@@ -1072,6 +1073,7 @@ export const tr: Dictionary = {
 
   // Portal dashboard
   'dashboard.welcome': 'Tekrar hoş geldiniz',
+  'dashboard.welcomeFirst': 'Hoş geldiniz',
   'home.livesWithYou': 'Sizinle yaşıyor',
   'dashboard.moveIn': 'Taşınma tarihi',
   'dashboard.rooms': 'Oda',
@@ -1088,16 +1090,8 @@ export const tr: Dictionary = {
   'dashboard.nothingDue': 'Bekleyen ev işi yok',
   'dashboard.nothingDueDesc': 'Şu anda bekleyen bir ev işiniz yok.',
   'dashboard.quickLearning': 'Kurslar',
-  'dashboard.onboarding.title': 'İlk adımlar',
-  'dashboard.onboarding.subtitle': 'Portala böyle başlarsınız.',
-  'dashboard.onboarding.step1': 'Profili tamamlayın',
-  'dashboard.onboarding.step2': 'Tercihlerinizi girin',
-  'dashboard.onboarding.step3': 'Konutu keşfedin',
-  'dashboard.onboarding.step4': 'Ev arkadaşlarınızla tanışın',
   'dashboard.onboarding.completePreferences': 'Tercihlerinizi girin',
   'dashboard.onboarding.completePreferencesHint': 'Böylece size uygun konutu gösterebiliriz.',
-  'dashboard.onboarding.browseHousing': 'Konutu keşfedin',
-  'dashboard.onboarding.browseHousingHint': 'Nerede kaldığınıza bakın.',
 
   'housing.subtitle': 'Ayarlarınıza uyan konutlar',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

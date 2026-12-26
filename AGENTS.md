@@ -1675,7 +1675,10 @@ This supersedes the code-as-root-identity wording above wherever they disagree.
   one simulated persona per role (`lib/simulation/personas.ts`) through a
   60-second ticket redeemed by AccountKit's `/sign-in/domain` — a normal
   session, marked "Demo: … (simulierte Person)" in the chrome, back to /demo on
-  sign-out. A persona holds its role's normal permissions; the Admin persona
+  sign-out, or back in their own account for whoever opened it signed in: the
+  persona's session remembers the own one (`returnSessionId`), exactly like a
+  borrowed view. Inside either there is no «Abmelden», only the way back.
+  A persona holds its role's normal permissions; the Admin persona
   everything except the system permissions (`SIMULATED_WITHHELD`), because staff
   accounts and settings are the real organisation's. Nothing on `/login` links
   to `/demo`.

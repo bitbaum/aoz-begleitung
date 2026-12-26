@@ -40,9 +40,9 @@ vi.mock('next/link', () => ({
   ),
 }))
 
-async function renderCard(pendingChoresCount: number, locale: LocaleId = 'de') {
+async function renderCard(nothingDue: boolean, locale: LocaleId = 'de') {
   mockLocale = locale
-  render(await PortalQuickActions({ pendingChoresCount }))
+  render(await PortalQuickActions({ nothingDue }))
 }
 
 /** Every language a resident can actually select. */
@@ -51,7 +51,7 @@ const LOCALES = availableLocales().map((locale) => locale.id)
 describe('with a chore open', () => {
   it('leaves the chores to the list above it', async () => {
     // The page shows the chores themselves then; a count beside them is noise.
-    await renderCard(2)
+    await renderCard(false)
     expect(screen.queryByText(createTranslator('de')('dashboard.nothingDue'))).toBeNull()
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).not.toContain(
       '/portal/chores',
@@ -66,7 +66,7 @@ describe('with nothing open', () => {
       const { unmount } = render(
         await (async () => {
           mockLocale = locale
-          return PortalQuickActions({ pendingChoresCount: 0 })
+          return PortalQuickActions({ nothingDue: true })
         })(),
       )
 
@@ -79,17 +79,17 @@ describe('with nothing open', () => {
   it('does not announce a task', async () => {
     // The defect in one assertion. "Nächste Aufgabe" beside "Präferenzen" told
     // a resident with an empty list that something was waiting for them.
-    await renderCard(0)
+    await renderCard(true)
 
     expect(screen.queryByText('Nächste Aufgabe')).not.toBeInTheDocument()
     expect(screen.getByText('Keine Haushaltsaufgabe offen')).toBeInTheDocument()
   })
 
   it('offers the same shortcuts as a busy day, after the chore list', async () => {
-    await renderCard(0)
+    await renderCard(true)
     const quiet = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
     cleanup()
-    await renderCard(2)
+    await renderCard(false)
     const busy = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
 
     expect(quiet).toEqual(['/portal/chores', ...busy])

@@ -155,6 +155,7 @@ export const ru: Dictionary = {
   'demo.subtitle':
     'Посмотрите, что именно видит каждая роль, — в смоделированной организации с вымышленными людьми.',
   'demo.ownAccount': 'Создать свою учётную запись',
+  'demo.backToAccount': 'Назад в мою учётную запись',
   'register.title': 'Создать учётную запись',
   'register.intro': 'Бесплатно, за одну минуту. Затем у вас будет свой раздел.',
   'start.title': 'Добро пожаловать',
@@ -891,6 +892,7 @@ export const ru: Dictionary = {
   'events.createdBy': 'От',
 
   'dashboard.welcome': 'С возвращением',
+  'dashboard.welcomeFirst': 'Добро пожаловать',
   'home.livesWithYou': 'Живёт с вами',
   'dashboard.moveIn': 'Въезд',
   'dashboard.rooms': 'Комнаты',
@@ -907,16 +909,8 @@ export const ru: Dictionary = {
   'dashboard.nothingDue': 'Нет открытых домашних задач',
   'dashboard.nothingDueDesc': 'Сейчас для Вас нет открытых домашних задач.',
   'dashboard.quickLearning': 'Курсы',
-  'dashboard.onboarding.title': 'Первые шаги',
-  'dashboard.onboarding.subtitle': 'Как начать работу в портале.',
-  'dashboard.onboarding.step1': 'Заполнить профиль',
-  'dashboard.onboarding.step2': 'Указать предпочтения',
-  'dashboard.onboarding.step3': 'Изучить жильё',
-  'dashboard.onboarding.step4': 'Познакомиться с соседями',
   'dashboard.onboarding.completePreferences': 'Указать предпочтения',
   'dashboard.onboarding.completePreferencesHint': 'Чтобы мы могли показать Вам подходящее жильё.',
-  'dashboard.onboarding.browseHousing': 'Изучить жильё',
-  'dashboard.onboarding.browseHousingHint': 'Посмотрите, где Вы размещены.',
 
   'housing.subtitle': 'Жильё, которое подходит Вашим предпочтениям',
   // ── S3 housing ops ── an announced inspection visit (who comes when and

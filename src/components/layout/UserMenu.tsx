@@ -17,6 +17,8 @@ interface UserMenuProps {
     role: string
   }
   /** The one line naming this role's work. @see lib/config/roles.ts */
+  /** What to call them when the role alone would mislead (an administrator). */
+  roleLabel?: string
   deskDescription?: string
   /** Which views this account can switch between. @see lib/auth/view-switcher.ts */
   viewAccess?: ViewSwitcherAccess
@@ -27,6 +29,7 @@ interface UserMenuProps {
 
 export function UserMenu({
   user,
+  roleLabel,
   deskDescription,
   viewAccess,
   systemLinks = SYSTEM_LINKS,
@@ -87,7 +90,9 @@ export function UserMenu({
           <div className="px-4 py-3 border-b border-ui-border">
             <p className="text-sm font-medium text-ui-text">{user.name}</p>
             {user.email && <p className="text-xs text-ui-muted truncate">{user.email}</p>}
-            <p className="text-xs text-action mt-1">{ROLE_LABELS[user.role] || user.role}</p>
+            <p className="text-xs text-action mt-1">
+              {roleLabel ?? ROLE_LABELS[user.role] ?? user.role}
+            </p>
             {deskDescription && <p className="text-xs text-ui-muted mt-1">{deskDescription}</p>}
           </div>
 
@@ -118,14 +123,16 @@ export function UserMenu({
             })}
           </div>
 
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="w-full px-4 py-3 text-left text-sm text-ui-muted hover:text-ui-text hover:bg-ui-subtle disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-h-[44px]"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            {isLoggingOut ? UI_LABELS.loggingOut : UI_LABELS.logout}
-          </button>
+          {!viewAccess?.back && (
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="w-full px-4 py-3 text-left text-sm text-ui-muted hover:text-ui-text hover:bg-ui-subtle disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 min-h-[44px]"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              {isLoggingOut ? UI_LABELS.loggingOut : UI_LABELS.logout}
+            </button>
+          )}
         </div>
       )}
     </div>

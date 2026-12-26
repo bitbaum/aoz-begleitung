@@ -28,11 +28,7 @@ export function ViewAsButton({ userId, name }: ViewAsButtonProps) {
     if (failure) {
       setError(failure)
       setBusy(false)
-      return
     }
-    // Hard navigation for the same reason the banner uses one: every server
-    // component cached for the old identity must be thrown away.
-    window.location.assign('/')
   }
 
   return (
