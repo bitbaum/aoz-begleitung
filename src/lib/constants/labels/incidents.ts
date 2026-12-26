@@ -72,8 +72,8 @@ export const INCIDENT_SEVERITY_LABELS: Record<string, string> = {
 
 export const INVOLVEMENT_ROLE_LABELS: Record<string, string> = {
   INVOLVED: 'Beteiligt',
-  WITNESS: 'Zeuge',
-  MEDIATOR: 'Vermittler',
+  WITNESS: 'Zeug*in',
+  MEDIATOR: 'Vermittler*in',
 }
 
 export const FOLLOW_UP_PRIORITY_LABELS: Record<string, string> = {

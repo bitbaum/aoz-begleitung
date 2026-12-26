@@ -4,7 +4,7 @@ import { resolveIncident, updateMediationTime } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
-import { INCIDENT_SIDEBAR_LABELS } from '@/lib/constants'
+import { INCIDENT_SIDEBAR_LABELS, INVOLVEMENT_ROLE_LABELS } from '@/lib/constants'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
