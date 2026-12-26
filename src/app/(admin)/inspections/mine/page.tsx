@@ -8,6 +8,9 @@ import { INSPECTION_LABELS as L } from '@/lib/constants/labels/housing-ops'
 export const metadata: Metadata = { title: L.mineTitle }
 export const dynamic = 'force-dynamic'
 
+/** The next visits are the work; what is done is only looked up. */
+const DONE_SHOWN = 3
+
 /** An inspector's whole product: the visits assigned to them. */
 export default async function MyInspectionsPage() {
   const user = await requirePermission('inspections:assigned')
@@ -33,7 +36,23 @@ export default async function MyInspectionsPage() {
             <h2 id="mine-done" className="text-lg font-semibold text-ui-text">
               {L.queueDone}
             </h2>
-            <InspectionList rows={done} showInspector={false} showStatus={false} />
+            <InspectionList
+              rows={done.slice(0, DONE_SHOWN)}
+              showInspector={false}
+              showStatus={false}
+            />
+            {done.length > DONE_SHOWN && (
+              <details>
+                <summary className="btn-ghost cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  {L.doneMore(done.length - DONE_SHOWN)}
+                </summary>
+                <InspectionList
+                  rows={done.slice(DONE_SHOWN)}
+                  showInspector={false}
+                  showStatus={false}
+                />
+              </details>
+            )}
           </section>
         </>
       )}

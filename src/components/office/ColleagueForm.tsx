@@ -3,8 +3,14 @@
 import { useState, useTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { setColleagueActive, updateColleague, type OfficeResult } from '@/lib/actions/office'
-import { ASSIGNABLE_STAFF_ROLES, STAFF_SCOPES } from '@/lib/auth/role-policy'
-import { ROLE_LABELS, SCOPE_LABELS } from '@/lib/constants'
+import { ASSIGNABLE_STAFF_ROLES } from '@/lib/auth/role-policy'
+import { ROLE_LABELS } from '@/lib/constants'
+import {
+  ACCESS_LEVEL_IDS,
+  ACCESS_LEVELS,
+  accessLevelOf,
+  type AccessLevelId,
+} from '@/lib/config/access-levels'
 import { deskFor } from '@/lib/config/roles'
 import type { StaffRole } from '@/lib/auth/role-policy'
 
@@ -28,6 +34,7 @@ export function ColleagueForm({
   caseload: number
 }) {
   const [role, setRole] = useState<StaffRole>(savedRole === 'ADMIN' ? 'BETREUUNG' : savedRole)
+  const [level, setLevel] = useState<AccessLevelId>(accessLevelOf({ scope, isSystemAdmin }))
   const [result, setResult] = useState<OfficeResult | null>(null)
   const [pending, start] = useTransition()
 
@@ -36,14 +43,13 @@ export function ColleagueForm({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
         start(async () =>
           setResult(
             await updateColleague({
               id,
               role,
-              scope: data.get('scope'),
-              isSystemAdmin: isSelf ? isSystemAdmin : data.get('isSystemAdmin') === 'on',
+              scope: ACCESS_LEVELS[level].scope,
+              isSystemAdmin: ACCESS_LEVELS[level].isSystemAdmin,
             }),
           ),
         )
@@ -69,29 +75,26 @@ export function ColleagueForm({
           <p className="mt-1 text-sm text-ui-muted">{deskFor(role).description}</p>
         </div>
         <div>
-          <label className="label" htmlFor={`scope-${id}`}>
-            Reichweite
+          <label className="label" htmlFor={`level-${id}`}>
+            Zugang
           </label>
-          <select id={`scope-${id}`} name="scope" defaultValue={scope} className="input">
-            {STAFF_SCOPES.map((option) => (
+          {/* Nobody takes the administration away from themselves. */}
+          <select
+            id={`level-${id}`}
+            value={level}
+            onChange={(event) => setLevel(event.target.value as AccessLevelId)}
+            disabled={isSelf && isSystemAdmin}
+            className="input"
+          >
+            {ACCESS_LEVEL_IDS.map((option) => (
               <option key={option} value={option}>
-                {SCOPE_LABELS[option]}
+                {ACCESS_LEVELS[option].label}
               </option>
             ))}
           </select>
+          <p className="mt-1 text-sm text-ui-muted">{ACCESS_LEVELS[level].hint}</p>
         </div>
       </div>
-      {!isSelf && (
-        <label className="flex min-h-[44px] items-center gap-3 text-sm text-ui-text">
-          <input
-            type="checkbox"
-            name="isSystemAdmin"
-            defaultChecked={isSystemAdmin}
-            className="h-5 w-5 accent-action"
-          />
-          Darf das Produkt verwalten (dieser Bereich, das Team, Beschwerden)
-        </label>
-      )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={pending} className="btn-primary">
           Speichern

@@ -58,6 +58,7 @@ import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ResidentAccessCard } from '@/components/residents/ResidentAccessCard'
 import { accessStates } from '@/lib/auth/claim-invites'
+import { ResidentGoals } from '@/components/residents/ResidentGoals'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
 import { getStatusBadgeClass, getScoreLabel, getScoreColorClass, formatDate } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
@@ -69,7 +70,9 @@ import {
   listCareAttributes,
   listResidentAppointments,
 } from '@/lib/actions/care'
-import { writableCareDomains } from '@/lib/config/care'
+import { CARE_LABELS, STAFF_ROLE_CARE_DOMAIN, writableCareDomains } from '@/lib/config/care'
+import { deskHref, deskOfSeat, readableDesks } from '@/lib/config/message-desks'
+import { MESSAGES_LABELS } from '@/lib/constants/labels'
 import { listResidentDocuments } from '@/lib/actions/documents'
 import { listApplicationsForResident, proposableOpportunitiesFor } from '@/lib/data/opportunities'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
@@ -93,7 +96,7 @@ export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ action?: string; tab?: string }>
+  searchParams: Promise<{ action?: string; tab?: string; termin?: string }>
 }
 
 export default async function ResidentDetailPage({ params, searchParams }: Props) {
@@ -385,6 +388,11 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // Liegenschaften an "Unterlagen" tab with nothing it may open.
     (id) => id !== 'documents' || canReadDocuments || Boolean(clientFacts?.anyVisible),
   )
+  const ownDomains = staff ? writableCareDomains(staff) : []
+  const ownSeat = staff ? STAFF_ROLE_CARE_DOMAIN[staff.role] : undefined
+  const desks = staff ? readableDesks(staff) : []
+  const messageDesk =
+    ownSeat && desks.includes(deskOfSeat(ownSeat)) ? deskOfSeat(ownSeat) : desks[0]
   const dossierTab = resolveDossierTab({
     tab: query.tab,
     action: query.action,
@@ -408,9 +416,15 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             <div className="min-w-0">
               <h1 className="page-title">{residentName(resident)}</h1>
               <p className="text-sm text-ui-muted">
-                {getLabel(AGE_RANGE_LABELS, resident.ageRange)} ·{' '}
-                {getLabel(GENDER_LABELS, resident.gender)} ·{' '}
-                {getLabel(FAMILY_STATUS_LABELS, resident.familyStatus)} ·{' '}
+                {/* Only what is known: a new file starts without any of it. */}
+                {[
+                  resident.ageRange && getLabel(AGE_RANGE_LABELS, resident.ageRange),
+                  resident.gender && getLabel(GENDER_LABELS, resident.gender),
+                  resident.familyStatus && getLabel(FAMILY_STATUS_LABELS, resident.familyStatus),
+                ]
+                  .filter(Boolean)
+                  .map((fact) => `${fact} · `)
+                  .join('')}
                 {/* Read out loud when someone signs in. resident-code-intentional */}
                 <span className="whitespace-nowrap">{resident.code}</span>
               </p>
@@ -422,6 +436,20 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+            {/* What everyone who accompanies a person does most: write, meet. */}
+            {messageDesk && (
+              <Link href={deskHref(resident.id, messageDesk)} className="btn-outline">
+                {MESSAGES_LABELS.write}
+              </Link>
+            )}
+            {ownDomains.length > 0 && (
+              <Link
+                href={`/residents/${resident.id}?tab=overview&termin=neu#termine`}
+                className="btn-outline"
+              >
+                {CARE_LABELS.newAppointment}
+              </Link>
+            )}
             {/* This page already computed the permission flags; these three
               header buttons were the ones still ignoring them, so a Jobcoach
               was offered Verlegen / Bearbeiten / Platzieren and got a generic
@@ -465,6 +493,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column: Profile details */}
         <div className="min-w-0 space-y-4 lg:col-span-2">
+          {staff && <ResidentGoals residentId={resident.id} viewer={staff} />}
           {/* The dossier in sections — the person first, then the places they
               could go, their roof, living together, their papers. It was one
               column of ten cards in the order they were added.
@@ -548,7 +577,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 seats={careSeats}
                 staffOptions={assignableStaff}
                 canWrite={false}
-                writableDomains={staff ? writableCareDomains(staff) : []}
+                writableDomains={ownDomains}
                 title="Betreuungsteam"
                 empty="Noch niemand zugewiesen."
               />
@@ -558,7 +587,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                 interpreterNeed={resident.interpreterNeed ?? 'NONE'}
                 attributes={careAttributes}
                 appointments={careAppointments}
-                writableDomains={staff ? writableCareDomains(staff) : []}
+                writableDomains={ownDomains}
+                addingTo={query.termin === 'neu' ? (ownSeat ?? ownDomains[0]) : undefined}
               />
 
               {/*

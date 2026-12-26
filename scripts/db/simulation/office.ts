@@ -61,10 +61,14 @@ async function simulateMessages(ctx: SimulationContext) {
       .values({
         id: simId('thread', index),
         residentId,
+        desk: 'TEAM',
         createdAt: at(lines[0].hoursAgo),
         updatedAt,
       })
-      .onConflictDoUpdate({ target: messageThread.residentId, set: { updatedAt } })
+      .onConflictDoUpdate({
+        target: [messageThread.residentId, messageThread.desk],
+        set: { updatedAt },
+      })
       .returning({ id: messageThread.id })
     const answered = lines[lines.length - 1].from === 'team'
     for (const [line, { from, hoursAgo, body }] of lines.entries()) {

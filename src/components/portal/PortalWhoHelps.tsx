@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MessageSquare } from 'lucide-react'
 import type { MessageKey, Translator } from '@/lib/i18n'
 import { helpersFor, type HelperRole, type WhoHelpsArea } from '@/lib/config/who-helps'
+import { deskOfSeat, isDirectDesk, TEAM_DESK } from '@/lib/config/message-desks'
 import { loadMyHelpers } from '@/lib/portal/who-helps'
 
 export const HELPER_ROLE_LABEL_KEYS: Record<HelperRole, MessageKey> = {
@@ -12,9 +13,12 @@ export const HELPER_ROLE_LABEL_KEYS: Record<HelperRole, MessageKey> = {
   PROPERTY: 'whoHelps.property',
 }
 
-/** Where «Schreiben» goes: the one thread, addressed to this person. */
-export function messageToHref(staffId: string): string {
-  return `/portal/messages?an=${encodeURIComponent(staffId)}`
+/** Where «Schreiben» goes: the conversation this person reads. */
+export function messageToHref(roles: readonly HelperRole[]): string {
+  const desks = roles.map((role) => (role === 'PROPERTY' ? TEAM_DESK : deskOfSeat(role)))
+  // Somebody with several hats: their own conversation before the team's.
+  const desk = desks.find(isDirectDesk) ?? TEAM_DESK
+  return `/portal/messages/${desk.toLowerCase()}`
 }
 
 /**
@@ -60,7 +64,7 @@ export async function PortalWhoHelps({ area, t }: { area: WhoHelpsArea; t: Trans
                 </p>
               </div>
               <Link
-                href={messageToHref(helper.staffId)}
+                href={messageToHref(helper.roles)}
                 className="btn-outline min-h-[44px] inline-flex items-center gap-2"
               >
                 <MessageSquare className="h-4 w-4" aria-hidden="true" />

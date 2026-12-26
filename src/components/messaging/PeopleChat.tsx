@@ -177,7 +177,6 @@ interface PeopleChatProps {
   readOnly?: string
   /** What everyone in the conversation should know. */
   notice?: React.ReactNode
-  initialDraft?: string
 }
 
 /**
@@ -193,16 +192,7 @@ export function PeopleChat(props: PeopleChatProps) {
   return <ChatRoom key={props.conversation.id} {...props} />
 }
 
-function ChatRoom({
-  conversation,
-  url,
-  send,
-  backHref,
-  empty,
-  readOnly,
-  notice,
-  initialDraft,
-}: PeopleChatProps) {
+function ChatRoom({ conversation, url, send, backHref, empty, readOnly, notice }: PeopleChatProps) {
   const t = useT()
   const locale = useLocale()
   const router = useRouter()
@@ -232,7 +222,6 @@ function ChatRoom({
         composer={{
           voice: false,
           attach: false,
-          initialDraft: initialDraft ? () => initialDraft : undefined,
         }}
         labels={words(t, { empty, readOnly })}
       />

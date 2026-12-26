@@ -24,6 +24,7 @@ import {
   type StaffCapabilities,
   type StaffPermission,
 } from '@/lib/auth/role-policy'
+import type { GoalId } from '@/lib/config/goals'
 import { getMyResidentIds } from '@/lib/actions/care'
 import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
 import { IN_CARE_RESIDENT_STATUSES, placementStand } from '@/lib/config/resident-status'
@@ -180,6 +181,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
             staff: { columns: { name: true } },
           },
         },
+        goals: { columns: { goal: true } },
         careAttributes: {
           columns: { key: true, value: true, domain: true },
         },
@@ -288,6 +290,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
       careAttributes: (r.careAttributes ?? []).filter(
         (a: { domain: string }) => !viewerDomain || a.domain === viewerDomain,
       ),
+      goals: (r.goals ?? []).map((row: { goal: GoalId }) => row.goal),
       incidentCount: incidentCountByResident.get(r.id) ?? 0,
       daysSinceCheckIn,
       checkInIntervalDays: intervalDays,

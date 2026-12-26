@@ -8,8 +8,31 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-25
-last_modified_summary: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_date: 2026-12-26
+last_modified_summary: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-26 — Everyone reaches their goals in fewer steps
+
+- Clients choose what they want to achieve: German, work, training, a home of
+  their own, papers, people, helping others. Each goal shows the one step that
+  is possible now, and who helps.
+- The team sees the goals nobody helps with yet, on the home page of whoever
+  is responsible, in the client's file and as a filter in the client list.
+  One click takes a goal on, and the client is told.
+- Job coaches and volunteering write directly with their own clients. The
+  household conversation stays closed to them.
+- Everybody in the team finds their next appointments first on their home, and
+  «Nachricht» and «Termin» at the top of every client's file.
+- Learning starts with courses; without one, it leads to a tandem partner.
+- Recommending an activity and creating an event say when something went wrong
+  and keep what was typed.
+- One plain question per colleague instead of three settings: «Eigener Bereich»,
+  «Alle Bereiche» or «Administration», which can do the work of every role.
+- An administrator can open a client side of their own under «Konto», with the
+  same sign-in, and switch between both. Everybody in the team can change their
+  own name there.
+- The first administrator of the live installation gets a personal link without
+  any name, address or code passing through the public build log.
 
 ## 2026-12-25 — Messages that work like messages
 

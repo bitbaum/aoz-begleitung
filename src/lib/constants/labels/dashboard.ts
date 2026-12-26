@@ -32,6 +32,8 @@ export const DASHBOARD_LABELS = {
   tileApprovals: 'Freigaben',
   tileApprovalsAction: 'Selbst erfasste Angaben prüfen',
 
+  sectionMyDay: 'Ihre nächsten Termine',
+  myDayMore: (n: number) => (n === 1 ? '1 weiterer Termin' : `${n} weitere Termine`),
   sectionOpenTasks: 'Offene Aufgaben',
   sectionDueSoon: 'Bald fällig',
   sectionAtAGlance: 'Auf einen Blick',

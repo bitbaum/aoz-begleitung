@@ -21,6 +21,7 @@
 
 import { createId } from '@paralleldrive/cuid2'
 import { sql } from 'drizzle-orm'
+import type { MessageDesk } from '../config/message-desks'
 import type { TaskMix } from '../config/task-mix'
 import {
   user as sharedAuthUser,
@@ -2126,6 +2127,8 @@ export const messageThread = pgTable(
   {
     id: text().primaryKey().$defaultFn(createId).notNull(),
     residentId: text().notNull(),
+    /** Who reads it: the household team, or one specialist. @see config/message-desks.ts */
+    desk: text().$type<MessageDesk>().default('TEAM').notNull(),
     createdAt: timestamp({ precision: 3, mode: 'date' })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -2137,7 +2140,11 @@ export const messageThread = pgTable(
     settledAt: timestamp({ precision: 3, mode: 'date' }),
   },
   (table) => [
-    uniqueIndex('MessageThread_residentId_key').using('btree', table.residentId.asc().nullsLast()),
+    uniqueIndex('MessageThread_residentId_desk_key').using(
+      'btree',
+      table.residentId.asc().nullsLast(),
+      table.desk.asc().nullsLast(),
+    ),
     index('MessageThread_updatedAt_idx').using('btree', table.updatedAt.asc().nullsLast()),
     foreignKey({
       columns: [table.residentId],

@@ -8,7 +8,8 @@ import { SectionHeader } from '@/components/ui/Page'
 import type { AuthUser } from '@/lib/auth'
 import { accessStates } from '@/lib/auth/claim-invites'
 import { hasPermission, isExternalRole } from '@/lib/auth/role-policy'
-import { ROLE_LABELS, SCOPE_LABELS, TEAM_LABELS, SYSTEM_ADMIN_LABEL } from '@/lib/constants'
+import { ROLE_LABELS, TEAM_LABELS } from '@/lib/constants'
+import { ACCESS_LEVELS, accessLevelOf } from '@/lib/config/access-levels'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { careAssignment, db, resident, user } from '@/lib/db'
 import { seatOfStaff } from '@/lib/config/client-filters'
@@ -47,8 +48,7 @@ function Summary({ person, lastSeen }: { person: Colleague; lastSeen: boolean })
       <span className="block text-sm text-ui-muted">
         {[
           ROLE_LABELS[person.role] ?? person.role,
-          isExternalRole(person.role) ? null : SCOPE_LABELS[person.scope],
-          person.isSystemAdmin ? SYSTEM_ADMIN_LABEL : null,
+          isExternalRole(person.role) ? null : ACCESS_LEVELS[accessLevelOf(person)].label,
         ]
           .filter(Boolean)
           .join(' · ')}

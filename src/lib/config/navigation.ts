@@ -391,7 +391,7 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
   // Top level, not filed under one area: /analytics renders the viewer's OWN
   // domain KPIs, so filing it under housing mislabels it for everyone else.
   { href: '/analytics', icon: 'chart', label: 'Statistiken', permission: 'dashboard:read' },
-  { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:read' },
+  { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:desk' },
   // ── S3 housing ops ── an external inspector's entire navigation. Held by the
   // contractor role alone (role-policy.ts CONTRACTOR_PERMISSIONS).
   {

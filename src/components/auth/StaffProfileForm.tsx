@@ -9,10 +9,12 @@ const EMPTY: StaffProfileFormState = {}
 
 /** The staff member's own «Mein Team» profile. The form owns its values, so an error keeps them. */
 export function StaffProfileForm({
+  name,
   bio,
   languages,
   reachability,
 }: {
+  name: string
   bio: string | null
   languages: readonly string[]
   reachability: string | null
@@ -25,6 +27,18 @@ export function StaffProfileForm({
       </h2>
       <p className="text-sm text-ui-muted">{L.intro}</p>
       <form action={action} className="space-y-3">
+        <label className="block">
+          <span className="label">{L.name}</span>
+          <input
+            name="name"
+            defaultValue={name}
+            required
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            className="input min-h-[44px] w-full"
+          />
+        </label>
         <TextBox
           label={L.bio}
           hint={L.bioHint}

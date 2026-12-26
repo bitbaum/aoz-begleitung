@@ -42,7 +42,8 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
   'activities:read': 'externe Aktivitäten ansehen',
   'ai:assist': 'den KI-Assistenten beim Schreiben nutzen',
   'activities:write': 'externe Aktivitäten erfassen und veröffentlichen',
-  'messages:read': `Nachrichten von ${BRAND.clientTermPlural} lesen und beantworten`,
+  'messages:read': `Nachrichten von ${BRAND.clientTermPlural} an das Team lesen und beantworten`,
+  'messages:desk': 'Nachrichten an die eigene Stelle lesen und beantworten',
   // Deliberately vague about WHICH angaben: the page shows only the kinds this
   // role may see for the clients it holds, so a precise list here would be
   // wrong for three of the four roles that hold it.

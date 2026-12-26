@@ -107,6 +107,8 @@ describe('the list and the badge share one WHERE', () => {
       role: 'JOBCOACH',
       scope: 'OWN_DOMAIN',
       isSystemAdmin: false,
+      siteAccess: 'ALL_UNITS',
+      assignedUnitIds: [],
     } as never
     // Both queues under test must be ones this viewer works, or the test
     // would pass by skipping them.

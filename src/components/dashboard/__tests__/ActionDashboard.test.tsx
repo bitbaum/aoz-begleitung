@@ -368,8 +368,8 @@ describe('ActionDashboard', () => {
         {...BASE_PROPS}
         viewer={{ role: 'BETREUUNG', scope: 'ALL_DOMAINS', isSystemAdmin: false }}
         waitingThreads={[
-          { residentId: 'r1', name: 'Hana', waitingSince: fourDaysAgo },
-          { residentId: 'r2', name: 'Noor', waitingSince: new Date() },
+          { id: 't1', href: '/messages/r1', name: 'Hana', waitingSince: fourDaysAgo },
+          { id: 't2', href: '/messages/r2', name: 'Noor', waitingSince: new Date() },
         ]}
       />,
     )

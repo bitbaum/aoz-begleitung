@@ -102,11 +102,43 @@ describe('who waits for an answer', () => {
   it('«Keine Antwort nötig» ends it until the client writes again', async () => {
     await write('m1', 'client', 0)
     const { settleThread } = await import('@/lib/messaging/queries')
-    await settleThread('resident-code')
+    await settleThread('resident-code', 'TEAM')
     expect(await both()).toEqual([0, 0])
     await pg.exec(`UPDATE "MessageThread" SET "settledAt" = '2026-12-01 09:05:00' WHERE id = 't1'`)
     await write('m2', 'client', 10)
     expect(await both()).toEqual([1, 1])
+  })
+})
+
+describe('a conversation with the job coach', () => {
+  const inboxOf = async (id: string, role: string) => {
+    const { staffInbox } = await import('@/lib/messaging/queries')
+    return (await staffInbox(staff(id, role))).map((thread) => thread.desk)
+  }
+  const holds = (staffId: string) =>
+    pg.query(
+      `INSERT INTO "CareAssignment" (id, "residentId", "staffId", role, "updatedAt")
+       VALUES ('seat', 'resident-code', $1, 'JOB', now())`,
+      [staffId],
+    )
+  beforeEach(() =>
+    pg.exec(
+      `INSERT INTO "MessageThread" (id, "residentId", desk, "updatedAt")
+         VALUES ('team', 'resident-code', 'TEAM', now()), ('job', 'resident-code', 'JOB', now());
+       INSERT INTO "Message" (id, "threadId", "authorResidentId", body)
+         VALUES ('m1', 'team', 'resident-code', 'x'), ('m2', 'job', 'resident-code', 'x')`,
+    ),
+  )
+
+  it('is read by the coach who holds the seat, and the household one by the care team', async () => {
+    await holds('staff-code')
+    expect(await inboxOf('staff-code', 'JOBCOACH')).toEqual(['JOB'])
+    expect(await inboxOf('staff-dual', 'JOBCOACH')).toEqual([])
+    expect(await inboxOf('staff-dual', 'BETREUUNG')).toEqual(['TEAM'])
+  })
+
+  it('is not lost while nobody holds the seat', async () => {
+    expect(await inboxOf('staff-dual', 'JOBCOACH')).toEqual(['JOB'])
   })
 })
 

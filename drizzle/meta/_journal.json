@@ -169,6 +169,13 @@
       "when": 1798229082838,
       "tag": "0023_message_replies",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798289522554,
+      "tag": "0024_goals_and_desks",
+      "breakpoints": true
     }
   ]
 }

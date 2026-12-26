@@ -11,6 +11,9 @@ import { SUPPORT_LEVEL_LABELS, CLIENT_BOARD_LABELS } from '@/lib/constants/label
 import { SheetLink } from '@/components/ui/Sheet'
 import { STAFF_ROLE_CARE_DOMAIN, type CareRoleId } from '@/lib/config/care'
 import { VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
+import { GOALS, type GoalId } from '@/lib/config/goals'
+import { GOAL_LABELS } from '@/lib/constants/labels/goals'
+import { createTranslator } from '@/lib/i18n'
 import { deskFor } from '@/lib/config/roles'
 import { residentInitials, residentName } from '@/lib/utils/resident-name'
 import type { StaffRole } from '@/lib/auth/role-policy'
@@ -43,6 +46,8 @@ export interface ClientBoardItem {
   }[]
   /** Key/value care attributes from the viewer's domain */
   careAttributes: { key: string; value: string }[]
+  /** What they want to achieve, as they chose it. */
+  goals: GoalId[]
   incidentCount: number
   daysSinceCheckIn: number | null
   checkInIntervalDays: number
@@ -55,6 +60,8 @@ export interface ClientBoardProps {
 
 /** What the viewer's own domain wants to know, in one line. */
 function domainLine(client: ClientBoardItem, domain: CareRoleId | undefined): string | null {
+  // What they said they want is the better answer to "nothing known yet".
+  const nothing = client.goals.length > 0 ? null : CLIENT_BOARD_LABELS.nothingYet
   const attr = (key: string) => client.careAttributes.find((a) => a.key === key)?.value
   const L = CLIENT_BOARD_LABELS
   if (domain === 'JOB') {
@@ -65,14 +72,14 @@ function domainLine(client: ClientBoardItem, domain: CareRoleId | undefined): st
       attr('job_goal'),
       german && german !== 'none' && `Deutsch: ${german}`,
     ].filter(Boolean)
-    return parts.length ? parts.join(' · ') : L.nothingYet
+    return parts.length ? parts.join(' · ') : nothing
   }
   if (domain === 'VOLUNTEERING') {
     const status = attr('engagement_status')
     const parts = [status && (L.engagementStatus[status] ?? status), attr('interest_area')].filter(
       Boolean,
     )
-    return parts.length ? parts.join(' · ') : L.nothingYet
+    return parts.length ? parts.join(' · ') : nothing
   }
   if (domain === 'SOCIAL') return attr('next_step') ?? L.noNextStep
   // HOUSING: the check-in at the end of the row already is the domain's signal.
@@ -101,6 +108,7 @@ function CheckInState({ days, interval }: { days: number | null; interval: numbe
 
 function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole: StaffRole }) {
   const L = CLIENT_BOARD_LABELS
+  const t = createTranslator('de')
   const placement = client.placements[0]
   const team = client.careSeats.flatMap((seat) =>
     seat.staff ? [seat.staff.name.split(' ')[0]] : [],
@@ -140,6 +148,11 @@ function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole
         }
         detail={
           <>
+            {client.goals.length > 0 && (
+              <span className="block text-ui-text">
+                {GOAL_LABELS.wants}: {client.goals.map((id) => t(GOALS[id].labelKey)).join(', ')}
+              </span>
+            )}
             {domain && <span className="block text-ui-text">{domain}</span>}
             {facts.join(' · ')}
           </>

@@ -3,10 +3,24 @@
  * this viewer, oldest first within its kind. The home lists them, the badge
  * counts them; one loader, so the two cannot disagree.
  */
-import { and, asc, eq, exists, inArray, isNotNull, isNull, ne, notExists, or } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  not,
+  notExists,
+  or,
+  type SQL,
+} from 'drizzle-orm'
 import { hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
-import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
+import { STAFF_ROLE_CARE_DOMAIN, writableCareDomains } from '@/lib/config/care'
+import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
@@ -18,6 +32,7 @@ import {
   appointment,
   careAssignment,
   clientFoundListing,
+  clientGoal,
   complaint,
   conflictAgreement,
   db,
@@ -45,6 +60,7 @@ import {
 import { ATTENTION_LABELS } from '@/lib/tandem/attention-labels'
 import { attentionOf, loadCoordination } from '@/lib/tandem/coordination'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
+import { createTranslator } from '@/lib/i18n'
 import { residentName } from '@/lib/utils/resident-name'
 
 export type TeamTaskViewer = StaffCapabilities & SiteCapabilities & WorldViewer & { id: string }
@@ -134,6 +150,59 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       label: residentName(row),
       detail: formatZurichDateTime(row.startsAt),
       href: `/residents/${row.residentId}?tab=overview#termine`,
+      since: row.since,
+    }))
+  },
+
+  // Chosen by the client, taken on by nobody: for whoever holds the seat, or
+  // for the whole desk while the seat is empty.
+  goals: async (viewer) => {
+    const seats = writableCareDomains(viewer)
+    const goals = seats.flatMap(goalsOfSeat)
+    if (goals.length === 0) return []
+    const heldBy = (condition: SQL) =>
+      exists(
+        db
+          .select({ id: careAssignment.id })
+          .from(careAssignment)
+          .innerJoin(user, eq(user.id, careAssignment.staffId))
+          .where(
+            and(
+              eq(careAssignment.residentId, clientGoal.residentId),
+              inArray(careAssignment.role, seats),
+              condition,
+            ),
+          ),
+      )
+    const rows = await db
+      .select({
+        id: clientGoal.id,
+        goal: clientGoal.goal,
+        residentId: resident.id,
+        ...NAME,
+        since: clientGoal.createdAt,
+      })
+      .from(clientGoal)
+      .innerJoin(resident, eq(resident.id, clientGoal.residentId))
+      .where(
+        and(
+          isNull(clientGoal.takenById),
+          inArray(clientGoal.goal, goals),
+          inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+          residentWorldFilter(viewer),
+          residentScopeFilter(viewer) ?? undefined,
+          hasAllDomainReach(viewer)
+            ? undefined
+            : or(heldBy(eq(user.id, viewer.id)), not(heldBy(eq(user.active, true)))),
+        ),
+      )
+      .orderBy(asc(clientGoal.createdAt))
+    const t = createTranslator('de')
+    return rows.map((row) => ({
+      id: row.id,
+      label: residentName(row),
+      detail: t(GOALS[row.goal].labelKey),
+      href: `/residents/${row.residentId}`,
       since: row.since,
     }))
   },

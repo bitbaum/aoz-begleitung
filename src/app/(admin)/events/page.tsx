@@ -11,6 +11,7 @@ import {
   listEventUnitOptions,
 } from '@/lib/actions/events'
 import { eventUnitOptions, mayDeleteEvent } from '@/lib/config/events'
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { ConfirmEventAction } from '@/components/events/ConfirmEventAction'
 import { UI_LABELS } from '@/lib/constants'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
@@ -27,10 +28,12 @@ const STATUS_BADGE: Record<string, string> = {
   CANCELLED: 'badge-ended',
 }
 
-async function submitCreateEvent(formData: FormData): Promise<void> {
+/** A refusal is said under the form, which keeps what was typed. */
+async function submitCreateEvent(formData: FormData) {
   'use server'
   const result = await createEventAsStaff(formData)
-  redirect(result.success ? '/events?ok=created' : '/events?error=created')
+  if (!result.success) return { ...result, error: EVENTS_ADMIN_LABELS.createFailed }
+  redirect('/events?ok=created')
 }
 
 /** Who answered, by name: the person preparing the evening needs to know. */
@@ -44,9 +47,9 @@ function answered(
 export default async function EventsAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>
+  searchParams: Promise<{ ok?: string }>
 }) {
-  const { ok, error } = await searchParams
+  const { ok } = await searchParams
   await requirePermission('events:read')
   const staff = await getCurrentUser()
   const canWriteEvents = !!staff && hasPermission(staff, 'events:write')
@@ -148,15 +151,14 @@ export default async function EventsAdminPage({
           {EVENTS_ADMIN_LABELS.created}
         </p>
       ) : null}
-      {error ? (
-        <p className="alert-error" role="alert">
-          {EVENTS_ADMIN_LABELS.createFailed}
-        </p>
-      ) : null}
 
       {canWriteEvents ? (
         <FoldSection title={EVENTS_ADMIN_LABELS.createTitle} defaultOpen={events.length === 0}>
-          <form action={submitCreateEvent} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <AnswerForm
+            action={submitCreateEvent}
+            resetOnDone
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+          >
             <div className="sm:col-span-2">
               <label htmlFor="ev-title" className="label">
                 {EVENTS_ADMIN_LABELS.formTitle}
@@ -241,7 +243,7 @@ export default async function EventsAdminPage({
                 {EVENTS_ADMIN_LABELS.submit}
               </button>
             </div>
-          </form>
+          </AnswerForm>
         </FoldSection>
       ) : null}
 

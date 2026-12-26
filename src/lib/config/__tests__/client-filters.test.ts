@@ -102,6 +102,13 @@ const CASES: Record<ClientFilterId, Case[]> = {
       params: ['ADULT', 'SENIOR'],
     },
   ],
+  goal: [
+    {
+      value: ['WORK', 'GERMAN'],
+      sql: ['"Resident"."id" in (select "residentId" from "ClientGoal"', '"goal" in ($1, $2)'],
+      params: ['WORK', 'GERMAN'],
+    },
+  ],
   moved: [
     {
       value: '30',

@@ -1,0 +1,65 @@
+name: Administrator access
+
+# Opens the first administrator's account on the server. Everybody else is
+# invited from «Verwaltung → Team».
+#
+# This repository and its logs are public, so only the SHA-256 HASH of a token
+# made on your own machine is given here. Your personal link is
+#   https://<the app>/claim?token=<raw token>
+#
+#   token=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')
+#   gh workflow run administrator-access.yml \
+#     -f token_hash=$(printf %s "$token" | sha256sum | cut -d' ' -f1)
+on:
+  workflow_dispatch:
+    inputs:
+      token_hash:
+        description: SHA-256 hex of the raw token (never the token)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: administrator-access
+  cancel-in-progress: false
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: One file, so the server needs nothing installed
+        run: >
+          pnpm exec esbuild scripts/ops/administrator-access.ts --bundle --platform=node
+          --external:pg --external:pg-native --external:nodemailer --outfile=out/admin/open.js
+      - name: Run on the server
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
+          IP: ${{ vars.HETZNER_IP }}
+          TOKEN_HASH: ${{ inputs.token_hash }}
+        run: |
+          set -euo pipefail
+          [[ "$TOKEN_HASH" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::bad hash"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts 2>/dev/null
+          DIR=$(ssh -o BatchMode=yes "ubuntu@$IP" 'mktemp -d /tmp/aoz-admin.XXXXXX')
+          scp -q out/admin/open.js "ubuntu@$IP:$DIR/"
+          ssh -o BatchMode=yes "ubuntu@$IP" "bash -s" <<REMOTE
+          set -euo pipefail
+          trap 'rm -rf "$DIR"' EXIT
+          APP=/opt/aoz-wohnen/app
+          value() { grep -E "^\$1=" /opt/aoz-wohnen/shared/.env | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
+          DATABASE_URL=\$(value DATABASE_URL)
+          [ -n "\$DATABASE_URL" ] || { echo "::error::no database address"; exit 1; }
+          DATABASE_URL="\$DATABASE_URL" AUTH_RUNTIME="\$(value AUTH_RUNTIME)" TOKEN_HASH=$TOKEN_HASH \
+            NODE_PATH="\$APP/node_modules" node "$DIR/open.js"
+          REMOTE

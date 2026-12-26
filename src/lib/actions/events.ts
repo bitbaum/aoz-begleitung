@@ -8,6 +8,7 @@ import { asc, desc, eq } from 'drizzle-orm'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { idSchema } from '@/lib/validation/schemas'
+import { TEAM_DESK } from '@/lib/config/message-desks'
 import { appendMessage, getOrCreateThread } from '@/lib/messaging/queries'
 import { EVENTS_ADMIN_LABELS } from '@/lib/constants/labels/events'
 import {
@@ -271,7 +272,7 @@ async function notifyCancellation(
   let sent = 0
   for (const residentId of cancellationRecipients(rsvps)) {
     try {
-      const thread = await getOrCreateThread(residentId)
+      const thread = await getOrCreateThread(residentId, TEAM_DESK)
       await appendMessage({
         threadId: thread.id,
         party: { kind: 'staff', userId: staffUserId },

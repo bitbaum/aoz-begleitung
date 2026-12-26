@@ -11,6 +11,8 @@ export const CLIENT_NOTICES = {
   REPORT: { href: '/portal/reports', textKey: 'notice.report' },
   TRANSFER: { href: '/portal/transfer', textKey: 'notice.transfer' },
   APPOINTMENT: { href: '/portal/team', textKey: 'notice.appointment' },
+  /** Somebody of the team said they will help with a goal. */
+  GOAL: { href: '/portal#goals', textKey: 'notice.goal' },
   /** An insurance, permit or doctor entry the team checked. */
   DOCUMENT: { href: '/portal/unterlagen', textKey: 'notice.document' },
   /** Their suggested activity was published or not. */

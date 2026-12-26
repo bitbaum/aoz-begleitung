@@ -204,7 +204,6 @@ export const ti: Dictionary = {
   'whoHelps.title': 'መን ይሕግዝ',
   'whoHelps.write': 'ጽሓፍ',
   'whoHelps.empty': 'ንዚ ኣርእስቲ ክሳብ ሕጂ ዝተመደበ ሰብ የለን። ናብ ጉጅለ ጽሓፍ፥',
-  'whoHelps.to': 'ናብ',
   'whoHelps.property': 'ምምሕዳር ገዛ',
   'documents.legalContacts': 'ሕጋዊ ተወከስቲ',
   'documents.legalContactsEmpty': 'ክሳብ ሕጂ ዝተመዝገበ የለን።',

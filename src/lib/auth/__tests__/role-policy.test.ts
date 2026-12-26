@@ -96,7 +96,9 @@ describe('role policy smoke checks', () => {
     // 31 since `career:read` (the client's career profile, under their consent);
     // 34 since S4: `directory:read` / `directory:write` (the shared address
     // directory) and `tandem:coordinate` (vetting volunteers, proposing pairs).
-    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(34)
+    // 35 since `messages:desk`: a job coach writes with their own clients
+    // without `messages:read`, which stays the household conversation.
+    expect(ROLE_PERMISSIONS.ADMIN).toHaveLength(35)
     expect(ROLE_PERMISSIONS.ADMIN).toContain('career:read')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('governance:confirm')
     expect(ROLE_PERMISSIONS.ADMIN).toContain('clientFacts:read')

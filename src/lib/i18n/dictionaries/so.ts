@@ -120,7 +120,6 @@ export const so: Dictionary = {
   'whoHelps.title': 'Cidda caawisa',
   'whoHelps.write': 'Qor',
   'whoHelps.empty': 'Weli qof looma magacaabin mawduucan. U qor kooxda:',
-  'whoHelps.to': 'Ku socota',
   'whoHelps.property': 'Maamulka guryaha',
   'documents.legalContacts': 'Xiriirada sharciga',
   'documents.legalContactsEmpty': 'Weli qofna lama gelin.',

@@ -92,6 +92,12 @@ export async function getPortalResident(): Promise<{ id: string; code: string } 
   return row ?? null
 }
 
+/** The same for a page: nobody signed in goes to the sign-in. */
+export async function requirePortalResident(): Promise<{ id: string; code: string }> {
+  await requireResidentCookie('/login')
+  return (await getPortalResident()) ?? redirect('/login')
+}
+
 export interface UnitMember {
   id: string
   code: string

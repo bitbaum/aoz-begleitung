@@ -298,6 +298,7 @@ export const CARE_LABELS = {
   appointmentsEmpty: 'Keine Termine.',
   domainEmpty: 'Noch nichts erfasst',
   appointmentAdd: 'Termin setzen',
+  newAppointment: 'Termin',
   appointmentTitle: 'Titel',
   appointmentWhen: 'Beginn',
   appointmentWhere: 'Ort',

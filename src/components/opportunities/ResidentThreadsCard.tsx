@@ -100,12 +100,15 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
                 </div>
 
                 {waiting ? (
-                  <p className="alert-warning mt-3 text-sm">
-                    <span className="font-medium">
-                      {L.awaitingAnswer} {L.awaitingSince(calendarDaysSince(thread.createdAt, now))}
-                    </span>{' '}
-                    — {L.awaitingHint}
-                  </p>
+                  <div className="alert-warning mt-3 text-sm">
+                    <p>
+                      <span className="font-medium">
+                        {L.awaitingAnswer}{' '}
+                        {L.awaitingSince(calendarDaysSince(thread.createdAt, now))}
+                      </span>{' '}
+                      — {L.awaitingHint}
+                    </p>
+                  </div>
                 ) : thread.createdBy === 'RESIDENT' ? (
                   <p className="mt-2 text-xs text-ui-muted">{L.selfReported}</p>
                 ) : null}

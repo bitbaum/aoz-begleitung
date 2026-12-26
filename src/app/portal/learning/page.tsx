@@ -85,25 +85,6 @@ export default async function PortalLearningPage() {
         />
       </div>
 
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.achievements')}</h2>
-        {achievements.length === 0 ? (
-          <EmptyState
-            title={t('learning.achievementsEmpty')}
-            action={
-              <Link
-                href="#learning-evidence"
-                className="btn-outline min-h-[44px] inline-flex items-center"
-              >
-                {t('learning.add')}
-              </Link>
-            }
-          />
-        ) : (
-          <ul className="space-y-3">{achievements.map(item)}</ul>
-        )}
-      </section>
-
       {inProgress.length > 0 && (
         <section className="mb-8">
           <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.inProgress')}</h2>
@@ -111,21 +92,39 @@ export default async function PortalLearningPage() {
         </section>
       )}
 
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.fromTeam')}</h2>
-        {fromTeam.length === 0 ? (
-          <p className="text-sm text-ui-muted">{t('learning.fromTeamEmpty')}</p>
+      <section id="courses" className="mb-8 scroll-mt-24">
+        <div className="flex items-baseline justify-between gap-3 mb-3">
+          <h2 className="text-lg font-semibold text-ui-text">{t('learning.offers')}</h2>
+          <Link
+            href="/portal/agenda?where=city"
+            className="text-sm text-action hover:underline min-h-[44px] inline-flex items-center"
+          >
+            {t('nav.activities')}
+          </Link>
+        </div>
+        {languageOffers.length === 0 ? (
+          <EmptyState
+            title={t('learning.offersEmpty')}
+            action={
+              <Link href="/portal/tandem" className="btn-primary min-h-[44px]">
+                {t('goals.step.practiseGerman')}
+              </Link>
+            }
+          />
         ) : (
-          <ul className="space-y-3">{fromTeam.map(item)}</ul>
-        )}
-      </section>
-
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.fromYou')}</h2>
-        {fromYou.length === 0 ? (
-          <p className="text-sm text-ui-muted">{t('learning.fromYouEmpty')}</p>
-        ) : (
-          <ul className="space-y-3">{fromYou.map(item)}</ul>
+          <ul className="space-y-3">
+            {languageOffers.map((offer) => (
+              <li key={offer.id} className="card">
+                <p className="font-medium text-ui-text">{offer.title}</p>
+                <p className="written text-sm text-ui-muted mt-1">{offer.description}</p>
+                <p className="text-xs text-ui-muted mt-2">
+                  {activityCostLabel(t, offer.cost)}
+                  {offer.schedule ? ` · ${offer.schedule}` : ''}
+                  {offer.location ? ` · ${offer.location}` : ''}
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
@@ -172,54 +171,40 @@ export default async function PortalLearningPage() {
       </section>
 
       <section className="mb-8">
-        <div className="flex items-baseline justify-between gap-3 mb-3">
-          <h2 className="text-lg font-semibold text-ui-text">{t('learning.offers')}</h2>
-          <Link
-            href="/portal/agenda?where=city"
-            className="text-sm text-action hover:underline min-h-[44px] inline-flex items-center"
-          >
-            {t('nav.activities')}
-          </Link>
-        </div>
-        {languageOffers.length === 0 ? (
-          <EmptyState
-            title={t('learning.offersEmpty')}
-            action={
-              <Link
-                href="/portal/agenda?where=city"
-                className="btn-outline min-h-[44px] inline-flex items-center"
-              >
-                {t('nav.activities')}
-              </Link>
-            }
-          />
+        <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.achievements')}</h2>
+        {achievements.length === 0 ? (
+          <p className="text-sm text-ui-muted">{t('learning.achievementsEmpty')}</p>
         ) : (
-          <ul className="space-y-3">
-            {languageOffers.map((offer) => (
-              <li key={offer.id} className="card">
-                <p className="font-medium text-ui-text">{offer.title}</p>
-                <p className="written text-sm text-ui-muted mt-1">{offer.description}</p>
-                <p className="text-xs text-ui-muted mt-2">
-                  {activityCostLabel(t, offer.cost)}
-                  {offer.schedule ? ` · ${offer.schedule}` : ''}
-                  {offer.location ? ` · ${offer.location}` : ''}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <ul className="space-y-3">{achievements.map(item)}</ul>
         )}
       </section>
 
-      <div className="card" id="learning-evidence">
-        <h2 className="text-lg font-semibold text-ui-text mb-1">{t('learning.evidenceTitle')}</h2>
-        <p className="text-sm text-ui-muted mb-4">{t('learning.evidenceSubtitle')}</p>
+      {fromTeam.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.fromTeam')}</h2>
+          <ul className="space-y-3">{fromTeam.map(item)}</ul>
+        </section>
+      )}
+
+      {fromYou.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold text-ui-text mb-3">{t('learning.fromYou')}</h2>
+          <ul className="space-y-3">{fromYou.map(item)}</ul>
+        </section>
+      )}
+
+      <details className="card">
+        <summary className="btn-outline min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          {t('learning.evidenceTitle')}
+        </summary>
+        <p className="my-4 text-sm text-ui-muted">{t('learning.evidenceSubtitle')}</p>
         <LearningForm
           action={createOwnLearningRecord}
           copy={formCopy}
           audience="resident"
           successMessage={t('learning.evidenceSaved')}
         />
-      </div>
+      </details>
     </div>
   )
 }

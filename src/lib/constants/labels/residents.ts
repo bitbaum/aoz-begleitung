@@ -181,6 +181,7 @@ export const CLIENT_FILTER_LABELS = {
   stand: 'Stand',
   ageRange: 'Altersgruppe',
   seat: 'Zuständig',
+  goal: 'Möchte erreichen',
   seatMine: `Meine ${BRAND.clientTermPlural}`,
   /** A care seat nobody holds — the gap staff most often go looking for. */
   seatOpen: (role: string) => `Unbesetzt: ${role}`,
