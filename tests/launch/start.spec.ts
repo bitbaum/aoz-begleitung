@@ -174,6 +174,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     const newcomer = await person(browser)
     await newcomer.goto('/login')
     await newcomer.getByRole('link', { name: 'Konto erstellen' }).click()
+    await newcomer.waitForURL(/\/register$/)
     await newcomer.locator('input[type="email"]').fill('nora@example.test')
     await newcomer.locator('input[type="password"]').first().fill(PASSWORD)
     await newcomer.getByRole('button', { name: 'Konto erstellen', exact: true }).click()
