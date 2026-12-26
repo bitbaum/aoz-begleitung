@@ -29,7 +29,7 @@
   "dependencies": {
     "@bitbaum/accountkit": "^0.40.0",
     "@bitbaum/adminkit": "0.9.1",
-    "@bitbaum/ai-kit": "^1.42.0",
+    "@bitbaum/ai-kit": "^1.43.0",
     "@bitbaum/chartkit": "^0.10.2",
     "@bitbaum/chatkit": "^0.61.0",
     "@bitbaum/design-tokens": "^1.9.2",
