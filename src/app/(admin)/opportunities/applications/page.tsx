@@ -150,7 +150,7 @@ function ReviewSection({
   }
 
   return (
-    <section data-guide="applications" className="card" aria-label={group.label}>
+    <section className="card" aria-label={group.label}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ui-text">{group.label}</h2>
         <span className={`numeric ${awaiting ? 'chip chip-warning' : 'text-sm text-ui-muted'}`}>
@@ -229,7 +229,11 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       {groups.length === 0 ? (
         <EmptyState title={listing ? L.reviewEmptyFiltered : L.reviewEmpty} />
       ) : (
-        groups.map((group) => <ReviewSection key={group.id} group={group} canWrite={canWrite} />)
+        <div data-guide="applications" className="space-y-6 sm:space-y-8">
+          {groups.map((group) => (
+            <ReviewSection key={group.id} group={group} canWrite={canWrite} />
+          ))}
+        </div>
       )}
 
       {/* Applications clients made elsewhere and logged themselves («Ich habe

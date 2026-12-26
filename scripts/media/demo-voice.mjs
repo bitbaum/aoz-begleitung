@@ -25,7 +25,12 @@ if (!MODEL) throw new Error('MODEL: path to de_DE-thorsten-high.onnx')
 
 /** Swiss spelling and English words, as the German voice has to read them. */
 const SAY = [
-  [/Jobcoach/g, 'Dschobkohtsch'],
+  [/Jobcoach/g, 'Dschobb-Koutsch'],
+  [/Team/g, 'Tiem'],
+  [/Selam/g, 'Sellamm'],
+  [/Tandem/g, 'Tanndem'],
+  [/Zuoberst/g, 'Zu oberst'],
+  [/zuoberst/g, 'zu oberst'],
   [/weiss/g, 'weiß'],
   [/schliessen/g, 'schließen'],
 ]

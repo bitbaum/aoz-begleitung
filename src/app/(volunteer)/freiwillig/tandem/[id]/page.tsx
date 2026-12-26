@@ -25,9 +25,7 @@ export default async function VolunteerTandemThreadPage({
   return (
     <>
       <h1 className="sr-only">Nachrichten mit {opened.subject.clientName}</h1>
-      <div data-guide="chat">
-        <PairChat conversation={opened.conversation} side="VOLUNTEER" />
-      </div>
+      <PairChat conversation={opened.conversation} side="VOLUNTEER" />
     </>
   )
 }
