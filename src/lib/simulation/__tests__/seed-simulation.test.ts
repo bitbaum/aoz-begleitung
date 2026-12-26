@@ -129,8 +129,8 @@ describe('the registry', () => {
   it('runs every stream module, in order', () => {
     expect(SIMULATION_MODULES.map((m) => m.name)).toEqual([
       'core',
-      'board',
       'career',
+      'board',
       'housing-ops',
       'community',
       'marketplace',
@@ -142,8 +142,8 @@ describe('the registry', () => {
 
   it('has a reset hook for every stream and the platform tables', () => {
     expect(SIMULATION_RESET_HOOKS.map((h) => h.name)).toEqual([
-      'board',
       'career',
+      'board',
       'housing-ops',
       'community',
       'platform',

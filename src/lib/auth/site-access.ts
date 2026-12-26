@@ -113,8 +113,8 @@ export function housingUnitScopeFilter(
  * otherwise its list says nobody waits for a flat while its Eingang names them.
  */
 export function residentScopeFilter(viewer: SiteCapabilities): SQL | null {
-  if (viewer.isSimulated) return eq(resident.isSimulated, true)
   if (viewer.siteAccess === 'ALL_UNITS') return null
+  if (viewer.isSimulated) return eq(resident.isSimulated, true)
   return inArray(
     resident.id,
     qb

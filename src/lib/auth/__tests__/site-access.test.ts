@@ -95,6 +95,13 @@ describe('a restricted viewer sees only their places', () => {
     expect(got).not.toBeNull()
     expect(dialect.sqlToQuery(got as NonNullable<typeof got>)).toEqual(dialect.sqlToQuery(expected))
   })
+
+  it('gives a demo persona the invented world, and nothing else', () => {
+    const got = residentScopeFilter({ ...twoHouses, isSimulated: true })
+    expect(dialect.sqlToQuery(got as NonNullable<typeof got>)).toEqual(
+      dialect.sqlToQuery(eq(resident.isSimulated, true)),
+    )
+  })
 })
 
 describe('a restricted viewer with no units is misconfigured, not idle', () => {
