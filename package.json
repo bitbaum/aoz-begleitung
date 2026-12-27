@@ -27,9 +27,9 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@bitbaum/accountkit": "^0.44.0",
+    "@bitbaum/accountkit": "^0.45.0",
     "@bitbaum/adminkit": "0.10.0",
-    "@bitbaum/ai-kit": "^1.44.0",
+    "@bitbaum/ai-kit": "^1.44.1",
     "@bitbaum/chartkit": "^0.10.2",
     "@bitbaum/chatkit": "^0.67.1",
     "@bitbaum/design-tokens": "^1.9.2",
