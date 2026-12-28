@@ -2149,4 +2149,13 @@ export const fr: Dictionary = {
   'agenda.recommendedBy': 'Recommandé par',
   'agenda.recommended': 'Recommandé par votre équipe',
   'match.reason.recommended': 'quelqu’un de votre équipe le recommande',
+  'notice.placeFits': 'Un nouveau poste ou une nouvelle activité vous correspond.',
+  'board.fitsTitle': 'Pour vous',
+  'board.fitsHint': 'Choisi d’après ce que vous avez indiqué dans votre profil.',
+  'board.fitsBecause': 'Vous correspond, car vous cherchez :',
+  'board.fitsGerman': 'votre allemand suffit',
+  'board.fitsHours': 'les heures conviennent',
+  'board.fitsGermanMissing': 'On demande plus d’allemand que ce qu’indique votre profil. Demandez à votre équipe. Niveau :',
+  'board.fitsAsk': 'Dites-nous quel travail vous cherchez. Nous vous montrerons d’abord ce qui vous correspond et vous préviendrons des nouveautés.',
+  'board.fitsAskAction': 'Choisir un travail',
 }

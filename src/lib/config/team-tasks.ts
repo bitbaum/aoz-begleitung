@@ -24,6 +24,7 @@ export const TEAM_TASK_KINDS = [
   'clientMoves',
   'quiet',
   'drafts',
+  'leads',
   'tandems',
   'complaints',
   'moves',
@@ -85,6 +86,13 @@ export const TEAM_TASKS: Record<TeamTaskKind, TeamTaskDef> = {
     title: 'Plätze zur Prüfung',
     action: 'Eingereicht, noch nicht veröffentlicht',
     href: '/opportunities?status=DRAFT',
+  },
+  leads: {
+    permission: 'opportunities:write',
+    roles: ['JOBCOACH'],
+    title: 'Neue Stellen zum Aufnehmen',
+    action: 'Sie passen zu dem, was Ihre Leute suchen',
+    href: '/opportunities/suggestions',
   },
   tandems: {
     permission: 'tandem:coordinate',

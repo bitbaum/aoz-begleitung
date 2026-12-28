@@ -10,6 +10,7 @@
  * their team instead of guessing.
  */
 import type { MessageKey } from '@/lib/i18n'
+import type { PermitRequirementId } from '../opportunities'
 
 export interface FreizeitSource {
   id: string
@@ -27,7 +28,22 @@ export interface PermitSource {
   labelKey: MessageKey
 }
 
+/** An employer that lists its open jobs for machines to read. */
+export interface JobSource {
+  id: string
+  employer: string
+  place: string
+  sitemap: string
+  /** Job pages begin like this; the title and the number follow. */
+  jobPrefix: string
+}
+
 export interface Region {
+  /** Public lists of open jobs, read once a day. @see lib/leads/sources.ts */
+  jobSources: readonly JobSource[]
+  /** How paid work with the usual permits is allowed here; the coach confirms it per job. */
+  usualWorkRoute: PermitRequirementId | null
+
   /** Where free time is listed. Empty: the portal shows only the discount card. */
   freeTime: readonly FreizeitSource[]
   /** The card that makes culture, sport and courses affordable. */

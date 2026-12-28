@@ -2188,6 +2188,15 @@ export const de = {
   'agenda.recommendedBy': 'Empfohlen von',
   'agenda.recommended': 'Von Ihrem Team empfohlen',
   'match.reason.recommended': 'jemand aus Ihrem Team empfiehlt es',
+  'notice.placeFits': 'Eine neue Stelle oder ein Einsatz passt zu Ihnen.',
+  'board.fitsTitle': 'Passt zu Ihnen',
+  'board.fitsHint': 'Ausgesucht nach dem, was Sie in Ihrem Profil angegeben haben.',
+  'board.fitsBecause': 'Passt, weil Sie das suchen:',
+  'board.fitsGerman': 'Ihr Deutsch genügt',
+  'board.fitsHours': 'die Stunden passen',
+  'board.fitsGermanMissing': 'Gewünscht wird mehr Deutsch, als in Ihrem Profil steht. Fragen Sie Ihr Team. Niveau:',
+  'board.fitsAsk': 'Sagen Sie uns, welche Arbeit Sie suchen. Dann zeigen wir Ihnen zuerst, was passt, und melden uns, wenn etwas Neues kommt.',
+  'board.fitsAskAction': 'Arbeit wählen',
 } as const
 
 /** The key set every dictionary is measured against. */

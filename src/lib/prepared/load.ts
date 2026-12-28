@@ -41,6 +41,7 @@ import { unitIdInWorld } from '@/lib/simulation/world'
 import { residentName } from '@/lib/utils/resident-name'
 import { applicationMail, followUpMail, repairMail } from './mails'
 import { clientMessage, type ClientMessageId, type MessageValues } from './messages'
+import { wishesOf } from '@/lib/match/jobs'
 import { suggestPlaces, type OpenPlace } from './places'
 import { preparedStep, sameWork, type Prepared, type PreparedStep } from './types'
 
@@ -231,16 +232,13 @@ export async function suggestionsFor(
   staff: PreparingStaff,
   residentId: string,
   open?: readonly OpenPlace[],
+  limit?: number,
 ) {
   if (!hasPermission(staff, 'opportunities:write')) return []
   const { profile, exists } = await loadCareerProfile(residentId)
   if (!exists || !staffCareerAccess(staff, profile).profile) return []
   const places = open ?? (await openPlacesFor(residentId, answerableOpportunityKinds(staff), staff))
-  return suggestPlaces(places, {
-    goalTasks: profile.goalTasks,
-    german: profile.languages.find((row) => row.code === 'de')?.level ?? null,
-    hoursPerWeek: profile.hoursPerWeek,
-  })
+  return suggestPlaces(places, wishesOf(profile), limit)
 }
 
 async function preparePlaces(

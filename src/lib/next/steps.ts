@@ -185,6 +185,13 @@ const TEAM_STEPS: Record<
     patience: 3,
     personWaits: true,
   },
+  leads: {
+    what: (label) => `${label} ansehen`,
+    done: 'Sie die passenden aufgenommen haben',
+    then: 'Aufgenommen steht die Stelle im Portal, und wer so etwas sucht, bekommt Bescheid.',
+    patience: 7,
+    personWaits: false,
+  },
   tandems: {
     what: (label) => `Tandem von ${label} weiterbringen`,
     done: 'der offene Punkt geklärt ist',

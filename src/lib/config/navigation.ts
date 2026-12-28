@@ -3,7 +3,7 @@
  */
 
 import { LEARNING_AREA_NAME } from './learning'
-import { APPLICATIONS_REVIEW_PATH, OPPORTUNITY_STAFF_NAME } from './opportunities'
+import { APPLICATIONS_REVIEW_PATH, JOB_MATCHING_NAME, OPPORTUNITY_STAFF_NAME } from './opportunities'
 import { deskFor } from './roles'
 
 import {
@@ -228,6 +228,13 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         label: 'Bewerbungen',
         desc: 'Wer wartet, wer ist unterwegs',
         permission: 'opportunities:read',
+      },
+      {
+        href: '/opportunities/matching',
+        icon: 'puzzle',
+        label: JOB_MATCHING_NAME,
+        desc: 'Wer sucht was, und was ist offen',
+        permission: 'opportunities:write',
       },
       {
         // One catalogue over two pages: activities have no applicants and no

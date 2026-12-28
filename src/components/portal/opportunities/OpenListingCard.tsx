@@ -8,6 +8,8 @@ import { readProgramme, type ProgrammeId } from '@/lib/config/programmes'
 import type { EligibilityLabelId } from '@/lib/config/work-permits'
 import type { residentOpportunityBoard } from '@/lib/data/opportunities'
 import type { Translator } from '@/lib/i18n'
+import type { Fit } from '@/lib/match/jobs'
+import { WhyItFits } from './WhyItFits'
 import {
   opportunityKindLabel,
   permitStatementLabel,
@@ -22,6 +24,7 @@ export function OpenListingCard({
   label,
   hasLetter,
   applyDirectly,
+  fit = null,
   t,
 }: {
   opportunity: OpenListing
@@ -30,6 +33,8 @@ export function OpenListingCard({
   /** Whether a permit is on file; without one the listing's own words show. */
   hasLetter: boolean
   applyDirectly: boolean
+  /** Why it suits the reader; null when it meets no wish they stated. */
+  fit?: Fit | null
   t: Translator
 }) {
   // Read WITH the kind: a work listing at the NONE default is "not yet
@@ -71,6 +76,8 @@ export function OpenListingCard({
           .filter(Boolean)
           .join(' · ')}
       </p>
+
+      {fit ? <WhyItFits fit={fit} t={t} /> : null}
 
       {/* ONE statement about permits: with a permit on file, what usually
           applies with it; without, what the listing itself says. Never

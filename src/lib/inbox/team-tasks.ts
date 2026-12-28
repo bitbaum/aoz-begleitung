@@ -27,6 +27,7 @@ import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
+import { leadQueue } from '@/lib/leads/queue'
 import { goneQuiet, quietSpans } from '@/lib/opportunities/quiet'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { teamTaskKindsFor, type TeamTask, type TeamTaskKind } from '@/lib/config/team-tasks'
@@ -382,6 +383,24 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       href: `/opportunities/${row.id}`,
       since: row.since,
     }))
+  },
+
+  // One line for all of them: a list to go through once, not a person each.
+  leads: async (viewer) => {
+    const { rows, suiting } = await leadQueue(viewer, 1)
+    if (suiting === 0) return NO_QUEUE
+    return {
+      rows: [
+        {
+          id: 'suiting',
+          label: suiting === 1 ? 'Eine passende Stelle' : `${suiting} passende Stellen`,
+          detail: rows[0].title,
+          href: '/opportunities/suggestions',
+          since: rows[0].createdAt,
+        },
+      ],
+      total: 1,
+    }
   },
 
   tandems: async (viewer, now, page) =>

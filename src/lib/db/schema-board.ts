@@ -284,3 +284,59 @@ export const listingCorrection = pgTable(
       .onDelete('set null'),
   ],
 )
+
+export const jobLeadStatus = pgEnum('JobLeadStatus', ['NEW', 'TAKEN', 'SKIPPED'])
+
+/**
+ * A job somebody advertises elsewhere and that could go on the board: read
+ * from a public list (`lib/leads/sources.ts`) or from an e-mail a coach pasted.
+ * Only what a pointer needs (title, employer, place, link), never the text of
+ * the advertisement. A person decides whether it becomes a listing.
+ */
+export const jobLead = pgTable(
+  'JobLead',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** The source's id, or 'pasted'. */
+    source: text().notNull(),
+    /** What the source calls it; one advertisement is one row. */
+    externalId: text().notNull(),
+    title: text().notNull(),
+    organisation: text().notNull(),
+    location: text(),
+    url: text(),
+    /** Set when its source stopped listing it. */
+    goneAt: timestamp({ precision: 3, mode: 'date' }),
+    status: jobLeadStatus().default('NEW').notNull(),
+    decidedAt: timestamp({ precision: 3, mode: 'date' }),
+    decidedByUserId: text(),
+    /** The listing it became. */
+    opportunityId: text(),
+    isSimulated: boolean().default(false).notNull(),
+  },
+  (table) => [
+    uniqueIndex('JobLead_source_externalId_key').using(
+      'btree',
+      table.source.asc().nullsLast(),
+      table.externalId.asc().nullsLast(),
+    ),
+    index('JobLead_status_idx').using('btree', table.status.asc().nullsLast()),
+    foreignKey({
+      columns: [table.decidedByUserId],
+      foreignColumns: [user.id],
+      name: 'JobLead_decidedByUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.opportunityId],
+      foreignColumns: [opportunity.id],
+      name: 'JobLead_opportunityId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+  ],
+)

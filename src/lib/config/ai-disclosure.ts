@@ -78,6 +78,13 @@ export const AI_SURFACES: readonly AiSurface[] = [
       'Name, Code oder andere Angaben zur meldenden Person, und das Foto eines Aushangs (das liest nur die Fachperson; es wird beim Veröffentlichen gelöscht). Bewilligungsweg und Veröffentlichung entscheidet immer ein Mensch.',
   },
   {
+    source: 'src/lib/leads/read-pasted.ts',
+    name: 'Stellen aus einer eingefügten E-Mail lesen',
+    usedBy: 'Fachpersonen, nur auf Knopfdruck',
+    sent: 'Der eingefügte Text mit den Stelleninseraten.',
+    neverSent: `Angaben zu ${BRAND.clientTermPlural}. Was gefunden wird, ist ein Vorschlag; aufgenommen wird eine Stelle erst, wenn eine Fachperson es sagt.`,
+  },
+  {
     source: 'src/app/api/partner/[token]/form-assist/route.ts',
     name: 'Formular-Assistent für Partnerorganisationen',
     usedBy: 'Partnerorganisationen über ihren persönlichen Link',

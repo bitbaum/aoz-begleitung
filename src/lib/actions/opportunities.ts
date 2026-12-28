@@ -22,7 +22,9 @@ import { OPPORTUNITIES_ADMIN_LABELS as ADMIN_LABELS } from '@/lib/constants/labe
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { notifyStaff } from '@/lib/email/service'
-import { tellClient } from '@/lib/notices/client'
+import { mailWhatWaits, tellClient } from '@/lib/notices/client'
+import { tellWhomItSuits } from '@/lib/opportunities/matching'
+import { refreshTranslations } from '@/lib/opportunities/refresh-translations'
 import {
   foldTaskMix,
   TASK_MIX_TASKS,
@@ -133,52 +135,6 @@ function revalidateOpportunity(opportunityId?: string) {
   }
 }
 
-/**
- * Bring a published listing's translations up to date with its German.
- *
- * Called through `after`: the coach moves on at once instead of waiting for a
- * model to write six languages, and Next keeps the work alive past the response
- * (a plainly detached promise could be cut off with it). Until it is done, a
- * reader sees the German.
- *
- * BEST EFFORT, ALWAYS. A model that is down or rate-limited costs a resident a
- * translation; a publish that failed because of it would cost every resident
- * the listing. So this swallows everything and the callers ignore it — the
- * German still renders, and the next edit or re-publish tries again.
- */
-async function refreshTranslations(opportunityId: string): Promise<void> {
-  try {
-    const listing = await db.query.opportunity.findFirst({
-      where: eq(opportunityTable.id, opportunityId),
-      columns: {
-        status: true,
-        title: true,
-        description: true,
-        requirementNote: true,
-        schedule: true,
-        typicalDay: true,
-        translations: true,
-      },
-    })
-    // Drafts and archived listings are on nobody's portal, so translating them
-    // would spend calls on text that may never be read and will likely change.
-    if (!listing || listing.status !== 'PUBLISHED') return
-
-    const existing = (listing.translations ?? null) as ListingTranslations | null
-    const wanted = localesNeedingTranslation(listing, existing, portalLocaleIds())
-    if (wanted.length === 0) return
-
-    const translations = await translateListing(listing, wanted as LocaleId[], existing)
-
-    await db
-      .update(opportunityTable)
-      .set({ translations })
-      .where(eq(opportunityTable.id, opportunityId))
-  } catch (error) {
-    logger.errorWithCause('Failed to refresh listing translations', error, { opportunityId })
-  }
-}
-
 /** Empty strings from a form are absent values, not blank ones. */
 function nullifyBlanks<T extends Record<string, unknown>>(data: T): T {
   const out = { ...data }
@@ -283,6 +239,7 @@ export async function createOpportunity(
   }
 
   after(() => refreshTranslations(created.id))
+  if (data.status === 'PUBLISHED') after(() => tellWhomItSuits(created.id))
   revalidateOpportunity(created.id)
   redirect(`/opportunities/${created.id}`)
 }
@@ -341,6 +298,9 @@ export async function updateOpportunity(
   // replaces them — otherwise the listing would fall back to German silently
   // and stay that way until somebody happened to re-publish it.
   after(() => refreshTranslations(id))
+  // Also when a published place is edited: what it consists of may only now
+  // meet somebody's wishes. Nobody is told twice.
+  if (data.status === 'PUBLISHED') after(() => tellWhomItSuits(id))
   revalidateOpportunity(id)
   redirect(`/opportunities/${id}`)
 }
@@ -398,6 +358,7 @@ async function setStatus(opportunityId: string, status: OpportunityStatusId): Pr
   // missing — publishing a draft is the usual case, and archiving costs
   // nothing because the helper returns immediately.
   after(() => refreshTranslations(opportunityId))
+  if (status === 'PUBLISHED') after(() => tellWhomItSuits(opportunityId))
   revalidateOpportunity(opportunityId)
 }
 
@@ -541,6 +502,8 @@ export async function addApplicant(
     }
   }
 
+  // Their home shows the proposal by itself; the mail says that something waits.
+  after(() => mailWhatWaits(data.residentId))
   revalidateOpportunity(data.opportunityId)
   // Proposed from the dossier as often as from the listing.
   revalidatePath(`/residents/${data.residentId}`)

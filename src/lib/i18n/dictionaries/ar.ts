@@ -2054,4 +2054,13 @@ export const ar: Dictionary = {
   'agenda.recommendedBy': 'موصى به من',
   'agenda.recommended': 'موصى به من فريقك',
   'match.reason.recommended': 'شخص من فريقك يوصي به',
+  'notice.placeFits': 'توجد وظيفة جديدة أو مهمة تناسبك.',
+  'board.fitsTitle': 'يناسبك',
+  'board.fitsHint': 'تم الاختيار حسب ما ذكرته في ملفك الشخصي.',
+  'board.fitsBecause': 'يناسبك لأنك تبحث عن:',
+  'board.fitsGerman': 'لغتك الألمانية كافية',
+  'board.fitsHours': 'عدد الساعات مناسب',
+  'board.fitsGermanMissing': 'المطلوب مستوى ألمانية أعلى مما ورد في ملفك. اسأل فريقك. المستوى:',
+  'board.fitsAsk': 'أخبرنا ما العمل الذي تبحث عنه. عندها نعرض لك أولاً ما يناسبك ونبلغك عندما يظهر شيء جديد.',
+  'board.fitsAskAction': 'اختر العمل',
 }

@@ -2111,4 +2111,13 @@ export const en: Dictionary = {
   'agenda.recommendedBy': 'Recommended by',
   'agenda.recommended': 'Recommended by your team',
   'match.reason.recommended': 'someone on your team recommends it',
+  'notice.placeFits': 'A new job or placement suits you.',
+  'board.fitsTitle': 'Suits you',
+  'board.fitsHint': 'Chosen by what you wrote in your profile.',
+  'board.fitsBecause': 'Suits you because you are looking for:',
+  'board.fitsGerman': 'your German is enough',
+  'board.fitsHours': 'the hours fit',
+  'board.fitsGermanMissing': 'They ask for more German than your profile says. Ask your team. Level:',
+  'board.fitsAsk': 'Tell us what work you are looking for. Then we show you first what suits you, and let you know when something new comes.',
+  'board.fitsAskAction': 'Choose work',
 }

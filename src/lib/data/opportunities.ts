@@ -102,6 +102,7 @@ export function awaitingAnswerFilter() {
 }
 
 export interface OpportunityListFilters {
+  id?: string
   status?: OpportunityStatusId
   kind?: OpportunityKindId
   /**
@@ -121,6 +122,7 @@ function listWhere(filters: OpportunityListFilters): SQL | undefined {
   } else if (filters.status) {
     conditions.push(eq(opportunity.status, filters.status))
   }
+  if (filters.id) conditions.push(eq(opportunity.id, filters.id))
   if (filters.kind) {
     conditions.push(eq(opportunity.kind, filters.kind))
   }

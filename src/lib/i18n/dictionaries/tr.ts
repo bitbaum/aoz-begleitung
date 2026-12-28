@@ -2155,4 +2155,13 @@ export const tr: Dictionary = {
   'agenda.recommendedBy': 'Öneren:',
   'agenda.recommended': 'Ekibinizin önerisi',
   'match.reason.recommended': 'ekibinizden biri öneriyor',
+  'notice.placeFits': 'Size uygun yeni bir iş veya görev var.',
+  'board.fitsTitle': 'Size uygun',
+  'board.fitsHint': 'Profilinizde belirttiklerinize göre seçildi.',
+  'board.fitsBecause': 'Uygun, çünkü şunu arıyorsunuz:',
+  'board.fitsGerman': 'Almancanız yeterli',
+  'board.fitsHours': 'saatler uygun',
+  'board.fitsGermanMissing': 'Profilinizde yazandan daha iyi Almanca isteniyor. Ekibinize sorun. Seviye:',
+  'board.fitsAsk': 'Bize ne tür bir iş aradığınızı söyleyin. Önce size uygun olanları gösterir, yeni bir şey çıkınca haber veririz.',
+  'board.fitsAskAction': 'İş seçin',
 }
