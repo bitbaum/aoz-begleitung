@@ -10,17 +10,17 @@ const list = (...paths: string[]) =>
 
 describe('a public list of jobs', () => {
   it('gives the title, the number and the link, and nothing from elsewhere', () => {
-    expect(leadsOfSitemap(list('G%C3%A4rtnerin-Garten-und-Landschaftsbau/1377738157/'), city)).toEqual(
-      [
-        {
-          externalId: '1377738157',
-          title: 'Gärtnerin Garten und Landschaftsbau',
-          organisation: city.employer,
-          location: city.place,
-          url: `${city.jobPrefix}G%C3%A4rtnerin-Garten-und-Landschaftsbau/1377738157/`,
-        },
-      ],
-    )
+    expect(
+      leadsOfSitemap(list('G%C3%A4rtnerin-Garten-und-Landschaftsbau/1377738157/'), city),
+    ).toEqual([
+      {
+        externalId: '1377738157',
+        title: 'Gärtnerin Garten und Landschaftsbau',
+        organisation: city.employer,
+        location: city.place,
+        url: `${city.jobPrefix}G%C3%A4rtnerin-Garten-und-Landschaftsbau/1377738157/`,
+      },
+    ])
   })
 
   it('reads a workload as one, and skips what it cannot read', () => {
@@ -49,7 +49,9 @@ describe('what a title says', () => {
 
 it('reads pasted jobs without an AI: the words above a link are its title', () => {
   expect(
-    jobsByLink('Ihre neuen Stellen\n\nLogistiker 80%\nMuster AG\n<https://a.example/1>\nKoch (https://a.example/2)\n'),
+    jobsByLink(
+      'Ihre neuen Stellen\n\nLogistiker 80%\nMuster AG\n<https://a.example/1>\nKoch (https://a.example/2)\n',
+    ),
   ).toEqual([
     { title: 'Muster AG', url: 'https://a.example/1' },
     { title: 'Koch', url: 'https://a.example/2' },

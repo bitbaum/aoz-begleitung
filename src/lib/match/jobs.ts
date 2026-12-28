@@ -69,8 +69,7 @@ export function fitOf(place: PlaceFacts, wishes: Wishes): Fit | null {
     main: tasks.some((task) => readTaskShare(mix[task]) === 'MAIN'),
     role,
     germanEnough: known && has >= needs ? place.germanLevel : null,
-    germanMissing:
-      known && has < needs ? { needs: place.germanLevel!, has: wishes.german! } : null,
+    germanMissing: known && has < needs ? { needs: place.germanLevel!, has: wishes.german! } : null,
     hoursFit:
       wishes.hoursPerWeek !== null &&
       place.hoursPerWeek !== null &&

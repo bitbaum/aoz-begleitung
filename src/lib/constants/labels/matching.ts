@@ -3,6 +3,7 @@
  * spot selection, unit mode, resident selector, and placement confirmation.
  */
 
+import type { AuditAction, AuditEntity } from '@/lib/audit'
 import { BRAND } from '@/lib/config/brand'
 
 export const MATCHING_LABELS = {
@@ -299,7 +300,7 @@ export const AUDIT_LABELS = {
     RESOLVE: 'Gelöst',
     ARCHIVE: 'Archiviert',
     RESTORE: 'Wiederhergestellt',
-  } as Record<string, string>,
+  } satisfies Record<AuditAction, string> as Record<string, string>,
   entities: {
     RESIDENT: BRAND.clientTerm,
     HOUSING_UNIT: 'Unterkunft',
@@ -321,7 +322,22 @@ export const AUDIT_LABELS = {
     OPPORTUNITY: 'Einsatzplatz',
     OPPORTUNITY_APPLICATION: 'Bewerbung',
     STAFF_USER: 'Mitarbeitendenkonto',
-  } as Record<string, string>,
+    CLIENT_INSURANCE: 'Versicherung',
+    CLIENT_HEALTH_CONTACT: 'Gesundheitskontakt',
+    CLIENT_LEGAL_CONTACT: 'Rechtskontakt',
+    ACTIVITY_RECOMMENDATION: 'Empfehlung einer Aktivität',
+    CLIENT_PERMIT: 'Bewilligung',
+    CLIENT_GROUP: 'Gespeicherte Gruppe',
+    SURVEY: 'Umfrage',
+    LEARNING_RECORD: 'Lernnachweis',
+    HOUSE_EVENT: 'Hausanlass',
+    INSPECTION: 'Kontrolle',
+    MOVE_IN_CHECKLIST: 'Einzugsliste',
+    DIRECTORY_ENTRY: 'Eintrag im Verzeichnis',
+    TANDEM_VOLUNTEER: 'Freiwillige Person',
+    TANDEM_REQUEST: 'Tandem-Wunsch',
+    TANDEM: 'Tandem',
+  } satisfies Record<AuditEntity, string> as Record<string, string>,
 } as const
 
 /**

@@ -67,9 +67,7 @@ export default async function SuggestedJobsPage({ searchParams }: Props) {
 
       <section className="card" data-guide="leads">
         <SectionHeader
-          title={
-            suiting > 0 ? 'Zuerst, was Ihre Leute suchen' : `${total} Stellen zur Auswahl`
-          }
+          title={suiting > 0 ? 'Zuerst, was Ihre Leute suchen' : `${total} Stellen zur Auswahl`}
           description={sources ? `Jeden Tag neu gelesen: ${sources}.` : undefined}
         />
         <div className="mt-4">

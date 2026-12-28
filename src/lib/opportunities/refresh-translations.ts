@@ -42,10 +42,7 @@ export async function refreshTranslations(opportunityId: string): Promise<void> 
 
     const translations = await translateListing(listing, wanted as LocaleId[], existing)
 
-    await db
-      .update(opportunity)
-      .set({ translations })
-      .where(eq(opportunity.id, opportunityId))
+    await db.update(opportunity).set({ translations }).where(eq(opportunity.id, opportunityId))
   } catch (error) {
     logger.errorWithCause('Failed to refresh listing translations', error, { opportunityId })
   }

@@ -3,7 +3,11 @@
  */
 
 import { LEARNING_AREA_NAME } from './learning'
-import { APPLICATIONS_REVIEW_PATH, JOB_MATCHING_NAME, OPPORTUNITY_STAFF_NAME } from './opportunities'
+import {
+  APPLICATIONS_REVIEW_PATH,
+  JOB_MATCHING_NAME,
+  OPPORTUNITY_STAFF_NAME,
+} from './opportunities'
 import { deskFor } from './roles'
 
 import {

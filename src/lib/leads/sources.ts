@@ -32,9 +32,7 @@ export function leadsOfSitemap(xml: string, source: JobSource): Lead[] {
     const title = titleOfSlug(slug ?? '')
     if (!title || !id || seen.has(id)) return []
     seen.add(id)
-    return [
-      { externalId: id, title, organisation: source.employer, location: source.place, url },
-    ]
+    return [{ externalId: id, title, organisation: source.employer, location: source.place, url }]
   })
 }
 

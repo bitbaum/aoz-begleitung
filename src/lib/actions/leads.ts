@@ -37,7 +37,9 @@ export async function takeLead(_previous: LeadState, formData: FormData): Promis
   const staff = await requirePermission('opportunities:write')
   const id = String(formData.get('id') ?? '')
   const permit = PERMIT_REQUIREMENTS.find((one) => one === formData.get('permit'))
-  const lead = await db.query.jobLead.findFirst({ where: and(eq(jobLead.id, id), openLeads(staff)) })
+  const lead = await db.query.jobLead.findFirst({
+    where: and(eq(jobLead.id, id), openLeads(staff)),
+  })
   if (!lead) return { error: GONE }
   const kind = kindOfTitle(lead.title)
   if (!permit || !permitRequirementIsStated(kind, permit))

@@ -16,7 +16,9 @@ vi.mock('@/lib/auth', () => ({ requirePermission: async () => mocks.staff }))
 vi.mock('@/lib/audit', () => ({ logAudit: async () => undefined }))
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined }))
 vi.mock('next/server', () => ({ after: (work: () => unknown) => void work() }))
-vi.mock('@/lib/opportunities/refresh-translations', () => ({ refreshTranslations: () => undefined }))
+vi.mock('@/lib/opportunities/refresh-translations', () => ({
+  refreshTranslations: () => undefined,
+}))
 vi.mock('@/lib/notices/client', () => ({
   mailWhatWaits: async (id: string) => void mocks.told.push(id),
 }))

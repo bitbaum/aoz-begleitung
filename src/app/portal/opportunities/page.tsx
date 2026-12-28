@@ -384,9 +384,7 @@ export default async function PortalOpportunitiesPage(props: Props) {
             )}
           />
         ) : (
-          <ul className="space-y-3">
-            {others.map(card)}
-          </ul>
+          <ul className="space-y-3">{others.map(card)}</ul>
         )}
         {/* Activities are the other half of "places I could go" — the same
             catalogue on the staff side. One link, so a resident does not have

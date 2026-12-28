@@ -243,11 +243,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
           .from(careAssignment)
           .innerJoin(user, eq(user.id, careAssignment.staffId))
           .where(
-            and(
-              eq(careAssignment.residentId, resident.id),
-              eq(careAssignment.role, 'JOB'),
-              holder,
-            ),
+            and(eq(careAssignment.residentId, resident.id), eq(careAssignment.role, 'JOB'), holder),
           ),
       )
     const rows = await db

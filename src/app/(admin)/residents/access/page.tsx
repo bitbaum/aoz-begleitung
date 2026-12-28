@@ -31,7 +31,9 @@ export default async function AccessPage({ searchParams }: Props) {
     db
       .select({ id: careAssignment.id })
       .from(careAssignment)
-      .where(and(eq(careAssignment.residentId, resident.id), eq(careAssignment.staffId, viewer.id))),
+      .where(
+        and(eq(careAssignment.residentId, resident.id), eq(careAssignment.staffId, viewer.id)),
+      ),
   )
   const [people, total] = await Promise.all([
     db
@@ -70,12 +72,7 @@ export default async function AccessPage({ searchParams }: Props) {
               hasEmail: Boolean(person.email && !person.email.endsWith('.invalid')),
             }))}
           />
-          <ShowMore
-            path="/residents/access"
-            params={params}
-            shown={people.length}
-            total={total}
-          />
+          <ShowMore path="/residents/access" params={params} shown={people.length} total={total} />
         </>
       )}
     </PageShell>
