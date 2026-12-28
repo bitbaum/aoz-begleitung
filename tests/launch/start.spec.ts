@@ -151,6 +151,36 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(client).toHaveURL(/\/portal/)
   })
 
+  await test.step('they load the list they already have, and somebody gets in by scanning', async () => {
+    await admin.goto('/residents/import')
+    await admin
+      .locator('#people-text')
+      .fill('Name\tGeburtsdatum\tSprache\nAmina Liste\t12.03.1990\tDari\nOmar Liste\t\t')
+    await admin.getByRole('button', { name: say('Liste ansehen') }).click()
+    await admin.getByRole('button', { name: say('{0} Personen übernehmen', '2') }).click()
+    await admin.getByRole('link', { name: say('Zugänge verteilen') }).click()
+    await admin.locator('label', { hasText: 'Amina Liste' }).getByRole('checkbox').check()
+    const answer = admin.waitForResponse((r) => r.request().method() === 'POST' && r.ok())
+    await admin
+      .getByRole('button', { name: say('{0} E-Mails senden, {1} Blätter vorbereiten', '0', '1') })
+      .click()
+    // What the printed code says: the camera would open this address.
+    const link = (await (await answer).text()).match(/https?:[^"\s]+\/claim\?token=[^"\s\\]+/)?.[0]
+    if (!link) throw new Error('The sheet carries no link')
+    await expect(admin.getByRole('img', { name: 'Amina Liste' })).toBeVisible()
+
+    const amina = await person(browser)
+    await amina.goto(link)
+    await amina.getByRole('button', { name: 'Auf diesem Gerät öffnen' }).click()
+    await amina.waitForURL(/\/portal/)
+    // Still signed in the next time, and nobody else gets in with the same sheet.
+    await amina.goto('/portal/arbeit')
+    await expect(amina.getByRole('heading', { level: 1 })).toBeVisible()
+    const stranger = await person(browser)
+    await stranger.goto(link)
+    await expect(stranger.getByRole('button', { name: 'Auf diesem Gerät öffnen' })).toHaveCount(0)
+  })
+
   await test.step('the client sees the position and says they are interested', async () => {
     await client.goto('/portal/opportunities')
     const card = client.locator('li.card', { hasText: JOB })
