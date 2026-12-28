@@ -298,7 +298,16 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('the coordination checks them and opens their access', async () => {
     await admin.goto('/')
-    await expect(admin.getByText('Lena Muster').first()).toBeVisible()
+    // The start page folds all but the first lists.
+    const waiting = admin.getByText('Lena Muster').first()
+    await expect(waiting).toBeAttached()
+    if (!(await waiting.isVisible()))
+      await admin
+        .locator('details:not([open])', { has: waiting })
+        .locator('summary')
+        .first()
+        .click()
+    await expect(waiting).toBeVisible()
     await admin.goto('/tandems')
     await admin.locator('summary', { hasText: 'Lena Muster' }).click()
     const today = new Date().toISOString().slice(0, 10)
