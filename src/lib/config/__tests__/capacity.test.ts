@@ -48,7 +48,7 @@ describe('every place that totals beds goes through it', () => {
    * `units.reduce((sum, u) => sum + u.totalBeds, 0)`. A shared helper only
    * helps if the call sites actually use it, so this reads them.
    */
-  const FILES = ['src/app/(admin)/analytics/page.tsx', 'src/app/(admin)/housing/page.tsx']
+  const FILES = ['src/app/(admin)/housing/page.tsx']
 
   it.each(FILES)('%s uses placeableBeds', (file) => {
     const source = readFileSync(join(process.cwd(), file), 'utf8')

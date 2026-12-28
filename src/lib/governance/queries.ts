@@ -12,7 +12,7 @@
  */
 
 import { queueOf, totalRows, type QueuePage } from '@/lib/inbox/queue'
-import { db, houseRule, placement, proposal, ruleAcknowledgement } from '@/lib/db'
+import { db, houseRule, housingUnit, placement, proposal, ruleAcknowledgement } from '@/lib/db'
 import type { ProposalStatus, VoteChoice, VoteThreshold } from '@/lib/db'
 import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import { buildRuleBook, type RuleBook, type RuleLike } from './rules'

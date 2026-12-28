@@ -157,11 +157,11 @@ it('says which periodic checks are due as the rule does', async () => {
   const { listPeriodicDue } = await import('@/lib/housing-ops/queries')
   const { periodicDueList } = await import('@/lib/housing-ops/inspections')
   await pg.exec(`
-    INSERT INTO "Inspection" (id, "updatedAt", "housingUnitId", kind, status, "completedAt") VALUES
-      ('k1', now(), 'h1', 'PERIODIC_FIRE_SAFETY', 'DONE', '2025-06-01'),
-      ('k2', now(), 'h2', 'PERIODIC_FIRE_SAFETY', 'DONE', '2026-06-01'),
-      ('k3', now(), 'h3', 'PERIODIC_FIRE_SAFETY', 'TO_SCHEDULE', NULL),
-      ('k4', now(), 'h4', 'PERIODIC_FIRE_SAFETY', 'DONE', '2026-01-20')`)
+    INSERT INTO "Inspection" (id, "updatedAt", "templateId", questions, "housingUnitId", kind, status, "completedAt") VALUES
+      ('k1', now(), 'x', '[]', 'h1', 'PERIODIC_FIRE_SAFETY', 'DONE', '2025-06-01'),
+      ('k2', now(), 'x', '[]', 'h2', 'PERIODIC_FIRE_SAFETY', 'DONE', '2026-06-01'),
+      ('k3', now(), 'x', '[]', 'h3', 'PERIODIC_FIRE_SAFETY', 'TO_SCHEDULE', NULL),
+      ('k4', now(), 'x', '[]', 'h4', 'PERIODIC_FIRE_SAFETY', 'DONE', '2026-01-20')`)
   const { db } = await import('@/lib/db')
   const expected = periodicDueList({
     unitIds: ['h1', 'h2', 'h3', 'h4', 'h5'],

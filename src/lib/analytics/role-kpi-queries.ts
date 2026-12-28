@@ -21,8 +21,14 @@
  */
 
 import { and, eq, inArray } from 'drizzle-orm'
-import { careAssignment, db, resident } from '@/lib/db'
-import { loadPlaceholderScope } from './real-data'
+import {
+  careAssignment,
+  db,
+  eventRsvp,
+  learningRecord,
+  opportunityApplication,
+  resident,
+} from '@/lib/db'
 import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import {
@@ -44,55 +50,81 @@ export interface RoleKpiRequest {
 }
 
 /**
- * The residents a KPI set covers, already stripped of placeholders.
- *
- * Returns ids only; the caller fetches what each KPI needs. Splitting it this
- * way keeps "who counts" in one place — the question every KPI shares — while
- * letting the job and volunteering sets ask for different columns.
+ * The residents a KPI set covers: this world's, no placeholders, and for a
+ * specialist the people they hold. As a condition, so "who counts" is said in
+ * one place and no list of ids travels to the database and back.
  */
-async function caseloadResidentIds(request: RoleKpiRequest): Promise<string[]> {
-  const scope = await loadPlaceholderScope(request.viewer)
+function covered({ staffId, domain, viewer }: RoleKpiRequest) {
+  return and(
+    residentWorldFilter(viewer),
+    eq(resident.isPlaceholder, false),
+    staffId === null
+      ? undefined
+      : inArray(
+          resident.id,
+          db
+            .select({ id: careAssignment.residentId })
+            .from(careAssignment)
+            .where(and(eq(careAssignment.staffId, staffId), eq(careAssignment.role, domain))),
+        ),
+  )
+}
 
-  if (request.staffId) {
-    const rows = await db.query.careAssignment.findMany({
-      where: and(
-        eq(careAssignment.staffId, request.staffId),
-        eq(careAssignment.role, request.domain),
-      ),
-      columns: { residentId: true },
-    })
-    return rows.map((r) => r.residentId).filter((id) => !scope.residentIds.has(id))
+const APPLICATION = {
+  residentId: opportunityApplication.residentId,
+  opportunityId: opportunityApplication.opportunityId,
+  stage: opportunityApplication.stage,
+  createdAt: opportunityApplication.createdAt,
+  createdBy: opportunityApplication.createdBy,
+  supportedByUserId: opportunityApplication.supportedByUserId,
+}
+
+/** Rows by the person they are about. */
+function byResident<T extends { residentId: string }>(rows: readonly T[]) {
+  const people = new Map<string, T[]>()
+  for (const row of rows) {
+    const mine = people.get(row.residentId)
+    if (mine) mine.push(row)
+    else people.set(row.residentId, [row])
   }
-
-  const rows = await db.query.resident.findMany({
-    where: residentWorldFilter(request.viewer),
-    columns: { id: true },
-  })
-  return rows.map((r) => r.id).filter((id) => !scope.residentIds.has(id))
+  return (id: string) => people.get(id) ?? []
 }
 
 export async function loadJobKpis(request: RoleKpiRequest): Promise<KpiValue[]> {
-  const ids = await caseloadResidentIds(request)
-  if (ids.length === 0) return computeJobKpis([])
-
-  const rows = await db.query.resident.findMany({
-    where: inArray(resident.id, ids),
-    columns: { id: true, code: true, displayName: true, createdAt: true },
-    with: {
-      learningRecords: {
-        columns: { kind: true, status: true, updatedAt: true, languageCode: true },
-      },
-      opportunityApplications: {
-        columns: {
-          opportunityId: true,
-          stage: true,
-          createdAt: true,
-          createdBy: true,
-          supportedByUserId: true,
-        },
-      },
-    },
-  })
+  const [people, records, applications] = await Promise.all([
+    db
+      .select({
+        id: resident.id,
+        code: resident.code,
+        displayName: resident.displayName,
+        createdAt: resident.createdAt,
+      })
+      .from(resident)
+      .where(covered(request)),
+    db
+      .select({
+        residentId: learningRecord.residentId,
+        kind: learningRecord.kind,
+        status: learningRecord.status,
+        updatedAt: learningRecord.updatedAt,
+        languageCode: learningRecord.languageCode,
+      })
+      .from(learningRecord)
+      .innerJoin(resident, eq(resident.id, learningRecord.residentId))
+      .where(covered(request)),
+    db
+      .select(APPLICATION)
+      .from(opportunityApplication)
+      .innerJoin(resident, eq(resident.id, opportunityApplication.residentId))
+      .where(covered(request)),
+  ])
+  const recordsOf = byResident(records)
+  const applicationsOf = byResident(applications)
+  const rows = people.map((person) => ({
+    ...person,
+    learningRecords: recordsOf(person.id),
+    opportunityApplications: applicationsOf(person.id),
+  }))
 
   const clients: JobKpiClient[] = rows.map((row) => {
     // Threads nobody has answered are not contact, so they are not a first
@@ -133,30 +165,25 @@ export async function loadJobKpis(request: RoleKpiRequest): Promise<KpiValue[]> 
 }
 
 export async function loadVolunteeringKpis(request: RoleKpiRequest): Promise<KpiValue[]> {
-  const ids = await caseloadResidentIds(request)
-  if (ids.length === 0) return computeVolunteeringKpis([])
-
-  const rows = await db.query.resident.findMany({
-    where: inArray(resident.id, ids),
-    columns: { id: true },
-    with: {
-      opportunityApplications: {
-        columns: {
-          opportunityId: true,
-          stage: true,
-          createdBy: true,
-          supportedByUserId: true,
-        },
-      },
-      eventRsvps: { columns: { status: true } },
-    },
-  })
-
-  const clients: VolunteeringKpiClient[] = rows.map((row) => ({
-    residentId: row.id,
-    applications: row.opportunityApplications,
-    rsvpStatuses: row.eventRsvps.map((r) => r.status),
+  const [people, applications, rsvps] = await Promise.all([
+    db.select({ id: resident.id }).from(resident).where(covered(request)),
+    db
+      .select(APPLICATION)
+      .from(opportunityApplication)
+      .innerJoin(resident, eq(resident.id, opportunityApplication.residentId))
+      .where(covered(request)),
+    db
+      .selectDistinct({ residentId: eventRsvp.residentId, status: eventRsvp.status })
+      .from(eventRsvp)
+      .innerJoin(resident, eq(resident.id, eventRsvp.residentId))
+      .where(covered(request)),
+  ])
+  const applicationsOf = byResident(applications)
+  const rsvpsOf = byResident(rsvps)
+  const clients: VolunteeringKpiClient[] = people.map(({ id }) => ({
+    residentId: id,
+    applications: applicationsOf(id),
+    rsvpStatuses: rsvpsOf(id).map((row) => row.status),
   }))
-
   return computeVolunteeringKpis(clients)
 }
