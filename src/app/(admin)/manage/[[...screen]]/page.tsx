@@ -84,7 +84,9 @@ const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<Reac
     </Numbers>
   ),
   impact: async (viewer) => <ImpactScreen viewer={viewer} />,
-  growth: async (viewer, params) => <GrowthScreen viewer={viewer} notice={params.notice} />,
+  growth: async (viewer, params) => (
+    <GrowthScreen viewer={viewer} notice={params.notice} open={params.open} />
+  ),
   presentations: async (viewer, params) => (
     <PresentationsScreen viewer={viewer} made={params.made} />
   ),

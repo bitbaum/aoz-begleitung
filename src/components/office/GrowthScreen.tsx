@@ -1,12 +1,20 @@
 import { ChevronDown } from 'lucide-react'
 import { notFound } from 'next/navigation'
-import { results, type Stage } from '@bitbaum/adminkit/growth'
-import type { GrowthToday } from '@bitbaum/adminkit/growth'
+import {
+  GROWTH_WORDS,
+  results,
+  type CallOutcome,
+  type GrowthToday,
+  type MailDraft,
+  type Stage,
+} from '@bitbaum/adminkit/growth'
+import { CallGuide, CustomerPath } from '@bitbaum/adminkit/growth/react'
 import { CopyLink } from '@/components/ui/CopyLink'
 import { SectionHeader } from '@/components/ui/Page'
-import { markProspect } from '@/lib/actions/growth'
+import { logCall, markProspect } from '@/lib/actions/growth'
 import { createPresentationLink } from '@/lib/actions/office'
 import type { AuthUser } from '@/lib/auth'
+import { callGuide, customerPath, GUIDE_WORDS } from '@/lib/config/call-guide'
 import { demoAnswers, demoDoor, loadGrowth } from '@/lib/office/growth'
 import { isSeller } from '@/lib/office/seller'
 import { DEMO_ANSWER_LABELS } from '@/lib/simulation/demo-answers'
@@ -82,10 +90,29 @@ function Mark({
   )
 }
 
-function Row({ view, open }: { view: View; open: boolean }) {
-  const { prospect, state, next, draft } = view
-  const step = next.kind === 'write' ? next.step : null
-  const line = [STAGE_LABELS[state.stage], whatIsNext(view)].filter(Boolean).join(' · ')
+function Row({
+  view,
+  open,
+  caller,
+  promised,
+  said,
+}: {
+  view: View
+  open: boolean
+  caller: string
+  /** The mail promised on the last call and not sent yet. */
+  promised?: MailDraft
+  said: readonly string[]
+}) {
+  const { prospect, state, next } = view
+  const draft = promised ?? view.draft
+  const step = promised ? state.touches.length : next.kind === 'write' ? next.step : null
+  const line = [
+    STAGE_LABELS[state.stage],
+    promised ? 'Versprochene E-Mail liegt bereit' : whatIsNext(view),
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <li id={['p', prospect.id].join('-')} className="scroll-mt-24">
       <details open={open} className="group">
@@ -106,9 +133,12 @@ function Row({ view, open }: { view: View; open: boolean }) {
               .join(': ')}
             {prospect.why ? `. ${prospect.why}` : ''}
           </p>
+          {promised ? (
+            <p className="font-medium text-ui-text">Am Telefon versprochen: diese E-Mail</p>
+          ) : null}
           {step !== null && draft ? (
             <LetterForm
-              key={step}
+              key={`${step}-${draft.subject}`}
               id={prospect.id}
               step={step}
               organisation={prospect.organisation}
@@ -126,6 +156,36 @@ function Row({ view, open }: { view: View; open: boolean }) {
               ))}
             </ul>
           ) : null}
+          {state.calls.length > 0 ? (
+            <ul className="text-sm text-ui-muted">
+              {state.calls.map((call, index) => (
+                <li key={call.at}>
+                  {[
+                    `Anruf am ${formatDate(new Date(call.at))}`,
+                    GROWTH_WORDS.de.outcomes[call.outcome as CallOutcome],
+                    said[index],
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {state.stage === 'closed' || state.stage === 'customer' ? null : (
+            <details className="group/call border-t border-ui-border pt-3">
+              <summary className="btn-outline w-fit cursor-pointer list-none">Anrufen</summary>
+              <div className="pt-4">
+                <CallGuide
+                  key={state.calls.length}
+                  guide={callGuide(caller, state.name ?? prospect.contact.name)}
+                  save={logCall}
+                  id={prospect.id}
+                  lang="de"
+                  words={GUIDE_WORDS}
+                />
+              </div>
+            </details>
+          )}
           <div className="flex flex-wrap gap-2 border-t border-ui-border pt-3">
             {step === null ? null : (
               <Mark id={prospect.id} kind="sent" step={step} label="Habe ich selbst verschickt" />
@@ -153,13 +213,32 @@ function Row({ view, open }: { view: View; open: boolean }) {
 export async function GrowthScreen({
   viewer,
   notice,
+  open,
 }: {
   viewer: AuthUser
   notice?: string | string[]
+  /** The organisation somebody was just working on. */
+  open?: string | string[]
 }) {
   if (!(await isSeller(viewer))) notFound()
-  const [{ views, due }, answers] = await Promise.all([loadGrowth(viewer), demoAnswers()])
+  const [{ views, due: letters, promised, said }, answers] = await Promise.all([
+    loadGrowth(viewer),
+    demoAnswers(),
+  ])
   const door = demoDoor()
+  // A promise made on the phone comes before every other letter.
+  const owed = views.filter((view) => promised.has(view.prospect.id))
+  const due = [...owed, ...letters.filter((view) => !owed.includes(view))]
+  const row = (view: View, first: boolean) => (
+    <Row
+      key={view.prospect.id}
+      view={view}
+      open={view.prospect.id === open || (first && !open)}
+      caller={viewer.name}
+      promised={promised.get(view.prospect.id)}
+      said={said.get(view.prospect.id) ?? []}
+    />
+  )
   const invitation = `${door.site}\nPasswort: ${door.password ?? ''}`
   const rest = views.filter((view) => !due.includes(view))
   const counts = results(views.map((view) => view.state))
@@ -174,8 +253,14 @@ export async function GrowthScreen({
   return (
     <div className="space-y-10">
       {notice === 'sent' ? (
-        <p role="status" className="alert-success">
+        <p role="status" className="alert-success p-3">
           Verschickt. Antworten kommen direkt zu Ihnen.
+        </p>
+      ) : null}
+
+      {notice === 'called' ? (
+        <p role="status" className="alert-success p-3">
+          Anruf festgehalten.
         </p>
       ) : null}
 
@@ -222,24 +307,38 @@ export async function GrowthScreen({
         {due.length === 0 ? (
           <p className="text-ui-muted">Heute ist nichts zu schreiben.</p>
         ) : (
-          <ul className="sheet">
-            {due.map((view, index) => (
-              <Row key={view.prospect.id} view={view} open={index === 0} />
-            ))}
-          </ul>
+          <ul className="sheet">{due.map((view, index) => row(view, index === 0))}</ul>
         )}
       </section>
 
       {rest.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-ui-text">Im Gespräch</h2>
-          <ul className="sheet">
-            {rest.map((view) => (
-              <Row key={view.prospect.id} view={view} open={false} />
-            ))}
-          </ul>
+          <ul className="sheet">{rest.map((view) => row(view, false))}</ul>
         </section>
       ) : null}
+
+      <details className="sheet group">
+        <summary className="sheet-row cursor-pointer list-none font-medium text-ui-text">
+          <span className="flex-1">Was die Kundschaft bekommt und sieht</span>
+          <ChevronDown
+            className="h-4 w-4 shrink-0 text-ui-muted transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="px-4 pb-5">
+          <CustomerPath
+            steps={customerPath({
+              ...door,
+              name: 'Frau Beispiel',
+              sender: viewer.name,
+              presentation: null,
+            })}
+            lang="de"
+            words={GUIDE_WORDS}
+          />
+        </div>
+      </details>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-ui-text">Bisher</h2>

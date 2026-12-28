@@ -3,7 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { notFound, redirect } from 'next/navigation'
 import { z } from 'zod'
-import { problemsOf, stateOf, type GrowthEvent } from '@bitbaum/adminkit/growth'
+import {
+  CALL_FIELDS,
+  callProposal,
+  isCallOutcome,
+  problemsOf,
+  stateOf,
+  type GrowthEvent,
+} from '@bitbaum/adminkit/growth'
 import { requirePermission, type AuthUser } from '@/lib/auth'
 import { LETTER_PROBLEMS } from '@/lib/config/growth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
@@ -162,4 +169,27 @@ export async function markProspect(formData: FormData): Promise<void> {
         : undefined
   await note(viewer, id, kind as GrowthEvent['kind'], data)
   revalidatePath(OFFICE_BASE, 'layout')
+}
+
+/** The end of the phone guide: the call with its result, and what the result means for this organisation. */
+export async function logCall(formData: FormData): Promise<void> {
+  await requirePermission('system:configure')
+  const viewer = await requireSeller()
+  const id = String(formData.get(CALL_FIELDS.id) ?? '')
+  const outcome = formData.get(CALL_FIELDS.outcome)
+  if (!isCallOutcome(outcome) || !(await knownProspect(id))) return
+  const said = String(formData.get(CALL_FIELDS.note) ?? '')
+    .trim()
+    .slice(0, 300)
+  await note(viewer, id, 'called', { outcome, ...(said ? { note: said } : {}) })
+  const until = String(formData.get(CALL_FIELDS.until) ?? '')
+  const step = callProposal(outcome, new Date(), until || undefined)
+  if (step.mark !== 'keep') {
+    await note(viewer, id, step.mark, {
+      via: 'call',
+      ...(step.until ? { until: `${step.until}T00:00:00.000Z` } : {}),
+    })
+  }
+  revalidatePath(OFFICE_BASE, 'layout')
+  redirect(`${GROWTH}?notice=called&open=${encodeURIComponent(id)}#p-${id}`)
 }
