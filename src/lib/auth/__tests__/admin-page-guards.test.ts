@@ -65,9 +65,6 @@ const SESSION_IS_ENOUGH = new Set([
   // board anyway with working "Neue Anfrage" / "Zuweisen" / "Abschliessen"
   // buttons. The permission existed and only the menu honoured it. Both pages
   // and all three server actions now enforce it.
-  //
-  // Chores creation is reached from the housing board, which is gated.
-  'chores/new/page.tsx',
   // Resident detail renders each care/housing section behind its own
   // hasPermission() check rather than one page-level gate.
   'residents/[id]/page.tsx',

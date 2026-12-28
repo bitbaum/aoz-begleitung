@@ -130,8 +130,7 @@ describe('a restricted viewer with no units is misconfigured, not idle', () => {
 describe('the boards that enforce it', () => {
   const ADMIN_DIR = path.resolve(__dirname, '../../../app/(admin)')
 
-  it('the housing board scopes BOTH its queries', () => {
-    // Two findMany calls: the list, and the row set behind the tab counts.
+  it('the housing board scopes its list and its counts', () => {
     // Scoping only the list would leave a restricted viewer reading counts
     // that describe houses they cannot open — the count is the leak.
     const source = fs.readFileSync(path.join(ADMIN_DIR, 'housing/page.tsx'), 'utf8')
@@ -141,7 +140,12 @@ describe('the boards that enforce it', () => {
       queries: queries.length,
       scoped: queries.length,
     })
-    expect(queries.length).toBeGreaterThanOrEqual(2)
+    expect(queries.length).toBeGreaterThanOrEqual(1)
+    // Every other read of the table: the tab counts, the beds, the search.
+    const reads = source.match(/\.from\(housingUnit\)\s*\.where\((\w+)\)/g) ?? []
+    expect(reads.length).toBeGreaterThanOrEqual(3)
+    expect(reads.filter((read) => !/\((unitFilter|inView)\)$/.test(read))).toEqual([])
+    expect(source).toMatch(/const inView = and\(\s*unitFilter,/)
   })
 
   it('the resident board scopes its list', () => {

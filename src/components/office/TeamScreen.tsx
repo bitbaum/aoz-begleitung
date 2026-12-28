@@ -3,8 +3,11 @@ import Link from 'next/link'
 import { AccessPanel } from '@/components/admin/AccessPanel'
 import { HandoverForm } from '@/components/admin/HandoverForm'
 import { ViewAsButton } from '@/components/admin/ViewAsButton'
+import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
+import { listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { FoldSection } from '@/components/ui/FoldSection'
 import { SectionHeader } from '@/components/ui/Page'
+import { LIST_PAGE, ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { AuthUser } from '@/lib/auth'
 import { accessStates } from '@/lib/auth/claim-invites'
 import { hasPermission, isExternalRole } from '@/lib/auth/role-policy'
@@ -14,10 +17,14 @@ import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { careAssignment, db, resident, user } from '@/lib/db'
 import { seatOfStaff } from '@/lib/config/client-filters'
 import { EMAIL_CONFIG } from '@/lib/email/config'
+import { searchText } from '@/lib/search/text-search'
 import { userIdInWorld, userWorldFilter } from '@/lib/simulation/world'
 import { formatDate } from '@/lib/utils'
 import { AccessButton, ColleagueForm } from './ColleagueForm'
 import { InviteForm } from './InviteForm'
+
+const PATH = '/manage/people'
+const LIST_SPEC = urlSpec([])
 
 function loadTeam(viewer: AuthUser) {
   return db.query.user.findMany({
@@ -68,9 +75,17 @@ function Summary({ person, lastSeen }: { person: Colleague; lastSeen: boolean })
  * Who works here: invite, change a role, hand out a new link, end an access.
  * The demo Admin sees the simulated team and none of the controls.
  */
-export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
+export async function TeamScreen({
+  viewer,
+  params,
+}: {
+  viewer: AuthUser
+  params: Record<string, string | string[] | undefined>
+}) {
   const canManage = hasPermission(viewer, 'users:manage')
-  const [team, load] = await Promise.all([
+  const listQuery = parseListQuery(params, LIST_SPEC)
+  const shown = shownRows(params)
+  const [everybody, load] = await Promise.all([
     loadTeam(viewer),
     db
       .select({ staffId: careAssignment.staffId, n: countDistinct(careAssignment.residentId) })
@@ -84,13 +99,26 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
       )
       .groupBy(careAssignment.staffId),
   ])
+  // A large team is found by name; each part opens with one page of it.
+  const team = searchText(everybody, listQuery.q ?? '', [
+    { name: 'name', get: (person) => person.name },
+  ])
+  const groups = {
+    colleagues: team.filter((person) => person.active && !isExternalRole(person.role)),
+    external: team.filter((person) => person.active && isExternalRole(person.role)),
+    former: team.filter((person) => !person.active),
+  }
+  const colleagues = groups.colleagues.slice(0, shown)
+  const external = groups.external.slice(0, shown)
+  const former = groups.former.slice(0, shown)
+  const longest = Math.max(...Object.values(groups).map((group) => group.length))
   // From the shared sign-in, not the old account table: that one no longer
   // changes when somebody takes their account over.
-  const accessOf = await accessStates('staff', canManage ? team.map((person) => person.id) : [])
+  const accessOf = await accessStates(
+    'staff',
+    canManage ? [...colleagues, ...external].map((person) => person.id) : [],
+  )
   const caseload = new Map(load.map((row) => [row.staffId, row.n]))
-  const colleagues = team.filter((person) => person.active && !isExternalRole(person.role))
-  const external = team.filter((person) => person.active && isExternalRole(person.role))
-  const former = team.filter((person) => !person.active)
 
   return (
     <div className="space-y-8">
@@ -105,9 +133,23 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
         </FoldSection>
       )}
 
+      {everybody.length > LIST_PAGE && (
+        <FilterBar
+          labels={STAFF_FILTER_LABELS}
+          view={listkitFilterBar({
+            path: PATH,
+            params,
+            spec: LIST_SPEC,
+            query: listQuery,
+            search: { label: 'Suche', placeholder: TEAM_LABELS.search },
+            facets: [],
+          })}
+        />
+      )}
+
       <section aria-labelledby="team-colleagues" className="space-y-3">
         <h2 id="team-colleagues" className="text-lg font-semibold text-ui-text">
-          Kolleg*innen ({colleagues.length})
+          Kolleg*innen ({groups.colleagues.length})
         </h2>
         <ul className="sheet">
           {colleagues.map((person) => (
@@ -158,7 +200,7 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
       {external.length > 0 && (
         <section className="space-y-3">
           <SectionHeader
-            title={`Externe (${external.length})`}
+            title={`Externe (${groups.external.length})`}
             description="Inspektor*innen und Tandem-Freiwillige. Sie sehen nur ihre eigenen Aufträge."
           />
           <ul className="sheet">
@@ -184,7 +226,7 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
       )}
 
       {former.length > 0 && (
-        <FoldSection title={`Ohne Zugang (${former.length})`}>
+        <FoldSection title={`Ohne Zugang (${groups.former.length})`}>
           <ul className="divide-y divide-ui-border">
             {former.map((person) => (
               <li
@@ -206,6 +248,7 @@ export async function TeamScreen({ viewer }: { viewer: AuthUser }) {
           </ul>
         </FoldSection>
       )}
+      <ShowMore path={PATH} params={params} shown={shown} total={longest} />
     </div>
   )
 }

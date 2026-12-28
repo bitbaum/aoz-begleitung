@@ -81,14 +81,29 @@ export default async function HousingListPage({ searchParams }: Props) {
       )
     : null
 
+  // The order the list groups by: building, then unit; no building last.
+  const listOrder = [
+    sql`nullif(trim(${housingUnit.buildingCode}), '') nulls last`,
+    asc(housingUnit.code),
+  ]
+  const listed =
+    found?.slice(0, shown) ??
+    (await db
+      .select({ id: housingUnit.id })
+      .from(housingUnit)
+      .where(inView)
+      .orderBy(...listOrder)
+      .limit(shown))
+
   const [unitRows, byStatus, occupiedBeds] = await Promise.all([
     db.query.housingUnit.findMany({
-      where: found
-        ? inArray(
-            housingUnit.id,
-            found.slice(0, shown).map((u) => u.id),
-          )
-        : inView,
+      where: and(
+        unitFilter ?? undefined,
+        inArray(
+          housingUnit.id,
+          listed.map((unit) => unit.id),
+        ),
+      ),
       columns: {
         id: true,
         code: true,
@@ -115,12 +130,7 @@ export default async function HousingListPage({ searchParams }: Props) {
           columns: { id: true },
         },
       },
-      // The order the list groups by: building, then unit; no building last.
-      orderBy: [
-        sql`nullif(trim(${housingUnit.buildingCode}), '') nulls last`,
-        asc(housingUnit.code),
-      ],
-      limit: shown,
+      orderBy: listOrder,
     }),
     // Tab counts and stats: unfiltered by VIEW (that is the point: the counts
     // describe every tab), but scoped to the viewer's units, or they would tell

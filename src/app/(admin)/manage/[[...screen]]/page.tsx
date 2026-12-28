@@ -68,9 +68,9 @@ const SCREENS: Record<string, (viewer: AuthUser, params: Params) => Promise<Reac
       />
     )
   },
-  people: async (viewer) => (
+  people: async (viewer, params) => (
     <div data-guide="team">
-      <TeamScreen viewer={viewer} />
+      <TeamScreen viewer={viewer} params={params} />
     </div>
   ),
   numbers: async (viewer) => (

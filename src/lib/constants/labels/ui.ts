@@ -356,6 +356,7 @@ export const PILOT_BASELINE_LABELS = {
 } as const
 
 export const TEAM_LABELS = {
+  search: 'Name suchen',
   emailWarning:
     'E-Mail ist nicht eingerichtet. Nach dem Einladen erscheint ein persönlicher Link zum Weitergeben.',
   lastSeen: 'Zuletzt:',

@@ -1,3 +1,4 @@
+import { unitName } from '@/lib/utils/unit-name'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { and, eq } from 'drizzle-orm'
@@ -169,7 +170,7 @@ export default async function MatchingPage({ searchParams }: Props) {
                   <SheetLink
                     key={home.id}
                     href={`/matching?unit=${home.id}`}
-                    title={home.code}
+                    title={unitName(home)}
                     detail={
                       home.wheelchairAccess
                         ? `${home.address} · ${MATCHING_LABELS.wheelchair}`

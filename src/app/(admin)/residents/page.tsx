@@ -150,7 +150,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     groupRows,
   ] = await Promise.all([
     db.query.resident.findMany({
-      where: inArray(resident.id, listedIds),
+      where: and(siteFilter ?? undefined, inArray(resident.id, listedIds)),
       columns: {
         ...RESIDENT_NAME_SELECT,
         ageRange: true,

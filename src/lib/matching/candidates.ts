@@ -98,6 +98,7 @@ export async function listFreeHomes(viewer: Viewer, limit: number) {
       .select({
         id: housingUnit.id,
         code: housingUnit.code,
+        nickname: housingUnit.nickname,
         address: housingUnit.address,
         wheelchairAccess: housingUnit.wheelchairAccess,
         totalBeds: housingUnit.totalBeds,
