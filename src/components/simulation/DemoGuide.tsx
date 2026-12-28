@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { GuideStep } from '@bitbaum/sitekit/guide'
 import { GUIDE_WORDS, GuideCard, setGuide } from '@bitbaum/sitekit/guide/react'
 import '@bitbaum/sitekit/guide.css'
@@ -43,6 +43,7 @@ function enterAs(step: GuideStep) {
  */
 export function DemoGuide({ role }: { role: string }) {
   const pathname = usePathname()
+  const search = useSearchParams().toString()
   const router = useRouter()
   const [, startMoving] = useTransition()
   return (
@@ -51,7 +52,11 @@ export function DemoGuide({ role }: { role: string }) {
         guides={GUIDES}
         offer={role}
         label={(id) => personaByKey(id)?.label ?? ''}
-        isHere={(step) => step.as === role && step.path === pathname}
+        isHere={(step) =>
+          step.as === role &&
+          // A step may name a part of a page (`?tab=`); without one, any part will do.
+          step.path === (step.path.includes('?') ? `${pathname}?${search}` : pathname)
+        }
         go={(step) =>
           step.as === role ? startMoving(() => router.push(step.path)) : enterAs(step)
         }

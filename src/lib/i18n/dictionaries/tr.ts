@@ -1278,6 +1278,25 @@ export const tr: Dictionary = {
   'notify.update.action': 'Portalı aç',
   'notify.update.reason':
     'Portalda sizin için yeni bir şey olduğunda bu e-postayı alırsınız. Günde en fazla bir tane.',
+  // What staff send to a client, already written. @see lib/prepared/messages.ts
+  'prepared.greeting': 'Merhaba {name}',
+  'prepared.request':
+    '«{title}» ile ilgilendiğiniz için teşekkürler. Ben ilgileniyorum, birlikte başvuracağız. Sorunuz var mı? Bana buradan yazın.',
+  'prepared.proposal':
+    'Size «{title}» önerdim. Baktınız mı? Portalda evet ya da hayır diyebilirsiniz. İkisi de olur.',
+  'prepared.interview':
+    '«{title}» için görüşme nasıl geçti? Bana kısaca yazın, sonra bir sonraki adımı planlayalım.',
+  'prepared.start':
+    '«{title}» için kabul edildiniz. Ne zaman başlayacağınızı biliyor musunuz? Bunun için eksik bir şey var mı?',
+  'prepared.settling': '«{title}» nasıl gidiyor? Ne iyi gidiyor, nerede yardımcı olabilirim?',
+  'prepared.checkIn':
+    'Bir süredir konuşmadık. Nasılsınız? Bu hafta konuşmak için size ne zaman uygun?',
+  'prepared.permit':
+    'Oturma izniniz {date} tarihine kadar geçerli. Uzatmak için başvurdunuz mu? Başvurmadıysanız birlikte yapalım. Size ne zaman uygun?',
+  'prepared.insurance':
+    '{what} sigortanız {date} tarihine kadar kayıtlı. Sonrasında devam ediyor mu? Emin değilseniz birlikte bakalım. Size ne zaman uygun?',
+  'prepared.goal':
+    'İsteğiniz: {goal}. Bu konuda size yardımcı olacağım. İlk görüşme için size ne zaman uygun?',
   'notice.title': 'Sizin için yeni',
   'notice.trial': 'Göreviniz nasıl gidiyor? Ekibiniz bilmek istiyor.',
   'notice.place': 'Bir iş veya görev yeri hakkında yeni bir şey var.',

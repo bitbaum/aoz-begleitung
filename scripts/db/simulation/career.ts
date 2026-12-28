@@ -25,12 +25,13 @@ export interface CareerSimulationContext {
 export async function simulateCareer(ctx: CareerSimulationContext): Promise<{ inserted: number }> {
   const rows = buildSimulatedCareerProfiles(ctx.residents)
   if (rows.length === 0) return { inserted: 0 }
-  const inserted = await ctx.db
-    .insert(careerProfile)
-    .values(rows)
-    .onConflictDoNothing({ target: careerProfile.residentId })
-    .returning({ residentId: careerProfile.residentId })
-  return { inserted: inserted.length }
+  // Refreshed like the rest of the invented world: only simulated people get here.
+  for (const row of rows)
+    await ctx.db
+      .insert(careerProfile)
+      .values(row)
+      .onConflictDoUpdate({ target: careerProfile.residentId, set: row })
+  return { inserted: rows.length }
 }
 
 /**

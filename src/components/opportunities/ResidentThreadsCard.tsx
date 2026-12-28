@@ -22,6 +22,7 @@
 import { calendarDaysSince } from '@/lib/utils'
 import Link from 'next/link'
 import { Card } from '@/components/ui/Card'
+import { SuggestedPlaces } from '@/components/prepared/SuggestedPlaces'
 import { ProposePlaceForm } from '@/components/opportunities/ProposePlaceForm'
 import {
   OPPORTUNITY_KIND_LABELS,
@@ -31,6 +32,7 @@ import {
   type OpportunityKindId,
 } from '@/lib/config/opportunities'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
+import type { PlaceSuggestion } from '@/lib/prepared/places'
 import { staffStage } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 
@@ -62,6 +64,8 @@ interface ResidentThreadsCardProps {
   propose?: {
     residentId: string
     places: readonly { id: string; title: string; organisation: string }[]
+    /** The ones that meet what this person said they want; shown first. */
+    suggested?: readonly PlaceSuggestion[]
   } | null
 }
 
@@ -77,6 +81,12 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
 
   return (
     <Card>
+      {propose?.suggested && propose.suggested.length > 0 && (
+        <div className="mb-6 space-y-3 rounded-lg bg-action-soft p-4">
+          <h2 className="text-base font-semibold text-ui-text">Diese Plätze passen</h2>
+          <SuggestedPlaces residentId={propose.residentId} places={propose.suggested} />
+        </div>
+      )}
       <h2 className="text-base font-semibold text-ui-text">{L.residentThreadsTitle}</h2>
 
       {sorted.length === 0 ? (

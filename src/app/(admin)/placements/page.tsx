@@ -17,7 +17,7 @@ import {
 
 import { getCheckInInterval } from '@/lib/config/checkin-intervals'
 
-export const metadata: Metadata = { title: 'Platzierungen' }
+export const metadata: Metadata = { title: 'Belegung' }
 import { daysSinceCeil, formatDate } from '@/lib/utils'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'

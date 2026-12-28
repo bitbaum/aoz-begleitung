@@ -43,7 +43,7 @@ export interface DemoBoardParents {
 export function buildBoardRows(ctx: DemoBoardParents) {
   const inDays = (days: number) => new Date(ctx.now.getTime() + days * DAY_MS)
   const listings = DEMO_LISTINGS.map(
-    ({ key, desk, startsInDays, applicants: _applicants, status, ...listing }) => {
+    ({ key, desk, startsInDays, applicants: _applicants, contact, status, ...listing }) => {
       const owner = desk === 'jobcoach' ? ctx.jobcoachId : ctx.coordinatorId
       return {
         ...listing,
@@ -54,6 +54,8 @@ export function buildBoardRows(ctx: DemoBoardParents) {
         isSimulated: true,
         requirementNote: listing.requirementNote ?? null,
         typicalDay: listing.typicalDay || null,
+        contactName: contact ?? null,
+        contactEmail: contact ? `kontakt@${key}.example` : null,
         startsAt: inDays(startsInDays),
         endsAt: inDays(startsInDays + RUN_DAYS),
         createdByUserId: owner,
@@ -106,6 +108,19 @@ export function buildBoardRows(ctx: DemoBoardParents) {
       createdBy: 'RESIDENT' as const,
       supportedByUserId: null,
       note: 'Ich möchte gern mithelfen.',
+      stageChangedAt: ctx.now,
+    },
+    // A proposal the client has said yes to: the letter can go out.
+    {
+      id: 'sim-application-agreed',
+      opportunityId: listingId('warehouse'),
+      residentId: ctx.clientId,
+      stage: 'INTERESTED' as const,
+      createdBy: 'STAFF' as const,
+      supportedByUserId: ctx.jobcoachId,
+      residentAnswer: 'ACCEPTED',
+      residentAnsweredAt: ctx.now,
+      note: null,
       stageChangedAt: ctx.now,
     },
     ...others,
@@ -214,8 +229,6 @@ export async function writeDemoBoard(db: Db, parents: DemoBoardParents) {
           set: {
             ...values,
             takenAt: null,
-            contactName: null,
-            contactEmail: null,
             contactPhone: null,
             website: null,
           },

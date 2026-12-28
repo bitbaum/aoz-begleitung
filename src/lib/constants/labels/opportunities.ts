@@ -6,12 +6,12 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
-import { OPPORTUNITY_AREA_NAME } from '@/lib/config/opportunities'
+import { OPPORTUNITY_STAFF_NAME } from '@/lib/config/opportunities'
 import type { IntegrationBoardId } from '@/lib/config/integration-boards'
 import { sinceDaysPhrase } from './helpers'
 
 export const OPPORTUNITIES_ADMIN_LABELS = {
-  pageTitle: OPPORTUNITY_AREA_NAME,
+  pageTitle: OPPORTUNITY_STAFF_NAME,
   // Names all four kinds. It listed only the two unpaid ones, which was
   // accurate until work became something this board can hold — the same shape
   // as a nav group keeping its name after its contents changed.
@@ -22,7 +22,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   createDescription:
     'Inserat einfügen oder das Wichtigste eintragen. Veröffentlichte Plätze sehen alle sofort in ihrem Portal.',
   editTitle: 'Einsatzplatz bearbeiten',
-  detailBack: 'Alle Einsatzplätze',
+  detailBack: OPPORTUNITY_STAFF_NAME,
 
   statTotal: 'Plätze',
   statPublished: 'Veröffentlicht',
@@ -173,14 +173,14 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   reviewDescription:
     'Alle Bewerbungen und Anfragen in Ihrem Bereich, nach Stand geordnet. Wer auf eine Antwort wartet, steht zuoberst.',
   reviewListingFilter: 'Einsatzplatz',
-  reviewAllListings: 'Alle Einsatzplätze',
+  reviewAllListings: OPPORTUNITY_STAFF_NAME,
   reviewEmpty: 'In diesem Bereich gibt es noch keine Bewerbungen.',
   reviewEmptyFiltered: 'Auf diesem Einsatzplatz gibt es noch keine Bewerbungen.',
   reviewSince: sinceDaysPhrase,
   reviewClaim: 'Übernehmen',
   reviewOpenListing: 'Alle Bewerbungen auf diesem Platz',
   evidenceCreated: 'Nachweis erstellt',
-  evidenceHint: 'Beim Start entsteht automatisch ein Eintrag in «Lernen & Beruf».',
+  evidenceHint: 'Beim Start entsteht automatisch ein Eintrag in «Kurse & Nachweise».',
 
   // The assistant bar. Its defaults describe an intake interview, which on
   // this form told a coach to "describe the Aufnahmegespräch" above a box for

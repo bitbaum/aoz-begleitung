@@ -74,9 +74,10 @@ import { CARE_LABELS, STAFF_ROLE_CARE_DOMAIN, writableCareDomains } from '@/lib/
 import { deskHref, deskOfSeat, readableDesks } from '@/lib/config/message-desks'
 import { MESSAGES_LABELS } from '@/lib/constants/labels'
 import { listResidentDocuments } from '@/lib/actions/documents'
-import { listApplicationsForResident, proposableOpportunitiesFor } from '@/lib/data/opportunities'
+import { listApplicationsForResident, openPlacesFor } from '@/lib/data/opportunities'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { ResidentThreadsCard } from '@/components/opportunities/ResidentThreadsCard'
+import { suggestionsFor } from '@/lib/prepared/load'
 import { answerableOpportunityKinds } from '@/lib/inbox/waiting'
 
 export async function generateMetadata({
@@ -216,7 +217,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
     // Places this viewer could propose: published, on their half of the
     // domain (the same kinds their Eingang answers), not yet attached.
     staff && canWriteOpportunities
-      ? proposableOpportunitiesFor(id, answerableOpportunityKinds(staff), staff)
+      ? openPlacesFor(id, answerableOpportunityKinds(staff), staff)
       : Promise.resolve(null),
   ])
 
@@ -224,6 +225,9 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   if (!resident || !inViewerWorld(staff, resident)) {
     notFound()
   }
+
+  const suggestedPlaces =
+    staff && proposablePlaces?.length ? await suggestionsFor(staff, id, proposablePlaces) : []
 
   const currentPlacement = resident.placements.find((p) => p.status === 'ACTIVE')
   const pastPlacements = resident.placements.filter((p) => p.status !== 'ACTIVE')
@@ -625,16 +629,22 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               comes from: a thread reaching STARTED mints the LearningRecord
               below it. @see lib/opportunities/pipeline.ts */}
               {canReadOpportunities && (
-                <ResidentThreadsCard
-                  threads={opportunityThreads}
-                  propose={
-                    // Only somebody still in care is put forward for a place.
-                    proposablePlaces &&
-                    (IN_CARE_RESIDENT_STATUSES as readonly string[]).includes(resident.status)
-                      ? { residentId: resident.id, places: proposablePlaces }
-                      : null
-                  }
-                />
+                <div data-guide="places">
+                  <ResidentThreadsCard
+                    threads={opportunityThreads}
+                    propose={
+                      // Only somebody still in care is put forward for a place.
+                      proposablePlaces &&
+                      (IN_CARE_RESIDENT_STATUSES as readonly string[]).includes(resident.status)
+                        ? {
+                            residentId: resident.id,
+                            places: proposablePlaces,
+                            suggested: suggestedPlaces,
+                          }
+                        : null
+                    }
+                  />
+                </div>
               )}
 
               <LearningRecordsCard

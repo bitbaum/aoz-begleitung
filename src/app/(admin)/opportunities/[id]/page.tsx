@@ -15,6 +15,7 @@ import {
   permitStatement,
 } from '@/lib/config/opportunities'
 import { getOpportunityDetail, residentsAvailableFor } from '@/lib/data/opportunities'
+import { prepareApplications } from '@/lib/prepared/load'
 import { mayAttachPeople, openSeats } from '@/lib/opportunities/pipeline'
 import { publishOpportunityFromDetail } from '@/lib/actions/opportunities'
 import { residentOptionLabel } from '@/lib/utils/resident-name'
@@ -70,6 +71,10 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
     listingSource(id, staff),
     listingFeedback(id, staff),
   ])
+  const prepared = await prepareApplications(
+    staff,
+    canWrite ? opportunity.applications.map((application) => application.id) : [],
+  )
   const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
   const free = openSeats(opportunity, stages)
@@ -232,11 +237,12 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
             ) : undefined
           }
         />
-        <div className="mt-4">
+        <div className="mt-4" data-guide="applicants">
           <ApplicantPipeline
             applications={opportunity.applications}
             canWrite={canWrite}
             listingStatus={opportunity.status}
+            prepared={prepared}
           />
         </div>
 

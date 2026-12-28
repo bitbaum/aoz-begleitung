@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
 
-export const metadata: Metadata = { title: 'Wartungsanfragen' }
+export const metadata: Metadata = { title: 'Reparaturen' }
 import {
   MAINTENANCE_CATEGORY_ICONS,
   MAINTENANCE_PRIORITY_LABELS,

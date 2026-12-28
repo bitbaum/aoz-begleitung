@@ -32,21 +32,21 @@ test.describe('Navigation — admin pages load', () => {
 
   test('placements list loads', async ({ page }) => {
     await page.goto('/placements')
-    await expect(page.getByRole('heading', { level: 1, name: /Platzierung/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /Belegung/i })).toBeVisible({
       timeout: 30_000,
     })
   })
 
   test('matching page loads', async ({ page }) => {
     await page.goto('/matching')
-    await expect(page.getByRole('heading', { level: 1, name: /Matching/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /Zimmer finden/i })).toBeVisible({
       timeout: 30_000,
     })
   })
 
   test('maintenance page loads', async ({ page }) => {
     await page.goto('/maintenance')
-    await expect(page.getByRole('heading', { level: 1, name: /Wartung/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /Reparaturen/i })).toBeVisible({
       timeout: 30_000,
     })
   })

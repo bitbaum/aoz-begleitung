@@ -3,7 +3,8 @@
  */
 
 import { LEARNING_AREA_NAME } from './learning'
-import { APPLICATIONS_REVIEW_PATH } from './opportunities'
+import { APPLICATIONS_REVIEW_PATH, OPPORTUNITY_STAFF_NAME } from './opportunities'
+import { deskFor } from './roles'
 
 import {
   Home,
@@ -23,7 +24,6 @@ import {
   CalendarClock,
   ScrollText,
   CircleHelp,
-  UserPlus,
   HousePlus,
   Wallet,
   Vote,
@@ -39,6 +39,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { BRAND, isAvailable, type BrandFeatures } from '@/lib/config/brand'
 import { hasPermission, type StaffCapabilities, type StaffPermission } from '@/lib/auth/role-policy'
+import { CLIENT_FACT_LABELS } from '@/lib/constants/labels/client-facts'
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
   home: Home,
@@ -58,7 +59,6 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   calendar: CalendarDays,
   scroll: ScrollText,
   help: CircleHelp,
-  'user-plus': UserPlus,
   'house-plus': HousePlus,
   wallet: Wallet,
   vote: Vote,
@@ -139,73 +139,69 @@ export interface MegaMenuDropdownItem {
   activeFor?: readonly string[]
 }
 
-export type MegaMenuGroup =
-  | {
-      label: string
-      href: string
-      icon: string
-      permission?: StaffPermission
-      /** People waiting on the viewer, rendered as a count. Set per request. */
-      badge?: number | null
-      /**
-       * Other routes this entry stands for, so it stays highlighted there — a
-       * single entry for a catalogue that spans two pages.
-       */
-      activeFor?: readonly string[]
-    }
-  | { label: string; items: MegaMenuDropdownItem[] }
+/** The areas of the staff menu. A desk says which are its own. @see ./roles.ts */
+export type NavArea = 'people' | 'work' | 'housing' | 'living' | 'reference'
+
+export interface MegaMenuLink {
+  label: string
+  href: string
+  icon: string
+  permission?: StaffPermission
+  /** People waiting on the viewer, rendered as a count. Set per request. */
+  badge?: number | null
+  /** Other routes this entry stands for, so it stays highlighted there. */
+  activeFor?: readonly string[]
+}
+
+export interface MegaMenuArea {
+  id: NavArea
+  label: string
+  items: MegaMenuDropdownItem[]
+  /** Unfolded from the start, because it is this person's own work. */
+  open?: boolean
+}
+
+export type MegaMenuGroup = MegaMenuLink | MegaMenuArea
 
 /**
- * The staff landing page: everything waiting on this person, across areas.
- *
- * It was called "Dashboard", which named the layout rather than the job. What
- * the page actually answers is "who is waiting for me?" — an application, a
- * Freigabe, a message, a transfer request — so it is named for that, and it is
- * the one destination that carries a number. @see lib/inbox/waiting.ts
+ * The staff landing page: what to do today, the next step first. The one
+ * destination that carries a number. @see lib/inbox/waiting.ts
  */
 export const INBOX_HREF = '/'
-export const INBOX_LABEL = 'Eingang'
+export const INBOX_LABEL = 'Heute'
 
-/** One entry for every place a person can go. @see config/catalogue.ts */
-export const CATALOGUE_LABEL = 'Einsatzplätze & Angebote'
-
-/** Attach the waiting count to the Eingang entry; other entries are untouched. */
+/** Attach the waiting count to the start page; other entries are untouched. */
 export function withInboxBadge(groups: MegaMenuGroup[], count: number | null): MegaMenuGroup[] {
   return groups.map((group) =>
     'href' in group && group.href === INBOX_HREF ? { ...group, badge: count } : group,
   )
 }
 
-// The staff navigation. It renders as a vertical panel (`AdminSidebar`), so
-// there is no width budget to fit — but there IS an attention budget, and the
-// grouping below is spent on that. Deliberately not "Soziales" anywhere: the
-// resident form has its own "Soziales" section (that person's social factors),
-// and two same-named things on one screen confuse staff.
+/**
+ * The staff menu, sorted by the work and named in the words of the work.
+ *
+ * Two links everybody uses all day, then areas. An area answers one question:
+ * who is it about (Menschen), what do they do (Arbeit & Lernen), where do they
+ * live (Wohnen), how do they get on (Zusammenleben), and what do I look up
+ * (Nachschlagen). `visibleMegaMenuGroups` puts a role's own areas first and
+ * unfolds them, so a job coach reads a job coach's menu.
+ *
+ * Places only. Creating something («Neue Person») is a button on its list.
+ */
 export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
-  // ─────────────────────────────────────────────────────────────────────────
-  // PERSON-CENTRED (decided 2026-09-24). The product began as housing
-  // placement and grew into accompanying a person — work, volunteering,
-  // learning, living together, a roof. The nav used to be sorted by DATA TYPE
-  // (Wohnen, Gemeinschaft, Konflikte, Integration…), which made staff translate
-  // their question into our filing system. It is now sorted by the two
-  // questions staff actually arrive with:
-  //
-  //   1. "Who is waiting for me?"            → Eingang (the one number)
-  //   2. "How is this person doing?"         → Klient*innen
-  //
-  // and then the three things staff maintain FOR people: places to go
-  // (Einsatzplätze & Angebote), a roof (Wohnen), living together
-  // (Zusammenleben). Seven entries at most, fewer for every specialist role.
-  // ─────────────────────────────────────────────────────────────────────────
   { href: INBOX_HREF, icon: 'inbox', label: INBOX_LABEL, permission: 'dashboard:read' },
+  { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:desk' },
+  // An external inspector's entire navigation, held by that role alone.
   {
-    // Everything that is about the PERSON. "Lernen & Beruf" lives here, not
-    // with the listings: it is a record of what people have done — progress
-    // per person — and a coach opens it to ask about people, not about places.
-    label: BRAND.clientTermPlural,
+    href: '/inspections/mine',
+    icon: 'survey',
+    label: 'Meine Inspektionen',
+    permission: 'inspections:assigned',
+  },
+  {
+    id: 'people',
+    label: 'Menschen',
     items: [
-      // "Alle …", not "Klient*innen" again: an item whose label repeats its own
-      // group reads as a broken menu, and gives the reader nothing to choose by.
       {
         href: '/residents',
         icon: 'users',
@@ -214,19 +210,34 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         permission: 'residents:read',
       },
       {
-        href: '/residents/new',
-        icon: 'user-plus',
-        label: `Neue*r ${BRAND.clientTerm}`,
-        desc: 'Person erfassen',
-        permission: 'residents:write',
-      },
-      // Angaben Klient*innen have entered themselves, awaiting a first look.
-      {
         href: '/approvals',
         icon: 'clipboard',
-        label: 'Freigaben',
-        desc: 'Selbst erfasste Angaben prüfen',
+        label: CLIENT_FACT_LABELS.queueTitle,
+        desc: 'Was Menschen selbst eingetragen haben',
         permission: 'clientFacts:read',
+      },
+    ],
+  },
+  {
+    id: 'work',
+    label: 'Arbeit & Lernen',
+    items: [
+      {
+        href: APPLICATIONS_REVIEW_PATH,
+        icon: 'clipboard',
+        label: 'Bewerbungen',
+        desc: 'Wer wartet, wer ist unterwegs',
+        permission: 'opportunities:read',
+      },
+      {
+        // One catalogue over two pages: activities have no applicants and no
+        // seats, but share its tab strip. @see config/catalogue.ts
+        href: '/opportunities',
+        icon: 'opportunities',
+        label: OPPORTUNITY_STAFF_NAME,
+        desc: 'Stellen, Praktika, Freiwilligenarbeit & Aktivitäten',
+        permission: 'opportunities:read',
+        activeFor: ['/activities'],
       },
       {
         href: '/learning',
@@ -235,56 +246,26 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: 'Kurse, Sprachtests & Nachweise pro Person',
         permission: 'learning:read',
       },
-      // Anonymous surveys TO clients — about the people, so filed with them.
-      // Audiences are the saved groups from "Alle Klient*innen".
       {
-        href: '/surveys',
-        icon: 'survey',
-        label: 'Umfragen',
-        desc: `Anonyme Umfragen an ${BRAND.clientTermPlural}`,
-        permission: 'surveys:read',
-      },
-    ],
-  },
-  // ONE catalogue of places a person can go: jobs, internships, volunteering
-  // and the external activities offered in the portal. They were three entries
-  // (Lernen & Beruf, Einsatzplätze, Aktivitäten) sharing one board switcher,
-  // so staff had to know our data model to find an offer. The two pages keep
-  // their own routes — an activity has no applicants and no seats — but share
-  // one tab strip (config/catalogue.ts) and this one entry, which stays
-  // highlighted on both.
-  //
-  // A group since 2026-10-01, because the catalogue grew a second question:
-  // "where does everybody stand?". Review used to be scattered over the
-  // Eingang and every listing's «Wer ist unterwegs»; «Bewerbungen» is the one
-  // place it happens. Named for what each item IS — the places, and the
-  // applications to them.
-  {
-    label: CATALOGUE_LABEL,
-    items: [
-      {
-        href: '/opportunities',
-        icon: 'opportunities',
-        label: 'Alle Einsatzplätze',
-        desc: 'Stellen, Praktika, Freiwilligenarbeit & Aktivitäten',
-        permission: 'opportunities:read',
-        activeFor: ['/activities'],
-      },
-      {
-        href: APPLICATIONS_REVIEW_PATH,
-        icon: 'clipboard',
-        label: 'Bewerbungen',
-        desc: 'Wer wartet, wer ist unterwegs',
-        permission: 'opportunities:read',
+        href: '/tandems',
+        icon: 'volunteer',
+        label: 'Tandems',
+        desc: 'Freiwillige prüfen, Paare vorschlagen',
+        permission: 'tandem:coordinate',
       },
     ],
   },
   {
-    // The roof: units, the placement decision, moves and repairs. Matching
-    // lives here now — "which home fits this person?" is a housing decision,
-    // and it was the one housing verb filed under the people.
+    id: 'housing',
     label: 'Wohnen',
     items: [
+      {
+        href: '/matching',
+        icon: 'puzzle',
+        label: 'Zimmer finden',
+        desc: 'Welche Wohnung passt, und warum',
+        permission: 'placements:write',
+      },
       {
         href: '/housing',
         icon: 'building',
@@ -293,42 +274,33 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         permission: 'housing:read',
       },
       {
-        href: '/housing/new',
-        icon: 'house-plus',
-        label: 'Neue Unterkunft',
-        desc: 'Einheit hinzufügen',
-        permission: 'housing:write',
-      },
-      {
-        href: '/matching',
-        icon: 'puzzle',
-        label: 'Matching',
-        desc: 'Passende Unterkunft finden',
-        permission: 'placements:write',
-      },
-      {
         href: '/placements',
         icon: 'clipboard',
-        label: 'Platzierungen',
-        desc: 'Aktive Belegung',
+        label: 'Belegung',
+        desc: 'Wer wohnt wo',
+        permission: 'placements:read',
+      },
+      {
+        href: '/move-ins',
+        icon: 'house-plus',
+        label: 'Einzüge',
+        desc: 'Einzugs-Checklisten',
         permission: 'placements:read',
       },
       {
         href: '/transfer-requests',
         icon: 'transfer',
-        label: 'Verlegungsanfragen',
+        label: 'Umzugswünsche',
         desc: 'Anfragen prüfen & genehmigen',
         permission: 'placements:write',
       },
       {
         href: '/maintenance',
         icon: 'wrench',
-        label: 'Wartung',
-        desc: 'Reparaturen & Meldungen',
+        label: 'Reparaturen',
+        desc: 'Was kaputt ist und seit wann',
         permission: 'maintenance:read',
       },
-      // ── S3 housing ops ── a vacated room's inspection, periodic checks and
-      // the newcomer's checklist: the work a move sets in motion.
       {
         href: '/inspections',
         icon: 'survey',
@@ -336,19 +308,10 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: 'Abnahmen & periodische Kontrollen',
         permission: 'inspections:manage',
       },
-      {
-        href: '/move-ins',
-        icon: 'clipboard',
-        label: 'Einzüge',
-        desc: 'Einzugs-Checklisten',
-        permission: 'placements:read',
-      },
     ],
   },
   {
-    // "Gemeinschaft" and "Konflikte" were two groups about one thing: how the
-    // people in a house get on. Conflicts first, because they are the work;
-    // the rest is what keeps them rare.
+    id: 'living',
     label: 'Zusammenleben',
     items: [
       {
@@ -386,37 +349,33 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         desc: `Sachen & Hilfe unter ${BRAND.clientTermPlural}`,
         permission: 'marketplace:read',
       },
+      {
+        href: '/surveys',
+        icon: 'survey',
+        label: 'Umfragen',
+        desc: `Anonyme Umfragen an ${BRAND.clientTermPlural}`,
+        permission: 'surveys:read',
+      },
     ],
   },
-  // Top level, not filed under one area: /analytics renders the viewer's OWN
-  // domain KPIs, so filing it under housing mislabels it for everyone else.
-  { href: '/analytics', icon: 'chart', label: 'Statistiken', permission: 'dashboard:read' },
-  { href: '/messages', icon: 'message', label: 'Nachrichten', permission: 'messages:desk' },
-  // ── S3 housing ops ── an external inspector's entire navigation. Held by the
-  // contractor role alone (role-policy.ts CONTRACTOR_PERMISSIONS).
   {
-    href: '/inspections/mine',
-    icon: 'survey',
-    label: 'Meine Inspektionen',
-    permission: 'inspections:assigned',
-  },
-  // ── S4 community ── the people and places around a client.
-  {
-    label: 'Netzwerk',
+    id: 'reference',
+    label: 'Nachschlagen',
     items: [
       {
         href: '/directory',
         icon: 'building',
-        label: 'Adressverzeichnis',
+        label: 'Adressen',
         desc: 'Ämter, Praxen, Versicherungen, Partner',
         permission: 'directory:read',
       },
       {
-        href: '/tandems',
-        icon: 'volunteer',
-        label: 'Tandems',
-        desc: 'Freiwillige prüfen, Paare vorschlagen',
-        permission: 'tandem:coordinate',
+        // The viewer's own domain, so it belongs to no single area.
+        href: '/analytics',
+        icon: 'chart',
+        label: 'Statistiken',
+        desc: 'Zahlen aus dem eigenen Bereich',
+        permission: 'dashboard:read',
       },
     ],
   },
@@ -443,8 +402,8 @@ const STAFF_TAB_PREFERENCE: ReadonlyArray<{ href: string; shortLabel: string }> 
   { href: '/residents', shortLabel: 'Menschen' },
   { href: '/messages', shortLabel: 'Chat' },
   { href: '/housing', shortLabel: 'Wohnen' },
-  { href: '/opportunities', shortLabel: 'Angebote' },
-  { href: '/maintenance', shortLabel: 'Wartung' },
+  { href: '/opportunities', shortLabel: 'Einsätze' },
+  { href: '/maintenance', shortLabel: 'Reparatur' },
   { href: '/incidents', shortLabel: 'Vorfälle' },
 ]
 const STAFF_TAB_COUNT = 4
@@ -504,43 +463,54 @@ function itemVisible(item: MegaMenuDropdownItem, viewer: StaffCapabilities): boo
   return true
 }
 
+/** A menu this short is shown whole; folding it would only hide it. */
+const SHORT_MENU = 14
+
+/**
+ * The menu of one person: what they may open, their own areas first.
+ *
+ * An area with a single entry left is not an area. In somebody's own work it
+ * becomes a link at the top; elsewhere it moves to «Nachschlagen», so that no
+ * stray link stands between two headings.
+ */
 export function visibleMegaMenuGroups(viewer: StaffCapabilities): MegaMenuGroup[] {
-  return MEGAMENU_GROUPS.flatMap((group): MegaMenuGroup[] => {
-    if ('href' in group) {
-      if (group.permission && !hasPermission(viewer, group.permission)) return []
-      return [group]
-    }
-    const items = group.items.filter((item) => itemVisible(item, viewer))
-    if (items.length === 0) return []
+  const links = MEGAMENU_GROUPS.filter((group) => 'href' in group).filter(
+    (link) => !link.permission || hasPermission(viewer, link.permission),
+  )
+  const areas = MEGAMENU_GROUPS.filter((group) => 'items' in group).map((area) => ({
+    ...area,
+    items: area.items.filter((item) => itemVisible(item, viewer)),
+  }))
 
-    // One survivor is a LINK, not an accordion.
-    //
-    // `AdminSidebar.test.tsx` has forbidden one-item accordions since the
-    // sidebar shipped — but only for ADMIN, the one viewer for whom no group is
-    // ever near-empty. Walked live on 2026-09-03, the Jobcoach had THREE:
-    // "Klient*innen" holding only "Alle Klient*innen", "Konflikte" holding only
-    // "Vorfälle", and "Wohnen" holding only "Statistiken". The Freiwilligenarbeit coordinator had the same.
-    // A rule enforced against the one role it cannot fire for is not enforced.
-    //
-    // The item's own label wins, because it names the destination — "Vorfälle"
-    // rather than a "Konflikte" heading you must open to discover holds exactly
-    // Vorfälle. The permission travels with it so the flattened entry keeps the
-    // same boundary it had inside the group.
-    if (items.length === 1) {
-      const [only] = items
-      return [
-        {
-          label: only.label,
-          href: only.href,
-          icon: only.icon,
-          permission: only.permission,
-          ...(only.activeFor ? { activeFor: only.activeFor } : {}),
-        },
-      ]
-    }
+  const own = deskFor(viewer.role).menu
+  const rank = (id: NavArea) => (own.includes(id) ? own.indexOf(id) : own.length)
+  const alone = areas.filter((area) => area.id !== 'reference' && area.items.length === 1)
+  const aloneIn = (mine: boolean) =>
+    alone.filter((area) => own.includes(area.id) === mine).flatMap((area) => area.items)
 
-    return [{ ...group, items }]
-  })
+  const shown = areas
+    .filter((area) => !alone.includes(area))
+    .map((area) =>
+      area.id === 'reference' ? { ...area, items: [...aloneIn(false), ...area.items] } : area,
+    )
+    .filter((area) => area.items.length > 0)
+    .sort((a, b) => rank(a.id) - rank(b.id))
+
+  const short = shown.reduce((sum, area) => sum + area.items.length, 0) <= SHORT_MENU
+  return [
+    ...links,
+    ...aloneIn(true).map(asLink),
+    ...shown.map((area) =>
+      area.items.length === 1
+        ? asLink(area.items[0])
+        : { ...area, open: short || own.includes(area.id) },
+    ),
+  ]
+}
+
+/** The permission travels along, so the entry keeps the boundary it had. */
+function asLink({ label, href, icon, permission, activeFor }: MegaMenuDropdownItem): MegaMenuLink {
+  return { label, href, icon, permission, ...(activeFor ? { activeFor } : {}) }
 }
 
 // =============================================================================

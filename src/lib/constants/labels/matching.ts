@@ -65,7 +65,7 @@ export const MATCHING_LABELS = {
   selectForAnalysis: `Wählen Sie eine*n ${BRAND.clientTerm} für "Was-wäre-wenn"-Analyse`,
   placed: 'Platziert',
   // Matching page header
-  title: 'Matching',
+  title: 'Zimmer finden',
   findMatchingResidents: (address: string) =>
     `Finden Sie passende ${BRAND.clientTermPlural} für ${address}`,
   step2SelectUnit: (name: string) => `Schritt 2 von 2: Wählen Sie eine Unterkunft für ${name}`,
@@ -104,7 +104,7 @@ export const ALGORITHM_OVERVIEW_LABELS = {
     'Alle Faktoren werden direkt aus der Algorithmus-Konfiguration generiert. Klicken Sie auf eine Dimension für Details.',
   factorsCount: (n: number) => `${n} Faktoren`,
   // Overview tab sections
-  howItWorksTitle: 'So funktioniert das Matching',
+  howItWorksTitle: 'So entsteht der Vorschlag',
   processStep1Desc: 'Bei der Aufnahme werden Präferenzen und Bedürfnisse systematisch erfasst.',
   processStep2Desc: (count: number) => `${count} Faktoren werden gewichtet verglichen.`,
   processStep3Desc: 'Ein Score zeigt die Eignung, Warnungen weisen auf Risiken hin.',
@@ -120,7 +120,7 @@ export const ALGORITHM_OVERVIEW_LABELS = {
   // CTA section
   ctaTitle: 'Bereit für bessere Platzierungen?',
   ctaDesc: 'Starten Sie das Matching und finden Sie die optimale Wohnkonstellation.',
-  ctaBtn: 'Matching starten',
+  ctaBtn: 'Zimmer finden',
 } as const
 
 export const TECHNICAL_TAB_LABELS = {

@@ -23,7 +23,7 @@ import { viewerWorld } from '@/lib/simulation/world'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 
-export const metadata: Metadata = { title: 'Adressverzeichnis' }
+export const metadata: Metadata = { title: 'Adressen' }
 export const dynamic = 'force-dynamic'
 
 type Props = {
@@ -75,7 +75,7 @@ export default async function DirectoryAdminPage({ searchParams }: Props) {
   return (
     <PageShell>
       <PageHeader
-        title="Adressverzeichnis"
+        title="Adressen"
         description="Ämter, Praxen, Versicherungen und Partner — einmal erfasst, für alle korrekt."
         actions={
           canWrite ? (

@@ -9,7 +9,32 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — Already prepared
+
+- The next step comes with the work done as far as it can be: the message to
+  the client, the application letter with the CV, the follow-up to an employer,
+  the order to a repair company, or the open places that fit somebody, each
+  with its reasons. Staff read it, change it and say yes. Nothing is sent
+  without that yes, and letters go out through their own mail program.
+- A message to a client goes in German and in the client's own language. If
+  staff change the German text, the old translation is left out and they are
+  told so.
+- It is ready on the start page, on the page of a place for everybody who
+  applied, in somebody's file (fitting places) and on the page of a repair.
+- Asked and no answer? The step comes back after a week.
+- AI can word a draft more simply, shorter or warmer, at the press of a button.
+  For now only in the demo with invented people: for real people it stays off
+  until the operator has a contract and sets `AI_CLIENT_TEXTS=on`. Names,
+  addresses and numbers are taken out before anything is sent.
+- The menu follows the job: Heute, Nachrichten, then the areas of one's own
+  work first, and everything else under them, folded.
+- The walkthroughs say more: what to look at on each page and something to
+  try. The job coach's follows one person from the first wish to the first
+  weeks at work.
+- The invented employers of the demo have contacts, at addresses no mail
+  reaches.
 
 ## 2026-12-28 — What do I do next?
 

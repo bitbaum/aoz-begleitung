@@ -13,12 +13,14 @@ describe('the walkthroughs of the demo', () => {
     expect(Object.keys(GUIDES).sort()).toEqual(DEMO_PERSONAS.map((p) => p.key).sort())
   })
 
-  it('is short, points at what is there and says aloud what it shows', () => {
+  it('points at what is there and says aloud what it shows', () => {
     const source = execFileSync('git', ['grep', '-hoE', 'data-guide="[a-z]+"', '--', 'src'], {
       encoding: 'utf8',
     })
     expect(
       guideProblems(GUIDES, {
+        // The job coach follows one case from the first wish to the first weeks.
+        maxSteps: 9,
         marked: [...source.matchAll(/data-guide="([a-z]+)"/g)].map((match) => match[1]),
         sides: DEMO_PERSONAS.map((p) => p.key),
         spoken: JSON.parse(readFileSync(inPublic('demo-voice/index.json'), 'utf8')),

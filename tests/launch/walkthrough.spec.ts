@@ -97,7 +97,9 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     expect((await voice).ok()).toBe(true)
 
     for (const [index, step] of guide.steps.entries()) {
-      await page.waitForURL((url) => url.pathname === step.path)
+      await page.waitForURL(
+        (url) => url.pathname + (step.path.includes('?') ? url.search : '') === step.path,
+      )
       await expect(card).toContainText(step.task)
       await expect(card).toContainText(step.text)
       const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
@@ -127,8 +129,8 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await enter(page, 'jobcoach')
   await page.getByTestId('guide').getByRole('button', { name: 'Lieber selbst umsehen' }).click()
   const first = page.getByTestId('next-step')
-  const what = await first.getByRole('heading').innerText()
-  await first.getByRole('link', { name: 'Jetzt erledigen' }).click()
+  const what = await first.getByRole('heading', { level: 2 }).innerText()
+  await first.getByRole('link', { name: /Jetzt erledigen|Alles dazu ansehen/ }).click()
 
   // The page it leads to says what to do there.
   const bar = page.getByTestId('next-bar')
@@ -150,15 +152,23 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await photo(page, 'bar-4-aside')
   await page.getByRole('button', { name: 'Doch heute' }).click()
   await expect(page.getByText('Zurückgestellt (1)')).toBeHidden()
-  await expect(first.getByRole('heading')).toHaveText(what)
+  await expect(first.getByRole('heading', { level: 2 })).toHaveText(what)
 
   // Answering somebody finishes the step, and the page says so.
   const request = page.locator('a[href^="/opportunities/"]', { hasText: 'antworten' }).first()
   await request.click()
   await expect(bar).toContainText('Hier zu tun')
-  await page.getByRole('button', { name: 'Übernehmen' }).first().click()
+  // The answer is already written, in German and in the client's language.
+  const answer = page.getByRole('textbox', { name: 'Ihr Text' }).first()
+  await expect(answer).toHaveValue(/^Guten Tag [\s\S]*Ich kümmere mich darum/)
+  await photo(page, 'bar-5-prepared')
+  await page.getByRole('button', { name: 'Senden', exact: true }).first().click()
+  await expect(page.getByText(/^Gesendet an /)).toBeVisible()
   await expect(bar).toContainText('Erledigt:')
   await expect(bar).toBeInViewport({ ratio: 1 })
   await expect(bar).not.toContainText('Hier zu tun')
-  await photo(page, 'bar-5-done')
+  await photo(page, 'bar-6-done')
+
+  // The next piece of the same work is ready: the letter to the employer.
+  await expect(page.getByText('E-Mail ist vorbereitet').first()).toBeVisible()
 })

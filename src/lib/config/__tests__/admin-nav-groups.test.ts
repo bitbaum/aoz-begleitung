@@ -14,7 +14,8 @@
  * test every role, because the ROLE is what empties a group here.
  */
 
-import { MEGAMENU_GROUPS, visibleMegaMenuGroups } from '../navigation'
+import { BRAND } from '../brand'
+import { visibleMegaMenuGroups } from '../navigation'
 import {
   NARROWEST_CAPABILITIES,
   ASSIGNABLE_STAFF_ROLES,
@@ -57,16 +58,49 @@ describe('a group heading is never left describing something it no longer holds'
     },
   )
 
-  it('the reporting page is top level, not filed under one mission area', () => {
-    // It renders the viewer's OWN domain KPIs now, so filing it under housing
-    // mislabels it for everyone else.
-    const top = MEGAMENU_GROUPS.find((g) => 'href' in g && g.href === '/analytics')
-    expect(top).toBeDefined()
+  it('leaves no stray link between two headings', () => {
+    for (const viewer of VIEWERS) {
+      const kinds = visibleMegaMenuGroups(viewer).map((g) => ('items' in g ? 'area' : 'link'))
+      expect({ viewer: describeViewer(viewer), kinds }).toEqual({
+        viewer: describeViewer(viewer),
+        kinds: [...kinds].sort().reverse(),
+      })
+    }
+  })
+})
 
-    const insideAGroup = MEGAMENU_GROUPS.some(
-      (g) => 'items' in g && g.items.some((i) => i.href === '/analytics'),
-    )
-    expect(insideAGroup).toBe(false)
+describe('everybody reads the menu of their own work', () => {
+  const menuOf = (role: StaffCapabilities['role'], isSystemAdmin = false) =>
+    visibleMegaMenuGroups({
+      role,
+      scope: isSystemAdmin ? 'ALL_DOMAINS' : 'OWN_DOMAIN',
+      isSystemAdmin,
+    }).map((g) => ('items' in g ? [g.label, ...g.items.map((i) => i.label)] : g.label))
+
+  it('a job coach: people, then work, then what one looks up', () => {
+    expect(menuOf('JOBCOACH')).toEqual([
+      'Heute',
+      'Nachrichten',
+      ['Menschen', `Alle ${BRAND.clientTermPlural}`, 'Angaben prüfen'],
+      ['Arbeit & Lernen', 'Bewerbungen', 'Stellen & Einsätze', 'Kurse & Nachweise'],
+      ['Nachschlagen', 'Vorfälle', 'Adressen', 'Statistiken'],
+    ])
+  })
+
+  it('whoever runs the buildings starts with the rooms', () => {
+    const areas = menuOf('LIEGENSCHAFTEN').filter(Array.isArray)
+    expect(areas[0]?.[0]).toBe('Wohnen')
+  })
+
+  it('unfolds what is theirs, and everything while the menu is short', () => {
+    const open = (viewer: StaffCapabilities) =>
+      visibleMegaMenuGroups(viewer).flatMap((g) => ('items' in g ? [[g.id, g.open]] : []))
+    expect(
+      open({ role: 'JOBCOACH', scope: 'OWN_DOMAIN', isSystemAdmin: false }).every(([, o]) => o),
+    ).toBe(true)
+    expect(
+      Object.fromEntries(open({ role: 'BETREUUNG', scope: 'ALL_DOMAINS', isSystemAdmin: true })),
+    ).toEqual({ people: true, living: true, work: false, housing: false, reference: false })
   })
 })
 

@@ -175,15 +175,11 @@ export const LEARNING_LANGUAGE_OPTIONS = [
 /**
  * The ONE name for this area of the product.
  *
- * It had four. The nav said "Lernen & Beruf", the page title and its heading
- * said "Integrationsnachweise", the dashboard tile said "Lernen & Kurse", and
- * the permission descriptions said "Integrationsnachweise" again — so a
- * Jobcoach told to "open Lernen & Beruf" arrived at a page whose heading,
- * browser tab and dashboard tile all named something else, with no way to
- * know they were the same place. Every surface reads this constant now, and
- * `learning-area-name.test.ts` fails if a literal reappears.
+ * It once had four (menu, page, start page, permissions), so somebody told to
+ * open one arrived at a page called another. It says what lies there, courses
+ * and the proof of them. `learning-area-name.test.ts` keeps old names away.
  */
-export const LEARNING_AREA_NAME = 'Lernen & Beruf'
+export const LEARNING_AREA_NAME = 'Kurse & Nachweise'
 
 export const LEARNING_LABELS = {
   title: LEARNING_AREA_NAME,
@@ -253,7 +249,7 @@ export const LEARNING_LABELS = {
   delete: 'Löschen',
   deleteConfirmTitle: 'Eintrag löschen?',
   deleteConfirm:
-    'Der Eintrag verschwindet aus dem Dossier und aus «Lernen & Beruf». Das lässt sich nicht rückgängig machen.',
+    'Der Eintrag verschwindet aus dem Dossier und aus «Kurse & Nachweise». Das lässt sich nicht rückgängig machen.',
   cancelEdit: 'Abbrechen',
   updated: 'Eintrag gespeichert.',
   deleted: 'Eintrag gelöscht.',

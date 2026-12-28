@@ -25,7 +25,7 @@ const PLACEMENT_COPY: MarketingCopy = {
     },
     {
       side: 'team',
-      title: 'Es liegt im Eingang',
+      title: 'Es steht zuoberst',
       body: 'Die zuständige Person sieht es am Morgen und übernimmt.',
     },
     {
@@ -84,7 +84,7 @@ const PLACEMENT_COPY: MarketingCopy = {
   forTeam: [
     {
       icon: 'inbox',
-      title: 'Ein Eingang',
+      title: 'Heute',
       body: 'Nachrichten, Meldungen, Anfragen und Fristen an einem Ort.',
     },
     {

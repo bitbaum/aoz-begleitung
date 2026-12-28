@@ -212,7 +212,7 @@ export function composeDigest(
         label: `${line.count} — ${line.label}`,
         url: `${appUrl}${line.href}`,
       })),
-      { type: 'button', label: 'Zum Eingang', url: `${appUrl}/` },
+      { type: 'button', label: 'Zur Startseite', url: `${appUrl}/` },
     ],
   }
 }

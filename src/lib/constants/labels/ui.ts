@@ -49,7 +49,7 @@ export const UI_LABELS = {
   // Error boundaries — shared UI text
   errorTitle: 'Etwas ist schiefgelaufen',
   errorRetry: 'Erneut versuchen',
-  errorToDashboard: 'Zum Eingang',
+  errorToDashboard: 'Zur Startseite',
   // Error boundaries — page-specific descriptions
   errorGenericDesc: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.',
   errorHousingDesc:
@@ -58,7 +58,7 @@ export const UI_LABELS = {
   errorIncidentsDesc:
     'Beim Laden der Vorfälle ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorMaintenanceDesc:
-    'Beim Laden der Wartungsanfragen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
+    'Beim Laden der Reparaturen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorAnalyticsDesc:
     'Beim Laden der Analysedaten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorMatchingDesc:
@@ -68,7 +68,7 @@ export const UI_LABELS = {
   errorChoresDesc:
     'Beim Laden der Haushaltsaufgaben ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorTransferRequestsDesc:
-    'Beim Laden der Verlegungsanfragen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
+    'Beim Laden der Umzugswünsche ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorPlacementsDesc:
     'Beim Laden der Platzierungen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
 } as const
@@ -182,8 +182,8 @@ export const TRANSFER_ACTION_LABELS = {
   processing: 'Wird bearbeitet...',
   success: 'Erfolgreich bearbeitet',
   approvedNextStep: 'Passende Unterkunft finden',
-  emptyPending: 'Keine offenen Verlegungsanfragen',
-  emptyOther: 'Keine Verlegungsanfragen in dieser Kategorie',
+  emptyPending: 'Keine offenen Umzugswünsche',
+  emptyOther: 'Keine Umzugswünsche in dieser Kategorie',
   filterReset: 'Filter zurücksetzen',
   noteLabel: 'Notiz:',
   fromUnit: 'Von:',
@@ -192,7 +192,7 @@ export const TRANSFER_ACTION_LABELS = {
 
 export const PLACEMENT_LIST_LABELS = {
   checkInDue: 'Check-in fällig',
-  title: 'Platzierungen',
+  title: 'Belegung',
   export: 'Exportieren',
   newPlacement: 'Neue Platzierung',
   searchPlaceholder: `Suchen: ${BRAND.clientTermPlural}, Unterkunft, Adresse`,
@@ -241,7 +241,7 @@ export const RESIDENT_LIST_LABELS = {
       ? `1 ${BRAND.clientTerm} wartet auf Platzierung`
       : `${count} ${BRAND.clientTermPlural} warten auf Platzierung`,
   unplacedBannerDesc: 'Starten Sie den Matching-Prozess um passende Unterkünfte zu finden',
-  startMatching: 'Matching starten',
+  startMatching: 'Zimmer finden',
   emptyArchived: `Keine archivierten ${BRAND.clientTermPlural}`,
   emptyFirst: `Erste*n ${BRAND.clientTerm} erfassen`,
   searchPlaceholder: `${BRAND.clientTermPlural} suchen...`,
@@ -623,7 +623,7 @@ export const RESIDENT_NEW_LABELS = {
   backLink: 'Zurück zur Übersicht',
   title: `Neue*n ${BRAND.clientTerm} erfassen`,
   step1Subtitle: 'Schritt 1 von 2: Profil erfassen. Danach finden wir passende Unterkünfte.',
-  submit: 'Weiter zum Matching',
+  submit: 'Weiter: Zimmer finden',
   cancel: 'Abbrechen',
 } as const
 

@@ -45,10 +45,7 @@ export function MobileNav({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGroup
       >
         <nav aria-label={UI_LABELS.navigation}>
           {groups.map((group) => {
-            // Creation shortcuts (…/new) are left out: every list carries its
-            // own "+", and this sheet is for places, not verbs.
-            const items =
-              'items' in group ? group.items.filter((item) => !item.href.endsWith('/new')) : [group]
+            const items = 'items' in group ? group.items : [group]
             const current = activeItemHref(pathname, items)
             return (
               <div key={group.label} className="mb-2">

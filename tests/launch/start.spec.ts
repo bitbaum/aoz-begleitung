@@ -121,7 +121,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await admin.locator('select[name="ageRange"]').selectOption('ADULT')
     await admin.locator('select[name="gender"]').selectOption('FEMALE')
     await admin.locator('select[name="familyStatus"]').selectOption('SINGLE')
-    await admin.getByRole('button', { name: /Matching|Speichern/i }).click()
+    await admin.getByRole('button', { name: /Zimmer finden|Speichern/i }).click()
     await admin.waitForURL(/matching|residents\/(?!new)/)
     await admin.goto('/residents')
     await admin.locator('a[href^="/residents/"]', { hasText: 'START-001' }).first().click()

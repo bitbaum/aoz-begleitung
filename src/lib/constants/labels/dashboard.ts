@@ -20,7 +20,7 @@ export const DASHBOARD_LABELS = {
   waiting: (count: number) => `${count} Anliegen warten auf Ihre Antwort.`,
   nobodyWaiting: 'Niemand wartet auf eine Antwort. Geplantes steht unten.',
 
-  pageTitle: 'Eingang',
+  pageTitle: 'Heute',
 
   applicationsTitle: 'Anfragen zu Einsatzplätzen',
   applicationsHint: `${BRAND.clientTermPlural} haben im Portal «Ich habe Interesse» gedrückt. Übernehmen Sie eine Anfrage, dann weiss das Team, dass sich jemand kümmert.`,
@@ -29,7 +29,7 @@ export const DASHBOARD_LABELS = {
   applicationClaim: 'Übernehmen',
   applicationOpen: 'Ansehen',
   applicationsMore: (count: number) => `+ ${count} weitere`,
-  tileApprovals: 'Freigaben',
+  tileApprovals: 'Angaben prüfen',
   tileApprovalsAction: 'Selbst erfasste Angaben prüfen',
 
   sectionMyDay: 'Ihre nächsten Termine',
@@ -49,7 +49,7 @@ export const DASHBOARD_LABELS = {
   /** German needs the singular for exactly one. "1 Tage" reads as a bug. */
   statDaySuffixSingular: 'Tag',
   statNoConflicts: 'ohne Konflikte',
-  statMaintenance: 'Wartung',
+  statMaintenance: 'Reparaturen',
   statOpenSuffix: 'offen',
   statLearning: LEARNING_AREA_NAME,
   statRunningSuffix: 'laufend',
@@ -72,7 +72,7 @@ export const DASHBOARD_LABELS = {
   tilePlaceResidents: `${BRAND.clientTermPlural} platzieren`,
   tileConflictUnits: 'Einheiten mit Konflikten',
   tileConflictUnitsDesc: 'Wiederholte Vorfälle in den letzten 30 Tagen',
-  tileTransferRequests: 'Verlegungsanfragen prüfen',
+  tileTransferRequests: 'Umzugswünsche prüfen',
   tileTransferRequestsDesc: `${BRAND.clientTermPlural} warten auf eine Antwort`,
   tileProposals: 'Beschlüsse bestätigen',
   tileProposalsDesc: `Häuser warten auf eine Antwort der ${BRAND.careTeam}`,
@@ -102,7 +102,7 @@ export const DASHBOARD_LABELS = {
   tileRenewalExpired: (days: number) =>
     days === 1 ? 'seit 1 Tag abgelaufen' : `seit ${days} Tagen abgelaufen`,
   // Liegenschaften works these one by one, so they are listed, not counted.
-  tileMaintenanceOpen: 'Offene Wartungsaufträge',
+  tileMaintenanceOpen: 'Offene Reparaturen',
   tileMaintenanceAction: 'Auftrag zuweisen oder abschliessen.',
   tileMessagesWaiting: 'Nachrichten ohne Antwort',
   tileWaitingSinceDays: sinceDaysPhrase,
@@ -164,13 +164,13 @@ export const DASHBOARD_LABELS = {
 
   actionNewResident: `Neue*r ${BRAND.clientTerm}`,
   actionNewUnit: 'Neue Einheit',
-  actionStartMatching: 'Matching starten',
+  actionStartMatching: 'Zimmer finden',
   actionReportIncident: 'Vorfall melden',
-  actionMaintenanceTicket: 'Wartungsticket',
+  actionMaintenanceTicket: 'Reparatur',
   actionCreateResident: `Neue*n ${BRAND.clientTerm} erfassen`,
   actionOpenLearning: `${LEARNING_AREA_NAME} öffnen`,
   // A specialist's own board. The generic list would send anyone holding
-  // learning:write to Lernen & Beruf, which is the Jobcoach's home and not
+  // learning:write to Kurse & Nachweise, which is the Jobcoach's home and not
   // the Freiwilligenarbeit coordinator's.
   actionOpenJobBoard: 'Einsatzplätze öffnen',
   actionOpenVolunteering: 'Freiwilligenarbeit öffnen',
@@ -262,7 +262,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   statActivePlacements: (count: number) => `von ${count} aktiven Platzierungen`,
   statOpenIncidents: 'Offene Vorfälle',
   statConflictsMaintenance: (conflicts: number, maintenance: number) =>
-    `${conflicts} Konflikte, ${maintenance} Wartung`,
+    `${conflicts} Konflikte, ${maintenance} Reparaturen`,
   // ConflictCard
   conflictCardTitle: 'Konflikte',
   conflictCardActiveSuffix: 'aktiv (30 Tage)',

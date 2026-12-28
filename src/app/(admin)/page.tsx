@@ -22,6 +22,7 @@ import {
 } from '@/lib/db'
 import { loadMyDay } from '@/lib/inbox/my-day'
 import { loadMySteps } from '@/lib/next/load'
+import { prepareStep } from '@/lib/prepared/load'
 import {
   residentIdInWorld,
   residentWorldFilter,
@@ -186,6 +187,7 @@ export default async function AdminDashboard() {
       {...work}
       steps={due}
       laterSteps={later}
+      prepared={due[0] ? ((await prepareStep(user, due[0].id))?.prepared ?? null) : null}
       residentCount={residentCount}
       housingUnitCount={housingUnitCount}
       assignedResidentCount={assignedResidentCount}

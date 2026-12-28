@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { updateMaintenanceStatus } from '@/lib/actions'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
+import { prepareForPage } from '@/lib/prepared/load'
+import { PreparedWork } from '@/components/prepared/PreparedWork'
 import { unitIdInWorld } from '@/lib/simulation/world'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
@@ -75,6 +77,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
     notFound()
   }
 
+  const prepared = await prepareForPage(viewer, `repair:${id}`)
   const categoryIcon = MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'
   const priorityClass = MAINTENANCE_PRIORITY_COLORS[request.priority] || ''
   const statusClass = MAINTENANCE_STATUS_COLORS[request.status] || 'badge'
@@ -121,6 +124,12 @@ export default async function MaintenanceDetailPage({ params }: Props) {
             </h2>
             <p className="text-ui-muted whitespace-pre-wrap">{request.description}</p>
           </div>
+
+          {prepared && (
+            <div className="rounded-lg bg-action-soft p-2">
+              <PreparedWork prepared={prepared} />
+            </div>
+          )}
 
           {/* Status Update Form */}
           {isActive && (

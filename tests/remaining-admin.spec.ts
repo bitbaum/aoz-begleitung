@@ -127,7 +127,7 @@ test.describe('Transfer Requests (/transfer-requests)', () => {
   test('page loads with heading', async ({ page }) => {
     await page.goto('/transfer-requests')
 
-    await expect(page.getByRole('heading', { name: /Verlegungsanfragen/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: /Umzugswünsche/i })).toBeVisible({
       timeout: 15_000,
     })
   })
@@ -139,7 +139,7 @@ test.describe('Transfer Requests (/transfer-requests)', () => {
     await expect(page.getByRole('link', { name: /^Offen/i })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('link', { name: /Genehmigt|Approved/i })).toBeVisible()
     await expect(page.getByRole('link', { name: /Abgelehnt|Denied/i })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Alle|All/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Alle \d/ })).toBeVisible()
   })
 
   test('pending tab shows the seeded PENDING request from RES-001', async ({ page }) => {

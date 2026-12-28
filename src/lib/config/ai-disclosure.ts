@@ -91,6 +91,15 @@ export const AI_SURFACES: readonly AiSurface[] = [
     sent: 'Der Text des Lebenslaufs, den die Person einfügt oder hochgeladen hat.',
     neverSent: `E-Mail-Adressen und Telefonnummern (werden vorher entfernt), der ${BRAND.clientTermPlural}-Code und alle übrigen Angaben aus dem Dossier.`,
   },
+  {
+    source: 'src/lib/ai/drafts.ts',
+    name: 'Hilfe beim Formulieren vorbereiteter Nachrichten',
+    usedBy:
+      'Fachpersonen, nur auf Knopfdruck und nur in der Demo mit erfundenen Personen. Für echte Personen ist sie aus, bis ein Vertrag mit einem Anbieter besteht',
+    sent: 'Der Entwurf und, bei einer Antwort, die letzten Nachrichten, auf die geantwortet wird.',
+    neverSent:
+      'Die Namen der Beteiligten, E-Mail-Adressen und Telefonnummern (werden vorher entfernt) und alles Übrige aus dem Dossier. Die KI sendet nichts: Die Fachperson liest den Text und sendet ihn selbst.',
+  },
 ]
 
 export const AI_DISCLOSURE_COPY = {
@@ -118,5 +127,5 @@ export const AI_DISCLOSURE_COPY = {
     'Bevor eine Organisation das Produkt im Regelbetrieb einsetzt, wird die KI entweder abgeschaltet oder durch ein Modell mit Hosting in der Schweiz bzw. einen Anbieter mit Auftragsbearbeitungsvertrag ersetzt (keine Speicherung, kein Training) — nach Freigabe durch deren Datenschutzstelle.',
   englishTitle: 'In English',
   english:
-    'AI appears in these places: a form assistant and a question assistant for staff, the same form assistant for partner organisations posting a place through their own link, a draft made from the text and link a resident pastes when reporting a place they found (the form says so; staff check every draft, and photos are never sent), machine translation of job and volunteering listings, and — only when a client presses the button — suggestions for their career profile from their own CV, which they confirm before anything is saved. Today it runs on free test access at Groq (USA), with OpenRouter (USA) as a fallback: no contract, no data-processing agreement and no commitment on storage or training. The data in this product is real, so what is sent is about real people. Placement is a published formula, not AI; apart from those two resident-initiated helpers, residents never talk to an AI inside the product; a person reviews every suggestion. Before an organisation uses the product in regular operation, AI is either switched off or replaced by a Swiss-hosted model or a provider under a data-processing agreement. The feedback window on the public pages is a separate service and is described in the privacy statement.',
+    'AI appears in these places: a form assistant and a question assistant for staff, the same form assistant for partner organisations posting a place through their own link, a draft made from the text and link a resident pastes when reporting a place they found (the form says so; staff check every draft, and photos are never sent), machine translation of job and volunteering listings, help with wording a prepared message (only at the press of a button, and only in the demo with invented people), and — only when a client presses the button — suggestions for their career profile from their own CV, which they confirm before anything is saved. Today it runs on free test access at Groq (USA), with OpenRouter (USA) as a fallback: no contract, no data-processing agreement and no commitment on storage or training. The data in this product is real, so what is sent is about real people. Placement is a published formula, not AI; apart from those two resident-initiated helpers, residents never talk to an AI inside the product; a person reviews every suggestion. Before an organisation uses the product in regular operation, AI is either switched off or replaced by a Swiss-hosted model or a provider under a data-processing agreement. The feedback window on the public pages is a separate service and is described in the privacy statement.',
 } as const

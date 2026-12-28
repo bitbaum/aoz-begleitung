@@ -83,12 +83,9 @@ const link = (href: string, label: string) => ({
 const GROUPS: MegaMenuGroup[] = [
   { href: '/', icon: 'home', label: 'Übersicht' },
   {
+    id: 'people',
     label: 'Personen',
-    items: [
-      link('/residents', 'Alle Personen'),
-      link('/residents/new', 'Neue Person'),
-      link('/rules', 'Hausregeln'),
-    ],
+    items: [link('/residents', 'Alle Personen'), link('/rules', 'Hausregeln')],
   },
 ]
 
@@ -138,13 +135,12 @@ describe('MobileNav', () => {
     expect(more()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('lists every place under its heading, but no creation shortcuts', () => {
+  it('lists every place under its heading', () => {
     render(<MobileNav groups={GROUPS} />)
     const sheet = openSheet()
     expect(more()).toHaveAttribute('aria-expanded', 'true')
     expect(sheet.getByText('Personen')).toBeInTheDocument()
     expect(sheet.getByRole('link', { name: 'Alle Personen' })).toHaveAttribute('href', '/residents')
-    expect(sheet.queryByText('Neue Person')).not.toBeInTheDocument()
   })
 
   it.each([

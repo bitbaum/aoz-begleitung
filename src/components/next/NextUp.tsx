@@ -4,13 +4,15 @@ import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { takeStepBack } from '@/lib/actions/next-steps'
 import type { Step } from '@/lib/next/steps'
+import { PreparedWork } from '@/components/prepared/PreparedWork'
+import type { Prepared } from '@/lib/prepared/types'
 import { LaterMenu } from './LaterMenu'
 
 /** How many steps are named after the first; the rest is listed by topic. */
 const SHOWN = 4
 
-/** The one thing to do now, and what it leads to. */
-export function NextStep({ step }: { step: Step }) {
+/** The one thing to do now, already done as far as possible, and what it leads to. */
+export function NextStep({ step, prepared }: { step: Step; prepared?: Prepared | null }) {
   const urgent = step.tier === 0
   return (
     <section
@@ -29,9 +31,14 @@ export function NextStep({ step }: { step: Step }) {
         {step.what}
       </h2>
       <p className="mt-1 text-ui-text">{step.why}</p>
+      {prepared && (
+        <div className="mt-4">
+          <PreparedWork prepared={prepared} />
+        </div>
+      )}
       <div className="mt-4 flex items-center gap-2">
-        <Link href={step.href} className="btn-primary">
-          Jetzt erledigen
+        <Link href={step.href} className={prepared ? 'btn-outline' : 'btn-primary'}>
+          {prepared ? 'Alles dazu ansehen' : 'Jetzt erledigen'}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         {!urgent && <LaterMenu key={step.id} stepId={step.id} />}

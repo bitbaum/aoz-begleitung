@@ -48,6 +48,9 @@ const envSchema = z.object({
   GROQ_MODEL: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
   OPENROUTER_MODEL: z.string().optional(),
+  // AI on texts about real clients. Only with a data agreement; the demo works
+  // without it. @see lib/ai/drafts.ts
+  AI_CLIENT_TEXTS: z.enum(['on', 'off']).optional(),
   BREVO_API_KEY: z.string().optional(),
 
   // Sentry (build-time)

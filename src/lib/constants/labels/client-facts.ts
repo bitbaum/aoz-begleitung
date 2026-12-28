@@ -14,7 +14,7 @@
 import { BRAND } from '@/lib/config/brand'
 
 export const CLIENT_FACT_LABELS = {
-  queueTitle: 'Freigaben',
+  queueTitle: 'Angaben prüfen',
   queueSubtitle: `Angaben, die ${BRAND.clientTermPlural} selbst erfasst haben und die noch niemand gesehen hat.`,
   queueEmpty: 'Nichts offen.',
   queueEmptyHint: `Neue Angaben von ${BRAND.clientTermPlural} erscheinen hier.`,

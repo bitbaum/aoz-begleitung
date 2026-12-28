@@ -2,7 +2,7 @@
  * One area, one name.
  *
  * This part of the product answered to four different names at once: the nav
- * said "Lernen & Beruf", the page heading and browser tab said
+ * said one, the page heading and browser tab said
  * "Integrationsnachweise", the dashboard tile said "Lernen & Kurse", and the
  * permission descriptions said "Integrationsnachweise" again. A Jobcoach told
  * to open one of them arrived somewhere that called itself another, with
@@ -24,7 +24,7 @@ import { PERMISSION_DESCRIPTIONS } from '../permission-descriptions'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
 
 /** Names this area has answered to, all of which must now be gone. */
-const RETIRED_NAMES = ['Integrationsnachweise', 'Lernen & Kurse']
+const RETIRED_NAMES = ['Integrationsnachweise', 'Lernen & Kurse', 'Lernen & Beruf']
 
 const SRC = join(__dirname, '..', '..', '..')
 
