@@ -587,7 +587,7 @@ export type ResidentOpportunityBoard = Awaited<ReturnType<typeof residentOpportu
 export type ResidentApplicationRow = ResidentOpportunityBoard['mine'][number]
 export type ResidentOpenRow = ResidentOpportunityBoard['open'][number]
 
-export type OpportunityListRow = Awaited<ReturnType<typeof listOpportunities>>[number]
+export type OpportunityListRow = Awaited<ReturnType<typeof listOpportunities>>['rows'][number]
 export type OpportunityDetail = NonNullable<Awaited<ReturnType<typeof getOpportunityDetail>>>
 export type ApplicationRow = OpportunityDetail['applications'][number]
 
