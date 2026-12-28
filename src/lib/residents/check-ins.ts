@@ -2,6 +2,7 @@
  * When somebody was last asked how they are, and whose turn it is: worked out
  * in the database, by the same intervals the app reads.
  */
+import { QueryBuilder } from 'drizzle-orm/pg-core'
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { CHECK_IN_INTERVALS, VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
 import { db, housingUnit, placement, resident, satisfactionCheckIn } from '@/lib/db'
@@ -25,7 +26,7 @@ export const intervalDays = sql<number>`${sql.join(
 )}`.mapWith(Number)
 
 /** Active placements with the day somebody last asked how it goes. */
-export const lastSeen = db.$with('last_seen').as((qb) =>
+export const lastSeen = new QueryBuilder().$with('last_seen').as((qb) =>
   qb
     .select({
       placementId: sql<string>`${placement.id}`.as('placement_id'),

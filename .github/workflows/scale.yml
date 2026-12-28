@@ -1,0 +1,64 @@
+name: Scale
+
+# Opens every staff page with 100,000 invented people in the database and fails
+# when one takes longer than three seconds or loads more than a megabyte.
+on:
+  pull_request:
+    paths:
+      - 'src/app/(admin)/**'
+      - 'src/lib/**/quer*.ts'
+      - 'src/lib/inbox/**'
+      - 'src/lib/next/**'
+      - 'src/lib/db/**'
+      - 'drizzle/**'
+      - 'tests/scale/**'
+      - '.github/workflows/scale.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scale-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scale:
+    name: 100,000 people
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: scale, POSTGRES_PASSWORD: scale, POSTGRES_DB: scale }
+        ports: ['5432:5432']
+        options: --name scale-db --health-cmd "pg_isready -U scale" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://scale:scale@localhost:5432/scale
+      BETTER_AUTH_SECRET: ci-test-secret-not-for-production
+      NEXT_PUBLIC_APP_URL: http://localhost:3104
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm config set store-dir ~/.pnpm-store --global
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build, and an organisation of 100,000 invented people
+        run: |
+          pnpm run build > build.log 2>&1 &
+          pnpm run db:migrate
+          psql "$DATABASE_URL" -q -f tests/scale/world.sql
+          wait $! || { tail -40 build.log; exit 1; }
+          psql "$DATABASE_URL" -c "ALTER SYSTEM SET log_min_duration_statement = 300" -c "SELECT pg_reload_conf()"
+      - name: Open every staff page
+        run: |
+          pnpm start --port 3104 > server.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf localhost:3104/api/health > /dev/null; do sleep 1; done'
+          SCALE_SECONDS=3 BASE=http://localhost:3104 node tests/scale/pages.mjs
+      - name: What was slow
+        if: failure()
+        run: |
+          tail -40 server.log
+          docker logs scale-db 2>&1 | grep -oE 'duration: [0-9.]+ ms.*' | sort -t' ' -k2 -rn | cut -c1-420 | head -40
