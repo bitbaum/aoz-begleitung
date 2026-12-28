@@ -14,7 +14,7 @@ test.describe('Resident creation flow', () => {
     await expect(page.getByText('Praktisches')).toBeVisible()
 
     // Submit button present
-    await expect(page.getByRole('button', { name: /Matching|Speichern/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Zimmer finden|Speichern/i })).toBeVisible()
   })
 
   test('form validates required fields', async ({ page }) => {
@@ -25,7 +25,7 @@ test.describe('Resident creation flow', () => {
     await codeInput.fill('')
 
     // Click submit
-    await page.getByRole('button', { name: /Matching|Speichern/i }).click()
+    await page.getByRole('button', { name: /Zimmer finden|Speichern/i }).click()
 
     // Should stay on the same page (validation prevents navigation)
     await expect(page).toHaveURL(/residents\/new/)
@@ -61,7 +61,7 @@ test.describe('Resident creation flow', () => {
     await page.locator('select[name="mobilityNeeds"]').selectOption('NONE')
 
     // Submit form
-    await page.getByRole('button', { name: /Matching|Speichern/i }).click()
+    await page.getByRole('button', { name: /Zimmer finden|Speichern/i }).click()
 
     // Should redirect to matching page with the new resident
     await expect(page).toHaveURL(/matching/, { timeout: 30000 })

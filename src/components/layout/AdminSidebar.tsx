@@ -14,16 +14,8 @@ import { activeItemHref } from '@/components/layout/AdminHeader'
 import { NavBadge } from '@/components/layout/NavBadge'
 
 /**
- * The staff navigation, as a vertical panel.
- *
- * WHY THIS REPLACED A HEADER MEGAMENU. The staff side has 20 destinations in 5
- * groups. A horizontal bar can show about five things, so everything else lived
- * behind a hover — and the bar was already straining to hold even the group
- * names: it carried a horizontal scroll container, gradient scroll-fade cues,
- * `fixed`-positioned panels measured against a button rect to escape that
- * scroll container's clipping, and a scroll listener to close the panel when
- * its anchor moved. All of that machinery existed to make a row pretend it had
- * more width than it has. A column has as much room as the page is tall.
+ * The staff navigation, as a vertical panel. `visibleMegaMenuGroups` decides
+ * the order and which areas start unfolded: the ones this person works in.
  *
  * WHY IT MIRRORS PortalSidebar RATHER THAN BEING ITS OWN THING. Both sides of
  * this product share one navigation vocabulary — the same `.nav-item` /
@@ -32,8 +24,7 @@ import { NavBadge } from '@/components/layout/NavBadge'
  * (the product explicitly supports one login holding both roles) should not
  * have to learn two navigations.
  *
- * The group containing the current page opens; the rest start closed, so
- * arriving on /incidents does not present twenty labels at once.
+ * Other areas start folded, and open when the current page is inside.
  */
 export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGroup[] }) {
   const pathname = usePathname()
@@ -51,6 +42,7 @@ export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGr
             key={group.label}
             label={group.label}
             items={group.items}
+            unfolded={group.open ?? false}
             pathname={pathname}
           />
         ) : (
@@ -74,15 +66,17 @@ export function AdminSidebar({ groups = MEGAMENU_GROUPS }: { groups?: MegaMenuGr
 function SidebarGroup({
   label,
   items,
+  unfolded,
   pathname,
 }: {
   label: string
   items: MegaMenuDropdownItem[]
+  unfolded: boolean
   pathname: string
 }) {
   const current = activeItemHref(pathname, items)
   const containsCurrent = current !== null
-  const [open, setOpen] = useState(containsCurrent)
+  const [open, setOpen] = useState(unfolded || containsCurrent)
 
   // Navigating into a closed group must open it, or the sidebar would show the
   // current page as belonging nowhere.

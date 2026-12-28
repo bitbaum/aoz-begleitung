@@ -10,6 +10,8 @@ import type { Guide } from '@bitbaum/sitekit/guide'
  * The steps follow the WORK, not the menu: what a job coach does from the
  * morning until somebody has a job and keeps it. `task` is theirs, `lost` is
  * what slips through without help, `text` is what the product does about it.
+ * `points` and `try` are read, never spoken. The job coach follows ONE case from
+ * the first wish to the first weeks at work, so it may have more steps.
  * Every sentence has to stay true when a visitor has already worked in the
  * demo, so no counts and no names besides the persona Selam.
  *
@@ -35,7 +37,13 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'next',
         task: 'Sehen, wer Sie zuerst braucht',
         lost: 'Wer am längsten wartet, zwischen Mails, Anrufen und Notizen.',
-        text: 'Zuoberst steht der eine nächste Schritt, mit dem Grund. Darunter steht, was danach kommt.',
+        text: 'Zuoberst steht der nächste Schritt und warum er dran ist. Wo es geht, ist die Nachricht dazu schon geschrieben. Sie lesen, ändern, was Sie möchten, und senden.',
+        points: [
+          'Der Grund steht dabei: wer wartet, und seit wann',
+          '«Später» legt den Schritt weg, und er kommt von selbst wieder',
+          'Darunter steht, was danach dran ist',
+        ],
+        try: 'Lesen Sie den ersten Schritt. Was würden Sie heute dafür tun?',
       },
       {
         as: 'jobcoach',
@@ -43,31 +51,104 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'goals',
         task: 'Verstehen, was jemand kann und will',
         lost: 'Was jemand letzten Monat gesagt hat, und was schon abgemacht ist.',
-        text: 'Was Selam erreichen möchte und wer dabei hilft, steht auf einer Seite. So fragt niemand zweimal dasselbe.',
+        text: 'Wir begleiten Selam. Was Selam erreichen möchte und wer dabei hilft, steht auf einer Seite. So fragt niemand zweimal dasselbe.',
+        points: [
+          'Selam hat die Ziele selbst gewählt, auf dem Handy',
+          'Bei jedem Ziel steht, wer hilft',
+          'Einen nächsten Schritt sehen beide Seiten',
+        ],
       },
       {
         as: 'jobcoach',
-        path: '/opportunities/new',
-        spot: 'listing',
-        task: 'Passende Stellen finden',
-        lost: 'Eine gute Stelle, die nur in Ihrem Postfach liegt.',
-        text: 'Tragen Sie eine Stelle einmal ein. Danach sehen sie alle in ihrem Portal, und ein Tipp genügt, um sich zu melden.',
+        path: `${SELAM}?tab=integration`,
+        spot: 'places',
+        task: 'Eine passende Stelle finden',
+        lost: 'Die gute Stelle, die nur in Ihrem Postfach liegt.',
+        text: 'Das Portal vergleicht Selams Wünsche mit allen offenen Stellen und nennt die passenden, mit Grund. Fehlt noch etwas, zum Beispiel beim Deutsch, steht das auch dabei.',
+        points: [
+          'Verglichen wird nur, was Selam selbst angegeben hat',
+          'Das ist eine einfache Regel, keine künstliche Intelligenz',
+          'Vorgeschlagen wird erst, wenn Sie es sagen',
+        ],
+        try: 'Schlagen Sie Selam eine Stelle vor.',
+      },
+      {
+        as: 'klient',
+        path: '/portal/opportunities',
+        spot: 'board',
+        task: 'Selam fragen',
+        lost: 'Anrufe, die niemand abnimmt, und Briefe, die niemand versteht.',
+        text: 'So sieht es Selam auf dem Handy, auch in anderen Sprachen. Ein Tipp genügt für Ja oder Nein. Ihre Vorschläge und eigene Wünsche stehen am selben Ort.',
+        points: [
+          'Ohne Selams Ja geht keine Bewerbung hinaus',
+          'Selam kann sich auch selbst für eine Stelle melden',
+        ],
+        try: 'Antworten Sie als Selam auf einen Vorschlag.',
+      },
+      {
+        as: 'jobcoach',
+        path: '/opportunities/sim-offer-warehouse',
+        spot: 'applicants',
+        task: 'Die Bewerbung schreiben',
+        lost: 'Eine Stunde pro Bewerbung, jedes Mal von vorn.',
+        text: 'Selam hat Ja gesagt, also ist der Brief an den Betrieb schon da: aus Selams Profil, mit dem Lebenslauf dazu. Er öffnet sich in Ihrem Mailprogramm, fertig ausgefüllt.',
+        points: [
+          'Im Brief steht nur, was im Profil steht',
+          'Den Lebenslauf laden Sie als PDF herunter',
+          'Sie senden selbst, das Portal schreibt niemandem ohne Sie',
+        ],
+        try: 'Ändern Sie einen Satz im Brief.',
       },
       {
         as: 'jobcoach',
         path: '/opportunities/applications',
         spot: 'applications',
-        task: 'Zusammen bewerben',
-        lost: 'Wer sich gemeldet hat, und ob schon jemand antwortet.',
-        text: 'Hier steht, wer sich für welchen Platz meldet. Übernehmen Sie eine Anfrage, dann weiss das ganze Team, dass Sie sich kümmern.',
+        task: 'Den Überblick behalten',
+        lost: 'Wer sich wo beworben hat, und wie es steht.',
+        text: 'Hier stehen alle Bewerbungen und wie weit sie sind. Haben Sie eine übernommen, weiss das ganze Team, dass Sie sich kümmern.',
+        points: [
+          'Wer auf eine Antwort wartet, steht zuoberst',
+          'Sie sehen, was Sie übernommen haben',
+          'Bei Ferien kann jemand anderes übernehmen',
+        ],
+      },
+      {
+        as: 'jobcoach',
+        path: '/opportunities/sim-offer-kitchen',
+        spot: 'applicants',
+        task: 'Nachfragen, wenn es still wird',
+        lost: 'Die Bewerbung, auf die nie eine Antwort kam.',
+        text: 'Meldet sich ein Betrieb nicht, erinnert Sie das Portal nach einer Weile. Die Nachfrage ist dann schon geschrieben, mit dem Datum der ersten Bewerbung.',
+        points: [
+          'Zu jeder Person steht hier der nächste Brief bereit',
+          'Nach einem Gespräch ist es die Frage: Wie war es?',
+          'Nach der Zusage: Fehlt noch etwas für den Start?',
+        ],
+      },
+      {
+        as: 'jobcoach',
+        path: '/learning',
+        spot: 'evidence',
+        task: 'Zeigen, was erreicht wurde',
+        lost: 'Nachweise, die jemand am Jahresende zusammensucht.',
+        text: 'Beginnt jemand mit der Arbeit, entsteht der Nachweis von selbst. Kurse und Einsätze stehen am selben Ort, für Selam und für Ihren Bericht.',
+        points: [
+          'Laufendes und Abgeschlossenes auf einen Blick',
+          'Selam kann eigene Kurse auch selbst eintragen',
+          'Sie sehen, bei wem noch keine Angaben zum Deutsch sind',
+        ],
       },
       {
         as: 'jobcoach',
         path: '/',
         spot: 'after',
-        task: 'Nachfragen, bis es läuft',
-        lost: 'Die Bewerbung, auf die nie eine Antwort kam.',
-        text: 'Wird es still, erinnert Sie das Portal: beim Betrieb nachfragen, nach dem Gespräch fragen, und nach dem Start hören, wie es läuft.',
+        task: 'Dranbleiben, bis es läuft',
+        lost: 'Wie es drei Wochen nach dem Start wirklich geht.',
+        text: 'Zurück auf der Startseite. Auch nach dem ersten Arbeitstag bleibt das Portal dran und schlägt vor, nachzufragen. So sehen Sie früh, wenn etwas nicht stimmt.',
+        points: [
+          'Was erledigt ist, verschwindet von selbst',
+          'Was Sie weggelegt haben, kommt am gewählten Tag zurück',
+        ],
       },
     ],
   },
@@ -84,6 +165,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Merken, wo etwas nicht stimmt',
         lost: 'Was am Telefon, auf Zetteln und im Treppenhaus gesagt wird.',
         text: 'Es beginnt bei Selam. Etwas ist kaputt, oder es gibt Streit. Selam meldet es hier, jederzeit, auch in anderen Sprachen.',
+        points: [
+          'Selam muss nicht wissen, welche Stelle zuständig ist',
+          'Selam sieht danach, ob sich jemand kümmert',
+        ],
       },
       {
         as: 'betreuung',
@@ -91,7 +176,13 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'next',
         task: 'Entscheiden, was zuerst kommt',
         lost: 'Das Leise. Meist kommt zuerst dran, wer laut ist.',
-        text: 'Jetzt sind Sie im Team. Zuoberst steht der nächste Schritt, warum er dran ist und wann er erledigt ist.',
+        text: 'Jetzt sind Sie im Team. Zuoberst steht der nächste Schritt und warum er dran ist. Haben Sie lange nicht mit jemandem gesprochen, ist die Einladung schon geschrieben.',
+        points: [
+          'Dringendes steht rot zuoberst',
+          'Nachrichten gehen auch in der Sprache der Person mit',
+          '«Später» legt etwas weg, ohne es zu vergessen',
+        ],
+        try: 'Lesen Sie den ersten Schritt.',
       },
       {
         as: 'betreuung',
@@ -100,6 +191,11 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Antworten',
         lost: 'Eine Frage an jemanden, der gerade Ferien hat.',
         text: 'Alle Nachrichten sind an einem Ort. Sie sehen, wer noch auf eine Antwort wartet, auch wenn jemand im Team fehlt.',
+        points: [
+          'Kein privates Handy nötig',
+          'Wer Ferien hat, wird vertreten, und nichts bleibt liegen',
+        ],
+        try: 'Öffnen Sie eine Nachricht.',
       },
       {
         as: 'betreuung',
@@ -108,6 +204,11 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Konflikte früh klären',
         lost: 'Die Abmachung von vor drei Wochen. Hat sie gehalten?',
         text: 'Zu jedem Schritt gehören eine Abmachung und ein Datum. Ist der Tag da, erinnert Sie das Portal ans Nachfragen.',
+        points: [
+          'Vom Gespräch bis zur letzten Stufe, immer der Reihe nach',
+          'Alle im Team sehen, was schon versucht wurde',
+          'Eine Abmachung steht in den Worten der Beteiligten',
+        ],
       },
       {
         as: 'betreuung',
@@ -116,6 +217,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Dranbleiben, auch bei Ferien und Wechsel',
         lost: 'Alles, was nur in Ihrem Kopf ist.',
         text: 'Ihre Vertretung sieht hier, was Selam erreichen möchte, wer hilft und was ansteht.',
+        points: [
+          'Bei jedem Ziel steht, wer hilft',
+          'Darunter: Wohnen, Arbeit und Unterlagen, je nach Ihrer Aufgabe',
+        ],
       },
     ],
   },
@@ -131,6 +236,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Fristen kennen, bevor sie ablaufen',
         lost: 'Ein Ausweis, der erst auffällt, wenn er abgelaufen ist.',
         text: 'Selam trägt selbst ein, welcher Ausweis es ist und bis wann er gilt. Nur das, und nichts über das Verfahren.',
+        points: [
+          'Das Datum genügt, ein Foto braucht es nicht',
+          'Selam sieht, ob die Angabe schon geprüft ist',
+        ],
       },
       {
         as: 'sozialarbeit',
@@ -138,7 +247,12 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'next',
         task: 'Rechtzeitig verlängern',
         lost: 'Die Frist in einer Tabelle, die niemand öffnet.',
-        text: 'Läuft etwas bald ab, kommt es von selbst auf Ihre Liste, mit Name und Frist. Zuoberst steht, was zuerst dran ist.',
+        text: 'Läuft etwas bald ab, kommt es von selbst auf Ihre Liste, mit Name und Frist. Die Nachricht an die Person ist schon geschrieben, auch in ihrer Sprache.',
+        points: [
+          'Sie lesen, ändern, was Sie möchten, und senden',
+          'Kommt nichts zurück, erinnert Sie das Portal nach einer Woche',
+        ],
+        try: 'Lesen Sie den ersten Schritt.',
       },
       {
         as: 'sozialarbeit',
@@ -147,6 +261,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Angaben prüfen',
         lost: 'Angaben, von denen niemand weiss, ob sie stimmen.',
         text: 'Hier liegen neue Angaben, die noch niemand gesehen hat. Ein Blick, ein Klick, und beide Seiten wissen Bescheid.',
+        points: [
+          '«Geprüft» heisst: Jemand hat es angesehen',
+          'Stimmt etwas nicht, fragen Sie direkt nach',
+        ],
       },
       {
         as: 'sozialarbeit',
@@ -155,6 +273,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Alle Beteiligten zusammenhalten',
         lost: 'Drei Stellen helfen, und keine weiss von der anderen.',
         text: 'Was jemand erreichen möchte und wer dabei hilft, steht zuoberst. So arbeitet niemand am anderen vorbei.',
+        points: [
+          'Jobcoach, Betreuung und Freiwillige auf einen Blick',
+          'Sie sehen nur, was Sie für Ihre Aufgabe brauchen',
+        ],
       },
     ],
   },
@@ -170,6 +292,8 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Das passende Zimmer finden',
         lost: 'Warum gerade diese Wohnung? Nach einem Monat weiss es niemand mehr.',
         text: 'Wählen Sie eine Person, und Sie sehen, welche Wohnung passt und warum. Das ist eine offene Formel, keine künstliche Intelligenz. Sie entscheiden.',
+        points: ['Freie Betten und Gründe stehen nebeneinander', 'Der Grund bleibt gespeichert'],
+        try: 'Wählen Sie eine Person aus.',
       },
       {
         as: 'klient',
@@ -178,6 +302,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Erfahren, was kaputt ist',
         lost: 'Der Schaden, von dem alle dachten, er sei gemeldet.',
         text: 'So kommt eine Reparatur zu Ihnen: Selam meldet sie selbst, jederzeit, auch in anderen Sprachen.',
+        points: [
+          'Selam muss nicht wissen, welche Stelle zuständig ist',
+          'Selam sieht, wie es weitergeht, und muss nicht anrufen',
+        ],
       },
       {
         as: 'liegenschaften',
@@ -185,7 +313,13 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'repairs',
         task: 'Reparaturen zu Ende bringen',
         lost: 'Die kleine Reparatur, nach der niemand mehr fragt.',
-        text: 'Alle Reparaturen auf einen Blick: was, wo und seit wann. Bleibt eine zu lange liegen, rückt sie auf Ihrer Startseite nach oben.',
+        text: 'Alle Reparaturen auf einen Blick. Öffnen Sie eine, und der Auftrag an die Firma ist schon geschrieben, mit Adresse und Schaden. Sie senden ihn nur noch ab.',
+        points: [
+          'Was zu lange liegt, rückt auf Ihrer Startseite nach oben',
+          'Wer gemeldet hat, sieht den Stand',
+          'Der Name der Person steht nicht im Auftrag',
+        ],
+        try: 'Öffnen Sie eine Reparatur.',
       },
       {
         as: 'liegenschaften',
@@ -194,6 +328,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Auszüge sauber abschliessen',
         lost: 'Die Abnahme, an die nach dem Auszug niemand denkt.',
         text: 'Zieht jemand aus, steht die Abnahme von selbst auf dieser Liste. So geht keine Wohnung vergessen.',
+        points: [
+          'Datum wählen, Person bestimmen, fertig',
+          'Das Protokoll entsteht vor Ort auf dem Handy',
+        ],
       },
     ],
   },
@@ -209,6 +347,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Wünsche und Angebote zusammenbringen',
         lost: 'Wer Zeit hat, und wer genau das sucht.',
         text: 'Hier sehen Sie, wer ein Tandem sucht. Das Programm schlägt Freiwillige vor, die eine gemeinsame Sprache haben und das Passende anbieten.',
+        points: [
+          'Der Grund für jeden Vorschlag steht dabei',
+          'Sie entscheiden, wen Sie zusammenbringen',
+        ],
       },
       {
         as: 'klient',
@@ -217,6 +359,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Für einen guten Start sorgen',
         lost: 'Das erste Treffen, das nie abgemacht wird.',
         text: 'Erst wenn beide Ja sagen, lernen sie sich kennen. Selam sieht dann das nächste Treffen und kann direkt schreiben.',
+        points: [
+          'Niemand muss die eigene Telefonnummer geben',
+          'Ein gemeinsames Ziel steht über den Treffen',
+        ],
       },
       {
         as: 'freiwilligenarbeit',
@@ -224,7 +370,11 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'applications',
         task: 'Interessierten antworten',
         lost: 'Jemand wollte mitmachen und hat nie etwas gehört.',
-        text: 'Wer sich selbst engagieren möchte, meldet sich mit einem Tipp. Wartet jemand zu lange, rückt die Anfrage nach oben.',
+        text: 'Wer sich selbst engagieren möchte, meldet sich mit einem Tipp. Ihre Antwort ist schon geschrieben, und Sie übernehmen die Anfrage beim Senden.',
+        points: [
+          'Wartet jemand zu lange, rückt die Anfrage nach oben',
+          'Das ganze Team sieht, wer sich kümmert',
+        ],
       },
       {
         as: 'freiwilligenarbeit',
@@ -233,6 +383,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Zu Anlässen einladen',
         lost: 'Zusagen auf einer Liste am schwarzen Brett.',
         text: 'Sie laden einmal ein, und hier steht, wer zugesagt hat.',
+        points: [
+          'Die Leute sehen den Anlass in ihrem Portal',
+          'Sie wissen vorher, wie viele kommen',
+        ],
       },
     ],
   },
@@ -248,6 +402,7 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Wissen, wo Sie wann sein müssen',
         lost: 'Adresse, Stockwerk und Uhrzeit, verteilt auf mehrere Mails.',
         text: 'Das sind Ihre Termine, mit Adresse und Stockwerk. Der nächste steht zuoberst.',
+        points: ['Sie sehen nur, was Sie für den Besuch brauchen', 'Alles geht am Handy'],
       },
       {
         as: 'inspektion',
@@ -256,6 +411,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Vor Ort prüfen und festhalten',
         lost: 'Notizen auf Papier, die Sie am Abend abtippen.',
         text: 'So sieht eine fertige Kontrolle aus. Sie beantworten die Fragen in der Wohnung am Handy. Abtippen müssen Sie nichts mehr.',
+        points: [
+          'Raum für Raum, eine Frage nach der anderen',
+          'Aus einem Mangel wird direkt eine Reparatur',
+        ],
       },
       {
         as: 'klient',
@@ -264,6 +423,7 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Niemanden überraschen',
         lost: 'Eine Kontrolle, von der in der Wohnung niemand wusste.',
         text: 'Die Menschen in der Wohnung sehen einen geplanten Besuch hier im Portal, mit Datum, Zeit und Grund.',
+        points: ['Auch in anderen Sprachen', 'So ist jemand da, wenn Sie klingeln'],
       },
     ],
   },
@@ -279,6 +439,8 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Sich regelmässig treffen',
         lost: 'Der Termin, den beide anders im Kopf haben.',
         text: 'Ihr Tandem auf einer Seite. Das nächste Treffen sagen Sie hier zu, oder Sie schlagen eine andere Zeit vor.',
+        points: ['Ort, Tag und Zeit stehen zuoberst', 'Beide sehen dasselbe'],
+        try: 'Sagen Sie das nächste Treffen zu.',
       },
       {
         as: 'tandem',
@@ -287,6 +449,8 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'In Kontakt bleiben',
         lost: 'Nachrichten zwischen allen anderen auf dem privaten Handy.',
         text: 'Hier schreiben Sie sich. Ihre private Telefonnummer brauchen Sie dafür nicht herzugeben.',
+        points: ['Selam liest es im eigenen Portal'],
+        try: 'Schreiben Sie Selam einen Satz.',
       },
       {
         as: 'klient',
@@ -295,6 +459,7 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Dasselbe Ziel verfolgen',
         lost: 'Was Sie zusammen üben wollten.',
         text: 'So sieht es Selam: dasselbe Treffen, dasselbe Ziel, dieselben Nachrichten.',
+        points: ['Auch in anderen Sprachen', 'Selam kann ein Treffen ebenso verschieben'],
       },
     ],
   },
@@ -310,6 +475,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Sehen, wo es klemmt',
         lost: 'Was zwischen zwei Abteilungen liegen bleibt.',
         text: 'Als Leitung sehen Sie alle Bereiche zusammen. Was seine Zeit am weitesten überschritten hat, steht zuoberst.',
+        points: [
+          'Der Grund steht dabei: was wartet, und seit wann',
+          'Wo es geht, ist der nächste Schritt schon vorbereitet',
+        ],
       },
       {
         as: 'admin',
@@ -318,6 +487,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Zahlen berichten',
         lost: 'Zahlen, die jemand am Monatsende zusammensucht.',
         text: 'Belegung, Gespräche, Konflikte: Diese Zahlen entstehen aus der täglichen Arbeit. Niemand muss dafür eine Liste führen.',
+        points: [
+          'Nur Summen und Anteile, keine Namen',
+          'Gesundheit und Ausweise werden nie gezählt',
+        ],
       },
       {
         as: 'admin',
@@ -326,6 +499,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Zuständigkeiten klären',
         lost: 'Wer was sehen darf, und wer noch Zugang hat.',
         text: 'Sie legen fest, wer was sieht. Ein Jobcoach zum Beispiel sieht Arbeit und Ausbildung, aber keine Wohnungsverwaltung.',
+        points: [
+          'Neue Leute laden Sie per E-Mail ein',
+          'Verlässt jemand das Team, beenden Sie den Zugang hier',
+        ],
       },
       {
         as: 'klient',
@@ -334,6 +511,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         task: 'Nahe bei den Menschen bleiben',
         lost: 'Wie es ist, auf eine Antwort zu warten.',
         text: 'Das sehen die Menschen, um die es geht: ihre Ziele, ihre Termine und wer ihnen hilft.',
+        points: [
+          'In mehreren Sprachen, für das Handy gemacht',
+          'Dieselben Angaben wie im Team, nichts doppelt',
+        ],
       },
     ],
   },
@@ -346,13 +527,16 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'home',
         task: 'Wissen, was als Nächstes kommt',
         text: 'Das ist Selams Portal. Zuoberst stehen die eigenen Ziele, der nächste Schritt und wer dabei hilft.',
+        points: ['Selam wählt die Ziele selbst', 'Termine und Neues stehen gleich darunter'],
       },
       {
         as: 'klient',
         path: '/portal/opportunities',
         spot: 'board',
         task: 'Arbeit finden',
-        text: 'Hier stehen offene Plätze. Ein Tipp genügt, um sich zu melden.',
+        text: 'Hier stehen offene Plätze und Vorschläge vom Jobcoach. Ein Tipp genügt, um sich zu melden oder Ja zu sagen.',
+        points: ['Was Selam selbst findet, geht hier ans Team', 'Nein sagen ist in Ordnung'],
+        try: 'Melden Sie sich für einen Platz.',
       },
       {
         as: 'klient',
@@ -360,6 +544,7 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'messages',
         task: 'Fragen stellen',
         text: 'Fragen gehen direkt an die richtige Person. Selam muss nicht wissen, welche Stelle zuständig ist.',
+        points: ['Nachrichten vom Team kommen auch in Selams Sprache'],
       },
       {
         as: 'klient',
@@ -367,13 +552,19 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'language',
         task: 'Alles verstehen',
         text: 'Das Portal gibt es in mehreren Sprachen. Probieren Sie es aus: Hier wechseln Sie die Sprache.',
+        points: ['Auch Arabisch, von rechts nach links'],
+        try: 'Wechseln Sie die Sprache.',
       },
       {
         as: 'jobcoach',
         path: '/',
         spot: 'next',
         task: 'Eine Antwort bekommen',
-        text: 'Jetzt die andere Seite. Meldet sich jemand für einen Platz, landet es hier beim Jobcoach. Nichts geht verloren.',
+        text: 'Jetzt die andere Seite. Meldet sich jemand für einen Platz, landet es hier beim Jobcoach, und die Antwort ist schon geschrieben.',
+        points: [
+          'Wer am längsten wartet, steht zuoberst',
+          'Senden genügt, und Selam weiss Bescheid',
+        ],
       },
     ],
   },

@@ -14,20 +14,30 @@
 
 import { useActionState } from 'react'
 import { addApplicant, type ApplicationActionState } from '@/lib/actions/opportunities'
+import { SuggestedPlaces } from '@/components/prepared/SuggestedPlaces'
+import type { PlaceSuggestion } from '@/lib/prepared/places'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
 
 interface Props {
   residentId: string
   places: readonly { id: string; title: string; organisation: string }[]
+  /** The ones that meet what this person said they want. */
+  suggested?: readonly PlaceSuggestion[]
 }
 
 const INITIAL: ApplicationActionState = {}
 
-export function ProposePlaceForm({ residentId, places }: Props) {
+export function ProposePlaceForm({ residentId, places, suggested = [] }: Props) {
   const [state, formAction, pending] = useActionState(addApplicant, INITIAL)
 
   return (
     <div className="mt-4 border-t border-ui-border pt-4">
+      {suggested.length > 0 && (
+        <div className="mb-4 space-y-3 rounded-lg bg-action-soft p-4">
+          <h3 className="font-semibold text-ui-text">Diese Plätze passen</h3>
+          <SuggestedPlaces residentId={residentId} places={suggested} />
+        </div>
+      )}
       <h3 className="text-sm font-semibold text-ui-text">{L.proposePlace}</h3>
       {places.length === 0 ? (
         <p className="mt-1 text-sm text-ui-muted">{L.proposePlaceNone}</p>

@@ -1524,6 +1524,25 @@ export const en: Dictionary = {
   'notify.update.action': 'Open portal',
   'notify.update.reason':
     'You receive this email when there is something new for you in the portal. At most one a day.',
+  // What staff send to a client, already written. @see lib/prepared/messages.ts
+  'prepared.greeting': 'Hello {name}',
+  'prepared.request':
+    'Thank you for your interest in “{title}”. I will take care of it, and we will apply together. Do you have questions? Write to me here.',
+  'prepared.proposal':
+    'I suggested “{title}” to you. Have you looked at it yet? You can say yes or no in the portal. Both are fine.',
+  'prepared.interview':
+    'How did the interview for “{title}” go? Write me a short message, then we will plan the next step.',
+  'prepared.start':
+    'You have been accepted for “{title}”. Do you already know when it starts? And do you still need anything for it?',
+  'prepared.settling': 'How is it going at “{title}”? What is going well, and where can I help?',
+  'prepared.checkIn':
+    'We have not talked for a while. How are you? And when would a conversation suit you this week?',
+  'prepared.permit':
+    'Your permit is valid until {date}. Have you already asked for the renewal? If not, we will do it together. When does it suit you?',
+  'prepared.insurance':
+    'Your insurance {what} is entered until {date}. Does it continue after that? If you are not sure, we will look at it together. When does it suit you?',
+  'prepared.goal':
+    'You would like: {goal}. I will help you with that. When would a first conversation suit you?',
   'notice.title': 'New for you',
   'notice.trial': 'How is your placement going? Your team would like to know.',
   'notice.place': 'There is something new about a job or placement.',

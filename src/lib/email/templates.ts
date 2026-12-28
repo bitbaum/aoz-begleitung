@@ -399,7 +399,7 @@ export function opportunityInterestNotification(data: { listingTitle: string; is
       (${desk}).
     </p>
     <p style="${STYLES.paragraph}">
-      Wer es ist und wie es weitergeht, steht im Eingang:<br>
+      Wer es ist und wie es weitergeht, steht auf der Startseite:<br>
       <a href="${url}">${url}</a>
     </p>
     ${emailFooter()}

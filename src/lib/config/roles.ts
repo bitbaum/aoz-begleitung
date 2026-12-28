@@ -28,12 +28,15 @@ import type { StaffPermission, StaffRole } from '@/lib/auth/role-policy'
 import type { DashboardCtaLabelKey, DashboardSection } from './dashboard'
 import type { DossierTab } from './dossier'
 import type { IntegrationBoardId } from './integration-boards'
+import type { NavArea } from './navigation'
 
 export interface StaffDesk {
   /** One German line naming the work. Shown under the role in the UI. */
   description: string
   /** Dashboard sections, most important first. Order is rendering order. */
   sections: readonly DashboardSection[]
+  /** The areas of the menu that are this role's own work, in order. */
+  menu: readonly NavArea[]
   /** The dossier section a person's page opens on for this role. */
   dossierTab: DossierTab
   /**
@@ -60,6 +63,7 @@ const BETREUUNG: StaffDesk = {
     'approvals',
     'learning',
   ],
+  menu: ['people', 'living'],
   dossierTab: 'overview',
   integrationBoard: 'overview',
   quietDay: {
@@ -78,6 +82,7 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   SOZIALARBEIT: {
     description: 'Fallführung: Unterlagen, Fristen (Versicherung, Bewilligung), Ämter, Dokumente.',
     sections: ['renewals', 'approvals', 'messages', 'teamTasks', 'criticalIncidents', 'incidents'],
+    menu: ['people', 'living'],
     dossierTab: 'documents',
     integrationBoard: 'overview',
     quietDay: {
@@ -94,15 +99,17 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
     // asked, and the clock is theirs. `applications` holds EVERY request on
     // this desk's listings; the caseload queue only the clients on this seat,
     // so a request from someone nobody holds would otherwise sit behind
+    menu: ['people', 'work'],
     dossierTab: 'integration',
     integrationBoard: 'job',
-    // "Lernen & Beruf" names the Jobcoach's domain — learning AND work.
+    // A quiet day is for what people have learnt since.
     quietDay: { permission: 'learning:write', href: '/learning', labelKey: 'actionOpenLearning' },
     checkInChip: false,
   },
   FREIWILLIGENARBEIT: {
     description: 'Freiwilligenarbeit & Gemeinschaft: Einsätze, Anfragen, Anlässe.',
     sections: ['caseload', 'applications', 'messages', 'teamTasks', 'events', 'learning'],
+    menu: ['work', 'people'],
     dossierTab: 'integration',
     integrationBoard: 'volunteering',
     quietDay: {
@@ -124,6 +131,7 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
       'criticalIncidents',
     ],
     // A critical incident is READ-only here (the banner still shows it); the
+    menu: ['housing', 'people'],
     dossierTab: 'housing',
     integrationBoard: 'overview',
     quietDay: { permission: 'housing:read', href: '/housing', labelKey: 'actionOpenHousing' },
@@ -134,6 +142,7 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   INSPEKTION: {
     description: 'Inspektionen, die Ihnen zugewiesen sind.',
     sections: [],
+    menu: [],
     dossierTab: 'overview',
     integrationBoard: 'overview',
     quietDay: {
@@ -148,6 +157,7 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   TANDEM: {
     description: 'Tandem-Freiwillige*r: eigene Tandems, sonst nichts.',
     sections: [],
+    menu: [],
     dossierTab: 'overview',
     integrationBoard: 'overview',
     quietDay: { permission: 'tandem:own', href: '/freiwillig', labelKey: 'actionOpenVolunteering' },

@@ -56,7 +56,7 @@ describe('AdminSidebar', () => {
 
     expect(screen.queryByText('Unterkünfte')).toBeNull()
     expect(screen.getAllByText('Vorfälle').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Eingang').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Heute').length).toBeGreaterThan(0)
 
     // The nav entry is only honest if the route behind it admits them.
     expect(hasPermission(viewer, 'incidents:read')).toBe(true)
@@ -87,10 +87,10 @@ describe('AdminSidebar', () => {
       />,
     )
 
-    const open = Array.from(container.querySelectorAll('details[open]'))
-    // Exactly one — arriving on a page must not expand the whole tree.
-    expect(open).toHaveLength(1)
-    expect(open[0]?.textContent).toContain('Vorfälle')
+    const open = Array.from(container.querySelectorAll('details[open]')).map((d) => d.textContent)
+    expect(open.some((text) => text?.includes('Vorfälle'))).toBe(true)
+    // A menu with everything in it stays readable: other areas are folded.
+    expect(open.some((text) => text?.includes('Reparaturen'))).toBe(false)
   })
 
   it('does not wrap a single destination in a one-item accordion', () => {
@@ -108,10 +108,10 @@ describe('AdminSidebar', () => {
     expect(oneItemGroups).toEqual([])
   })
 
-  describe('the Eingang badge', () => {
+  describe('the badge of the start page', () => {
     const admin = { role: 'ADMIN', scope: 'ALL_DOMAINS', isSystemAdmin: true } as const
 
-    it('shows how many people are waiting, on Eingang and nowhere else', () => {
+    it('shows how many people are waiting, on the start page and nowhere else', () => {
       render(<AdminSidebar groups={withInboxBadge(visibleMegaMenuGroups(admin), 4)} />)
       const badge = screen.getByLabelText('4 Personen warten auf eine Antwort')
       expect(badge).toHaveTextContent('4')

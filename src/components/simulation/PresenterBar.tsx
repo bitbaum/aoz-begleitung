@@ -1,5 +1,6 @@
 'use client'
 
+import { Suspense } from 'react'
 import { usePathname } from 'next/navigation'
 import { openGuide } from '@bitbaum/sitekit/guide/react'
 import { Play, X } from 'lucide-react'
@@ -121,7 +122,9 @@ export function PresenterBar({
           </button>
         </form>
       </div>
-      <DemoGuide key={viewing} role={viewing} />
+      <Suspense>
+        <DemoGuide key={viewing} role={viewing} />
+      </Suspense>
     </>
   )
 }

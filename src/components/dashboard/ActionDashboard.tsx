@@ -28,6 +28,7 @@ import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ButtonLink } from '@/components/ui/Button'
 import { NextStep, StepsAfter } from '@/components/next/NextUp'
 import type { Step } from '@/lib/next/steps'
+import type { Prepared } from '@/lib/prepared/types'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile, type ActionTileProps } from './ActionTilesGrid'
 import { GOAL_LABELS } from '@/lib/constants/labels/goals'
@@ -72,6 +73,8 @@ const FOLDED_FROM = 3
 interface ActionDashboardProps {
   /** What to do, the first thing first. @see lib/next/steps.ts */
   steps: readonly Step[]
+  /** The first step, as far as it can be done for them. */
+  prepared?: Prepared | null
   /** Put aside until a day of the viewer's choosing. */
   laterSteps?: readonly (Step & { until: Date })[]
   /**
@@ -729,7 +732,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
           ctaLabel={DASHBOARD_LABELS[fallbackCta(viewer).labelKey]}
         />
       ) : (
-        first && <NextStep step={first} />
+        first && <NextStep step={first} prepared={props.prepared} />
       )}
 
       {meetsToday && first?.tier === 0 && myDay}

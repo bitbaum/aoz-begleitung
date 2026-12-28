@@ -9,9 +9,10 @@ import type {
  * The invented board behind /demo: enough variety that a job coach has a board
  * to work on and a client has places to choose from.
  *
- * Every organisation is made up and says so in its name, and no row carries a
- * contact, so nobody can phone or write to a place that does not exist. Only
- * the simulated world ever sees these. @see ./demo-board.ts
+ * Every organisation is made up and says so in its name. Its contact has an
+ * address under `.example`, which no mail ever reaches (RFC 2606), and no phone
+ * number, so nobody can disturb a real person. Only the simulated world ever
+ * sees these. @see ./demo-board.ts
  */
 export interface DemoListing {
   key: string
@@ -34,11 +35,14 @@ export interface DemoListing {
   startsInDays: number
   /** Where other invented people stand with this place. */
   applicants?: readonly { stage: ApplicationStageId; createdBy: 'STAFF' | 'RESIDENT' }[]
+  /** Who answers there, by an invented name. */
+  contact?: string
 }
 
 export const DEMO_LISTINGS: readonly DemoListing[] = [
   {
     key: 'work',
+    contact: 'Frau Lindt',
     kind: 'EMPLOYMENT',
     title: 'Mitarbeit im Quartiercafé',
     description:
@@ -58,6 +62,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'volunteering',
+    contact: 'Frau Brunner',
     kind: 'VOLUNTEERING',
     title: 'Begegnungsnachmittag mitgestalten',
     description:
@@ -77,6 +82,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'kitchen',
+    contact: 'Herr Amrein',
     kind: 'EMPLOYMENT',
     title: 'Küchenhilfe am Mittag',
     description:
@@ -99,6 +105,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'warehouse',
+    contact: 'Frau Keller',
     kind: 'EMPLOYMENT',
     title: 'Lager und Versand, Teilzeit',
     description:
@@ -117,6 +124,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'care-intern',
+    contact: 'Frau Sommer',
     kind: 'INTERNSHIP',
     title: 'Praktikum Alltagsbegleitung im Alterszentrum',
     description:
@@ -136,6 +144,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'bike-intern',
+    contact: 'Herr Graf',
     kind: 'INTERNSHIP',
     title: 'Praktikum in der Velowerkstatt',
     description:
@@ -154,6 +163,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'apprentice-painter',
+    contact: 'Herr Weber',
     kind: 'APPRENTICESHIP',
     title: 'Lehrstelle Malerei, zwei Jahre',
     description:
@@ -172,6 +182,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'garden',
+    contact: 'Herr Frei',
     kind: 'COMMUNITY_SERVICE',
     title: 'Mithilfe im Gemeinschaftsgarten',
     description: 'Säen, giessen, ernten: Sie arbeiten draussen in einer kleinen Gruppe.',
@@ -190,6 +201,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'library',
+    contact: 'Frau Huber',
     kind: 'VOLUNTEERING',
     title: 'Vorlesen in zwei Sprachen',
     description:
@@ -208,6 +220,7 @@ export const DEMO_LISTINGS: readonly DemoListing[] = [
   },
   {
     key: 'sorting',
+    contact: 'Frau Moser',
     kind: 'OCCUPATION_PROGRAMME',
     title: 'Kleider sortieren im Brockenhaus',
     description:

@@ -1295,6 +1295,25 @@ export const de = {
   'notify.update.action': 'Portal öffnen',
   'notify.update.reason':
     'Sie erhalten diese E-Mail, wenn es im Portal etwas Neues für Sie gibt. Höchstens eine pro Tag.',
+  // What staff send to a client, already written. @see lib/prepared/messages.ts
+  'prepared.greeting': 'Guten Tag {name}',
+  'prepared.request':
+    'Danke für Ihr Interesse an «{title}». Ich kümmere mich darum, und wir bewerben uns zusammen. Haben Sie Fragen? Schreiben Sie mir hier.',
+  'prepared.proposal':
+    'Ich habe Ihnen «{title}» vorgeschlagen. Haben Sie es schon angesehen? Sie können im Portal Ja oder Nein sagen. Beides ist in Ordnung.',
+  'prepared.interview':
+    'Wie war das Gespräch für «{title}»? Schreiben Sie mir kurz, dann planen wir den nächsten Schritt.',
+  'prepared.start':
+    'Sie haben die Zusage für «{title}». Wissen Sie schon, wann es losgeht? Und fehlt Ihnen noch etwas dafür?',
+  'prepared.settling': 'Wie läuft es bei «{title}»? Was geht gut, und wo kann ich helfen?',
+  'prepared.checkIn':
+    'Wir haben länger nicht miteinander gesprochen. Wie geht es Ihnen? Und wann passt Ihnen diese Woche ein Gespräch?',
+  'prepared.permit':
+    'Ihr Ausweis ist bis {date} gültig. Haben Sie die Verlängerung schon angefragt? Wenn nicht, machen wir es zusammen. Wann passt es Ihnen?',
+  'prepared.insurance':
+    'Ihre Versicherung {what} ist bis {date} eingetragen. Läuft sie danach weiter? Wenn Sie unsicher sind, schauen wir es zusammen an. Wann passt es Ihnen?',
+  'prepared.goal':
+    'Sie möchten: {goal}. Ich helfe Ihnen dabei. Wann passt Ihnen ein erstes Gespräch?',
   'notice.title': 'Neu für Sie',
   'notice.trial': 'Wie läuft Ihr Einsatz? Ihr Team möchte es wissen.',
   'notice.place': 'Es gibt etwas Neues zu einer Stelle oder einem Einsatz.',

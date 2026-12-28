@@ -34,7 +34,6 @@ export function ProductPreview({ locale }: { locale: LocaleId }) {
   const shortcuts = SHORTCUTS.filter((item) => isAvailable(item.href)).slice(0, 6)
   const areas = visibleMegaMenuGroups(WIDEST_CAPABILITIES)
     .flatMap((group) => ('items' in group ? group.items : []))
-    .filter((item) => !item.href.endsWith('/new'))
     .slice(0, 6)
 
   return (

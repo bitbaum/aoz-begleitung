@@ -39,7 +39,7 @@ test.describe('Navigation — admin pages load', () => {
 
   test('matching page loads', async ({ page }) => {
     await page.goto('/matching')
-    await expect(page.getByRole('heading', { level: 1, name: /Matching/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /Zimmer finden/i })).toBeVisible({
       timeout: 30_000,
     })
   })

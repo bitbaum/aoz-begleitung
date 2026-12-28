@@ -15,6 +15,7 @@ import {
   permitStatement,
 } from '@/lib/config/opportunities'
 import { getOpportunityDetail, residentsAvailableFor } from '@/lib/data/opportunities'
+import { prepareForPage } from '@/lib/prepared/load'
 import { mayAttachPeople, openSeats } from '@/lib/opportunities/pipeline'
 import { publishOpportunityFromDetail } from '@/lib/actions/opportunities'
 import { residentOptionLabel } from '@/lib/utils/resident-name'
@@ -70,6 +71,16 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
     listingSource(id, staff),
     listingFeedback(id, staff),
   ])
+  const prepared = new Map(
+    (
+      await Promise.all(
+        (canWrite ? opportunity.applications : []).map(
+          async ({ id: applicationId }) =>
+            [applicationId, await prepareForPage(staff, `quiet:${applicationId}`)] as const,
+        ),
+      )
+    ).flatMap(([applicationId, work]) => (work ? [[applicationId, work] as const] : [])),
+  )
   const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
   const free = openSeats(opportunity, stages)
@@ -217,7 +228,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         corrections={feedback.corrections}
       />
 
-      <section className="card">
+      <section className="card" data-guide="applicants">
         <SectionHeader
           title={L.sectionApplicants}
           description={L.evidenceHint}
@@ -237,6 +248,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
             applications={opportunity.applications}
             canWrite={canWrite}
             listingStatus={opportunity.status}
+            prepared={prepared}
           />
         </div>
 

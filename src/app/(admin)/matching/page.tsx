@@ -4,7 +4,7 @@ import { db, resident, placement, housingUnit } from '@/lib/db'
 import { eq, and, inArray, notInArray, desc, asc } from 'drizzle-orm'
 import { logger } from '@/lib/logger'
 
-export const metadata: Metadata = { title: 'Matching' }
+export const metadata: Metadata = { title: 'Zimmer finden' }
 import Link from 'next/link'
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { SheetLink } from '@/components/ui/Sheet'

@@ -1553,6 +1553,26 @@ export const fr: Dictionary = {
   'notify.update.action': 'Ouvrir le portail',
   'notify.update.reason':
     'Vous recevez cet e-mail quand il y a du nouveau pour vous dans le portail. Un par jour au maximum.',
+  // What staff send to a client, already written. @see lib/prepared/messages.ts
+  'prepared.greeting': 'Bonjour {name}',
+  'prepared.request':
+    'Merci de votre intérêt pour « {title} ». Je m’en occupe, et nous postulerons ensemble. Vous avez des questions ? Écrivez-moi ici.',
+  'prepared.proposal':
+    'Je vous ai proposé « {title} ». L’avez-vous déjà regardé ? Vous pouvez répondre oui ou non dans le portail. Les deux sont possibles.',
+  'prepared.interview':
+    'Comment s’est passé l’entretien pour « {title} » ? Écrivez-moi quelques mots, puis nous préparerons la suite.',
+  'prepared.start':
+    'Vous avez été accepté·e pour « {title} ». Savez-vous déjà quand cela commence ? Et vous manque-t-il encore quelque chose ?',
+  'prepared.settling':
+    'Comment ça se passe chez « {title} » ? Qu’est-ce qui va bien, et où puis-je vous aider ?',
+  'prepared.checkIn':
+    'Nous ne nous sommes pas parlé depuis un moment. Comment allez-vous ? Et quand un entretien vous conviendrait-il cette semaine ?',
+  'prepared.permit':
+    'Votre permis est valable jusqu’au {date}. Avez-vous déjà demandé le renouvellement ? Sinon, nous le ferons ensemble. Quand cela vous convient-il ?',
+  'prepared.insurance':
+    'Votre assurance {what} est inscrite jusqu’au {date}. Continue-t-elle ensuite ? Si vous n’êtes pas sûr·e, nous regarderons ensemble. Quand cela vous convient-il ?',
+  'prepared.goal':
+    'Vous souhaitez : {goal}. Je vous aide. Quand un premier entretien vous conviendrait-il ?',
   'notice.title': 'Nouveau pour vous',
   'notice.trial': 'Comment se passe votre engagement ? Votre équipe aimerait le savoir.',
   'notice.place': 'Il y a du nouveau concernant un emploi ou un engagement.',

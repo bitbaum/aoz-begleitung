@@ -31,6 +31,7 @@ import {
   type OpportunityKindId,
 } from '@/lib/config/opportunities'
 import { isAwaitingAnswer } from '@/lib/jobcoach/queue'
+import type { PlaceSuggestion } from '@/lib/prepared/places'
 import { staffStage } from '@/lib/opportunities/pipeline'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 
@@ -62,6 +63,7 @@ interface ResidentThreadsCardProps {
   propose?: {
     residentId: string
     places: readonly { id: string; title: string; organisation: string }[]
+    suggested?: readonly PlaceSuggestion[]
   } | null
 }
 
@@ -125,9 +127,7 @@ export function ResidentThreadsCard({ threads, propose = null }: ResidentThreads
         </ul>
       )}
 
-      {propose ? (
-        <ProposePlaceForm residentId={propose.residentId} places={propose.places} />
-      ) : null}
+      {propose ? <ProposePlaceForm {...propose} /> : null}
     </Card>
   )
 }

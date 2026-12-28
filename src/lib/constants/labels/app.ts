@@ -25,11 +25,11 @@ export const PAGE_TITLES = {
   housing: 'Unterkünfte',
   newHousing: 'Neue Unterkunft',
   incidents: 'Vorfälle',
-  matching: 'Matching',
-  placements: 'Platzierungen',
+  matching: 'Zimmer finden',
+  placements: 'Belegung',
   analytics: 'Auswertung',
   chores: 'Haushaltsaufgaben',
-  transferRequests: 'Verlegungsanfragen',
+  transferRequests: 'Umzugswünsche',
 } as const
 
 export const EMPTY_STATE_LABELS = {

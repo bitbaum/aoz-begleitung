@@ -250,7 +250,7 @@ describe('ActionDashboard', () => {
     const stats = screen.getAllByTestId('quick-stat').map((s) => s.textContent?.split(':')[0])
 
     // Check-ins, harmony, learning — the desk's order (config/roles.ts).
-    expect(stats).toEqual(['Check-ins', 'Harmonie', 'Lernen & Beruf'])
+    expect(stats).toEqual(['Check-ins', 'Harmonie', 'Kurse & Nachweise'])
   })
 
   it('gives LIEGENSCHAFTEN free beds and maintenance, never check-ins', () => {
@@ -266,7 +266,7 @@ describe('ActionDashboard', () => {
       />,
     )
     const stats = screen.getAllByTestId('quick-stat').map((s) => s.textContent?.split(':')[0])
-    expect(stats).toEqual(['Freie Plätze', 'Wartung'])
+    expect(stats).toEqual(['Freie Plätze', 'Reparaturen'])
     // A check-in handed to the component is still not this desk's work.
     expect(screen.queryByText(new RegExp(DASHBOARD_LABELS.tileCheckIns))).not.toBeInTheDocument()
     // Maintenance is listed; nobody is waiting for an answer.
@@ -290,7 +290,7 @@ describe('ActionDashboard', () => {
     )
     const stats = screen.getAllByTestId('quick-stat')
     expect(stats).toHaveLength(1)
-    expect(stats[0]).toHaveTextContent('Lernen & Beruf: 4')
+    expect(stats[0]).toHaveTextContent('Kurse & Nachweise: 4')
   })
 
   it('renders learning and events stats for FREIWILLIGENARBEIT, no housing stats', () => {
@@ -423,7 +423,7 @@ describe('ActionDashboard', () => {
       />,
     )
     expect(screen.queryByText(/Check-ins:/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Wartung:/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Reparaturen:/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Freie Plätze:/)).not.toBeInTheDocument()
     expect(screen.getByText(/Harmonie:/)).toBeInTheDocument()
   })
@@ -447,7 +447,7 @@ describe('ActionDashboard', () => {
 
   it('shows open maintenance count in stat', () => {
     render(<ActionDashboard {...BASE_PROPS} openMaintenanceCount={5} />)
-    expect(screen.getByText(/Wartung: 5/)).toBeInTheDocument()
+    expect(screen.getByText(/Reparaturen: 5/)).toBeInTheDocument()
   })
 
   // ── Action tiles section ──────────────────────────────────────────────────
@@ -726,7 +726,7 @@ describe('ActionDashboard', () => {
         />,
       )
       const tiles = screen.getAllByTestId('action-tile').map((el) => el.textContent ?? '')
-      expect(tiles).toContain('Freigaben (1)')
+      expect(tiles).toContain('Angaben prüfen (1)')
     })
   })
 })

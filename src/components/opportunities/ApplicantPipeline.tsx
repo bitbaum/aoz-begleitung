@@ -25,6 +25,8 @@ import {
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import type { ApplicationRow } from '@/lib/data/opportunities'
 import { ApplicationStageControls } from './ApplicationStageControls'
+import { PreparedWork } from '@/components/prepared/PreparedWork'
+import type { Prepared } from '@/lib/prepared/types'
 import { ClaimRequest } from './ClaimRequest'
 
 const PROPOSAL_CHIPS: Record<ProposalState, { className: string; label: string }> = {
@@ -50,10 +52,13 @@ export function ApplicantPipeline({
   applications,
   canWrite,
   listingStatus,
+  prepared,
 }: {
   applications: readonly ApplicationRow[]
   canWrite: boolean
   listingStatus: OpportunityStatusId
+  /** The next letter or message for each application that has one. */
+  prepared: ReadonlyMap<string, Prepared>
 }) {
   if (applications.length === 0) {
     return <p className="text-sm text-ui-muted">{L.applicantsEmpty}</p>
@@ -65,6 +70,8 @@ export function ApplicantPipeline({
   const ordered = [...applications].sort(
     (a, b) => Number(isAwaitingAnswer(b)) - Number(isAwaitingAnswer(a)),
   )
+
+  const open = ordered.find((application) => prepared.has(application.id))?.id
 
   return (
     <ul className="divide-y divide-ui-border">
@@ -103,7 +110,18 @@ export function ApplicantPipeline({
             <p className="mt-2 text-sm text-ui-text">{application.note}</p>
           ) : null}
 
-          {canWrite && isAwaitingAnswer(application) ? (
+          {prepared.has(application.id) ? (
+            <details open={application.id === open} className="mt-3">
+              <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
+                {prepared.get(application.id)!.kind === 'mail'
+                  ? 'E-Mail ist vorbereitet'
+                  : 'Nachricht ist vorbereitet'}
+              </summary>
+              <div className="rounded-lg bg-action-soft p-2">
+                <PreparedWork prepared={prepared.get(application.id)!} />
+              </div>
+            </details>
+          ) : canWrite && isAwaitingAnswer(application) ? (
             <ClaimRequest applicationId={application.id} />
           ) : null}
           {canWrite ? (

@@ -25,7 +25,7 @@ test.describe('Placement list and management', () => {
 
     // "New placement" link should go to matching
     await expect(
-      page.getByRole('link', { name: /Neue Platzierung|Matching/i }).first(),
+      page.getByRole('link', { name: /Neue Platzierung|Zimmer finden/i }).first(),
     ).toBeVisible()
   })
 

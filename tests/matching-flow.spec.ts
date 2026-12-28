@@ -15,7 +15,7 @@ test.describe('Matching page structure', () => {
   test('shows two-panel layout with resident selector and unit panel', async ({ page }) => {
     await page.goto('/matching')
 
-    await expect(page.locator('h1, h2').first()).toContainText(/Matching/i)
+    await expect(page.locator('h1, h2').first()).toContainText(/Zimmer finden/i)
     await expect(page.getByText(/Unplatzierte Klient\*innen/i).first()).toBeVisible()
   })
 
@@ -210,7 +210,7 @@ test.describe('Full placement flow', () => {
     await page.locator('select[name="smokingStatus"]').selectOption('NON_SMOKER')
     await page.locator('select[name="mobilityNeeds"]').selectOption('NONE')
 
-    await page.getByRole('button', { name: /Matching|Speichern/i }).click()
+    await page.getByRole('button', { name: /Zimmer finden|Speichern/i }).click()
 
     // 2. Redirects to matching with resident pre-selected
     await expect(page).toHaveURL(/matching/, { timeout: 30_000 })

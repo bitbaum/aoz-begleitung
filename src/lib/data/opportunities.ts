@@ -325,7 +325,7 @@ export async function listApplicationsForReview(filters: {
  * (the only status `addApplicant` accepts), on the viewer's half of the
  * domain, and not already in a thread with this person.
  */
-export async function proposableOpportunitiesFor(
+export async function openPlacesFor(
   residentId: string,
   kinds: readonly OpportunityKindId[],
   viewer: WorldViewer,
@@ -343,7 +343,14 @@ export async function proposableOpportunitiesFor(
       inArray(opportunity.kind, [...kinds]),
       ...(attachedIds.length ? [notInArray(opportunity.id, attachedIds)] : []),
     ),
-    columns: { id: true, title: true, organisation: true },
+    columns: {
+      id: true,
+      title: true,
+      organisation: true,
+      taskMix: true,
+      germanLevel: true,
+      hoursPerWeek: true,
+    },
     orderBy: [asc(opportunity.title)],
   })
 }
