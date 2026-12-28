@@ -28,7 +28,6 @@ import {
   staffUnit,
   survey,
   surveyInvitation,
-  surveyResponse,
   tandem,
   tandemMeeting,
   tandemRequest,
@@ -39,9 +38,9 @@ import {
 } from '@/lib/db'
 import { surveyTemplate, SURVEY_MIN_RESPONSES } from '@/lib/config/survey-templates'
 import { newInspectionValues } from '@/lib/housing-ops/inspections'
-import { inventAnswers, seededRandom } from '@/lib/housing-ops/simulation'
 import { agree, isoDay } from '@/lib/tandem/lifecycle'
 import { startOfZurichDay } from '@/lib/utils/local-time'
+import { writeSurveyAnswers } from './demo-survey-answers'
 import { personaByKey, personaCode } from './personas'
 
 type Db = typeof appDb
@@ -437,18 +436,12 @@ async function writeSurvey(
     .update(surveyInvitation)
     .set({ answered: false })
     .where(and(eq(surveyInvitation.surveyId, round.id), eq(surveyInvitation.residentId, clientId)))
-  const rand = seededRandom(round.openedDaysAgo)
-  await db
-    .insert(surveyResponse)
-    .values(
-      Array.from({ length: SURVEY_ANSWERS }, (_, index) => ({
-        id: `${round.id}-answer-${index}`,
-        surveyId: round.id,
-        answers: inventAnswers(template.questions, rand, 0),
-        submittedOn: isoDay(new Date(openedAt.getTime() + (index % 7) * DAY_MS)),
-      })),
-    )
-    .onConflictDoNothing()
+  await writeSurveyAnswers(db, {
+    id: round.id,
+    questions: template.questions,
+    openedAt,
+    answers: SURVEY_ANSWERS,
+  })
 }
 
 /** Somebody has just moved in, somebody would like to move, and every house has something ahead. */
