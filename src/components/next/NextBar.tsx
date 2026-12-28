@@ -61,7 +61,12 @@ export function NextBar({ stamp }: { stamp: string }) {
       data-testid="next-bar"
       aria-label="Ihr nächster Schritt"
       aria-live="polite"
-      className="mb-5 flex min-h-[4.5rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-action-soft px-4 py-3 print:hidden"
+      // Finishing happens further down the page: the answer comes along.
+      className={`mb-5 flex min-h-[4.5rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-action-soft px-4 py-3 print:hidden ${
+        finished
+          ? 'sticky top-[calc(var(--shell-top)+4rem)] z-20 shadow-overlay lg:top-[calc(var(--shell-top)+1rem)]'
+          : ''
+      }`}
     >
       <div className="min-w-0 flex-1 basis-56">
         {finished && (
