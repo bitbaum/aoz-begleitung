@@ -433,7 +433,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     return rows.map((row) => ({
       id: row.id,
       label: residentName(row),
-      href: `/residents/${row.id}`,
+      href: `/residents/${row.id}?tab=overview`,
       since: row.since,
     }))
   },

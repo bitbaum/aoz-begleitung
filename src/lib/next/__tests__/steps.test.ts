@@ -174,6 +174,15 @@ describe('one list of next steps', () => {
     ])
   })
 
+  it.each([
+    ['checkIns', '/placements/p1/checkin'],
+    ['proposals', '/rules/decisions'],
+    ['applications', '/opportunities/o1'],
+    ['approvals', '/approvals'],
+  ] as const)('leads %s to the page where it can be finished', (kind, href) => {
+    expect(stepsFrom({ ...NOTHING, ...ONE_OF_EACH[kind] })[0].href).toBe(href)
+  })
+
   it('names a request once, though the caseload holds it too', () => {
     const steps = stepsFrom({
       ...NOTHING,
