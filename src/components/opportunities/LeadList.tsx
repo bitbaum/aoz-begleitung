@@ -36,7 +36,7 @@ function Lead({ lead, usualRoute }: { lead: LeadRow; usualRoute: PermitRequireme
   const tasks = Object.keys(lead.taskMix) as TaskMixTaskId[]
   const route = `route-${lead.id}`
   return (
-    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:flex-row lg:items-end">
+    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 xl:flex-row xl:items-end">
       <div className="min-w-0 flex-1">
         <p className="font-medium text-ui-text">{lead.title}</p>
         <p className="text-sm text-ui-muted">
