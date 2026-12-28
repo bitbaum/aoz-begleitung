@@ -9,6 +9,10 @@ const scriptSrc = isDev ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsa
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // Two test runs start one dev server after the other in the same checkout.
+  // The first is stopped mid-write, and Turbopack aborts the second when it
+  // reads that cache ("task is missing in memory or persistent storage").
+  experimental: { turbopackFileSystemCacheForDev: !process.env.CI },
   // The CV PDF reads its fonts from disk (src/lib/career/cv-pdf.tsx); a path
   // built at runtime is invisible to file tracing, so name the folder here or
   // the standalone server ships without it and every PDF render throws.
