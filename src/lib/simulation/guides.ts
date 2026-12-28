@@ -757,9 +757,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'complaints',
         task: 'Beschwerden ernst nehmen',
         lost: 'Die Beschwerde, die bei der falschen Person landet.',
-        text: 'Beschwerden kommen direkt zu Ihnen, auf Wunsch ohne Namen. Die Betreuung sieht sie nicht. Ihre Antwort steht danach im Portal.',
+        text: 'Beschwerden kommen direkt zu Ihnen, auf Wunsch ohne Namen. Die Betreuung sieht sie nicht.',
         points: [
           'Was unbeantwortet ist, steht auf Ihrer Startseite',
+          'Wer den Namen nennt, liest Ihre Antwort im Portal',
           'Der Verlauf bleibt erhalten',
         ],
       },
