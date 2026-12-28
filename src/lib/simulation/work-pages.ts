@@ -15,8 +15,8 @@ export const workPicture = (role: string, step: number, screen: 'desk' | 'phone'
 export const isPhoneStep = ({ path }: Pick<GuideStep, 'path'>) =>
   path.startsWith('/portal') || path.startsWith('/freiwillig')
 
-/** Only an organisation has a team whose work can be described; a shared flat does not. */
-export const hasWorkPages = () => BRAND.landing === 'placement'
+/** Pictures show one organisation's name and menu, so its operator switches them on. */
+export const hasWorkPages = () => BRAND.features.workPages
 
 /** Every role whose work this operator's product covers, for the website. */
 export function workRoles() {

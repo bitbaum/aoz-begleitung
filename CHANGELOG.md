@@ -9,7 +9,21 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — Ready for the next organisation
+
+- An organisation says in its own file what each job is called and who does
+  which work. If casework and job coaching are one job there, that person has
+  the permissions, the clients, the menu and the start page of both. The
+  database stays as it is.
+- Local offers and the canton's rules on work permits belong to a region. Where
+  nobody has read the rules yet, the product says «ask your team» instead of
+  guessing.
+- On every change, the first day of a new installation is now walked through
+  twice: once as before, once for an invented second organisation with another
+  name, another canton and a team divided differently.
+- Texts for clients say «in the city» instead of naming one.
 
 ## 2026-12-28 — Already prepared
 

@@ -2,6 +2,7 @@
  * Authentication and role labels
  */
 import { BRAND } from '@/lib/config/brand'
+import { titleOf } from '@/lib/config/desks'
 import type { PublicLocaleId } from '@/lib/config/public-locales'
 
 /**
@@ -25,12 +26,12 @@ export const ROLE_LABELS: Record<string, string> = {
   // three-axis split that exists precisely to avoid a LEITUNG enum value.
   ADMIN: 'Systemadministration',
   BETREUUNG: BRAND.careTeam,
-  SOZIALARBEIT: 'Sozialarbeit',
-  JOBCOACH: 'Jobcoach',
-  FREIWILLIGENARBEIT: 'Freiwilligenarbeit',
+  SOZIALARBEIT: titleOf('SOZIALARBEIT'),
+  JOBCOACH: titleOf('JOBCOACH'),
+  FREIWILLIGENARBEIT: titleOf('FREIWILLIGENARBEIT'),
   // Runs the buildings, holds no caseload. Named for the stock, not for a
   // care domain — which is the whole reason the role exists.
-  LIEGENSCHAFTEN: 'Liegenschaften',
+  LIEGENSCHAFTEN: titleOf('LIEGENSCHAFTEN'),
   // External contractors who inspect units; see role-policy.ts CONTRACTOR_ROLE.
   INSPEKTION: 'Inspektion',
   // S4: a vetted volunteer — not staff. @see role-policy.ts "S4 community"

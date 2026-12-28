@@ -46,8 +46,8 @@ export interface QueueItem {
 export interface QueueViewer {
   userId: string
   scope: string
-  /** The care domain this staff member's ROLE corresponds to, if any. */
-  ownDomain?: CareRoleId
+  /** The care domains this staff member's ROLE works in. */
+  ownDomains?: readonly CareRoleId[]
   /**
    * The viewer's world. When omitted it is read from the user row, so a caller
    * that forgets it still gets the right world rather than the real one.
@@ -76,7 +76,7 @@ export async function pendingFactQueue(
   viewer: QueueViewer,
   worldViewer?: WorldViewer | null,
 ): Promise<QueueItem[]> {
-  const seats: CareRoleId[] = viewer.ownDomain ? [viewer.ownDomain] : []
+  const seats: CareRoleId[] = [...(viewer.ownDomains ?? [])]
   const factViewer: FactViewer = { scope: viewer.scope, seatsForClient: seats }
 
   const kinds = CLIENT_FACT_KINDS.filter((kind) => mayReviewFact(kind, factViewer))

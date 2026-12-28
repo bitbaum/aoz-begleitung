@@ -13,6 +13,7 @@ import {
   MAINTENANCE_PRIORITY_LABELS,
 } from '@/lib/constants/labels'
 import { BRAND } from '@/lib/config/brand'
+import { workOf } from '@/lib/config/desks'
 import { getAppUrl } from '@/lib/config/app-url'
 import { INBOX_HREF } from '@/lib/config/navigation'
 import { EMAIL_COLORS } from './tokens'
@@ -387,7 +388,7 @@ export function opportunityInterestNotification(data: { listingTitle: string; is
   subject: string
   html: string
 } {
-  const desk = data.isWork ? 'Jobcoaching' : 'Freiwilligenarbeit'
+  const desk = data.isWork ? workOf('JOBCOACH') : workOf('FREIWILLIGENARBEIT')
   const subject = `[${BRAND.productName}] Neues Interesse: ${data.listingTitle}`
   const url = `${getAppUrl()}${INBOX_HREF}`
 
@@ -419,7 +420,7 @@ export function incomingListingNotification(data: {
   source: 'CLIENT' | 'PARTNER'
   isJobDesk: boolean
 }): { subject: string; html: string } {
-  const desk = data.isJobDesk ? 'Jobcoaching' : 'Freiwilligenarbeit'
+  const desk = data.isJobDesk ? workOf('JOBCOACH') : workOf('FREIWILLIGENARBEIT')
   const from =
     data.source === 'CLIENT'
       ? `eine Person aus den ${escapeHtml(BRAND.clientTermPlural)}`

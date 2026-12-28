@@ -28,7 +28,7 @@ import { hasPermission, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
 import { sectionVisible } from '@/lib/config/dashboard'
 import { boardOpportunityKinds, type OpportunityKindId } from '@/lib/config/opportunities'
-import { ownSeat } from '@/lib/client-facts/access'
+import { ownSeats } from '@/lib/client-facts/access'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { awaitingAnswerFilter } from '@/lib/data/opportunities'
 import {
@@ -187,7 +187,7 @@ async function pendingFactCount(viewer: WaitingViewer): Promise<number> {
     {
       userId: viewer.id,
       scope: viewer.scope,
-      ownDomain: ownSeat(viewer.role),
+      ownDomains: ownSeats(viewer.role),
     },
     viewer,
   )

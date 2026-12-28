@@ -30,7 +30,7 @@ export const TANDEM_OFFER_LABELS: Record<TandemOfferId, string> = {
   COMPUTER: 'Computer & Handy',
   TRADE: 'Ein Handwerk',
   SPORT: 'Sport',
-  GETTING_AROUND: 'Sich in Zürich zurechtfinden',
+  GETTING_AROUND: 'Sich in der Stadt zurechtfinden',
   PAPERWORK: 'Briefe & Formulare',
   FLAT_SEARCH: 'Wohnungssuche',
   LEISURE: 'Freizeit zusammen',

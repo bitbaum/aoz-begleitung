@@ -27,6 +27,7 @@ import { idSchema } from '@/lib/validation/schemas'
 import { sendEmail } from '@/lib/email/service'
 import { claimPath, issueClaimInvite } from '@/lib/auth/claim-invites'
 import { getAppUrl } from '@/lib/config/app-url'
+import { titleOf } from '@/lib/config/desks'
 import { INSPECTION_KINDS, INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { answersFromFormData, parseAnswers } from '@/lib/surveys/questions'
 import {
@@ -526,7 +527,7 @@ export async function submitInspection(
     ok: true,
     message:
       openedRepairs.length > 0
-        ? `Gespeichert. ${openedRepairs.length} Reparatur(en) wurden an die Liegenschaften gemeldet.`
+        ? `Gespeichert. ${openedRepairs.length} Reparatur(en) wurden gemeldet an: ${titleOf('LIEGENSCHAFTEN')}.`
         : 'Gespeichert. Vielen Dank.',
   }
 }

@@ -43,6 +43,16 @@ export const muster: Operator = {
     tandem: false,
     directory: false,
   },
+  // A house has a manager and somebody for the buildings; nobody else.
+  desks: {
+    SOZIALARBEIT: { work: 'Beratung', coveredBy: 'BETREUUNG' },
+    JOBCOACH: { work: 'Arbeit', coveredBy: 'BETREUUNG' },
+    FREIWILLIGENARBEIT: { work: 'Gemeinschaft', coveredBy: 'BETREUUNG' },
+    LIEGENSCHAFTEN: { work: 'Technik', title: 'Hauswartung' },
+  },
+  region: 'schweiz',
+  programmes: [],
+  programmePage: null,
   features: {
     householdMoney: true,
     householdVotes: true,
@@ -52,5 +62,6 @@ export const muster: Operator = {
     marketplaceSales: true,
     productStory: false,
     privateFront: false,
+    workPages: false,
   },
 }

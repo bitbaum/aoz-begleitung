@@ -28,15 +28,16 @@
 
 import { isPathOn, type ModuleId } from './modules'
 import { aoz } from './operators/aoz'
+import { beispiel } from './operators/beispiel'
 import { muster } from './operators/muster'
 import { wg } from './operators/wg'
 import type { Operator } from './operators/types'
 
 export type { BrandFeatures } from './operators/types'
 export type Brand = Operator
-export type BrandId = 'aoz' | 'wg' | 'muster'
+export type BrandId = 'aoz' | 'wg' | 'muster' | 'beispiel'
 
-export const BRANDS: Record<BrandId, Brand> = { aoz, wg, muster }
+export const BRANDS: Record<BrandId, Brand> = { aoz, wg, muster, beispiel }
 
 /**
  * AOZ is the default: the product IS the AOZ tool, and anything that has not

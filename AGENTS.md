@@ -169,10 +169,14 @@ pnpm run test:launch           # a new installation from an empty database
 
 ## Another organisation, another name
 
-The name, the words for client and team, the colours and the modules are one
+The name, the words for client and team, the colours, the modules, who does
+which work (`desks`) and the region are one
 preset per organisation: `src/lib/config/operators/`, chosen by
 `NEXT_PUBLIC_BRAND` at build time (steps in `README.md`). Outside that folder no
-code names an organisation; it reads `BRAND`. `orgName` issues the house rules
+code names an organisation; it reads `BRAND`. A job is named with `titleOf`,
+its work with `workOf`, and «does this role do that work?» is `worksAs`
+(`src/lib/config/desks.ts`), never a role compared by name. What is true of a
+place belongs to `src/lib/config/regions/`. `orgName` issues the house rules
 and may differ from the product's name. `NEXT_PUBLIC_BRAND=muster` shows the
 renaming. Record codes keep the prefix they were issued with
 (`ALL_CODE_PREFIXES`, `ALL_RESIDENT_CODE_PREFIXES`), and addresses (domain,

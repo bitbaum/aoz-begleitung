@@ -15,23 +15,14 @@
  * the canton's IAZH offers (Integrationsagenda Zürich) are not open to people
  * with N.
  *
- * Another operator replaces this list; nothing else changes.
+ * Which of them exist here is the operator's (`Operator.programmes`).
  */
+import { BRAND } from './brand'
+import { ALL_PROGRAMMES, type ProgrammeId } from './programme-ids'
 
-export const PROGRAMMES = [
-  'GEP',
-  'POTENZIALABKLAERUNG',
-  'GASTROKURS',
-  'BROCKITO',
-  'ZUERI_ROLLT',
-  'VELOPLUS_ACADEMY',
-  'HANDWERKSTATT',
-  'PFLEGEKURS_SRK',
-  'REINIGUNGSKURS',
-  'IAZH',
-  'OTHER',
-] as const
-export type ProgrammeId = (typeof PROGRAMMES)[number]
+export type { ProgrammeId }
+
+export const PROGRAMMES: readonly ProgrammeId[] = BRAND.programmes
 
 /** Staff-side names (German). The portal reads i18n keys. */
 export const PROGRAMME_LABELS: Record<ProgrammeId, string> = {
@@ -55,7 +46,7 @@ export const PROGRAMME_LABELS: Record<ProgrammeId, string> = {
 export const PROGRAMMES_NOT_FOR_N: ReadonlySet<ProgrammeId> = new Set(['IAZH'])
 
 export function isProgramme(value: unknown): value is ProgrammeId {
-  return typeof value === 'string' && (PROGRAMMES as readonly string[]).includes(value)
+  return typeof value === 'string' && (ALL_PROGRAMMES as readonly string[]).includes(value)
 }
 
 /** A stored value read defensively: an unknown id is no programme, not a crash. */

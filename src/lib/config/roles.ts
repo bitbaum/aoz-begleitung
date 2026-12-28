@@ -25,6 +25,7 @@
  */
 
 import type { StaffPermission, StaffRole } from '@/lib/auth/role-policy'
+import { worksAs } from './desks'
 import type { DashboardCtaLabelKey, DashboardSection } from './dashboard'
 import type { DossierTab } from './dossier'
 import type { IntegrationBoardId } from './integration-boards'
@@ -165,8 +166,32 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   },
 }
 
+const join = <T>(lists: readonly (readonly T[])[]): T[] => [...new Set(lists.flat())]
+
+/**
+ * One working day out of several kinds of work: the role's own first, then
+ * what it covers. Two different boards of listings become the overview of both.
+ */
+export function combineDesks(own: StaffDesk, covered: readonly StaffDesk[]): StaffDesk {
+  if (covered.length === 0) return own
+  const all = [own, ...covered]
+  const boards = join([all.map((desk) => desk.integrationBoard)]).filter((id) => id !== 'overview')
+  return {
+    ...own,
+    description: all.map((desk) => desk.description).join(' '),
+    sections: join(all.map((desk) => desk.sections)),
+    menu: join(all.map((desk) => desk.menu)),
+    integrationBoard: boards.length === 1 ? boards[0] : 'overview',
+    checkInChip: all.some((desk) => desk.checkInChip),
+  }
+}
+
 export function deskFor(role: StaffRole): StaffDesk {
-  return STAFF_DESKS[role]
+  const covered = worksAs(role).slice(1)
+  return combineDesks(
+    STAFF_DESKS[role],
+    covered.map((work) => STAFF_DESKS[work]),
+  )
 }
 
 /** The caseload queue a role's dashboard builds, derived from its board. */
@@ -174,3 +199,6 @@ export function caseloadQueueFor(role: StaffRole): 'job' | 'volunteering' | null
   const board = deskFor(role).integrationBoard
   return board === 'overview' ? null : board
 }
+
+/** The seat whose clients that queue holds. */
+export const CASELOAD_SEAT = { job: 'JOB', volunteering: 'VOLUNTEERING' } as const

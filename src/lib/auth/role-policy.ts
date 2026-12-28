@@ -35,6 +35,7 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
+import { isOwnJob, worksAs } from '@/lib/config/desks'
 import { isPermissionOn } from '@/lib/config/modules'
 
 export type StaffRole =
@@ -105,12 +106,13 @@ const INSPECTIONS_MANAGE = 'inspections:manage'
  *
  * ADMIN is excluded: it is the old all-in-one value, kept only so live JWTs
  * and existing rows keep resolving. Anything it used to grant is now `scope`
- * and `isSystemAdmin`, which can be given to any role.
+ * and `isSystemAdmin`, which can be given to any role. A kind of work that
+ * another role covers here is not a job anybody can be invited to.
  */
 export const ASSIGNABLE_STAFF_ROLES: readonly StaffRole[] = STAFF_ROLES.filter(
   // Neither external role is a colleague: inspector accounts come from an
   // inspector claim link, volunteer accounts from activating a vetted volunteer.
-  (role) => role !== 'ADMIN' && !isExternalRole(role),
+  (role) => role !== 'ADMIN' && !isExternalRole(role) && isOwnJob(role),
 )
 
 export const STAFF_SCOPES = ['OWN_DOMAIN', 'ALL_DOMAINS'] as const
@@ -554,7 +556,7 @@ export const NARROWEST_CAPABILITIES: StaffCapabilities = {
  * have rendered as somebody who may create housing. The count never expressed
  * the intent; this does.
  */
-const UNIVERSAL_PERMISSIONS: readonly string[] = ASSIGNABLE_STAFF_ROLES.map(
+const UNIVERSAL_PERMISSIONS: readonly string[] = EMPLOYEE_ROLES.map(
   (role) => ROLE_PERMISSIONS[role] as readonly string[],
 ).reduce((a, b) => a.filter((permission) => b.includes(permission)))
 
@@ -616,8 +618,11 @@ export function canRoleAccess(allowedRoles: StaffRole[], currentRole: StaffRole)
   return allowedRoles.includes(currentRole)
 }
 
-function grantsPermission(role: StaffRole, permission: string): boolean {
-  return (ROLE_PERMISSIONS[role] as readonly string[]).includes(permission)
+/** Held by the role itself, or by the work it covers in this organisation. */
+export function grantsPermission(role: StaffRole, permission: string): boolean {
+  return worksAs(role).some((work) =>
+    (ROLE_PERMISSIONS[work] as readonly string[]).includes(permission),
+  )
 }
 
 // ── S5 platform ──

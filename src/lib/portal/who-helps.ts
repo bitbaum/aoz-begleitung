@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm'
 import { db, staffUnit, user } from '@/lib/db'
 import { getCareTeam } from '@/lib/actions/care'
 import { getPortalAuth, getPortalResident } from '@/lib/portal-auth'
+import { holderOf } from '@/lib/config/desks'
 import type { HelperInputs } from '@/lib/config/who-helps'
 
 /**
@@ -25,7 +26,7 @@ export async function loadMyHelpers(): Promise<HelperInputs | null> {
           .where(
             and(
               eq(staffUnit.housingUnitId, auth.placement.housingUnitId),
-              eq(user.role, 'LIEGENSCHAFTEN'),
+              eq(user.role, holderOf('LIEGENSCHAFTEN')),
               eq(user.active, true),
             ),
           )

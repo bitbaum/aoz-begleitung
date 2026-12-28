@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { requirePermission } from '@/lib/auth'
+import { deskFor } from '@/lib/config/roles'
 import { createOpportunity } from '@/lib/actions'
 import { OpportunityFormFields } from '@/components/opportunities/OpportunityFormFields'
 import { PageHeader } from '@/components/ui/Page'
@@ -31,7 +32,7 @@ export default async function NewOpportunityPage() {
         action={createOpportunity}
         cancelHref="/opportunities"
         directoryEntries={directoryEntries}
-        defaultKind={staff.role === 'JOBCOACH' ? 'EMPLOYMENT' : undefined}
+        defaultKind={deskFor(staff.role).integrationBoard === 'job' ? 'EMPLOYMENT' : undefined}
       />
     </div>
   )

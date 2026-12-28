@@ -31,7 +31,7 @@ import { loadJobKpis, loadVolunteeringKpis } from '@/lib/analytics/role-kpi-quer
 import { JOB_KPI_DEFS, VOLUNTEERING_KPI_DEFS } from '@/lib/analytics/role-kpis'
 import { RoleKPISection } from '@/components/analytics/RoleKPISection'
 import { ROLE_KPI_LABELS } from '@/lib/constants/labels/role-kpis'
-import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
+import { seatsOfRole } from '@/lib/config/care'
 import { placeableBeds } from '@/lib/config/capacity'
 import { calculateAlgorithmAccuracy } from '@/lib/analytics/algorithm-accuracy'
 import { getSystemConfig } from '@/lib/actions/config'
@@ -157,11 +157,11 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   // population. Housing is deliberately absent here — it already has
   // MissionKPISection, and duplicating it would be a second definition of the
   // same four numbers.
-  const viewerDomain = STAFF_ROLE_CARE_DOMAIN[currentUser.role]
+  const viewerSeats = seatsOfRole(currentUser.role)
   const seesAllDomains = currentUser.scope === 'ALL_DOMAINS'
   const kpiStaffId = seesAllDomains ? null : currentUser.id
-  const showJobKpis = seesAllDomains || viewerDomain === 'JOB'
-  const showVolunteeringKpis = seesAllDomains || viewerDomain === 'VOLUNTEERING'
+  const showJobKpis = seesAllDomains || viewerSeats.includes('JOB')
+  const showVolunteeringKpis = seesAllDomains || viewerSeats.includes('VOLUNTEERING')
 
   const [endedPlacements, missionKPIs, algorithmAccuracy, systemConfig, jobKpis, volunteeringKpis] =
     await Promise.all([

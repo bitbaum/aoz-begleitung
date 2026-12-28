@@ -7,6 +7,7 @@
  * @see lib/auth/role-policy.ts
  */
 import type { StaffScopeId } from '@/lib/auth/role-policy'
+import { workOf } from './desks'
 
 export const ACCESS_LEVEL_IDS = ['AREA', 'ALL_AREAS', 'ADMINISTRATION'] as const
 export type AccessLevelId = (typeof ACCESS_LEVEL_IDS)[number]
@@ -23,7 +24,7 @@ export const ACCESS_LEVELS: Record<
   },
   ALL_AREAS: {
     label: 'Alle Bereiche',
-    hint: 'Kann die Arbeit jeder Rolle machen: Wohnen, Sozialarbeit, Jobcoaching, Freiwilligenarbeit.',
+    hint: `Kann die Arbeit jeder Rolle machen: Wohnen, ${workOf('SOZIALARBEIT')}, ${workOf('JOBCOACH')}, ${workOf('FREIWILLIGENARBEIT')}.`,
     scope: 'ALL_DOMAINS',
     isSystemAdmin: false,
   },

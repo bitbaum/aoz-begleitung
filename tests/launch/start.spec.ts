@@ -12,6 +12,15 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
  * Runs with `playwright.launch.config.ts` against its own database.
  */
 
+/**
+ * Who does work and training here. CI walks this day for the default
+ * organisation and for `beispiel`, where casework covers it.
+ */
+const COACH =
+  process.env.NEXT_PUBLIC_BRAND === 'beispiel'
+    ? { role: 'SOZIALARBEIT', newcomer: 'LIEGENSCHAFTEN' }
+    : { role: 'JOBCOACH', newcomer: 'SOZIALARBEIT' }
+
 const PASSWORD = 'Ein-langer-Satz-2026!'
 const JOB = 'Mithilfe in der Backstube'
 
@@ -84,7 +93,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Marco Neu')
     await admin.locator('#invite-email').fill('marco@example.test')
-    await admin.locator('#invite-role').selectOption('JOBCOACH')
+    await admin.locator('#invite-role').selectOption(COACH.role)
     await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
     const link = await admin
       .getByRole('textbox', { name: 'Übernahme-Link: Marco Neu' })
@@ -207,7 +216,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Nora Selbst')
     await admin.locator('#invite-email').fill('nora.team@example.test')
-    await admin.locator('#invite-role').selectOption('SOZIALARBEIT')
+    await admin.locator('#invite-role').selectOption(COACH.newcomer)
     await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
     const link = await admin
       .getByRole('textbox', { name: 'Übernahme-Link: Nora Selbst' })

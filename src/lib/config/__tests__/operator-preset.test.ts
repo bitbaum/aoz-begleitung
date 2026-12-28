@@ -14,13 +14,13 @@ import { MODULES, isPathOn, isPermissionOn, moduleOfPath } from '../modules'
  * `BRAND.orgName`, `BRAND.clientTerm`, `BRAND.careTeam`.
  */
 const SRC = path.resolve(__dirname, '../../..')
-const OPERATOR_WORDS = /\bAOZ\b|aoz\.ch|Klient\*in/
+const OPERATOR_WORDS = /\bAOZ\b|aoz\.ch|Klient\*in|\b(in|aus|à|from|around) Z[üu]rich\b/
 
 /** Files that may name AOZ because AOZ is what they are about. */
 const ALLOWED = [
   /^lib\/config\/operators\//,
-  // Catalogues of real public places in Zurich, where AOZ is one of them.
-  /^lib\/config\/(freizeit-sources|work-permits)\.ts$/,
+  // Real public places in one region, where AOZ is one of them.
+  /^lib\/config\/regions\//,
   // A process.env key an installed server already sets.
   /^lib\/ai\/provider\.ts$/,
 ]
@@ -64,8 +64,8 @@ describe('a new operator is one file', () => {
     expect(hits).toEqual([])
   })
 
-  it('the fictional buyer shares no name, word, code or number with AOZ', () => {
-    const { aoz, muster } = BRANDS
+  it.each(['muster', 'beispiel'] as const)('%s shares no name, word or number with AOZ', (id) => {
+    const { aoz } = BRANDS
     const facts = (brand: typeof aoz) => [
       brand.shortName,
       brand.orgName,
@@ -82,7 +82,7 @@ describe('a new operator is one file', () => {
       brand.contact.maintenanceEmail,
     ]
     const theirs = new Set(facts(aoz))
-    expect(facts(muster).filter((fact) => theirs.has(fact))).toEqual([])
+    expect(facts(BRANDS[id]).filter((fact) => theirs.has(fact))).toEqual([])
   })
 
   it('every operator but the default has its own colours, or takes the default ones', () => {

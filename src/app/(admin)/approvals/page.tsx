@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { PageHeader } from '@/components/ui/Page'
 import { ReviewFactForm } from '@/components/admin/ReviewFactForm'
-import { ownSeat } from '@/lib/client-facts/access'
+import { ownSeats } from '@/lib/client-facts/access'
 import { mayReadFact } from '@/lib/client-facts/policy'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { expiringFacts } from '@/lib/client-facts/renewals'
@@ -30,20 +30,20 @@ export const dynamic = 'force-dynamic'
 export default async function ApprovalsPage() {
   const viewer = await requirePermission('clientFacts:read')
 
-  const seat = ownSeat(viewer.role)
+  const seats = ownSeats(viewer.role)
 
   const [items, expiring, mine] = await Promise.all([
     pendingFactQueue({
       userId: viewer.id,
       scope: viewer.scope,
-      ownDomain: seat,
+      ownDomains: seats,
       world: viewer satisfies WorldViewer,
     }),
     // Same visibility rule as the queue, applied to the two dated kinds: a
     // Jobcoach sees permits running out and no insurances.
     expiringFacts(new Date(), viewer).then((facts) =>
       facts.filter((fact) =>
-        mayReadFact(fact.kind, { scope: viewer.scope, seatsForClient: seat ? [seat] : [] }),
+        mayReadFact(fact.kind, { scope: viewer.scope, seatsForClient: seats }),
       ),
     ),
     db.query.careAssignment.findMany({

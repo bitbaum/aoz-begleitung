@@ -1461,7 +1461,7 @@ export const uk: Dictionary = {
   'directory.kindOther': 'Інше',
   'tandem.title': 'Тандем',
   'tandem.subtitle':
-    'Волонтер або волонтерка з Цюриха допомагає Вам особисто — з німецькою, резюме, комп’ютером.',
+    'Волонтер або волонтерка з Вашого міста допомагає Вам особисто — з німецькою, резюме, комп’ютером.',
   'tandem.askTitle': 'Попросити тандем',
   'tandem.askIntro':
     'Скажіть, чого Ви хочете навчитися. Координація шукає відповідну людину. Нічого не передається, доки ви обоє не погодитеся.',
@@ -1508,7 +1508,7 @@ export const uk: Dictionary = {
   'tandem.offerComputer': 'Комп’ютер і телефон',
   'tandem.offerTrade': 'Ремесло',
   'tandem.offerSport': 'Спорт',
-  'tandem.offerGettingAround': 'Орієнтуватися в Цюриху',
+  'tandem.offerGettingAround': 'Орієнтуватися в місті',
   'tandem.slotWeekdayDaytime': 'Будні, вдень',
   'tandem.slotWeekdayEvening': 'Будні, ввечері',
   'tandem.slotWeekend': 'Вихідні',
@@ -2002,11 +2002,11 @@ export const uk: Dictionary = {
   'team.intro': 'Ці люди супроводжують вас. Зв’язатися з ними можна через повідомлення.',
   'team.write': 'Написати повідомлення',
   'agenda.title': 'Афіша',
-  'agenda.subtitle': 'Що відбувається у вашому домі та в Цюриху.',
+  'agenda.subtitle': 'Що відбувається у вашому домі та в місті.',
   'agenda.where': 'Де',
   'agenda.whereAll': 'Усе',
   'agenda.whereHouse': 'У домі',
-  'agenda.whereCity': 'У Цюриху',
+  'agenda.whereCity': 'У місті',
   'goals.ask': 'Чого ви хочете досягти?',
   'goals.askHint':
     'Виберіть те, що для вас важливо. Ваша команда це побачить і допоможе вам. Ви можете змінити вибір будь-коли.',
@@ -2080,7 +2080,7 @@ export const uk: Dictionary = {
   'freizeit.kulturlegiCta': 'Перейти до картки',
   'freizeit.discoverTitle': 'Більше можливостей',
   'freizeit.discoverIntro':
-    'Тут ще більше пропозицій у Цюриху. Сторінки відкриваються в новому вікні.',
+    'Тут ще більше пропозицій у місті. Сторінки відкриваються в новому вікні.',
   'freizeit.source.maps': 'Недорога культура й дозвілля, багатьма мовами.',
   'freizeit.source.unbezahlbar': 'Безкоштовні пропозиції в місті Цюрих.',
   'freizeit.source.localcities': 'Що відбувається у вашому районі та громаді.',

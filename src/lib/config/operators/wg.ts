@@ -31,6 +31,10 @@ export const wg: Operator = {
   residentCodePrefix: 'MB-',
   colors: aoz.colors,
   modules: ALL_MODULES,
+  desks: aoz.desks,
+  region: aoz.region,
+  programmes: aoz.programmes,
+  programmePage: aoz.programmePage,
   features: {
     householdMoney: true,
     householdVotes: true,
@@ -41,5 +45,6 @@ export const wg: Operator = {
     marketplaceSales: true,
     productStory: true,
     privateFront: false,
+    workPages: false,
   },
 }

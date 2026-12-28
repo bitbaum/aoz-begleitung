@@ -145,9 +145,9 @@ describe('a conversation with the job coach', () => {
 describe('a client’s papers always have a reviewer', () => {
   async function seesIt(id: string, role = 'BETREUUNG') {
     const { pendingFactQueue } = await import('@/lib/client-facts/queue')
-    const { factSeatsForClient, ownSeat } = await import('@/lib/client-facts/access')
+    const { factSeatsForClient, ownSeats } = await import('@/lib/client-facts/access')
     const queue = await pendingFactQueue(
-      { userId: id, scope: 'OWN_DOMAIN', ownDomain: ownSeat(role) },
+      { userId: id, scope: 'OWN_DOMAIN', ownDomains: ownSeats(role) },
       staff(id, role),
     )
     const seats = await factSeatsForClient({ userId: id, role }, 'resident-code')

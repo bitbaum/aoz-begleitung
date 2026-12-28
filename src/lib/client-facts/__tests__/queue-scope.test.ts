@@ -65,8 +65,8 @@ describe('the page narrows in the query, not in the markup', () => {
     const page = codeOf('src/app/(admin)/approvals/page.tsx')
     expect(page).toMatch(/pendingFactQueue\(/)
     expect(page).toMatch(/scope: viewer\.scope/)
-    expect(page).toMatch(/ownSeat\(viewer\.role\)/)
-    expect(page).toMatch(/ownDomain:/)
+    expect(page).toMatch(/ownSeats\(viewer\.role\)/)
+    expect(page).toMatch(/ownDomains:/)
   })
 
   it('asks the policy which kinds to query at all', () => {

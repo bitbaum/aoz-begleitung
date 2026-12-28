@@ -11,6 +11,7 @@
 
 import { Briefcase, GraduationCap, HeartHandshake, Users, Wrench, Sprout } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { titleOf } from './desks'
 import type { IntegrationBoardId } from './integration-boards'
 
 export const OPPORTUNITY_KINDS = [
@@ -171,7 +172,7 @@ export const PERMIT_REQUIREMENT_HINTS: Record<PermitRequirementId, string> = {
   // Einsatz is not.
   NONE: 'Unbezahlter Einsatz — offen für alle.',
   EMPLOYER_NOTIFIES: 'Die Organisation meldet den Einsatz selbst an.',
-  PERMIT_REQUIRED: 'Vorher mit der Sozialarbeit klären, ob das möglich ist.',
+  PERMIT_REQUIRED: `Vorher klären, ob das möglich ist (${titleOf('SOZIALARBEIT')}).`,
 }
 
 export const PERMIT_REQUIREMENT_BADGES: Record<PermitRequirementId, string> = {
@@ -202,8 +203,7 @@ export const PERMIT_STATEMENT_IDS = [...PERMIT_REQUIREMENTS, 'UNSTATED'] as cons
 export type PermitStatementId = (typeof PERMIT_STATEMENT_IDS)[number]
 
 export const PERMIT_UNSTATED_LABEL = 'Bewilligungsweg noch nicht festgelegt'
-export const PERMIT_UNSTATED_HINT =
-  'Vor dem Veröffentlichen klären — im Zweifel mit der Sozialarbeit. Bis dahin bleibt der Eintrag ein Entwurf.'
+export const PERMIT_UNSTATED_HINT = `Vor dem Veröffentlichen klären (${titleOf('SOZIALARBEIT')}). Bis dahin bleibt der Eintrag ein Entwurf.`
 
 export interface PermitStatement {
   id: PermitStatementId

@@ -7,6 +7,7 @@
  */
 
 import { BRAND } from './brand'
+import { titlesOf } from './desks'
 import type { IntegrationBoardId } from './integration-boards'
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
@@ -183,10 +184,10 @@ export const LEARNING_AREA_NAME = 'Kurse & Nachweise'
 
 export const LEARNING_LABELS = {
   title: LEARNING_AREA_NAME,
-  subtitle: `Kurse, Sprachtests und was jemand selbst gelernt hat — für ${BRAND.careTeam} und Jobcoach.`,
+  subtitle: `Kurse, Sprachtests und was jemand selbst gelernt hat — für: ${titlesOf(['BETREUUNG', 'JOBCOACH'])}.`,
   boardTitle: LEARNING_AREA_NAME,
   boardSubtitle:
-    'Was jemand macht, lernt und nachweisen kann — damit Jobcoach, Sozialarbeit und Freiwilligenarbeit schnell sehen, was zählt.',
+    'Was jemand macht, lernt und nachweisen kann, damit das ganze Team schnell sieht, was zählt.',
   boardSwitcherLabel: 'Bereich',
   boardOverview: 'Alle Nachweise',
   boardJob: 'Beruf & Qualifikation',
@@ -229,7 +230,7 @@ export const LEARNING_LABELS = {
   language: 'Sprache',
   cefr: 'Niveau (GER)',
   provider: 'Anbieter',
-  providerPlaceholder: `z.B. ${BRAND.orgName}, EB Zürich, fide`,
+  providerPlaceholder: `z.B. ${BRAND.orgName}, Volkshochschule, fide`,
   category: 'Bereich',
   hours: 'Stunden',
   startedAt: 'Beginn',
@@ -257,7 +258,7 @@ export const LEARNING_LABELS = {
   germanMissing: 'Kein Deutsch-Test erfasst',
   planned: 'Geplant',
   inProgress: 'Laufend',
-  noGermanHint: 'Jobcoach: hier fehlt oft der nächste Deutschkurs.',
+  noGermanHint: 'Hier fehlt oft der nächste Deutschkurs.',
 } as const
 
 // =============================================================================
