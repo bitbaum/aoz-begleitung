@@ -1,9 +1,10 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import '@/components/office/office.css'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { mayOpen, screenOf } from '@bitbaum/adminkit'
+import { backOfficeLang, mayOpen, screenOf } from '@bitbaum/adminkit'
 import { BackOfficeFrame, Health, Inbox, Overview } from '@bitbaum/adminkit/react'
 import { Numbers } from '@bitbaum/adminkit/numbers/react'
 import { DemoDoor } from '@/components/office/DemoDoor'
@@ -32,7 +33,8 @@ type Params = Record<string, string | string[] | undefined>
 const KIT = {
   product: OFFICE.product,
   base: OFFICE_BASE,
-  lang: 'de',
+  // The shared back office speaks German and English; elsewhere it is English.
+  lang: backOfficeLang(STAFF_LANGUAGE),
   labels: OFFICE_LABELS,
   Link,
 } as const

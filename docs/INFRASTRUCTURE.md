@@ -60,5 +60,6 @@ AOZ does not offer OrangeCat sign-in (see the auth adapter). Cross-app key
 sharing elsewhere requires explicit identity linking, consent and a supported
 shared gateway; signing in does not itself transfer provider keys.
 
-Staff surfaces are German. Portal languages are defined in
+Staff surfaces have one language per installation (`staffLanguage` in the preset:
+de, fr or en). Portal languages are defined in
 [locales.ts](../src/lib/i18n/locales.ts), with formal address in client copy.

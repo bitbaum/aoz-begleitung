@@ -7,7 +7,7 @@
  * from an inferred object literal renders `undefined` rather than failing to
  * compile. Derived from the config, which declares the map exhaustively.
  *
- * The staff side is German-only by design (@see CLAUDE.md), so reading the
+ * The staff side has one language per installation (@see lib/config/staff-language), so reading the
  * German dictionary directly is honest here rather than an untranslated string.
  */
 

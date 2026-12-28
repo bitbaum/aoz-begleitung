@@ -11,6 +11,7 @@
  * Never machine-translated on the way: staff wording is rendered as written.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { localeOf, localize, type LocalizedText } from './questions'
 import { surveyTemplate } from '@/lib/config/survey-templates'
 
@@ -28,10 +29,10 @@ export function textForClient(
   const own = staffText?.trim() ?? ''
   // Blank means staff removed it — show nothing rather than resurrect it.
   if (own === '') return null
-  if (templateText && own === templateText.de.trim()) {
+  if (templateText && Object.values(templateText).some((text) => text.trim() === own)) {
     return { text: localize(templateText, locale), lang: localeOf(templateText, locale) }
   }
-  return { text: own, lang: 'de' }
+  return { text: own, lang: STAFF_LANGUAGE }
 }
 
 export function surveyTextsForClient(
@@ -42,7 +43,7 @@ export function surveyTextsForClient(
   return {
     title: textForClient(survey.title, template?.title, locale) ?? {
       text: survey.title,
-      lang: 'de',
+      lang: STAFF_LANGUAGE,
     },
     intro: textForClient(survey.intro, template?.intro, locale),
   }

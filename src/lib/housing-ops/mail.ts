@@ -7,6 +7,7 @@
  * address, the room and the window, which is what a visit needs.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { renderMail, type MailBrand } from '@bitbaum/mail-kit'
 import { BRAND } from '@/lib/config/brand'
 import { getAppUrl } from '@/lib/config/app-url'
@@ -48,7 +49,7 @@ export function inspectionAssignedMail(data: {
     ? `Neuer Termin: ${data.kindLabel}, ${when}`
     : `Inspektion: ${data.kindLabel}, ${when}`
   const { html, text } = renderMail(mailBrand(), {
-    lang: 'de',
+    lang: STAFF_LANGUAGE,
     preheader: `${where} — ${when}`,
     heading: data.rescheduled
       ? 'Der Termin wurde verschoben'
@@ -84,7 +85,7 @@ export function inspectionWithdrawnMail(data: {
   const where = `${data.address} (${data.unitCode})`
   const subject = `Abgesagt: ${data.kindLabel}, ${when}`
   const { html, text } = renderMail(mailBrand(), {
-    lang: 'de',
+    lang: STAFF_LANGUAGE,
     preheader: `${where} — ${when}`,
     heading: 'Dieser Termin entfällt für Sie',
     blocks: [
@@ -113,7 +114,7 @@ export function inspectorClaimMail(data: {
 }): RenderedHousingMail {
   const subject = `Zugang zu ${BRAND.productName} für Inspektionen`
   const { html, text } = renderMail(mailBrand(), {
-    lang: 'de',
+    lang: STAFF_LANGUAGE,
     preheader: 'Richten Sie Ihren Zugang ein, um zugewiesene Inspektionen zu sehen.',
     heading: `Willkommen, ${data.name}`,
     blocks: [

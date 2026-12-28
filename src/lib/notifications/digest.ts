@@ -10,6 +10,7 @@
  * (never a role name) and counted for the REAL world only — readers are real
  * staff, and a /demo row must never reach a real inbox.
  */
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { and, eq, gte, inArray, lt } from 'drizzle-orm'
 import type { MailBlock } from '@bitbaum/mail-kit'
 import { hasPermission } from '@/lib/auth/role-policy'
@@ -279,7 +280,7 @@ export async function sendWeeklyDigests(
       periodKey: isoWeekKey(now),
       subject: mail.subject,
       content: {
-        lang: 'de',
+        lang: STAFF_LANGUAGE,
         preheader: mail.preheader,
         heading: mail.heading,
         blocks: mail.blocks,

@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { EligibilityChip, EligibilityNote } from '@/components/portal/EligibilityNote'
 import { ListingTaskMix } from '@/components/portal/ListingTaskMix'
 import { logAppliedOnBoard } from '@/lib/actions/board'
@@ -114,10 +115,14 @@ export function OpenListingCard({
               <p className="eyebrow">{t('opportunities.originalTitle')}</p>
               {/* lang + dir so a screen reader switches voice, and so
                 German inside an RTL card is not laid out backwards. */}
-              <p lang="de" dir="ltr" className="mt-1 text-sm font-medium text-ui-text">
+              <p lang={STAFF_LANGUAGE} dir="ltr" className="mt-1 text-sm font-medium text-ui-text">
                 {opportunity.original.title}
               </p>
-              <p lang="de" dir="ltr" className="mt-1 text-sm leading-relaxed text-ui-text">
+              <p
+                lang={STAFF_LANGUAGE}
+                dir="ltr"
+                className="mt-1 text-sm leading-relaxed text-ui-text"
+              >
                 {opportunity.original.description}
               </p>
             </div>

@@ -3,7 +3,7 @@ import { titleOf, titlesOf } from '@/lib/config/desks'
 /**
  * Staff-facing messaging labels.
  *
- * German only, like every other staff surface: caseworkers work in German, and
+ * One language, like every other staff surface: caseworkers work in German, and
  * the translated dictionaries exist for residents, who may not read it. The
  * resident side of this same feature goes through `lib/i18n` instead.
  */

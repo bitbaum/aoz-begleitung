@@ -53,7 +53,7 @@ export function ActionTile({
       ))}
       {count > DISPLAY_LIMITS.dashboardItems && (
         <Link href={allHref} className="sheet-row min-h-[48px] text-sm font-medium text-action">
-          {DASHBOARD_LABELS.showAllPrefix} {count} {DASHBOARD_LABELS.showAllSuffix}
+          {DASHBOARD_LABELS.showAll(count)}
         </Link>
       )}
     </>

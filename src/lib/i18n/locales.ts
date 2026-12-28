@@ -2,7 +2,8 @@
  * Which languages the RESIDENT PORTAL speaks — SSOT.
  *
  * SCOPE. These dictionaries, LocaleProvider and LanguageSwitcher are the
- * resident-facing portal (`src/app/portal/`). Staff surfaces stay German.
+ * resident-facing portal (`src/app/portal/`). Staff surfaces have one
+ * language per installation (`lib/config/staff-language.ts`).
  * Caseworkers speak Swiss state languages plus English; they do not need
  * Tigrinya, Arabic, Farsi or Turkish on `/residents` or the megamenu.
  * Wiring origin-language dictionaries into `(admin)` is wasted work and a

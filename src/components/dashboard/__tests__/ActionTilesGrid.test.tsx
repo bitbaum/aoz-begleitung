@@ -25,8 +25,7 @@ vi.mock('@/lib/config/thresholds', async () => ({
 
 vi.mock('@/lib/constants/labels', async () => ({
   DASHBOARD_LABELS: {
-    showAllPrefix: 'Alle',
-    showAllSuffix: 'anzeigen',
+    showAll: (n: number) => `Alle ${n} anzeigen`,
   },
 }))
 
