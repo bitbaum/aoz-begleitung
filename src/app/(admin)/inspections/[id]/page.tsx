@@ -125,7 +125,7 @@ export default async function InspectionPage({ params }: Props) {
       )}
 
       {fill && (
-        <section aria-labelledby="fill" className="space-y-4">
+        <section data-guide="checklist" aria-labelledby="fill" className="space-y-4">
           <h2 id="fill" className="text-lg font-semibold text-ui-text">
             {L.fillTitle}
           </h2>

@@ -126,7 +126,7 @@ function ReportSection({
   reports: ReturnType<typeof mergeResidentReports>
 }) {
   return (
-    <section>
+    <section data-guide="reports">
       <div className="flex items-baseline gap-2 mb-3">
         <h2 className="text-lg font-semibold text-ui-text">{title}</h2>
         <span className="numeric text-sm text-ui-muted">{count}</span>

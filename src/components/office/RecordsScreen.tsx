@@ -73,7 +73,7 @@ export async function RecordsScreen({ viewer, params }: { viewer: AuthUser; para
           })}
         />
         {active === 'STAFF_USER' && <p className="text-sm text-ui-muted">{A.impersonationHint}</p>}
-        <div className="card">
+        <div data-guide="records" className="card">
           <AuditTrail entries={entries} />
         </div>
       </section>

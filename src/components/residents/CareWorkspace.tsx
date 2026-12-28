@@ -70,7 +70,7 @@ export function CareWorkspace({
   if (domains.length === 0) return null
 
   return (
-    <div id="termine" className="card scroll-mt-24">
+    <div id="termine" data-guide="appointments" className="card scroll-mt-24">
       <h2 className="text-lg font-semibold text-ui-text">{CARE_LABELS.workspaceTitle}</h2>
       <p className="text-sm text-ui-muted mt-1 mb-6">{CARE_LABELS.workspaceSubtitle(domains)}</p>
 

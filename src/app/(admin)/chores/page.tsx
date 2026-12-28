@@ -12,7 +12,7 @@ import {
   placement,
   resident,
 } from '@/lib/db'
-import { and, asc, count, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
 import Link from 'next/link'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
@@ -43,9 +43,19 @@ export default async function AdminChoresPage({ searchParams }: Props) {
   const user = await requirePermission('housing:read')
   // Overall stats — only the viewer's world's flats count.
   const taskInWorld = unitIdInWorld(user, householdTask.housingUnitId)
-  const [totalTasks, activeTasks, attentionTasks, totalCompletions] = await Promise.all([
-    db.$count(householdTask, taskInWorld),
+  const today = zurichDay(new Date())
+  const openInWorld = and(
+    eq(choreOccurrence.status, 'OPEN'),
+    isNull(householdTask.archivedAt),
+    unitIdInWorld(user, choreOccurrence.housingUnitId),
+  )
+  const [activeTasks, [overdue], attentionTasks, totalCompletions] = await Promise.all([
     db.$count(householdTask, and(taskInWorld, eq(householdTask.isCompleted, false))),
+    db
+      .select({ n: count() })
+      .from(choreOccurrence)
+      .innerJoin(householdTask, eq(choreOccurrence.taskId, householdTask.id))
+      .where(and(openInWorld, lt(choreOccurrence.dueDate, today))),
     db.$count(householdTask, and(taskInWorld, eq(householdTask.currentStatus, 'NEEDS_ATTENTION'))),
     db.$count(
       taskCompletion,
@@ -105,7 +115,6 @@ export default async function AdminChoresPage({ searchParams }: Props) {
 
   // Every open round in the viewer's world: whose turn, in which flat. The
   // rounds are brought up to date by the daily cron and whenever a flat looks.
-  const today = zurichDay(new Date())
   const openRounds = await db
     .select({
       total: totalRows,
@@ -124,13 +133,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
     .innerJoin(householdTask, eq(choreOccurrence.taskId, householdTask.id))
     .innerJoin(housingUnit, eq(choreOccurrence.housingUnitId, housingUnit.id))
     .leftJoin(resident, eq(choreOccurrence.assignedResidentId, resident.id))
-    .where(
-      and(
-        eq(choreOccurrence.status, 'OPEN'),
-        isNull(householdTask.archivedAt),
-        unitIdInWorld(user, choreOccurrence.housingUnitId),
-      ),
-    )
+    .where(openInWorld)
     .orderBy(asc(choreOccurrence.dueDate))
     .limit(shown)
 
@@ -150,8 +153,12 @@ export default async function AdminChoresPage({ searchParams }: Props) {
       {/* Stats */}
       <div className="mb-6">
         <StatStrip>
-          <StatCard label={CHORE_LABELS.statTotal} value={totalTasks} />
           <StatCard label={CHORE_LABELS.statActive} value={activeTasks} />
+          <StatCard
+            label={CHORE_LABELS.statOverdue}
+            value={overdue.n}
+            trend={overdue.n > 0 ? 'warning' : 'good'}
+          />
           <StatCard
             label={CHORE_LABELS.statNeedsAttention}
             value={attentionTasks}
@@ -162,7 +169,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
       </div>
 
       {openRounds.length > 0 && (
-        <section className="mb-8">
+        <section data-guide="chores" className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-ui-text">{de('chores.turnsTitle')}</h2>
           <div className="sheet">
             {openRounds.map((round) => {

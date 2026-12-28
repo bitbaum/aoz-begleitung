@@ -60,7 +60,7 @@ export default async function ComplaintsPage() {
       {complaints.length === 0 ? (
         <p className="text-ui-muted">{C.staffEmpty}</p>
       ) : (
-        <ul className="space-y-4">
+        <ul data-guide="complaints" className="space-y-4">
           {complaints.map((complaint) => (
             <li key={complaint.id} className="card">
               <div className="flex items-start justify-between gap-3">

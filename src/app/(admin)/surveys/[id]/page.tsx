@@ -100,7 +100,7 @@ export default async function SurveyDetailPage({ params }: Props) {
         </section>
       )}
 
-      <section className="space-y-3">
+      <section data-guide="survey" className="space-y-3">
         <SectionHeader title={L.resultsTitle} description={L.resultsAnonymity} />
         <SurveyResultsView results={results} />
       </section>

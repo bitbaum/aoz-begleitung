@@ -136,6 +136,7 @@ describe('the registry', () => {
       'marketplace',
       'office',
       'accompany',
+      'day',
       'chores',
     ])
   })
@@ -149,6 +150,7 @@ describe('the registry', () => {
       'platform',
       'chores',
       'office',
+      'day',
       'marketplace',
     ])
     for (const hook of SIMULATION_RESET_HOOKS) expect(typeof hook.run).toBe('function')

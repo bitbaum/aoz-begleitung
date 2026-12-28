@@ -22,6 +22,7 @@ import {
 import { DESK_QUEUE } from '@/lib/inbox/queue'
 import { loadMyDay } from '@/lib/inbox/my-day'
 import { loadMySteps } from '@/lib/next/load'
+import { varied } from '@/lib/next/steps'
 import { prepareStep } from '@/lib/prepared/load'
 import {
   residentIdInWorld,
@@ -178,7 +179,7 @@ export default async function AdminDashboard() {
   return (
     <ActionDashboard
       {...work}
-      steps={due.slice(0, STEPS_SENT)}
+      steps={varied(due, STEPS_SENT)}
       laterSteps={later.slice(0, DESK_QUEUE)}
       prepared={due[0] ? ((await prepareStep(user, due[0].id))?.prepared ?? null) : null}
       residentCount={residentCount}

@@ -142,7 +142,9 @@ function GroupLink({
           <span>{t(portalNavMessageKey(item))}</span>
           {count > 0 && <NavCount count={count} />}
         </span>
-        {hint && <span className="text-xs font-normal text-ui-muted">{t(hint)}</span>}
+        {hint && (
+          <span className="whitespace-normal text-xs font-normal text-ui-muted">{t(hint)}</span>
+        )}
       </span>
     </Link>
   )

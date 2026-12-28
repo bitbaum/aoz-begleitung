@@ -363,8 +363,8 @@ export const CHORE_LABELS = {
   markDoneDirectly: 'Direkt als erledigt markieren',
   done: 'Erledigt',
   // Admin chores page stats
-  statTotal: 'Total Aufgaben',
   statActive: 'Aktive Aufgaben',
+  statOverdue: 'Überfällig',
   statNeedsAttention: 'Braucht Aufmerksamkeit',
   statCompletions: 'Erledigungen',
   admin: {

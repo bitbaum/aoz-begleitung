@@ -474,6 +474,28 @@ export function stepsFrom(work: DeskWork): Step[] {
   )
 }
 
+/** How many steps of one kind the short list names before other work gets a line. */
+const SAME_KIND = 2
+
+/**
+ * The first `count` steps for the short list. Twenty proposals of one kind
+ * would hide everything else that waits, so after two of a kind the next kind
+ * comes first. Nothing is dropped and safety is never moved.
+ */
+export function varied(steps: readonly Step[], count: number): Step[] {
+  const seen = new Map<string, number>()
+  const first: Step[] = []
+  const more: Step[] = []
+  for (const step of steps) {
+    const kind = step.id.split(':', 1)[0]
+    const n = (seen.get(kind) ?? 0) + 1
+    seen.set(kind, n)
+    if (step.tier === 0 || n <= SAME_KIND) first.push(step)
+    else more.push(step)
+  }
+  return [...first, ...more].slice(0, count)
+}
+
 /** Put aside until a day of the colleague's choosing. Safety cannot wait. */
 export function splitLater(
   steps: readonly Step[],

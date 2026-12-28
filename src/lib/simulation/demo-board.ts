@@ -20,6 +20,7 @@ import {
 import { logger } from '@/lib/logger'
 import type { TaskMixTaskId } from '@/lib/config/task-mix'
 import { DEMO_LISTINGS } from './demo-listings'
+import { demoDayIsFresh, writeDemoDay } from './demo-day'
 import { demoWorkIsFresh, writeDemoWork } from './demo-work'
 import { personaByKey, personaCode } from './personas'
 
@@ -297,6 +298,7 @@ export async function ensureDemoBoard(now = new Date()): Promise<void> {
     ])
     if (client && !(await demoWorkIsFresh(appDb, client.id, now)))
       await writeDemoWork(appDb, { clientId: client.id, placeId: listingId('warehouse'), now })
+    if (!(await demoDayIsFresh(appDb, now))) await writeDemoDay(appDb, now)
     if (await boardIsFresh(now)) return
     const jobcoach = staff.find((row) => row.code === code('jobcoach'))
     const coordinator = staff.find((row) => row.code === code('freiwilligenarbeit'))
