@@ -231,10 +231,12 @@ async function prepareCheckIn(staff: PreparingStaff, placementId: string, stepId
     where: eq(placement.id, placementId),
     columns: { residentId: true },
   })
-  return (
-    row &&
-    prepareMessage(staff, row.residentId, { stepId, id: 'checkIn', effect: { kind: 'asked' } })
-  )
+  if (!row) return null
+  return prepareMessage(staff, row.residentId, {
+    stepId,
+    id: 'checkIn',
+    effect: { kind: 'asked' },
+  })
 }
 
 async function prepareRenewal(staff: PreparingStaff, factId: string, stepId: string) {

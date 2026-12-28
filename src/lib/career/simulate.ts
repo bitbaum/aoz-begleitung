@@ -28,15 +28,15 @@ type Archetype = (resident: SimulatedResident) => Partial<CareerProfileInput>
 const ARCHETYPES: Archetype[] = [
   // An engineer whose degree is under recognition; searches alone.
   () => ({
-    headline: 'Bauingenieur mit 9 Jahren Erfahrung im Hochbau',
+    headline: '9 Jahre Erfahrung im Hochbau',
     summary:
       'Ich habe Baustellen geleitet und Pläne geprüft. Ich suche eine Stelle im Bau oder in der Planung und lerne Deutsch.',
     goalTasks: ['OFFICE', 'MANUAL_WORK'],
-    goalRoles: ['Bauzeichner', 'Bauleitung (Assistenz)'],
+    goalRoles: ['Bauzeichnen', 'Bauleitung (Assistenz)'],
     skills: ['AutoCAD', 'Statik', 'Projektplanung', 'Excel'],
     experience: [
       {
-        role: 'Bauleiter',
+        role: 'Bauleitung',
         organisation: 'Nordbau Konstruktion (erfunden)',
         place: 'Charkiw',
         from: '2016-04',
@@ -45,7 +45,7 @@ const ARCHETYPES: Archetype[] = [
         description: 'Leitung von drei Wohnbauprojekten, Koordination der Subunternehmen.',
       },
       {
-        role: 'Bauingenieur',
+        role: 'Planung und Statik',
         organisation: 'Stadtplanungsbüro Ost (erfunden)',
         place: 'Charkiw',
         from: '2013-09',

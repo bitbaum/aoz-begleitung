@@ -10,7 +10,6 @@ import { getCurrentUser } from '@/lib/auth'
 import { consumeRateLimit } from '@/lib/auth/rate-limit'
 import { AI_FORM_ERRORS } from '@/lib/constants/labels/ai-forms'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
-import { LOCALES } from '@/lib/i18n'
 import { logger } from '@/lib/logger'
 import { appendMessage, getOrCreateThread } from '@/lib/messaging/queries'
 import { MESSAGE_BODY_MAX_LENGTH } from '@/lib/messaging/thread'
@@ -149,9 +148,7 @@ export async function rewritePrepared(input: {
           : { KONTAKT: prepared.toName, PERSON: prepared.about }),
       },
       language:
-        prepared.kind === 'message' && prepared.translation
-          ? LOCALES[prepared.translation.locale].endonym
-          : null,
+        prepared.kind === 'message' && prepared.translation ? prepared.translation.name : null,
     })
     return { ok: true, ...written }
   } catch (error) {

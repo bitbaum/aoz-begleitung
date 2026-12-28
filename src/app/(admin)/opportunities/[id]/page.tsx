@@ -228,7 +228,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
         corrections={feedback.corrections}
       />
 
-      <section className="card" data-guide="applicants">
+      <section className="card">
         <SectionHeader
           title={L.sectionApplicants}
           description={L.evidenceHint}
@@ -243,7 +243,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
             ) : undefined
           }
         />
-        <div className="mt-4">
+        <div className="mt-4" data-guide="applicants">
           <ApplicantPipeline
             applications={opportunity.applications}
             canWrite={canWrite}

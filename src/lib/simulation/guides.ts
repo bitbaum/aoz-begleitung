@@ -118,9 +118,9 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'applicants',
         task: 'Nachfragen, wenn es still wird',
         lost: 'Die Bewerbung, auf die nie eine Antwort kam.',
-        text: 'Meldet sich ein Betrieb nicht, erinnert Sie das Portal nach einer Weile. Die Nachfrage ist dann schon geschrieben, mit dem Datum der ersten Bewerbung.',
+        text: 'Zu jeder Person ist der nächste Brief schon da: die erste Antwort, die Nachfrage beim Betrieb, die Frage nach dem Gespräch. Wird es still, erinnert Sie das Portal.',
         points: [
-          'Zu jeder Person steht hier der nächste Brief bereit',
+          'Die Nachfrage nennt das Datum der ersten Bewerbung',
           'Nach einem Gespräch ist es die Frage: Wie war es?',
           'Nach der Zusage: Fehlt noch etwas für den Start?',
         ],

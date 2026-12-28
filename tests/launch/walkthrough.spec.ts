@@ -129,7 +129,7 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await enter(page, 'jobcoach')
   await page.getByTestId('guide').getByRole('button', { name: 'Lieber selbst umsehen' }).click()
   const first = page.getByTestId('next-step')
-  const what = await first.getByRole('heading').innerText()
+  const what = await first.getByRole('heading', { level: 2 }).innerText()
   await first.getByRole('link', { name: /Jetzt erledigen|Alles dazu ansehen/ }).click()
 
   // The page it leads to says what to do there.
@@ -152,7 +152,7 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await photo(page, 'bar-4-aside')
   await page.getByRole('button', { name: 'Doch heute' }).click()
   await expect(page.getByText('Zurückgestellt (1)')).toBeHidden()
-  await expect(first.getByRole('heading')).toHaveText(what)
+  await expect(first.getByRole('heading', { level: 2 })).toHaveText(what)
 
   // Answering somebody finishes the step, and the page says so.
   const request = page.locator('a[href^="/opportunities/"]', { hasText: 'antworten' }).first()

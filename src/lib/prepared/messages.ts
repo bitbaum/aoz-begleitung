@@ -1,3 +1,4 @@
+import { languageName } from '@/lib/career/cv-model'
 import { createTranslator, LOCALES, type LocaleId, type Translator } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/i18n'
 import { reminderLocale } from '@/lib/notifications/expiry-reminders'
@@ -24,7 +25,7 @@ export type ClientMessageId = (typeof CLIENT_MESSAGES)[number]
 
 export interface Translation {
   locale: LocaleId
-  /** The language's own name, as the colleague sees it. */
+  /** What the colleague calls the language: «Ukrainisch». */
   name: string
   dir: 'ltr' | 'rtl'
   text: string
@@ -60,7 +61,7 @@ export function clientMessage(
         ? null
         : {
             locale,
-            name: LOCALES[locale].endonym,
+            name: languageName(locale, 'de'),
             dir: LOCALES[locale].dir,
             text: write(locale),
           },

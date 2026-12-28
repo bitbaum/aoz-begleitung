@@ -24,7 +24,7 @@ const FAILED = 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
  */
 export function PreparedWork({ prepared }: { prepared: Prepared }) {
   return (
-    <div className="space-y-3 rounded-lg bg-ui-card p-4 sm:p-5">
+    <div className="space-y-3 rounded-lg bg-ui-surface p-4 sm:p-5">
       {prepared.kind === 'places' ? (
         <>
           <Heading>Diese Plätze passen zu {prepared.to}</Heading>

@@ -9,7 +9,7 @@ vi.mock('@/lib/env', () => ({ env }))
 
 import { maskNames, mayUseAiOnDrafts, rewriteDraft } from '../drafts'
 
-const coach = { role: 'JOBCOACH' as const }
+const coach = { role: 'JOBCOACH' as const, scope: 'OWN_DOMAIN' as const, isSystemAdmin: false }
 
 describe('AI on drafts', () => {
   beforeEach(() => {
