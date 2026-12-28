@@ -484,7 +484,7 @@ describe('ActionDashboard', () => {
 
   it('renders transfer-requests ActionTile and counts it as a waiting task', () => {
     render(<ActionDashboard {...BASE_PROPS} pendingTransfers={[makeTransfer('t1')]} />)
-    expect(screen.getByTestId('action-tile')).toHaveTextContent('Verlegungsanfragen prüfen (1)')
+    expect(screen.getByTestId('action-tile')).toHaveTextContent('Umzugswünsche prüfen (1)')
     expect(screen.getByText(DASHBOARD_LABELS.oneWaiting)).toBeInTheDocument()
   })
 

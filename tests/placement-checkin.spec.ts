@@ -13,7 +13,7 @@ test.describe('Placement list and management', () => {
     await page.goto('/placements')
 
     // Page heading
-    await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
+    await expect(page.locator('h1, h2').first()).toContainText(/Belegung/i)
 
     // Status filter chips: links that change the URL, the current one marked.
     const chips = statusChips(page)
@@ -42,7 +42,7 @@ test.describe('Placement list and management', () => {
       'aria-current',
       'true',
     )
-    await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
+    await expect(page.locator('h1, h2').first()).toContainText(/Belegung/i)
   })
 
   test('placement rows show resident and unit info', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('Placement list and management', () => {
     await page.waitForLoadState('networkidle')
 
     // Wait for the page heading to confirm load
-    await expect(page.locator('h1, h2').first()).toContainText(/Platzierung/i)
+    await expect(page.locator('h1, h2').first()).toContainText(/Belegung/i)
     await expect(statusChips(page)).toBeVisible()
 
     // Either placement rows (one link each, naming the flat) or the empty state.

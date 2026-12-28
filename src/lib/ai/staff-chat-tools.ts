@@ -83,7 +83,7 @@ export const STAFF_CHAT_TOOLS = [
     function: {
       name: 'get_housing_units',
       description:
-        'Listet Wohneinheiten mit aktueller Belegung auf. Zeigt freie Betten und offene Wartungsanfragen.',
+        'Listet Wohneinheiten mit aktueller Belegung auf. Zeigt freie Betten und offene Reparaturen.',
       parameters: {
         type: 'object',
         properties: {

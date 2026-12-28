@@ -72,7 +72,7 @@ export const MAINTENANCE_PAGE_LABELS = {
   newRequest: 'Neue Anfrage',
   urgentAlertSuffix: 'dringende Anfragen erfordern sofortige Aufmerksamkeit',
   urgentAlertSuffixSingular: 'dringende Anfrage erfordert sofortige Aufmerksamkeit',
-  noRequests: 'Keine Wartungsanfragen gefunden',
+  noRequests: 'Keine Reparaturen gefunden',
   createRequest: 'Anfrage erstellen',
 
   backToList: 'Zurück zur Liste',

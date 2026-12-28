@@ -58,7 +58,7 @@ export const UI_LABELS = {
   errorIncidentsDesc:
     'Beim Laden der Vorfälle ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorMaintenanceDesc:
-    'Beim Laden der Wartungsanfragen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
+    'Beim Laden der Reparaturen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorAnalyticsDesc:
     'Beim Laden der Analysedaten ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorMatchingDesc:
@@ -68,7 +68,7 @@ export const UI_LABELS = {
   errorChoresDesc:
     'Beim Laden der Haushaltsaufgaben ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorTransferRequestsDesc:
-    'Beim Laden der Verlegungsanfragen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
+    'Beim Laden der Umzugswünsche ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   errorPlacementsDesc:
     'Beim Laden der Platzierungen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
 } as const
@@ -183,7 +183,7 @@ export const TRANSFER_ACTION_LABELS = {
   success: 'Erfolgreich bearbeitet',
   approvedNextStep: 'Passende Unterkunft finden',
   emptyPending: 'Keine offenen Umzugswünsche',
-  emptyOther: 'Keine Verlegungsanfragen in dieser Kategorie',
+  emptyOther: 'Keine Umzugswünsche in dieser Kategorie',
   filterReset: 'Filter zurücksetzen',
   noteLabel: 'Notiz:',
   fromUnit: 'Von:',

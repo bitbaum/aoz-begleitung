@@ -72,7 +72,7 @@ export const DASHBOARD_LABELS = {
   tilePlaceResidents: `${BRAND.clientTermPlural} platzieren`,
   tileConflictUnits: 'Einheiten mit Konflikten',
   tileConflictUnitsDesc: 'Wiederholte Vorfälle in den letzten 30 Tagen',
-  tileTransferRequests: 'Verlegungsanfragen prüfen',
+  tileTransferRequests: 'Umzugswünsche prüfen',
   tileTransferRequestsDesc: `${BRAND.clientTermPlural} warten auf eine Antwort`,
   tileProposals: 'Beschlüsse bestätigen',
   tileProposalsDesc: `Häuser warten auf eine Antwort der ${BRAND.careTeam}`,

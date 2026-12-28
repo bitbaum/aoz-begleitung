@@ -23,7 +23,7 @@ test.describe('Maintenance list (/maintenance)', () => {
   test('page loads with heading and new-request button', async ({ page }) => {
     await page.goto('/maintenance')
 
-    await expect(page.getByRole('heading', { name: /Wartungsanfragen/i })).toBeVisible({
+    await expect(page.getByRole('heading', { name: /Reparaturen/i })).toBeVisible({
       timeout: 15_000,
     })
     await expect(
@@ -85,7 +85,7 @@ test.describe('Maintenance list (/maintenance)', () => {
     await navLink.click()
     await page.waitForURL('**/maintenance', { timeout: 10_000 })
 
-    await expect(page.getByRole('heading', { name: /Wartungsanfragen/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Reparaturen/i })).toBeVisible()
   })
 })
 
@@ -118,7 +118,7 @@ test.describe('Maintenance new request (/maintenance/new)', () => {
   test('back link navigates to /maintenance', async ({ page }) => {
     await page.goto('/maintenance/new')
 
-    const back = page.getByRole('link', { name: /Zurück|Wartungsanfragen/i }).first()
+    const back = page.getByRole('link', { name: /Zurück|Reparaturen/i }).first()
     await expect(back).toBeVisible({ timeout: 15_000 })
     await back.click()
     await page.waitForURL('**/maintenance', { timeout: 10_000 })
@@ -188,7 +188,7 @@ test.describe('Maintenance detail (/maintenance/[id])', () => {
     const href = await link.getAttribute('href')
     await page.goto(href!)
 
-    const back = page.getByRole('link', { name: /Zurück|Wartungsanfragen/i }).first()
+    const back = page.getByRole('link', { name: /Zurück|Reparaturen/i }).first()
     await expect(back).toBeVisible({ timeout: 15_000 })
     await back.click()
     await page.waitForURL('**/maintenance', { timeout: 10_000 })

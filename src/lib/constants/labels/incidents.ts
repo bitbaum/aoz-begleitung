@@ -147,7 +147,7 @@ export const INCIDENT_PAGE_LABELS = {
   fieldSubjectHint: 'Wen betrifft der Vorfall?',
   sectionCategory: 'Kategorie & Art',
   fieldCategory: 'Kategorie *',
-  maintenanceHint: 'Für Wartungsanfragen nutzen Sie bitte',
+  maintenanceHint: 'Für Reparaturen nutzen Sie bitte',
   maintenanceHintLink: 'Neue Wartungsanfrage',
   fieldType: 'Art des Vorfalls *',
   sectionSeverity: 'Schweregrad',
