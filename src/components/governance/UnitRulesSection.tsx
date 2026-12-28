@@ -38,7 +38,7 @@ export function UnitRulesSection({ ruleBook, coverage, unitCode }: UnitRulesSect
           </p>
         </div>
         <Link href="/rules" className="text-sm text-action hover:underline">
-          {BRAND.orgName}-Regeln ansehen
+          {`${BRAND.orgName}-Regeln ansehen`}
         </Link>
       </div>
 

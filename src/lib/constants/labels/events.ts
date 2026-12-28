@@ -42,7 +42,9 @@ export const EVENTS_ADMIN_LABELS = {
   cancelConfirmTitle: 'Veranstaltung absagen?',
   cancelConfirm: (going: number) =>
     going > 0
-      ? `${going === 1 ? 'Eine Person hat' : `${going} Personen haben`} zugesagt und ${going === 1 ? 'bekommt' : 'bekommen'} eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.`
+      ? going === 1
+        ? 'Eine Person hat zugesagt und bekommt eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.'
+        : `${going} Personen haben zugesagt und bekommen eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.`
       : 'Noch niemand hat zugesagt. Die Veranstaltung verschwindet aus dem Portal.',
   keep: 'Nicht absagen',
   delete: 'Löschen',

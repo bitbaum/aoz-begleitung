@@ -366,10 +366,14 @@ export function stepsFrom(work: DeskWork): Step[] {
       what: `Mit ${row.name} verlängern: ${row.label}`,
       why:
         row.daysLeft < 0
-          ? `Seit ${Math.abs(row.daysLeft) === 1 ? 'gestern' : `${Math.abs(row.daysLeft)} Tagen`} abgelaufen.`
+          ? row.daysLeft === -1
+            ? 'Seit gestern abgelaufen.'
+            : `Seit ${-row.daysLeft} Tagen abgelaufen.`
           : row.daysLeft === 0
             ? 'Läuft heute ab.'
-            : `Läuft in ${row.daysLeft === 1 ? 'einem Tag' : `${row.daysLeft} Tagen`} ab.`,
+            : row.daysLeft === 1
+              ? 'Läuft morgen ab.'
+              : `Läuft in ${row.daysLeft} Tagen ab.`,
       done: `das neue Datum bei ${row.name} im Portal steht`,
       then: 'Vor dem nächsten Ablauf meldet sich das Portal wieder.',
       href: row.residentId ? `/residents/${row.residentId}?tab=documents` : '/approvals',

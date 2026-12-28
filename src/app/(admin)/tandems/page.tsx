@@ -189,7 +189,7 @@ function PairRow({
           {row.volunteer.phone ? ` · ${row.volunteer.phone}` : ''}
           {' · '}
           <Link href={`/residents/${row.residentId}`} className="text-action hover:underline">
-            {row.request.shownName} öffnen
+            {`${row.request.shownName} öffnen`}
           </Link>
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -316,7 +316,7 @@ export default async function TandemsPage({
                   />
                   <div className="space-y-3 px-4 pb-5 sm:px-5">
                     <p className="text-sm text-ui-muted">
-                      Zeigt sich als «{request.shownName}» · {languages(request.languages)} ·{' '}
+                      {`Zeigt sich als «${request.shownName}»`} · {languages(request.languages)} ·{' '}
                       {slots(request.availability)}
                       {request.area ? ` · ${request.area}` : ''}
                     </p>

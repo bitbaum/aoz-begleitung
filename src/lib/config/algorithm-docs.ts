@@ -128,8 +128,8 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
     region: 'INT',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9249692/',
     keyFindings: [
-      'Schlafentzug erhöht Cortisol um 72% bei Konflikten (βz=0.72)',
-      'Positive Affekte um 129% reduziert (βz=-1.29)',
+      'Schlafentzug erhöht das Cortisol bei Konflikten deutlich (βz=0.72)',
+      'Positive Gefühle nehmen stark ab (βz=-1.29)',
       'Schlafentzug als #1 umweltbedingter Konfliktauslöser',
       'Verminderte Fähigkeit zur konstruktiven Konfliktlösung',
     ],
@@ -252,7 +252,7 @@ export const FACTOR_SCIENCE: Record<string, FactorScientificBasis> = {
     whyItMatters:
       'Unterschiedliche Schlafzeiten sind einer der häufigsten Konfliktauslöser. Wenn eine Person früh schlafen möchte während die andere aktiv ist, entstehen chronische Störungen.',
     researchFindings: [
-      'Schlafentzug erhöht Cortisol um 72% während Konflikten (βz=0.72) und reduziert positive Affekte um 129% (βz=-1.29)',
+      'Schlafentzug erhöht das Cortisol während Konflikten deutlich (βz=0.72) und verringert positive Gefühle stark (βz=-1.29)',
       'Störungen nach dem Schlafengehen sind der #1 Grund für Schlafmangel in geteilten Zimmern',
       "Mitbewohner-Verhalten hat signifikanten Einfluss auf Schlafqualität (cluster-randomisierte Studie, n=3'098)",
     ],
@@ -411,8 +411,7 @@ export const FACTOR_SCIENCE: Record<string, FactorScientificBasis> = {
     sourceIds: ['wuppertal-gemeinschaftswohnen'],
     dataCollectionMethod:
       'Einfachauswahl: Nichtraucher / Raucht nur draussen / Raucht auch drinnen.',
-    swissContext:
-      'In Schweizer Unterkünften oft Rauchverbot in Innenräumen. Gesetzliches Indoor-Rauchverbot in den meisten Kantonen.',
+    swissContext: 'In Unterkünften gilt in Innenräumen oft ein Rauchverbot.',
     evidenceStrength: 'strong',
     evidenceNote:
       'Nicht-verhandelbar per Gesundheitsrecht und Hausordnung. Starker Expertenkonsens trotz weniger formaler Studien.',
@@ -424,7 +423,7 @@ export const FACTOR_SCIENCE: Record<string, FactorScientificBasis> = {
       'Unterschiedliche Vorstellungen von Haushaltsaufgaben sind eine häufige Konfliktquelle. Wer macht was, wie oft?',
     researchFindings: [
       'Kansas State/ASU: Haushaltsaufteilung beeinflusst Beziehungszufriedenheit signifikant',
-      'Wahrgenommene Ungerechtigkeit bei Hausarbeit führt zu Groll und Resentiment',
+      'Wahrgenommene Ungerechtigkeit bei Hausarbeit führt zu Groll',
       'Ähnliche Erwartungen reduzieren Reibung',
     ],
     sourceIds: ['sciencedaily-cleaning'],
@@ -434,7 +433,7 @@ export const FACTOR_SCIENCE: Record<string, FactorScientificBasis> = {
       'Schweizer Recycling-System erfordert aktive Beteiligung. Kombiniert mit Recycling-Wissens-Erfassung.',
     evidenceStrength: 'moderate',
     evidenceNote:
-      'Survey-basierte Evidenz. Konsistente Ergebnisse aber weniger spezifisch als bei Sleep/Cleanliness.',
+      'Survey-basierte Evidenz. Konsistente Ergebnisse aber weniger spezifisch als bei Schlaf und Sauberkeit.',
   },
 
   roomSharingStatus: {
@@ -501,7 +500,7 @@ export const RULE_DOCUMENTATION: RuleDocumentation[] = [
     rule: 'MUST_ALLOW',
     name: 'Muss erlaubt sein',
     description: 'Die Unterkunft muss das Verhalten/Bedürfnis erlauben.',
-    example: 'Person raucht draussen → Wohnung muss Rauchen erlauben.',
+    example: 'Person raucht in der Wohnung → Rauchen muss dort erlaubt sein.',
     scoringLogic: 'Erlaubt = normal weiter, Nicht erlaubt = BLOCKIERT oder starke Reduktion',
   },
 ]

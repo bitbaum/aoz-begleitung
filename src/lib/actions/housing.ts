@@ -190,7 +190,7 @@ export async function hardDeleteHousingUnitProtected(
     if (!unit) return { success: false, error: ERROR_MESSAGES.UNIT_NOT_FOUND }
 
     if (!isTestOrDemoCode(unit.code)) {
-      return { success: false, error: 'Hard-Delete nur für Test-/Demo-Unterkünfte erlaubt' }
+      return { success: false, error: 'Endgültiges Löschen nur für Test-/Demo-Unterkünfte erlaubt' }
     }
 
     const [placements, incidents, maintenanceRequests, spots, tasks] = await Promise.all([
@@ -204,7 +204,7 @@ export async function hardDeleteHousingUnitProtected(
     if (placements + incidents + maintenanceRequests + spots + tasks > 0) {
       return {
         success: false,
-        error: 'Hard-Delete blockiert: Unterkunft hat verknüpfte Historie',
+        error: 'Endgültiges Löschen blockiert: Unterkunft hat verknüpfte Historie',
         blockerReport: {
           placements,
           incidents,
@@ -230,6 +230,6 @@ export async function hardDeleteHousingUnitProtected(
     return { success: true }
   } catch (error) {
     logger.errorWithCause('Failed to hard-delete housing unit', error, { housingUnitId })
-    return { success: false, error: 'Hard-Delete fehlgeschlagen' }
+    return { success: false, error: 'Endgültiges Löschen fehlgeschlagen' }
   }
 }

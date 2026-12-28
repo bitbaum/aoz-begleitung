@@ -353,7 +353,7 @@ describe('placeResident', () => {
       tx.placement.findMany.mockResolvedValue([])
     })
 
-    await expect(placeResident(makeFormData())).rejects.toThrow('Placement blockiert')
+    await expect(placeResident(makeFormData())).rejects.toThrow('Platzierung blockiert')
   })
 
   // ---------------------------------------------------------------------------

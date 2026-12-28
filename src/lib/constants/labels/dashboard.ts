@@ -250,7 +250,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   checkInsLabel: 'Check-ins',
   predictionTitle: 'Vorhersage-Genauigkeit',
   predictableConflicts: 'Vorhersagbare Konflikte',
-  unpredictable: 'Unvorhersagbare',
+  unpredictable: 'Unvorhersehbar',
   notRated: 'Noch nicht bewertet',
   // DashboardMetrics
   statFreeBeds: 'Freie Plätze',

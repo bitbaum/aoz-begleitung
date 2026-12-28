@@ -116,7 +116,7 @@ export const INCIDENT_PAGE_LABELS = {
   criticalAlertDesc:
     'Diese Vorfälle haben höchste Priorität und sollten umgehend bearbeitet werden',
   noIncidents: 'Keine Vorfälle dokumentiert',
-  noIncidentsCategory: (category: string) => `Keine ${category} Vorfälle`,
+  noIncidentsCategory: (category: string) => `Keine Vorfälle: ${category}`,
   noIncidentsOpen: 'Keine offenen Vorfälle',
   clearFilter: 'Filter aufheben',
   overdue: 'Überfällig',

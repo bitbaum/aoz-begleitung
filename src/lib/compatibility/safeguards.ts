@@ -98,7 +98,7 @@ export function validateScoreForDiscrimination(
       type: 'LANGUAGE_ONLY',
       message:
         'Tiefe Bewertung basiert hauptsächlich auf fehlender gemeinsamer Sprache. Andere Faktoren zeigen gute Kompatibilität.',
-      detail: `Low score (${score.overall}) driven by language barrier only. Lifestyle=${score.lifestyle}, Practical=${score.practical}, Social=${score.social}. Shared languages: ${sharedLanguages.length}`,
+      detail: `Der tiefe Wert (${score.overall}) kommt nur von der fehlenden gemeinsamen Sprache; die anderen Bereiche passen.`,
     })
   }
 
@@ -113,7 +113,7 @@ export function validateScoreForDiscrimination(
       type: 'AGE_ONLY',
       message:
         'Tiefe Bewertung basiert hauptsächlich auf Altersunterschied. Prüfen Sie, ob andere Kompatibilitätsfaktoren berücksichtigt wurden.',
-      detail: `Low score (${score.overall}) may be driven by age gap (${resident1.ageRange} vs ${resident2.ageRange}, distance=${ageDist}). Other dimensions are acceptable.`,
+      detail: `Der tiefe Wert (${score.overall}) kommt vermutlich vom Altersunterschied; die anderen Bereiche passen.`,
     })
   }
 
@@ -138,7 +138,7 @@ export function validateScoreForDiscrimination(
       warnings.push({
         type: 'SINGLE_DIMENSION',
         message: `Dimension "${dim.name}" ist deutlich niedriger als andere (${dim.score} vs. Ø${Math.round(othersAvg)}). Prüfen Sie die Einzelfaktoren.`,
-        detail: `Single dimension ${dim.name}=${dim.score} is ${Math.round(othersAvg - dim.score)} points below others avg (${Math.round(othersAvg)}). Overall=${score.overall}`,
+        detail: `${dim.name}: ${dim.score}, das sind ${Math.round(othersAvg - dim.score)} Punkte weniger als die anderen Bereiche. Gesamt: ${score.overall}.`,
       })
     }
   }
@@ -149,7 +149,7 @@ export function validateScoreForDiscrimination(
       type: 'EXTREME_GAP',
       message:
         'Sehr tiefe Kompatibilitätsbewertung. Bitte prüfen Sie die Einzelfaktoren vor einer Entscheidung.',
-      detail: `Extremely low score (${score.overall}) without specific pattern. Manual review recommended.`,
+      detail: `Sehr tiefer Wert (${score.overall}) ohne erkennbares Muster.`,
     })
   }
 

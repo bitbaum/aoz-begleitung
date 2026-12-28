@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { either, say, saying } from './words'
 
 /**
  * Day one, on an empty database, with real accounts and no demo data: the
@@ -51,7 +52,7 @@ async function person(browser: Browser): Promise<Page> {
 /** Take an account over with a personal link, as the person who received it. */
 async function claim(page: Page, link: string, email: string) {
   await page.goto(link)
-  const address = page.getByLabel(/E-Mail/).first()
+  const address = page.locator('input[type="email"]').first()
   await expect(address).toBeVisible()
   // A robot is faster than the page: what it types before React runs is lost.
   await address.evaluate(async (field) => {
@@ -89,14 +90,17 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('they invite a job coach, who sets a password', async () => {
     await admin.goto('/manage/people')
-    const invite = admin.locator('details').filter({ hasText: 'Jemanden einladen' }).first()
+    const invite = admin
+      .locator('details')
+      .filter({ hasText: say('Jemanden einladen') })
+      .first()
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Marco Neu')
     await admin.locator('#invite-email').fill('marco@example.test')
     await admin.locator('#invite-role').selectOption(COACH.role)
-    await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
+    await admin.getByRole('button', { name: say('Einladen'), exact: true }).click()
     const link = await admin
-      .getByRole('textbox', { name: 'Übernahme-Link: Marco Neu' })
+      .getByRole('textbox', { name: `${say('Übernahme-Link')}: Marco Neu` })
       .inputValue()
     await claim(coach, link, 'marco@example.test')
   })
@@ -104,13 +108,16 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
   await test.step('the administrator looks through the coach’s eyes and comes back', async () => {
     await admin.goto('/manage/people')
     await admin.locator('details').filter({ hasText: 'Marco Neu' }).locator('summary').click()
-    await admin.getByRole('button', { name: 'Ansicht öffnen: Marco Neu' }).click()
-    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeVisible()
+    await admin.getByRole('button', { name: `${say('Ansicht öffnen')}: Marco Neu` }).click()
+    await expect(admin.getByText(say('Sie sehen die Ansicht von'))).toBeVisible()
     // The cookie the switch wrote used to be unreadable: the next page asked to sign in.
     await admin.goto('/residents')
-    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeVisible()
-    await admin.getByRole('button', { name: 'Zurück zu meinem Konto' }).first().click()
-    await expect(admin.getByText('Sie sehen die Ansicht von')).toBeHidden()
+    await expect(admin.getByText(say('Sie sehen die Ansicht von'))).toBeVisible()
+    await admin
+      .getByRole('button', { name: say('Zurück zu meinem Konto') })
+      .first()
+      .click()
+    await expect(admin.getByText(say('Sie sehen die Ansicht von'))).toBeHidden()
     await expect(admin.getByRole('heading', { name: /Anna/ })).toBeVisible()
   })
 
@@ -120,7 +127,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await coach.locator('input[name="organisation"]').fill('Bäckerei Beispiel')
     await coach.locator('textarea[name="description"]').fill('Brote formen und backen.')
     await coach.locator('select[name="permitRequirement"]').selectOption('PERMIT_REQUIRED')
-    await coach.getByRole('button', { name: 'Veröffentlichen' }).click()
+    await coach.getByRole('button', { name: say('Veröffentlichen') }).click()
     await expect(coach.getByRole('heading', { name: JOB })).toBeVisible()
   })
 
@@ -130,12 +137,16 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await admin.locator('select[name="ageRange"]').selectOption('ADULT')
     await admin.locator('select[name="gender"]').selectOption('FEMALE')
     await admin.locator('select[name="familyStatus"]').selectOption('SINGLE')
-    await admin.getByRole('button', { name: /Zimmer finden|Speichern/i }).click()
+    await admin
+      .getByRole('button', { name: say('Weiter: Zimmer finden') })
+      .or(admin.getByRole('button', { name: say('Speichern'), exact: true }))
+      .first()
+      .click()
     await admin.waitForURL(/matching|residents\/(?!new)/)
     await admin.goto('/residents')
     await admin.locator('a[href^="/residents/"]', { hasText: 'START-001' }).first().click()
-    await admin.getByRole('button', { name: /Übernahme-Link/ }).click()
-    const link = await admin.getByRole('textbox', { name: /^Übernahme-Link/ }).inputValue()
+    await admin.getByRole('button', { name: saying('Übernahme-Link') }).click()
+    const link = await admin.getByRole('textbox', { name: saying('Übernahme-Link') }).inputValue()
     await claim(client, link, 'klientin@example.test')
     await expect(client).toHaveURL(/\/portal/)
   })
@@ -150,7 +161,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('the coach sees that somebody is waiting', async () => {
     await coach.goto('/opportunities')
-    await expect(coach.getByText(/Wartet auf Antwort/).first()).toBeVisible()
+    await expect(coach.getByText(saying('Wartet auf Antwort')).first()).toBeVisible()
   })
 
   await test.step('the client says what they want; the coach helps and writes to them', async () => {
@@ -162,12 +173,12 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
     await coach.goto('/residents?seat=all&goal=WORK')
     await coach.locator('a[href^="/residents/"]', { hasText: 'START-001' }).first().click()
-    await coach.getByRole('button', { name: 'Ich kümmere mich' }).click()
-    await expect(coach.getByText('Marco Neu hilft dabei')).toBeVisible()
-    await coach.getByRole('link', { name: 'Nachricht', exact: true }).click()
+    await coach.getByRole('button', { name: say('Ich kümmere mich') }).click()
+    await expect(coach.getByText(say('{0} hilft dabei', 'Marco Neu'))).toBeVisible()
+    await coach.getByRole('link', { name: say('Nachricht'), exact: true }).click()
     const room = coach.locator('.chat-room')
     await room.getByRole('textbox').fill('Haben Sie am Montag Zeit?')
-    await room.getByRole('button', { name: 'Senden', exact: true }).click()
+    await room.getByRole('button', { name: either('Senden') }).click()
     await expect(room.getByText('Haben Sie am Montag Zeit?')).toHaveCount(1)
 
     await client.goto('/portal')
@@ -185,8 +196,11 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
   await test.step('the administrator is a client too, and helps themselves', async () => {
     await admin.goto('/konto')
     await admin.locator('input[name="name"]').fill('Anna Beides')
-    await admin.getByRole('button', { name: 'Speichern', exact: true }).first().click()
-    await expect(admin.getByText('Gespeichert.').first()).toBeVisible()
+    await admin
+      .getByRole('button', { name: say('Speichern'), exact: true })
+      .first()
+      .click()
+    await expect(admin.getByText(say('Gespeichert.')).first()).toBeVisible()
     await admin.reload()
     await admin.getByRole('button', { name: /beginnen$/ }).click()
     await admin.waitForURL(/\/portal/)
@@ -197,8 +211,8 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
     await admin.goto('/residents?seat=all&goal=TRAINING')
     await admin.locator('a[href^="/residents/"]', { hasText: 'Anna Beides' }).first().click()
-    await admin.getByRole('button', { name: 'Ich kümmere mich' }).click()
-    await expect(admin.getByText('Anna Beides hilft dabei')).toBeVisible()
+    await admin.getByRole('button', { name: say('Ich kümmere mich') }).click()
+    await expect(admin.getByText(say('{0} hilft dabei', 'Anna Beides'))).toBeVisible()
     await admin.goto('/portal')
     await expect(admin.locator('#goals').getByText('Anna Beides hilft')).toBeVisible()
   })
@@ -206,7 +220,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
   await test.step('somebody registers by themselves, and joins the team with that account', async () => {
     const newcomer = await person(browser)
     await newcomer.goto('/login')
-    await newcomer.getByRole('link', { name: 'Konto erstellen' }).click()
+    await newcomer.locator('a[href$="/register"]').first().click()
     await newcomer.waitForURL(/\/register$/)
     await newcomer.locator('input[type="email"]').fill('nora@example.test')
     await newcomer.locator('input[type="password"]').first().fill(PASSWORD)
@@ -217,17 +231,20 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await newcomer.waitForURL(/\/portal$/)
 
     await admin.goto('/manage/people')
-    const invite = admin.locator('details').filter({ hasText: 'Jemanden einladen' }).first()
+    const invite = admin
+      .locator('details')
+      .filter({ hasText: say('Jemanden einladen') })
+      .first()
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Nora Selbst')
     await admin.locator('#invite-email').fill('nora.team@example.test')
     await admin.locator('#invite-role').selectOption(COACH.newcomer)
-    await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
+    await admin.getByRole('button', { name: say('Einladen'), exact: true }).click()
     const link = await admin
-      .getByRole('textbox', { name: 'Übernahme-Link: Nora Selbst' })
+      .getByRole('textbox', { name: `${say('Übernahme-Link')}: Nora Selbst` })
       .inputValue()
     await newcomer.goto(link)
-    await newcomer.getByRole('button', { name: 'Zugang übernehmen' }).click()
+    await newcomer.getByRole('button', { name: either('Zugang übernehmen') }).click()
     await newcomer.waitForURL((url) => url.pathname === '/')
     await expect(newcomer.getByRole('heading', { name: /Nora/ })).toBeVisible()
   })
@@ -253,12 +270,12 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     const today = new Date().toISOString().slice(0, 10)
     await admin.locator('input[name="introTalkOn"]').fill(today)
     await admin.locator('input[name="codeOfConductSignedOn"]').fill(today)
-    await admin.getByRole('button', { name: 'Prüfschritte speichern' }).click()
-    await expect(admin.getByText(/Prüfung abschliessen/)).toBeVisible()
-    await admin.getByRole('button', { name: 'Als geprüft markieren' }).click()
-    await admin.getByRole('button', { name: 'Aktivieren (Zugang per E-Mail)' }).click()
-    await admin.getByRole('button', { name: /^Übernahme-Link/ }).click()
-    const link = await admin.getByRole('textbox', { name: /^Übernahme-Link/ }).inputValue()
+    await admin.getByRole('button', { name: say('Prüfschritte speichern') }).click()
+    await expect(admin.getByText(say('Erstgespräch war: Prüfung abschliessen'))).toBeVisible()
+    await admin.getByRole('button', { name: say('Als geprüft markieren') }).click()
+    await admin.getByRole('button', { name: say('Aktivieren (Zugang per E-Mail)') }).click()
+    await admin.getByRole('button', { name: saying('Übernahme-Link') }).click()
+    const link = await admin.getByRole('textbox', { name: saying('Übernahme-Link') }).inputValue()
     await claim(volunteer, link, 'lena@example.test')
     await expect(volunteer).toHaveURL(/\/freiwillig/)
   })
@@ -275,11 +292,15 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('a pair is proposed and both say yes', async () => {
     await admin.goto('/tandems')
-    await admin.getByRole('button', { name: 'Vorschlagen', exact: true }).click()
-    await expect(admin.getByText('Wartet auf Antwort')).toBeVisible()
+    await admin.getByRole('button', { name: say('Vorschlagen'), exact: true }).click()
+    await expect(admin.getByText(say('Wartet auf Antwort'))).toBeVisible()
     await volunteer.goto('/freiwillig')
-    await volunteer.getByRole('button', { name: 'Ja, gerne' }).click()
-    await expect(volunteer.getByText(/Sie haben zugesagt/)).toBeVisible()
+    await volunteer.getByRole('button', { name: say('Ja, gerne') }).click()
+    await expect(
+      volunteer.getByText(
+        saying('Sie haben zugesagt. Wir warten auf die Antwort der anderen Person.'),
+      ),
+    ).toBeVisible()
     await client.goto('/portal')
     await client.getByRole('link', { name: /In Ihrem Tandem wartet etwas/ }).click()
     await client.locator('form:has(input[name="answer"][value="yes"]) button').click()
@@ -294,8 +315,8 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(client.getByText(/Sie haben diesen Termin vorgeschlagen/)).toBeVisible()
     await volunteer.goto('/freiwillig')
     await expect(volunteer.getByText(/Bibliothek/).first()).toBeVisible()
-    await volunteer.getByRole('button', { name: 'Ja, passt' }).click()
-    await expect(volunteer.getByText('Abgemacht')).toBeVisible()
+    await volunteer.getByRole('button', { name: say('Ja, passt') }).click()
+    await expect(volunteer.getByText(say('Abgemacht'))).toBeVisible()
     await client.goto('/portal/tandem')
     await expect(client.getByText('Abgemacht')).toBeVisible()
   })
@@ -308,7 +329,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
       const room = page.locator('.chat-room')
       await room.getByRole('textbox').fill(text)
       await expect(room.getByRole('textbox')).toHaveValue(text)
-      await room.getByRole('button', { name: 'Senden', exact: true }).click()
+      await room.getByRole('button', { name: either('Senden') }).click()
       await expect(room.getByText(text, { exact: true })).toHaveCount(1)
     }
     await write(client, 'Ich freue mich auf Donnerstag.')
@@ -323,7 +344,10 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('they set a goal both see, and note a meeting', async () => {
     await volunteer.locator('input[name="focus"]').fill('Die Prüfung B1 bestehen')
-    await volunteer.getByRole('button', { name: 'Speichern' }).first().click()
+    await volunteer
+      .getByRole('button', { name: say('Speichern') })
+      .first()
+      .click()
     await expect(async () => {
       await client.reload()
       await expect(client.locator('input[name="focus"]')).toHaveValue('Die Prüfung B1 bestehen', {
@@ -344,7 +368,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.getByRole('button', { name: 'Mit der Koordination sprechen' }).click()
     await expect(client.getByText(/Die Koordination meldet sich/)).toBeVisible()
     await admin.goto('/')
-    await expect(admin.getByText('möchte mit Ihnen sprechen').first()).toBeVisible()
+    await expect(admin.getByText(say('möchte mit Ihnen sprechen')).first()).toBeVisible()
   })
 
   await test.step('the client ends it, and the volunteer reads that it is over', async () => {
@@ -352,9 +376,9 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.getByRole('button', { name: 'Tandem beenden' }).click()
     await expect(client.getByText(/Ihr Tandem ist zu Ende/)).toBeVisible()
     await volunteer.goto('/freiwillig')
-    await expect(volunteer.getByText('Ihr Tandem ist zu Ende')).toBeVisible()
-    await volunteer.getByRole('link', { name: 'Mein Einsatz zum Ausdrucken' }).click()
-    await expect(volunteer.getByText('1 Treffen')).toBeVisible()
+    await expect(volunteer.getByText(say('Ihr Tandem ist zu Ende'))).toBeVisible()
+    await volunteer.getByRole('link', { name: say('Mein Einsatz zum Ausdrucken') }).click()
+    await expect(volunteer.getByText(say('1 Treffen'))).toBeVisible()
   })
 
   // Only our own installation sells the product; a customer's has no such page.

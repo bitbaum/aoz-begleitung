@@ -38,7 +38,7 @@ export default async function VolunteerMessagesPage() {
                 <span className="font-medium text-ui-text">{thread.clientName}</span>
                 <span className="flex items-center gap-2">
                   {(unread.get(thread.id) ?? 0) > 0 ? (
-                    <span className="chip-neutral numeric">{unread.get(thread.id)} neu</span>
+                    <span className="chip-neutral numeric">{`${unread.get(thread.id)} neu`}</span>
                   ) : null}
                   <ChevronRight className="h-5 w-5 text-ui-muted" aria-hidden="true" />
                 </span>

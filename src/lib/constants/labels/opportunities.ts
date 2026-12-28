@@ -37,7 +37,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   awaitingAnswer: 'Wartet auf Antwort',
   // A STAFF proposal and the client's answer to it. The opposite direction to
   // awaitingAnswer: here the next move is the CLIENT's.
-  proposalPending: `Vorgeschlagen · Antwort der ${BRAND.clientTerm} offen`,
+  proposalPending: 'Vorgeschlagen · Antwort offen',
   proposalAccepted: `${BRAND.clientTerm} ist interessiert`,
   proposalDeclined: `Von der ${BRAND.clientTerm} abgelehnt`,
   proposalWithdrawn: 'Interesse zurückgezogen',

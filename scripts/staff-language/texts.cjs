@@ -25,6 +25,7 @@ const LEFT_IN_GERMAN = [
   /\/lib\/i18n\//,
   /\/lib\/simulation\/|\/components\/simulation\/|\/lib\/seed\/|\/lib\/data\//,
   /\/lib\/constants\/labels\/marketing\.|\/components\/marketing\/|\/app\/\(public\)\//,
+  /\/lib\/tandem\/public-copy|\/lib\/config\/survey-templates/,
   /\/lib\/config\/(operators|regions\/zuerich|presentations|growth|walkthrough)/,
   /\/lib\/office\/growth|\/components\/(office\/Growth|presentation\/)/,
   /\/app\/portal\/|\/components\/portal\//,
@@ -65,7 +66,7 @@ function isSkipped(node) {
   }
   if (ts.isPropertyAssignment(node)) return LANGUAGES.has(nameOf(node))
   if (ts.isCallExpression(node)) return /^(logger|console)\b/.test(node.expression.getText())
-  return ts.isNewExpression(node) && node.expression.getText() === 'Error'
+  return false
 }
 
 /** Every text in the file, outermost first: `{ key, node }`. */
@@ -153,7 +154,7 @@ function translate(source, fileName, catalogue) {
 
 /** Small German words that are easily taken for a name in the code. */
 const SMALL_WORDS =
-  /(^| )(nicht|und|von|vom|ist|sind|waren|wird|seit|für|mit|noch|bereits|ansehen|anzeigen|antworten|bearbeiten|erfassen|platzieren|verlegen|aktualisiert|ausgetreten|bis|alle|am|frei)([ .]|$)/
+  /(^| )(nicht|und|von|vom|ist|sind|waren|wird|seit|für|mit|noch|bereits|ansehen|anzeigen|antworten|bearbeiten|erfassen|platzieren|verlegen|aktualisiert|ausgetreten|bis|alle|am|frei|hat|geht|hilft|helfen|suchen|wohnt|zuletzt|erfolgreich|neue|weitere)([ .]|$)/
 const SINGLE_WORDS = new Set(
   `am ab heute gestern unbekannt abgeschlossen offen geplant aktiv bekommen erledigt erforderlich
    gesehen fällig frei bis`.split(/\s+/),
@@ -162,8 +163,10 @@ const SINGLE_WORDS = new Set(
 /** Words for a reader, or a name for the machine? JSX text is always words. */
 function isWords({ key, node }) {
   if (!/\p{L}{2}/u.test(key.replace(/\{\d+\}|&\w+;/g, ''))) return false
+  if (ts.isNewExpression(node.parent) && !/[äöüß]|\b(nicht|Bitte)\b/.test(key)) return false
   if (ts.isJsxText(node) || /[äöüÄÖÜß«»…]/.test(key)) return true
   if (/^[A-Z][a-zäöüß]/.test(key) || SINGLE_WORDS.has(key)) return true
+  if (/^\{\d+\}-[A-Z][a-z]+$/.test(key)) return true
   if (/ |\{/.test(key) && SMALL_WORDS.test(key)) return true
   return /[a-z]{3}/.test(key) && / /.test(key) && !/^[a-z0-9:/[\]_.\-{} ]+$/.test(key)
 }

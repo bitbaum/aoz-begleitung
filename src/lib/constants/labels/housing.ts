@@ -55,11 +55,11 @@ export const END_REASON_DESCRIPTIONS: Record<string, string> = {
 }
 
 export const HOUSING_DANGER_ZONE_LABELS = {
-  title: 'Danger Zone — Hard-Delete',
+  title: 'Endgültig löschen',
   description:
     'Nur für Test-/Demo-Unterkünfte. Diese Aktion ist endgültig und entfernt den Datensatz.',
   notEligible:
-    'Dieser Unterkunfts-Code ist nicht als Test/Demo markiert. Hard-Delete ist gesperrt.',
+    'Dieser Unterkunfts-Code ist nicht als Test/Demo markiert. Endgültiges Löschen ist gesperrt.',
   blockerReportTitle: 'Blocker-Report:',
   noDetails: 'Keine Details',
   copyReport: 'Report kopieren',
@@ -67,7 +67,7 @@ export const HOUSING_DANGER_ZONE_LABELS = {
   confirmPlaceholder: 'Bestätigung: DELETE',
   reasonPlaceholder: 'Grund (mind. 10 Zeichen)',
   deleteButton: 'Endgültig löschen',
-  deleteFailed: 'Hard-Delete fehlgeschlagen',
+  deleteFailed: 'Endgültiges Löschen fehlgeschlagen',
   deleteSuccess: 'Unterkunft wurde endgültig gelöscht',
 } as const
 
