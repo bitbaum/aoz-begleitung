@@ -502,18 +502,18 @@ export async function simulateCore(ctx: SimulationContext): Promise<void> {
     }
     if (LADDER.indexOf(stage) >= LADDER.indexOf('PEER_MEDIATION')) {
       const agreementId = simId('agr', index + 1)
+      const agreement = {
+        incidentId: id,
+        terms: conflict.terms,
+        mediatorName: stage === 'PEER_MEDIATION' ? 'Hausvertretung' : 'Betreuung',
+        reviewDate: daysFrom(now, closed ? -5 : 14),
+        status: closed ? 'HELD' : stage === 'FORMAL_MEASURE' ? 'BROKEN' : 'ACCEPTED',
+        reviewedAt: closed ? daysFrom(now, -5) : null,
+      } as const
       await db
         .insert(conflictAgreement)
-        .values({
-          id: agreementId,
-          incidentId: id,
-          terms: conflict.terms,
-          mediatorName: stage === 'PEER_MEDIATION' ? 'Hausvertretung' : 'Betreuung',
-          reviewDate: daysFrom(now, closed ? -5 : 14),
-          status: closed ? 'HELD' : stage === 'FORMAL_MEASURE' ? 'BROKEN' : 'ACCEPTED',
-          reviewedAt: closed ? daysFrom(now, -5) : null,
-        })
-        .onConflictDoNothing()
+        .values({ id: agreementId, ...agreement })
+        .onConflictDoUpdate({ target: conflictAgreement.id, set: agreement })
       for (const residentId of [first, second]) {
         await db
           .insert(agreementParty)

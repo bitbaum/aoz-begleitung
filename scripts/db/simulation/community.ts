@@ -8,15 +8,15 @@
  * The invented volunteers get no login account (no `userId`) — only the
  * persona's volunteer is linked, to the persona's simulated User.
  *
- * Idempotent: every id is deterministic (`sim-tandem-…`), every volunteer is
- * `isSimulated = true` on the reserved `.invalid` domain, and every insert is
- * `onConflictDoNothing`, so a second run changes nothing and never trips the
- * `TandemVolunteer_email_key` unique index.
+ * Idempotent: every id is deterministic (`sim-tandem-…`) and every volunteer is
+ * `isSimulated = true` on the reserved `.invalid` domain, so a second run adds
+ * nothing. The demo pair is the exception to «do nothing»: a later run moves
+ * its next meeting and its conversation to today, whatever a visitor did.
  *
  * Row building is pure and tested in src/lib/tandem/__tests__/simulation.test.ts;
  * this file only writes.
  */
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm'
 import {
   portalTourDismissal,
   resident,
@@ -240,12 +240,33 @@ export async function simulateCommunity(
       .insert(tandem)
       .values(plan.tandems.map((t) => ({ ...t, proposedByUserId: coordinator })))
       .onConflictDoNothing()
+    const pair = plan.tandems.find((t) => t.id === communityIds.persona.tandem)
+    if (pair) await db.update(tandem).set(pair).where(eq(tandem.id, pair.id))
   }
   if (plan.meetings.length) {
-    await db.insert(tandemMeeting).values(plan.meetings).onConflictDoNothing()
+    for (const meeting of plan.meetings)
+      await db
+        .insert(tandemMeeting)
+        .values(meeting)
+        .onConflictDoUpdate({ target: tandemMeeting.id, set: meeting })
   }
-  if (plan.plans.length) {
-    await db.insert(tandemPlan).values(plan.plans).onConflictDoNothing()
+  for (const next of plan.plans) {
+    // A tandem has one open meeting: one a visitor suggested makes room first.
+    await db
+      .update(tandemPlan)
+      .set({ closedAt: now })
+      .where(
+        and(
+          eq(tandemPlan.tandemId, next.tandemId),
+          ne(tandemPlan.id, next.id),
+          isNull(tandemPlan.closedAt),
+        ),
+      )
+    const open = { ...next, confirmedAt: null, closedAt: null }
+    await db
+      .insert(tandemPlan)
+      .values(open)
+      .onConflictDoUpdate({ target: tandemPlan.id, set: open })
   }
 
   // Written at an afternoon already past, so nobody writes at four in the morning.
@@ -263,9 +284,11 @@ export async function simulateCommunity(
       : null,
     afternoon,
   )
-  if (messages.length) {
-    await db.insert(tandemMessage).values(messages).onConflictDoNothing()
-  }
+  for (const message of messages)
+    await db
+      .insert(tandemMessage)
+      .values(message)
+      .onConflictDoUpdate({ target: tandemMessage.id, set: message })
 
   return {
     volunteers: plan.volunteers.length,
