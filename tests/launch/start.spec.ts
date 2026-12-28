@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test'
 import { either, say, saying } from './words'
 
 /**
@@ -47,6 +47,20 @@ async function person(browser: Browser): Promise<Page> {
     locale: 'de-CH', // the portal answers in the browser's language
   })
   return context.newPage()
+}
+
+/** The start page folds all but the first lists: what is asked for may be one tap further. */
+async function expectOnStartPage(what: Locator) {
+  await expect(what).toBeAttached()
+  await what.evaluate((element) => {
+    for (
+      let fold = element.closest('details');
+      fold;
+      fold = fold.parentElement?.closest('details') ?? null
+    )
+      fold.open = true
+  })
+  await expect(what).toBeVisible()
 }
 
 /** Take an account over with a personal link, as the person who received it. */
@@ -298,16 +312,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('the coordination checks them and opens their access', async () => {
     await admin.goto('/')
-    // The start page folds all but the first lists.
-    const waiting = admin.getByText('Lena Muster').first()
-    await expect(waiting).toBeAttached()
-    if (!(await waiting.isVisible()))
-      await admin
-        .locator('details:not([open])', { has: waiting })
-        .locator('summary')
-        .first()
-        .click()
-    await expect(waiting).toBeVisible()
+    await expectOnStartPage(admin.getByText('Lena Muster').first())
     await admin.goto('/tandems')
     await admin.locator('summary', { hasText: 'Lena Muster' }).click()
     const today = new Date().toISOString().slice(0, 10)
@@ -411,7 +416,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.getByRole('button', { name: 'Mit der Koordination sprechen' }).click()
     await expect(client.getByText(/Die Koordination meldet sich/)).toBeVisible()
     await admin.goto('/')
-    await expect(admin.getByText(say('möchte mit Ihnen sprechen')).first()).toBeVisible()
+    await expectOnStartPage(admin.getByText(say('möchte mit Ihnen sprechen')).first())
   })
 
   await test.step('the client ends it, and the volunteer reads that it is over', async () => {
