@@ -1,4 +1,5 @@
 import { ALL_MODULES } from '../modules'
+import { ALL_PROGRAMMES } from '../programme-ids'
 import type { Operator } from './types'
 
 /**
@@ -36,6 +37,15 @@ export const aoz: Operator = {
     officeHourWindows: ['09:00–11:00', '14:00–16:00'],
   },
   modules: ALL_MODULES,
+  desks: {
+    SOZIALARBEIT: { work: 'Sozialarbeit', title: 'Sozialarbeit' },
+    JOBCOACH: { work: 'Jobcoaching', title: 'Jobcoach' },
+    FREIWILLIGENARBEIT: { work: 'Freiwilligenarbeit', title: 'Freiwilligenarbeit' },
+    LIEGENSCHAFTEN: { work: 'Liegenschaften', title: 'Liegenschaften' },
+  },
+  region: 'zuerich',
+  programmes: ALL_PROGRAMMES,
+  programmePage: 'https://www.aoz.ch/gep',
   features: {
     householdMoney: false,
     householdVotes: false,
@@ -47,5 +57,6 @@ export const aoz: Operator = {
     marketplaceSales: true,
     productStory: true,
     privateFront: true,
+    workPages: true,
   },
 }

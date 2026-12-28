@@ -33,12 +33,34 @@
   --color-brand-secondary-light: 88 75 160;
   --color-brand-secondary-dark: 40 31 92;
 }
+:root[data-brand='beispiel'] {
+  --color-ui-canvas: 243 245 249;
+  --color-ui-subtle: 240 243 249;
+  --color-ui-border: 216 222 234;
+  --color-action: 30 64 120;
+  --color-action-strong: 20 44 86;
+  --color-action-soft: 224 232 245;
+  --color-brand-primary: 36 84 160;
+  --color-brand-primary-light: 74 118 188;
+  --color-brand-primary-dark: 28 66 128;
+  --color-brand-primary-darker: 21 50 98;
+  --color-brand-secondary: 30 64 120;
+  --color-brand-secondary-light: 62 98 156;
+  --color-brand-secondary-dark: 20 44 86;
+}
 :root[data-brand='muster'][data-theme='dark'] {
   --color-ui-canvas: 14 12 20;
   --color-action: 188 176 240;
   --color-action-strong: 208 199 246;
   --color-action-soft: 45 38 74;
   --color-on-action: 24 16 54;
+}
+:root[data-brand='beispiel'][data-theme='dark'] {
+  --color-ui-canvas: 11 14 20;
+  --color-action: 158 190 240;
+  --color-action-strong: 186 210 246;
+  --color-action-soft: 30 44 74;
+  --color-on-action: 14 28 54;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-brand='muster']:not([data-theme='light']) {
@@ -47,6 +69,13 @@
     --color-action-strong: 208 199 246;
     --color-action-soft: 45 38 74;
     --color-on-action: 24 16 54;
+  }
+  :root[data-brand='beispiel']:not([data-theme='light']) {
+    --color-ui-canvas: 11 14 20;
+    --color-action: 158 190 240;
+    --color-action-strong: 186 210 246;
+    --color-action-soft: 30 44 74;
+    --color-on-action: 14 28 54;
   }
 }
 

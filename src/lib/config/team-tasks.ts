@@ -15,6 +15,7 @@ import {
   type StaffRole,
 } from '@/lib/auth/role-policy'
 import { hasModule } from './brand'
+import { worksAs } from './desks'
 
 export const TEAM_TASK_KINDS = [
   'reports',
@@ -152,6 +153,6 @@ export function teamTaskKindsFor(viewer: StaffCapabilities): TeamTaskKind[] {
     const { permission, roles } = TEAM_TASKS[kind]
     if (!hasPermission(viewer, permission)) return false
     if (kind === 'complaints') return hasModule('complaints')
-    return hasAllDomainReach(viewer) || roles.includes(viewer.role)
+    return hasAllDomainReach(viewer) || worksAs(viewer.role).some((work) => roles.includes(work))
   })
 }

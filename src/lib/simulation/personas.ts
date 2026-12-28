@@ -14,7 +14,9 @@
  * seed skips a persona whose role the database does not know yet, and /demo
  * shows only personas that were seeded.
  */
+import { isStaffRole } from '@/lib/auth/role-policy'
 import { BRAND } from '@/lib/config/brand'
+import { isOwnJob, titleOf } from '@/lib/config/desks'
 
 export type PersonaSide = 'staff' | 'resident'
 
@@ -34,7 +36,7 @@ export interface DemoPersona {
   isSystemAdmin?: boolean
 }
 
-export const DEMO_PERSONAS: readonly DemoPersona[] = [
+const ALL_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'admin',
     side: 'staff',
@@ -57,7 +59,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'jobcoach',
     side: 'staff',
-    label: 'Jobcoach',
+    label: titleOf('JOBCOACH'),
     description: `Arbeit, Ausbildung und Lebenslauf der eigenen ${BRAND.clientTermPlural}.`,
     name: 'Marco Huber',
     role: 'JOBCOACH',
@@ -66,7 +68,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'freiwilligenarbeit',
     side: 'staff',
-    label: 'Freiwilligenarbeit',
+    label: titleOf('FREIWILLIGENARBEIT'),
     description: 'Freiwilligenarbeit, Anlässe und Gemeinschaft.',
     name: 'Nina Meier',
     role: 'FREIWILLIGENARBEIT',
@@ -75,7 +77,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'liegenschaften',
     side: 'staff',
-    label: 'Liegenschaften',
+    label: titleOf('LIEGENSCHAFTEN'),
     description: 'Wohnungen, Platzierungen und Unterhalt — keine Fallführung.',
     name: 'Daniel Steiner',
     role: 'LIEGENSCHAFTEN',
@@ -84,7 +86,7 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
   {
     key: 'sozialarbeit',
     side: 'staff',
-    label: 'Sozialarbeit',
+    label: titleOf('SOZIALARBEIT'),
     description: 'Fallführung, Verlängerungen und Bewilligungen.',
     name: 'Sabrina Frei',
     role: 'SOZIALARBEIT',
@@ -116,6 +118,11 @@ export const DEMO_PERSONAS: readonly DemoPersona[] = [
     name: 'Selam Tesfaye',
   },
 ] as const
+
+/** Only jobs that exist here: a kind of work another role covers has no persona. */
+export const DEMO_PERSONAS: readonly DemoPersona[] = ALL_PERSONAS.filter(
+  ({ role }) => !role || !isStaffRole(role) || isOwnJob(role),
+)
 
 /**
  * The record code of a persona's row. Deterministic so the seed is idempotent

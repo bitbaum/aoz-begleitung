@@ -96,9 +96,16 @@ household scores by its worst pairing, never the average. Details and sources:
 
 One file and one variable; nothing else is edited.
 
-1. Copy `src/lib/config/operators/muster.ts` (an invented foundation that runs
-   student houses) and fill it in: name, tagline, what clients and the team are
-   called, code prefixes, contact, colours, which modules and features are on.
+1. Copy `src/lib/config/operators/beispiel.ts` (an invented organisation for
+   refugees; `muster.ts` is a foundation with student houses) and fill it in:
+   name, tagline, what clients and the team are called, code prefixes, contact,
+   colours, modules and features, and three things about how it works:
+   - `desks`: what each job is called, and which job covers which kind of work.
+     Permissions, seats, menu and start page follow. No database change.
+   - `region`: local offers and the canton's rules on work permits
+     (`src/lib/config/regions/`). `schweiz` holds only what is true everywhere
+     and sends every other question to the team.
+   - `programmes`: which programmes a listing can belong to.
 2. Add it to `BRANDS` in `src/lib/config/brand.ts` and its colours to the
    *Operators* block in `src/app/globals.css`, light and dark.
 3. Build with `NEXT_PUBLIC_BRAND=<id>`, a database and secrets of its own.
@@ -106,7 +113,9 @@ One file and one variable; nothing else is edited.
 `operator-preset.test.ts` fails if any text in `src` names an organisation or
 its words outside those files. Two things stay with a person: the legal pages
 (`src/lib/config/legal.ts` states facts about one deployment) and the house
-rules, which are the organisation's own. See it: `NEXT_PUBLIC_BRAND=muster pnpm dev`.
+rules, which are the organisation's own. See it: `NEXT_PUBLIC_BRAND=beispiel pnpm dev`. CI walks
+the first day of a new installation for both, AOZ and `beispiel`. Still German
+only: the team's side.
 
 ## Where it runs
 

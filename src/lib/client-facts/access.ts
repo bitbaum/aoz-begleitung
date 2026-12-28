@@ -11,7 +11,7 @@ import { and, eq, inArray, notInArray, or, type SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 
 import { getCurrentUser } from '@/lib/auth'
-import { STAFF_ROLE_CARE_DOMAIN, type CareRoleId } from '@/lib/config/care'
+import { seatsOfRole, type CareRoleId } from '@/lib/config/care'
 import { careAssignment, db, user } from '@/lib/db'
 
 import { CLIENT_FACT_REVIEWERS } from './policy'
@@ -75,10 +75,12 @@ export async function factSeatsForClient(
   residentId: string,
 ): Promise<CareRoleId[]> {
   const seats = await seatsForClient(viewer.userId, residentId)
-  const own = ownSeat(viewer.role)
-  if (!own || seats.includes(own) || !CLIENT_FACT_REVIEWERS.includes(own)) return seats
+  const own = ownSeats(viewer.role).filter(
+    (seat) => !seats.includes(seat) && CLIENT_FACT_REVIEWERS.includes(seat),
+  )
+  if (own.length === 0) return seats
   const covered = await coveredClients(eq(careAssignment.residentId, residentId)).limit(1)
-  return covered.length > 0 ? seats : [...seats, own]
+  return covered.length > 0 ? seats : [...seats, ...own]
 }
 
 /**
@@ -105,14 +107,12 @@ export function clientsToReview(staffId: string, residentIdColumn: PgColumn): SQ
 }
 
 /**
- * The seat a staff member holds by virtue of their ROLE, for the queue query.
+ * The seats a staff member holds by virtue of their ROLE, for the queue query.
  *
  * A queue cannot ask "which seats do I hold for each of 400 clients" per row,
- * so it filters by assignment; this is what says which domain that person's
- * own role corresponds to. Derived from `STAFF_ROLE_CARE_DOMAIN` rather than
- * restated — the bijection between a staff role and a care domain has one
- * definition in this codebase and must keep having one.
+ * so it filters by assignment; this is what says which domains that person's
+ * own role works in. Derived from `config/care.ts`, never restated.
  */
-export function ownSeat(role: string): CareRoleId | undefined {
-  return STAFF_ROLE_CARE_DOMAIN[role as keyof typeof STAFF_ROLE_CARE_DOMAIN]
+export function ownSeats(role: string): CareRoleId[] {
+  return seatsOfRole(role)
 }

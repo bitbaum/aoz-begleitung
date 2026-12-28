@@ -12,6 +12,15 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
  * Runs with `playwright.launch.config.ts` against its own database.
  */
 
+/**
+ * Who does work and training here. CI walks this day for the default
+ * organisation and for `beispiel`, where casework covers it.
+ */
+const SECOND_ORGANISATION = process.env.NEXT_PUBLIC_BRAND === 'beispiel'
+const COACH = SECOND_ORGANISATION
+  ? { role: 'SOZIALARBEIT', newcomer: 'LIEGENSCHAFTEN', desk: 'team' }
+  : { role: 'JOBCOACH', newcomer: 'SOZIALARBEIT', desk: 'job' }
+
 const PASSWORD = 'Ein-langer-Satz-2026!'
 const JOB = 'Mithilfe in der Backstube'
 
@@ -84,7 +93,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Marco Neu')
     await admin.locator('#invite-email').fill('marco@example.test')
-    await admin.locator('#invite-role').selectOption('JOBCOACH')
+    await admin.locator('#invite-role').selectOption(COACH.role)
     await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
     const link = await admin
       .getByRole('textbox', { name: 'Übernahme-Link: Marco Neu' })
@@ -163,8 +172,13 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
     await client.goto('/portal')
     await expect(client.locator('#goals').getByText(/hilft/)).toBeVisible()
-    await client.goto('/portal/messages')
-    await client.locator('a[href="/portal/messages/job"]').click()
+    // Casework and work in one person: one conversation, not a second one.
+    if (COACH.desk === 'team') {
+      await client.goto('/portal/messages/team')
+    } else {
+      await client.goto('/portal/messages')
+      await client.locator('a[href="/portal/messages/job"]').click()
+    }
     await expect(client.getByText('Haben Sie am Montag Zeit?')).toBeVisible()
   })
 
@@ -207,7 +221,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     if ((await invite.getAttribute('open')) === null) await invite.locator('summary').click()
     await admin.locator('#invite-name').fill('Nora Selbst')
     await admin.locator('#invite-email').fill('nora.team@example.test')
-    await admin.locator('#invite-role').selectOption('SOZIALARBEIT')
+    await admin.locator('#invite-role').selectOption(COACH.newcomer)
     await admin.getByRole('button', { name: 'Einladen', exact: true }).click()
     const link = await admin
       .getByRole('textbox', { name: 'Übernahme-Link: Nora Selbst' })
@@ -343,15 +357,18 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await expect(volunteer.getByText('1 Treffen')).toBeVisible()
   })
 
-  await test.step('whoever sells the product finds the letter ready and notes it as sent', async () => {
-    await admin.goto('/manage/growth')
-    const letter = admin.getByRole('form', { name: /^Nachricht an/ })
-    await expect(letter.getByLabel('Text', { exact: true })).toHaveValue(/ohne Konto/)
-    await admin.getByRole('button', { name: 'Habe ich selbst verschickt' }).click()
-    await admin.getByText(/Angeschrieben · Nächste Nachricht am/).click()
-    await admin.getByRole('button', { name: 'Persönliche Präsentation erstellen' }).click()
-    await expect(admin.getByRole('heading', { name: /^Bereit für/ })).toBeVisible()
-  })
+  // Only our own installation sells the product; a customer's has no such page.
+  if (!SECOND_ORGANISATION) {
+    await test.step('whoever sells the product finds the letter ready and notes it as sent', async () => {
+      await admin.goto('/manage/growth')
+      const letter = admin.getByRole('form', { name: /^Nachricht an/ })
+      await expect(letter.getByLabel('Text', { exact: true })).toHaveValue(/ohne Konto/)
+      await admin.getByRole('button', { name: 'Habe ich selbst verschickt' }).click()
+      await admin.getByText(/Angeschrieben · Nächste Nachricht am/).click()
+      await admin.getByRole('button', { name: 'Persönliche Präsentation erstellen' }).click()
+      await expect(admin.getByRole('heading', { name: /^Bereit für/ })).toBeVisible()
+    })
+  }
 
   await test.step('a complaint is answered, and the client is told', async () => {
     await client.goto('/portal/complaints')

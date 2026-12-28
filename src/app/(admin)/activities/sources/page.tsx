@@ -2,7 +2,7 @@ import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
-import { FREIZEIT_SOURCES, KULTURLEGI } from '@/lib/config/freizeit-sources'
+import { DISCOUNT_CARD, FREIZEIT_SOURCES } from '@/lib/config/freizeit-sources'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Freizeit-Quellen' }
@@ -25,13 +25,13 @@ export default async function FreizeitSourcesPage() {
   await requirePermission('activities:read')
   const rows = [
     ...FREIZEIT_SOURCES.map((source) => ({ ...source, topicLabel: TOPIC_LABELS[source.topic] })),
-    { id: 'kulturlegi', ...KULTURLEGI, topicLabel: 'Vergünstigung' },
+    { id: 'kulturlegi', ...DISCOUNT_CARD, topicLabel: 'Vergünstigung' },
   ]
   return (
     <PageShell>
       <PageHeader
         title="Freizeit-Quellen"
-        description={`Wo Freizeitangebote in Zürich stehen. ${BRAND.clientTermPlural} sehen diese Quellen im Portal unter «Mehr entdecken». Keine Quelle hat einen offiziellen Feed mit Daten — Angebote werden per Link übernommen: Link einfügen, die KI-Hilfe füllt den Entwurf, eine Person prüft und veröffentlicht.`}
+        description={`Wo Freizeitangebote in der Region stehen. ${BRAND.clientTermPlural} sehen diese Quellen im Portal unter «Mehr entdecken». Keine Quelle hat einen offiziellen Feed mit Daten — Angebote werden per Link übernommen: Link einfügen, die KI-Hilfe füllt den Entwurf, eine Person prüft und veröffentlicht.`}
         backHref="/activities"
         backLabel="Aktivitäten"
       />

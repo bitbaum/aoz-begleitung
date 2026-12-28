@@ -24,7 +24,9 @@
  *   work up to half a day is permit-free.
  * - C: no restrictions.
  *
- * Sources: OFFICIAL_PERMIT_SOURCES below.
+ * Sources: OFFICIAL_PERMIT_SOURCES below. Unpaid work and permit N depend on
+ * the canton, so those labels appear only in a region whose rules were read
+ * (`regions/`); elsewhere the board says «ask your team».
  *
  * ## Rules held here
  *
@@ -39,7 +41,10 @@
  */
 
 import { isWorkKind } from './opportunities'
+import { BRAND } from './brand'
 import { PROGRAMMES_NOT_FOR_N, readProgramme } from './programmes'
+import { REGION, type Region } from './regions'
+import type { PermitSource } from './regions/types'
 
 /** The permit letters a rule of thumb exists for. */
 export const CLIENT_PERMIT_LETTERS = ['N', 'F', 'B', 'S', 'C'] as const
@@ -99,14 +104,12 @@ export const ELIGIBILITY_TONE_CHIPS: Record<(typeof ELIGIBILITY_TONE)[Eligibilit
   }
 
 /** The official pages every label links to. */
-export const OFFICIAL_PERMIT_SOURCES = [
-  {
-    id: 'zh',
-    href: 'https://www.zh.ch/de/wirtschaft-arbeit/erwerbstaetigkeit-auslaender/erwerbstaetige-im-asylbereich.html',
-  },
-  { id: 'sem', href: 'https://www.sem.admin.ch/de/faq-erwerbstaetige-asylbereich' },
-  { id: 'aozGep', href: 'https://www.aoz.ch/gep' },
-] as const
+export const OFFICIAL_PERMIT_SOURCES: readonly PermitSource[] = [
+  ...REGION.permitSources,
+  ...(BRAND.programmePage
+    ? [{ id: 'programme', href: BRAND.programmePage, labelKey: 'board.sourceAozGep' } as const]
+    : []),
+]
 
 /** What of a listing the label reads. Nothing about a person. */
 export interface EligibilityListing {
@@ -123,7 +126,16 @@ export interface EligibilityListing {
 export function eligibilityLabel(
   listing: EligibilityListing,
   letter: ClientPermitLetter | null,
+  region: Pick<Region, 'permitRulesChecked'> = REGION,
 ): EligibilityLabelId {
+  // Where nobody has read the canton's rules, only what holds in all of
+  // Switzerland is said: paid work with any letter but N.
+  if (
+    !region.permitRulesChecked &&
+    (letter === null || letter === 'N' || !isWorkKind(listing.kind))
+  ) {
+    return 'CHECK_FIRST'
+  }
   if (letter === null) {
     // An occupation programme needs no permit for anyone — that much is true
     // whatever the letter, unless the programme itself is closed to some.

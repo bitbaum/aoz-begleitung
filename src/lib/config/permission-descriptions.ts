@@ -12,9 +12,11 @@ import { BRAND } from '@/lib/config/brand'
 import {
   OFFICE_PERMISSIONS,
   SYSTEM_ADMIN_PERMISSIONS,
-  ROLE_PERMISSIONS,
+  STAFF_ROLES,
+  grantsPermission,
   type StaffPermission,
 } from '@/lib/auth/role-policy'
+import { isOwnJob } from './desks'
 import { LEARNING_AREA_NAME } from './learning'
 import { OPPORTUNITY_AREA_NAME } from './opportunities'
 
@@ -78,9 +80,7 @@ export const PERMISSION_DESCRIPTIONS: Record<StaffPermission, string> = {
  * after the next permission change.
  */
 export function rolesWithPermission(permission: string): string[] {
-  return Object.entries(ROLE_PERMISSIONS)
-    .filter(([, permissions]) => (permissions as readonly string[]).includes(permission))
-    .map(([role]) => role)
+  return STAFF_ROLES.filter((role) => isOwnJob(role) && grantsPermission(role, permission))
 }
 
 /**

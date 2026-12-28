@@ -19,7 +19,7 @@ import {
 } from 'drizzle-orm'
 import { hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
-import { STAFF_ROLE_CARE_DOMAIN, writableCareDomains } from '@/lib/config/care'
+import { seatsOfRole, writableCareDomains } from '@/lib/config/care'
 import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
@@ -118,16 +118,17 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
 
   // Mine by name; or for my domain with nobody (or somebody who has left) named.
   appointments: async (viewer) => {
-    const domain = STAFF_ROLE_CARE_DOMAIN[viewer.role]
+    const domains = seatsOfRole(viewer.role)
     const mine = hasAllDomainReach(viewer)
       ? undefined
       : or(
           eq(appointment.staffId, viewer.id),
-          domain &&
-            and(
-              eq(appointment.domain, domain),
-              or(isNull(appointment.staffId), eq(user.active, false)),
-            ),
+          domains.length > 0
+            ? and(
+                inArray(appointment.domain, domains),
+                or(isNull(appointment.staffId), eq(user.active, false)),
+              )
+            : undefined,
         )
     const rows = await db
       .select({

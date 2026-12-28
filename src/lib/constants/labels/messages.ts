@@ -1,3 +1,5 @@
+import { titleOf, titlesOf } from '@/lib/config/desks'
+
 /**
  * Staff-facing messaging labels.
  *
@@ -16,8 +18,8 @@ export const MESSAGES_LABELS = {
   write: 'Nachricht',
   /** Who reads along, and that nothing is translated: said where staff write. */
   readBy: {
-    TEAM: 'Das lesen Betreuung und Sozialarbeit. Ihre Nachricht wird nicht übersetzt.',
-    JOB: 'Das liest nur das Jobcoaching. Ihre Nachricht wird nicht übersetzt.',
-    VOLUNTEERING: 'Das liest nur die Freiwilligenarbeit. Ihre Nachricht wird nicht übersetzt.',
+    TEAM: `Das liest: ${titlesOf(['BETREUUNG', 'SOZIALARBEIT'])}. Ihre Nachricht wird nicht übersetzt.`,
+    JOB: `Das liest nur: ${titleOf('JOBCOACH')}. Ihre Nachricht wird nicht übersetzt.`,
+    VOLUNTEERING: `Das liest nur: ${titleOf('FREIWILLIGENARBEIT')}. Ihre Nachricht wird nicht übersetzt.`,
   },
 } as const

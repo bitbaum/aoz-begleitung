@@ -28,18 +28,18 @@ import {
 import { getCurrentUser } from '@/lib/auth'
 import { CONTRACTOR_ROLE, hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { careersForCaseload } from '@/lib/career/caseload'
-import { ownSeat } from '@/lib/client-facts/access'
+import { ownSeats } from '@/lib/client-facts/access'
 import { mayReadFact } from '@/lib/client-facts/policy'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
 import { expiringFacts } from '@/lib/client-facts/renewals'
-import { STAFF_ROLE_CARE_DOMAIN } from '@/lib/config/care'
+import { seatsOfRole } from '@/lib/config/care'
 import { getCheckInInterval, VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
 import { sectionVisible, type DashboardSection } from '@/lib/config/dashboard'
 import { GOALS } from '@/lib/config/goals'
 import { deskHref } from '@/lib/config/message-desks'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
-import { caseloadQueueFor, deskFor } from '@/lib/config/roles'
+import { CASELOAD_SEAT, caseloadQueueFor, deskFor } from '@/lib/config/roles'
 import {
   DISPLAY_LIMITS,
   INCIDENT_SEVERITY_WEIGHTS,
@@ -66,9 +66,6 @@ async function loadDesk(user: StaffUser, now: Date) {
   const reachAll = hasAllDomainReach(viewer)
   // Which caseload queue this desk works, if any — derived from its board.
   const caseloadQueue = caseloadQueueFor(viewer.role)
-  // Which care seat this person works. Derived from the role: the pairing is
-  // already SSOT in config/care.ts and must never be restated as a literal.
-  const viewerSeat = STAFF_ROLE_CARE_DOMAIN[viewer.role]
   const recentSince = getDateDaysAgo(PROBLEM_DETECTION.recentIncidentsDays)
 
   const [
@@ -251,9 +248,12 @@ async function loadDesk(user: StaffUser, now: Date) {
     // `VOLUNTEERING`, so the query returned nothing and that dashboard resolved
     // to "Alles unter Kontrolle" every morning. The fix written for the Jobcoach on
     // 2026-09-02 had been applied to the instance, not the class.
-    show('caseload') && caseloadQueue && viewerSeat
+    show('caseload') && caseloadQueue
       ? db.query.careAssignment.findMany({
-          where: and(eq(careAssignment.staffId, user.id), eq(careAssignment.role, viewerSeat)),
+          where: and(
+            eq(careAssignment.staffId, user.id),
+            eq(careAssignment.role, CASELOAD_SEAT[caseloadQueue]),
+          ),
           columns: {},
           with: {
             resident: {
@@ -291,7 +291,7 @@ async function loadDesk(user: StaffUser, now: Date) {
     show('applications') ? waitingApplications(viewer) : [],
     show('approvals')
       ? pendingFactQueue(
-          { userId: user.id, scope: viewer.scope, ownDomain: ownSeat(viewer.role) },
+          { userId: user.id, scope: viewer.scope, ownDomains: ownSeats(viewer.role) },
           user,
         )
       : [],
@@ -362,7 +362,7 @@ async function loadDesk(user: StaffUser, now: Date) {
         .filter((fact) =>
           mayReadFact(fact.kind, {
             scope: viewer.scope,
-            seatsForClient: viewerSeat ? [viewerSeat] : [],
+            seatsForClient: seatsOfRole(viewer.role),
           }),
         )
         .filter((fact) => reachAll || myResidentIds.has(fact.resident.id))

@@ -9,13 +9,13 @@ import { ALL_CODE_PREFIXES, BRANDS, DEFAULT_BRAND_ID, type BrandId } from '../br
 describe('brand presets', () => {
   const ids = Object.keys(BRANDS) as BrandId[]
 
-  it('offers AOZ, the WG register and the sample to copy for a new operator', () => {
+  it('offers AOZ, the WG register and the samples to copy for a new operator', () => {
     // `aozh` was a neutral name nobody recognised; retired 2026-09-26. Another
     // organisation gets a preset with its own name.
-    expect(ids.sort()).toEqual(['aoz', 'muster', 'wg'])
+    expect(ids.sort()).toEqual(['aoz', 'beispiel', 'muster', 'wg'])
   })
 
-  it.each(['aoz', 'muster', 'wg'] as const)('%s fills in every field', (id) => {
+  it.each(['aoz', 'beispiel', 'muster', 'wg'] as const)('%s fills in every field', (id) => {
     const brand = BRANDS[id]
     for (const [key, value] of Object.entries(brand)) {
       expect(`${key}=${value}`).not.toMatch(/=(undefined|null|)$/)

@@ -7,6 +7,18 @@
  * count is zero.
  */
 import type { ModuleId } from '../modules'
+import type { ProgrammeId } from '../programme-ids'
+import type { RegionId } from '../regions'
+
+/** The kinds of work every organisation has. @see config/desks.ts */
+export type Desk =
+  'BETREUUNG' | 'SOZIALARBEIT' | 'JOBCOACH' | 'FREIWILLIGENARBEIT' | 'LIEGENSCHAFTEN'
+
+/**
+ * One kind of work: what it is called, and who does it. Either somebody has it
+ * as their job, with a title, or another role covers it.
+ */
+export type DeskAssignment = { work: string } & ({ title: string } | { coveredBy: Desk })
 
 export interface OperatorContact {
   /** The organisation's own emergency line, beside 117 and 144. */
@@ -70,6 +82,11 @@ export interface BrandFeatures {
    * demo password is set. Off on the day the organisation goes public.
    */
   privateFront: boolean
+  /**
+   * The website explains each job with pictures (`/arbeit/<role>`). They show
+   * one organisation's name and menu, so they are on only where they were taken.
+   */
+  workPages: boolean
 }
 
 /** Everything that makes this product one organisation's. One file each. */
@@ -183,5 +200,16 @@ export interface Operator {
    */
   colors: { mark: string; action: string; canvas: string }
   modules: Record<ModuleId, boolean>
+  /**
+   * Who does which work. The team that accompanies people (`careTeam`) always
+   * exists; each other kind of work is a job of its own or covered by another.
+   */
+  desks: Record<Exclude<Desk, 'BETREUUNG'>, DeskAssignment>
+  /** Where it works: local offers and the canton's rules. @see config/regions */
+  region: RegionId
+  /** The programmes a listing can belong to here, in the order of the form. */
+  programmes: readonly ProgrammeId[]
+  /** The organisation's own page about occupation programmes, if it has one. */
+  programmePage?: string
   contact: OperatorContact
 }

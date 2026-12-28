@@ -16,6 +16,8 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
+import { CARE_ROLE_LABELS } from '@/lib/config/care'
+import { titlesOf } from '@/lib/config/desks'
 
 export const de = {
   // Navigation
@@ -917,9 +919,9 @@ export const de = {
   'care.title': 'Ihr Team',
   'care.empty': `Noch niemand zugewiesen. Die ${BRAND.careTeam} trägt das Team ein.`,
   'care.housing': `Wohnen / ${BRAND.careTeam}`,
-  'care.social': 'Sozialarbeit',
-  'care.job': 'Jobcoach',
-  'care.volunteering': 'Freiwilligenarbeit',
+  'care.social': CARE_ROLE_LABELS.SOCIAL,
+  'care.job': CARE_ROLE_LABELS.JOB,
+  'care.volunteering': CARE_ROLE_LABELS.VOLUNTEERING,
   'care.appointments': 'Termine',
   'care.appointmentsEmpty': 'Keine Termine geplant.',
   'care.statusRequested': 'Angefragt',
@@ -1116,7 +1118,7 @@ export const de = {
   'housing.inspection.when': 'Wann',
   'housing.inspection.who': 'Wer',
   'housing.inspection.why': 'Weshalb',
-  'housing.inspection.whoUnknown': 'Eine Fachperson im Auftrag der Liegenschaften',
+  'housing.inspection.whoUnknown': 'Eine Fachperson im Auftrag der Verwaltung',
   'housing.inspection.access': `Bitte sorgen Sie dafür, dass die Räume zugänglich sind. Bei Fragen wenden Sie sich an Ihre ${BRAND.careTeam}.`,
   'housing.inspection.kind.MOVE_OUT': 'Abnahme eines frei gewordenen Zimmers',
   'housing.inspection.kind.MOVE_IN': 'Übergabe bei einem Einzug',
@@ -1226,7 +1228,7 @@ export const de = {
   'directory.kindOther': 'Andere',
   'tandem.title': 'Tandem',
   'tandem.subtitle':
-    'Eine freiwillige Person aus Zürich hilft Ihnen eins zu eins — beim Deutsch, beim Lebenslauf, am Computer.',
+    'Eine freiwillige Person aus Ihrer Nähe hilft Ihnen eins zu eins — beim Deutsch, beim Lebenslauf, am Computer.',
   'tandem.askTitle': 'Ein Tandem wünschen',
   'tandem.askIntro':
     'Sagen Sie, was Sie lernen möchten. Die Koordination sucht eine passende Person. Erst wenn Sie beide zusagen, wird etwas geteilt.',
@@ -1273,7 +1275,7 @@ export const de = {
   'tandem.offerComputer': 'Computer und Handy',
   'tandem.offerTrade': 'Ein Handwerk',
   'tandem.offerSport': 'Sport',
-  'tandem.offerGettingAround': 'Sich in Zürich zurechtfinden',
+  'tandem.offerGettingAround': 'Sich in der Stadt zurechtfinden',
   'tandem.slotWeekdayDaytime': 'Werktags tagsüber',
   'tandem.slotWeekdayEvening': 'Werktags abends',
   'tandem.slotWeekend': 'Wochenende',
@@ -1611,10 +1613,10 @@ export const de = {
   'profile.career.supportAlwaysVisible':
     'Ihr Team sieht diese Wahl immer, damit es Ihnen so helfen kann, wie Sie es möchten.',
   'profile.career.support.WITH_A_COACH': 'Mit Coach',
-  'profile.career.supportHint.WITH_A_COACH': 'Ihr Jobcoach schlägt Ihnen passende Plätze vor.',
+  'profile.career.supportHint.WITH_A_COACH': 'Ihr Team schlägt Ihnen passende Plätze vor.',
   'profile.career.support.WITH_A_CHECK': 'Mit Prüfung',
   'profile.career.supportHint.WITH_A_CHECK':
-    'Sie suchen selbst; Ihr Jobcoach schaut Ihre Bewerbung an, bevor Sie sie abschicken.',
+    'Sie suchen selbst; Ihr Team schaut Ihre Bewerbung an, bevor Sie sie abschicken.',
   'profile.career.support.ON_MY_OWN': 'Selbständig',
   'profile.career.supportHint.ON_MY_OWN':
     'Sie suchen und bewerben sich selbst und melden sich, wenn Sie Fragen haben.',
@@ -1872,7 +1874,7 @@ export const de = {
   'learning.formLevel': 'Niveau (GER)',
   'learning.formChooseLevel': 'Niveau wählen',
   'learning.formProvider': 'Anbieter',
-  'learning.formProviderPlaceholder': 'z. B. EB Zürich, fide',
+  'learning.formProviderPlaceholder': 'z. B. Volkshochschule, fide',
   'learning.formCategory': 'Bereich',
   'learning.formStartedAt': 'Beginn',
   'learning.formCompletedAt': 'Abschluss',
@@ -2071,11 +2073,11 @@ export const de = {
   'team.intro': 'Diese Personen begleiten Sie. Sie erreichen sie über Nachrichten.',
   'team.write': 'Nachricht schreiben',
   'agenda.title': 'Agenda',
-  'agenda.subtitle': 'Was in Ihrem Haus und in Zürich los ist.',
+  'agenda.subtitle': 'Was in Ihrem Haus und in der Stadt los ist.',
   'agenda.where': 'Wo',
   'agenda.whereAll': 'Alle',
   'agenda.whereHouse': 'Im Haus',
-  'agenda.whereCity': 'In Zürich',
+  'agenda.whereCity': 'In der Stadt',
   'goals.ask': 'Was möchten Sie erreichen?',
   'goals.askHint':
     'Wählen Sie, was Ihnen wichtig ist. Ihr Team sieht es und hilft Ihnen dabei. Sie können es jederzeit ändern.',
@@ -2114,7 +2116,7 @@ export const de = {
   'messages.aboutJob': 'Arbeit, Ausbildung, Deutsch',
   'messages.aboutVolunteering': 'Freiwilligenarbeit, Tandem, Anlässe',
   'messages.aboutTandem': 'Treffen abmachen, Deutsch üben',
-  'messages.reads': 'Das lesen Ihre Betreuung und die Sozialarbeit.',
+  'messages.reads': `Das liest: ${titlesOf(['BETREUUNG', 'SOZIALARBEIT'])}.`,
   'messages.readsOne': 'Das lesen {name} und die Stellvertretung.',
   'notice.goal': 'Jemand aus Ihrem Team hilft Ihnen bei einem Ziel.',
   'whoHelps.title': 'Wer hilft',
@@ -2150,14 +2152,14 @@ export const de = {
   'freizeit.kulturlegiCta': 'Zur KulturLegi',
   'freizeit.discoverTitle': 'Mehr entdecken',
   'freizeit.discoverIntro':
-    'Hier finden Sie noch mehr Angebote in Zürich. Die Seiten öffnen sich in einem neuen Fenster.',
+    'Hier finden Sie noch mehr Angebote in der Stadt. Die Seiten öffnen sich in einem neuen Fenster.',
   'freizeit.source.maps': 'Günstige Kultur und Freizeit, in vielen Sprachen.',
   'freizeit.source.unbezahlbar': 'Kostenlose Angebote in der Stadt Zürich.',
   'freizeit.source.localcities': 'Was in Ihrem Quartier und Ihrer Gemeinde los ist.',
   'freizeit.source.gz': 'Treffpunkte im Quartier: Kurse, Werkstätten, Cafés.',
   'freizeit.source.pbz': 'Bibliotheken: Bücher, Lernen, Veranstaltungen, gratis Internet.',
   'freizeit.source.sport': 'Sport in der Stadt, auch für Kinder.',
-  'freizeit.source.deutsch': 'Deutschkurse in Zürich finden.',
+  'freizeit.source.deutsch': 'Deutschkurse in der Stadt finden.',
   'freizeit.source.oja': 'Treffs und Angebote für Jugendliche.',
   'freizeit.source.tandem': 'Freiwillige treffen und zusammen Deutsch üben.',
   'match.title': 'Für Sie passend',

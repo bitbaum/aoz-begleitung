@@ -4,6 +4,7 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
+import { workOf } from '@/lib/config/desks'
 
 export const BOARD_ADMIN_LABELS = {
   // Listing form
@@ -27,8 +28,8 @@ export const BOARD_ADMIN_LABELS = {
   sourcePartnerTitle: 'Über einen Partner-Link eingegangen',
   sourceReviewHint:
     'Prüfen, Bewilligungsweg festlegen und veröffentlichen — oder nur der Person antworten. Zuständig:',
-  deskJob: 'Jobcoaching',
-  deskVolunteering: 'Freiwilligenarbeit',
+  deskJob: workOf('JOBCOACH'),
+  deskVolunteering: workOf('FREIWILLIGENARBEIT'),
   sourceFinder: 'Gemeldet von',
   sourceFinderGone: 'Person nicht mehr erfasst',
   sourceFinderPrivate:

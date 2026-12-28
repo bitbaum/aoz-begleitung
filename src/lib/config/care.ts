@@ -9,6 +9,7 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
+import { holderOf, isOwnJob, titleOf, workOf } from '@/lib/config/desks'
 import type { StaffCapabilities, StaffRole } from '@/lib/auth/role-policy'
 
 export const CARE_ROLES = ['HOUSING', 'SOCIAL', 'JOB', 'VOLUNTEERING'] as const
@@ -22,15 +23,27 @@ export type CareRoleId = (typeof CARE_ROLES)[number]
  * record is housing and the account also covers the rest, a shape the old "Leitung
  * works every seat" reading could not express without erasing that domain.
  */
-export const CARE_DOMAIN_STAFF_ROLE: Record<CareRoleId, Exclude<StaffRole, 'ADMIN'>> = {
+const SEAT_WORK = {
   HOUSING: 'BETREUUNG',
   SOCIAL: 'SOZIALARBEIT',
   JOB: 'JOBCOACH',
   VOLUNTEERING: 'FREIWILLIGENARBEIT',
+} as const satisfies Record<CareRoleId, StaffRole>
+
+/** The role that holds each seat HERE: an operator may let one cover another's. */
+export const CARE_DOMAIN_STAFF_ROLE = Object.fromEntries(
+  CARE_ROLES.map((domain) => [domain, holderOf(SEAT_WORK[domain])]),
+) as Record<CareRoleId, Exclude<StaffRole, 'ADMIN'>>
+
+/** Every seat a role works in, its own first. Empty for the buildings. */
+export function seatsOfRole(role: string): CareRoleId[] {
+  const seats = CARE_ROLES.filter((domain) => CARE_DOMAIN_STAFF_ROLE[domain] === role)
+  return seats.sort((a, b) => Number(SEAT_WORK[b] === role) - Number(SEAT_WORK[a] === role))
 }
 
 /**
- * The same mapping read the other way: which seat a staff role works in.
+ * The same mapping read the other way: which seat is a staff role's own.
+ * A role that covers more than one is asked with `seatsOfRole`.
  *
  * DERIVED, never written out. This used to be a second hand-maintained literal
  * in `config/care-role-domain.ts` — the inverse of the map above, with nothing
@@ -52,7 +65,7 @@ export const CARE_DOMAIN_STAFF_ROLE: Record<CareRoleId, Exclude<StaffRole, 'ADMI
  * rest of the product should ask.
  */
 export const STAFF_ROLE_CARE_DOMAIN: Partial<Record<StaffRole, CareRoleId>> = Object.fromEntries(
-  CARE_ROLES.map((domain) => [CARE_DOMAIN_STAFF_ROLE[domain], domain]),
+  Object.values(CARE_DOMAIN_STAFF_ROLE).map((role) => [role, seatsOfRole(role)[0]]),
 )
 
 /**
@@ -68,11 +81,16 @@ export function roleHasCaseload(role: StaffRole): boolean {
   return STAFF_ROLE_CARE_DOMAIN[role] !== undefined
 }
 
+/** The job's title where it is a job of its own, else the name of the work. */
+function seatLabel(desk: 'SOZIALARBEIT' | 'JOBCOACH' | 'FREIWILLIGENARBEIT'): string {
+  return isOwnJob(desk) ? titleOf(desk) : workOf(desk)
+}
+
 export const CARE_ROLE_LABELS: Record<CareRoleId, string> = {
   HOUSING: `Wohnen / ${BRAND.careTeam}`,
-  SOCIAL: 'Sozialarbeit',
-  JOB: 'Jobcoach',
-  VOLUNTEERING: 'Freiwilligenarbeit',
+  SOCIAL: seatLabel('SOZIALARBEIT'),
+  JOB: seatLabel('JOBCOACH'),
+  VOLUNTEERING: seatLabel('FREIWILLIGENARBEIT'),
 }
 
 /**

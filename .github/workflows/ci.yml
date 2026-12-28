@@ -208,6 +208,21 @@ jobs:
           BETTER_AUTH_SECRET: 'ci-test-secret-not-for-production'
           NEXT_PUBLIC_APP_URL: 'http://localhost:3102'
 
+      # The same first day for an invented second organisation, with another
+      # name, another canton and a team divided differently. Red here means the
+      # next customer would need the code changed.
+      - name: Rehearse it for another organisation
+        run: |
+          PGPASSWORD=aoz_test psql -h localhost -U aoz_test -d aoz_housing_test -c 'CREATE DATABASE other_launch'
+          pnpm run db:migrate
+          pnpm run test:launch:other
+        env:
+          DATABASE_URL: 'postgresql://aoz_test:aoz_test@localhost:5432/other_launch'
+          BETTER_AUTH_SECRET: 'ci-test-secret-not-for-production'
+          NEXT_PUBLIC_APP_URL: 'http://localhost:3103'
+          NEXT_PUBLIC_BRAND: beispiel
+          LAUNCH_PORT: '3103'
+
       - name: Upload E2E report
         if: always()
         uses: actions/upload-artifact@v7
