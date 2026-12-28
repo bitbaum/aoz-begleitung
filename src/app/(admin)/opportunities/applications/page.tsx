@@ -9,6 +9,7 @@ import { prepareApplications } from '@/lib/prepared/load'
 import type { Prepared } from '@/lib/prepared/types'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { listkitFilterBar, urlSpec } from '@/components/lists/filter-model'
 import { ApplicationStageControls } from '@/components/opportunities/ApplicationStageControls'
@@ -123,10 +124,13 @@ function ReviewRow({
 
 function ReviewSection({
   group,
+  total,
   answers,
   canWrite,
 }: {
   group: ReviewGroup<ReviewApplicationRow>
+  /** How many are in this group; its rows are the latest of them. */
+  total: number
   answers: ReadonlyMap<string, Prepared>
   canWrite: boolean
 }) {
@@ -154,7 +158,7 @@ function ReviewSection({
         <details>
           <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-ui-text">{group.label}</h2>
-            <span className="numeric text-sm text-ui-muted">{group.rows.length}</span>
+            <span className="numeric text-sm text-ui-muted">{total}</span>
           </summary>
           {rows}
         </details>
@@ -167,7 +171,7 @@ function ReviewSection({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ui-text">{group.label}</h2>
         <span className={`numeric ${awaiting ? 'chip chip-warning' : 'text-sm text-ui-muted'}`}>
-          {group.rows.length}
+          {total}
         </span>
       </div>
       {awaiting ? <p className="mt-1 text-sm text-ui-muted">{L.awaitingHint}</p> : null}
@@ -187,16 +191,18 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
   const board = resolveViewerIntegrationBoard(firstParam(params.board), staff)
   const kinds = boardOpportunityKinds(board)
 
-  const listings = await listingsForReview(kinds, staff)
   // A listing from another board (an old link, a switched board) is ignored
   // rather than shown empty, which would read as "nobody applied".
   const listingParam = firstParam(params.listing)
+  const listings = await listingsForReview(kinds, staff, listingParam)
   const listing = listings.find((row) => row.id === listingParam) ?? null
 
-  const applications = await listApplicationsForReview({
+  const perGroup = shownRows(params)
+  const { rows: applications, totals } = await listApplicationsForReview({
     kinds,
     opportunityId: listing?.id,
     viewer: staff satisfies WorldViewer,
+    perGroup,
   })
   const groups = groupApplicationsForReview(applications)
   const waiting = groups.find((group) => group.id === AWAITING_GROUP_ID)?.rows ?? []
@@ -246,10 +252,23 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       ) : (
         <div data-guide="applications" className="space-y-6 sm:space-y-8">
           {groups.map((group) => (
-            <ReviewSection key={group.id} group={group} answers={answers} canWrite={canWrite} />
+            <ReviewSection
+              key={group.id}
+              group={group}
+              total={totals.get(group.id) ?? group.rows.length}
+              answers={answers}
+              canWrite={canWrite}
+            />
           ))}
         </div>
       )}
+
+      <ShowMore
+        path={APPLICATIONS_REVIEW_PATH}
+        params={params}
+        shown={perGroup}
+        total={Math.max(0, ...totals.values())}
+      />
 
       {/* Applications clients made elsewhere and logged themselves («Ich habe
           mich beworben bei …»), so the record is complete without the coach

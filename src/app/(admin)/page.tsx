@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { and, eq, gte, inArray, isNull } from 'drizzle-orm'
+import { and, eq, gte, inArray, isNull, sql, sum, type SQL } from 'drizzle-orm'
 import { ActionDashboard } from '@/components/dashboard/ActionDashboard'
-import { isRealRow } from '@/lib/analytics/real-data'
 import { getCurrentUser } from '@/lib/auth'
 import { CONTRACTOR_ROLE, hasAllDomainReach } from '@/lib/auth/role-policy'
-import { placeableBeds } from '@/lib/config/capacity'
+import { CAPACITY_STATUSES } from '@/lib/config/capacity'
 import { roleHasCaseload } from '@/lib/config/care'
 import { sectionVisible, type DashboardSection } from '@/lib/config/dashboard'
 import { LEARNING_PULSE_WINDOW_DAYS } from '@/lib/config/learning'
@@ -20,6 +19,7 @@ import {
   resident,
   user as userTable,
 } from '@/lib/db'
+import { DESK_QUEUE } from '@/lib/inbox/queue'
 import { loadMyDay } from '@/lib/inbox/my-day'
 import { loadMySteps } from '@/lib/next/load'
 import { prepareStep } from '@/lib/prepared/load'
@@ -50,16 +50,22 @@ const GREETING_BY_DAY_PART: Record<DayPart, 'greetingMorning' | 'greetingDay' | 
     evening: 'greetingEvening',
   }
 
+const countWhere = (condition: SQL | undefined) =>
+  sql<number>`count(*) filter (where ${condition})`.mapWith(Number)
+
+/** The page names the first few; the rest is listed by topic. */
+const STEPS_SENT = 10
+
 /** The start page: the work comes from `loadMySteps`, the figures from here. */
 export default async function AdminDashboard() {
   const user = await getCurrentUser()
   // An external inspector has no Eingang; their whole product is their visits.
   if (user?.role === CONTRACTOR_ROLE) redirect('/inspections/mine')
-  const mine = user ? await loadMySteps() : null
+  const mine = user ? await loadMySteps(null) : null
   // Only in the moment between a session ending and the login page.
   if (!user || !mine) redirect('/login')
 
-  const { work, people, due, later } = mine
+  const { work, due, later } = mine
   const { now, viewer } = work
   const show = (section: DashboardSection) => sectionVisible(viewer, section)
   const reachAll = hasAllDomainReach(viewer)
@@ -70,10 +76,10 @@ export default async function AdminDashboard() {
     // all of them hold residents:read.
     residentCount,
     housingUnitCount,
-    units,
+    [capacity],
     // Its own query, because Sozialarbeit reads housing without placements.
     occupiedBeds,
-    learningRecordsRaw,
+    [learning],
     upcomingEventsCount,
     activeStaffCount,
     neverSignedInStaffCount,
@@ -89,10 +95,10 @@ export default async function AdminDashboard() {
     show('occupancy') || show('matching') ? db.$count(housingUnit, unitWorldFilter(user)) : 0,
     // Free beds are shown to whoever finds rooms, too.
     show('occupancy') || show('matching')
-      ? db.query.housingUnit.findMany({
-          where: unitWorldFilter(user),
-          columns: { totalBeds: true, status: true },
-        })
+      ? db
+          .select({ beds: sum(housingUnit.totalBeds).mapWith(Number) })
+          .from(housingUnit)
+          .where(and(unitWorldFilter(user), inArray(housingUnit.status, CAPACITY_STATUSES)))
       : [],
     show('occupancy') || show('matching')
       ? db.$count(
@@ -100,17 +106,38 @@ export default async function AdminDashboard() {
           and(eq(placement.status, 'ACTIVE'), residentIdInWorld(user, placement.residentId)),
         )
       : 0,
-    // Counted in JS rather than by two $count queries, because both numbers now
-    // have to be narrowed twice — past unclaimed placeholders, and (for a specialist)
-    // down to their own caseload. Expressing that as SQL would mean an
-    // `inArray` over an id list that is empty on a fresh instance, which is a
-    // different query rather than a narrower one. The volume is a few dozen
-    // rows; the clarity is worth more than the round trip.
+    // What the tile claims to be about: nobody's placeholder profile, and for a
+    // specialist only the clients they hold. /learning opens on the same
+    // people, so the two figures agree. Somebody with reach over every domain
+    // has no seat of their own and sees everybody.
     show('learning')
-      ? db.query.learningRecord.findMany({
-          where: residentIdInWorld(user, learningRecord.residentId),
-          columns: { status: true, completedAt: true, residentId: true },
-        })
+      ? db
+          .select({
+            running: countWhere(eq(learningRecord.status, 'IN_PROGRESS')),
+            finished: countWhere(
+              and(
+                eq(learningRecord.status, 'COMPLETED'),
+                gte(learningRecord.completedAt, getDateDaysAgo(LEARNING_PULSE_WINDOW_DAYS)),
+              ),
+            ),
+          })
+          .from(learningRecord)
+          .innerJoin(resident, eq(resident.id, learningRecord.residentId))
+          .where(
+            and(
+              residentWorldFilter(user),
+              eq(resident.isPlaceholder, false),
+              reachAll
+                ? undefined
+                : inArray(
+                    resident.id,
+                    db
+                      .select({ id: careAssignment.residentId })
+                      .from(careAssignment)
+                      .where(eq(careAssignment.staffId, user.id)),
+                  ),
+            ),
+          )
       : [],
     show('events')
       ? db.$count(
@@ -148,45 +175,11 @@ export default async function AdminDashboard() {
     loadMyDay(user, now),
   ])
 
-  // The learning tile, narrowed to what it claims to be about.
-  //
-  // It used to be two global counts. On the Jobcoach's dashboard that read "23 laufend
-  // · 7 Abschlüsse in 30 Tagen" while `/learning` — the page the tile links to,
-  // which defaults to "Meine Klient*innen" — showed them TOTAL 0. Neither number
-  // was wrong; they answered different questions, and only one of them was the
-  // question a coach is asking on their own dashboard.
-  //
-  // Two narrowings, in this order:
-  //  - unclaimed placeholder profiles never count, the same rule the mission
-  //    KPIs follow;
-  //  - a SPECIALIST sees their own caseload, because that is their work. A
-  //    viewer with reach over every domain has no single seat, so the honest
-  //    denominator for them is the whole real population — the same distinction
-  //    `assignedResidentCount` above already draws.
-  const learningRecords = learningRecordsRaw
-    .filter((row) => isRealRow(row, people.placeholderScope))
-    .filter((row) => reachAll || people.myResidentIds.has(row.residentId))
-
-  const learningInProgressCount = learningRecords.filter(
-    (row) => row.status === 'IN_PROGRESS',
-  ).length
-  const learningPulseSince = getDateDaysAgo(LEARNING_PULSE_WINDOW_DAYS)
-  const learningRecentCompletions = learningRecords.filter(
-    (row) =>
-      row.status === 'COMPLETED' &&
-      row.completedAt !== null &&
-      row.completedAt >= learningPulseSince,
-  ).length
-
-  // Placeable beds only. A CLOSED unit's beds are not headroom, and free beds
-  // is derived from this. @see lib/config/capacity.ts
-  const totalBeds = placeableBeds(units)
-
   return (
     <ActionDashboard
       {...work}
-      steps={due}
-      laterSteps={later}
+      steps={due.slice(0, STEPS_SENT)}
+      laterSteps={later.slice(0, DESK_QUEUE)}
       prepared={due[0] ? ((await prepareStep(user, due[0].id))?.prepared ?? null) : null}
       residentCount={residentCount}
       housingUnitCount={housingUnitCount}
@@ -197,10 +190,10 @@ export default async function AdminDashboard() {
         isToday: entry.at < startOfZurichDay(new Date(now.getTime() + 86_400_000)),
       }))}
       occupiedBeds={occupiedBeds}
-      totalBeds={totalBeds}
-      openMaintenanceCount={work.openMaintenance.length}
-      learningInProgressCount={learningInProgressCount}
-      learningRecentCompletions={learningRecentCompletions}
+      totalBeds={capacity?.beds ?? 0}
+      openMaintenanceCount={work.totals.openMaintenance}
+      learningInProgressCount={learning?.running ?? 0}
+      learningRecentCompletions={learning?.finished ?? 0}
       upcomingEventsCount={upcomingEventsCount}
       activeStaffCount={activeStaffCount}
       neverSignedInStaffCount={neverSignedInStaffCount}

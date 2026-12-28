@@ -11,6 +11,7 @@
  * Reads that span units take the viewer and keep to their world.
  */
 
+import { queueOf, totalRows, type QueuePage } from '@/lib/inbox/queue'
 import { db, houseRule, placement, proposal, ruleAcknowledgement } from '@/lib/db'
 import type { ProposalStatus, VoteChoice, VoteThreshold } from '@/lib/db'
 import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm'
@@ -179,16 +180,54 @@ export async function getProposal(viewer: WorldViewer | null | undefined, propos
   return row ?? null
 }
 
+const awaitingStaff = (viewer: WorldViewer | null | undefined) =>
+  and(
+    eq(proposal.status, 'NEEDS_STAFF_CONFIRMATION'),
+    unitIdInWorld(viewer, proposal.housingUnitId),
+  )
+
+export async function countProposalsAwaitingStaff(viewer: WorldViewer | null | undefined) {
+  return db.$count(proposal, awaitingStaff(viewer))
+}
+
 /** Proposals waiting on a staff decision, across the viewer's world's units. */
-export async function getProposalsAwaitingStaff(viewer: WorldViewer | null | undefined) {
+export async function getProposalsAwaitingStaff(
+  viewer: WorldViewer | null | undefined,
+  page: QueuePage,
+) {
   return db.query.proposal.findMany({
-    where: and(
-      eq(proposal.status, 'NEEDS_STAFF_CONFIRMATION'),
-      unitIdInWorld(viewer, proposal.housingUnitId),
-    ),
+    where: awaitingStaff(viewer),
     with: PROPOSAL_INCLUDE,
     orderBy: [asc(proposal.decidedAt)],
+    limit: page.limit,
   })
+}
+
+/** The same as rows of a desk: a title, a home, and since when. */
+export async function proposalsAwaitingStaffQueue(
+  viewer: WorldViewer | null | undefined,
+  page: QueuePage,
+) {
+  const rows = await db
+    .select({
+      total: totalRows,
+      id: proposal.id,
+      title: proposal.title,
+      unitCode: housingUnit.code,
+      decidedAt: proposal.decidedAt,
+      updatedAt: proposal.updatedAt,
+    })
+    .from(proposal)
+    .innerJoin(housingUnit, eq(housingUnit.id, proposal.housingUnitId))
+    .where(awaitingStaff(viewer))
+    .orderBy(asc(proposal.decidedAt))
+    .limit(page.limit)
+  return queueOf(rows, ({ id, title, unitCode, decidedAt, updatedAt }) => ({
+    id,
+    title,
+    unitCode,
+    since: decidedAt ?? updatedAt,
+  }))
 }
 
 /**

@@ -8,10 +8,8 @@ import { AnswerForm } from '@/components/ui/AnswerForm'
 import { createResident } from '@/lib/actions'
 import { RESIDENT_NEW_LABELS } from '@/lib/constants'
 import { requirePermission } from '@/lib/auth'
-import { and, asc, ne } from 'drizzle-orm'
-import { db, resident } from '@/lib/db'
-import { residentWorldFilter } from '@/lib/simulation/world'
-import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
+import { loadChoices } from '@/lib/choices/load'
+import { ChoiceField } from '@/components/forms/ChoiceField'
 import { RESIDENT_LINK_KINDS } from '@/lib/config/resident-links'
 import { RESIDENT_LINK_LABELS as LINK } from '@/lib/constants/labels/housing-ops'
 
@@ -22,11 +20,7 @@ export const dynamic = 'force-dynamic'
 export default async function NewResidentPage() {
   const user = await requirePermission('residents:write')
   // «Zieht zusammen mit»: anybody already recorded in the viewer's world.
-  const people = await db.query.resident.findMany({
-    where: and(ne(resident.status, 'EXITED'), residentWorldFilter(user)),
-    columns: RESIDENT_NAME_SELECT,
-    orderBy: [asc(resident.displayName), asc(resident.code)],
-  })
+  const people = await loadChoices(user, 'people:not-left')
 
   return (
     <div>
@@ -42,7 +36,7 @@ export default async function NewResidentPage() {
       <AnswerForm action={createResident} className="space-y-3">
         <ResidentFormFields />
 
-        {people.length > 0 && (
+        {(people.searched || people.options.length > 0) && (
           <fieldset className="card grid grid-cols-1 gap-4 sm:grid-cols-2">
             <legend className="font-semibold text-ui-text">{LINK.intakeLabel}</legend>
             <p className="text-sm text-ui-muted sm:col-span-2">{LINK.intakeHint}</p>
@@ -50,14 +44,12 @@ export default async function NewResidentPage() {
               <label htmlFor="moves-with" className="label">
                 {LINK.person}
               </label>
-              <select id="moves-with" name="movesWithResidentId" className="input" defaultValue="">
-                <option value="">{LINK.intakeNone}</option>
-                {people.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {residentName(person)}
-                  </option>
-                ))}
-              </select>
+              <ChoiceField
+                id="moves-with"
+                name="movesWithResidentId"
+                choices={people}
+                placeholder={LINK.intakeNone}
+              />
             </div>
             <div>
               <label htmlFor="moves-with-kind" className="label">

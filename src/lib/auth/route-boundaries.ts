@@ -63,6 +63,7 @@ export const STAFF_ROUTES = [
   '/freiwillig',
   '/api/messages',
   '/api/freiwillig',
+  '/api/choices',
   '/api/export',
   '/api/import',
 ]

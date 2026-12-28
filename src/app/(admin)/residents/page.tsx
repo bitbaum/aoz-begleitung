@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: BRAND.clientTermPlural }
 import { getDateDaysAgo, daysSinceCeil } from '@/lib/utils'
 import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
-import { inOrderOf, mostUrgentResidents, residentIdIn, searchResidents } from '@/lib/residents/list'
+import { inOrderOf, mostUrgentResidents, searchResidents } from '@/lib/residents/list'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
@@ -222,7 +222,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         ),
       )
       .groupBy(incident.subjectId),
-    loadClientFilterOptionSources(currentUser, viewerHasCaseload),
+    loadClientFilterOptionSources(currentUser, viewerHasCaseload, filters.unit),
     db
       .select({
         id: clientGroup.id,

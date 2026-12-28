@@ -240,8 +240,6 @@ export const QUERY_LIMITS = {
   residentHistory: 10,
   /** Entity-level history: incidents for conflict analysis, audit entity log */
   entityHistory: 50,
-  /** Maximum rows returned on full list pages (incidents, maintenance) */
-  pageList: 100,
   /** Chore assignment history on portal chore detail and API route */
   choreHistory: 10,
 } as const

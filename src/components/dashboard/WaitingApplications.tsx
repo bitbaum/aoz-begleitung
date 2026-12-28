@@ -18,12 +18,19 @@ import type { WaitingApplication } from '@/lib/inbox/waiting'
  * person among its applicants and press there. Taking a request up is the
  * whole job of this row, so it happens on the row.
  */
-export function WaitingApplications({ applications }: { applications: WaitingApplication[] }) {
+export function WaitingApplications({
+  applications,
+  total = applications.length,
+}: {
+  applications: WaitingApplication[]
+  /** How many wait in all. */
+  total?: number
+}) {
   const [pending, startTransition] = useTransition()
   if (applications.length === 0) return null
 
   const shown = applications.slice(0, DISPLAY_LIMITS.dashboardItems)
-  const hidden = applications.length - shown.length
+  const hidden = total - shown.length
 
   return (
     <section className="card" aria-labelledby="waiting-applications-title">
@@ -38,7 +45,7 @@ export function WaitingApplications({ applications }: { applications: WaitingApp
             {L.applicationsTitle}
           </Link>
         </h3>
-        <span className="chip-warning ms-auto">{applications.length}</span>
+        <span className="chip-warning ms-auto">{total}</span>
       </div>
       <p className="mt-1 text-sm text-ui-muted">{L.applicationsHint}</p>
 

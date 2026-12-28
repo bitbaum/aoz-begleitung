@@ -14,11 +14,11 @@ import {
   OPPORTUNITY_STATUS_LABELS,
   permitStatement,
 } from '@/lib/config/opportunities'
-import { getOpportunityDetail, residentsAvailableFor } from '@/lib/data/opportunities'
+import { getOpportunityDetail } from '@/lib/data/opportunities'
 import { prepareApplications } from '@/lib/prepared/load'
 import { mayAttachPeople, openSeats } from '@/lib/opportunities/pipeline'
 import { publishOpportunityFromDetail } from '@/lib/actions/opportunities'
-import { residentOptionLabel } from '@/lib/utils/resident-name'
+import { loadChoices } from '@/lib/choices/load'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { listingFeedback, listingSource } from '@/lib/data/board'
@@ -66,8 +66,8 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
   const opportunity = await getOpportunityDetail(id, staff)
   if (!opportunity) notFound()
 
-  const [available, source, feedback] = await Promise.all([
-    canWrite && mayAttachPeople(opportunity.status) ? residentsAvailableFor(id, staff) : [],
+  const [people, source, feedback] = await Promise.all([
+    canWrite && mayAttachPeople(opportunity.status) ? loadChoices(staff, 'people:in-care') : null,
     listingSource(id, staff),
     listingFeedback(id, staff),
   ])
@@ -75,6 +75,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
     staff,
     canWrite ? opportunity.applications.map((application) => application.id) : [],
   )
+  const attached = opportunity.applications.map((application) => application.residentId)
   const programme = readProgramme(opportunity.programme)
   const stages = opportunity.applications.map((a) => a.stage)
   const free = openSeats(opportunity, stages)
@@ -258,16 +259,11 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
             ) : (
               <>
                 <p className="mt-1 text-sm text-ui-muted">{L.addApplicantHint}</p>
-                {available.length === 0 ? (
+                {!people ||
+                !(people.searched || people.options.some((p) => !attached.includes(p.id))) ? (
                   <p className="mt-3 text-sm text-ui-muted">{L.addApplicantEmpty}</p>
                 ) : (
-                  <AddApplicantForm
-                    opportunityId={id}
-                    people={available.map((resident) => ({
-                      id: resident.id,
-                      name: residentOptionLabel(resident),
-                    }))}
-                  />
+                  <AddApplicantForm opportunityId={id} people={people} without={attached} />
                 )}
               </>
             )}

@@ -11,11 +11,12 @@ import {
   placement,
   resident,
 } from '@/lib/db'
-import { and, eq, inArray, asc, isNull } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
 import Link from 'next/link'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
+import { totalRows } from '@/lib/inbox/queue'
 import { unitIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
 
 export const metadata: Metadata = { title: 'Haushaltsaufgaben' }
@@ -54,48 +55,59 @@ export default async function AdminChoresPage({ searchParams }: Props) {
     ),
   ])
 
-  // Per-unit summary
-  const units = await db.query.housingUnit.findMany({
-    where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(user)),
-    columns: {
-      id: true,
-      code: true,
-      address: true,
-    },
-    with: {
-      householdTasks: {
-        columns: {
-          id: true,
-          currentStatus: true,
-          isCompleted: true,
-        },
-      },
-      placements: {
-        where: eq(placement.status, 'ACTIVE'),
-        columns: { id: true },
-      },
-    },
-    orderBy: [asc(housingUnit.code)],
-  })
-
-  const unitSummaries = units
-    .filter((u) => u.householdTasks.length > 0 || u.placements.length > 0)
-    .map((unit) => ({
-      id: unit.id,
-      code: unit.code,
-      address: unit.address,
-      totalTasks: unit.householdTasks.length,
-      activeTasks: unit.householdTasks.filter((t) => !t.isCompleted).length,
-      attentionTasks: unit.householdTasks.filter((t) => t.currentStatus === 'NEEDS_ATTENTION')
-        .length,
-      residents: unit.placements.length,
-    }))
+  // Homes where somebody lives or something is to be done.
+  const tasksOf = (extra?: SQL) =>
+    db
+      .select({ n: count() })
+      .from(householdTask)
+      .where(and(eq(householdTask.housingUnitId, housingUnit.id), extra))
+  const livingIn = db
+    .select({ n: count() })
+    .from(placement)
+    .where(and(eq(placement.housingUnitId, housingUnit.id), eq(placement.status, 'ACTIVE')))
+  const homes = await db
+    .select({
+      total: totalRows,
+      id: housingUnit.id,
+      code: housingUnit.code,
+      address: housingUnit.address,
+      activeTasks: sql<number>`(${tasksOf(eq(householdTask.isCompleted, false))})`.mapWith(Number),
+      attentionTasks:
+        sql<number>`(${tasksOf(eq(householdTask.currentStatus, 'NEEDS_ATTENTION'))})`.mapWith(
+          Number,
+        ),
+      residents: sql<number>`(${livingIn})`.mapWith(Number),
+    })
+    .from(housingUnit)
+    .where(
+      and(
+        inArray(housingUnit.status, ['AVAILABLE', 'FULL']),
+        unitWorldFilter(user),
+        or(
+          inArray(
+            housingUnit.id,
+            db.select({ id: householdTask.housingUnitId }).from(householdTask),
+          ),
+          inArray(
+            housingUnit.id,
+            db
+              .select({ id: placement.housingUnitId })
+              .from(placement)
+              .where(eq(placement.status, 'ACTIVE')),
+          ),
+        ),
+      ),
+    )
+    .orderBy(asc(housingUnit.code))
+    .limit(shown)
+  const homesTotal = homes[0]?.total ?? 0
 
   // Every open round in the viewer's world: whose turn, in which flat. The
   // rounds are brought up to date by the daily cron and whenever a flat looks.
   const today = zurichDay(new Date())
   const openRounds = await db
     .select({
+      total: totalRows,
       id: choreOccurrence.id,
       taskId: choreOccurrence.taskId,
       windowStart: choreOccurrence.windowStart,
@@ -119,7 +131,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
       ),
     )
     .orderBy(asc(choreOccurrence.dueDate))
-    .limit(100)
+    .limit(shown)
 
   return (
     <div>
@@ -152,7 +164,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
         <section className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-ui-text">{de('chores.turnsTitle')}</h2>
           <div className="sheet">
-            {openRounds.slice(0, shown).map((round) => {
+            {openRounds.map((round) => {
               const when = roundWhenText(de, round, today, 'de-CH')
               const who =
                 round.residentId && round.residentCode
@@ -178,16 +190,16 @@ export default async function AdminChoresPage({ searchParams }: Props) {
               )
             })}
           </div>
-          <ShowMore path="/chores" params={params} shown={shown} total={openRounds.length} />
+          <ShowMore path="/chores" params={params} shown={shown} total={openRounds[0].total} />
         </section>
       )}
 
-      <FoldSection title={C.perUnitTitle} hint={C.perUnitHint(unitSummaries.length)} className="">
-        {unitSummaries.length === 0 ? (
+      <FoldSection title={C.perUnitTitle} hint={C.perUnitHint(homesTotal)} className="">
+        {homes.length === 0 ? (
           <p className="py-6 text-center text-ui-muted">{C.noUnits}</p>
         ) : (
           <div className="-mx-4 divide-y divide-ui-border sm:-mx-5">
-            {unitSummaries.map((unit) => (
+            {homes.map((unit) => (
               <SheetLink
                 key={unit.id}
                 href={`/housing/${unit.id}`}
@@ -202,6 +214,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
                 }
               />
             ))}
+            <ShowMore path="/chores" params={params} shown={shown} total={homesTotal} />
           </div>
         )}
       </FoldSection>

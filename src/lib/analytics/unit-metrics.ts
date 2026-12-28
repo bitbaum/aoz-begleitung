@@ -4,9 +4,9 @@
  * Provides context about unit performance for matching decisions
  */
 
-import { and, eq, gte, inArray, isNotNull, lte } from 'drizzle-orm'
+import { and, count, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm'
 import { db, housingUnit, incident, placement } from '@/lib/db'
-import { zurichMonthKey } from '@/lib/utils'
+import { getDateDaysAgo, zurichMonthKey } from '@/lib/utils'
 import { residentIdInWorld, unitWorldFilter, type WorldViewer } from '@/lib/simulation/world'
 
 export interface UnitMetrics {
@@ -34,6 +34,43 @@ export interface UnitMetrics {
   // Classification
   riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   label: string // "Stable", "Improving", "Concerning", etc.
+}
+
+/** How much trouble a home has had: conflicts per month over half a year, and lately. */
+function riskLevelOf(conflictRate: number, recentConflicts: number): UnitMetrics['riskLevel'] {
+  if (conflictRate >= 3) return 'CRITICAL'
+  if (conflictRate >= 2 || recentConflicts >= 3) return 'HIGH'
+  if (conflictRate >= 1 || recentConflicts >= 2) return 'MEDIUM'
+  return 'LOW'
+}
+
+/**
+ * The risk level of many homes at once, for ranking them. Homes without a
+ * conflict in half a year are not in the answer: their level is LOW.
+ */
+export async function unitRiskLevels(
+  unitIds: readonly string[],
+): Promise<Map<string, UnitMetrics['riskLevel']>> {
+  if (unitIds.length === 0) return new Map()
+  const rows = await db
+    .select({
+      unitId: incident.housingUnitId,
+      conflicts: count(),
+      recent:
+        sql<number>`count(*) filter (where ${gte(incident.date, getDateDaysAgo(30))})`.mapWith(
+          Number,
+        ),
+    })
+    .from(incident)
+    .where(
+      and(
+        inArray(incident.housingUnitId, [...unitIds]),
+        eq(incident.category, 'INTERPERSONAL'),
+        gte(incident.date, getDateDaysAgo(180)),
+      ),
+    )
+    .groupBy(incident.housingUnitId)
+  return new Map(rows.map((row) => [row.unitId, riskLevelOf(row.conflicts / 6, row.recent)]))
 }
 
 /**
@@ -149,17 +186,7 @@ export async function calculateUnitMetrics(
     incidentFreeMonths++
   }
 
-  // Determine risk level
-  let riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
-  if (conflictRate >= 3) {
-    riskLevel = 'CRITICAL'
-  } else if (conflictRate >= 2 || recentConflicts >= 3) {
-    riskLevel = 'HIGH'
-  } else if (conflictRate >= 1 || recentConflicts >= 2) {
-    riskLevel = 'MEDIUM'
-  } else {
-    riskLevel = 'LOW'
-  }
+  const riskLevel = riskLevelOf(conflictRate, recentConflicts)
 
   // Generate label
   let label: string
@@ -202,22 +229,6 @@ export async function calculateUnitMetrics(
 }
 
 /**
- * Calculate metrics for all units (for dashboard)
- */
-export async function calculateAllUnitMetrics(
-  viewer: WorldViewer | null | undefined,
-): Promise<UnitMetrics[]> {
-  const units = await db.query.housingUnit.findMany({
-    where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(viewer)),
-    columns: { id: true },
-  })
-
-  const metrics = await Promise.all(units.map((u) => calculateUnitMetrics(u.id, viewer)))
-
-  return metrics
-}
-
-/**
  * Get success rate for placements with similar compatibility scores, among
  * the viewer's world's placements.
  */
@@ -230,32 +241,27 @@ export async function getSimilarPlacementSuccessRate(
   totalPlacements: number
   successfulPlacements: number
 }> {
-  const placements = await db.query.placement.findMany({
-    where: and(
-      gte(placement.compatibilityScore, compatibilityScore - range),
-      lte(placement.compatibilityScore, compatibilityScore + range),
-      isNotNull(placement.endDate),
-      residentIdInWorld(viewer, placement.residentId),
-    ),
-  })
-
-  if (placements.length === 0) {
-    return {
-      successRate: 0,
-      totalPlacements: 0,
-      successfulPlacements: 0,
-    }
-  }
-
-  const successful = placements.filter((p) => {
-    const duration =
-      (new Date(p.endDate!).getTime() - new Date(p.startDate).getTime()) / (1000 * 60 * 60 * 24)
-    return duration >= 180 && p.endReason !== 'CONFLICT'
-  })
-
+  const [{ total, successful }] = await db
+    .select({
+      total: count(),
+      // Half a year or longer, and not ended by a conflict.
+      successful:
+        sql<number>`count(*) filter (where ${placement.endDate} - ${placement.startDate} >= interval '180 days' and ${placement.endReason} is distinct from 'CONFLICT')`.mapWith(
+          Number,
+        ),
+    })
+    .from(placement)
+    .where(
+      and(
+        gte(placement.compatibilityScore, compatibilityScore - range),
+        lte(placement.compatibilityScore, compatibilityScore + range),
+        isNotNull(placement.endDate),
+        residentIdInWorld(viewer, placement.residentId),
+      ),
+    )
   return {
-    successRate: Math.round((successful.length / placements.length) * 100),
-    totalPlacements: placements.length,
-    successfulPlacements: successful.length,
+    successRate: total === 0 ? 0 : Math.round((successful / total) * 100),
+    totalPlacements: total,
+    successfulPlacements: successful,
   }
 }

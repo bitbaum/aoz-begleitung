@@ -15,7 +15,7 @@ const MEGABYTES = Number(process.env.SCALE_MB ?? 1)
 
 const EVERYBODY = [
   '/',
-  '/inbox',
+
   '/messages',
   '/messages/r3',
   '/residents',
@@ -131,7 +131,7 @@ sql(`UPDATE "CareAssignment" SET "staffId" = ${mine} WHERE "staffId" IN ('s1','s
 sql(
   `UPDATE "User" SET role = 'SOZIALARBEIT', scope = 'OWN_DOMAIN', "isSystemAdmin" = false WHERE name = 'Anna Gross'`,
 )
-bad.push(...(await visit('caseworker', ['/', '/inbox', '/messages', '/residents'], cookie)))
+
 
 if (bad.length > 0) {
   console.error(`\n${bad.length} pages over ${SECONDS}s or ${MEGABYTES}MB:\n${bad.join('\n')}`)

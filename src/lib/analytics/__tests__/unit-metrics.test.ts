@@ -1,29 +1,16 @@
 /**
  * Unit tests for unit-metrics analytics
  *
- * Tests calculateUnitMetrics, calculateAllUnitMetrics, and
+ * Tests calculateUnitMetrics, unitRiskLevels, and
  * getSimilarPlacementSuccessRate with the db module mocked.
  */
 
 import type { Mock } from 'vitest'
-import { and, gte, inArray, isNotNull, lte } from 'drizzle-orm'
-import { housingUnit, placement } from '@/lib/db'
 import {
   calculateUnitMetrics,
-  calculateAllUnitMetrics,
   getSimilarPlacementSuccessRate,
+  unitRiskLevels,
 } from '../unit-metrics'
-import { residentIdInWorld, unitWorldFilter } from '@/lib/simulation/world'
-import { PgDialect } from 'drizzle-orm/pg-core'
-import type { SQL } from 'drizzle-orm'
-
-// The world fragment carries a subquery, which `toEqual` cannot compare by
-// structure; render both sides to SQL text + params instead.
-const dialect = new PgDialect()
-const render = (where: SQL | undefined) => (where ? dialect.sqlToQuery(where) : undefined)
-function placementWhere(): SQL | undefined {
-  return (mockDb.placement.findMany as Mock).mock.calls[0][0].where
-}
 
 // =============================================================================
 // MOCKS
@@ -35,6 +22,8 @@ const mockIncidentCount = vi.fn()
 const mockIncidentFindMany = vi.fn().mockResolvedValue([])
 const mockPlacementCount = vi.fn()
 const mockPlacementFindMany = vi.fn()
+/** What a counting `db.select()` answers. */
+const mockSelect = vi.fn()
 
 vi.mock('@/lib/db', async () => {
   const actual = await vi.importActual<typeof import('@/lib/db')>('@/lib/db')
@@ -48,6 +37,15 @@ vi.mock('@/lib/db', async () => {
         },
         incident: { findMany: (...a: unknown[]) => mockIncidentFindMany(...a) },
         placement: { findMany: (...a: unknown[]) => mockPlacementFindMany(...a) },
+      },
+      select: () => {
+        const answer = {
+          from: () => answer,
+          where: () => answer,
+          groupBy: () => mockSelect(),
+          then: (done: (rows: unknown) => unknown) => Promise.resolve(mockSelect()).then(done),
+        }
+        return answer
       },
       // `db.$count(table, where)` — dispatched on the table object, so the
       // totalConflicts and activePlacements counts stay separately primeable.
@@ -910,215 +908,45 @@ describe('calculateUnitMetrics', () => {
 })
 
 // =============================================================================
-// calculateAllUnitMetrics
+// unitRiskLevels: the ranking of many homes and the card of one must agree
 // =============================================================================
 
-describe('calculateAllUnitMetrics', () => {
-  it('returns empty array when no units match', async () => {
-    ;(mockDb.housingUnit.findMany as Mock).mockResolvedValue([])
-
-    const result = await calculateAllUnitMetrics(null)
-
-    expect(result).toEqual([])
+describe('unitRiskLevels', () => {
+  it('asks nothing for no homes', async () => {
+    expect(await unitRiskLevels([])).toEqual(new Map())
+    expect(mockSelect).not.toHaveBeenCalled()
   })
 
-  it('calls calculateUnitMetrics for each unit with AVAILABLE or FULL status', async () => {
-    ;(mockDb.housingUnit.findMany as Mock).mockResolvedValue([{ id: 'unit-a' }, { id: 'unit-b' }])
+  it.each([
+    [18, 0, 'CRITICAL'],
+    [12, 0, 'HIGH'],
+    [3, 3, 'HIGH'],
+    [6, 0, 'MEDIUM'],
+    [2, 2, 'MEDIUM'],
+    [5, 1, 'LOW'],
+  ])('%i conflicts in half a year, %i lately: %s, as on the card', async (all, recent, level) => {
+    mockSelect.mockResolvedValue([{ unitId: 'unit-1', conflicts: all, recent }])
+    expect((await unitRiskLevels(['unit-1'])).get('unit-1')).toBe(level)
 
-    // Set up mocks for two calls to calculateUnitMetrics
-    const unitA = makeUnit({ id: 'unit-a', code: 'WG-A' })
-    const unitB = makeUnit({ id: 'unit-b', code: 'WG-B' })
-
-    ;(mockDb.housingUnit.findUnique as Mock)
-      .mockResolvedValueOnce(unitA)
-      .mockResolvedValueOnce(unitB)
-    ;(mockDb.incident.count as Mock).mockResolvedValue(0)
-    ;(mockDb.placement.count as Mock).mockResolvedValue(0)
-
-    const result = await calculateAllUnitMetrics(null)
-
-    expect(result).toHaveLength(2)
-    expect(result[0].unitId).toBe('unit-a')
-    expect(result[1].unitId).toBe('unit-b')
-  })
-
-  it('queries units with status AVAILABLE or FULL', async () => {
-    ;(mockDb.housingUnit.findMany as Mock).mockResolvedValue([])
-
-    await calculateAllUnitMetrics(null)
-
-    // Compared against the REAL drizzle expression — same column, operator
-    // and values, without asserting on the SQL tree's internals by hand.
-    expect(mockDb.housingUnit.findMany).toHaveBeenCalledWith({
-      where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(null)),
-      columns: { id: true },
-    })
+    const old = Array.from({ length: all - recent }, () => makeIncident('2025-04-01'))
+    const late = Array.from({ length: recent }, () => makeIncident('2025-07-10'))
+    setupDefaultMocks({ incidents: [...old, ...late] })
+    expect((await calculateUnitMetrics('unit-1', null)).riskLevel).toBe(level)
   })
 })
 
-// =============================================================================
-// getSimilarPlacementSuccessRate
-// =============================================================================
-
 describe('getSimilarPlacementSuccessRate', () => {
-  it('returns zeros when no placements found', async () => {
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
-
-    const result = await getSimilarPlacementSuccessRate(75, 10, null)
-
-    expect(result).toEqual({
-      successRate: 0,
-      totalPlacements: 0,
-      successfulPlacements: 0,
+  it.each([
+    [0, 0, 0],
+    [3, 1, 33],
+    [3, 2, 67],
+    [2, 2, 100],
+  ])('of %i similar placements %i went well: %i%%', async (total, successful, rate) => {
+    mockSelect.mockResolvedValue([{ total, successful }])
+    expect(await getSimilarPlacementSuccessRate(75, 10, null)).toEqual({
+      successRate: rate,
+      totalPlacements: total,
+      successfulPlacements: successful,
     })
-  })
-
-  it('queries placements within score +/- range', async () => {
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
-
-    await getSimilarPlacementSuccessRate(75, 15, null)
-
-    expect(render(placementWhere())).toEqual(
-      render(
-        and(
-          gte(placement.compatibilityScore, 60), // 75 - 15
-          lte(placement.compatibilityScore, 90), // 75 + 15
-          isNotNull(placement.endDate),
-          // Only the viewer's world (real, for a null viewer).
-          residentIdInWorld(null, placement.residentId),
-        ),
-      ),
-    )
-  })
-
-  it('uses default range of 10', async () => {
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue([])
-
-    await getSimilarPlacementSuccessRate(80, 10, null)
-
-    expect(render(placementWhere())).toEqual(
-      render(
-        and(
-          gte(placement.compatibilityScore, 70), // 80 - 10
-          lte(placement.compatibilityScore, 90), // 80 + 10
-          isNotNull(placement.endDate),
-          // Only the viewer's world (real, for a null viewer).
-          residentIdInWorld(null, placement.residentId),
-        ),
-      ),
-    )
-  })
-
-  it('counts successful placements (180+ days and endReason !== CONFLICT)', async () => {
-    const placements = [
-      {
-        id: 'p-1',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'), // 190 days
-        endReason: 'COMPLETED',
-      },
-      {
-        id: 'p-2',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'), // 190 days
-        endReason: 'CONFLICT', // not successful (endReason is CONFLICT)
-      },
-      {
-        id: 'p-3',
-        startDate: new Date('2025-05-01'),
-        endDate: new Date('2025-06-01'), // 31 days — too short
-        endReason: 'COMPLETED',
-      },
-    ]
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
-
-    const result = await getSimilarPlacementSuccessRate(75, 10, null)
-
-    expect(result).toEqual({
-      successRate: 33, // 1/3 = 33.33 -> 33
-      totalPlacements: 3,
-      successfulPlacements: 1,
-    })
-  })
-
-  it('returns 100% when all placements are successful', async () => {
-    const placements = [
-      {
-        id: 'p-1',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'), // 190 days
-        endReason: 'COMPLETED',
-      },
-      {
-        id: 'p-2',
-        startDate: new Date('2024-12-01'),
-        endDate: new Date('2025-07-01'), // 212 days
-        endReason: 'REQUEST', // not CONFLICT, so still successful
-      },
-    ]
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
-
-    const result = await getSimilarPlacementSuccessRate(75, 10, null)
-
-    expect(result).toEqual({
-      successRate: 100,
-      totalPlacements: 2,
-      successfulPlacements: 2,
-    })
-  })
-
-  it('returns 0% when no placements meet success criteria', async () => {
-    const placements = [
-      {
-        id: 'p-1',
-        startDate: new Date('2025-05-01'),
-        endDate: new Date('2025-06-01'), // 31 days — too short
-        endReason: 'COMPLETED',
-      },
-      {
-        id: 'p-2',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'), // 190 days but CONFLICT
-        endReason: 'CONFLICT',
-      },
-    ]
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
-
-    const result = await getSimilarPlacementSuccessRate(75, 10, null)
-
-    expect(result).toEqual({
-      successRate: 0,
-      totalPlacements: 2,
-      successfulPlacements: 0,
-    })
-  })
-
-  it('rounds success rate to integer', async () => {
-    const placements = [
-      {
-        id: 'p-1',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'),
-        endReason: 'COMPLETED',
-      },
-      {
-        id: 'p-2',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-07-10'),
-        endReason: 'COMPLETED',
-      },
-      {
-        id: 'p-3',
-        startDate: new Date('2025-05-01'),
-        endDate: new Date('2025-06-01'),
-        endReason: 'COMPLETED',
-      },
-    ]
-    ;(mockDb.placement.findMany as Mock).mockResolvedValue(placements)
-
-    const result = await getSimilarPlacementSuccessRate(75, 10, null)
-
-    // 2/3 = 66.66... -> 67
-    expect(result.successRate).toBe(67)
   })
 })

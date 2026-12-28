@@ -26,7 +26,6 @@ export {
   getHousingUnitIncidentHistory,
   addFollowUp,
   getIncidentWithFollowUps,
-  getIncidentsNeedingFollowUp,
   clearFollowUpReminder,
 } from './incidents'
 export { createSpot, updateSpot, deleteSpot, createMultipleSpots } from './spots'

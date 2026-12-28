@@ -8,7 +8,8 @@ import {
   TASK_PRIORITY_LABELS,
   TASK_TYPE_LABELS,
 } from '@/lib/config/household-tasks'
-import { unitLabel } from '@/lib/utils/unit-name'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import type { Choices } from '@/lib/choices/types'
 import { TextBox } from '@/components/ui/TextBox'
 import { todayIn } from '@bitbaum/whenkit'
 import { FrequencyPicker } from '@/components/chores/FrequencyPicker'
@@ -18,12 +19,6 @@ import { createTranslator } from '@/lib/i18n'
 import { frequencyPickerLabels } from '@/lib/i18n/chore-turn-labels'
 
 const de = createTranslator('de')
-
-interface UnitOption {
-  id: string
-  code: string
-  nickname: string | null
-}
 
 /**
  * Staff creating a chore for a unit.
@@ -36,7 +31,7 @@ interface UnitOption {
  * route infers it from the author's own placement, which is exactly the
  * assumption that made this feature impossible for them.
  */
-export function StaffChoreForm({ units }: { units: UnitOption[] }) {
+export function StaffChoreForm({ homes }: { homes: Choices }) {
   const router = useRouter()
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -68,19 +63,18 @@ export function StaffChoreForm({ units }: { units: UnitOption[] }) {
 
   return (
     <form onSubmit={handleSubmit} className="card space-y-4 max-w-2xl">
-      <label className="block">
-        <span className="label">{CHORE_LABELS.admin.colUnit}</span>
-        <select name="housingUnitId" required className="input" defaultValue="">
-          <option value="" disabled>
-            {CHORE_LABELS.admin.chooseUnit}
-          </option>
-          {units.map((unit) => (
-            <option key={unit.id} value={unit.id}>
-              {unitLabel(unit)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div>
+        <label htmlFor="chore-home" className="label">
+          {CHORE_LABELS.admin.colUnit}
+        </label>
+        <ChoiceField
+          id="chore-home"
+          name="housingUnitId"
+          required
+          choices={homes}
+          placeholder={CHORE_LABELS.admin.chooseUnit}
+        />
+      </div>
 
       <label className="block">
         <span className="label">{CHORE_LABELS.form.title}</span>

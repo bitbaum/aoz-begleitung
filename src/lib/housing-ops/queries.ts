@@ -9,7 +9,21 @@
  * client's own flat/resident and need no filter.
  */
 
-import { and, asc, desc, eq, gte, inArray, ne, notInArray } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  max,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm'
 import {
   db,
   housingUnit,
@@ -20,10 +34,14 @@ import {
   user as userTable,
 } from '@/lib/db'
 import {
+  INSPECTION_STATUSES,
+  PERIODIC_DUE_SOON_DAYS,
   PERIODIC_INSPECTION_KINDS,
+  PERIODIC_INTERVAL_MONTHS,
   type InspectionKindId,
   type InspectionStatusId,
 } from '@/lib/config/inspections'
+import { firstAbout, queueOf, totalRows, type Queue, type QueuePage } from '@/lib/inbox/queue'
 import { MOVE_IN_WINDOW_DAYS } from '@/lib/config/move-in'
 import {
   residentIdInWorld,
@@ -34,14 +52,9 @@ import {
   type WorldViewer,
 } from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
-import { periodicDueList, storedQuestions, upcomingVisits } from './inspections'
+import { isOpenInspection, periodicDueList, storedQuestions, upcomingVisits } from './inspections'
 import { checklistFor, hasMoveInChecklist, progressOf } from './move-in'
-import {
-  isUnfinishedMove,
-  latestPlacement,
-  MOVING_RESIDENT_STATUSES,
-  type PlacementFact,
-} from './unfinished-moves'
+import { MOVE_END_REASONS, MOVING_RESIDENT_STATUSES } from './unfinished-moves'
 
 const UNIT_COLUMNS = { id: true, code: true, address: true } as const
 
@@ -97,18 +110,22 @@ const LIST_WITH = {
 export async function listInspectionQueue(
   viewer: WorldViewer,
   statuses: readonly InspectionStatusId[],
-  limit = 200,
-): Promise<InspectionListRow[]> {
-  const rows = await db.query.inspection.findMany({
-    where: and(
-      inArray(inspection.status, [...statuses]),
-      unitIdInWorld(viewer, inspection.housingUnitId),
-    ),
-    with: LIST_WITH,
-    orderBy: [asc(inspection.scheduledFor), desc(inspection.createdAt)],
-    limit,
-  })
-  return rows.map(toListRow)
+  page: QueuePage,
+): Promise<Queue<InspectionListRow>> {
+  const where = and(
+    inArray(inspection.status, [...statuses]),
+    unitIdInWorld(viewer, inspection.housingUnitId),
+  )
+  const [rows, total] = await Promise.all([
+    db.query.inspection.findMany({
+      where,
+      with: LIST_WITH,
+      orderBy: [asc(inspection.scheduledFor), desc(inspection.createdAt)],
+      limit: page.limit,
+    }),
+    db.$count(inspection, where),
+  ])
+  return { rows: rows.map(toListRow), total }
 }
 
 /** An inspector's own visits — booked and done, nothing else. */
@@ -173,28 +190,88 @@ export async function residentsLivingIn(housingUnitId: string): Promise<number> 
   return rows.length
 }
 
-/** Periodic inspections due soon or overdue, with the unit to show. */
-export async function listPeriodicDue(viewer: WorldViewer, now: Date) {
-  const [units, periodic] = await Promise.all([
-    db.query.housingUnit.findMany({
-      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(viewer)),
-      columns: UNIT_COLUMNS,
-      orderBy: [asc(housingUnit.code)],
-    }),
-    db
-      .select({
-        housingUnitId: inspection.housingUnitId,
-        kind: inspection.kind,
-        status: inspection.status,
-        completedAt: inspection.completedAt,
+/**
+ * Periodic inspections due soon or overdue, never inspected first. The
+ * database finds the homes, `periodicDueList` says what is due when.
+ */
+export async function listPeriodicDue(viewer: WorldViewer, now: Date, page: QueuePage) {
+  const horizon = new Date(now.getTime() + PERIODIC_DUE_SOON_DAYS * 86_400_000)
+  const lists = await Promise.all(
+    PERIODIC_INSPECTION_KINDS.map(async (kind) => {
+      const months = sql.raw(String(PERIODIC_INTERVAL_MONTHS[kind]))
+      const lastDone = max(inspection.completedAt)
+      const rows = await db
+        .select({
+          total: totalRows,
+          id: housingUnit.id,
+          code: housingUnit.code,
+          address: housingUnit.address,
+          lastDone,
+        })
+        .from(housingUnit)
+        .leftJoin(
+          inspection,
+          and(
+            eq(inspection.housingUnitId, housingUnit.id),
+            eq(inspection.kind, kind),
+            eq(inspection.status, 'DONE'),
+          ),
+        )
+        .where(
+          and(
+            ne(housingUnit.status, 'CLOSED'),
+            unitWorldFilter(viewer),
+            notInArray(
+              housingUnit.id,
+              db
+                .select({ id: inspection.housingUnitId })
+                .from(inspection)
+                .where(
+                  and(
+                    eq(inspection.kind, kind),
+                    inArray(inspection.status, INSPECTION_STATUSES.filter(isOpenInspection)),
+                  ),
+                ),
+            ),
+          ),
+        )
+        .groupBy(housingUnit.id)
+        .having(
+          or(
+            isNull(lastDone),
+            lte(
+              sql`${lastDone} + ${sql.raw("interval '1 month'")} * ${months}`,
+              horizon.toISOString(),
+            ),
+          ),
+        )
+        .orderBy(sql`${lastDone} asc nulls first`, asc(housingUnit.code))
+        .limit(page.limit)
+      const homes = new Map(rows.map(({ id, code, address }) => [id, { id, code, address }]))
+      const due = periodicDueList({
+        kinds: [kind],
+        unitIds: rows.map((row) => row.id),
+        inspections: rows.map((row) => ({
+          housingUnitId: row.id,
+          kind,
+          status: 'DONE' as const,
+          completedAt: row.lastDone,
+        })),
+        now,
       })
-      .from(inspection)
-      .where(inArray(inspection.kind, [...PERIODIC_INSPECTION_KINDS])),
-  ])
-  const byId = new Map(units.map((unit) => [unit.id, unit]))
-  return periodicDueList({ unitIds: units.map((u) => u.id), inspections: periodic, now }).map(
-    (due) => ({ ...due, unit: byId.get(due.housingUnitId)! }),
+      return {
+        rows: due.map((row) => ({ ...row, unit: homes.get(row.housingUnitId)! })),
+        total: rows[0]?.total ?? 0,
+      }
+    }),
   )
+  return {
+    rows: lists
+      .flatMap((list) => list.rows)
+      .sort((a, b) => (a.dueAt?.getTime() ?? 0) - (b.dueAt?.getTime() ?? 0))
+      .slice(0, page.limit),
+    total: lists.reduce((sum, list) => sum + list.total, 0),
+  }
 }
 
 /** The visits a resident's household is told about, read from the bookings. */
@@ -215,20 +292,23 @@ export async function upcomingVisitsForUnit(housingUnitId: string, now: Date) {
 }
 
 /** Placements new enough to carry a move-in checklist, with their progress. */
-export async function listMoveIns(viewer: WorldViewer, now: Date) {
+export async function listMoveIns(viewer: WorldViewer, now: Date, page: QueuePage) {
   const since = new Date(now.getTime() - MOVE_IN_WINDOW_DAYS * 86_400_000)
+  const where = and(
+    eq(placement.status, 'ACTIVE'),
+    gte(placement.startDate, since),
+    residentIdInWorld(viewer, placement.residentId),
+  )
+  const total = await db.$count(placement, where)
   const placements = await db.query.placement.findMany({
-    where: and(
-      eq(placement.status, 'ACTIVE'),
-      gte(placement.startDate, since),
-      residentIdInWorld(viewer, placement.residentId),
-    ),
+    where,
     columns: { id: true, startDate: true, status: true },
     with: {
       resident: { columns: RESIDENT_NAME_SELECT },
       housingUnit: { columns: UNIT_COLUMNS },
     },
     orderBy: [desc(placement.startDate)],
+    limit: page.limit,
   })
   const ticks =
     placements.length === 0
@@ -246,7 +326,7 @@ export async function listMoveIns(viewer: WorldViewer, now: Date) {
               placements.map((p) => p.id),
             ),
           )
-  return placements
+  const rows = placements
     .filter((p) => hasMoveInChecklist(p, now))
     .map((p) => {
       const entries = checklistFor(p.id, ticks)
@@ -261,6 +341,7 @@ export async function listMoveIns(viewer: WorldViewer, now: Date) {
         progress: progressOf(entries),
       }
     })
+  return { rows, total }
 }
 
 /** One resident's own move-in checklist, if their placement is new enough. */
@@ -322,58 +403,62 @@ export interface UnfinishedMoveRow {
 
 /**
  * «Umzug nicht abgeschlossen» — people of the viewer's world who moved out and
- * never moved in (`isUnfinishedMove`). The SQL narrows to people without an
- * ACTIVE placement who have a closed one; the rule itself is the pure function,
- * so the list and the /transfer-requests/complete gate cannot disagree.
+ * never moved in: `isUnfinishedMove` as SQL, longest first. The database test
+ * holds the two against each other.
  */
-export async function listUnfinishedMoves(viewer: WorldViewer): Promise<UnfinishedMoveRow[]> {
-  const people = await db.query.resident.findMany({
-    where: and(
-      inArray(resident.status, [...MOVING_RESIDENT_STATUSES]),
-      residentWorldFilter(viewer),
-      notInArray(
-        resident.id,
-        db
-          .select({ residentId: placement.residentId })
-          .from(placement)
-          .where(eq(placement.status, 'ACTIVE')),
-      ),
-      inArray(
-        resident.id,
-        db
-          .select({ residentId: placement.residentId })
-          .from(placement)
-          .where(inArray(placement.status, ['TRANSFERRED', 'ENDED'])),
-      ),
-    ),
-    columns: { ...RESIDENT_NAME_SELECT, status: true },
-    with: {
-      placements: {
-        columns: {
-          status: true,
-          endReason: true,
-          startDate: true,
-          endDate: true,
-          housingUnitId: true,
-        },
-        with: { housingUnit: { columns: { id: true, code: true } } },
-      },
-    },
-  })
-  return people
-    .map((person) => {
-      const placements = person.placements as unknown as (PlacementFact & {
-        housingUnit: { id: string; code: string } | null
-      })[]
-      if (!isUnfinishedMove(person.status, placements)) return null
-      const last = latestPlacement(placements)
-      return {
-        residentId: person.id,
-        name: residentName(person),
-        fromUnit: last?.housingUnit ?? null,
-        since: last?.endDate ?? null,
-      }
+export async function listUnfinishedMoves(
+  viewer: WorldViewer,
+  page: QueuePage,
+): Promise<Queue<UnfinishedMoveRow>> {
+  // The placement that happened last, as `latestPlacement` picks it.
+  const last = db
+    .select({
+      status: placement.status,
+      endReason: placement.endReason,
+      endDate: placement.endDate,
+      housingUnitId: placement.housingUnitId,
     })
-    .filter((row): row is UnfinishedMoveRow => row !== null)
-    .sort((a, b) => (a.since?.getTime() ?? 0) - (b.since?.getTime() ?? 0))
+    .from(placement)
+    .where(eq(placement.residentId, resident.id))
+    .orderBy(desc(placement.startDate), sql`${placement.endDate} desc nulls first`)
+    .limit(1)
+    .as('last_placement')
+  const rows = await db
+    .select({
+      total: totalRows,
+      id: resident.id,
+      code: resident.code,
+      displayName: resident.displayName,
+      unitId: housingUnit.id,
+      unitCode: housingUnit.code,
+      since: last.endDate,
+    })
+    .from(resident)
+    .innerJoinLateral(last, sql`true`)
+    .innerJoin(housingUnit, eq(housingUnit.id, last.housingUnitId))
+    .where(
+      and(
+        inArray(resident.status, [...MOVING_RESIDENT_STATUSES]),
+        residentWorldFilter(viewer),
+        notInArray(
+          resident.id,
+          db
+            .select({ residentId: placement.residentId })
+            .from(placement)
+            .where(eq(placement.status, 'ACTIVE')),
+        ),
+        or(
+          eq(last.status, 'TRANSFERRED'),
+          and(eq(last.status, 'ENDED'), inArray(last.endReason, [...MOVE_END_REASONS])),
+        ),
+      ),
+    )
+    .orderBy(...firstAbout(page, resident.id), sql`${last.endDate} asc nulls first`)
+    .limit(page.limit)
+  return queueOf(rows, (row) => ({
+    residentId: row.id,
+    name: residentName(row),
+    fromUnit: { id: row.unitId, code: row.unitCode },
+    since: row.since,
+  }))
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getTransferRequests } from '@/lib/actions/transfers'
+import { countTransferRequests, getTransferRequests } from '@/lib/actions/transfers'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { formatRelativeDate } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
 import { TransferActions } from './TransferActions'
@@ -39,17 +40,19 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
   // Validated against the views above: an unknown value never reaches the query.
   const statusFilter = chosen(listQuery, 'status') ?? 'PENDING'
 
-  const [requests, allRequests, unfinishedMoves] = await Promise.all([
-    getTransferRequests(statusFilter === 'ALL' ? undefined : statusFilter),
-    getTransferRequests(),
-    listUnfinishedMoves(viewer),
+  const limit = shownRows(params)
+  const [requests, byStatus, unfinishedMoves] = await Promise.all([
+    getTransferRequests(statusFilter === 'ALL' ? undefined : statusFilter, limit),
+    countTransferRequests(),
+    listUnfinishedMoves(viewer, { limit }),
   ])
   const counts = {
-    all: allRequests.length,
-    pending: allRequests.filter((r) => r.status === 'PENDING').length,
-    approved: allRequests.filter((r) => r.status === 'APPROVED').length,
-    denied: allRequests.filter((r) => r.status === 'DENIED').length,
+    all: Object.values(byStatus).reduce((sum, n) => sum + n, 0),
+    pending: byStatus.PENDING ?? 0,
+    approved: byStatus.APPROVED ?? 0,
+    denied: byStatus.DENIED ?? 0,
   }
+  const matching = statusFilter === 'ALL' ? counts.all : (byStatus[statusFilter] ?? 0)
 
   return (
     <div>
@@ -58,17 +61,17 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
       </div>
 
       {/* Moved out, never moved in: finished here, before any new request. */}
-      {unfinishedMoves.length > 0 && (
+      {unfinishedMoves.total > 0 && (
         <section aria-labelledby="unfinished-moves" className="card mb-6 space-y-3">
           <div>
             <h2 id="unfinished-moves" className="text-lg font-semibold text-ui-text">
               {UNFINISHED_MOVE_LABELS.title}{' '}
-              <span className="numeric text-ui-muted">{unfinishedMoves.length}</span>
+              <span className="numeric text-ui-muted">{unfinishedMoves.total}</span>
             </h2>
             <p className="text-sm text-ui-muted">{UNFINISHED_MOVE_LABELS.desc}</p>
           </div>
           <ul className="divide-y divide-ui-border">
-            {unfinishedMoves.map((move) => (
+            {unfinishedMoves.rows.map((move) => (
               <li
                 key={move.residentId}
                 className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
@@ -158,6 +161,12 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
           ))}
         </div>
       )}
+      <ShowMore
+        path="/transfer-requests"
+        params={params}
+        shown={limit}
+        total={Math.max(matching, unfinishedMoves.total)}
+      />
     </div>
   )
 }

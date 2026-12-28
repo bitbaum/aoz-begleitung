@@ -1,13 +1,9 @@
 import type { Metadata } from 'next'
-import { and, asc, eq, ne } from 'drizzle-orm'
-import { db, housingUnit, placement, placementSpot, resident, transferRequest } from '@/lib/db'
+import { and, eq } from 'drizzle-orm'
+import { db, placement, resident, transferRequest } from '@/lib/db'
 import { requirePermission } from '@/lib/auth'
-import {
-  residentIdInWorld,
-  residentWorldFilter,
-  unitIdInWorld,
-  unitWorldFilter,
-} from '@/lib/simulation/world'
+import { loadChoices } from '@/lib/choices/load'
+import { residentIdInWorld, residentWorldFilter } from '@/lib/simulation/world'
 import { PageHeader } from '@/components/ui/Page'
 import { idSchema } from '@/lib/validation/schemas'
 import { flatmatesOf } from '@/lib/housing-ops/queries'
@@ -21,7 +17,7 @@ import {
   UNFINISHED_MOVE_LABELS as UNFINISHED,
 } from '@/lib/constants/labels/housing-ops'
 import { PAGE_TITLES } from '@/lib/constants'
-import { CompleteTransferForm, type TransferUnitOption } from './CompleteTransferForm'
+import { CompleteTransferForm } from './CompleteTransferForm'
 
 export const metadata: Metadata = { title: L.pageTitle }
 export const dynamic = 'force-dynamic'
@@ -116,47 +112,11 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
 
   const moverId = current?.residentId ?? stranded!.id
   const currentUnitId = current?.housingUnitId ?? null
-  const [flatmates, links, units, spots] = await Promise.all([
+  const [flatmates, links, homes] = await Promise.all([
     currentUnitId ? flatmatesOf(viewer, currentUnitId) : Promise.resolve([]),
     linksOf(viewer, moverId),
-    db.query.housingUnit.findMany({
-      where: and(
-        ne(housingUnit.status, 'CLOSED'),
-        currentUnitId ? ne(housingUnit.id, currentUnitId) : undefined,
-        unitWorldFilter(viewer),
-      ),
-      columns: { id: true, code: true, address: true },
-      orderBy: [asc(housingUnit.code)],
-    }),
-    db
-      .select({
-        id: placementSpot.id,
-        housingUnitId: placementSpot.housingUnitId,
-        code: placementSpot.code,
-        label: placementSpot.label,
-      })
-      .from(placementSpot)
-      .where(
-        and(
-          eq(placementSpot.status, 'AVAILABLE'),
-          ne(placementSpot.type, 'ROOM'),
-          unitIdInWorld(viewer, placementSpot.housingUnitId),
-        ),
-      )
-      .orderBy(asc(placementSpot.code)),
+    loadChoices(viewer, 'homes:free', defaultUnitId),
   ])
-
-  const unitOptions: TransferUnitOption[] = units
-    .map((unit) => ({
-      ...unit,
-      freeSpots: spots
-        .filter((spot) => spot.housingUnitId === unit.id)
-        .map((spot) => ({
-          id: spot.id,
-          label: spot.label ? `${spot.code} · ${spot.label}` : spot.code,
-        })),
-    }))
-    .filter((unit) => unit.freeSpots.length > 0)
 
   // The person this is about first; flatmates and linked people can come
   // along — a linked person in the same flat pre-ticked. @see offeredMovers
@@ -195,9 +155,12 @@ export default async function CompleteTransferPage({ searchParams }: Props) {
         requestId={requestId}
         unfinishedMove={stranded !== null}
         movers={movers}
-        units={unitOptions}
+        homes={homes}
+        currentHomeId={currentUnitId}
         defaultUnitId={
-          defaultUnitId && unitOptions.some((u) => u.id === defaultUnitId) ? defaultUnitId : null
+          defaultUnitId && homes.options.some((home) => home.id === defaultUnitId)
+            ? defaultUnitId
+            : null
         }
       />
     </div>

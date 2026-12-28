@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { db, housingUnit, placement, incident } from '@/lib/db'
 import { searchText } from '@/lib/search/text-search'
-import { and, eq, inArray, gte, asc } from 'drizzle-orm'
+import { and, eq, inArray, gte, asc, count, sql } from 'drizzle-orm'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { getDateDaysAgo } from '@/lib/utils'
 import { requirePermission } from '@/lib/auth'
@@ -23,6 +23,7 @@ import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,7 @@ const LIST_SPEC = urlSpec([{ key: 'view', options: ['active', 'archived', 'all']
 
 export default async function HousingListPage({ searchParams }: Props) {
   const params = await searchParams
+  const shown = shownRows(params)
   const listQuery = parseListQuery(params, LIST_SPEC)
   const view = chosen(listQuery, 'view') ?? 'active'
   const q = listQuery.q
@@ -46,16 +48,47 @@ export default async function HousingListPage({ searchParams }: Props) {
   // The viewer's world rides along (real stock vs the simulated one). @see lib/simulation/world.ts
   const unitFilter = and(unitScopeFilter(viewer) ?? undefined, unitWorldFilter(viewer))
 
-  const [scopedUnitRows, allUnitRows] = await Promise.all([
+  const inView = and(
+    unitFilter,
+    view === 'active'
+      ? inArray(housingUnit.status, ['AVAILABLE', 'FULL', 'MAINTENANCE'])
+      : view === 'archived'
+        ? eq(housingUnit.status, 'CLOSED')
+        : undefined,
+  )
+  // Which homes are on this page comes first; the rest of each is read for them
+  // alone. A caseworker who hears "Casa Harmonie" can type it, misspelt or not,
+  // and finds it only among the units they may see.
+  const found = q
+    ? searchText(
+        await db
+          .select({
+            id: housingUnit.id,
+            code: housingUnit.code,
+            nickname: housingUnit.nickname,
+            address: housingUnit.address,
+            buildingCode: housingUnit.buildingCode,
+          })
+          .from(housingUnit)
+          .where(inView),
+        q,
+        [
+          { name: 'code', get: (u) => u.code },
+          { name: 'nickname', get: (u) => u.nickname },
+          { name: 'address', get: (u) => u.address },
+          { name: 'buildingCode', get: (u) => u.buildingCode },
+        ],
+      )
+    : null
+
+  const [unitRows, byStatus, occupiedBeds] = await Promise.all([
     db.query.housingUnit.findMany({
-      where: and(
-        unitFilter ?? undefined,
-        view === 'active'
-          ? inArray(housingUnit.status, ['AVAILABLE', 'FULL', 'MAINTENANCE'])
-          : view === 'archived'
-            ? eq(housingUnit.status, 'CLOSED')
-            : undefined,
-      ),
+      where: found
+        ? inArray(
+            housingUnit.id,
+            found.slice(0, shown).map((u) => u.id),
+          )
+        : inView,
       columns: {
         id: true,
         code: true,
@@ -82,35 +115,35 @@ export default async function HousingListPage({ searchParams }: Props) {
           columns: { id: true },
         },
       },
-      orderBy: [asc(housingUnit.code)],
+      // The order the list groups by: building, then unit; no building last.
+      orderBy: [
+        sql`nullif(trim(${housingUnit.buildingCode}), '') nulls last`,
+        asc(housingUnit.code),
+      ],
+      limit: shown,
     }),
-    // Tab counts and stats — unfiltered by VIEW (that is the point: the
-    // counts describe every tab), but still scoped to the viewer's units.
-    db.query.housingUnit.findMany({
-      // Scoped as well: this feeds the view counts beside the tabs, and an
-      // unscoped count tells a restricted viewer how many houses exist that
-      // they cannot open.
-      where: unitFilter ?? undefined,
-      columns: {
-        status: true,
-        totalBeds: true,
-      },
-      with: {
-        placements: {
-          where: eq(placement.status, 'ACTIVE'),
-          columns: { id: true },
-        },
-      },
-    }),
-  ])
-
-  // Typed text narrows the units this viewer may see. A caseworker who hears
-  // "Casa Harmonie" must be able to type it, misspelt or not.
-  const unitRows = searchText(scopedUnitRows, q, [
-    { name: 'code', get: (u) => u.code },
-    { name: 'nickname', get: (u) => u.nickname },
-    { name: 'address', get: (u) => u.address },
-    { name: 'buildingCode', get: (u) => u.buildingCode },
+    // Tab counts and stats: unfiltered by VIEW (that is the point: the counts
+    // describe every tab), but scoped to the viewer's units, or they would tell
+    // a restricted viewer how many houses exist that they cannot open.
+    db
+      .select({
+        status: housingUnit.status,
+        units: count(),
+        totalBeds: sql<number>`sum(${housingUnit.totalBeds})::int`,
+      })
+      .from(housingUnit)
+      .where(unitFilter)
+      .groupBy(housingUnit.status),
+    db.$count(
+      placement,
+      and(
+        eq(placement.status, 'ACTIVE'),
+        inArray(
+          placement.housingUnitId,
+          db.select({ id: housingUnit.id }).from(housingUnit).where(unitFilter),
+        ),
+      ),
+    ),
   ])
 
   // The query API has no filtered counts — the filtered
@@ -119,20 +152,26 @@ export default async function HousingListPage({ searchParams }: Props) {
     ...rest,
     _count: { placements: placements.length, incidents: incidents.length },
   }))
-  const allUnits = allUnitRows.map(({ placements, ...rest }) => ({
-    ...rest,
-    _count: { placements: placements.length },
-  }))
+  const unitsWith = (...statuses: string[]) =>
+    byStatus.reduce((sum, row) => sum + (statuses.includes(row.status) ? row.units : 0), 0)
 
+  const total = byStatus.reduce((sum, row) => sum + row.units, 0)
+  const archived = unitsWith('CLOSED')
   const stats = {
-    total: allUnits.length,
-    available: allUnits.filter((u) => u.status === 'AVAILABLE').length,
-    full: allUnits.filter((u) => u.status === 'FULL').length,
-    archived: allUnits.filter((u) => u.status === 'CLOSED').length,
+    total,
+    available: unitsWith('AVAILABLE'),
+    full: unitsWith('FULL'),
+    archived,
     // Placeable beds only. @see lib/config/capacity.ts
-    totalBeds: placeableBeds(allUnits),
-    occupiedBeds: allUnits.reduce((sum, u) => sum + u._count.placements, 0),
-    visible: units.length,
+    totalBeds: placeableBeds(byStatus),
+    occupiedBeds,
+    visible: found
+      ? found.length
+      : view === 'active'
+        ? total - archived
+        : view === 'archived'
+          ? archived
+          : total,
   }
   const occupancyPercent =
     stats.totalBeds > 0
@@ -201,13 +240,16 @@ export default async function HousingListPage({ searchParams }: Props) {
           }
         />
       ) : (
-        <HousingList
-          units={units.map((u) => ({
-            ...u,
-            placementCount: u._count.placements,
-            incidentCount: u._count.incidents,
-          }))}
-        />
+        <>
+          <HousingList
+            units={units.map((u) => ({
+              ...u,
+              placementCount: u._count.placements,
+              incidentCount: u._count.incidents,
+            }))}
+          />
+          <ShowMore path="/housing" params={params} shown={units.length} total={stats.visible} />
+        </>
       )}
     </PageShell>
   )

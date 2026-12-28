@@ -3,7 +3,7 @@ import { Card, StatCard } from '@/components/ui'
 import { StatStrip } from '@/components/ui/Card'
 import { RuleBookView } from '@/components/governance/RuleBookView'
 import { SyncCatalogButton } from './SyncCatalogButton'
-import { getOrgRules, getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { getOrgRules, countProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { buildRuleBook } from '@/lib/governance/rules'
 import { requirePermission } from '@/lib/auth'
 import Link from 'next/link'
@@ -22,7 +22,7 @@ export default async function RulesPage() {
   // waiting on staff belong to units, so only the viewer's world counts.
   const [orgRules, awaitingStaff] = await Promise.all([
     getOrgRules(),
-    getProposalsAwaitingStaff(user),
+    countProposalsAwaitingStaff(user),
   ])
 
   const activeOrgRules = orgRules.filter((r) => r.status === 'ACTIVE')
@@ -51,9 +51,9 @@ export default async function RulesPage() {
         />
         <StatCard
           label="Warten auf Bestätigung"
-          value={awaitingStaff.length}
+          value={awaitingStaff}
           href="/rules/decisions"
-          trend={awaitingStaff.length > 0 ? 'warning' : 'neutral'}
+          trend={awaitingStaff > 0 ? 'warning' : 'neutral'}
         />
       </StatStrip>
 

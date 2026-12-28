@@ -63,6 +63,9 @@ export const MATCHING_LABELS = {
   selected: 'Ausgewählt',
   placedResidents: `Platzierte ${BRAND.clientTermPlural}`,
   selectForAnalysis: `Wählen Sie eine*n ${BRAND.clientTerm} für "Was-wäre-wenn"-Analyse`,
+  /** More people than the list shows. */
+  selectForAnalysisSearch: (shown: number) =>
+    `Die ersten ${shown}. Suchen Sie oben nach Name oder Code.`,
   placed: 'Platziert',
   // Matching page header
   title: 'Zimmer finden',

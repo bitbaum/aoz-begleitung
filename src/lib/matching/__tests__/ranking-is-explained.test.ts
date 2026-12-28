@@ -84,17 +84,17 @@ describe('the surfaces are wired', () => {
     expect(card).toMatch(/match\.rankingFactors/)
   })
 
-  it('the matching page computes the factors it sorts by', () => {
-    const page = sourceOf('src/app/(admin)/matching/page.tsx')
+  it('the room search computes the factors it sorts by', () => {
+    const page = sourceOf('src/lib/matching/find-homes.ts')
     expect(page).toMatch(/rankingFactors\(/)
     expect(page).toMatch(/rankingScore\(/)
   })
 
-  it('the page no longer carries its own copy of the arithmetic', () => {
+  it('the room search does not carry its own copy of the arithmetic', () => {
     // The weights live in lib/matching/ranking.ts, pinned there against the
     // original expression. A second copy in the page is how the shown reasons
     // and the real order drift apart.
-    const page = sourceOf('src/app/(admin)/matching/page.tsx')
+    const page = sourceOf('src/lib/matching/find-homes.ts')
     expect(page).not.toMatch(/hasBlockingIssue \? 1000 : 0/)
     expect(page).not.toMatch(/unitRiskPenalty/)
   })
@@ -109,10 +109,10 @@ describe('«zieht zusammen mit» reads as a sentence', () => {
     )
   })
 
-  it('the matching page feeds the linked flats into the ranking, full ones included', () => {
-    const page = sourceOf('src/app/(admin)/matching/page.tsx')
-    expect(page).toMatch(/togetherUnits\(await linkedHomesOf\(viewer, foundResident\.id\)\)/)
+  it('the room search feeds the linked flats into the ranking, full ones included', () => {
+    const page = sourceOf('src/lib/matching/find-homes.ts')
+    expect(page).toMatch(/togetherUnits\(await linkedHomesOf\(viewer, person\.id\)\)/)
     expect(page).toMatch(/movesTogetherWith: together\.get\(unit\.id\)/)
-    expect(page).toMatch(/\|\| together\.has\(unit\.id\)/)
+    expect(page).toMatch(/homesInStretches\(withFreeBed\(viewer\), \[\.\.\.together\.keys\(\)\]\)/)
   })
 })

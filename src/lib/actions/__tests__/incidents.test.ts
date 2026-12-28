@@ -9,7 +9,6 @@
 import {
   getResidentIncidentStats,
   getHousingUnitIncidentHistory,
-  getIncidentsNeedingFollowUp,
   clearFollowUpReminder,
 } from '../incidents'
 
@@ -71,13 +70,6 @@ vi.mock('next/navigation', async () => ({
 vi.mock('@/lib/audit', async () => ({
   logAudit: vi.fn(),
 }))
-
-const mockStaffUser = {
-  id: 'staff-1',
-  email: 'admin@test.com',
-  name: 'Test Admin',
-  role: 'ADMIN' as const,
-}
 
 vi.mock('@/lib/auth', async () => ({
   getCurrentUser: vi.fn().mockResolvedValue({
@@ -217,48 +209,6 @@ describe('getHousingUnitIncidentHistory', () => {
     // res-a is the subject twice. The history no longer turns that into a
     // per-person list: a count is not a verdict. @see lib/housing/fit-notes.ts
     expect(Object.keys(result).sort()).toEqual(['incidents', 'stats'])
-  })
-})
-
-// =============================================================================
-// getIncidentsNeedingFollowUp
-// =============================================================================
-
-describe('getIncidentsNeedingFollowUp', () => {
-  it('returns categorized incidents for follow-up', async () => {
-    // followUps rows are fetched (and counted in memory) where Prisma used
-    // a `_count` include, so the fixtures carry the (empty) relation.
-    const overdueIncident = {
-      id: 'inc-overdue',
-      nextFollowUpDate: new Date('2025-01-01'),
-      followUps: [],
-    }
-    const dueSoonIncident = { id: 'inc-soon', nextFollowUpDate: new Date(), followUps: [] }
-    const urgentIncident = { id: 'inc-urgent', followUpPriority: 'URGENT', followUps: [] }
-
-    mockIncidentFindMany
-      .mockResolvedValueOnce([overdueIncident]) // overdue
-      .mockResolvedValueOnce([dueSoonIncident]) // dueSoon
-      .mockResolvedValueOnce([urgentIncident]) // urgent
-
-    const result = await getIncidentsNeedingFollowUp()
-
-    expect(result.overdue).toHaveLength(1)
-    expect(result.dueSoon).toHaveLength(1)
-    expect(result.urgent).toHaveLength(1)
-  })
-
-  it('returns empty arrays when no follow-ups needed', async () => {
-    mockIncidentFindMany
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([])
-
-    const result = await getIncidentsNeedingFollowUp()
-
-    expect(result.overdue).toEqual([])
-    expect(result.dueSoon).toEqual([])
-    expect(result.urgent).toEqual([])
   })
 })
 

@@ -73,6 +73,16 @@ export const UI_LABELS = {
     'Beim Laden der Platzierungen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
 } as const
 
+/** A choice too long for a list: it is searched. @see components/forms/ChoiceField.tsx */
+export const CHOICE_LABELS = {
+  search: 'Suchen',
+  searchPerson: 'Name oder Code eingeben',
+  searchHome: 'Code oder Adresse eingeben',
+  found: (n: number) => `${n} gefunden, bitte wählen`,
+  none: 'Nichts gefunden. Anders geschrieben?',
+  failed: 'Die Suche hat nicht geklappt. Bitte nochmals eingeben.',
+} as const
+
 export const FOLLOW_UP_FORM_LABELS = {
   title: 'Neues Follow-up hinzufügen',
   quickTemplates: 'Schnellvorlagen',

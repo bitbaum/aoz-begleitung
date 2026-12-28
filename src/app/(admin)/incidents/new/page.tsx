@@ -2,11 +2,9 @@ import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { db, housingUnit, resident } from '@/lib/db'
-import { and, ne, inArray, asc } from 'drizzle-orm'
 import { createIncident } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
-import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
+import { loadChoices } from '@/lib/choices/load'
 
 export const metadata: Metadata = { title: 'Neuer Vorfall' }
 import {
@@ -19,9 +17,9 @@ import {
   UI_LABELS,
 } from '@/lib/constants'
 import { SubmitButton } from '@/components/ui'
+import { ChoiceField } from '@/components/forms/ChoiceField'
 import { PageHeader } from '@/components/ui/Page'
 import { getSeverityRadioClass, getSeverityDotClass } from '@/lib/utils'
-import { residentName } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
 export const dynamic = 'force-dynamic'
@@ -43,16 +41,10 @@ export default async function NewIncidentPage({ searchParams }: Props) {
   const viewer = await requirePermission('incidents:write')
   const params = await searchParams
 
-  const [units, residents] = await Promise.all([
-    db.query.housingUnit.findMany({
-      // Pickers offer only the viewer's world's flats and people.
-      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(viewer)),
-      orderBy: [asc(housingUnit.code)],
-    }),
-    db.query.resident.findMany({
-      where: and(inArray(resident.status, ['ACTIVE', 'PLACED']), residentWorldFilter(viewer)),
-      orderBy: [asc(resident.code)],
-    }),
+  const [homes, reporters, subjects] = await Promise.all([
+    loadChoices(viewer, 'homes:open', params.unit),
+    loadChoices(viewer, 'people:in-care', params.reporter),
+    loadChoices(viewer, 'people:in-care', params.subject),
   ])
 
   const interpersonalTypes = INCIDENT_TYPES_BY_CATEGORY.INTERPERSONAL
@@ -162,43 +154,44 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldUnit}</label>
-              <select
+              <label htmlFor="incident-home" className="label">
+                {INCIDENT_PAGE_LABELS.fieldUnit}
+              </label>
+              <ChoiceField
+                id="incident-home"
                 name="housingUnitId"
                 required
-                defaultValue={params.unit || ''}
-                className="input"
-              >
-                <option value="">{UI_LABELS.selectPlaceholder}</option>
-                {units.map((unit) => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.code} - {unit.address}
-                  </option>
-                ))}
-              </select>
+                choices={homes}
+                defaultValue={params.unit}
+                placeholder={UI_LABELS.selectPlaceholder}
+              />
             </div>
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldReporter}</label>
-              <select name="reportedById" defaultValue={params.reporter || ''} className="input">
-                <option value="">{INCIDENT_PAGE_LABELS.fieldReporterUnknown}</option>
-                {residents.map((resident) => (
-                  <option key={resident.id} value={resident.id}>
-                    {residentName(resident)}
-                  </option>
-                ))}
-              </select>
+              <label htmlFor="incident-reporter" className="label">
+                {INCIDENT_PAGE_LABELS.fieldReporter}
+              </label>
+              <ChoiceField
+                id="incident-reporter"
+                name="reportedById"
+
+                choices={reporters}
+                defaultValue={params.reporter}
+                placeholder={INCIDENT_PAGE_LABELS.fieldReporterUnknown}
+              />
               <p className="text-xs text-ui-muted mt-1">{INCIDENT_PAGE_LABELS.fieldReporterHint}</p>
             </div>
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldSubject}</label>
-              <select name="subjectId" defaultValue={params.subject || ''} className="input">
-                <option value="">{INCIDENT_PAGE_LABELS.fieldSubjectUnknown}</option>
-                {residents.map((resident) => (
-                  <option key={resident.id} value={resident.id}>
-                    {residentName(resident)}
-                  </option>
-                ))}
-              </select>
+              <label htmlFor="incident-subject" className="label">
+                {INCIDENT_PAGE_LABELS.fieldSubject}
+              </label>
+              <ChoiceField
+                id="incident-subject"
+                name="subjectId"
+
+                choices={subjects}
+                defaultValue={params.subject}
+                placeholder={INCIDENT_PAGE_LABELS.fieldSubjectUnknown}
+              />
               <p className="text-xs text-ui-muted mt-1">{INCIDENT_PAGE_LABELS.fieldSubjectHint}</p>
             </div>
           </div>

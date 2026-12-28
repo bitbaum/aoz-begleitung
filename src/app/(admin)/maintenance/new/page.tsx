@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
-import { db, housingUnit, placementSpot, resident } from '@/lib/db'
-import { and, ne, inArray, asc } from 'drizzle-orm'
 import Link from 'next/link'
 import { createMaintenanceRequest } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
-import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
+import { loadChoices } from '@/lib/choices/load'
 
 export const metadata: Metadata = { title: 'Neue Wartungsanfrage' }
 import {
@@ -14,9 +12,10 @@ import {
   UI_LABELS,
 } from '@/lib/constants'
 import { FormValidationUX } from '@/components/forms'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import { HomeAndSpotFields } from '@/components/forms/HomeAndSpotFields'
 import { SubmitButton } from '@/components/ui'
 import { PageHeader } from '@/components/ui/Page'
-import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
 export const dynamic = 'force-dynamic'
@@ -29,26 +28,10 @@ interface Props {
 export default async function NewMaintenanceRequestPage({ searchParams }: Props) {
   const viewer = await requirePermission('maintenance:write')
   const params = await searchParams
-  const preselectedUnitId = params.unit
-  const preselectedSpotId = params.spot
 
-  const [housingUnits, residents] = await Promise.all([
-    db.query.housingUnit.findMany({
-      // Pickers offer only the viewer's world's flats and people.
-      where: and(ne(housingUnit.status, 'CLOSED'), unitWorldFilter(viewer)),
-      with: {
-        spots: {
-          where: ne(placementSpot.type, 'ROOM'),
-          orderBy: [asc(placementSpot.code)],
-        },
-      },
-      orderBy: [asc(housingUnit.code)],
-    }),
-    db.query.resident.findMany({
-      where: and(inArray(resident.status, ['ACTIVE', 'PLACED']), residentWorldFilter(viewer)),
-      columns: RESIDENT_NAME_SELECT,
-      orderBy: [asc(resident.code)],
-    }),
+  const [homes, people] = await Promise.all([
+    loadChoices(viewer, 'homes:open', params.unit),
+    loadChoices(viewer, 'people:in-care'),
   ])
 
   return (
@@ -79,35 +62,15 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
               {MAINTENANCE_PAGE_LABELS.sectionLocation}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldUnit}</label>
-                <select
-                  name="housingUnitId"
-                  required
-                  className="input"
-                  defaultValue={preselectedUnitId || ''}
-                >
-                  <option value="">{UI_LABELS.selectPlaceholder}</option>
-                  {housingUnits.map((unit) => (
-                    <option key={unit.id} value={unit.id}>
-                      {unit.code} - {unit.address}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldSpot}</label>
-                <select name="spotId" className="input" defaultValue={preselectedSpotId || ''}>
-                  <option value="">{MAINTENANCE_PAGE_LABELS.fieldSpotDefault}</option>
-                  {housingUnits.flatMap((unit) =>
-                    unit.spots.map((spot) => (
-                      <option key={spot.id} value={spot.id}>
-                        {unit.code} → {spot.label || spot.code}
-                      </option>
-                    )),
-                  )}
-                </select>
-              </div>
+              <HomeAndSpotFields
+                homes={homes}
+                homeLabel={MAINTENANCE_PAGE_LABELS.fieldUnit}
+                homePlaceholder={UI_LABELS.selectPlaceholder}
+                spotLabel={MAINTENANCE_PAGE_LABELS.fieldSpot}
+                spotPlaceholder={MAINTENANCE_PAGE_LABELS.fieldSpotDefault}
+                defaultHome={params.unit}
+                defaultSpot={params.spot}
+              />
             </div>
             <div>
               <label className="label">{MAINTENANCE_PAGE_LABELS.fieldLocationDetails}</label>
@@ -174,15 +137,15 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldResident}</label>
-                <select name="reportedById" className="input">
-                  <option value="">{MAINTENANCE_PAGE_LABELS.fieldResidentDefault}</option>
-                  {residents.map((resident) => (
-                    <option key={resident.id} value={resident.id}>
-                      {residentName(resident)}
-                    </option>
-                  ))}
-                </select>
+                <label htmlFor="reported-by" className="label">
+                  {MAINTENANCE_PAGE_LABELS.fieldResident}
+                </label>
+                <ChoiceField
+                  id="reported-by"
+                  name="reportedById"
+                  choices={people}
+                  placeholder={MAINTENANCE_PAGE_LABELS.fieldResidentDefault}
+                />
               </div>
               <div>
                 <label className="label">{MAINTENANCE_PAGE_LABELS.fieldReporterName}</label>

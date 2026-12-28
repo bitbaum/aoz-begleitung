@@ -14,7 +14,9 @@ vi.mock('@/lib/db', async (importOriginal) => {
     db: new Proxy({}, { get: (_, prop) => Reflect.get(holder.db as object, prop) }),
   }
 })
-vi.mock('@/lib/inbox/team-tasks', () => ({ loadTeamTasks: async () => [] }))
+vi.mock('@/lib/inbox/team-tasks', () => ({
+  loadTeamTasks: async () => ({ rows: [], total: 0, totals: {} }),
+}))
 
 let pg: PGlite
 beforeAll(async () => {
@@ -81,7 +83,7 @@ describe('who waits for an answer', () => {
     const { staffInbox } = await import('@/lib/messaging/queries')
     const viewer = staff('staff-code')
     const [counts, inbox] = await Promise.all([waitingCounts(viewer), staffInbox(viewer)])
-    return [counts.messages, inbox.filter((thread) => thread.waitingCount > 0).length]
+    return [counts.messages, inbox.waiting]
   }
 
   beforeEach(() =>
@@ -113,7 +115,7 @@ describe('who waits for an answer', () => {
 describe('a conversation with the job coach', () => {
   const inboxOf = async (id: string, role: string) => {
     const { staffInbox } = await import('@/lib/messaging/queries')
-    return (await staffInbox(staff(id, role))).map((thread) => thread.desk)
+    return (await staffInbox(staff(id, role))).threads.map((thread) => thread.desk)
   }
   const holds = (staffId: string) =>
     pg.query(
@@ -151,7 +153,7 @@ describe('a client’s papers always have a reviewer', () => {
       staff(id, role),
     )
     const seats = await factSeatsForClient({ userId: id, role }, 'resident-code')
-    return [queue.length, seats.length]
+    return [queue.total, seats.length]
   }
   const seat = (id: string, role = 'HOUSING') =>
     pg.query(
