@@ -32,7 +32,7 @@ export default async function MoveInsPage({
       {moveIns.length === 0 ? (
         <p className="text-sm text-ui-muted">{L.empty}</p>
       ) : (
-        <ul className="space-y-4">
+        <ul data-guide="movein" className="space-y-4">
           {moveIns.map((moveIn) => (
             <li key={moveIn.placementId} className="card space-y-3 p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -229,7 +229,7 @@ export default async function PortalAgendaPage({ searchParams }: Props) {
       ) : null}
 
       {dated.length > 0 ? (
-        <section className="space-y-3" aria-label={t('agenda.title')}>
+        <section data-guide="agenda" className="space-y-3" aria-label={t('agenda.title')}>
           {datedRows.map(({ entry, heading }) => (
             <div key={`${entry.kind}-${entry.item.id}`} className="space-y-2">
               {heading ? <SectionHeader title={heading} className="pt-2" /> : null}

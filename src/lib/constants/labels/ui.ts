@@ -248,9 +248,9 @@ export const RESIDENT_LIST_LABELS = {
   viewCurrent: 'Aktuell',
   unplacedBanner: (count: number) =>
     count === 1
-      ? `1 ${BRAND.clientTerm} wartet auf Platzierung`
-      : `${count} ${BRAND.clientTermPlural} warten auf Platzierung`,
-  unplacedBannerDesc: 'Starten Sie den Matching-Prozess um passende Unterkünfte zu finden',
+      ? `Insgesamt wartet 1 ${BRAND.clientTerm} auf ein Zimmer`
+      : `Insgesamt warten ${count} ${BRAND.clientTermPlural} auf ein Zimmer`,
+  unplacedBannerDesc: 'Das Programm zeigt, welche Wohnung passt und warum. Sie entscheiden.',
   startMatching: 'Zimmer finden',
   emptyArchived: `Keine archivierten ${BRAND.clientTermPlural}`,
   emptyFirst: `Erste*n ${BRAND.clientTerm} erfassen`,

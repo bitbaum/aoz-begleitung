@@ -9,7 +9,19 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — Every role walks through its whole job
+
+- The demo's walkthrough of every role now follows one case from start to end,
+  as the job coach's did: care team, social work, homes, volunteering,
+  inspections, tandem, management and the client. Each step names what gets
+  lost without the portal, shows the page and offers something to try.
+- The demo is always of today: a visit this afternoon with an open checklist,
+  repairs the client reported, a survey with answers, somebody moving in.
+- The start page mixes kinds of work: a third step of one kind comes after the
+  other work, and safety always stays first.
+- Household tasks count what is overdue, so the figures match the list below.
 
 ## 2026-12-28 — Jobs find people, and real people get in with one scan
 

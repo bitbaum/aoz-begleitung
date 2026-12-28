@@ -19,7 +19,7 @@ export function ClientFactsCard({ facts }: { facts: ClientFactsForDossier }) {
   if (!facts.anyVisible) return null
 
   return (
-    <div className="card">
+    <div data-guide="facts" className="card">
       <h2 className="font-semibold text-ui-text">{L.dossierTitle}</h2>
       <p className="mt-1 text-xs text-ui-muted">{L.dossierHint}</p>
 

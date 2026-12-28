@@ -23,7 +23,7 @@ export function PortalVisitNoticeCard({
 }) {
   if (visits.length === 0) return null
   return (
-    <section className="card space-y-3" aria-labelledby="visit-notice-title">
+    <section data-guide="visit" className="card space-y-3" aria-labelledby="visit-notice-title">
       <h2 id="visit-notice-title" className="text-lg font-semibold text-ui-text">
         {labels.title}
       </h2>

@@ -155,7 +155,7 @@ export default async function TransferRequestsPage({ searchParams }: Props) {
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div data-guide="transfers" className="space-y-3">
           {requests.map((request) => (
             <TransferRequestCard key={request.id} request={request} />
           ))}

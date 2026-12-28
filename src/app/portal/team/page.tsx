@@ -46,7 +46,7 @@ export default async function PortalTeamPage() {
       {/* Everyone on my team, each one tap from a message addressed to them. */}
       <PortalWhoHelps area="team" t={t} />
 
-      <div id="termine" className="scroll-mt-24">
+      <div id="termine" data-guide="dates" className="scroll-mt-24">
         <PortalAppointmentsCard
           canRequest
           title={t('care.appointments')}

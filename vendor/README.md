@@ -6,5 +6,5 @@ and the file goes.
 
 - `bitbaum-adminkit-0.11.0.tgz`: bitbaum/kits#169. npm does not take this package
   from GitHub yet (bitbaum/kits#166).
-- `bitbaum-sitekit-0.16.0.tgz`: bitbaum/kits#152. Publishing waits for next
-  month's minutes at GitLab (2026-12-28).
+- `bitbaum-sitekit-0.16.2.tgz`: bitbaum/kits#179. npm does not take this package
+  from GitHub yet (2026-12-28).

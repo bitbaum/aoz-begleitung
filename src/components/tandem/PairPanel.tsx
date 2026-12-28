@@ -222,7 +222,7 @@ export function PairPanel({
         </div>
       ) : null}
 
-      <div>
+      <div data-guide="goal">
         <h3 className="font-semibold text-ui-text">{t('tandem.focus')}</h3>
         <ActionForm
           {...form}

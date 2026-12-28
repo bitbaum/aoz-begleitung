@@ -103,14 +103,14 @@ export default async function PortalReportsPage() {
           }
         />
       ) : (
-        <>
+        <div data-guide="reports" className="space-y-6">
           {open.length > 0 && (
             <ReportSection title={t('reports.openSection')} count={open.length} reports={open} />
           )}
           {done.length > 0 && (
             <ReportSection title={t('reports.doneSection')} count={done.length} reports={done} />
           )}
-        </>
+        </div>
       )}
     </div>
   )

@@ -22,6 +22,8 @@ import type {
   SimulationResetHook,
 } from './context'
 import { simulateCore } from './core'
+import { writeDemoDay } from '@/lib/simulation/demo-day'
+import { dayResetSteps } from './day'
 import { housingOpsResetSteps, simulateHousingOps } from './housing-ops'
 import { platformResetSteps } from './platform'
 import { runSteps, type ResetStep } from './reset'
@@ -98,6 +100,14 @@ export const SIMULATION_MODULES: SimulationModule[] = [
     },
   },
   {
+    // Last but the chores: what the others wrote, brought to today.
+    name: 'day',
+    run: async (ctx) => {
+      await writeDemoDay(ctx.db, ctx.now)
+      ctx.log('day: visit, reports, survey and tandems of today')
+    },
+  },
+  {
     // Standing tasks with fair turns: rhythms, rounds, one person away, one swap.
     name: 'chores',
     run: async (ctx) => {
@@ -126,6 +136,7 @@ export const SIMULATION_STREAM_RESETS: {
   { name: 'platform', steps: platformResetSteps },
   { name: 'chores', steps: choresResetSteps },
   { name: 'office', steps: officeResetSteps },
+  { name: 'day', steps: dayResetSteps },
 ]
 
 /**

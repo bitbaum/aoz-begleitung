@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { WORK_SECTIONS, type DashboardSection } from '@/lib/config/dashboard'
 import { TEAM_TASK_KINDS, type TeamTask } from '@/lib/config/team-tasks'
 import { answerFor } from '../place'
-import { sinceWords, splitLater, stepsFrom, type DeskWork } from '../steps'
+import { sinceWords, splitLater, stepsFrom, varied, type DeskWork, type Step } from '../steps'
 
 const now = new Date('2026-12-28T09:00:00Z')
 const ago = (days: number) => new Date(now.getTime() - days * 86_400_000)
@@ -256,5 +256,32 @@ describe('the step of a page', () => {
     expect(at('/residents/r9', 'request:a9').done).toBe(true)
     expect(at('/residents/r1', 'request:a1').done).toBe(false)
     expect(answerFor({ due: [], later: due }, '/residents/r1', 'request:a1').done).toBe(false)
+  })
+})
+
+describe('the short list', () => {
+  const step = (id: string, tier: Step['tier'] = 1): Step => ({
+    id,
+    tier,
+    what: id,
+    why: '',
+    done: '',
+    then: '',
+    href: '/',
+    lateness: 1,
+  })
+  const ids = (steps: Step[]) => steps.map((row) => row.id)
+
+  it('names other work before the third step of one kind, and drops nothing', () => {
+    const steps = ['tandems:1', 'tandems:2', 'tandems:3', 'tandems:4', 'message:1'].map((id) =>
+      step(id),
+    )
+    expect(ids(varied(steps, 4))).toEqual(['tandems:1', 'tandems:2', 'message:1', 'tandems:3'])
+    expect(varied(steps, 10)).toHaveLength(steps.length)
+  })
+
+  it('never moves safety back', () => {
+    const steps = [step('critical:1', 0), step('critical:2', 0), step('critical:3', 0), step('a:1')]
+    expect(ids(varied(steps, 3))).toEqual(['critical:1', 'critical:2', 'critical:3'])
   })
 })
