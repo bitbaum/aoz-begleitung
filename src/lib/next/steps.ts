@@ -124,8 +124,12 @@ function agoWords(days: number): string {
 
 /** How long each kind may wait, and whether a person is on the other side. */
 function urgency(waited: number, patience: number, personWaits: boolean) {
-  const lateness = waited / patience
-  return { tier: (lateness >= 1 ? 1 : personWaits ? 2 : 3) as 1 | 2 | 3, lateness }
+  const isLate = waited >= patience
+  return {
+    tier: (isLate ? 1 : personWaits ? 2 : 3) as 1 | 2 | 3,
+    // Of two that arrived today, the one that can wait less comes first.
+    lateness: (waited + 0.01) / patience,
+  }
 }
 
 export const REPAIR_PATIENCE = { URGENT: 1, HIGH: 3, NORMAL: 14, LOW: 30 } as const

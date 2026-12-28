@@ -162,6 +162,15 @@ describe('one list of next steps', () => {
     expect(steps[0].id).toMatch(/^message/)
   })
 
+  it('of two that came today, puts the one first that can wait less', () => {
+    const steps = stepsFrom({
+      ...NOTHING,
+      teamTasks: [task('cvLooks', 0)],
+      waitingApplications: [{ ...request, since: ago(0) }],
+    })
+    expect(steps[0].what).toBe('Amina antworten')
+  })
+
   it('never lets an old wish push out somebody who asked', () => {
     const steps = stepsFrom({
       ...NOTHING,
