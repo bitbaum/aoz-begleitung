@@ -16,6 +16,8 @@ import {
   tandem,
   tandemRequest,
 } from '@/lib/db'
+import { loadPreparation } from '@/lib/career/preparation'
+import { INTERVIEW_QUESTIONS, questionTopic } from '@/lib/config/readiness'
 import type { GoalFacts } from './next-step'
 
 export interface ClientGoalRow {
@@ -58,6 +60,7 @@ export async function goalFacts(residentId: string, now: Date): Promise<GoalFact
     request,
     permit,
     meeting,
+    preparation,
   ] = await Promise.all([
     db.query.learningRecord.findFirst({
       where: and(
@@ -99,6 +102,7 @@ export async function goalFacts(residentId: string, now: Date): Promise<GoalFact
       ),
       columns: { id: true },
     }),
+    loadPreparation(residentId),
   ])
 
   const running = applications.filter((row) => isActiveStage(row.stage))
@@ -113,6 +117,9 @@ export async function goalFacts(residentId: string, now: Date): Promise<GoalFact
       helping: under(HELPING_KINDS),
     },
     hasCareerProfile: career !== undefined,
+    interviewPractised: INTERVIEW_QUESTIONS.every((id) =>
+      preparation.some((row) => row.topic === questionTopic(id)),
+    ),
     tandem: pairs.some((pair) => pair.status === 'ACTIVE')
       ? 'active'
       : pairs.length > 0

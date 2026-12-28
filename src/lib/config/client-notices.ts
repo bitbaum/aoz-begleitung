@@ -17,6 +17,8 @@ export const CLIENT_NOTICES = {
   GOAL: { href: '/portal#goals', textKey: 'notice.goal' },
   /** An insurance, permit or doctor entry the team checked. */
   DOCUMENT: { href: '/portal/unterlagen', textKey: 'notice.document' },
+  /** The team looked at their CV and wrote back. */
+  CV: { href: '/portal/arbeit#cv', textKey: 'notice.cv' },
   /** Their suggested activity was published or not. */
   SUGGESTION: { href: '/portal/agenda', textKey: 'notice.suggestion' },
 } as const satisfies Record<string, { href: string; textKey: MessageKey }>

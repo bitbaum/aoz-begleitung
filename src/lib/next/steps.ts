@@ -178,6 +178,13 @@ const TEAM_STEPS: Record<
     patience: 7,
     personWaits: false,
   },
+  cvLooks: {
+    what: (label) => `Lebenslauf von ${label} anschauen`,
+    done: 'Ihre Rückmeldung gesendet ist',
+    then: 'Sie steht im Portal direkt beim Lebenslauf.',
+    patience: 3,
+    personWaits: true,
+  },
   drafts: {
     what: (label) => `«${label}» prüfen`,
     done: 'der Platz veröffentlicht oder abgelehnt ist',

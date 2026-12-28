@@ -23,6 +23,7 @@ export const TEAM_TASK_KINDS = [
   'goals',
   'clientMoves',
   'quiet',
+  'cvLooks',
   'drafts',
   'leads',
   'tandems',
@@ -79,6 +80,13 @@ export const TEAM_TASKS: Record<TeamTaskKind, TeamTaskDef> = {
     title: 'Nachfragen',
     action: 'Übernommen, und seither ist es still',
     href: '/opportunities/applications',
+  },
+  cvLooks: {
+    permission: 'career:read',
+    roles: ['JOBCOACH'],
+    title: 'Lebensläufe zum Anschauen',
+    action: 'Die Rückmeldung ist vorbereitet',
+    href: '/residents',
   },
   drafts: {
     permission: 'opportunities:write',

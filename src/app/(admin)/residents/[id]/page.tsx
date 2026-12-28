@@ -53,6 +53,7 @@ import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ResidentAccessCard } from '@/components/residents/ResidentAccessCard'
 import { accessStates } from '@/lib/auth/claim-invites'
+import { ReadinessPanel } from '@/components/residents/ReadinessPanel'
 import { ResidentGoals } from '@/components/residents/ResidentGoals'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
 import { getStatusBadgeClass, getScoreLabel, getScoreColorClass, formatDate } from '@/lib/utils'
@@ -502,6 +503,9 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {/* What the client wrote about their own goals and work, under
                   their consent. Checks its own access. @see lib/career/access.ts */}
               {staff && canReadCareer && <CareerPanel residentId={resident.id} viewer={staff} />}
+              {staff && canReadCareer && (
+                <ReadinessPanel residentId={resident.id} viewer={staff} />
+              )}
 
               {/* F4: point the client to an activity — «Empfohlen von <Name>» in their agenda. */}
               {staff && hasPermission(staff, 'activities:read') && (

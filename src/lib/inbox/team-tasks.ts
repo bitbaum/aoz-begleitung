@@ -22,6 +22,8 @@ import {
 } from 'drizzle-orm'
 import { hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
+import { cvLookOpen } from '@/lib/career/preparation'
+import { CV_ASKED } from '@/lib/config/readiness'
 import { seatsOfRole, writableCareDomains } from '@/lib/config/care'
 import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
@@ -36,6 +38,7 @@ import {
   activity,
   appointment,
   careAssignment,
+  careerProfile,
   clientFoundListing,
   clientGoal,
   complaint,
@@ -53,6 +56,7 @@ import {
   transferRequest,
   trialCheckIn,
   user,
+  workPreparation,
 } from '@/lib/db'
 import {
   opportunityWorldFilter,
@@ -226,6 +230,56 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       label: residentName(row),
       detail: t(GOALS[row.goal].labelKey),
       href: `/residents/${row.residentId}`,
+      since: row.since,
+    }))
+  },
+
+  // Asked for a look at their CV: mine, or nobody's.
+  cvLooks: async (viewer, _now, page) => {
+    const held = (holder: SQL | undefined) =>
+      exists(
+        db
+          .select({ one: careAssignment.id })
+          .from(careAssignment)
+          .innerJoin(user, eq(user.id, careAssignment.staffId))
+          .where(
+            and(
+              eq(careAssignment.residentId, resident.id),
+              eq(careAssignment.role, 'JOB'),
+              holder,
+            ),
+          ),
+      )
+    const rows = await db
+      .select({
+        total: totalRows,
+        id: resident.id,
+        ...NAME,
+        since: workPreparation.doneAt,
+      })
+      .from(workPreparation)
+      .innerJoin(resident, eq(resident.id, workPreparation.residentId))
+      .innerJoin(careerProfile, eq(careerProfile.residentId, resident.id))
+      .where(
+        and(
+          eq(workPreparation.topic, CV_ASKED),
+          eq(careerProfile.shareWithCoaches, true),
+          cvLookOpen(resident.id),
+          inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+          residentWorldFilter(viewer),
+          residentScopeFilter(viewer) ?? undefined,
+          hasAllDomainReach(viewer)
+            ? undefined
+            : or(held(eq(user.id, viewer.id)), not(held(eq(user.active, true)))),
+        ),
+      )
+      .orderBy(...firstAbout(page, resident.id), asc(workPreparation.doneAt))
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
+      id: row.id,
+      label: residentName(row),
+      detail: '',
+      href: `/residents/${row.id}?tab=integration`,
       since: row.since,
     }))
   },

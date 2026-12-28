@@ -278,6 +278,9 @@ export default async function PortalOpportunitiesPage(props: Props) {
             {t('opportunities.toLearning')}
           </Link>
         </p>
+        <Link href="/portal/arbeit" className="btn-outline mt-2">
+          {t('ready.title')}
+        </Link>
       </section>
 
       {finds.length > 0 ? (
