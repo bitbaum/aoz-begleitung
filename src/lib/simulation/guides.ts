@@ -232,7 +232,7 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'chores',
         task: 'Den Haushalt in Gang halten',
         lost: 'Der Putzplan am Kühlschrank, an den sich niemand hält.',
-        text: 'Das Portal verteilt die Ämtli fair und sagt jeder Person, wann sie dran ist. Sie sehen, wo etwas liegen bleibt, bevor daraus Streit wird.',
+        text: 'Das Portal verteilt die Aufgaben fair und sagt jeder Person, wann sie dran ist. Sie sehen, wo etwas liegen bleibt, bevor daraus Streit wird.',
         points: [
           'Wer wenig gemacht hat, kommt eher dran',
           'Wer abwesend ist, wird nicht eingeteilt',
@@ -253,14 +253,14 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
       },
       {
         as: 'betreuung',
-        path: '/surveys/sim-survey-home',
+        path: '/surveys/sim-survey-last',
         spot: 'survey',
         task: 'Hören, wie es den Leuten geht',
         lost: 'Alle, die nie etwas sagen.',
         text: 'Sie fragen alle auf einmal, in sieben Sprachen und anonym. Die Antworten sind schon zusammengezählt. So sehen Sie, was viele beschäftigt.',
         points: [
           'Niemand sieht, wer was geantwortet hat',
-          'Ein Ergebnis erscheint erst, wenn genug Leute geantwortet haben',
+          'Ergebnisse erscheinen erst, wenn die Umfrage zu ist und genug Leute geantwortet haben',
           'Die Fragen sind schon geschrieben',
         ],
       },
@@ -741,14 +741,14 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
       },
       {
         as: 'admin',
-        path: '/surveys/sim-survey-home',
+        path: '/surveys/sim-survey-last',
         spot: 'survey',
         task: 'Die Leute selbst fragen',
         lost: 'Die Meinung der Menschen, um die es geht.',
         text: 'Eine Umfrage geht an alle auf einmal, in sieben Sprachen und anonym. Das Ergebnis ist schon zusammengezählt.',
         points: [
           'Niemand sieht, wer was geantwortet hat',
-          'Ein Ergebnis erscheint erst, wenn genug Leute geantwortet haben',
+          'Ergebnisse erscheinen erst, wenn die Umfrage zu ist und genug Leute geantwortet haben',
         ],
       },
       {

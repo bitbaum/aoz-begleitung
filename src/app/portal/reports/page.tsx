@@ -103,14 +103,14 @@ export default async function PortalReportsPage() {
           }
         />
       ) : (
-        <>
+        <div data-guide="reports" className="space-y-6">
           {open.length > 0 && (
             <ReportSection title={t('reports.openSection')} count={open.length} reports={open} />
           )}
           {done.length > 0 && (
             <ReportSection title={t('reports.doneSection')} count={done.length} reports={done} />
           )}
-        </>
+        </div>
       )}
     </div>
   )
@@ -126,7 +126,7 @@ function ReportSection({
   reports: ReturnType<typeof mergeResidentReports>
 }) {
   return (
-    <section data-guide="reports">
+    <section>
       <div className="flex items-baseline gap-2 mb-3">
         <h2 className="text-lg font-semibold text-ui-text">{title}</h2>
         <span className="numeric text-sm text-ui-muted">{count}</span>

@@ -12,7 +12,11 @@
 import { and, asc, desc, eq, inArray, lt, ne } from 'drizzle-orm'
 import {
   appointment,
+  auditLog,
+  clientHealthContact,
+  clientInsurance,
   clientPermit,
+  eventRsvp,
   houseEvent,
   housingUnit,
   inspection,
@@ -48,7 +52,11 @@ const WEEK_MS = 7 * DAY_MS
 
 /** The visit the inspector walks through, in the client persona's own home. */
 export const TODAYS_VISIT = 'sim-insp-today'
-const SURVEY = 'sim-survey-home'
+/** One the client can still answer, and one from before with its results. */
+const SURVEYS = [
+  { id: 'sim-survey-home', suffix: '', openedDaysAgo: 9, closedDaysAgo: null },
+  { id: 'sim-survey-last', suffix: ' (letzte Runde)', openedDaysAgo: 100, closedDaysAgo: 80 },
+] as const
 const SURVEY_ANSWERS = 14
 const SURVEY_INVITED = 20
 /** Enough to show the work, few enough that other work stays in sight. */
@@ -119,9 +127,17 @@ export async function writeDemoDay(db: Db, now: Date): Promise<void> {
         clientId: client.id,
         staff: { HOUSING: authorId, SOCIAL: persona('sozialarbeit') },
       })
-      if (authorId) await writeSurvey(tx, { now, authorId, clientId: client.id })
+      await writeOwnFacts(tx, { now, clientId: client.id, reviewerId: persona('sozialarbeit') })
+      if (authorId)
+        for (const round of SURVEYS)
+          await writeSurvey(tx, { now, authorId, clientId: client.id, round })
     }
     await writeHomes(tx, { now, clientId: client?.id })
+    await writeRecords(tx, {
+      now,
+      careId: persona('betreuung'),
+      homesId: persona('liegenschaften'),
+    })
     await writeTandems(tx, now)
   })
 }
@@ -239,6 +255,76 @@ async function writeOwnReports(
   }
 }
 
+/** What the client persona keeps about themselves. The names are plainly invented. */
+async function writeOwnFacts(
+  db: Tx,
+  { now, clientId, reviewerId }: { now: Date; clientId: string; reviewerId: string | undefined },
+) {
+  const seen = {
+    residentId: clientId,
+    status: 'CONFIRMED' as const,
+    reviewedBy: reviewerId ?? null,
+    reviewedAt: new Date(now.getTime() - 20 * DAY_MS),
+  }
+  await db
+    .insert(clientInsurance)
+    .values({
+      id: 'sim-insurance-own',
+      ...seen,
+      insurerName: 'Krankenkasse Muster (erfunden)',
+      validUntil: new Date(now.getTime() + 300 * DAY_MS),
+    })
+    .onConflictDoNothing()
+  await db
+    .insert(clientHealthContact)
+    .values({
+      id: 'sim-health-own',
+      ...seen,
+      name: 'Praxis Muster (erfunden)',
+      profession: 'Hausarztpraxis',
+    })
+    .onConflictDoNothing()
+}
+
+/** A few entries in the change log, by invented colleagues about invented people. */
+async function writeRecords(
+  db: Tx,
+  { now, careId, homesId }: { now: Date; careId: string | undefined; homesId: string | undefined },
+) {
+  const [newest] = await db
+    .select({ id: placement.id, residentId: placement.residentId, unitId: placement.housingUnitId })
+    .from(placement)
+    .innerJoin(resident, eq(resident.id, placement.residentId))
+    .where(and(eq(resident.isSimulated, true), eq(placement.status, 'ACTIVE')))
+    .orderBy(desc(placement.startDate), asc(placement.id))
+    .limit(1)
+  if (!newest || !careId || !homesId) return
+  const rows = [
+    { entity: 'PLACEMENT', entityId: newest.id, action: 'CREATE', userId: homesId, hoursAgo: 75 },
+    {
+      entity: 'RESIDENT',
+      entityId: newest.residentId,
+      action: 'UPDATE',
+      userId: careId,
+      hoursAgo: 50,
+    },
+    {
+      entity: 'HOUSING_UNIT',
+      entityId: newest.unitId,
+      action: 'UPDATE',
+      userId: homesId,
+      hoursAgo: 26,
+    },
+  ]
+  for (const [index, { hoursAgo, ...row }] of rows.entries()) {
+    const values = { ...row, createdAt: new Date(now.getTime() - hoursAgo * 60 * 60 * 1000) }
+    await db
+      .insert(auditLog)
+      .values({ id: `sim-record-${index + 1}`, ...values })
+      .onConflictDoUpdate({ target: auditLog.id, set: values })
+  }
+}
+
 /** What the client persona has agreed on with the team, and a permit with a date. */
 async function writeAppointments(
   db: Tx,
@@ -295,26 +381,33 @@ async function writeAppointments(
 /** An open survey with answers enough to read, and one the client can still answer. */
 async function writeSurvey(
   db: Tx,
-  { now, authorId, clientId }: { now: Date; authorId: string; clientId: string },
+  {
+    now,
+    authorId,
+    clientId,
+    round,
+  }: { now: Date; authorId: string; clientId: string; round: (typeof SURVEYS)[number] },
 ) {
   const template = surveyTemplate('leben-in-der-wohnung')
   if (!template) return
-  const openedAt = new Date(now.getTime() - 9 * DAY_MS)
+  const openedAt = new Date(now.getTime() - round.openedDaysAgo * DAY_MS)
+  const closedAt =
+    round.closedDaysAgo === null ? null : new Date(now.getTime() - round.closedDaysAgo * DAY_MS)
   const values = {
     templateId: template.id,
-    title: template.title.de,
+    title: `${template.title.de}${round.suffix}`,
     intro: template.intro.de,
     questions: template.questions,
-    status: 'OPEN' as const,
+    status: closedAt ? ('CLOSED' as const) : ('OPEN' as const),
     minResponses: SURVEY_MIN_RESPONSES.default,
     createdByUserId: authorId,
     createdAt: openedAt,
     openedAt,
-    closedAt: null,
+    closedAt,
   }
   await db
     .insert(survey)
-    .values({ id: SURVEY, ...values })
+    .values({ id: round.id, ...values })
     .onConflictDoUpdate({ target: survey.id, set: values })
 
   const others = await db.query.resident.findMany({
@@ -328,8 +421,8 @@ async function writeSurvey(
     .insert(surveyInvitation)
     .values(
       invited.map((residentId, index) => ({
-        id: `${SURVEY}-invite-${residentId}`,
-        surveyId: SURVEY,
+        id: `${round.id}-invite-${residentId}`,
+        surveyId: round.id,
         residentId,
         invitedAt: openedAt,
         // The client persona has not answered yet: that is theirs to try.
@@ -343,14 +436,14 @@ async function writeSurvey(
   await db
     .update(surveyInvitation)
     .set({ answered: false })
-    .where(and(eq(surveyInvitation.surveyId, SURVEY), eq(surveyInvitation.residentId, clientId)))
-  const rand = seededRandom(20)
+    .where(and(eq(surveyInvitation.surveyId, round.id), eq(surveyInvitation.residentId, clientId)))
+  const rand = seededRandom(round.openedDaysAgo)
   await db
     .insert(surveyResponse)
     .values(
       Array.from({ length: SURVEY_ANSWERS }, (_, index) => ({
-        id: `${SURVEY}-answer-${index}`,
-        surveyId: SURVEY,
+        id: `${round.id}-answer-${index}`,
+        surveyId: round.id,
         answers: inventAnswers(template.questions, rand),
         submittedOn: isoDay(new Date(openedAt.getTime() + (index % 7) * DAY_MS)),
       })),
@@ -420,6 +513,17 @@ async function writeHomes(db: Tx, { now, clientId }: { now: Date; clientId?: str
       .set({ startsAt: new Date(startsAt.getTime() + weeks * WEEK_MS), endsAt: null })
       .where(eq(houseEvent.id, id))
   }
+  // The client persona has not answered what lies ahead: that is theirs to try.
+  if (clientId && latest.size > 0)
+    await db.delete(eventRsvp).where(
+      and(
+        eq(eventRsvp.residentId, clientId),
+        inArray(
+          eventRsvp.eventId,
+          [...latest.values()].map(({ id }) => id),
+        ),
+      ),
+    )
 }
 
 /** Three proposals and three wishes wait for somebody; everybody else is settled. */

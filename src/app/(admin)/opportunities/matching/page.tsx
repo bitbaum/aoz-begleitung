@@ -8,7 +8,7 @@ import { LIST_PAGE, ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { requirePermission } from '@/lib/auth'
 import { BRAND } from '@/lib/config/brand'
 import { resolveViewerIntegrationBoard } from '@/lib/config/integration-boards'
-import { boardOpportunityKinds, JOB_MATCHING_NAME } from '@/lib/config/opportunities'
+import { boardOpportunityKinds, isJobDeskKind, JOB_MATCHING_NAME } from '@/lib/config/opportunities'
 import { TASK_MIX_TASK_LABELS } from '@/lib/config/task-mix'
 import { listOpportunities } from '@/lib/data/opportunities'
 import type { Wishes } from '@/lib/match/jobs'
@@ -68,7 +68,13 @@ export default async function JobMatchingPage({ searchParams }: Props) {
           data-guide="jobmatch"
           className={`card ${params.person || place ? 'order-last lg:order-none' : ''}`}
         >
-          <SectionHeader title={`${BRAND.clientTermPlural} auf Stellensuche`} />
+          <SectionHeader
+            title={
+              kinds.some(isJobDeskKind)
+                ? `${BRAND.clientTermPlural} auf Stellensuche`
+                : `${BRAND.clientTermPlural} und was sie gern machen`
+            }
+          />
           <form className="my-3 flex gap-2">
             <input
               type="search"

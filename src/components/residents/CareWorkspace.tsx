@@ -70,7 +70,7 @@ export function CareWorkspace({
   if (domains.length === 0) return null
 
   return (
-    <div id="termine" data-guide="appointments" className="card scroll-mt-24">
+    <div id="termine" className="card scroll-mt-24">
       <h2 className="text-lg font-semibold text-ui-text">{CARE_LABELS.workspaceTitle}</h2>
       <p className="text-sm text-ui-muted mt-1 mb-6">{CARE_LABELS.workspaceSubtitle(domains)}</p>
 
@@ -137,7 +137,7 @@ function DomainPanel({
       <div className="px-4 pb-4">
         <AttributeForm residentId={residentId} domain={domain} values={byKey} />
 
-        <div className="mt-6">
+        <div data-guide="appointments" className="mt-6">
           <h4 className="text-sm font-medium text-ui-text mb-3">{CARE_LABELS.appointments}</h4>
           {requests.length > 0 && (
             <div className="mb-4">
@@ -373,7 +373,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
 
       {canWrite && isRequest && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <details>
+          <details className="open:basis-full">
             <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.accept}
             </summary>
@@ -407,8 +407,8 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
             </AnswerForm>
           </details>
 
-          <details>
-            <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+          <details className="open:basis-full">
+            <summary className="btn-outline inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.decline}
             </summary>
             <AnswerForm action={respondToAppointmentRequest} className="mt-3 space-y-3">
@@ -435,12 +435,12 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
         </div>
       )}
       {canWrite && item.status === 'SCHEDULED' && (
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {/* Closing the appointment is where a check-in belongs: it is the one
               moment staff have actually spoken with the person. The scale used
               to sit on the client page permanently, so a score could be
               recorded for someone nobody had talked to. */}
-          <details>
+          <details className="open:basis-full">
             <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.markDone}
             </summary>
@@ -493,8 +493,8 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
             </AnswerForm>
           </details>
 
-          <details>
-            <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
+          <details className="open:basis-full">
+            <summary className="btn-outline inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
               {CARE_LABELS.reschedule}
             </summary>
             {/* Moving a meeting used to mean cancelling it and creating another
@@ -531,7 +531,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
           <AnswerForm action={setAppointmentStatus}>
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="status" value="CANCELLED" />
-            <button type="submit" className="btn-primary min-h-[44px] text-sm">
+            <button type="submit" className="btn-ghost min-h-[44px] text-sm">
               {CARE_LABELS.markCancel}
             </button>
           </AnswerForm>

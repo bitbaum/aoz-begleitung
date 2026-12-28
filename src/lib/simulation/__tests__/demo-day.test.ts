@@ -82,8 +82,9 @@ it('brings an old demo to today, twice the same, and leaves the real world alone
   expect(
     await one(`SELECT (SELECT count(*)::int FROM "MaintenanceRequest" WHERE "reportedById" = 'selam') AS reports,
       (SELECT count(*)::int FROM "SurveyResponse") AS answers,
+      (SELECT count(*)::int FROM "Survey" WHERE status = 'CLOSED') AS closed,
       (SELECT count(*)::int FROM "StaffUnit") AS seats,
       (SELECT "startsAt" > '2026-12-28' FROM "HouseEvent" WHERE id = 'sim-event') AS ahead,
       (SELECT "startDate" > '2026-12-20' FROM "Placement" WHERE id = 'pl-p0') AS moved`),
-  ).toEqual({ reports: 2, answers: 14, seats: 2, ahead: true, moved: true })
+  ).toEqual({ reports: 2, answers: 28, closed: 1, seats: 2, ahead: true, moved: true })
 })

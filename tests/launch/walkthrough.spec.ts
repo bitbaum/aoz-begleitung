@@ -105,7 +105,8 @@ for (const [role, guide] of Object.entries(GUIDES)) {
       const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
       await expect(spot, `${role} ${index + 1}: ${step.spot}`).toBeInViewport()
       // The next meeting is the point of this step, and it is in the future.
-      if (step.path === '/freiwillig') await expect(spot).toContainText('Bibliothek Altstetten')
+      if (role === 'tandem' && index === 0)
+        await expect(spot).toContainText('Bibliothek Altstetten')
       await expect(spot).toHaveCSS('outline-style', 'solid')
       await photo(page, `${role}-${index + 1}`)
       if (guide.role) await shot(page, `${role}-${index + 1}`, step)
@@ -114,7 +115,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     }
 
     await card.getByRole('button', { name: 'Zum Teil' }).click()
-    await photo(page, `${role}-9`)
+    await photo(page, `${role}-end`)
     await card.getByRole('button', { name: 'Antwort senden' }).click()
     await expect(card.getByRole('status')).toContainText('angekommen')
     await card.getByRole('button', { name: 'Selbst umsehen' }).click()
