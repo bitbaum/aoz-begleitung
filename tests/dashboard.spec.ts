@@ -34,7 +34,8 @@ test.describe('Dashboard', () => {
     const statsLinks = page.locator(
       'main a[href*="/housing"], main a[href*="/placements"], main a[href*="/incidents"], main a[href*="/maintenance"]',
     )
-    await expect(statsLinks.first()).toBeVisible({ timeout: 30_000 })
+    // Topics are folded: what somebody sees counts, not what a closed one holds.
+    await expect(statsLinks.filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
     expect(await statsLinks.count()).toBeGreaterThan(0)
   })
 
