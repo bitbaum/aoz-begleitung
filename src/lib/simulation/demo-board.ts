@@ -158,7 +158,12 @@ export function planCaseloadApplications({
         opportunityId: listingId(place(person.goalTasks ?? [], index).key),
         stage,
         createdAt: contact,
-        stageChangedAt: settled ? new Date(contact.getTime() + 21 * DAY_MS) : contact,
+        // Some moved this week, some have gone quiet: the coach's list asks.
+        stageChangedAt: settled
+          ? new Date(contact.getTime() + 21 * DAY_MS)
+          : new Date(
+              Math.max(contact.getTime(), now.getTime() - (2 + ((index * 5) % 14)) * DAY_MS),
+            ),
         createdBy: 'STAFF' as const,
         supportedByUserId: staffId,
         residentAnswer: 'ACCEPTED',

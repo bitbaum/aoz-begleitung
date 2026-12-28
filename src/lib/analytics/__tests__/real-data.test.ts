@@ -47,7 +47,7 @@ describe('work queues are about people somebody is serving', () => {
   })
 
   it.each([
-    ['src/app/(admin)/page.tsx', ['servedRows(placements', 'servedRows(jobCaseload']],
+    ['src/lib/next/load.ts', ['servedRows(placements', 'servedRows(jobCaseload']],
     // «Kein Deutsch-Test erfasst»: excluded in the QUERY, so the row limit
     // counts real people rather than being spent on placeholders first.
     ['src/lib/actions/learning.ts', ['eq(resident.isPlaceholder, false)']],

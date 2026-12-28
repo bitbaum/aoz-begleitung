@@ -41,9 +41,6 @@ export const DASHBOARD_LABELS = {
 
   statFreeBeds: 'Freie Plätze',
   statCheckIns: 'Check-ins',
-  heroRequestsTitle: (count: number) =>
-    count === 1 ? 'Eine Anfrage wartet auf Antwort' : `${count} Anfragen warten auf Antwort`,
-  heroRequestInterestIn: 'Interesse an',
   statOverdueSuffix: 'überfällig',
   statCurrentSuffix: 'aktuell',
   statAllCurrent: 'alle aktuell',
@@ -121,7 +118,6 @@ export const DASHBOARD_LABELS = {
   showAllSuffix: 'anzeigen',
 
   allClearTitle: 'Alles unter Kontrolle!',
-  allClearAllDone: 'Alles erledigt!',
   allClearConflictFreeSuffix: 'Tage ohne Konflikte.',
   allClearBedsReadySuffix: `Plätze für neue ${BRAND.clientTermPlural} bereit.`,
   allClearAllOccupied: 'Alle Plätze belegt.',
@@ -181,55 +177,7 @@ export const DASHBOARD_LABELS = {
   actionViewStats: 'Statistiken ansehen',
   actionOpenHousing: 'Wohnungen öffnen',
   actionOpenInspections: 'Meine Inspektionen öffnen',
-
-  /** Names what the hero block is, now that it is no longer a coloured slab. */
   heroEyebrow: 'Als Nächstes',
-  heroCriticalIncidentsSuffix: 'kritische Vorfälle',
-  heroActionNow: 'Sofort bearbeiten',
-  heroCheckInUrgentPrefix: 'Check-in dringend:',
-  heroNotSeenSuffix: 'Tagen nicht gesehen',
-  heroStartCheckIn: 'Check-in starten',
-  heroProposalsTitle: (n: number) =>
-    n === 1 ? '1 Beschluss wartet auf Bestätigung' : `${n} Beschlüsse warten auf Bestätigung`,
-  heroReviewProposals: 'Jetzt prüfen',
-  /** "1 Klient*innen platzieren" read as a typo; one person is singular. */
-  heroPlaceResidentsTitle: (count: number) =>
-    count === 1
-      ? `1 ${BRAND.clientTerm} platzieren`
-      : `${count} ${BRAND.clientTermPlural} platzieren`,
-  heroFreeBedsAvailableSuffix: 'freie Plätze verfügbar',
-  heroOpenConflictsSuffix: 'offene Konflikte',
-  heroMainProblemPrefix: 'Hauptproblem:',
-  heroAnalyze: 'Analysieren',
-  heroCheckInsPendingSuffix: 'Check-ins anstehend',
-  heroNextPrefix: 'Nächster:',
-  heroMonitorUnitsSuffix: 'Einheiten beobachten',
-  heroHadSuffix: 'hatte',
-  heroIncidentsSuffix: 'Vorfälle',
-  heroReview: 'Überprüfen',
-  /**
-   * Hero lines for queues that used to count as open tasks without being able
-   * to claim the hero — so the header said "3 Aufgaben" and the hero said
-   * "Alles erledigt!". Every queue that counts must be able to name itself.
-   */
-  heroNoFreeBeds: 'Keine freien Plätze — Wohnungen prüfen',
-  heroOpenHousing: 'Wohnungen ansehen',
-  heroMessagesTitle: (n: number) =>
-    n === 1 ? '1 Nachricht ohne Antwort' : `${n} Nachrichten ohne Antwort`,
-  heroAnswer: 'Antworten',
-  heroApprovalsTitle: (n: number) =>
-    n === 1 ? '1 Angabe wartet auf Freigabe' : `${n} Angaben warten auf Freigabe`,
-  heroRenewalsTitle: (n: number) =>
-    n === 1 ? '1 Frist läuft demnächst ab' : `${n} Fristen laufen demnächst ab`,
-  heroTransfersTitle: (n: number) =>
-    n === 1 ? '1 Verlegungsanfrage wartet' : `${n} Verlegungsanfragen warten`,
-  heroMaintenanceTitle: (n: number) =>
-    n === 1 ? '1 Wartungsauftrag offen' : `${n} Wartungsaufträge offen`,
-  heroFollowUpsTitle: (n: number) =>
-    n === 1 ? '1 Nachfassen überfällig' : `${n} Nachfassen überfällig`,
-
-  alertCriticalAttentionSuffix: 'kritische Vorfälle erfordern sofortige Aufmerksamkeit',
-  alertEdit: 'Bearbeiten',
 
   occupancyOccupied: 'belegt',
 

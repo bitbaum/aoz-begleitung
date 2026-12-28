@@ -632,18 +632,26 @@
     top: var(--shell-top);
   }
 
-  /* The demo's walkthrough: beside the page, never over the part it explains. */
+  /* The demo's walkthrough, @bitbaum/sitekit/guide in our colours. */
+  .guide-card,
+  .guide-page {
+    --sk-guide-accent: rgb(var(--color-action));
+    --sk-guide-on-accent: rgb(var(--color-on-action));
+    --sk-guide-surface: rgb(var(--color-ui-elevated));
+    --sk-guide-subtle: rgb(var(--color-ui-subtle));
+    --sk-guide-text: rgb(var(--color-ui-text));
+    --sk-guide-muted: rgb(var(--color-ui-muted));
+    --sk-guide-radius: var(--radius-lg);
+    --sk-guide-ring: 3px solid rgb(var(--color-action));
+    --sk-guide-layer: 46;
+    --sk-guide-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
   .guide-card {
-    @apply fixed inset-x-3 z-[46] rounded-lg bg-ui-elevated p-4 pt-2 text-ui-text shadow-overlay
-         lg:inset-x-auto lg:bottom-6 lg:end-6 lg:w-96;
-    bottom: calc(4.75rem + env(safe-area-inset-bottom));
     animation: slide-up var(--speed-calm) var(--ease-calm);
   }
-  .guide-icon {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ui-muted hover:bg-ui-subtle;
-  }
   [data-guide] {
-    --guide-ring: 3px solid rgb(var(--color-action));
+    --sk-guide-ring: 3px solid rgb(var(--color-action));
+    --sk-guide-ring-radius: var(--radius-md);
     scroll-margin-top: calc(var(--shell-top) + 5rem);
   }
 

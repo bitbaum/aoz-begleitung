@@ -97,11 +97,11 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
       {/* A hairline card like every other one; only a documented entitlement
           gets the info tint, so the tint means something when it appears. */}
       <div className={`card ${resident.hasMedicalDocumentation ? 'bg-status-info/8' : ''}`}>
-        <h2 className="text-lg font-semibold text-ui-text mb-4">
+        <h2 className="mb-4 hyphens-auto break-words text-lg font-semibold text-ui-text">
           {RESIDENT_PROFILE_SIDEBAR_LABELS.authCardTitle}
         </h2>
         <dl className="space-y-3 text-sm">
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between gap-3">
             <dt className="text-ui-muted">{RESIDENT_PROFILE_SIDEBAR_LABELS.authDocLabel}</dt>
             <dd
               className={`font-semibold ${resident.hasMedicalDocumentation ? 'text-status-info-text' : 'text-ui-muted'}`}
@@ -112,14 +112,14 @@ export function ResidentProfileSidebar({ resident }: ResidentProfileSidebarProps
             </dd>
           </div>
           {resident.hasMedicalDocumentation && resident.medicalDocType && (
-            <div className="flex justify-between items-center">
+            <div className="flex items-center justify-between gap-3">
               <dt className="text-ui-muted">{RESIDENT_PROFILE_SIDEBAR_LABELS.authForLabel}</dt>
               <dd className="font-semibold text-status-info-text">
                 {getLabel(MEDICAL_DOC_TYPE_LABELS, resident.medicalDocType)}
               </dd>
             </div>
           )}
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between gap-3">
             <dt className="text-ui-muted">{RESIDENT_PROFILE_SIDEBAR_LABELS.roomSharingLabel}</dt>
             <dd className="font-medium text-ui-text">
               {getLabel(ROOM_SHARING_STATUS_LABELS, resident.roomSharingStatus)}

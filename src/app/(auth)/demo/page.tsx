@@ -19,6 +19,7 @@ import {
 } from '@/lib/simulation/personas'
 import { mayOpenDemo } from '@/lib/simulation/demo-access'
 import { demoEnabled, siteIsPrivate } from '@/lib/simulation/demo-ticket'
+import { workPath, workRoles } from '@/lib/simulation/work-pages'
 
 export const metadata: Metadata = {
   title: { absolute: BRAND.productName },
@@ -117,6 +118,7 @@ export default async function DemoPage({ searchParams }: Props) {
   const [personas, ownSession] = await Promise.all([seededPersonas(), getOwnSessionId()])
   const hasOwnAccount = ownSession !== null
   const first = personas.find((persona) => persona.key === wanted)
+  const work = workRoles().find(({ key }) => key === first?.key)
   const rest = personas.filter((persona) => persona !== first)
   const client = rest.find((persona) => persona.side === 'resident')
   const team = rest.filter((persona) => persona.side === 'staff')
@@ -140,7 +142,16 @@ export default async function DemoPage({ searchParams }: Props) {
             Zu jeder Rolle gibt es einen kurzen Rundgang, auf Wunsch mit Ton.
           </p>
         )}
-        {first && <PersonaDoor persona={first} t={t} primary />}
+        {first && (
+          <div>
+            <PersonaDoor persona={first} t={t} primary />
+            {work && (
+              <Link href={workPath(work.key)} className="btn-ghost mt-2">
+                Zuerst lesen: Ihre Arbeit {work.role}, Schritt für Schritt
+              </Link>
+            )}
+          </div>
+        )}
         {client && (
           <section aria-labelledby="demo-client">
             <h2 id="demo-client" className="mb-2 text-sm font-medium text-ui-muted">

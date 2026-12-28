@@ -176,6 +176,13 @@
       "when": 1798289522554,
       "tag": "0024_goals_and_desks",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798450651526,
+      "tag": "0025_step_later",
+      "breakpoints": true
     }
   ]
 }

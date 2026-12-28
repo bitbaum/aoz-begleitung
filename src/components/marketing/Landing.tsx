@@ -7,7 +7,7 @@ import { BRAND, hasModule } from '@/lib/config/brand'
 import { NAV_ICONS } from '@/lib/config/navigation'
 import { productSurfaces } from '@/lib/config/product-surface'
 import { PRIVATE_FRONT_ROUTE } from '@/lib/auth/route-boundaries'
-import { loginPath } from '@/lib/config/public-locales'
+import { loginPath, PUBLIC_DEFAULT_LOCALE } from '@/lib/config/public-locales'
 import { getAllPosts } from '@/lib/blog/posts'
 import { availableLocales } from '@/lib/i18n'
 import { LOCALES } from '@/lib/i18n/locales'
@@ -18,6 +18,8 @@ import {
   type PublicLocaleId,
 } from '@/lib/constants/labels/marketing'
 import type { MarketingPoint } from '@/lib/constants/labels/marketing-types'
+import { WorkChooser } from '@/components/work/WorkChooser'
+import { hasWorkPages, workPath, workRoles } from '@/lib/simulation/work-pages'
 import { ProductPreview } from './ProductPreview'
 
 /**
@@ -44,7 +46,12 @@ export function Landing({ locale }: { locale: PublicLocaleId }) {
       <Story c={c} />
       <Side title={c.clientsTitle} lead={c.clientsLead} points={c.forClients} />
       <Languages title={c.languagesTitle} />
-      <Side title={c.teamTitle} lead={c.teamLead} points={c.forTeam} />
+      {/* The team's own words are German, as its screens are. */}
+      {locale === PUBLIC_DEFAULT_LOCALE && hasWorkPages() ? (
+        <Work c={c} />
+      ) : (
+        <Side title={c.teamTitle} lead={c.teamLead} points={c.forTeam} />
+      )}
       <NeverRecorded c={c} />
       <Reading c={c} locale={locale} />
     </div>
@@ -133,6 +140,27 @@ function Side({ title, lead, points }: { title: string; lead: string; points: Ma
           )
         })}
       </ul>
+    </section>
+  )
+}
+
+/** Every job in the team, step by step, from the walkthrough's own text. */
+function Work({ c }: { c: MarketingCopy }) {
+  return (
+    <section>
+      <h2 className={HEADING}>{c.teamTitle}</h2>
+      <div className="mt-2">
+        <WorkChooser
+          roles={workRoles().map(({ key, label, role, guide }) => ({
+            key,
+            label,
+            role,
+            work: guide.work ?? '',
+            steps: guide.steps,
+            href: workPath(key),
+          }))}
+        />
+      </div>
     </section>
   )
 }

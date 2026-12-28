@@ -4,6 +4,7 @@
 
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 
 /**
@@ -142,8 +143,17 @@ interface TabLinkProps {
 }
 
 export function TabLink({ href, label, count, active = false }: TabLinkProps) {
+  const link = useRef<HTMLAnchorElement>(null)
+  // A long row scrolls sideways: the open one must not be the hidden one.
+  useEffect(() => {
+    const row = link.current?.parentElement
+    if (!active || !row || !link.current) return
+    const [tab, frame] = [link.current.getBoundingClientRect(), row.getBoundingClientRect()]
+    row.scrollLeft += tab.left + tab.width / 2 - (frame.left + frame.width / 2)
+  }, [active])
   return (
     <Link
+      ref={link}
       href={href}
       aria-current={active ? 'page' : undefined}
       className={`${TAB_ITEM} ${

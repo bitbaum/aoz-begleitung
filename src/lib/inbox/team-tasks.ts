@@ -24,6 +24,8 @@ import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
+import { APPLICATION_PIPELINE, isActiveStage } from '@/lib/opportunities/pipeline'
+import { goneQuiet } from '@/lib/opportunities/quiet'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { teamTaskKindsFor, type TeamTask, type TeamTaskKind } from '@/lib/config/team-tasks'
 import { INCIDENT_TYPE_LABELS_SHORT, getLabel } from '@/lib/constants/labels'
@@ -74,6 +76,8 @@ const NAME = { code: resident.code, displayName: resident.displayName }
 const boardKinds = (viewer: TeamTaskViewer) => [
   ...boardOpportunityKinds(defaultIntegrationBoardForViewer(viewer)),
 ]
+
+const ACTIVE_STAGES = APPLICATION_PIPELINE.filter(isActiveStage)
 
 const LOADERS: Record<TeamTaskKind, Loader> = {
   // A report nobody has planned a next step for. Critical ones have their own
@@ -263,6 +267,55 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
+  // Taken on by this colleague (or by one who has left) and quiet since.
+  quiet: async (viewer, now) => {
+    const rows = await db
+      .select({
+        id: opportunityApplication.id,
+        opportunityId: opportunity.id,
+        title: opportunity.title,
+        ...NAME,
+        stage: opportunityApplication.stage,
+        stageChangedAt: opportunityApplication.stageChangedAt,
+        createdBy: opportunityApplication.createdBy,
+        answer: opportunityApplication.residentAnswer,
+      })
+      .from(opportunityApplication)
+      .innerJoin(opportunity, eq(opportunity.id, opportunityApplication.opportunityId))
+      .innerJoin(resident, eq(resident.id, opportunityApplication.residentId))
+      .innerJoin(user, eq(user.id, opportunityApplication.supportedByUserId))
+      .where(
+        and(
+          inArray(opportunity.kind, boardKinds(viewer)),
+          inArray(opportunityApplication.stage, [...ACTIVE_STAGES]),
+          inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+          residentWorldFilter(viewer),
+          hasAllDomainReach(viewer)
+            ? undefined
+            : or(eq(user.id, viewer.id), eq(user.active, false)),
+        ),
+      )
+    return rows
+      .flatMap((row) => {
+        // A client's yes to a proposal is already listed under `clientMoves`.
+        if (row.createdBy === 'STAFF' && row.stage === 'INTERESTED' && row.answer === 'ACCEPTED')
+          return []
+        const quiet = goneQuiet(row, now)
+        if (!quiet) return []
+        const unanswered = row.createdBy === 'STAFF' && row.stage === 'INTERESTED'
+        return [
+          {
+            id: row.id,
+            label: residentName(row),
+            detail: `${unanswered ? 'Vorschlag noch ohne Antwort' : quiet.question} · ${row.title}`,
+            href: `/opportunities/${row.opportunityId}`,
+            since: quiet.since,
+          },
+        ]
+      })
+      .sort((a, b) => a.since.getTime() - b.since.getTime())
+  },
+
   // Brought by a client or a partner. A colleague's own unfinished draft is not
   // somebody waiting.
   drafts: async (viewer) => {
@@ -380,7 +433,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     return rows.map((row) => ({
       id: row.id,
       label: residentName(row),
-      href: `/residents/${row.id}`,
+      href: `/residents/${row.id}?tab=overview`,
       since: row.since,
     }))
   },

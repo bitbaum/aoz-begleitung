@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
-import { claimApplication } from '@/lib/actions/opportunities'
+import { ClaimRequest } from '@/components/opportunities/ClaimRequest'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
@@ -94,16 +94,8 @@ function ReviewRow({
 
       {row.note ? <p className="mt-2 text-sm text-ui-text">{row.note}</p> : null}
 
-      {canWrite && awaiting ? (
-        // Taking a request up without moving it: "I am answering this person."
-        // The next-step buttons below claim it too, as a side effect.
-        <form action={claimApplication} className="mt-3">
-          <input type="hidden" name="applicationId" value={row.id} />
-          <button type="submit" className="btn-primary min-h-[44px]">
-            {L.reviewClaim}
-          </button>
-        </form>
-      ) : null}
+      {/* The next-step buttons below claim it too, as a side effect. */}
+      {canWrite && awaiting ? <ClaimRequest applicationId={row.id} /> : null}
 
       {canWrite ? (
         <ApplicationStageControls
