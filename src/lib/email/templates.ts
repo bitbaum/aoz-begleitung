@@ -311,7 +311,7 @@ export function newMaintenanceRequestNotification(data: NewMaintenanceRequestDat
       <h3 style="${FONT} color: ${EMAIL_COLORS.textBody}; margin: 0 0 8px 0; font-size: 14px;">Beschreibung</h3>
       <p style="${STYLES.paragraph}">${escapeHtml(data.description)}</p>
     </div>
-    <p style="${STYLES.paragraph}">Die Anfrage liegt unter Wartung im ${BRAND.productName} System.</p>
+    <p style="${STYLES.paragraph}">Die Anfrage liegt unter Reparaturen im ${BRAND.productName} System.</p>
     ${emailFooter()}
   `
 

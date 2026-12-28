@@ -70,7 +70,7 @@ export async function sendPrepared(input: {
   if (!work?.thread || work.prepared.kind !== 'message') return NOT_THERE_ANY_MORE
   const { thread, effect } = work
   try {
-    // Claiming first: if a colleague was faster, nobody writes twice.
+    // First what may be refused: then nothing is written either.
     if (effect.kind === 'claim') await claimApplication(form(effect))
     if (effect.kind === 'take') {
       const taken = await takeGoal(form(effect))
