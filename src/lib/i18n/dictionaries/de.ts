@@ -19,6 +19,9 @@ import { BRAND } from '@/lib/config/brand'
 import { CARE_ROLE_LABELS } from '@/lib/config/care'
 import { titlesOf } from '@/lib/config/desks'
 
+/** The team's name is in the staff language; elsewhere it gets the usual German word. */
+const TEAM = BRAND.staffLanguage === 'de' ? BRAND.careTeam : 'Betreuung'
+
 export const de = {
   // Navigation
   'nav.overview': 'Übersicht',

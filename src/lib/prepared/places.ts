@@ -77,7 +77,10 @@ export function suggestPlaces(places: readonly OpenPlace[], wishes: Wishes): Pla
       const { id, title, organisation } = place
       return [{ score, suggestion: { id, title, organisation, reasons, gap } }]
     })
-    .sort((a, b) => b.score - a.score || a.suggestion.title.localeCompare(b.suggestion.title, STAFF_LANGUAGE))
+    .sort(
+      (a, b) =>
+        b.score - a.score || a.suggestion.title.localeCompare(b.suggestion.title, STAFF_LANGUAGE),
+    )
     .slice(0, SUGGESTED_PLACES)
     .map(({ suggestion }) => suggestion)
 }

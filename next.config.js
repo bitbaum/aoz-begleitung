@@ -1,4 +1,5 @@
 const { withSentryConfig } = require('@sentry/nextjs')
+const { staffLanguageRules } = require('./scripts/staff-language/rules.cjs')
 
 const isDev = process.env.NODE_ENV === 'development'
 
@@ -20,6 +21,8 @@ const nextConfig = {
     '/api/residents/*/cv': ['./src/lib/career/fonts/**/*'],
   },
   reactStrictMode: true,
+  // The staff side in French or English, where the organisation works in it.
+  turbopack: { rules: staffLanguageRules(process.env.NEXT_PUBLIC_BRAND) },
   async redirects() {
     return [
       // There is no price list: the product is built for AOZ, and nothing on

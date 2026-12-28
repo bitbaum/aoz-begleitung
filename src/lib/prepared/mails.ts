@@ -1,3 +1,4 @@
+import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { BRAND } from '@/lib/config/brand'
 import type { CareerProfile } from '@/lib/config/career'
 import { CV_TEXT, languageName } from '@/lib/career/cv-model'
@@ -20,7 +21,7 @@ const signed = (sender: string) => `Freundliche Grüsse\n${sender}\n${BRAND.orgN
 const dear = (contact: string | null) => (contact ? `Guten Tag ${contact}` : 'Guten Tag')
 
 const dayMonth = (date: Date) =>
-  date.toLocaleDateString('de-CH', { day: 'numeric', month: 'long', timeZone: 'Europe/Zurich' })
+  date.toLocaleDateString(STAFF_INTL, { day: 'numeric', month: 'long', timeZone: 'Europe/Zurich' })
 
 export function applicationMail(input: {
   name: string
@@ -43,7 +44,7 @@ export function applicationMail(input: {
           `Sprachen: ${profile.languages
             .map(
               ({ code, level }) =>
-                `${languageName(code, 'de')} (${level === 'NATIVE' ? CV_TEXT.de.native : level})`,
+                `${languageName(code, STAFF_LANGUAGE)} (${level === 'NATIVE' ? CV_TEXT[STAFF_LANGUAGE].native : level})`,
             )
             .join(', ')}.`,
         profile.hoursPerWeek && `Möglich sind ${profile.hoursPerWeek} Stunden pro Woche.`,

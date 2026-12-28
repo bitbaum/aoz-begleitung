@@ -25,7 +25,7 @@ const LEFT_IN_GERMAN = [
   /\/lib\/i18n\//,
   /\/lib\/simulation\/|\/components\/simulation\/|\/lib\/seed\/|\/lib\/data\//,
   /\/lib\/constants\/labels\/marketing\.|\/components\/marketing\/|\/app\/\(public\)\//,
-  /\/lib\/config\/(operators|regions|presentations|growth|walkthrough)/,
+  /\/lib\/config\/(operators|regions\/zuerich|presentations|growth|walkthrough)/,
   /\/lib\/office\/growth|\/components\/(office\/Growth|presentation\/)/,
   /\/app\/portal\/|\/components\/portal\//,
 ]
@@ -42,14 +42,21 @@ const MACHINE_ATTRIBUTES = new Set(
    autoComplete inputMode pattern form lang dir`.split(/\s+/),
 )
 
-const keyOf = (text) => text.replace(/\s+/g, ' ').trim()
+/** The text without its layout in the source. JSX folds line breaks, a string keeps them. */
+const keyOf = (text) =>
+  text
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .trim()
+const jsxKeyOf = (text) => text.replace(/\s+/g, ' ').trim()
 
 const nameOf = (node) =>
   node.name && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) ? node.name.text : null
 
 /** Parts of a file that never reach a reader as words. */
 function isSkipped(node) {
-  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return true
+  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node))
+    return true
   if (ts.isEnumDeclaration(node) || ts.isTypeAliasDeclaration(node)) return true
   if (ts.isInterfaceDeclaration(node)) return true
   if (ts.isJsxAttribute(node)) {
@@ -81,7 +88,8 @@ function textsIn(source, fileName) {
       return
     }
     if (ts.isJsxText(node)) {
-      if (keyOf(node.text)) texts.push({ key: keyOf(node.text), node })
+      const key = jsxKeyOf(node.text)
+      if (key) texts.push({ key, node })
       return
     }
     if (ts.isTemplateExpression(node)) {
@@ -98,7 +106,9 @@ function textsIn(source, fileName) {
 function translate(source, fileName, catalogue) {
   const { file, texts } = textsIn(source, fileName)
   const words = new Map(
-    texts.filter((text) => Object.hasOwn(catalogue, text.key)).map((t) => [t.node, catalogue[t.key]]),
+    texts
+      .filter(({ key }) => Object.hasOwn(catalogue, key) && catalogue[key] !== key)
+      .map(({ key, node }) => [node, catalogue[key]]),
   )
   if (words.size === 0) return source
 
@@ -115,12 +125,10 @@ function translate(source, fileName, catalogue) {
       const spans = node.templateSpans
       const [before] = edge(node.head.text)
       const [, after] = edge(spans[spans.length - 1].literal.text)
-      const body = text
-        .split(/(\{\d+\})/)
-        .map((part) => {
-          const span = /^\{\d+\}$/.test(part) && spans[Number(part.slice(1, -1))]
-          return span ? `\${${write(span.expression)}}` : inTemplate(part)
-        })
+      const body = text.split(/(\{\d+\})/).map((part) => {
+        const span = /^\{\d+\}$/.test(part) && spans[Number(part.slice(1, -1))]
+        return span ? `\${${write(span.expression)}}` : inTemplate(part)
+      })
       return '`' + inTemplate(before) + body.join('') + inTemplate(after) + '`'
     }
     const [before, after] = edge(node.text)
@@ -178,4 +186,4 @@ function staffTexts(root) {
   return found
 }
 
-module.exports = { isStaffSource, keyOf, staffTexts, textsIn, translate }
+module.exports = { isStaffSource, staffTexts, textsIn, translate }
