@@ -9,7 +9,7 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: Jobs find people, and real people get in with one scan. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
 
 ## 2026-12-28 — Jobs find people, and real people get in with one scan
 
@@ -30,6 +30,16 @@ last_modified_summary: Jobs find people, and real people get in with one scan. B
 - The demo's walkthroughs show all of this, for the job coach, the client and
   the management.
 - Fixed: the import no longer invents answers nobody gave.
+
+## 2026-12-28 — Help for the first phone call
+
+- Whoever sells the product has a guide for the call: what to say, what the other
+  person may answer, and what to say then. It asks first and offers one small
+  thing at the end.
+- The result of a call is noted at the end of the guide. If an e-mail was
+  promised, it is ready at once and stays on top until it is sent.
+- One list shows everything a customer gets and sees, in order, with the real
+  e-mails.
 
 ## 2026-12-28 — The team's side in French and English
 
