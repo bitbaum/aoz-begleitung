@@ -44,7 +44,8 @@ export async function ReadinessPanel({
           Vorbereitung auf die Arbeit
         </h2>
         <p className="text-sm text-ui-muted">
-          Was schon da ist und was als Nächstes hilft. Bewerben geht auch, wenn noch etwas offen ist.
+          Was schon da ist und was als Nächstes hilft. Bewerben geht auch, wenn noch etwas offen
+          ist.
         </p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">

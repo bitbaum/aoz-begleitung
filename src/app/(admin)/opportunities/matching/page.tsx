@@ -45,9 +45,8 @@ export default async function JobMatchingPage({ searchParams }: Props) {
   ])
   const places = open.filter((place) => !place.takenAt)
   const place = params.place
-    ? ((
-        await listOpportunities({ status: 'PUBLISHED', id: params.place }, staff, 1)
-      ).rows[0] ?? null)
+    ? ((await listOpportunities({ status: 'PUBLISHED', id: params.place }, staff, 1)).rows[0] ??
+      null)
     : null
   const [forPerson, forPlace, perPlace] = await Promise.all([
     params.person && !place
@@ -66,7 +65,7 @@ export default async function JobMatchingPage({ searchParams }: Props) {
       />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section
-          data-guide="job-matching"
+          data-guide="jobmatch"
           className={`card ${params.person || place ? 'order-last lg:order-none' : ''}`}
         >
           <SectionHeader title={`${BRAND.clientTermPlural} auf Stellensuche`} />

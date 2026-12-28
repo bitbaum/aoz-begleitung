@@ -2161,8 +2161,10 @@ export const tr: Dictionary = {
   'board.fitsBecause': 'Uygun, çünkü şunu arıyorsunuz:',
   'board.fitsGerman': 'Almancanız yeterli',
   'board.fitsHours': 'saatler uygun',
-  'board.fitsGermanMissing': 'Profilinizde yazandan daha iyi Almanca isteniyor. Ekibinize sorun. Seviye:',
-  'board.fitsAsk': 'Bize ne tür bir iş aradığınızı söyleyin. Önce size uygun olanları gösterir, yeni bir şey çıkınca haber veririz.',
+  'board.fitsGermanMissing':
+    'Profilinizde yazandan daha iyi Almanca isteniyor. Ekibinize sorun. Seviye:',
+  'board.fitsAsk':
+    'Bize ne tür bir iş aradığınızı söyleyin. Önce size uygun olanları gösterir, yeni bir şey çıkınca haber veririz.',
   'board.fitsAskAction': 'İş seçin',
   'nav.ready': 'İşe hazırlık',
   'notice.cv': 'Ekibiniz özgeçmişinize baktı.',
@@ -2194,37 +2196,69 @@ export const tr: Dictionary = {
   'ready.cvAsked': 'Ekibiniz bakıyor',
   'ready.cvHidden': 'Ekibiniz profilinizi göremiyor. Bunu Kariyer bölümünde değiştirebilirsiniz.',
   'ready.interviewTitle': 'İş görüşmesi',
-  'ready.interviewHint': 'Bu sorular neredeyse her zaman sorulur. Cevabınızı düşünün ve yüksek sesle söyleyin.',
+  'ready.interviewHint':
+    'Bu sorular neredeyse her zaman sorulur. Cevabınızı düşünün ve yüksek sesle söyleyin.',
   'ready.answer': 'Cevabım',
   'ready.practised': 'Çalıştım',
   'ready.withCoach': 'İki kişiyle daha kolay.',
   'ready.withCoachAction': 'Çalışmak için randevu önerin',
   'ready.q.about': 'Bize kendinizden bahsedin.',
-  'ready.q.about.tip': 'Üç cümle yeterli: adınız, ne öğrendiğiniz veya ne iş yaptığınız ve neden burada olduğunuz. Kaçışınızı anlatmak zorunda değilsiniz.',
+  'ready.q.about.tip':
+    'Üç cümle yeterli: adınız, ne öğrendiğiniz veya ne iş yaptığınız ve neden burada olduğunuz. Kaçışınızı anlatmak zorunda değilsiniz.',
   'ready.q.why': 'Neden bizde çalışmak istiyorsunuz?',
-  'ready.q.why.tip': 'Önce internet sitesine bakın. İşyerinde hoşunuza giden bir şeyi ve yapmayı sevdiğiniz bir şeyi söyleyin.',
+  'ready.q.why.tip':
+    'Önce internet sitesine bakın. İşyerinde hoşunuza giden bir şeyi ve yapmayı sevdiğiniz bir şeyi söyleyin.',
   'ready.q.good': 'Özellikle neyi iyi yaparsınız?',
-  'ready.q.good.tip': 'Güçlü bir yönünüzü ve bir örnek söyleyin: “Güvenilir biriyim. Son işimde hiç geç kalmadım.”',
+  'ready.q.good.tip':
+    'Güçlü bir yönünüzü ve bir örnek söyleyin: “Güvenilir biriyim. Son işimde hiç geç kalmadım.”',
   'ready.q.before': 'Şimdiye kadar hangi işlerde çalıştınız?',
-  'ready.q.before.tip': 'Son işinizle başlayın. Her gün ne yaptığınızı söyleyin. Boşluk varsa o dönemde ne olduğunu kısaca anlatın.',
+  'ready.q.before.tip':
+    'Son işinizle başlayın. Her gün ne yaptığınızı söyleyin. Boşluk varsa o dönemde ne olduğunu kısaca anlatın.',
   'ready.q.busy': 'Çok iş olduğunda ne yaparsınız?',
-  'ready.q.busy.tip': 'Sakin kaldığınızı gösterin: işleri sırayla yapar, önce neyin geldiğini sorarsınız.',
+  'ready.q.busy.tip':
+    'Sakin kaldığınızı gösterin: işleri sırayla yapar, önce neyin geldiğini sorarsınız.',
   'ready.q.yours': 'Bize sorunuz var mı?',
-  'ready.q.yours.tip': 'Mutlaka bir şey sorun, ilgi gösterir: “Normal bir gün nasıl geçer?” veya “Sizden ne zaman haber alırım?”',
+  'ready.q.yours.tip':
+    'Mutlaka bir şey sorun, ilgi gösterir: “Normal bir gün nasıl geçer?” veya “Sizden ne zaman haber alırım?”',
   'ready.workplaceTitle': 'İşte önemli olanlar',
   'ready.workplaceHint': 'Çoğu zaman kimse söylemez, çünkü herkes bildiğinizi sanır.',
   'ready.understood': 'Anladım',
   'ready.undo': 'Yeniden aç',
   'ready.w.time': 'Dakik olmak',
-  'ready.w.time.tip': 'İş saat 8’de başlıyorsa, saat 8’de üstünüzü değiştirmiş ve yerinizde olursunuz. On dakika pay bırakın.',
+  'ready.w.time.tip':
+    'İş saat 8’de başlıyorsa, saat 8’de üstünüzü değiştirmiş ve yerinizde olursunuz. On dakika pay bırakın.',
   'ready.w.sick': 'Hasta olmak',
-  'ready.w.sick.tip': 'İşiniz başlamadan önce telefon edin. Mesaj çoğu zaman yetmez. Doktor raporunun hangi günden itibaren gerektiğini sorun.',
+  'ready.w.sick.tip':
+    'İşiniz başlamadan önce telefon edin. Mesaj çoğu zaman yetmez. Doktor raporunun hangi günden itibaren gerektiğini sorun.',
   'ready.w.ask': 'Sormak',
-  'ready.w.ask.tip': 'Bir şeyi anlamadıysanız tekrar sorun. Bu hata değildir. Hata, anlamadan evet demektir.',
+  'ready.w.ask.tip':
+    'Bir şeyi anlamadıysanız tekrar sorun. Bu hata değildir. Hata, anlamadan evet demektir.',
   'ready.w.phone': 'Cep telefonu',
   'ready.w.phone.tip': 'Çalışırken cebinizde kalır. Molada kullanabilirsiniz.',
   'ready.w.contract': 'Sözleşme ve ücret',
-  'ready.w.contract.tip': 'Anlamadığınız hiçbir şeyi imzalamayın. Ekibiniz sözleşmeyi sizinle birlikte okur. Bütün maaş bordrolarını saklayın.',
+  'ready.w.contract.tip':
+    'Anlamadığınız hiçbir şeyi imzalamayın. Ekibiniz sözleşmeyi sizinle birlikte okur. Bütün maaş bordrolarını saklayın.',
   'ready.w.wrong': 'Bir şey yolunda değilse',
-  'ready.w.wrong.tip': 'Ücret ödenmemesi, çok fazla saat, hakaret: bunları kabul etmek zorunda değilsiniz. Olanları yazın ve ekibinize söyleyin.',
+  'ready.w.wrong.tip':
+    'Ücret ödenmemesi, çok fazla saat, hakaret: bunları kabul etmek zorunda değilsiniz. Olanları yazın ve ekibinize söyleyin.',
+  'claim.title': 'Hesabınızı açın',
+  'claim.welcome': 'Hoş geldiniz',
+  'claim.subtitle':
+    'E-posta adresinizi ve bir şifre belirleyin. Sonra her zamanki gibi giriş yaparsınız.',
+  'claim.invalid':
+    'Bu bağlantı geçersiz, süresi dolmuş veya daha önce kullanılmış. Ekibinizden yenisini isteyin.',
+  'claim.toLogin': 'Giriş sayfasına',
+  'claim.haveAccount': 'Zaten bir hesabım var',
+  'claim.signedIn': 'Zaten giriş yaptınız. Bu erişim hesabınıza eklenecek.',
+  'claim.add': 'Erişimi ekle',
+  'claim.openHere': 'Bu cihazda aç',
+  'claim.openHereHint': 'E-posta ve şifre gerekmez. Bu cihazda oturumunuz açık kalır.',
+  'claim.withEmail': 'E-posta ve şifreyle devam et',
+  'access.mail.subject': 'Erişiminiz hazır',
+  'access.mail.body':
+    'Ekibiniz sizin için bir alan açtı. Orada randevularınızı görür, ekibinize yazar ve size uygun teklifleri bulursunuz.',
+  'access.mail.action': 'Alanımı aç',
+  'access.mail.reason': 'Bağlantı kişiseldir. Kimseyle paylaşmayın.',
+  'access.sheet.scan': 'Telefonunuzun kamerasını açın ve bu resme tutun.',
+  'access.sheet.validUntil': 'Geçerlilik tarihi',
 }

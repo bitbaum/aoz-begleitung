@@ -52,7 +52,7 @@ import { linksOf } from '@/lib/housing-ops/resident-links'
 import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ResidentAccessCard } from '@/components/residents/ResidentAccessCard'
-import { accessStates } from '@/lib/auth/claim-invites'
+import { accessStates, isOnPhoneOnly } from '@/lib/auth/claim-invites'
 import { ReadinessPanel } from '@/components/residents/ReadinessPanel'
 import { ResidentGoals } from '@/components/residents/ResidentGoals'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
@@ -209,10 +209,11 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   const unfinishedMove = isUnfinishedMove(resident.status, resident.placements)
 
   // «Lebt / zieht zusammen mit» — both pages show the link; same world only.
-  const [residentLinks, linkOptions, accessOf] = await Promise.all([
+  const [residentLinks, linkOptions, accessOf, onPhone] = await Promise.all([
     staff ? linksOf(staff, resident.id) : Promise.resolve([]),
     staff && canWriteResidents ? loadChoices(staff, 'people:not-left') : null,
     accessStates('resident', [resident.id]),
+    isOnPhoneOnly(resident.id),
   ])
   const hasAccess = accessOf(resident.id).claimed
 
@@ -408,6 +409,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                   residentId={resident.id}
                   name={residentName(resident)}
                   claimed={hasAccess}
+                  onPhone={onPhone}
                   simulated={resident.isSimulated}
                   exited={resident.status === 'EXITED'}
                   housed={currentPlacement !== undefined}
@@ -503,9 +505,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {/* What the client wrote about their own goals and work, under
                   their consent. Checks its own access. @see lib/career/access.ts */}
               {staff && canReadCareer && <CareerPanel residentId={resident.id} viewer={staff} />}
-              {staff && canReadCareer && (
-                <ReadinessPanel residentId={resident.id} viewer={staff} />
-              )}
+              {staff && canReadCareer && <ReadinessPanel residentId={resident.id} viewer={staff} />}
 
               {/* F4: point the client to an activity — «Empfohlen von <Name>» in their agenda. */}
               {staff && hasPermission(staff, 'activities:read') && (

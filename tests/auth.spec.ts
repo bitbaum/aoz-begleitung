@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { authLabelsFor } from '@bitbaum/accountkit/auth'
-import { FORGOT_PASSWORD_LABELS, CLAIM_LABELS } from '../src/lib/constants/labels'
+import { FORGOT_PASSWORD_LABELS } from '../src/lib/constants/labels'
+import { createTranslator } from '../src/lib/i18n'
 import { expectSignInForm } from './helpers'
 import { E2E_ADMIN, E2E_PASSWORD, SIGNED_OUT, statePath } from './people'
 
@@ -67,7 +68,7 @@ test.describe('Signed out', () => {
 
   test('a claim link that names nobody says so', async ({ page }) => {
     await page.goto('/claim?token=no-such-link')
-    await expect(page.getByText(CLAIM_LABELS.invalid)).toBeVisible()
+    await expect(page.getByText(createTranslator('de')('claim.invalid'))).toBeVisible()
     await expect(page.locator('input[type="password"]')).toHaveCount(0)
   })
 

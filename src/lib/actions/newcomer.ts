@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getOwnAccount } from '@/lib/auth/shared/session'
 import { ensureOwnClientSide } from '@/lib/auth/shared/own-client'
+import { openWithLink } from '@/lib/auth/shared/phone-session'
 import { takeOverWithLink } from '@/lib/auth/shared/take-over'
 import { getRequestTranslator } from '@/lib/i18n/request'
 import { logger } from '@/lib/logger'
@@ -37,4 +38,13 @@ export async function takeOverAccess(token: string): Promise<Answer> {
   if (!taken.ok) return { success: false, error: t(`start.link.${taken.reason}`) }
   revalidatePath('/', 'layout')
   redirect(taken.side === 'staff' ? '/' : '/portal')
+}
+
+/** Somebody without an e-mail address: the personal link signs in the phone it is opened on. */
+export async function openOnThisDevice(token: string): Promise<Answer> {
+  const { t } = await getRequestTranslator()
+  if (!(await openWithLink(String(token))))
+    return { success: false, error: t('start.link.invalid') }
+  revalidatePath('/', 'layout')
+  redirect('/portal')
 }

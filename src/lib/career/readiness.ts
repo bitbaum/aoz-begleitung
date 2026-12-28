@@ -72,21 +72,23 @@ export function cvHints(profile: CareerProfile): CvHint[] {
 
 /** The same hints as sentences the coach can send, change or throw away. */
 export const CV_HINT_STAFF: Record<CvHint, string> = {
-  contact: 'Bitte tragen Sie eine Telefonnummer oder E-Mail-Adresse ein, damit der Betrieb Sie erreicht.',
+  contact:
+    'Bitte tragen Sie eine Telefonnummer oder E-Mail-Adresse ein, damit der Betrieb Sie erreicht.',
   headline: 'Schreiben Sie oben in einem Satz, wer Sie sind und welche Arbeit Sie suchen.',
   experience:
     'Tragen Sie ein, was Sie schon gearbeitet haben. Auch Arbeit in einem anderen Land, im Haushalt oder als Freiwillige*r zählt.',
   dates: 'Bei einer Arbeit fehlt noch, von wann bis wann. Das Jahr genügt.',
   duties: 'Schreiben Sie bei jeder Arbeit in ein bis zwei Sätzen, was Sie gemacht haben.',
   languages: 'Tragen Sie alle Sprachen ein, die Sie sprechen.',
-  skills: 'Ergänzen Sie, was Sie gut können: Maschinen, Programme, Führerausweis, Umgang mit Menschen.',
+  skills:
+    'Ergänzen Sie, was Sie gut können: Maschinen, Programme, Führerausweis, Umgang mit Menschen.',
 }
 
 export function preparedCvFeedback(profile: CareerProfile): string {
   const hints = cvHints(profile)
-  return hints.length === 0
-    ? 'Ihr Lebenslauf ist vollständig. Sie können ihn so verwenden.'
-    : `Danke, ich habe Ihren Lebenslauf angeschaut. Das macht ihn noch besser:\n${hints
-        .map((hint) => `– ${CV_HINT_STAFF[hint]}`)
-        .join('\n')}`
+  if (hints.length === 0) return 'Ihr Lebenslauf ist vollständig. Sie können ihn so verwenden.'
+  return [
+    'Danke, ich habe Ihren Lebenslauf angeschaut. Das macht ihn noch besser:',
+    ...hints.map((hint) => `– ${CV_HINT_STAFF[hint]}`),
+  ].join('\n')
 }

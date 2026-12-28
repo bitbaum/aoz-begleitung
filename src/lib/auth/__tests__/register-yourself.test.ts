@@ -105,3 +105,52 @@ test('any other second record is refused, and its link stays usable', async () =
   expect(await takeOverWithLink('second-file', 'new')).toEqual({ ok: true, side: 'resident' })
   expect(await opens('new')).toMatchObject({ staff: null, client: 'resident-code' })
 })
+
+test('who registered before the link came ends up with one file, and keeps what they entered', async () => {
+  const { ensureOwnClientSide } = await import('../shared/own-client')
+  await ensureOwnClientSide('new', 'Selbst Registriert')
+  const { client: own } = await opens('new')
+  await pg.query(
+    `INSERT INTO "AuditLog" (id, action, entity, "entityId", reason) VALUES ('a', 'CREATE', 'RESIDENT', $1, 'Selbst registriert')`,
+    [own],
+  )
+  await pg.query(
+    `INSERT INTO "ClientGoal" (id, "residentId", goal) VALUES ('g1', $1, 'WORK'), ('g2', $1, 'GERMAN'), ('g3', 'resident-code', 'WORK')`,
+    [own],
+  )
+  await insertClaimLink(pg, 'resident', 'resident-code', 'the-file')
+  const { takeOverWithLink } = await import('../shared/take-over')
+  expect(await takeOverWithLink('the-file', 'new')).toEqual({ ok: true, side: 'resident' })
+  expect((await opens('new')).client).toBe('resident-code')
+  const goals = await pg.query(
+    `SELECT goal FROM "ClientGoal" WHERE "residentId" = 'resident-code' ORDER BY goal`,
+  )
+  expect(goals.rows).toEqual([{ goal: 'GERMAN' }, { goal: 'WORK' }])
+  const left = await pg.query(`SELECT status FROM "Resident" WHERE id = $1`, [own])
+  expect(left.rows).toEqual([{ status: 'EXITED' }])
+})
+
+test('without an e-mail address the link signs in one phone, once, and only a client', async () => {
+  const cookies: string[] = []
+  vi.doMock('next/headers', () => ({
+    cookies: async () => ({ set: (_: string, value: string) => void cookies.push(value) }),
+    headers: async () => new Headers(),
+  }))
+  const { openWithLink } = await import('../shared/phone-session')
+  const { isOnPhoneOnly } = await import('../claim-invites')
+  await insertClaimLink(pg, 'resident', 'resident-code', 'on-paper')
+  await insertClaimLink(pg, 'staff', 'staff-code', 'for-the-team')
+  expect(await isOnPhoneOnly('resident-code')).toBe(false)
+  expect(await openWithLink('for-the-team')).toBe(false)
+  expect(await openWithLink('on-paper')).toBe(true)
+  expect(cookies).toHaveLength(1)
+  expect(await isOnPhoneOnly('resident-code')).toBe(true)
+  expect(await openWithLink('on-paper')).toBe(false)
+
+  // A new sheet for a new phone: the lost one is signed out.
+  await insertClaimLink(pg, 'resident', 'resident-code', 'new-phone')
+  expect(await openWithLink('new-phone')).toBe(true)
+  const open = await pg.query(`SELECT s.id FROM sessions s JOIN "AccountIdentity" i
+    ON i."sharedUserId" = s.user_id WHERE i."residentId" = 'resident-code'`)
+  expect(open.rows).toHaveLength(1)
+})

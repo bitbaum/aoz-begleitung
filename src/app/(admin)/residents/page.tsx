@@ -10,7 +10,6 @@ import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
 import { inOrderOf, mostUrgentResidents, searchResidents } from '@/lib/residents/list'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
-import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
@@ -361,6 +360,16 @@ export default async function ResidentsListPage({ searchParams }: Props) {
               </ButtonLink>
             )}
             {can('residents:write') && (
+              <ButtonLink href="/residents/access" variant="outline">
+                Zugänge verteilen
+              </ButtonLink>
+            )}
+            {can('import:write') && (
+              <ButtonLink href="/residents/import" variant="outline">
+                Liste laden
+              </ButtonLink>
+            )}
+            {can('residents:write') && (
               <ButtonLink href="/residents/new">{RESIDENT_LIST_LABELS.addResident}</ButtonLink>
             )}
           </>
@@ -403,8 +412,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           </ButtonLink>
         </div>
       )}
-
-      {can('import:write') && <CSVImport />}
 
       {residents.length === 0 ? (
         <EmptyState

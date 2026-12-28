@@ -1,23 +1,11 @@
 import { NextResponse } from 'next/server'
 import { authorizeStaff } from '@/lib/auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
+import { TEMPLATE_HEADINGS } from '@/lib/people-import/columns'
 
-const IMPORT_HEADERS = [
-  'code',
-  'ageRange',
-  'gender',
-  'familyStatus',
-  'sleepSchedule',
-  'noiseTolerance',
-  'cleanlinessPractice',
-  'socialStyle',
-  'smokingStatus',
-  'mobilityNeeds',
-  'languages',
-]
-
+/** An empty list to start from, in the headings the import reads. */
 export async function GET() {
-  const auth = await authorizeStaff('export:read')
+  const auth = await authorizeStaff('import:write')
   if (!auth.ok) {
     return NextResponse.json(
       {
@@ -27,12 +15,11 @@ export async function GET() {
       { status: auth.status },
     )
   }
-
-  const csv = IMPORT_HEADERS.join(',') + '\n'
-  return new NextResponse(csv, {
+  // The mark at the start tells Excel the alphabet; without it «ö» breaks.
+  return new NextResponse(`\uFEFF${TEMPLATE_HEADINGS.join(';')}\r\n`, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="import-vorlage.csv"',
+      'Content-Disposition': 'attachment; filename="personen.csv"',
     },
   })
 }

@@ -15,7 +15,7 @@
  */
 
 import { createHash, randomBytes } from 'crypto'
-import { and, eq, gt, inArray, isNull } from 'drizzle-orm'
+import { and, eq, exists, gt, inArray, isNotNull, isNull, not, or, sql } from 'drizzle-orm'
 import {
   db,
   claimInvite,
@@ -24,10 +24,13 @@ import {
   user,
   accountIdentity,
   sharedAuthAccount,
+  sharedAuthSession,
   sharedAuthUser,
 } from '@/lib/db'
 
 export const CLAIM_INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000
+/** A client's may come on paper, handed over at the next visit. */
+export const CLIENT_INVITE_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 /** Whose profile a link hands over. */
 export type ClaimSide = 'staff' | 'resident'
@@ -79,7 +82,7 @@ export async function issueClaimInvite(
 export interface AccessState {
   /** The address they sign in with, never a reserved placeholder. */
   email: string | null
-  /** They took their profile over: a password exists. */
+  /** They took their profile over: a password, another provider or a confirmed address. */
   claimed: boolean
 }
 
@@ -95,28 +98,70 @@ export async function accessStates(
   if (ids.length > 0) {
     const actor = side === 'staff' ? accountIdentity.staffId : accountIdentity.residentId
     const rows = await db
-      .select({ actorId: actor, email: sharedAuthUser.email, credential: sharedAuthAccount.id })
+      .select({
+        actorId: actor,
+        email: sharedAuthUser.email,
+        verified: sharedAuthUser.emailVerified,
+        way: sharedAuthAccount.id,
+      })
       .from(accountIdentity)
       .innerJoin(sharedAuthUser, eq(sharedAuthUser.id, accountIdentity.sharedUserId))
-      .leftJoin(
-        sharedAuthAccount,
-        and(
-          eq(sharedAuthAccount.userId, sharedAuthUser.id),
-          eq(sharedAuthAccount.providerId, 'credential'),
-        ),
-      )
+      .leftJoin(sharedAuthAccount, eq(sharedAuthAccount.userId, sharedAuthUser.id))
       .where(inArray(actor, ids))
     for (const row of rows) {
       states.set(row.actorId!, {
         email: row.email.endsWith('.invalid') ? null : row.email,
-        claimed: row.credential !== null,
+        claimed: row.way !== null || row.verified,
       })
     }
   }
   return (actorId) => states.get(actorId) ?? NO_ACCESS
 }
 
-/** Whether this identity already has a password. */
+/** In SQL: a client who cannot open their portal yet, with an account or on a phone. */
+export function withoutAccess() {
+  const signIn = (condition: ReturnType<typeof or>) =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(accountIdentity)
+        .innerJoin(sharedAuthUser, eq(sharedAuthUser.id, accountIdentity.sharedUserId))
+        .leftJoin(sharedAuthAccount, eq(sharedAuthAccount.userId, sharedAuthUser.id))
+        .leftJoin(
+          sharedAuthSession,
+          and(
+            eq(sharedAuthSession.userId, sharedAuthUser.id),
+            gt(sharedAuthSession.expiresAt, sql`now()`),
+          ),
+        )
+        .where(and(eq(accountIdentity.residentId, resident.id), condition)),
+    )
+  return not(
+    signIn(
+      or(
+        eq(sharedAuthUser.emailVerified, true),
+        isNotNull(sharedAuthAccount.id),
+        isNotNull(sharedAuthSession.id),
+      ),
+    ),
+  )
+}
+
+/** Opened with the personal code alone: no address, but a phone that is signed in. */
+export async function isOnPhoneOnly(residentId: string): Promise<boolean> {
+  if ((await accessStates('resident', [residentId]))(residentId).claimed) return false
+  const [open] = await db
+    .select({ id: sharedAuthSession.id })
+    .from(sharedAuthSession)
+    .innerJoin(accountIdentity, eq(accountIdentity.sharedUserId, sharedAuthSession.userId))
+    .where(
+      and(eq(accountIdentity.residentId, residentId), gt(sharedAuthSession.expiresAt, new Date())),
+    )
+    .limit(1)
+  return open !== undefined
+}
+
+/** Whether this identity already has a way to sign in. */
 async function hasPassword(side: ClaimSide, actorId: string): Promise<boolean> {
   return (await accessStates(side, [actorId]))(actorId).claimed
 }
@@ -173,7 +218,7 @@ export async function issueResidentClaimInvite(
   await revokeResidentClaimInvites(residentId, now)
 
   const token = randomBytes(32).toString('base64url')
-  const expiresAt = new Date(now.getTime() + CLAIM_INVITE_TTL_MS)
+  const expiresAt = new Date(now.getTime() + CLIENT_INVITE_TTL_MS)
   await db.insert(residentClaimInvite).values({
     residentId,
     createdById,
@@ -208,7 +253,7 @@ export async function revokeResidentClaimInvites(
 export async function peekClaimInvite(
   raw: string,
   now: Date = new Date(),
-): Promise<{ name: string; email: string | null } | null> {
+): Promise<{ side: ClaimSide; name: string; email: string | null } | null> {
   if (!raw) return null
   const row = await db.query.claimInvite.findFirst({
     where: openWhere(raw, now),
@@ -217,7 +262,7 @@ export async function peekClaimInvite(
   })
   if (row) {
     return row.user?.active
-      ? { name: row.user.name, email: await invitedEmail('staff', row.userId) }
+      ? { side: 'staff', name: row.user.name, email: await invitedEmail('staff', row.userId) }
       : null
   }
   const client = await db.query.residentClaimInvite.findFirst({
@@ -227,6 +272,7 @@ export async function peekClaimInvite(
   })
   if (!client?.resident || client.resident.isSimulated) return null
   return {
+    side: 'resident',
     name: client.resident.displayName ?? '',
     email: await invitedEmail('resident', client.residentId),
   }
