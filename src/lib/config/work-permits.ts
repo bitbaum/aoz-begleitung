@@ -130,7 +130,10 @@ export function eligibilityLabel(
 ): EligibilityLabelId {
   // Where nobody has read the canton's rules, only what holds in all of
   // Switzerland is said: paid work with any letter but N.
-  if (!region.permitRulesChecked && (letter === null || letter === 'N' || !isPaid(listing.kind))) {
+  if (
+    !region.permitRulesChecked &&
+    (letter === null || letter === 'N' || !isWorkKind(listing.kind))
+  ) {
     return 'CHECK_FIRST'
   }
   if (letter === null) {
@@ -165,9 +168,6 @@ export function eligibilityLabel(
   }
   return 'NO_PERMIT'
 }
-
-/** Work under the notification procedure: a kind of work that is not a programme. */
-const isPaid = (kind: string) => isWorkKind(kind) && kind !== 'OCCUPATION_PROGRAMME'
 
 function closedToN(listing: EligibilityListing): boolean {
   const programme = readProgramme(listing.programme)

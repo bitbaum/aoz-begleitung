@@ -51,7 +51,7 @@ export const muster: Operator = {
     LIEGENSCHAFTEN: { work: 'Technik', title: 'Hauswartung' },
   },
   region: 'schweiz',
-  programmes: [],
+  programmes: ['OTHER'],
   programmePage: null,
   features: {
     householdMoney: true,

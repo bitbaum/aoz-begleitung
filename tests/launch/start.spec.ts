@@ -18,8 +18,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
  */
 const COACH =
   process.env.NEXT_PUBLIC_BRAND === 'beispiel'
-    ? { role: 'SOZIALARBEIT', newcomer: 'LIEGENSCHAFTEN' }
-    : { role: 'JOBCOACH', newcomer: 'SOZIALARBEIT' }
+    ? { role: 'SOZIALARBEIT', newcomer: 'LIEGENSCHAFTEN', desk: 'team' }
+    : { role: 'JOBCOACH', newcomer: 'SOZIALARBEIT', desk: 'job' }
 
 const PASSWORD = 'Ein-langer-Satz-2026!'
 const JOB = 'Mithilfe in der Backstube'
@@ -172,8 +172,13 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
     await client.goto('/portal')
     await expect(client.locator('#goals').getByText(/hilft/)).toBeVisible()
-    await client.goto('/portal/messages')
-    await client.locator('a[href="/portal/messages/job"]').click()
+    // Casework and work in one person: one conversation, not a second one.
+    if (COACH.desk === 'team') {
+      await client.goto('/portal/messages/team')
+    } else {
+      await client.goto('/portal/messages')
+      await client.locator('a[href="/portal/messages/job"]').click()
+    }
     await expect(client.getByText('Haben Sie am Montag Zeit?')).toBeVisible()
   })
 

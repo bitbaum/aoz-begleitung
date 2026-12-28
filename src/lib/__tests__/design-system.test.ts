@@ -63,6 +63,7 @@ describe('design tokens are defined in exactly one place', () => {
     // for everything a browser draws before or without CSS (icons, manifest).
     'src/lib/config/operators/aoz.ts',
     'src/lib/config/operators/muster.ts',
+    'src/lib/config/operators/beispiel.ts',
     'src/lib/config/operators/wg.ts',
     // The CV PDF is drawn by react-pdf, which cannot read CSS custom
     // properties either; its print palette (black on white, not the app's
@@ -215,7 +216,7 @@ describe('the organisation name is never hardcoded in UI copy', () => {
     .filter((f) => f !== 'src/lib/config/operators/aoz.ts')
     // Outside services by their own names: «AOZ Tandem» is called that
     // whoever runs this product.
-    .filter((f) => f !== 'src/lib/config/freizeit-sources.ts')
+    .filter((f) => f !== 'src/lib/config/regions/zuerich.ts')
 
   it.each(files)('%s mentions AOZ only in comments', (file) => {
     const code = stripComments(readFileSync(file, 'utf8'))
