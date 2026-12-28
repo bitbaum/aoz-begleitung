@@ -18,6 +18,7 @@ export const OPPORTUNITIES_ADMIN_LABELS = {
   pageDescription:
     'Arbeitsstellen, Praktika, Freiwilligenarbeit und gemeinnützige Einsätze — wo es Plätze gibt und wer gerade wohin unterwegs ist.',
   newAction: '+ Einsatzplatz',
+  suggestionsAction: 'Neue Stellen',
   createTitle: 'Einsatzplatz erfassen',
   createDescription:
     'Inserat einfügen oder das Wichtigste eintragen. Veröffentlichte Plätze sehen alle sofort in ihrem Portal.',

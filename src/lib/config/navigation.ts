@@ -3,7 +3,11 @@
  */
 
 import { LEARNING_AREA_NAME } from './learning'
-import { APPLICATIONS_REVIEW_PATH, OPPORTUNITY_STAFF_NAME } from './opportunities'
+import {
+  APPLICATIONS_REVIEW_PATH,
+  JOB_MATCHING_NAME,
+  OPPORTUNITY_STAFF_NAME,
+} from './opportunities'
 import { deskFor } from './roles'
 
 import {
@@ -228,6 +232,13 @@ export const MEGAMENU_GROUPS: MegaMenuGroup[] = [
         label: 'Bewerbungen',
         desc: 'Wer wartet, wer ist unterwegs',
         permission: 'opportunities:read',
+      },
+      {
+        href: '/opportunities/matching',
+        icon: 'puzzle',
+        label: JOB_MATCHING_NAME,
+        desc: 'Wer sucht was, und was ist offen',
+        permission: 'opportunities:write',
       },
       {
         // One catalogue over two pages: activities have no applicants and no
@@ -587,6 +598,7 @@ export interface PortalNavItem {
     | 'tandem'
     // S2 career
     | 'career'
+    | 'ready'
   icon: keyof typeof NAV_ICONS
   /**
    * One line under the label, for two destinations that are easy to confuse:
@@ -700,6 +712,7 @@ export const PORTAL_NAV_ITEMS: PortalNavItem[] = [
   },
   { href: '/portal/learning', labelKey: 'learning', icon: 'learning', group: 'integration' },
   { href: '/portal/profile/career', labelKey: 'career', icon: 'learning', group: 'integration' },
+  { href: '/portal/arbeit', labelKey: 'ready', icon: 'survey', group: 'integration' },
   // Freizeit & Leute — one agenda (house events + activities in the city),
   // the marketplace, a tandem. A noun, so losing `decisions` to a brand flag
   // leaves the heading true.

@@ -1,177 +1,87 @@
 import { NextResponse } from 'next/server'
 import { authorizeStaff } from '@/lib/auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
-import { db, resident, auditLog } from '@/lib/db'
-import { inArray } from 'drizzle-orm'
-import { ResidentImportSchema } from '@/lib/validation/import'
-import Papa from 'papaparse'
-import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
+import { nameOfField } from '@/lib/people-import/columns'
+import { planPeople } from '@/lib/people-import/plan'
+import { decodeText, readPeople, tableOfText, type Cell } from '@/lib/people-import/read'
+import { savePeople } from '@/lib/people-import/save'
+import { IMPORT_MAX_BYTES, IMPORT_MAX_PEOPLE, type ImportAnswer } from '@/lib/people-import/answer'
 
-// Reject CSV uploads larger than 5 MB — a sanity cap to prevent OOM on
-// hostile uploads. ~25k typical-resident rows fit well under this.
-const MAX_CSV_BYTES = 5 * 1024 * 1024
+const refuse = (error: string, status: number) => NextResponse.json({ error }, { status })
 
+/** An .xlsx is a zip file and says so in its first two bytes. */
+const isExcel = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b
+
+async function tableOf(form: FormData): Promise<Cell[][] | null> {
+  const file = form.get('file')
+  if (file instanceof File && file.size > 0) {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (!isExcel(bytes)) return tableOfText(decodeText(bytes))
+    const { readSheet } = await import('read-excel-file/node')
+    return (await readSheet(Buffer.from(bytes))) as Cell[][]
+  }
+  const text = String(form.get('text') ?? '')
+  return text.trim() ? tableOfText(text) : null
+}
+
+/**
+ * POST: a list of people, as a file or pasted. Without `save` it only says what
+ * would happen; with it, the same plan is made again and carried out.
+ */
 export async function POST(request: Request) {
   const auth = await authorizeStaff('import:write')
   if (!auth.ok) {
-    return NextResponse.json(
-      {
-        error:
-          auth.status === 401 ? 'Nicht authentifiziert' : ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS,
-      },
-      { status: auth.status },
+    return refuse(
+      auth.status === 401 ? 'Nicht authentifiziert' : ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS,
+      auth.status,
     )
   }
-  const user = auth.user
+  if (Number(request.headers.get('content-length') ?? 0) > IMPORT_MAX_BYTES + 10_000)
+    return refuse('Die Datei ist zu gross (höchstens 5 MB).', 413)
+  const form = await request.formData()
 
-  const formData = await request.formData()
-  const file = formData.get('file') as File | null
-  if (!file) {
-    return NextResponse.json({ error: 'Keine Datei hochgeladen' }, { status: 400 })
-  }
-
-  if (file.size > MAX_CSV_BYTES) {
-    return NextResponse.json(
-      { error: `Datei zu gross (max ${MAX_CSV_BYTES / 1024 / 1024} MB)` },
-      { status: 413 },
-    )
-  }
-
-  const text = await file.text()
-  const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
-
-  if (parsed.errors.length > 0) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'CSV-Parsing fehlgeschlagen',
-        details: parsed.errors.slice(0, 5),
-      },
-      { status: 400 },
-    )
-  }
-
-  const results = {
-    created: 0,
-    skipped: 0,
-    errors: [] as { row: number; error: string }[],
-  }
-
-  // Phase 1: validate all rows in JS so we can short-circuit bad input
-  // before touching the database. Build the bulk insert payload from rows
-  // that pass validation; track failures with the original CSV row number.
-  type ValidRow = { row: number; data: ReturnType<typeof ResidentImportSchema.parse> }
-  const validRows: ValidRow[] = []
-  for (let i = 0; i < parsed.data.length; i++) {
-    const row = parsed.data[i] as Record<string, string>
-    const validation = ResidentImportSchema.safeParse(row)
-    if (!validation.success) {
-      results.errors.push({
-        row: i + 2,
-        error: validation.error.issues.map((e) => `${e.path}: ${e.message}`).join(', '),
-      })
-      results.skipped++
-      continue
-    }
-    validRows.push({ row: i + 2, data: validation.data })
-  }
-
-  if (validRows.length === 0) {
-    return NextResponse.json({ success: true, ...results })
-  }
-
-  // Phase 2: one bulk insert with conflict-skip so a single unique-violation
-  // conflict doesn't abort the whole batch. Then a single audit insert per
-  // created resident is collected in one transaction so a partial failure is
-  // undone.
+  let table: Cell[][] | null
   try {
-    const createdRows = await db.transaction(async (tx) => {
-      // Detect which codes already exist BEFORE the bulk insert, so we can
-      // report per-row "already exists" errors. `onConflictDoNothing`
-      // silently drops them — we want to surface them.
-      const existing = await tx.query.resident.findMany({
-        where: inArray(
-          resident.code,
-          validRows.map((v) => v.data.code),
-        ),
-        columns: { code: true },
-      })
-      const existingCodes = new Set(existing.map((r) => r.code))
-
-      const toInsert = validRows.filter((v) => !existingCodes.has(v.data.code))
-      for (const v of validRows) {
-        if (existingCodes.has(v.data.code)) {
-          results.errors.push({
-            row: v.row,
-            error: `Code "${v.data.code}" existiert bereits`,
-          })
-          results.skipped++
-        }
-      }
-
-      if (toInsert.length === 0) return []
-
-      await tx
-        .insert(resident)
-        .values(
-          toInsert.map((v) => ({
-            ...v.data,
-            privacyNeed: 3,
-            guestTolerance: 3,
-            status: 'ACTIVE' as const,
-          })),
-        )
-        // Race-safety: if a concurrent import inserts one of these codes
-        // between our pre-check and the bulk insert, skip rather than throw.
-        .onConflictDoNothing()
-
-      // We need the IDs for the audit log; the bulk insert doesn't return them.
-      const inserted = await tx.query.resident.findMany({
-        where: inArray(
-          resident.code,
-          toInsert.map((v) => v.data.code),
-        ),
-        columns: { id: true, code: true },
-      })
-
-      // Guard: if the race above skipped every row, there is nothing to log
-      // (an empty `.values([])` throws, where Prisma's createMany no-oped).
-      if (inserted.length > 0) {
-        await tx.insert(auditLog).values(
-          inserted.map((r) => ({
-            action: 'CREATE',
-            entity: 'RESIDENT',
-            entityId: r.id,
-            userId: user.id,
-            changes: { code: r.code, source: 'CSV_IMPORT' },
-          })),
-        )
-      }
-
-      return inserted
-    })
-
-    results.created = createdRows.length
+    table = await tableOf(form)
   } catch (error) {
-    logger.errorWithCause('CSV import transaction failed', error, { rows: validRows.length })
-    // The whole batch rolled back — surface a single coarse error.
-    results.errors.push({ row: 0, error: 'Import abgebrochen' })
-    results.skipped = validRows.length
+    logger.errorWithCause('Reading a list of people failed', error)
+    return refuse('Die Datei konnte nicht gelesen werden. Fügen Sie die Zeilen direkt ein.', 400)
   }
+  if (!table || table.length < 2)
+    return refuse(
+      'Es braucht eine Zeile mit Überschriften und darunter mindestens eine Person.',
+      400,
+    )
+  if (table.length > IMPORT_MAX_PEOPLE + 1)
+    return refuse('Bitte höchstens 5000 Personen auf einmal.', 413)
 
-  // Backfill audit-log call so existing log consumers don't break. The
-  // createMany above already wrote AuditLog rows, but logAudit() also emits
-  // an info-level log entry, which downstream observers may key on.
-  if (results.created > 0) {
-    await logAudit({
-      action: 'CREATE',
-      entity: 'RESIDENT',
-      entityId: 'CSV_IMPORT_BATCH',
-      userId: user.id,
-      changes: { source: 'CSV_IMPORT', count: results.created },
-    })
+  const list = readPeople(table)
+  if (!list.columns.some(({ field }) => field === 'code' || /name/i.test(field ?? '')))
+    return refuse('Keine Spalte mit dem Namen gefunden. Nennen Sie eine Spalte «Name».', 400)
+
+  try {
+    const plan = await planPeople(auth.user, list.people)
+    const saved = form.get('save')
+      ? await savePeople(auth.user, plan, { sameNameToo: form.get('sameName') === 'on' })
+      : null
+    const answer: ImportAnswer = {
+      columns: list.columns.map(({ heading, field }) => ({
+        heading,
+        fills: field && nameOfField(field),
+      })),
+      people: plan.map(({ row, name, code, kind, notes, residentId }) => ({
+        row,
+        name: name ?? code ?? '',
+        kind,
+        notes,
+        residentId,
+      })),
+      saved: saved && { created: saved.created, filled: saved.filled },
+    }
+    return NextResponse.json(answer)
+  } catch (error) {
+    logger.errorWithCause('Importing a list of people failed', error, { rows: table.length })
+    return refuse('Es wurde nichts gespeichert. Bitte versuchen Sie es noch einmal.', 500)
   }
-
-  return NextResponse.json({ success: true, ...results })
 }

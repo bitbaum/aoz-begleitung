@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test'
 import { either, say, saying } from './words'
 
 /**
@@ -49,10 +49,28 @@ async function person(browser: Browser): Promise<Page> {
   return context.newPage()
 }
 
+/** The start page folds all but the first lists: what is asked for may be one tap further. */
+async function expectOnStartPage(what: Locator) {
+  await expect(what).toBeAttached()
+  await what.evaluate((element) => {
+    for (
+      let fold = element.closest('details');
+      fold;
+      fold = fold.parentElement?.closest('details') ?? null
+    )
+      fold.open = true
+  })
+  await expect(what).toBeVisible()
+}
+
 /** Take an account over with a personal link, as the person who received it. */
 async function claim(page: Page, link: string, email: string) {
   await page.goto(link)
   const address = page.locator('input[type="email"]').first()
+  // A client is offered the one-tap way first; the address is one tap further.
+  const withEmail = page.locator('summary', { hasText: 'Lieber mit E-Mail und Passwort' })
+  await expect(address.or(withEmail).filter({ visible: true }).first()).toBeVisible()
+  if (await withEmail.isVisible()) await withEmail.click()
   await expect(address).toBeVisible()
   // A robot is faster than the page: what it types before React runs is lost.
   await address.evaluate(async (field) => {
@@ -149,6 +167,36 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     const link = await admin.getByRole('textbox', { name: saying('Übernahme-Link') }).inputValue()
     await claim(client, link, 'klientin@example.test')
     await expect(client).toHaveURL(/\/portal/)
+  })
+
+  await test.step('they load the list they already have, and somebody gets in by scanning', async () => {
+    await admin.goto('/residents/import')
+    await admin
+      .locator('#people-text')
+      .fill('Name\tGeburtsdatum\tSprache\nAmina Liste\t12.03.1990\tDari\nOmar Liste\t\t')
+    await admin.getByRole('button', { name: say('Liste ansehen') }).click()
+    await admin.getByRole('button', { name: say('{0} Personen übernehmen', '2') }).click()
+    await admin.getByRole('link', { name: say('Zugänge verteilen') }).click()
+    await admin.locator('label', { hasText: 'Amina Liste' }).getByRole('checkbox').check()
+    const answer = admin.waitForResponse((r) => r.request().method() === 'POST' && r.ok())
+    await admin
+      .getByRole('button', { name: say('{0} E-Mails senden, {1} Blätter vorbereiten', '0', '1') })
+      .click()
+    // What the printed code says: the camera would open this address.
+    const link = (await (await answer).text()).match(/https?:[^"\s]+\/claim\?token=[^"\s\\]+/)?.[0]
+    if (!link) throw new Error('The sheet carries no link')
+    await expect(admin.getByRole('img', { name: 'Amina Liste' })).toBeVisible()
+
+    const amina = await person(browser)
+    await amina.goto(link)
+    await amina.getByRole('button', { name: 'Auf diesem Gerät öffnen' }).click()
+    await amina.waitForURL(/\/portal/)
+    // Still signed in the next time, and nobody else gets in with the same sheet.
+    await amina.goto('/portal/arbeit')
+    await expect(amina.getByRole('heading', { level: 1 })).toBeVisible()
+    const stranger = await person(browser)
+    await stranger.goto(link)
+    await expect(stranger.getByRole('button', { name: 'Auf diesem Gerät öffnen' })).toHaveCount(0)
   })
 
   await test.step('the client sees the position and says they are interested', async () => {
@@ -264,7 +312,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
 
   await test.step('the coordination checks them and opens their access', async () => {
     await admin.goto('/')
-    await expect(admin.getByText('Lena Muster').first()).toBeVisible()
+    await expectOnStartPage(admin.getByText('Lena Muster').first())
     await admin.goto('/tandems')
     await admin.locator('summary', { hasText: 'Lena Muster' }).click()
     const today = new Date().toISOString().slice(0, 10)
@@ -368,7 +416,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.getByRole('button', { name: 'Mit der Koordination sprechen' }).click()
     await expect(client.getByText(/Die Koordination meldet sich/)).toBeVisible()
     await admin.goto('/')
-    await expect(admin.getByText(say('möchte mit Ihnen sprechen')).first()).toBeVisible()
+    await expectOnStartPage(admin.getByText(say('möchte mit Ihnen sprechen')).first())
   })
 
   await test.step('the client ends it, and the volunteer reads that it is over', async () => {

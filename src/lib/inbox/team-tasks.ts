@@ -22,11 +22,14 @@ import {
 } from 'drizzle-orm'
 import { hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { residentScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
+import { cvLookOpen } from '@/lib/career/preparation'
+import { CV_ASKED } from '@/lib/config/readiness'
 import { seatsOfRole, writableCareDomains } from '@/lib/config/care'
 import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
+import { leadQueue } from '@/lib/leads/queue'
 import { goneQuiet, quietSpans } from '@/lib/opportunities/quiet'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { teamTaskKindsFor, type TeamTask, type TeamTaskKind } from '@/lib/config/team-tasks'
@@ -35,6 +38,7 @@ import {
   activity,
   appointment,
   careAssignment,
+  careerProfile,
   clientFoundListing,
   clientGoal,
   complaint,
@@ -52,6 +56,7 @@ import {
   transferRequest,
   trialCheckIn,
   user,
+  workPreparation,
 } from '@/lib/db'
 import {
   opportunityWorldFilter,
@@ -229,6 +234,52 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
+  // Asked for a look at their CV: mine, or nobody's.
+  cvLooks: async (viewer, _now, page) => {
+    const held = (holder: SQL | undefined) =>
+      exists(
+        db
+          .select({ one: careAssignment.id })
+          .from(careAssignment)
+          .innerJoin(user, eq(user.id, careAssignment.staffId))
+          .where(
+            and(eq(careAssignment.residentId, resident.id), eq(careAssignment.role, 'JOB'), holder),
+          ),
+      )
+    const rows = await db
+      .select({
+        total: totalRows,
+        id: resident.id,
+        ...NAME,
+        since: workPreparation.doneAt,
+      })
+      .from(workPreparation)
+      .innerJoin(resident, eq(resident.id, workPreparation.residentId))
+      .innerJoin(careerProfile, eq(careerProfile.residentId, resident.id))
+      .where(
+        and(
+          eq(workPreparation.topic, CV_ASKED),
+          eq(careerProfile.shareWithCoaches, true),
+          cvLookOpen(resident.id),
+          inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
+          residentWorldFilter(viewer),
+          residentScopeFilter(viewer) ?? undefined,
+          hasAllDomainReach(viewer)
+            ? undefined
+            : or(held(eq(user.id, viewer.id)), not(held(eq(user.active, true)))),
+        ),
+      )
+      .orderBy(...firstAbout(page, resident.id), asc(workPreparation.doneAt))
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
+      id: row.id,
+      label: residentName(row),
+      detail: '',
+      href: `/residents/${row.id}?tab=integration`,
+      since: row.since,
+    }))
+  },
+
   // The client has done their part and the next move is the coach's: said yes
   // to a proposal, applied on their own, or does not want to go on.
   clientMoves: async (viewer, _now, page) => {
@@ -382,6 +433,24 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       href: `/opportunities/${row.id}`,
       since: row.since,
     }))
+  },
+
+  // One line for all of them: a list to go through once, not a person each.
+  leads: async (viewer) => {
+    const { rows, suiting } = await leadQueue(viewer, 1)
+    if (suiting === 0) return NO_QUEUE
+    return {
+      rows: [
+        {
+          id: 'suiting',
+          label: suiting === 1 ? 'Eine passende Stelle' : `${suiting} passende Stellen`,
+          detail: rows[0].title,
+          href: '/opportunities/suggestions',
+          since: rows[0].createdAt,
+        },
+      ],
+      total: 1,
+    }
   },
 
   tandems: async (viewer, now, page) =>

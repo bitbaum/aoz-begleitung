@@ -68,6 +68,7 @@ vi.mock('@/lib/db', async () => ({
 vi.mock('next/server', async () => ({ after: (run: () => unknown) => run() }))
 vi.mock('@/lib/notices/client', async () => ({
   tellClient: (...a: unknown[]) => mockTell(...a),
+  mailWhatWaits: vi.fn(),
 }))
 vi.mock('next/cache', async () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/navigation', async () => ({ redirect: vi.fn() }))

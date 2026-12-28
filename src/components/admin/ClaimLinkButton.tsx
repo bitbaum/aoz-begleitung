@@ -3,6 +3,7 @@
 import { STAFF_INTL } from '@/lib/config/staff-language'
 import { useState } from 'react'
 import { CopyLink } from '@/components/ui/CopyLink'
+import { QrCode } from '@/components/ui/QrCode'
 import { CLAIM_INVITE_LABELS } from '@/lib/constants/labels'
 
 type ClaimLinkButtonProps = { name: string } & (
@@ -10,7 +11,7 @@ type ClaimLinkButtonProps = { name: string } & (
 )
 
 /**
- * Issues a personal, single-use claim link (14 days) — a colleague's
+ * Issues a personal, single-use claim link — a colleague's
  * (`userId`) or a client's (`residentId`) — and shows it once so staff can
  * pass it on. Issuing again revokes the old one.
  */
@@ -61,6 +62,12 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
             {CLAIM_INVITE_LABELS.revoke}
           </button>
         </div>
+        {residentId && (
+          <>
+            <QrCode text={link.url} title={`${CLAIM_INVITE_LABELS.action}: ${name}`} />
+            <p className="text-right text-xs text-ui-muted">{CLAIM_INVITE_LABELS.clientHint}</p>
+          </>
+        )}
         <p className="text-right text-xs text-ui-muted">
           {CLAIM_INVITE_LABELS.validUntil(new Date(link.expiresAt).toLocaleDateString(STAFF_INTL))}
         </p>
@@ -80,11 +87,6 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
       >
         {busy ? CLAIM_INVITE_LABELS.creating : CLAIM_INVITE_LABELS.action}
       </button>
-      {residentId && (
-        <p className="max-w-xs text-right text-xs text-ui-muted">
-          {CLAIM_INVITE_LABELS.clientNeedsEmail}
-        </p>
-      )}
       {message && (
         <p className="text-right text-xs text-ui-muted" role="status">
           {message}

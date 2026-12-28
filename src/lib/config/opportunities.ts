@@ -121,6 +121,9 @@ export const OPPORTUNITY_AREA_NAME = 'Einsatzplätze'
 /** The same board as staff call it: a coach looks for a «Stelle». */
 export const OPPORTUNITY_STAFF_NAME = 'Stellen & Einsätze'
 
+/** Who is looking for what is open: people and places side by side. */
+export const JOB_MATCHING_NAME = 'Passende Stellen'
+
 /** Every application on a board, by stage — the one place they are reviewed. */
 export const APPLICATIONS_REVIEW_PATH = '/opportunities/applications'
 

@@ -124,8 +124,12 @@ function agoWords(days: number): string {
 
 /** How long each kind may wait, and whether a person is on the other side. */
 function urgency(waited: number, patience: number, personWaits: boolean) {
-  const lateness = waited / patience
-  return { tier: (lateness >= 1 ? 1 : personWaits ? 2 : 3) as 1 | 2 | 3, lateness }
+  const isLate = waited >= patience
+  return {
+    tier: (isLate ? 1 : personWaits ? 2 : 3) as 1 | 2 | 3,
+    // Of two that arrived today, the one that can wait less comes first.
+    lateness: (waited + 0.01) / patience,
+  }
 }
 
 export const REPAIR_PATIENCE = { URGENT: 1, HIGH: 3, NORMAL: 14, LOW: 30 } as const
@@ -178,12 +182,26 @@ const TEAM_STEPS: Record<
     patience: 7,
     personWaits: false,
   },
+  cvLooks: {
+    what: (label) => `Lebenslauf von ${label} anschauen`,
+    done: 'Ihre Rückmeldung gesendet ist',
+    then: 'Sie steht im Portal direkt beim Lebenslauf.',
+    patience: 3,
+    personWaits: true,
+  },
   drafts: {
     what: (label) => `«${label}» prüfen`,
     done: 'der Platz veröffentlicht oder abgelehnt ist',
     then: 'Veröffentlicht sehen ihn alle im Portal.',
     patience: 3,
     personWaits: true,
+  },
+  leads: {
+    what: (label) => `${label} ansehen`,
+    done: 'Sie die passenden aufgenommen haben',
+    then: 'Aufgenommen steht die Stelle im Portal, und wer so etwas sucht, bekommt Bescheid.',
+    patience: 7,
+    personWaits: false,
   },
   tandems: {
     what: (label) => `Tandem von ${label} weiterbringen`,

@@ -62,6 +62,9 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const board = resolveIntegrationBoard(firstParam(params.board), staff.role)
   const boardKinds = boardOpportunityKinds(board)
 
+  // Suggested jobs are paid work: the volunteering half has none.
+  const showsLeads = canWrite && board !== 'volunteering'
+
   const [stats, { rows: opportunities, total }, corrections] = await Promise.all([
     // Applicant counts, stats and corrections only count the viewer's world.
     opportunityStats(staff, boardKinds),
@@ -129,6 +132,11 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
               <ButtonLink href="/opportunities/partners" variant="outline">
                 {B.partnersNav}
               </ButtonLink>
+              {showsLeads ? (
+                <ButtonLink href="/opportunities/suggestions" variant="outline">
+                  {L.suggestionsAction}
+                </ButtonLink>
+              ) : null}
               <ButtonLink href="/opportunities/new">{L.newAction}</ButtonLink>
             </>
           ) : undefined

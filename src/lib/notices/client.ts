@@ -29,14 +29,17 @@ export async function tellClient(
         target: [clientNotice.residentId, clientNotice.kind, clientNotice.subjectId],
         set: { createdAt: now, seenAt: null },
       })
-    await mailClient(residentId, now)
+    await mailWhatWaits(residentId, now)
   } catch (error) {
     logger.errorWithCause('Telling the client failed', error, { kind })
   }
 }
 
-/** Never what it is about: the mail is read on a lock screen. */
-async function mailClient(residentId: string, now: Date): Promise<void> {
+/**
+ * One mail a day at most, saying that something waits. Never what it is about:
+ * the mail is read on a lock screen.
+ */
+export async function mailWhatWaits(residentId: string, now = new Date()): Promise<void> {
   const person = await db.query.resident.findFirst({
     where: eq(resident.id, residentId),
     columns: { languages: true, isPlaceholder: true },

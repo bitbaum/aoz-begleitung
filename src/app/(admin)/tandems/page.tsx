@@ -256,6 +256,17 @@ export default async function TandemsPage({
     runningTandems: running.get(v.id) ?? 0,
   }))
 
+  const requestRows = requests.slice(0, open ? undefined : shown).map((request) => {
+    const proposed = isProposed(request)
+    // Whoever was proposed for this request before is not proposed again.
+    const tried = new Set(request.tandems.map((row) => row.volunteerId))
+    const suggestions = proposed ? [] : suggestPairings(request, volunteers, tried)
+    return { request, proposed, suggestions }
+  })
+  // Unfolded: the one asked for, else the longest wait somebody can end now.
+  const unfolded =
+    open ?? (requestRows.find((row) => row.suggestions.length > 0) ?? requestRows[0])?.request.id
+
   return (
     <PageShell>
       <PageHeader
@@ -287,17 +298,13 @@ export default async function TandemsPage({
           <EmptyState title="Keine offenen Anfragen" />
         ) : (
           <div className="sheet">
-            {requests.slice(0, open ? undefined : shown).map((request, index) => {
-              const proposed = isProposed(request)
-              // Whoever was proposed for this request before is not proposed again.
-              const tried = new Set(request.tandems.map((row) => row.volunteerId))
-              const suggestions = proposed ? [] : suggestPairings(request, volunteers, tried)
+            {requestRows.map(({ request, proposed, suggestions }) => {
               return (
                 <details
                   key={request.id}
                   id={request.id}
                   className="group scroll-mt-24"
-                  open={request.id === open || (!open && index === 0) || undefined}
+                  open={request.id === unfolded || undefined}
                 >
                   <Row
                     title={residentName(request.resident)}

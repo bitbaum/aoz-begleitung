@@ -1,5 +1,5 @@
-import { SEM_SOURCE } from './schweiz'
-import type { FreizeitSource, Region } from './types'
+import { SEM_SOURCE, SWISS_WORK_ROUTE } from './schweiz'
+import type { FreizeitSource, JobSource, Region } from './types'
 
 /**
  * The city of Zürich.
@@ -77,8 +77,26 @@ const FREE_TIME: readonly FreizeitSource[] = [
   },
 ]
 
+/**
+ * Checked 2026-12-28. The city's robots.txt leaves its job pages open and its
+ * sitemap lists them daily. The canton's list may only be used with its
+ * consent; Job-Room, benevol and the commercial boards forbid reading by
+ * machine or ask for consent. Whoever says yes gets a line here.
+ */
+const JOBS: readonly JobSource[] = [
+  {
+    id: 'stadt-zuerich',
+    employer: 'Stadt Zürich',
+    place: 'Zürich',
+    sitemap: 'https://jobs.stadt-zuerich.ch/sitemap.xml',
+    jobPrefix: 'https://jobs.stadt-zuerich.ch/job/',
+  },
+]
+
 export const zuerich: Region = {
   freeTime: FREE_TIME,
+  jobSources: JOBS,
+  usualWorkRoute: SWISS_WORK_ROUTE,
   discountCard: {
     name: 'KulturLegi',
     url: 'https://www.kulturlegi.ch/zuerich',

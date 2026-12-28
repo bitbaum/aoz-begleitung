@@ -2,7 +2,7 @@ vi.mock('@/lib/db', () => ({ db: {} }))
 
 import { startSteps } from '../start'
 
-const empty = { colleagues: 0, homes: 0, clients: 0, positions: 0 }
+const empty = { colleagues: 0, homes: 0, clients: 0, onBoard: 0, positions: 0 }
 
 describe('the first steps of a new installation', () => {
   it('go team, homes, clients, positions', () => {
@@ -19,6 +19,8 @@ describe('the first steps of a new installation', () => {
       'start-clients',
       'start-positions',
     ])
-    expect(startSteps({ colleagues: 1, homes: 1, clients: 1, positions: 1 })).toEqual([])
+    const running = { colleagues: 1, homes: 1, clients: 1, onBoard: 1, positions: 1 }
+    expect(startSteps(running)).toEqual([])
+    expect(startSteps({ ...running, onBoard: 0 }).map((step) => step.id)).toEqual(['start-access'])
   })
 })

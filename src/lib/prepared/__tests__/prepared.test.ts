@@ -93,7 +93,7 @@ describe('places that fit', () => {
     hoursPerWeek: 20,
     ...over,
   })
-  const wishes = { goalTasks: ['KITCHEN'], german: 'A2', hoursPerWeek: 30 } as const
+  const wishes = { goalTasks: ['KITCHEN'], goalRoles: [], german: 'A2', hoursPerWeek: 30 } as const
 
   it('need a wish they meet, and say why they fit', () => {
     expect(suggestPlaces([place({})], { ...wishes, goalTasks: [] })).toEqual([])

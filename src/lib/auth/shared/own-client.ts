@@ -9,6 +9,7 @@ import { generateResidentCode } from '@/lib/auth/code-generation'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
 import { accountIdentity, db, resident } from '@/lib/db'
 import { linkIdentity } from './identity'
+import { OPENED_BY_THEMSELVES } from './join-files'
 
 /** Opens the client side of this sign-in, or keeps the one it has. */
 export async function ensureOwnClientSide(
@@ -43,6 +44,6 @@ export async function ensureOwnClientSide(
     entity: 'RESIDENT',
     entityId: created.id,
     userId: staffId ?? undefined,
-    reason: 'Selbst registriert',
+    reason: OPENED_BY_THEMSELVES,
   })
 }

@@ -7,6 +7,7 @@ const nothingYet: GoalFacts = {
   proposals: 0,
   underWay: { work: false, training: false, helping: false },
   hasCareerProfile: false,
+  interviewPractised: false,
   tandem: 'none',
   permit: 'missing',
   housingAppointment: false,
@@ -26,10 +27,13 @@ it('offers a person to practise German with while there is no course', () => {
   ).toBe('goals.step.courseRuns')
 })
 
-it('leads to work in order: answer, wait, say who you are, look', () => {
+it('leads to work in order: answer, prepare while waiting, say who you are, look', () => {
   const working = { ...nothingYet, underWay: { ...nothingYet.underWay, work: true } }
   expect(nextStep('WORK', { ...working, proposals: 1 }).textKey).toBe('goals.step.answerProposal')
-  expect(nextStep('WORK', working).textKey).toBe('goals.step.seeApplication')
+  expect(nextStep('WORK', working).href).toBe('/portal/arbeit')
+  expect(nextStep('WORK', { ...working, interviewPractised: true }).textKey).toBe(
+    'goals.step.seeApplication',
+  )
   expect(nextStep('WORK', nothingYet).textKey).toBe('goals.step.careerProfile')
   expect(nextStep('WORK', { ...nothingYet, hasCareerProfile: true }).href).toContain(
     'kind=EMPLOYMENT',

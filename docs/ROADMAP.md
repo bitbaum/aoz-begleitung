@@ -1,8 +1,8 @@
 # Was da ist, und was kommt
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-24
-last_modified_summary: Rewritten in German for the people who read the page: what works today, what comes next, what must happen before real data. The delivered list lives in the changelog.
+last_modified_date: 2026-12-28
+last_modified_summary: Jobs with one yes, readiness for work and getting everybody on board. Before that: Rewritten in German for the people who read the page: what works today, what comes next, what must happen before real data. The delivered list lives in the changelog.
 
 ## Das geht heute
 
@@ -10,8 +10,13 @@ last_modified_summary: Rewritten in German for the people who read the page: wha
   Portal, in sieben Sprachen. Das Team sieht am Morgen, was auf wen wartet.
 - **Niemand muss nachfragen.** Antworten, Entscheide und Termine stehen auf der
   Startseite der Person, die darauf wartet.
-- **Arbeit und Engagement.** Jobcoaches erfassen Einsatzplätze, Klient\*innen
-  finden sie, melden Interesse und sehen, wo es steht.
+- **Arbeit und Engagement.** Neue Stellen kommen auf eine Liste, ein Ja genügt,
+  und sie sind ausgeschrieben. Das Portal zeigt, wer wozu passt und warum, und
+  gibt den Klient\*innen Bescheid.
+- **Bereit für die Arbeit.** Klient\*innen üben das Vorstellungsgespräch und
+  bitten um einen Blick auf den Lebenslauf. Die Rückmeldung ist vorbereitet.
+- **Schnell an Bord.** Die bestehende Liste laden, dann bekommt jede Person ihren
+  Zugang: per E-Mail oder als Blatt mit einem Code, auch ohne E-Mail-Adresse.
 - **Tandem.** Von der Anmeldung über das Erstgespräch bis zum Abschluss: Treffen
   abmachen, ein Ziel festhalten, sagen, wie es läuft.
 - **Wohnen.** Platzieren mit Begründung, Verlegungen, Reparaturen, Inspektionen.

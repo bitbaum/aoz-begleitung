@@ -2188,6 +2188,114 @@ export const de = {
   'agenda.recommendedBy': 'Empfohlen von',
   'agenda.recommended': 'Von Ihrem Team empfohlen',
   'match.reason.recommended': 'jemand aus Ihrem Team empfiehlt es',
+  'notice.placeFits': 'Eine neue Stelle oder ein Einsatz passt zu Ihnen.',
+  'board.fitsTitle': 'Passt zu Ihnen',
+  'board.fitsHint': 'Ausgesucht nach dem, was Sie in Ihrem Profil angegeben haben.',
+  'board.fitsBecause': 'Passt, weil Sie das suchen:',
+  'board.fitsGerman': 'Ihr Deutsch genügt',
+  'board.fitsHours': 'die Stunden passen',
+  'board.fitsGermanMissing':
+    'Gewünscht wird mehr Deutsch, als in Ihrem Profil steht. Fragen Sie Ihr Team. Niveau:',
+  'board.fitsAsk':
+    'Sagen Sie uns, welche Arbeit Sie suchen. Dann zeigen wir Ihnen zuerst, was passt, und melden uns, wenn etwas Neues kommt.',
+  'board.fitsAskAction': 'Arbeit wählen',
+  'nav.ready': 'Bereit für die Arbeit',
+  'notice.cv': 'Ihr Team hat Ihren Lebenslauf angeschaut.',
+  'goals.step.getReady': 'Sich auf die Arbeit vorbereiten',
+  'ready.title': 'Bereit für die Arbeit',
+  'ready.subtitle': 'Lebenslauf, Vorstellungsgespräch und was bei der Arbeit wichtig ist.',
+  'ready.noDuty': 'Sie können sich auch bewerben, wenn noch nicht alles erledigt ist.',
+  'ready.done': 'Erledigt',
+  'ready.open': 'Noch offen',
+  'ready.step.goal': 'Sagen, welche Arbeit ich suche',
+  'ready.step.cv': 'Lebenslauf ausfüllen',
+  'ready.step.german': 'Mein Deutsch angeben',
+  'ready.step.hours': 'Sagen, wie viele Stunden ich arbeiten kann',
+  'ready.step.cvSeen': 'Lebenslauf vom Team anschauen lassen',
+  'ready.step.interview': 'Vorstellungsgespräch üben',
+  'ready.step.workplace': 'Wissen, was bei der Arbeit wichtig ist',
+  'ready.cvTitle': 'Ihr Lebenslauf',
+  'ready.cvHints': 'Das macht ihn noch besser:',
+  'ready.cv.contact': 'Eine Telefonnummer oder E-Mail-Adresse, damit der Betrieb Sie erreicht',
+  'ready.cv.headline': 'Ein Satz: wer Sie sind und welche Arbeit Sie suchen',
+  'ready.cv.experience':
+    'Was Sie schon gearbeitet haben, auch in einem anderen Land oder freiwillig',
+  'ready.cv.dates': 'Von wann bis wann Sie dort gearbeitet haben; das Jahr genügt',
+  'ready.cv.duties': 'Zu jeder Arbeit ein bis zwei Sätze: Was haben Sie gemacht?',
+  'ready.cv.languages': 'Alle Sprachen, die Sie sprechen',
+  'ready.cv.skills': 'Was Sie gut können: Maschinen, Programme, Umgang mit Menschen',
+  'ready.cvFeedback': 'Das sagt Ihr Team dazu',
+  'ready.cvEdit': 'Lebenslauf bearbeiten',
+  'ready.cvAsk': 'Team um Rückmeldung bitten',
+  'ready.cvAsked': 'Ihr Team schaut ihn an',
+  'ready.cvHidden': 'Ihr Team kann Ihr Profil nicht sehen. Das können Sie bei der Laufbahn ändern.',
+  'ready.interviewTitle': 'Das Vorstellungsgespräch',
+  'ready.interviewHint':
+    'Diese Fragen kommen fast immer. Überlegen Sie sich Ihre Antwort und sagen Sie sie laut.',
+  'ready.answer': 'Meine Antwort',
+  'ready.practised': 'Geübt',
+  'ready.withCoach': 'Zu zweit geht es besser.',
+  'ready.withCoachAction': 'Termin zum Üben vorschlagen',
+  'ready.q.about': 'Erzählen Sie etwas über sich.',
+  'ready.q.about.tip':
+    'Drei Sätze genügen: wie Sie heissen, was Sie gelernt oder gearbeitet haben und warum Sie hier sind. Von Ihrer Flucht müssen Sie nichts erzählen.',
+  'ready.q.why': 'Warum möchten Sie bei uns arbeiten?',
+  'ready.q.why.tip':
+    'Schauen Sie vorher die Webseite an. Nennen Sie eine Sache, die Ihnen am Betrieb gefällt, und eine, die Sie gern tun.',
+  'ready.q.good': 'Was können Sie besonders gut?',
+  'ready.q.good.tip':
+    'Nennen Sie eine Stärke und ein Beispiel dazu: «Ich bin zuverlässig. In meiner letzten Arbeit war ich nie zu spät.»',
+  'ready.q.before': 'Was haben Sie bisher gearbeitet?',
+  'ready.q.before.tip':
+    'Beginnen Sie mit der letzten Arbeit. Sagen Sie, was Sie jeden Tag gemacht haben. Gibt es eine Lücke, sagen Sie einfach, was in dieser Zeit war.',
+  'ready.q.busy': 'Was machen Sie, wenn es sehr viel zu tun gibt?',
+  'ready.q.busy.tip':
+    'Zeigen Sie, dass Sie ruhig bleiben: eins nach dem anderen, und fragen, was zuerst kommt.',
+  'ready.q.yours': 'Haben Sie noch Fragen an uns?',
+  'ready.q.yours.tip':
+    'Fragen Sie immer etwas, das zeigt Interesse: «Wie sieht ein normaler Tag aus?» oder «Wann höre ich von Ihnen?»',
+  'ready.workplaceTitle': 'Was bei der Arbeit wichtig ist',
+  'ready.workplaceHint': 'Das sagt einem oft niemand, weil alle meinen, man wisse es.',
+  'ready.understood': 'Verstanden',
+  'ready.undo': 'Wieder öffnen',
+  'ready.w.time': 'Pünktlich sein',
+  'ready.w.time.tip':
+    'Beginnt die Arbeit um 8 Uhr, sind Sie um 8 Uhr umgezogen am Platz. Planen Sie zehn Minuten Reserve ein.',
+  'ready.w.sick': 'Krank sein',
+  'ready.w.sick.tip':
+    'Rufen Sie an, bevor Ihre Arbeit beginnt. Eine Nachricht genügt oft nicht. Fragen Sie, ab wann der Betrieb ein Arztzeugnis braucht.',
+  'ready.w.ask': 'Nachfragen',
+  'ready.w.ask.tip':
+    'Haben Sie etwas nicht verstanden, fragen Sie noch einmal. Das ist kein Fehler. Ein Fehler ist es, Ja zu sagen und es nicht verstanden zu haben.',
+  'ready.w.phone': 'Das Handy',
+  'ready.w.phone.tip':
+    'Während der Arbeit bleibt es in der Tasche. In der Pause dürfen Sie es benutzen.',
+  'ready.w.contract': 'Vertrag und Lohn',
+  'ready.w.contract.tip':
+    'Unterschreiben Sie nichts, was Sie nicht verstanden haben. Ihr Team liest den Vertrag gern mit Ihnen. Heben Sie jede Lohnabrechnung auf.',
+  'ready.w.wrong': 'Wenn etwas nicht stimmt',
+  'ready.w.wrong.tip':
+    'Kein Lohn, zu viele Stunden, Beleidigungen: Das müssen Sie nicht hinnehmen. Schreiben Sie auf, was passiert ist, und sagen Sie es Ihrem Team.',
+  'claim.title': 'Konto übernehmen',
+  'claim.welcome': 'Willkommen',
+  'claim.subtitle':
+    'Legen Sie Ihre E-Mail-Adresse und ein Passwort fest. Danach melden Sie sich wie gewohnt an.',
+  'claim.invalid':
+    'Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet. Bitten Sie Ihr Team um einen neuen Link.',
+  'claim.toLogin': 'Zur Anmeldung',
+  'claim.haveAccount': 'Ich habe schon ein Konto',
+  'claim.signedIn': 'Sie sind schon angemeldet. Dieser Zugang kommt zu Ihrem Konto dazu.',
+  'claim.add': 'Zugang übernehmen',
+  'claim.openHere': 'Auf diesem Gerät öffnen',
+  'claim.openHereHint': 'Ohne E-Mail und ohne Passwort. Sie bleiben auf diesem Gerät angemeldet.',
+  'claim.withEmail': 'Lieber mit E-Mail und Passwort',
+  'access.mail.subject': 'Ihr Zugang ist bereit',
+  'access.mail.body':
+    'Ihr Team hat einen eigenen Bereich für Sie eröffnet. Dort sehen Sie Ihre Termine, schreiben Ihrem Team und finden Angebote, die zu Ihnen passen.',
+  'access.mail.action': 'Meinen Bereich öffnen',
+  'access.mail.reason': 'Der Link ist persönlich. Geben Sie ihn niemandem weiter.',
+  'access.sheet.scan': 'Öffnen Sie die Kamera Ihres Handys und halten Sie sie über dieses Bild.',
+  'access.sheet.validUntil': 'Gültig bis',
 } as const
 
 /** The key set every dictionary is measured against. */

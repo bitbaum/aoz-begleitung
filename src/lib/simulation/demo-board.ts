@@ -20,6 +20,7 @@ import {
 import { logger } from '@/lib/logger'
 import type { TaskMixTaskId } from '@/lib/config/task-mix'
 import { DEMO_LISTINGS } from './demo-listings'
+import { demoWorkIsFresh, writeDemoWork } from './demo-work'
 import { personaByKey, personaCode } from './personas'
 
 type Db = typeof appDb
@@ -29,7 +30,7 @@ const RUN_DAYS = 180
 /** Refresh once a listing has less than this left. */
 const FRESH_DAYS = 90
 
-const listingId = (key: string) => `sim-offer-${key}`
+export const listingId = (key: string) => `sim-offer-${key}`
 
 export interface DemoBoardParents {
   now: Date
@@ -272,12 +273,11 @@ async function boardIsFresh(now: Date): Promise<boolean> {
 }
 
 /**
- * Called when a demo persona signs in. Usually one count and nothing else.
+ * Called when a demo persona signs in. Usually a few small reads and nothing else.
  * Never stops the sign-in: a demo with an old board beats no demo.
  */
 export async function ensureDemoBoard(now = new Date()): Promise<void> {
   try {
-    if (await boardIsFresh(now)) return
     const code = (key: string) => {
       const persona = personaByKey(key)
       return persona ? personaCode(persona) : ''
@@ -295,6 +295,9 @@ export async function ensureDemoBoard(now = new Date()): Promise<void> {
         columns: { id: true, code: true },
       }),
     ])
+    if (client && !(await demoWorkIsFresh(appDb, client.id, now)))
+      await writeDemoWork(appDb, { clientId: client.id, placeId: listingId('warehouse'), now })
+    if (await boardIsFresh(now)) return
     const jobcoach = staff.find((row) => row.code === code('jobcoach'))
     const coordinator = staff.find((row) => row.code === code('freiwilligenarbeit'))
     if (!client || !jobcoach || !coordinator) return

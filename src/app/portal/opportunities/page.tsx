@@ -19,6 +19,7 @@ import {
   foundListingsBy,
   ownPermitLetter,
 } from '@/lib/data/board'
+import { loadCareerProfile } from '@/lib/career/data'
 import { residentOpportunityBoard } from '@/lib/data/opportunities'
 import { LOCALES } from '@/lib/i18n/locales'
 import {
@@ -27,6 +28,7 @@ import {
   programmeLabel,
 } from '@/lib/i18n/opportunity-labels'
 import { getRequestTranslator } from '@/lib/i18n/request'
+import { rankPlaces, wishesOf } from '@/lib/match/jobs'
 import { HOURS_LIMITS, filterBoard } from '@/lib/opportunities/board-filters'
 import { BOARD_QUERY_MAX, boardQuery, searchOpenBoard } from '@/lib/opportunities/board-search'
 import { openBoardEmptyState } from '@/lib/opportunities/pipeline'
@@ -64,6 +66,9 @@ const ERROR_KEYS = {
   appliedMissing: 'board.errorAppliedMissing',
 } as const
 
+/** Places shown as suiting the reader; the rest follow on the board. */
+const SUITED_SHOWN = 3
+
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? ''
 }
@@ -88,11 +93,12 @@ export default async function PortalOpportunitiesPage(props: Props) {
   // applies directly; everyone else keeps contact-after-acceptance.
   const applyDirectly = mayApplyDirectly(await getSupportLevel(resident.id))
 
-  const [{ mine, open, publishedTotal }, finds, external, letter] = await Promise.all([
+  const [{ mine, open, publishedTotal }, finds, external, letter, { profile }] = await Promise.all([
     residentOpportunityBoard(resident.id, locale, { withOpenContact: applyDirectly }),
     foundListingsBy(resident.id),
     externalApplicationsFor(resident.id),
     ownPermitLetter(resident.id),
+    loadCareerProfile(resident.id),
   ])
   const answered = await clientCheckInsAnswered(
     mine.filter((a) => a.stage === 'STARTED').map((a) => a.id),
@@ -123,6 +129,34 @@ export default async function PortalOpportunitiesPage(props: Props) {
   const showHidden = first(params.show) === 'all'
   const hidden = letter && !showHidden ? labelled.filter((x) => hiddenByDefault(x.label)) : []
   const shown = labelled.filter((x) => !hidden.includes(x))
+
+  // What suits them comes first, with the reasons, until they search or filter.
+  const wishes = wishesOf(profile)
+  const saysWhat = wishes.goalTasks.length + wishes.goalRoles.length > 0
+  const fits = new Map(
+    rankPlaces(
+      shown.map(({ row }) => ({ ...row, title: row.original?.title ?? row.title })),
+      wishes,
+    ).map(({ place, fit }) => [place.id, fit]),
+  )
+  const narrowed = searched.length < open.length
+  const suited = narrowed
+    ? []
+    : [...fits.keys()]
+        .slice(0, SUITED_SHOWN)
+        .flatMap((id) => shown.filter(({ row }) => row.id === id))
+  const others = shown.filter((x) => !suited.includes(x))
+  const card = ({ row, label }: (typeof shown)[number]) => (
+    <OpenListingCard
+      key={row.id}
+      opportunity={row}
+      label={label}
+      hasLetter={letter !== null}
+      applyDirectly={applyDirectly}
+      fit={fits.get(row.id) ?? null}
+      t={t}
+    />
+  )
 
   const kindsOpen = [...new Set(open.map((o) => o.kind as OpportunityKindId))]
   const filterLabels = filterBarLabels(t)
@@ -244,6 +278,9 @@ export default async function PortalOpportunitiesPage(props: Props) {
             {t('opportunities.toLearning')}
           </Link>
         </p>
+        <Link href="/portal/arbeit" className="btn-outline mt-2">
+          {t('ready.title')}
+        </Link>
       </section>
 
       {finds.length > 0 ? (
@@ -267,95 +304,102 @@ export default async function PortalOpportunitiesPage(props: Props) {
         </section>
       ) : null}
 
-      <section data-guide="board" className="mb-8">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-ui-text">{t('opportunities.open')}</h2>
-          <Link
-            href="/portal/opportunities/new"
-            className="btn-outline inline-flex min-h-[44px] items-center"
-          >
-            {t('board.foundCta')}
-          </Link>
-        </div>
-
-        {open.length > 0 ? <PermitLine letter={letter} t={t} /> : null}
-
-        {open.length > 0 ? (
-          <FilterBar
-            className="mb-4"
-            labels={filterLabels}
-            view={filterView}
-            result={`${filterLabels.results}: ${shown.length}`}
-          />
+      <div data-guide="board">
+        {suited.length > 0 ? (
+          <section id="passend" className="mb-8 scroll-mt-20">
+            <h2 className="text-lg font-semibold text-ui-text">{t('board.fitsTitle')}</h2>
+            <p className="mb-3 text-sm text-ui-muted">{t('board.fitsHint')}</p>
+            <ul className="space-y-3">{suited.map(card)}</ul>
+          </section>
         ) : null}
-        {hidden.length > 0 ? (
-          <p className="mb-4 text-sm text-ui-muted">
-            {hidden.length} {t('board.hiddenCount')}{' '}
-            <Link
-              href={showHref(true)}
-              className="inline-flex min-h-[44px] items-center text-action hover:underline"
-            >
-              {t('board.showHidden')}
+        {!saysWhat && open.length > 0 ? (
+          <section id="passend" className="card mb-8 scroll-mt-20">
+            <p className="text-sm text-ui-text">{t('board.fitsAsk')}</p>
+            <Link href="/portal/profile/career" className="btn-primary mt-3">
+              {t('board.fitsAskAction')}
             </Link>
-          </p>
-        ) : letter && showHidden ? (
-          <p className="mb-4 text-sm">
-            <Link
-              href={showHref(false)}
-              className="inline-flex min-h-[44px] items-center text-action hover:underline"
-            >
-              {t('board.hideAgain')}
-            </Link>
-          </p>
+          </section>
         ) : null}
 
-        {open.length > 0 && searched.length === 0 ? (
-          <div className="card">
-            <p className="text-sm text-ui-text">
-              {query ? t('opportunities.searchNoResults') : t('board.filterNoResults')}
-            </p>
+        <section className="mb-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-ui-text">{t('opportunities.open')}</h2>
             <Link
-              href={filterView.clearHref ?? '/portal/opportunities'}
-              className="mt-2 inline-flex min-h-[44px] items-center text-action hover:underline"
+              href="/portal/opportunities/new"
+              className="btn-outline inline-flex min-h-[44px] items-center"
             >
-              {t('board.filterClear')}
+              {t('board.foundCta')}
             </Link>
           </div>
-        ) : null}
-        {open.length === 0 ? (
-          <EmptyState
-            title={t(
-              openBoardEmptyKey(
-                openBoardEmptyState(open.length, publishedTotal) ?? 'NONE_PUBLISHED',
-              ),
-            )}
-          />
-        ) : (
-          <ul className="space-y-3">
-            {shown.map(({ row, label }) => (
-              <OpenListingCard
-                key={row.id}
-                opportunity={row}
-                label={label}
-                hasLetter={letter !== null}
-                applyDirectly={applyDirectly}
-                t={t}
-              />
-            ))}
-          </ul>
-        )}
-        {/* Activities are the other half of "places I could go" — the same
+
+          {open.length > 0 ? <PermitLine letter={letter} t={t} /> : null}
+
+          {open.length > 0 ? (
+            <FilterBar
+              className="mb-4"
+              labels={filterLabels}
+              view={filterView}
+              result={`${filterLabels.results}: ${shown.length}`}
+            />
+          ) : null}
+          {hidden.length > 0 ? (
+            <p className="mb-4 text-sm text-ui-muted">
+              {hidden.length} {t('board.hiddenCount')}{' '}
+              <Link
+                href={showHref(true)}
+                className="inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.showHidden')}
+              </Link>
+            </p>
+          ) : letter && showHidden ? (
+            <p className="mb-4 text-sm">
+              <Link
+                href={showHref(false)}
+                className="inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.hideAgain')}
+              </Link>
+            </p>
+          ) : null}
+
+          {open.length > 0 && searched.length === 0 ? (
+            <div className="card">
+              <p className="text-sm text-ui-text">
+                {query ? t('opportunities.searchNoResults') : t('board.filterNoResults')}
+              </p>
+              <Link
+                href={filterView.clearHref ?? '/portal/opportunities'}
+                className="mt-2 inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.filterClear')}
+              </Link>
+            </div>
+          ) : null}
+          {open.length === 0 ? (
+            <EmptyState
+              title={t(
+                openBoardEmptyKey(
+                  openBoardEmptyState(open.length, publishedTotal) ?? 'NONE_PUBLISHED',
+                ),
+              )}
+            />
+          ) : (
+            <ul className="space-y-3">{others.map(card)}</ul>
+          )}
+          {/* Activities are the other half of "places I could go" — the same
             catalogue on the staff side. One link, so a resident does not have
             to know the two are stored apart. Not a filter: another page. */}
-        <p className="mt-4 text-sm">
-          <Link
-            href="/portal/agenda?where=city"
-            className="inline-flex min-h-[44px] items-center text-action hover:underline"
-          >
-            {t('nav.activities')}
-          </Link>
-        </p>
-      </section>
+          <p className="mt-4 text-sm">
+            <Link
+              href="/portal/agenda?where=city"
+              className="inline-flex min-h-[44px] items-center text-action hover:underline"
+            >
+              {t('nav.activities')}
+            </Link>
+          </p>
+        </section>
+      </div>
 
       <AppliedElsewhere external={external} t={t} intlTag={intlTag} />
 

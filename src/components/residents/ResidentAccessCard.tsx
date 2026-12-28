@@ -12,6 +12,7 @@ export function ResidentAccessCard({
   residentId,
   name,
   claimed,
+  onPhone,
   simulated,
   exited,
   housed,
@@ -19,6 +20,8 @@ export function ResidentAccessCard({
   residentId: string
   name: string
   claimed: boolean
+  /** No account, but signed in on their phone with the personal code. */
+  onPhone: boolean
   simulated: boolean
   exited: boolean
   /** An active placement: it ends first. */
@@ -28,7 +31,7 @@ export function ResidentAccessCard({
   const [error, setError] = useState<string | null>(null)
   // After a reset the page reloads as «no access»; the panel stays, because it
   // says so and holds the button for the new link.
-  const [panel] = useState(claimed && !simulated)
+  const [panel] = useState((claimed || onPhone) && !simulated)
 
   async function run(action: typeof exitResident) {
     setError(null)
@@ -45,7 +48,7 @@ export function ResidentAccessCard({
             {L.title}
           </h2>
           <p className="text-sm text-ui-muted">
-            {simulated ? L.simulated : claimed ? L.claimed : L.notClaimed}
+            {simulated ? L.simulated : claimed ? L.claimed : onPhone ? L.onPhone : L.notClaimed}
           </p>
         </div>
         {panel && <AccessPanel residentId={residentId} name={name} claimed />}

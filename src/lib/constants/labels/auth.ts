@@ -160,38 +160,25 @@ export const FORGOT_PASSWORD_LABELS = {
 
 export const RESET_PASSWORD_LABELS = { title: 'Neues Passwort setzen' } as const
 
-/** /claim — a colleague takes over the staff account provisioned for them. */
-export const CLAIM_LABELS = {
-  title: 'Konto übernehmen',
-  greeting: (name: string) => `Willkommen, ${name}.`,
-  subtitle:
-    'Legen Sie Ihre E-Mail-Adresse und ein Passwort fest. Danach melden Sie sich wie gewohnt an.',
-  invalid:
-    'Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet. Bitten Sie die Verwaltung um einen neuen Link.',
-  toLogin: 'Zur Anmeldung',
-  haveAccount: 'Ich habe schon ein Konto',
-  signedIn: 'Sie sind schon angemeldet. Dieser Zugang kommt zu Ihrem Konto dazu.',
-  addToAccount: 'Zugang übernehmen',
-} as const
-
 /** /settings — issuing and revoking claim links per colleague. */
 export const CLAIM_INVITE_LABELS = {
   action: 'Übernahme-Link',
   actionHint:
-    'Persönlichen Link erstellen, mit dem diese Person ihr Konto übernimmt (einmalig, 14 Tage gültig).',
+    'Persönlichen Link erstellen, mit dem diese Person ihr Konto übernimmt (nur einmal verwendbar).',
   creating: 'Wird erstellt...',
   revoke: 'Widerrufen',
   revoked: 'Link widerrufen.',
   validUntil: (date: string) => `Gültig bis ${date}. Nur an diese Person weitergeben.`,
   failed: 'Link konnte nicht erstellt werden.',
   alreadyClaimed: 'Diese Person hat ihr Konto bereits übernommen.',
-  clientNeedsEmail: 'Zum Einrichten braucht die Person eine eigene E-Mail-Adresse.',
+  clientHint: 'Die Person scannt den Code mit ihrem Handy. Eine E-Mail-Adresse braucht es nicht.',
 } as const
 
 /** Taking an access back, on the client's file and in the team list. */
 export const ACCESS_LABELS = {
   title: 'Zugang',
   claimed: 'Meldet sich selbst an.',
+  onPhone: 'Ist auf dem eigenen Handy angemeldet, ohne E-Mail-Adresse.',
   notClaimed: 'Noch kein eigener Zugang.',
   simulated: 'Demo-Person: Es gibt keine echte Anmeldung.',
   reset: 'Zugang zurücksetzen',

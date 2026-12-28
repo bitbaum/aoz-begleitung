@@ -8,13 +8,15 @@ import {
   careerProfile,
   clientFoundListing,
   externalApplication,
+  jobLead,
   listingCorrection,
   opportunity,
   opportunityApplication,
   resident,
   trialCheckIn,
 } from '@/lib/db'
-import { planCaseloadApplications, writeDemoBoard } from '@/lib/simulation/demo-board'
+import { listingId, planCaseloadApplications, writeDemoBoard } from '@/lib/simulation/demo-board'
+import { writeDemoWork } from '@/lib/simulation/demo-work'
 import { simId, type SimulationContext, type SimulationDb } from './context'
 import { simulatedParents, type ResetStep } from './reset'
 
@@ -32,6 +34,7 @@ export async function simulateBoard(ctx: SimulationContext) {
     otherResidentIds: ctx.residentIds.filter((id) => id !== clientId).slice(0, 12),
   })
   if (board.written === 0) return board
+  await writeDemoWork(ctx.db, { clientId, placeId: listingId('warehouse'), now: ctx.now })
   const written =
     (await writeCaseload(ctx, 'jobcoach', jobcoachId)) +
     (await writeCaseload(ctx, 'coordinator', coordinatorId))
@@ -124,6 +127,10 @@ export function boardResetSteps(db: SimulationDb): ResetStep[] {
       query: db
         .delete(clientFoundListing)
         .where(inArray(clientFoundListing.residentId, sim.residents)),
+    },
+    {
+      label: 'invented advertisements',
+      query: db.delete(jobLead).where(eq(jobLead.isSimulated, true)),
     },
     {
       label: 'simulated offers',

@@ -19,6 +19,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core'
@@ -29,7 +30,7 @@ import type {
   DrivingLicenceCategoryId,
 } from '../config/career'
 import type { TaskMixTaskId } from '../config/task-mix'
-import { resident } from './schema'
+import { resident, user } from './schema'
 
 /**
  * How much help the client asks for with the search. Named apart from
@@ -88,5 +89,41 @@ export const careerProfile = pgTable(
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
+  ],
+)
+
+/**
+ * What a client has worked through on the way to a job (`config/readiness.ts`).
+ * A tick is theirs or their coach's; there is no score and no verdict.
+ */
+export const workPreparation = pgTable(
+  'WorkPreparation',
+  {
+    residentId: text().notNull(),
+    topic: text().notNull(),
+    doneAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** Null when the client ticked it themselves. */
+    byUserId: text(),
+    /** The client's own words: the answer they practised. */
+    note: text(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.residentId, table.topic], name: 'WorkPreparation_pkey' }),
+    foreignKey({
+      columns: [table.residentId],
+      foreignColumns: [resident.id],
+      name: 'WorkPreparation_residentId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.byUserId],
+      foreignColumns: [user.id],
+      name: 'WorkPreparation_byUserId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
   ],
 )

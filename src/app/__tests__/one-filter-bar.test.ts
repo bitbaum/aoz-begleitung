@@ -51,6 +51,9 @@ export const ALLOWED: Record<string, Partial<Record<Signature, string>>> = {
   'src/app/(admin)/matching/page.tsx': {
     'self-link': '?unit=<id> chooses the flat to match for; a selection, not a filter',
   },
+  'src/app/(admin)/opportunities/matching/page.tsx': {
+    'search-box': 'finds the person to match a job for; a picker beside the jobs, not a list page',
+  },
   'src/app/(admin)/tandems/page.tsx': {
     'self-link': '?open=<id> unfolds one row further down the same page; it filters nothing',
   },

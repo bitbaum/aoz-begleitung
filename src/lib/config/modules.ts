@@ -50,6 +50,7 @@ export const MODULES: readonly ModuleSpec[] = [
       '/portal/activities',
       '/portal/learning',
       '/portal/profile/career',
+      '/portal/arbeit',
     ],
   },
   {

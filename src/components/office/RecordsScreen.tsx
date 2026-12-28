@@ -45,7 +45,7 @@ export async function RecordsScreen({ viewer, params }: { viewer: AuthUser; para
             </a>
           ))}
           {hasPermission(viewer, 'import:write') && (
-            <Link href="/residents" className="btn-ghost">
+            <Link href="/residents/import" className="btn-ghost">
               <Upload className="h-4 w-4" aria-hidden="true" />
               Personen importieren
             </Link>

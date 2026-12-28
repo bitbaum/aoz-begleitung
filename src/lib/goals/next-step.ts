@@ -15,6 +15,8 @@ export interface GoalFacts {
   /** Their own applications still under way, by what they lead to. */
   underWay: { work: boolean; training: boolean; helping: boolean }
   hasCareerProfile: boolean
+  /** The usual interview questions are practised. */
+  interviewPractised: boolean
   tandem: 'none' | 'asked' | 'proposed' | 'active'
   /** The residence permit they entered: nothing, no date, soon over, fine. */
   permit: 'missing' | 'undated' | 'expiring' | 'fine'
@@ -29,9 +31,12 @@ export interface GoalStep {
 
 const PLACES = '/portal/opportunities'
 
-/** Work and training go the same way: answer, wait, say who you are, look. */
+/** Work and training go the same way: answer, prepare while waiting, say who you are, look. */
 function placeStep(underWay: boolean, facts: GoalFacts, kind: string, look: MessageKey): GoalStep {
   if (facts.proposals > 0) return { textKey: 'goals.step.answerProposal', href: PLACES }
+  if (underWay && !facts.interviewPractised) {
+    return { textKey: 'goals.step.getReady', href: '/portal/arbeit' }
+  }
   if (underWay) return { textKey: 'goals.step.seeApplication', href: PLACES }
   if (!facts.hasCareerProfile) {
     return { textKey: 'goals.step.careerProfile', href: '/portal/profile/career' }

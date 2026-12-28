@@ -19,7 +19,7 @@ for (const [width, colorScheme] of [
             (link) =>
               link &&
               /^\/residents\/[^/?]+$/.test(link) &&
-              !['new', 'import'].includes(link.split('/').at(-1)!),
+              !['new', 'import', 'access'].includes(link.split('/').at(-1)!),
           ),
       )
     if (!href) throw new Error('Seeded resident detail link is unavailable')

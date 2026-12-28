@@ -44,6 +44,7 @@ import { sendExpiryReminders } from '@/lib/notifications/expiry-reminders'
 import { isDigestDay } from '@/lib/notifications/lists'
 import { overdueCheckIns, overdueIncidentFollowUps } from '@/lib/notifications/staff-alerts'
 import { sendTandemReminders } from '@/lib/notifications/tandem-reminders'
+import { gatherLeads } from '@/lib/leads/gather'
 import { runChoreDay } from '@/lib/chores/reminders'
 
 // Route timeout for this cron run. Default is 10s; raise so the
@@ -90,6 +91,7 @@ export async function GET(request: Request) {
     digests: {} as Record<string, number>,
     freizeit: {} as Record<string, number>,
     tandem: {} as Record<string, number>,
+    jobLeads: {} as Record<string, number>,
     chores: null as Awaited<ReturnType<typeof runChoreDay>> | null,
     errors: [] as string[],
   }
@@ -170,6 +172,14 @@ export async function GET(request: Request) {
     } catch (tandemError) {
       logger.errorWithCause('Tandem reminders failed', tandemError)
       results.errors.push('tandem')
+    }
+
+    // 2c'''. New jobs from the public lists, for the job coach to say yes to.
+    try {
+      results.jobLeads = await gatherLeads(new Date())
+    } catch (leadsError) {
+      logger.errorWithCause('Reading the job lists failed', leadsError)
+      results.errors.push('job-leads')
     }
 
     // 2d. Standing household tasks: rounds missed / handed on / created for

@@ -9,7 +9,27 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — Jobs find people, and real people get in with one scan
+
+- New jobs arrive on a list by themselves, from public job lists or from a
+  pasted e-mail. One yes publishes a job, one no removes it.
+- «Passende Stellen» compares what people want to work with every open job, in
+  both directions, with the reason. A client is told when a new job suits them.
+- «Bereit für die Arbeit»: clients practise the usual interview questions, read
+  what matters at work, and ask for a look at their CV in seven languages. The
+  job coach sees what is there and what helps next, with the feedback already
+  written. There is no score.
+- An organisation loads the list it already has, as an Excel file or pasted. Its
+  headings are recognised, every person is shown before anything is saved, and
+  what stands in a file already is never overwritten.
+- Access for many people at once: an e-mail, or a printed sheet with a code in
+  the person's language. Without an e-mail address the code signs in the phone
+  that scans it. Whoever had registered already keeps what they entered.
+- The demo's walkthroughs show all of this, for the job coach, the client and
+  the management.
+- Fixed: the import no longer invents answers nobody gave.
 
 ## 2026-12-28 — Help for the first phone call
 

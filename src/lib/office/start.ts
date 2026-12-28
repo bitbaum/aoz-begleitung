@@ -1,6 +1,7 @@
-import { and, count, eq, ne } from 'drizzle-orm'
+import { and, count, eq, ne, not } from 'drizzle-orm'
 import type { PreparedAction } from '@bitbaum/adminkit'
 import type { AuthUser } from '@/lib/auth'
+import { withoutAccess } from '@/lib/auth/claim-invites'
 import { BRAND, hasModule } from '@/lib/config/brand'
 import { db, housingUnit, opportunity, resident, user } from '@/lib/db'
 import {
@@ -14,6 +15,8 @@ export interface StartCounts {
   colleagues: number
   homes: number
   clients: number
+  /** Clients who can open their portal. */
+  onBoard: number
   positions: number
 }
 
@@ -37,38 +40,52 @@ export function startSteps(counts: StartCounts): PreparedAction[] {
       area: 'quality',
       urgency: 'soon',
       title: 'Erfassen Sie die erste Wohnung.',
-      detail: 'Bestehende Listen lassen sich unter «Protokoll & Daten» importieren.',
+      detail: 'Adresse und Plätze genügen für den Anfang.',
       act: { label: 'Wohnung erfassen', href: '/housing/new' },
     },
     counts.clients === 0 && {
       id: 'start-clients',
       area: 'customers',
       urgency: 'soon',
-      title: `Erfassen Sie die ersten ${BRAND.clientTermPlural}.`,
-      detail: 'Auf dem Profil erstellen Sie danach den Link für den eigenen Zugang.',
-      act: { label: 'Person erfassen', href: '/residents/new' },
+      title: `Laden Sie die Liste Ihrer ${BRAND.clientTermPlural}.`,
+      detail: 'Ihre Excel-Datei genügt. Sie sehen alles, bevor etwas gespeichert wird.',
+      act: { label: 'Liste laden', href: '/residents/import' },
     },
+    counts.clients > 0 &&
+      counts.onBoard === 0 && {
+        id: 'start-access',
+        area: 'customers',
+        urgency: 'soon',
+        title: 'Noch niemand kann das eigene Portal öffnen.',
+        detail: 'Per E-Mail oder als Blatt mit einem Code, für viele auf einmal.',
+        act: { label: 'Zugänge verteilen', href: '/residents/access' },
+      },
     hasModule('integration') &&
       counts.positions === 0 && {
         id: 'start-positions',
         area: 'customers',
         urgency: 'soon',
         title: 'Es ist noch keine Stelle ausgeschrieben.',
-        detail: 'Ohne Stellen ist das Stellenbrett im Portal leer.',
-        act: { label: 'Stelle erfassen', href: '/opportunities/new' },
+        detail:
+          'Sagen Sie Ja zu einem Vorschlag, oder fügen Sie die E-Mail einer Stellenbörse ein.',
+        act: { label: 'Neue Stellen ansehen', href: '/opportunities/suggestions' },
       },
   ]
   return steps.filter((step): step is PreparedAction => step !== false)
 }
 
 export async function loadStartSteps(viewer: AuthUser): Promise<PreparedAction[]> {
-  const [[colleagues], [homes], [clients], [positions]] = await Promise.all([
+  const [[colleagues], [homes], [clients], [onBoard], [positions]] = await Promise.all([
     db
       .select({ n: count() })
       .from(user)
       .where(and(eq(user.active, true), ne(user.id, viewer.id), userWorldFilter(viewer))),
     db.select({ n: count() }).from(housingUnit).where(unitWorldFilter(viewer)),
     db.select({ n: count() }).from(resident).where(residentWorldFilter(viewer)),
+    db
+      .select({ n: count() })
+      .from(resident)
+      .where(and(residentWorldFilter(viewer), not(withoutAccess()))),
     db
       .select({ n: count() })
       .from(opportunity)
@@ -78,6 +95,7 @@ export async function loadStartSteps(viewer: AuthUser): Promise<PreparedAction[]
     colleagues: colleagues.n,
     homes: homes.n,
     clients: clients.n,
+    onBoard: onBoard.n,
     positions: positions.n,
   })
 }

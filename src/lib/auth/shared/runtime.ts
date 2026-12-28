@@ -25,6 +25,7 @@ import { SESSION_DURATION_SECONDS } from '../config'
 import { renderAuthMail } from '@/lib/email/auth-mail'
 import { demoDomainCredentials } from '@/lib/simulation/demo-credential'
 import { ensureSharedUser, linkIdentity, sharedUserHoldsStaff } from './identity'
+import { joinHeldFile } from './join-files'
 
 /**
  * The one proof a claim may carry: a personal claim link (a colleague's or a
@@ -95,7 +96,11 @@ export const provisioning: AccountProvisioning = {
     })
     return {
       userId: sharedUserId,
-      link: (target) => linkIdentity(taken.side, taken.actorId, target),
+      link: async (target) => {
+        // They registered on their own first: two files, one person.
+        if (taken.side === 'resident') await joinHeldFile(target, taken.actorId)
+        await linkIdentity(taken.side, taken.actorId, target)
+      },
       complete: () => clearPlaceholder(taken.side, taken.actorId),
       release,
     }

@@ -2,7 +2,8 @@ import { SheetLink } from '@/components/ui/Sheet'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
-import { eq, and, inArray, notInArray, desc, count, type SQL } from 'drizzle-orm'
+import { monthStart, zurichDay } from '@/lib/chores/adapt'
+import { eq, and, inArray, notInArray, desc, count, gte, type SQL } from 'drizzle-orm'
 import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
@@ -83,7 +84,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
   }
   const whereClause = and(inWorld, statusClause)
 
-  const [requests, statusGroups, urgentActiveCount] = await Promise.all([
+  const [requests, statusGroups, urgentActiveCount, completedThisMonth] = await Promise.all([
     db.query.maintenanceRequest.findMany({
       where: whereClause,
       columns: {
@@ -126,6 +127,14 @@ export default async function MaintenancePage({ searchParams }: Props) {
         inWorld,
         eq(maintenanceRequest.priority, 'URGENT'),
         notInArray(maintenanceRequest.status, ['COMPLETED', 'CANCELLED']),
+      ),
+    ),
+    db.$count(
+      maintenanceRequest,
+      and(
+        inWorld,
+        eq(maintenanceRequest.status, 'COMPLETED'),
+        gte(maintenanceRequest.completedAt, new Date(monthStart(zurichDay(new Date())))),
       ),
     ),
   ])
@@ -192,7 +201,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
             value={stats.urgent}
             trend={stats.urgent > 0 ? 'warning' : 'neutral'}
           />
-          <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={stats.completed} />
+          <StatCard label={MAINTENANCE_STAT_LABELS.completedThisMonth} value={completedThisMonth} />
         </StatStrip>
       </div>
 

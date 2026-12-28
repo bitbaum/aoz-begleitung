@@ -10,6 +10,7 @@ import { releaseClaimInvite, takeClaimInvite, type TakenClaim } from '@/lib/auth
 import { accountIdentity, db, resident, user } from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { ensureSharedUser, linkIdentity } from './identity'
+import { joinHeldFile } from './join-files'
 
 export type TakeOver =
   { ok: true; side: TakenClaim['side'] } | { ok: false; reason: 'invalid' | 'taken' | 'failed' }
@@ -42,8 +43,8 @@ async function heldBy(sharedUserId: string) {
 }
 
 async function takeClientFile(residentId: string, sharedUserId: string): Promise<boolean> {
-  const held = (await heldBy(sharedUserId))?.residentId
-  if (held && held !== residentId) return false
+  // They registered on their own before the link came: two files, one person.
+  if (!(await joinHeldFile(sharedUserId, residentId))) return false
   await ensureSharedUser('resident', residentId)
   await linkIdentity('resident', residentId, sharedUserId)
   await db.update(resident).set({ isPlaceholder: false }).where(eq(resident.id, residentId))
