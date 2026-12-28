@@ -44,6 +44,12 @@ async function claim(page: Page, link: string, email: string) {
   await page.goto(link)
   const address = page.getByLabel(/E-Mail/).first()
   await expect(address).toBeVisible()
+  // A robot is faster than the page: what it types before React runs is lost.
+  await address.evaluate(async (field) => {
+    while (!Object.keys(field).some((key) => key.startsWith('__reactProps'))) {
+      await new Promise((ready) => setTimeout(ready, 50))
+    }
+  })
   await address.fill(email)
   await page.locator('input[type="password"]').first().fill(PASSWORD)
   await page.locator('form button[type="submit"]').last().click()

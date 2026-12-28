@@ -159,5 +159,6 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await page.getByRole('button', { name: 'Übernehmen' }).first().click()
   await expect(bar).toContainText('Erledigt:')
   await expect(bar).toBeInViewport({ ratio: 1 })
+  await expect(bar).not.toContainText('Hier zu tun')
   await photo(page, 'bar-5-done')
 })

@@ -577,7 +577,9 @@ export async function claimApplication(formData: FormData): Promise<void> {
 
   const [claimed] = await db
     .update(opportunityApplication)
-    .set({ supportedByUserId: user.id })
+    // From now on, not from the day it was sent: otherwise the portal asks to
+    // follow up the moment somebody has answered. @see lib/opportunities/quiet.ts
+    .set({ supportedByUserId: user.id, stageChangedAt: new Date() })
     .where(
       and(
         eq(opportunityApplication.id, applicationId),
