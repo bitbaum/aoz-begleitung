@@ -49,8 +49,10 @@ const INVENTED_FINDINGS: readonly { description: string; location: string; repai
   { description: 'Wand bei der Tür etwas verschmutzt', location: 'Küche', repair: false },
 ]
 
-/** A plausible, valid answer set for a checklist: mostly fine, sometimes not. */
-/** `usual` is how often the first answer («in Ordnung») is given: most homes are fine, opinions differ. */
+/**
+ * A plausible, valid answer set. `usual` is how often the first answer is given:
+ * a checklist is mostly fine, opinions in a survey differ (0).
+ */
 export function inventAnswers(
   questions: readonly SurveyQuestion[],
   rand: () => number,
