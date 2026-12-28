@@ -177,6 +177,7 @@ export const DASHBOARD_LABELS = {
   actionViewStats: 'Statistiken ansehen',
   actionOpenHousing: 'Wohnungen öffnen',
   actionOpenInspections: 'Meine Inspektionen öffnen',
+  heroEyebrow: 'Als Nächstes',
 
   occupancyOccupied: 'belegt',
 

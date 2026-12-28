@@ -9,7 +9,9 @@
  *
  * ORDER. Safety first. Then whatever has waited longer than its patience,
  * measured in patience: a message after two days is later than a repair after
- * five. Then people who are waiting, then work the desk plans itself. Only
+ * five. Then people who are waiting, then work the desk plans itself. A wish
+ * (somebody wants to learn German) is not a question left open: it is never
+ * late, or the oldest wishes would push out everybody who asked today. Only
  * time decides, never anything about a person, and `why` says it in words.
  *
  * Pure: rows and `now` in, steps out.
@@ -132,7 +134,8 @@ const REPAIR_PATIENCE: Record<string, number> = { URGENT: 1, HIGH: 3, MEDIUM: 14
 const TEAM_STEPS: Record<
   TeamTaskKind,
   {
-    what: (label: string) => string
+    what: (label: string, detail: string) => string
+    why?: string
     done: string
     then: string
     patience: number
@@ -154,10 +157,11 @@ const TEAM_STEPS: Record<
     personWaits: true,
   },
   goals: {
-    what: (label) => `${label} bei einem Ziel helfen`,
+    what: (label, detail) => `${label} helfen: ${detail}`,
+    why: 'Das möchte diese Person erreichen, und noch niemand hilft dabei',
     done: 'Sie «Ich kümmere mich» gewählt haben',
     then: 'Im Portal steht dann, wer hilft.',
-    patience: 5,
+    patience: Infinity,
     personWaits: true,
   },
   clientMoves: {
@@ -424,10 +428,12 @@ export function stepsFrom(work: DeskWork): Step[] {
       const days = waited(task.since)
       return {
         id: `${task.kind}:${task.id}`,
-        what: copy.what(task.label),
-        why: task.detail
-          ? `${task.detail}, ${sinceWords(days)}.`
-          : `${TEAM_TASKS[task.kind].title}, ${sinceWords(days)}.`,
+        what: copy.what(task.label, task.detail),
+        why: copy.why
+          ? `${copy.why}, ${sinceWords(days)}.`
+          : task.detail
+            ? `${task.detail}, ${sinceWords(days)}.`
+            : `${TEAM_TASKS[task.kind].title}, ${sinceWords(days)}.`,
         done: copy.done,
         then: copy.then,
         href: task.href,

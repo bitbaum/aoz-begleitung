@@ -162,6 +162,18 @@ describe('one list of next steps', () => {
     expect(steps[0].id).toMatch(/^message/)
   })
 
+  it('never lets an old wish push out somebody who asked', () => {
+    const steps = stepsFrom({
+      ...NOTHING,
+      teamTasks: [task('goals', 200)],
+      waitingApplications: [request],
+    })
+    expect(steps.map((step) => step.what)).toEqual([
+      'Amina antworten',
+      'Hana helfen: Velowerkstatt',
+    ])
+  })
+
   it('names a request once, though the caseload holds it too', () => {
     const steps = stepsFrom({
       ...NOTHING,
