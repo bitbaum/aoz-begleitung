@@ -1,14 +1,14 @@
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
-import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, resident, placement, incident, satisfactionCheckIn, clientGroup } from '@/lib/db'
-import { eq, and, gte, isNotNull, desc, asc, count } from 'drizzle-orm'
+import { eq, and, gte, inArray, desc, asc, count, sql } from 'drizzle-orm'
 import { EMPTY_STATE_LABELS, RESIDENT_LIST_LABELS } from '@/lib/constants'
 
 export const metadata: Metadata = { title: BRAND.clientTermPlural }
 import { getDateDaysAgo, daysSinceCeil } from '@/lib/utils'
 import { ClientBoard } from '@/components/residents/ClientBoard'
 import type { ClientBoardItem } from '@/components/residents/ClientBoard'
+import { inOrderOf, mostUrgentResidents, residentIdIn, searchResidents } from '@/lib/residents/list'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { CSVImport } from '@/components/residents/CSVImport'
 import { ButtonLink } from '@/components/ui/Button'
@@ -27,7 +27,7 @@ import {
 import type { GoalId } from '@/lib/config/goals'
 import { getMyResidentIds } from '@/lib/actions/care'
 import { seatsOfRole } from '@/lib/config/care'
-import { IN_CARE_RESIDENT_STATUSES, placementStand } from '@/lib/config/resident-status'
+import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import {
   activeClientFilterCount,
   clientFilterDefaults,
@@ -133,8 +133,14 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     clientFilterWhere({ ...filters, stand: 'all' }, { viewerId: currentUser?.id ?? '', now }),
   )
 
+  // Who is on this page comes first; their details are read for them alone.
+  const found = q ? await searchResidents(residentsWhere, q) : null
+  const listedIds = found
+    ? found.slice(0, shown)
+    : await mostUrgentResidents(residentsWhere, shown, now)
+
   const [
-    scopedResidents,
+    listed,
     statusGroups,
     placedCount,
     unplacedCount,
@@ -144,7 +150,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     groupRows,
   ] = await Promise.all([
     db.query.resident.findMany({
-      where: residentsWhere,
+      where: inArray(resident.id, listedIds),
       columns: {
         ...RESIDENT_NAME_SELECT,
         ageRange: true,
@@ -186,7 +192,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
           columns: { key: true, value: true, domain: true },
         },
       },
-      orderBy: [desc(resident.createdAt)],
     }),
     // Tab counts under the SAME filters as the list, minus the tab itself: a
     // chip reading "Aktuell 113" above 26 people describes another list.
@@ -211,7 +216,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
       .from(incident)
       .where(
         and(
-          isNotNull(incident.subjectId),
+          inArray(incident.subjectId, listedIds),
           gte(incident.date, getDateDaysAgo(30)),
           eq(incident.category, 'INTERPERSONAL'),
         ),
@@ -232,12 +237,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
       .orderBy(asc(clientGroup.name)),
   ])
 
-  // Typed text narrows the already-scoped list; it never widens it.
-  const residents = searchText(
-    scopedResidents,
-    q,
-    residentSearchFields((r) => r),
-  )
+  const residents = inOrderOf(listedIds, listed)
 
   const incidentCountByResident = new Map(incidentGroups.map((g) => [g.subjectId, g.count]))
 
@@ -253,8 +253,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     archived: statusCounts.EXITED ?? 0,
     unplaced: unplacedCount,
   }
-
-  const listedUnplaced = residents.filter((r) => placementStand(r) === 'unplaced').length
 
   // Compute check-in status and assemble ClientBoardItem for each resident
   const clientBoardItems: ClientBoardItem[] = (residents as any[]).map((r) => {
@@ -297,17 +295,6 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     }
   })
 
-  // Sort: most urgent (overdue check-ins) first, unhoused second, then alphabetical
-  const sortedBoardItems = [...clientBoardItems].sort((a, b) => {
-    const urgencyA = (a.daysSinceCheckIn ?? 0) - a.checkInIntervalDays
-    const urgencyB = (b.daysSinceCheckIn ?? 0) - b.checkInIntervalDays
-    if (urgencyB !== urgencyA) return urgencyB - urgencyA
-    // Unhoused before housed
-    const aUnhoused = a.placements.length === 0 ? 1 : 0
-    const bUnhoused = b.placements.length === 0 ? 1 : 0
-    return bUnhoused - aUnhoused
-  })
-
   // ── URLs: every link is a filter state encoded against the page defaults,
   // so a filtered list is a shareable link and a clean one stays clean.
   const hrefFor = (state: ClientFilterState, extra: Record<string, string> = {}) => {
@@ -329,6 +316,15 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     archived: stats.archived,
     all: stats.total,
   }
+  const total = found ? found.length : standCounts[stand]
+  const listedUnplaced = found
+    ? await db.$count(
+        resident,
+        and(sql`${resident.id} = any(${sql.param(found)})`, unplacedClientsWhere()),
+      )
+    : stand === 'placed' || stand === 'archived'
+      ? 0
+      : stats.unplaced
 
   // ── Saved groups: one chip each, the count resolved now, for this viewer
   const groupChips: ClientGroupChip[] = await Promise.all(
@@ -356,7 +352,7 @@ export default async function ResidentsListPage({ searchParams }: Props) {
     <PageShell>
       <PageHeader
         title={BRAND.clientTermPlural}
-        description={RESIDENT_LIST_LABELS.summary(residents.length, listedUnplaced)}
+        description={RESIDENT_LIST_LABELS.summary(total, listedUnplaced)}
         actions={
           <>
             {can('export:read') && (
@@ -433,12 +429,12 @@ export default async function ResidentsListPage({ searchParams }: Props) {
         />
       ) : (
         <>
-          <ClientBoard clients={sortedBoardItems.slice(0, shown)} viewerRole={viewerRole} />
+          <ClientBoard clients={clientBoardItems} viewerRole={viewerRole} />
           <ShowMore
             path="/residents"
             params={params}
-            shown={Math.min(shown, sortedBoardItems.length)}
-            total={sortedBoardItems.length}
+            shown={clientBoardItems.length}
+            total={total}
           />
         </>
       )}

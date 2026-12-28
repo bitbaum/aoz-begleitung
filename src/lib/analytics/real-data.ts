@@ -36,7 +36,8 @@
  * because a code has to survive the takeover and cannot be re-prefixed.
  */
 
-import { db } from '@/lib/db'
+import { eq, ne, or } from 'drizzle-orm'
+import { db, housingUnit, resident } from '@/lib/db'
 
 /** The placeholder (and out-of-world) residents and units to leave out, by id. */
 export interface PlaceholderScope {
@@ -120,11 +121,17 @@ export function scopeFromFlags(
 export async function loadPlaceholderScope(
   viewer?: { isSimulated?: boolean } | null,
 ): Promise<PlaceholderScope> {
+  const world = viewer?.isSimulated === true
   const [residents, units] = await Promise.all([
+    // Only who is left OUT is read: a handful, however many people there are.
     db.query.resident.findMany({
+      where: or(eq(resident.isPlaceholder, true), ne(resident.isSimulated, world)),
       columns: { id: true, isPlaceholder: true, isSimulated: true },
     }),
-    db.query.housingUnit.findMany({ columns: { id: true, isSimulated: true } }),
+    db.query.housingUnit.findMany({
+      where: ne(housingUnit.isSimulated, world),
+      columns: { id: true, isSimulated: true },
+    }),
   ])
   return scopeFromFlags(residents, units, viewer)
 }
