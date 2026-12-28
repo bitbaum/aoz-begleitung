@@ -62,7 +62,9 @@ export async function proxy(request: NextRequest) {
     !identities.resident &&
     !isUnlocked(request.cookies.get(DEMO_UNLOCK_COOKIE)?.value)
   if (isShut && isShowcaseRoute(pathname)) {
-    return NextResponse.redirect(new URL('/', publicOrigin(request)))
+    // A link to one job keeps its role: the password page puts it first.
+    const role = pathname.match(/^\/arbeit\/([a-z]+)$/)?.[1]
+    return NextResponse.redirect(new URL(role ? `/demo?rolle=${role}` : '/', publicOrigin(request)))
   }
   const joining = joinRoute(pathname)
   if (isShut && joining) {

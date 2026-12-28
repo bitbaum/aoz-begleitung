@@ -98,10 +98,14 @@ describe('what the bare domain does', () => {
     expect(privately(false, true)).toEqual({ kind: 'redirect', to: '/portal' })
   })
 
-  test.each(['/willkommen', '/en/willkommen', '/mitmachen', '/blog/a-post', '/roadmap'])(
-    'a private site closes %s to strangers',
-    (path) => expect(isShowcaseRoute(path)).toBe(true),
-  )
+  test.each([
+    '/willkommen',
+    '/en/willkommen',
+    '/mitmachen',
+    '/arbeit/jobcoach',
+    '/blog/a-post',
+    '/roadmap',
+  ])('a private site closes %s to strangers', (path) => expect(isShowcaseRoute(path)).toBe(true))
 
   test.each(['/login', '/en/login', '/claim/x', '/praesentation/x', '/datenschutz', '/demo'])(
     'a private site keeps %s open',

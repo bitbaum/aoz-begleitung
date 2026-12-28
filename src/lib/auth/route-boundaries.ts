@@ -167,7 +167,14 @@ export const LANDING_ROUTE = '/willkommen'
 export const PRIVATE_FRONT_ROUTE = '/demo'
 
 /** The pages that present the product or invite strangers in. */
-const SHOWCASE_ROUTES = [...LANDING_ROUTES, ...MITMACHEN_ROUTES, '/blog', '/changelog', '/roadmap']
+const SHOWCASE_ROUTES = [
+  ...LANDING_ROUTES,
+  ...MITMACHEN_ROUTES,
+  '/arbeit',
+  '/blog',
+  '/changelog',
+  '/roadmap',
+]
 
 /** Making an account and beginning with it. While the site is private, its password comes first. */
 const JOIN_ROUTES = ['/register', '/start'] as const

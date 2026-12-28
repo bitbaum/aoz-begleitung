@@ -25,6 +25,7 @@ import {
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants'
 import type { ApplicationRow } from '@/lib/data/opportunities'
 import { ApplicationStageControls } from './ApplicationStageControls'
+import { ClaimRequest } from './ClaimRequest'
 
 const PROPOSAL_CHIPS: Record<ProposalState, { className: string; label: string }> = {
   PENDING: { className: 'chip chip-info', label: L.proposalPending },
@@ -102,11 +103,15 @@ export function ApplicantPipeline({
             <p className="mt-2 text-sm text-ui-text">{application.note}</p>
           ) : null}
 
+          {canWrite && isAwaitingAnswer(application) ? (
+            <ClaimRequest applicationId={application.id} />
+          ) : null}
           {canWrite ? (
             <ApplicationStageControls
               applicationId={application.id}
               stage={application.stage}
               listingStatus={listingStatus}
+              quiet={isAwaitingAnswer(application)}
             />
           ) : null}
         </li>

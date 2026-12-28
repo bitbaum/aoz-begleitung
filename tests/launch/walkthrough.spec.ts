@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process'
 import { expect, test, type Page } from '@playwright/test'
 import { GUIDES } from '../../src/lib/simulation/guides'
+import { isPhoneStep } from '../../src/lib/simulation/work-pages'
 
 /**
  * Every walkthrough of /demo, from the role's door to the last card, on a
@@ -56,23 +57,26 @@ async function enter(page: Page, role: string) {
 }
 
 /** The product alone, as somebody at work sees it: a phone for the client, a desk for the team. */
-async function shot(page: Page, name: string, { path, spot }: { path: string; spot: string }) {
-  if (!SHOTS) return
+async function shot(page: Page, name: string, step: { path: string; spot: string }) {
+  const small = isPhoneStep(step)
+  // The desk run also makes the pictures that only exist as a phone.
+  if (!SHOTS || (phone && small)) return
   const before = page.viewportSize()
-  const small = path.startsWith('/portal') || path.startsWith('/freiwillig')
-  await page.setViewportSize(small ? { width: 390, height: 700 } : { width: 1100, height: 720 })
+  await page.setViewportSize(
+    phone || small ? { width: 390, height: small ? 700 : 560 } : { width: 1100, height: 720 },
+  )
   const style = await page.addStyleTag({
     content:
       'nextjs-portal, [data-presenter] { display: none !important } :root { --shell-top: 0px !important } [data-guide] { outline-color: transparent !important }',
   })
   await page.waitForTimeout(700)
   // From the top where that shows the part too; otherwise the part leads.
-  await page.locator(`[data-guide="${spot}"]:visible`).evaluate((part) => {
+  await page.locator(`[data-guide="${step.spot}"]:visible`).evaluate((part) => {
     const from = part.getBoundingClientRect().top + window.scrollY
     if (from < window.innerHeight * 0.55) window.scrollTo(0, 0)
   })
   await page.waitForTimeout(300)
-  await picture(page, `${SHOTS}/${name}.png`)
+  await picture(page, `${SHOTS}/${name}${phone ? '-phone' : ''}.png`)
   await style.evaluate((element) => (element as Element).remove())
   if (before) await page.setViewportSize(before)
 }

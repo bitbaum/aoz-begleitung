@@ -4,7 +4,7 @@ import { join } from 'path'
 import { guideProblems, voiceLines } from '@bitbaum/sitekit/guide'
 import { GUIDES, WORK_ROLES, guidePath } from '../guides'
 import { DEMO_PERSONAS } from '../personas'
-import { workPicture, workRoles } from '../work-pages'
+import { isPhoneStep, workPicture, workRoles } from '../work-pages'
 
 const inPublic = (path: string) => join(process.cwd(), 'public', path)
 
@@ -36,7 +36,9 @@ describe('the walkthroughs of the demo', () => {
       expect(guide.work).toBeTruthy()
       guide.steps.forEach((step, index) => {
         expect({ key, index, lost: Boolean(step.lost) }).toEqual({ key, index, lost: true })
-        expect(existsSync(inPublic(workPicture(key, index))), workPicture(key, index)).toBe(true)
+        const pictures = [workPicture(key, index)]
+        if (!isPhoneStep(step)) pictures.push(workPicture(key, index, 'phone'))
+        expect(pictures.filter((file) => !existsSync(inPublic(file)))).toEqual([])
       })
     }
   })
