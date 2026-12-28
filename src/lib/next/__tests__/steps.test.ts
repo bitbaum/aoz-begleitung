@@ -166,7 +166,7 @@ describe('one list of next steps', () => {
     const steps = stepsFrom({
       ...NOTHING,
       teamTasks: [task('goals', 200)],
-      waitingApplications: [request],
+      waitingApplications: [{ ...request, since: ago(0) }],
     })
     expect(steps.map((step) => step.what)).toEqual([
       'Amina antworten',

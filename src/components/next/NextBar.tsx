@@ -87,9 +87,9 @@ export function NextBar({ stamp }: { stamp: string }) {
         )}
       </div>
       {step && (
-        <div className="flex items-center gap-1">
+        <div className="ms-auto flex items-center gap-1">
           {step.tier !== 0 && now?.here && (
-            <LaterMenu stepId={step.id} onDone={() => setRound((n) => n + 1)} />
+            <LaterMenu key={step.id} stepId={step.id} onDone={() => setRound((n) => n + 1)} />
           )}
           {elsewhere && (
             <Link href={step.href} className="btn-outline px-4">

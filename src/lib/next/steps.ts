@@ -10,8 +10,8 @@
  * ORDER. Safety first. Then whatever has waited longer than its patience,
  * measured in patience: a message after two days is later than a repair after
  * five. Then people who are waiting, then work the desk plans itself. A wish
- * (somebody wants to learn German) is not a question left open: it is never
- * late, or the oldest wishes would push out everybody who asked today. Only
+ * (somebody wants to learn German) is not a question left open: it counts as
+ * planned work, or the oldest wishes would push out everybody who asked today. Only
  * time decides, never anything about a person, and `why` says it in words.
  *
  * Pure: rows and `now` in, steps out.
@@ -161,8 +161,8 @@ const TEAM_STEPS: Record<
     why: 'Das möchte diese Person erreichen, und noch niemand hilft dabei',
     done: 'Sie «Ich kümmere mich» gewählt haben',
     then: 'Im Portal steht dann, wer hilft.',
-    patience: Infinity,
-    personWaits: true,
+    patience: 365,
+    personWaits: false,
   },
   clientMoves: {
     what: (label) => `Mit ${label} den nächsten Schritt machen`,
@@ -428,7 +428,7 @@ export function stepsFrom(work: DeskWork): Step[] {
       const days = waited(task.since)
       return {
         id: `${task.kind}:${task.id}`,
-        what: copy.what(task.label, task.detail),
+        what: copy.what(task.label, task.detail ?? ''),
         why: copy.why
           ? `${copy.why}, ${sinceWords(days)}.`
           : task.detail

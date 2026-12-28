@@ -34,7 +34,7 @@ export function NextStep({ step }: { step: Step }) {
           Jetzt erledigen
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-        {!urgent && <LaterMenu stepId={step.id} />}
+        {!urgent && <LaterMenu key={step.id} stepId={step.id} />}
       </div>
       <p className="mt-4 text-sm text-ui-muted">
         Erledigt, wenn {step.done}. {step.then}

@@ -137,6 +137,7 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   await photo(page, 'bar-2-later')
   await bar.getByRole('button', { name: 'Morgen' }).click()
   await expect(bar).not.toContainText(what)
+  await expect(page.getByRole('button', { name: 'Morgen' })).toBeHidden()
   await photo(page, 'bar-3-next')
 
   // … and keeps the step, to be taken back.
