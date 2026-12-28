@@ -4,6 +4,9 @@ import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { ClaimRequest } from '@/components/opportunities/ClaimRequest'
+import { PreparedFold } from '@/components/prepared/PreparedFold'
+import { prepareApplications } from '@/lib/prepared/load'
+import type { Prepared } from '@/lib/prepared/types'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
@@ -50,10 +53,15 @@ function firstParam(value?: string | string[]): string {
 function ReviewRow({
   row,
   awaiting,
+  answer,
+  first,
   canWrite,
 }: {
   row: ReviewApplicationRow
   awaiting: boolean
+  /** The reply to this request, already written. */
+  answer: Prepared | undefined
+  first: boolean
   canWrite: boolean
 }) {
   // An unanswered request has waited since it was raised; anything else has
@@ -95,7 +103,11 @@ function ReviewRow({
       {row.note ? <p className="mt-2 text-sm text-ui-text">{row.note}</p> : null}
 
       {/* The next-step buttons below claim it too, as a side effect. */}
-      {canWrite && awaiting ? <ClaimRequest applicationId={row.id} /> : null}
+      {answer ? (
+        <PreparedFold prepared={answer} open={first} />
+      ) : canWrite && awaiting ? (
+        <ClaimRequest applicationId={row.id} />
+      ) : null}
 
       {canWrite ? (
         <ApplicationStageControls
@@ -111,16 +123,25 @@ function ReviewRow({
 
 function ReviewSection({
   group,
+  answers,
   canWrite,
 }: {
   group: ReviewGroup<ReviewApplicationRow>
+  answers: ReadonlyMap<string, Prepared>
   canWrite: boolean
 }) {
   const awaiting = group.id === AWAITING_GROUP_ID
   const rows = (
     <ul className="mt-3 divide-y divide-ui-border">
-      {group.rows.map((row) => (
-        <ReviewRow key={row.id} row={row} awaiting={awaiting} canWrite={canWrite} />
+      {group.rows.map((row, index) => (
+        <ReviewRow
+          key={row.id}
+          row={row}
+          awaiting={awaiting}
+          answer={answers.get(row.id)}
+          first={index === 0}
+          canWrite={canWrite}
+        />
       ))}
     </ul>
   )
@@ -178,6 +199,8 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
     viewer: staff satisfies WorldViewer,
   })
   const groups = groupApplicationsForReview(applications)
+  const waiting = groups.find((group) => group.id === AWAITING_GROUP_ID)?.rows ?? []
+  const answers = await prepareApplications(staff, canWrite ? waiting.map((row) => row.id) : [])
   // Applications made elsewhere are job applications: the job coach's half.
   const external = board === 'volunteering' ? [] : await recentExternalApplications(staff)
 
@@ -223,7 +246,7 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
       ) : (
         <div data-guide="applications" className="space-y-6 sm:space-y-8">
           {groups.map((group) => (
-            <ReviewSection key={group.id} group={group} canWrite={canWrite} />
+            <ReviewSection key={group.id} group={group} answers={answers} canWrite={canWrite} />
           ))}
         </div>
       )}

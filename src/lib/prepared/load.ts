@@ -95,6 +95,17 @@ export async function prepareForPage(
   return (await prepareStep(staff, stepId))?.prepared ?? null
 }
 
+/** For a page with many applications: whatever is ready, by application. */
+export async function prepareApplications(
+  staff: PreparingStaff,
+  applicationIds: readonly string[],
+): Promise<ReadonlyMap<string, Prepared>> {
+  const ready = await Promise.all(
+    applicationIds.map(async (id) => [id, await prepareForPage(staff, `quiet:${id}`)] as const),
+  )
+  return new Map(ready.flatMap(([id, work]) => (work ? [[id, work] as const] : [])))
+}
+
 /** The next letter or message of one application, wherever it stands. */
 export async function prepareApplication(
   staff: PreparingStaff,
