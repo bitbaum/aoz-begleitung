@@ -17,12 +17,14 @@
  *   be mailed; personas sign in only through /demo.
  *
  * Every pilot KPI excludes simulated rows (`lib/analytics/real-data.ts`).
- * Deterministic (SIMULATION_SEED), so a second run changes nothing.
+ * Deterministic (SIMULATION_SEED): a second run adds nothing, it moves the
+ * dates to today and puts back what demo visitors changed in the shown rows.
  */
 import { db } from '@/lib/db'
 import { DEMO_PERSONAS } from '@/lib/simulation/personas'
 import {
   createRng,
+  daysFrom,
   parseSimulationArgs,
   SIMULATION_SEED,
   type SimulationContext,
@@ -42,7 +44,9 @@ const log = (message: string) => console.log(`[simulation] ${message}`)
 
 async function seed(): Promise<void> {
   const rng = createRng(SIMULATION_SEED)
-  const now = new Date()
+  // SIMULATION_AGE_DAYS=30 writes the world as it was a month ago: the browser
+  // test then seeds again and expects a demo of today.
+  const now = daysFrom(new Date(), -(Number(process.env.SIMULATION_AGE_DAYS) || 0))
   const plan = planWorld(rng)
   const { seedable, skipped } = seedablePersonas()
   for (const persona of skipped) {

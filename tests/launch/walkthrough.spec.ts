@@ -22,7 +22,12 @@ test.use({
 })
 
 test.beforeAll(() => {
-  execSync('pnpm run db:seed:simulation --yes', { stdio: 'pipe' })
+  // First as it was a month ago, then again: a refreshed demo is a demo of today.
+  for (const SIMULATION_AGE_DAYS of ['30', '0'])
+    execSync('pnpm run db:seed:simulation --yes', {
+      stdio: 'pipe',
+      env: { ...process.env, SIMULATION_AGE_DAYS },
+    })
 })
 
 async function photo(page: Page, name: string) {
@@ -58,6 +63,8 @@ for (const [role, guide] of Object.entries(GUIDES)) {
       await expect(card).toContainText(step.text)
       const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
       await expect(spot, `${role} ${index + 1}: ${step.spot}`).toBeInViewport()
+      // The next meeting is the point of this step, and it is in the future.
+      if (step.path === '/freiwillig') await expect(spot).toContainText('Bibliothek Altstetten')
       await expect(spot).toHaveCSS('outline-style', 'solid')
       await photo(page, `${role}-${index + 1}`)
       const last = index + 1 === guide.steps.length
