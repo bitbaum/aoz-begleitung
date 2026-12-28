@@ -18,7 +18,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const ts = require('typescript')
 
-/** Not staff texts: storage, the clients' languages, the invented demo, selling. */
+/** Not staff texts: storage, the clients' languages, the invented demo, selling, words only compared with. */
 const LEFT_IN_GERMAN = [
   /\/__tests__\/|\.test\.tsx?$|\/test-utils\//,
   /\/lib\/db\//,
@@ -28,6 +28,7 @@ const LEFT_IN_GERMAN = [
   /\/lib\/tandem\/public-copy|\/lib\/config\/survey-templates/,
   /\/lib\/config\/(operators|regions\/zuerich|presentations|growth|call-guide|walkthrough)/,
   /\/lib\/office\/growth|\/components\/(office\/Growth|presentation\/)/,
+  /\/lib\/people-import\/words|\/lib\/config\/task-words/,
   /\/app\/portal\/|\/components\/portal\//,
 ]
 

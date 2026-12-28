@@ -5,6 +5,7 @@
  */
 import { CARE_ROLE_LABELS, CARE_ROLES, type CareRoleId } from '@/lib/config/care'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
+import { CONTACT_HEADINGS, HEADINGS } from './words'
 
 /** Facts whose value is one of a fixed set, or a number on a scale. */
 export const FACT_FIELDS = [
@@ -42,47 +43,6 @@ export const plain = (text: string) =>
     .replaceAll('ü', 'ue')
     .normalize('NFD')
     .replace(/[^a-z0-9]+/g, '')
-
-const HEADINGS: Partial<Record<ColumnField, readonly string[]>> = {
-  code: ['Code', 'ID', 'Nummer', 'Nr', 'Klientennummer', 'Dossiernummer', 'Fallnummer', 'Number'],
-  name: ['Name', 'Vor- und Nachname', 'Name Vorname', 'Vollständiger Name', 'Full name', 'Person'],
-  firstName: ['Vorname', 'Rufname', 'First name', 'Given name', 'Prénom', 'displayName'],
-  lastName: ['Nachname', 'Familienname', 'Last name', 'Surname', 'Family name', 'Nom'],
-  email: ['E-Mail', 'E-Mail-Adresse', 'Mail', 'Email address', 'Courriel'],
-  languages: ['Sprachen', 'Sprache', 'Muttersprache', 'Languages', 'Language', 'Langue', 'Langues'],
-  ageRange: ['Altersgruppe', 'Alter', 'Age', 'Âge', 'ageRange'],
-  birth: [
-    'Geburtsdatum',
-    'Geburtstag',
-    'Jahrgang',
-    'Geb',
-    'Date of birth',
-    'Birthday',
-    'Naissance',
-  ],
-  gender: ['Geschlecht', 'Gender', 'Sex', 'Sexe', 'Anrede'],
-}
-
-const CONTACT_HEADINGS: Record<CareRoleId, readonly string[]> = {
-  HOUSING: [
-    'Betreuung',
-    'Betreuer',
-    'Betreuerin',
-    'Bezugsperson',
-    'Wohnbegleitung',
-    'Contact person',
-  ],
-  SOCIAL: [
-    'Sozialarbeit',
-    'Sozialarbeiter',
-    'Sozialarbeiterin',
-    'Fallführung',
-    'Case manager',
-    'Social worker',
-  ],
-  JOB: ['Jobcoach', 'Jobcoaching', 'Arbeitsintegration', 'Job coach'],
-  VOLUNTEERING: ['Freiwilligenarbeit', 'Freiwilligenkoordination', 'Volunteering'],
-}
 
 const FIELD_OF = new Map<string, ColumnField>()
 for (const [field, headings] of Object.entries(HEADINGS)) {

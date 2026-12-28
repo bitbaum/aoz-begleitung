@@ -1,3 +1,6 @@
+import en from '@/lib/i18n/staff/en.json'
+import fr from '@/lib/i18n/staff/fr.json'
+import { fieldOfHeading, TEMPLATE_HEADINGS } from '../columns'
 import { ageOf, decodeText, readPeople, tableOfText } from '../read'
 
 const now = new Date('2026-12-28')
@@ -62,3 +65,11 @@ it('counts whole years', () => {
   expect(ageOf('1990', now)).toBe(36)
   expect(ageOf('bald', now)).toBeNull()
 })
+
+it.each([{}, en, fr] as Record<string, string>[])(
+  'reads the empty list it hands out, in every language a team works in',
+  (words) => {
+    const headings = TEMPLATE_HEADINGS.map((heading) => words[heading] ?? heading)
+    expect(headings.filter((heading) => fieldOfHeading(heading) === null)).toEqual([])
+  },
+)

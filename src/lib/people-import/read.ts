@@ -7,6 +7,7 @@ import Papa from 'papaparse'
 import type { CareRoleId } from '@/lib/config/care'
 import { RESIDENT_FACTORS } from '@/lib/config/resident-factors'
 import { FACT_FIELDS, fieldOfHeading, plain, type ColumnField, type FactField } from './columns'
+import { VALUE_WORDS } from './words'
 
 export type Cell = string | number | boolean | Date | null
 
@@ -47,41 +48,6 @@ export function tableOfText(text: string): Cell[][] {
 
 const textOf = (cell: Cell | undefined): string =>
   cell instanceof Date ? cell.toISOString().slice(0, 10) : String(cell ?? '').trim()
-
-/** Words lists use for a value beside our own label for it. */
-const VALUE_WORDS: Record<string, Record<string, string>> = {
-  gender: {
-    m: 'MALE',
-    mann: 'MALE',
-    herr: 'MALE',
-    male: 'MALE',
-    homme: 'MALE',
-    w: 'FEMALE',
-    f: 'FEMALE',
-    frau: 'FEMALE',
-    female: 'FEMALE',
-    femme: 'FEMALE',
-  },
-  languages: {
-    german: 'DE',
-    allemand: 'DE',
-    english: 'EN',
-    anglais: 'EN',
-    french: 'FR',
-    francais: 'FR',
-    arabic: 'AR',
-    arabe: 'AR',
-    dari: 'FA',
-    persisch: 'FA',
-    persian: 'FA',
-    turkish: 'TR',
-    turc: 'TR',
-    ukrainian: 'UK',
-    russian: 'RU',
-    russe: 'RU',
-    pashto: 'PS',
-  },
-}
 
 function choiceOf(field: string, text: string): string | null {
   const factor = RESIDENT_FACTORS[field]
