@@ -661,7 +661,7 @@ describe('calculateCompatibility — insights', () => {
     const a = makeResident({ supportLevel: 'INTENSIVE' })
     const b = makeResident({ id: '2' })
     const result = calculateCompatibility(a, b)
-    expect(result.recommendations).toContain('Intensive Betreuung einplanen')
+    expect(result.recommendations).toContain('Intensive Begleitung einplanen')
   })
 
   it('both need quiet → generates quiet strength', () => {

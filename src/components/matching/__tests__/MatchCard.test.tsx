@@ -58,7 +58,6 @@ vi.mock('@/lib/constants', async (importOriginal) => ({
     topRank: (rank: number) => `Top ${rank}`,
     empty: 'Leer',
     history: 'Verlauf:',
-    conflictFree: 'konfliktfrei)',
     perMonthAvg: '/Monat Ø',
     conflictsLast30Days: 'Konflikte letzte 30 Tage',
     apartmentProfile: 'Wohnungs-Profil',
@@ -505,7 +504,7 @@ describe('MatchCard', () => {
       render(<MatchCard match={match} resident={mockResident} />)
 
       expect(screen.getByText(/Verlauf: Stabil/)).toBeInTheDocument()
-      expect(screen.getByText(/2M konfliktfrei/)).toBeInTheDocument()
+      expect(screen.getByText(/2 Mt\. konfliktfrei/)).toBeInTheDocument()
     })
 
     it('shows warning for high risk units', () => {

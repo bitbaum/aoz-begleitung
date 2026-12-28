@@ -23,7 +23,7 @@ export interface SafeguardResult {
 export interface SafeguardWarning {
   type: 'LANGUAGE_ONLY' | 'AGE_ONLY' | 'SINGLE_DIMENSION' | 'EXTREME_GAP'
   message: string // German — shown to staff
-  detail: string // English — for logging
+  detail: string // the figures behind it, shown to staff
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

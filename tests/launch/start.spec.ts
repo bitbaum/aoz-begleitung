@@ -202,7 +202,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
       .click()
     await expect(admin.getByText(say('Gespeichert.')).first()).toBeVisible()
     await admin.reload()
-    await admin.getByRole('button', { name: /beginnen$/ }).click()
+    await admin.getByRole('button', { name: saying('Als {0} beginnen') }).click()
     await admin.waitForURL(/\/portal/)
     const goals = admin.locator('#goals')
     await goals.getByRole('checkbox', { name: 'Eine Ausbildung machen' }).check()
