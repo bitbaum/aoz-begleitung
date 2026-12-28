@@ -53,6 +53,10 @@ async function person(browser: Browser): Promise<Page> {
 async function claim(page: Page, link: string, email: string) {
   await page.goto(link)
   const address = page.locator('input[type="email"]').first()
+  // A client is offered the one-tap way first; the address is one tap further.
+  const withEmail = page.locator('summary', { hasText: 'Lieber mit E-Mail und Passwort' })
+  await expect(address.or(withEmail).filter({ visible: true }).first()).toBeVisible()
+  if (await withEmail.isVisible()) await withEmail.click()
   await expect(address).toBeVisible()
   // A robot is faster than the page: what it types before React runs is lost.
   await address.evaluate(async (field) => {
