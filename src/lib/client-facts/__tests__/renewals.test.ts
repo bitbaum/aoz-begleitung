@@ -92,7 +92,7 @@ describe('the surface that shows it', () => {
   it('the approvals page renders expiring facts', () => {
     // The CALL, not the word.
     const page = codeOf('src/app/(admin)/approvals/page.tsx')
-    expect(page).toMatch(/expiringFacts\(/)
+    expect(page).toMatch(/expiringQueue\(/)
   })
 
   it('applies the same per-kind visibility as the queue', () => {

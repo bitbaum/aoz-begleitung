@@ -4,7 +4,6 @@ import {
   excludesPlaceholders,
   isRealRow,
   scopeFromFlags,
-  servedRows,
   type PlaceholderScope,
 } from '../real-data'
 
@@ -37,17 +36,9 @@ describe('work queues are about people somebody is serving', () => {
    * «Kein Deutsch-Test erfasst» Nour, Tesfay, Leyla and Dawit — all
    * placeholders, nobody behind any of them.
    */
-  const placements = [
-    { id: 'p1', resident: { id: 'placeholder-1' } },
-    { id: 'p2', resident: { id: 'emil' } },
-  ]
-
-  it('drops a placeholder carried one level down', () => {
-    expect(servedRows(placements, (p) => p.resident.id, scope).map((p) => p.id)).toEqual(['p2'])
-  })
-
   it.each([
-    ['src/lib/next/load.ts', ['servedRows(placements', 'servedRows(jobCaseload']],
+    ['src/lib/next/load.ts', ['!resident.isPlaceholder && inViewerWorld(user, resident)']],
+    ['src/lib/residents/check-ins.ts', ['eq(resident.isPlaceholder, false)']],
     // «Kein Deutsch-Test erfasst»: excluded in the QUERY, so the row limit
     // counts real people rather than being spent on placeholders first.
     ['src/lib/actions/learning.ts', ['eq(resident.isPlaceholder, false)']],

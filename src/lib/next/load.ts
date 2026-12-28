@@ -6,236 +6,114 @@
  * does not hold is never queried (config/dashboard.ts decides).
  */
 import { cache } from 'react'
-import { and, asc, desc, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm'
-import {
-  careAssignment,
-  conflictAgreement,
-  db,
-  incident,
-  maintenanceRequest,
-  placement,
-  resident,
-  satisfactionCheckIn,
-  staffStepLater,
-  transferRequest,
-} from '@/lib/db'
-import { getIncidentsNeedingFollowUp } from '@/lib/actions/incidents'
-import {
-  EMPTY_PLACEHOLDER_SCOPE,
-  loadPlaceholderScope,
-  servedRows,
-} from '@/lib/analytics/real-data'
+import { and, eq, gte } from 'drizzle-orm'
+import type { DeskTotals } from '@/components/dashboard/types'
 import { getCurrentUser } from '@/lib/auth'
 import { CONTRACTOR_ROLE, hasAllDomainReach, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { careersForCaseload } from '@/lib/career/caseload'
 import { ownSeats } from '@/lib/client-facts/access'
-import { mayReadFact } from '@/lib/client-facts/policy'
+import { CLIENT_FACT_KINDS, mayReadFact } from '@/lib/client-facts/policy'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
-import { expiringFacts } from '@/lib/client-facts/renewals'
-import { seatsOfRole } from '@/lib/config/care'
-import { getCheckInInterval, VERY_OVERDUE_THRESHOLD_DAYS } from '@/lib/config/checkin-intervals'
+import { expiringQueue } from '@/lib/client-facts/renewals'
 import { sectionVisible, type DashboardSection } from '@/lib/config/dashboard'
 import { GOALS } from '@/lib/config/goals'
 import { deskHref } from '@/lib/config/message-desks'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
-import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { CASELOAD_SEAT, caseloadQueueFor, deskFor } from '@/lib/config/roles'
-import {
-  DISPLAY_LIMITS,
-  INCIDENT_SEVERITY_WEIGHTS,
-  PROBLEM_DETECTION,
-} from '@/lib/config/thresholds'
-import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { PROBLEM_DETECTION } from '@/lib/config/thresholds'
+import { careAssignment, db, staffStepLater } from '@/lib/db'
+import { proposalsAwaitingStaffQueue } from '@/lib/governance/queries'
 import { listUnfinishedMoves } from '@/lib/housing-ops/queries'
 import { createTranslator } from '@/lib/i18n'
+import { DESK_QUEUE, NO_QUEUE, type QueuePage } from '@/lib/inbox/queue'
 import { loadTeamTasks } from '@/lib/inbox/team-tasks'
 import { waitingApplications } from '@/lib/inbox/waiting'
 import { buildJobQueue, isAwaitingAnswer } from '@/lib/jobcoach/queue'
 import { staffInbox } from '@/lib/messaging/queries'
 import { splitLater, stepsFrom } from '@/lib/next/steps'
-import { residentIdInWorld, residentWorldFilter, unitIdInWorld } from '@/lib/simulation/world'
-import { daysSinceCeil, getDateDaysAgo } from '@/lib/utils'
+import { checkInQueues } from '@/lib/residents/check-ins'
+import { inViewerWorld } from '@/lib/simulation/world'
+import { daysSinceCeil } from '@/lib/utils'
 import { RESIDENT_NAME_SELECT, residentName } from '@/lib/utils/resident-name'
 import { buildVolunteeringQueue } from '@/lib/volunteering/queue'
+import {
+  conflictPicture,
+  criticalQueue,
+  followUpQueue,
+  repairQueue,
+  transferQueue,
+  unplacedQueue,
+} from './queues'
 
 type StaffUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>
 
-async function loadDesk(user: StaffUser, now: Date) {
+/** What the desk shows: per queue the longest waits, and beside it how many there are. */
+async function loadDesk(user: StaffUser, now: Date, about: string | null) {
   const viewer: StaffCapabilities = user
   const show = (section: DashboardSection) => sectionVisible(viewer, section)
-  const reachAll = hasAllDomainReach(viewer)
   // Which caseload queue this desk works, if any — derived from its board.
   const caseloadQueue = caseloadQueueFor(viewer.role)
-  const recentSince = getDateDaysAgo(PROBLEM_DETECTION.recentIncidentsDays)
+  const seats = ownSeats(viewer.role)
+
+  const laterRows = await db.query.staffStepLater.findMany({
+    where: and(eq(staffStepLater.userId, user.id), gte(staffStepLater.until, now)),
+    columns: { stepId: true, until: true },
+  })
+  // What somebody put aside is loaded and then left out: it must not use up
+  // the places of what is due.
+  const page: QueuePage = { limit: DESK_QUEUE + laterRows.length, about }
 
   const [
-    residents,
-    placements,
-    recentIncidents,
-    pendingTransfersRaw,
-    unfinishedMovesRaw,
-    proposalsRaw,
-    myCaseloadResidentIds,
-    openMaintenanceRaw,
-    placeholderScope,
-    inboxThreads,
-    followUpTriage,
-    agreementsToReview,
+    unplaced,
+    checkIns,
+    critical,
+    conflicts,
+    followUps,
+    transfers,
+    unfinished,
+    proposals,
+    repairs,
+    inbox,
+    renewals,
     jobCaseload,
-    applicationsWaiting,
-    approvalsPending,
-    teamTasks,
-    laterRows,
+    requests,
+    approvals,
+    team,
   ] = await Promise.all([
-    show('matching')
-      ? db.query.resident.findMany({
-          where: and(
-            inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
-            residentWorldFilter(user),
-          ),
-          columns: { ...RESIDENT_NAME_SELECT, status: true, createdAt: true },
-        })
-      : [],
+    show('matching') ? unplacedQueue(user, page) : NO_QUEUE,
     show('checkIns')
-      ? db.query.placement.findMany({
-          where: and(eq(placement.status, 'ACTIVE'), residentIdInWorld(user, placement.residentId)),
-          columns: {
-            id: true,
-            startDate: true,
-          },
-          with: {
-            resident: {
-              columns: { ...RESIDENT_NAME_SELECT, supportLevel: true },
-            },
-            housingUnit: {
-              columns: { code: true },
-            },
-            checkIns: {
-              orderBy: [desc(satisfactionCheckIn.createdAt)],
-              limit: 1,
-              columns: { createdAt: true },
-            },
-          },
-        })
-      : [],
+      ? checkInQueues(user, now, page)
+      : { overdue: NO_QUEUE, soon: NO_QUEUE, people: 0 },
+    show('criticalIncidents') ? criticalQueue(user, now, page) : NO_QUEUE,
     show('incidents') || show('criticalIncidents')
-      ? db.query.incident.findMany({
-          where: and(
-            // An open critical one never ages out of sight.
-            or(
-              gte(incident.date, recentSince),
-              and(eq(incident.severity, 'CRITICAL'), isNull(incident.resolvedAt)),
-            ),
-            unitIdInWorld(user, incident.housingUnitId),
-          ),
-          columns: {
-            id: true,
-            type: true,
-            category: true,
-            severity: true,
-            date: true,
-            resolvedAt: true,
-            housingUnitId: true,
-          },
-          with: {
-            housingUnit: { columns: { code: true } },
-          },
-          orderBy: [desc(incident.date)],
-        })
-      : [],
-    show('transferRequests')
-      ? db.query.transferRequest.findMany({
-          where: and(
-            eq(transferRequest.status, 'PENDING'),
-            residentIdInWorld(user, transferRequest.residentId),
-          ),
-          columns: {
-            id: true,
-            createdAt: true,
-          },
-          with: {
-            resident: { columns: RESIDENT_NAME_SELECT },
-            currentPlacement: {
-              columns: {},
-              with: { housingUnit: { columns: { code: true } } },
-            },
-          },
-          orderBy: [asc(transferRequest.createdAt)],
-        })
-      : [],
-    // «Umzug nicht abgeschlossen» rides with the transfer queue: the same desk
-    // (Liegenschaften) finishes the move.
-    show('transferRequests') ? listUnfinishedMoves(user) : [],
-    show('proposals') ? getProposalsAwaitingStaff(user) : [],
-    // "My clients" across every seat this person holds, for the renewals and
-    // the learning figure.
-    show('learning') || show('renewals')
-      ? db.query.careAssignment.findMany({
-          where: eq(careAssignment.staffId, user.id),
-          columns: { residentId: true },
-        })
-      : [],
-    // Liegenschaften works maintenance one request at a time, so it gets the
-    // list, not only the count. Oldest first: the longest wait leads.
-    show('maintenance')
-      ? db.query.maintenanceRequest.findMany({
-          where: and(
-            inArray(maintenanceRequest.status, ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD']),
-            unitIdInWorld(user, maintenanceRequest.housingUnitId),
-          ),
-          columns: { id: true, title: true, priority: true, createdAt: true },
-          with: { housingUnit: { columns: { code: true } } },
-          orderBy: [asc(maintenanceRequest.createdAt)],
-        })
-      : [],
-    // Every queue below leaves placeholders out (nobody is serving them), so
-    // the scope is needed wherever a queue of people is built.
-    show('learning') || show('checkIns') || show('caseload')
-      ? loadPlaceholderScope(user)
-      : EMPTY_PLACEHOLDER_SCOPE,
-    // Who is waiting for an answer. `staffInbox()` already sorts oldest-wait
-    // first and carries `waitingSince`; the dashboard simply reads what the
-    // inbox page has always had to itself.
-    show('messages') ? staffInbox(user) : [],
-    // Follow-ups the caseworker scheduled that have since passed.
-    //
-    // `getIncidentsNeedingFollowUp()` has always done this triage — overdue,
-    // due today/tomorrow, urgent — with unit and subject on every row, and it
-    // was rendered by NOTHING. Only the nightly email read
-    // `nextFollowUpDate`. The conflict ladder's review dates are what make "a
-    // broken agreement escalates" true, and from inside the product nobody
-    // could see which ones had slipped.
-    //
+      ? conflictPicture(user, now)
+      : { problemUnits: [], conflictFreeDays: PROBLEM_DETECTION.recentIncidentsDays },
     // Gated with the rest of conflict OPERATIONS (`incidents:write`), not with
     // read-only sight of a conflict: a coach who may see that their client's
     // household is in trouble should not be handed the ladder's work queue.
-    show('incidents')
-      ? getIncidentsNeedingFollowUp(user)
-      : Promise.resolve({ overdue: [], dueSoon: [], urgent: [] }),
-    show('incidents')
-      ? db.query.conflictAgreement
-          .findMany({
-            where: and(isNull(conflictAgreement.reviewedAt), lt(conflictAgreement.reviewDate, now)),
-            columns: { reviewDate: true },
-            with: {
-              incident: {
-                columns: { id: true, resolvedAt: true, nextFollowUpDate: true },
-                with: {
-                  subject: { columns: { ...RESIDENT_NAME_SELECT, isSimulated: true } },
-                  housingUnit: { columns: { code: true, isSimulated: true } },
-                },
-              },
-            },
-          })
-          .then((rows) =>
-            rows.filter(
-              ({ incident: row }) =>
-                !row.resolvedAt &&
-                !row.nextFollowUpDate &&
-                row.housingUnit.isSimulated === (user.isSimulated === true),
-            ),
-          )
-      : [],
+    show('incidents') ? followUpQueue(user, now, page) : NO_QUEUE,
+    show('transferRequests') ? transferQueue(user, now, page) : NO_QUEUE,
+    // «Umzug nicht abgeschlossen» rides with the transfer queue: the same desk
+    // (Liegenschaften) finishes the move.
+    show('transferRequests') ? listUnfinishedMoves(user, page) : NO_QUEUE,
+    show('proposals') ? proposalsAwaitingStaffQueue(user, page) : NO_QUEUE,
+    show('maintenance') ? repairQueue(user, now, page) : NO_QUEUE,
+    show('messages')
+      ? staffInbox(user, { ...page, waitingOnly: true })
+      : { threads: [], total: 0, waiting: 0 },
+    // Insurances and permits running out. Narrowed by the SAME rules as the
+    // approvals queue: only kinds this desk may read (a Jobcoach sees permits
+    // and never an insurance), and only the viewer's own clients unless they
+    // reach every domain.
+    show('renewals')
+      ? expiringQueue(now, user, {
+          kinds: CLIENT_FACT_KINDS.filter((kind) =>
+            mayReadFact(kind, { scope: viewer.scope, seatsForClient: seats }),
+          ),
+          clientsOf: hasAllDomainReach(viewer) ? undefined : user.id,
+          page,
+        })
+      : NO_QUEUE,
     // The specialist's own caseload, with what they'd need to know about it.
     //
     // Scoped to THEIR seat rather than to every client: a coach's queue is the
@@ -259,7 +137,12 @@ async function loadDesk(user: StaffUser, now: Date) {
             resident: {
               // RESIDENT_NAME_SELECT already carries `id`, `code` and
               // `displayName`; naming `id` again would be redundant, not wrong.
-              columns: { ...RESIDENT_NAME_SELECT, createdAt: true },
+              columns: {
+                ...RESIDENT_NAME_SELECT,
+                createdAt: true,
+                isPlaceholder: true,
+                isSimulated: true,
+              },
               with: {
                 goals: { columns: { goal: true } },
                 learningRecords: { columns: { kind: true, status: true, updatedAt: true } },
@@ -288,93 +171,18 @@ async function loadDesk(user: StaffUser, now: Date) {
     // Every request a resident raised that nobody has taken up, for everyone
     // who may answer it — not only the holder of that resident's seat.
     // @see lib/inbox/waiting.ts
-    show('applications') ? waitingApplications(viewer) : [],
+    show('applications') ? waitingApplications(viewer, page) : NO_QUEUE,
     show('approvals')
-      ? pendingFactQueue(
-          { userId: user.id, scope: viewer.scope, ownDomains: ownSeats(viewer.role) },
-          user,
-        )
-      : [],
-    show('teamTasks') ? loadTeamTasks(user, now) : [],
-    db.query.staffStepLater.findMany({
-      where: and(eq(staffStepLater.userId, user.id), gte(staffStepLater.until, now)),
-      columns: { stepId: true, until: true },
-    }),
+      ? pendingFactQueue({ userId: user.id, scope: viewer.scope, ownDomains: seats }, user, page)
+      : NO_QUEUE,
+    show('teamTasks') ? loadTeamTasks(user, now, page) : { ...NO_QUEUE, totals: {} },
   ])
 
-  /**
-   * Threads where a Klient*in is waiting, longest first.
-   *
-   * `staffInbox()` sorts that way already and puts waiting threads ahead of
-   * quiet ones, so the first entry IS the person who has waited longest —
-   * which is what the tile leads with.
-   */
-  const waitingThreads = inboxThreads
-    .filter((thread) => thread.waitingCount > 0 && thread.waitingSince)
-    .map((thread) => ({
-      id: thread.id,
-      residentId: thread.resident.id,
-      name: residentName(thread.resident),
-      href: deskHref(thread.resident.id, thread.desk),
-      waitingSince: thread.waitingSince as Date,
-    }))
-
-  /**
-   * Follow-ups whose review date has passed and whose incident is still open.
-   *
-   * Only the overdue ones reach the dashboard. "Due tomorrow" is not yet a
-   * failure and would crowd out the ones that already slipped — the triage
-   * still computes it, and /incidents is where you go to look ahead.
-   */
-  const datedFollowUps = followUpTriage.overdue.map((row) => ({
-    id: row.id,
-    subject: row.subject ? residentName(row.subject) : null,
-    unitCode: row.housingUnit?.code ?? null,
-    daysOverdue: row.nextFollowUpDate ? daysSinceCeil(row.nextFollowUpDate) : 0,
-  }))
-  // An agreement carries its own day to look back. Without this one, that day
-  // passed in silence whenever the incident had no follow-up date as well.
-  const listed = new Set(datedFollowUps.map((row) => row.id))
-  const overdueFollowUps = [
-    ...datedFollowUps,
-    ...agreementsToReview
-      .filter(({ incident: row }) => !listed.has(row.id))
-      .map(({ incident: row, reviewDate }) => ({
-        id: row.id,
-        subject: row.subject ? residentName(row.subject) : null,
-        unitCode: row.housingUnit?.code ?? null,
-        daysOverdue: daysSinceCeil(reviewDate, now),
-      })),
-  ]
-
-  /**
-   * Insurances and permits running out — the tile this whole feature exists
-   * for. Filtered by the SAME per-kind rule the approvals queue uses, so a
-   * Jobcoach sees permits and never an insurance, and somebody without
-   * `clientFacts:read` sees none of it at all.
-   */
-  // Narrowed to the viewer's OWN clients unless they reach every domain —
-  // the same rule the approvals queue applies by seat, so the two tiles on
-  // one screen can no longer disagree about whose renewals are whose.
-  const myResidentIds = new Set(myCaseloadResidentIds.map((row) => row.residentId))
-  const expiringRenewals = show('renewals')
-    ? (await expiringFacts(now, user))
-        .filter((fact) =>
-          mayReadFact(fact.kind, {
-            scope: viewer.scope,
-            seatsForClient: seatsOfRole(viewer.role),
-          }),
-        )
-        .filter((fact) => reachAll || myResidentIds.has(fact.resident.id))
-        .map((fact) => ({
-          id: fact.id,
-          kind: fact.kind,
-          residentId: fact.resident.id,
-          name: residentName(fact.resident),
-          label: fact.label,
-          daysLeft: fact.daysLeft,
-        }))
-    : []
+  // A placeholder has nobody behind it yet, and the other world is not this
+  // viewer's: neither is anybody's work. @see lib/analytics/real-data.ts
+  const served = jobCaseload.filter(
+    ({ resident }) => !resident.isPlaceholder && inViewerWorld(user, resident),
+  )
 
   // A request waits on the desk that answers its kind of listing. Without this
   // the Jobcoach's hero named a volunteering request that the request list on
@@ -382,24 +190,22 @@ async function loadDesk(user: StaffUser, now: Date) {
   // person three times, with counts that disagreed. Other threads stay in, so
   // what counts as contact is unchanged.
   const seatKinds: readonly string[] = boardOpportunityKinds(deskFor(viewer.role).integrationBoard)
-  const caseloadClients = servedRows(jobCaseload, (row) => row.resident.id, placeholderScope).map(
-    ({ resident }) => ({
-      residentId: resident.id,
-      name: residentName(resident),
-      createdAt: resident.createdAt,
-      learningRecords: resident.learningRecords,
-      applications: resident.opportunityApplications
-        .filter(
-          (application) =>
-            !isAwaitingAnswer(application) || seatKinds.includes(application.opportunity.kind),
-        )
-        .map((application) => ({ ...application, taskMix: application.opportunity.taskMix })),
-    }),
-  )
+  const caseloadClients = served.map(({ resident }) => ({
+    residentId: resident.id,
+    name: residentName(resident),
+    createdAt: resident.createdAt,
+    learningRecords: resident.learningRecords,
+    applications: resident.opportunityApplications
+      .filter(
+        (application) =>
+          !isAwaitingAnswer(application) || seatKinds.includes(application.opportunity.kind),
+      )
+      .map((application) => ({ ...application, taskMix: application.opportunity.taskMix })),
+  }))
   // Shown beside the name only; it neither sorts nor selects anybody.
   const t = createTranslator('de')
   const wantsOf = new Map(
-    (jobCaseload ?? []).map(({ resident }) => [
+    served.map(({ resident }) => [
       resident.id,
       resident.goals.map(({ goal }) => t(GOALS[goal].labelKey)).join(', '),
     ]),
@@ -423,234 +229,91 @@ async function loadDesk(user: StaffUser, now: Date) {
   const volunteeringQueue =
     caseloadQueue === 'volunteering' ? buildVolunteeringQueue(caseloadClients, now) : []
 
-  // Overdue Check-ins (using config intervals)
-
-  // Calculate check-in status for every placement somebody is serving. A
-  // placeholder's flat is real, but nobody lives behind the profile yet, so a
-  // check-in with them is not a task. @see lib/analytics/real-data.ts
-  const servedPlacements = servedRows(placements, (p) => p.resident.id, placeholderScope)
-  const checkInStatuses = servedPlacements.map((p) => {
-    const supportLevel = p.resident.supportLevel || 'STANDARD'
-    const intervalDays = getCheckInInterval(supportLevel)
-    const lastCheckIn = p.checkIns?.[0]
-    const daysSinceCheckIn = lastCheckIn
-      ? daysSinceCeil(lastCheckIn.createdAt, now)
-      : daysSinceCeil(p.startDate, now)
-
-    const daysUntilDue = intervalDays - daysSinceCheckIn
-    const isOverdue = daysSinceCheckIn > intervalDays
-    const isVeryOverdue = daysSinceCheckIn > intervalDays + VERY_OVERDUE_THRESHOLD_DAYS
-    const isDueSoon = !isOverdue && daysUntilDue <= 7 && daysUntilDue >= 0
-
-    return {
-      id: p.id,
-      residentCode: p.resident.code,
-      residentDisplayName: p.resident.displayName,
-      residentId: p.resident.id,
-      unitCode: p.housingUnit.code,
-      daysSinceLastCheckIn: daysSinceCheckIn,
-      daysUntilDue,
-      supportLevel,
-      isOverdue,
-      isVeryOverdue,
-      isDueSoon,
-    }
-  })
-
-  const overdueCheckIns = checkInStatuses
-    .filter((p) => p.isOverdue)
-    .sort((a, b) => b.daysSinceLastCheckIn - a.daysSinceLastCheckIn)
-
-  const dueSoonCheckIns = checkInStatuses
-    .filter((p) => p.isDueSoon)
-    .sort((a, b) => a.daysUntilDue - b.daysUntilDue)
-
-  const totalPlacements = servedPlacements.length
-
-  // Unplaced Residents
-
-  const unplacedResidents = residents
-    .filter((r) => r.status === 'ACTIVE')
-    .map((r) => ({
-      id: r.id,
-      code: r.code,
-      displayName: r.displayName,
-      createdAt: r.createdAt,
-    }))
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-  // Critical Incidents (Unresolved)
-
-  const criticalIncidents = recentIncidents
-    .filter((i) => i.severity === 'CRITICAL' && !i.resolvedAt)
-    .map((i) => ({
-      id: i.id,
-      type: i.type,
-      unitCode: i.housingUnit?.code || 'Unbekannt',
-      unitId: i.housingUnitId,
-      daysSinceCreated: daysSinceCeil(i.date, now),
-    }))
-
-  // Conflict-free Days (Interpersonal incidents only)
-
-  const interpersonalIncidents = recentIncidents.filter(
-    (i) => i.category === 'INTERPERSONAL' && i.date >= recentSince,
-  )
-  let conflictFreeDays: number = PROBLEM_DETECTION.recentIncidentsDays
-
-  if (interpersonalIncidents.length > 0) {
-    const mostRecent = interpersonalIncidents[0] // already sorted by date desc
-    conflictFreeDays = daysSinceCeil(mostRecent.date, now)
-  }
-
-  // Problem Units - EVIDENCE-BASED (actual incidents, not theoretical compatibility)
-
-  // Group incidents by unit and calculate problem score
-  // Element-level type: `typeof recentIncidents` is now a union with the
-  // empty-array branch of the role-gated fetch, and pushing into a union of
-  // arrays collapses to never.
-  const unitIncidentMap = new Map<
-    string,
-    {
-      code: string
-      incidentCount: number
-      problemScore: number
-      recentIncidents: (typeof recentIncidents)[number][]
-      unresolvedCount: number
-    }
-  >()
-
-  for (const incident of interpersonalIncidents) {
-    const unitId = incident.housingUnitId
-    const existing = unitIncidentMap.get(unitId) || {
-      code: incident.housingUnit?.code || 'Unbekannt',
-      incidentCount: 0,
-      problemScore: 0,
-      recentIncidents: [],
-      unresolvedCount: 0,
-    }
-
-    existing.incidentCount++
-    existing.problemScore +=
-      INCIDENT_SEVERITY_WEIGHTS[incident.severity as keyof typeof INCIDENT_SEVERITY_WEIGHTS] || 1
-    existing.recentIncidents.push(incident)
-    if (!incident.resolvedAt) {
-      existing.unresolvedCount++
-    }
-
-    unitIncidentMap.set(unitId, existing)
-  }
-
-  // Only flag units with sufficient incidents
-  const problemUnits = Array.from(unitIncidentMap.entries())
-    .filter(([, data]) => data.incidentCount >= PROBLEM_DETECTION.minIncidentsToFlag)
-    .map(([id, data]) => ({
-      id,
-      code: data.code,
-      incidentCount: data.incidentCount,
-      problemScore: data.problemScore,
-      unresolvedCount: data.unresolvedCount,
-      // Show most common incident type
-      primaryIssue: getMostCommonIncidentType(data.recentIncidents),
-    }))
-    .sort((a, b) => b.problemScore - a.problemScore)
-    .slice(0, DISPLAY_LIMITS.problemUnits)
-
-  // Cross-pillar queues (transfers, governance)
-
-  const pendingTransfers = pendingTransfersRaw.map((t) => ({
-    id: t.id,
-    residentCode: t.resident.code,
-    residentDisplayName: t.resident.displayName,
-    unitCode: t.currentPlacement?.housingUnit.code ?? null,
-    daysSinceCreated: daysSinceCeil(t.createdAt, now),
-  }))
-
-  const unfinishedMoves = unfinishedMovesRaw.map((row) => ({
-    residentId: row.residentId,
-    name: row.name,
-    unitCode: row.fromUnit?.code ?? null,
-    daysSince: row.since ? daysSinceCeil(row.since, now) : null,
-  }))
-
-  const proposalsAwaitingStaff = proposalsRaw.map((p) => ({
-    id: p.id,
-    title: p.title,
-    unitCode: p.housingUnit.code,
-    daysWaiting: daysSinceCeil(p.decidedAt ?? p.updatedAt, now),
-  }))
-
   /** What the start page shows, as it reaches the browser. */
   const work = {
     viewer,
     now,
-    waitingApplications: applicationsWaiting,
-    teamTasks,
-    pendingApprovals: approvalsPending.map((item) => ({
+    criticalIncidents: critical.rows,
+    overdueFollowUps: followUps.rows,
+    overdueCheckIns: checkIns.overdue.rows,
+    dueSoonCheckIns: checkIns.soon.rows,
+    totalPlacements: checkIns.people,
+    proposalsAwaitingStaff: proposals.rows.map((p) => ({
+      id: p.id,
+      title: p.title,
+      unitCode: p.unitCode,
+      daysWaiting: daysSinceCeil(p.since, now),
+    })),
+    ...conflicts,
+    // Longest wait first: the first entry IS who has waited longest, which is
+    // what the tile leads with.
+    waitingThreads: inbox.threads.map((thread) => ({
+      id: thread.id,
+      residentId: thread.resident.id,
+      name: residentName(thread.resident),
+      href: deskHref(thread.resident.id, thread.desk),
+      waitingSince: thread.waitingSince as Date,
+    })),
+    waitingApplications: requests.rows,
+    pendingApprovals: approvals.rows.map((item) => ({
       id: item.id,
       residentId: item.resident.id,
       name: residentName(item.resident),
       summary: item.summary,
       since: item.createdAt,
     })),
-    wantsOf,
+    expiringFacts: renewals.rows.map((fact) => ({
+      id: fact.id,
+      kind: fact.kind,
+      residentId: fact.resident.id,
+      name: residentName(fact.resident),
+      label: fact.label,
+      daysLeft: fact.daysLeft,
+    })),
     jobQueue,
     volunteeringQueue,
-    waitingThreads,
-    overdueFollowUps,
-    expiringFacts: expiringRenewals,
-    totalPlacements,
-    overdueCheckIns,
-    dueSoonCheckIns,
-    unplacedResidents,
-    criticalIncidents,
-    problemUnits,
-    pendingTransfers,
-    unfinishedMoves,
-    proposalsAwaitingStaff,
-    conflictFreeDays,
-    openMaintenance: openMaintenanceRaw.map((row) => ({
-      id: row.id,
-      title: row.title,
-      unitCode: row.housingUnit?.code ?? '—',
-      priority: row.priority,
-      daysOpen: daysSinceCeil(row.createdAt, now),
+    wantsOf,
+    unplacedResidents: unplaced.rows,
+    pendingTransfers: transfers.rows,
+    unfinishedMoves: unfinished.rows.map((row) => ({
+      residentId: row.residentId,
+      name: row.name,
+      unitCode: row.fromUnit?.code ?? null,
+      daysSince: row.since ? daysSinceCeil(row.since, now) : null,
     })),
+    openMaintenance: repairs.rows,
+    teamTasks: team.rows,
+    /** How many there are in all, where the list above is only the longest waits. */
+    totals: {
+      criticalIncidents: critical.total,
+      overdueFollowUps: followUps.total,
+      overdueCheckIns: checkIns.overdue.total,
+      dueSoonCheckIns: checkIns.soon.total,
+      proposalsAwaitingStaff: proposals.total,
+      waitingThreads: inbox.waiting,
+      waitingApplications: requests.total,
+      pendingApprovals: approvals.total,
+      expiringFacts: renewals.total,
+      unplacedResidents: unplaced.total,
+      pendingTransfers: transfers.total,
+      unfinishedMoves: unfinished.total,
+      openMaintenance: repairs.total,
+      teamTasks: team.total,
+      teamTaskKinds: team.totals,
+    } satisfies DeskTotals,
   }
 
-  return {
-    work,
-    later: new Map(laterRows.map((row) => [row.stepId, row.until])),
-    /** For the figures beside the work, which narrow by the same people. */
-    placeholderScope,
-    myResidentIds,
-  }
+  return { work, later: new Map(laterRows.map((row) => [row.stepId, row.until])) }
 }
 
-/** The signed-in colleague's steps: what is due, and what they put aside. */
-export const loadMySteps = cache(async () => {
+/**
+ * The signed-in colleague's steps: what is due, and what they put aside.
+ * `about` is the person whose page is open; their work is always among them.
+ */
+export const loadMySteps = cache(async (about: string | null) => {
   const user = await getCurrentUser()
   if (!user || user.role === CONTRACTOR_ROLE) return null
   const now = new Date()
-  const { work, later, ...people } = await loadDesk(user, now)
-  return { work, people, ...splitLater(stepsFrom(work), later, now) }
+  const { work, later } = await loadDesk(user, now, about)
+  return { work, ...splitLater(stepsFrom(work), later, now) }
 })
-
-/** The most common kind among a unit's incidents. */
-function getMostCommonIncidentType(incidents: { type: string }[]): string {
-  const typeCounts = new Map<string, number>()
-  for (const i of incidents) {
-    typeCounts.set(i.type, (typeCounts.get(i.type) || 0) + 1)
-  }
-
-  let maxType = ''
-  let maxCount = 0
-  typeCounts.forEach((count, type) => {
-    if (count > maxCount) {
-      maxType = type
-      maxCount = count
-    }
-  })
-
-  return maxType
-}

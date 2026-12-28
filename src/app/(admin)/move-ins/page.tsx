@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { hasPermission, requirePermission } from '@/lib/auth'
 import { PageHeader } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { setMoveInItem } from '@/lib/actions/move-in'
 import { listMoveIns } from '@/lib/housing-ops/queries'
 import { MOVE_IN_LABELS as L } from '@/lib/constants/labels/housing-ops'
@@ -14,10 +15,16 @@ export const dynamic = 'force-dynamic'
  * Move-in checklists (B11) — Liegenschaften and Betreuung both work them. A
  * new placement brings its checklist by existing; nothing has to start it.
  */
-export default async function MoveInsPage() {
+export default async function MoveInsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>
+}) {
   const user = await requirePermission('placements:read')
   const canTick = hasPermission(user, 'placements:write')
-  const moveIns = await listMoveIns(user, new Date())
+  const params = await searchParams
+  const limit = shownRows(params)
+  const { rows: moveIns, total } = await listMoveIns(user, new Date(), { limit })
 
   return (
     <div className="space-y-6">
@@ -84,6 +91,7 @@ export default async function MoveInsPage() {
           ))}
         </ul>
       )}
+      <ShowMore path="/move-ins" params={params} shown={limit} total={total} />
     </div>
   )
 }

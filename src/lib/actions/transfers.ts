@@ -8,7 +8,7 @@ import {
   placementSpot,
   transferRequest,
 } from '@/lib/db'
-import { and, desc, eq, inArray, ne } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, ne } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
@@ -48,7 +48,7 @@ import {
 // exactly like an unknown one), and a unit created on the way inherits the
 // mover's world.
 
-export async function getTransferRequests(status?: string) {
+export async function getTransferRequests(status: string | undefined, limit: number) {
   const user = await requireStaffAuth()
   const where = and(
     residentIdInWorld(user, transferRequest.residentId),
@@ -73,7 +73,19 @@ export async function getTransferRequests(status?: string) {
       targetUnit: { columns: { id: true, code: true, address: true } },
     },
     orderBy: [desc(transferRequest.createdAt)],
+    limit,
   })
+}
+
+/** How many requests there are per status, in the signed-in colleague's world. */
+export async function countTransferRequests(): Promise<Record<string, number>> {
+  const user = await requireStaffAuth()
+  const rows = await db
+    .select({ status: transferRequest.status, total: count() })
+    .from(transferRequest)
+    .where(residentIdInWorld(user, transferRequest.residentId))
+    .groupBy(transferRequest.status)
+  return Object.fromEntries(rows.map((row) => [row.status, row.total]))
 }
 
 async function reviewTransferRequest(

@@ -1,11 +1,11 @@
 /**
- * Tests for calculateAlgorithmAccuracy
+ * Tests for the algorithm accuracy report
  *
  * Covers: score tier assignment, conflict rate per tier, prediction accuracy,
  * satisfaction correlation, and average score comparison.
  */
 
-import { calculateAlgorithmAccuracy } from '../algorithm-accuracy'
+import { accuracyOf } from '../algorithm-accuracy'
 
 // =============================================================================
 // MOCKS
@@ -14,15 +14,31 @@ import { calculateAlgorithmAccuracy } from '../algorithm-accuracy'
 const mockPlacementFindMany = vi.fn()
 const mockIncidentFindMany = vi.fn()
 
-vi.mock('@/lib/db', async () => ({
-  ...(await vi.importActual<object>('@/lib/db')),
-  db: {
-    query: {
-      placement: { findMany: (...args: unknown[]) => mockPlacementFindMany(...args) },
-      incident: { findMany: (...args: unknown[]) => mockIncidentFindMany(...args) },
-    },
-  },
-}))
+/** The report over single placements: each is a group of its own. */
+async function report() {
+  const placements: ReturnType<typeof makePlacement>[] = await mockPlacementFindMany()
+  const incidents: { predictable: boolean | null }[] = await mockIncidentFindMany()
+  const said = (answer: boolean | null) =>
+    incidents.filter((row) => row.predictable === answer).length
+  return accuracyOf(
+    placements.map((row) => {
+      const rated = row.checkIns.filter((answer) => answer.roommateRelations !== null)
+      return {
+        score: row.compatibilityScore,
+        conflict: row.endReason === 'CONFLICT',
+        predicted: row.wasPredictable === true,
+        placements: 1,
+        days: row.endDate ? (row.endDate.getTime() - row.startDate.getTime()) / 86_400_000 : 0,
+        dated: row.endDate ? 1 : 0,
+        satisfaction: row.checkIns.reduce((sum, answer) => sum + answer.overallSatisfaction, 0),
+        checkIns: row.checkIns.length,
+        roommates: rated.reduce((sum, answer) => sum + answer.roommateRelations!, 0),
+        roommateAnswers: rated.length,
+      }
+    }),
+    { predictable: said(true), unpredictable: said(false), unmarked: said(null) },
+  )
+}
 
 // =============================================================================
 // HELPERS
@@ -54,7 +70,7 @@ function makePlacement(overrides: {
 // TESTS
 // =============================================================================
 
-describe('calculateAlgorithmAccuracy', () => {
+describe('accuracyOf', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPlacementFindMany.mockResolvedValue([])
@@ -64,22 +80,22 @@ describe('calculateAlgorithmAccuracy', () => {
   // ── Empty state ───────────────────────────────────────────────────────────
 
   test('returns zeroed report when no ended placements exist', async () => {
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.totalEndedPlacements).toBe(0)
-    expect(report.totalWithScores).toBe(0)
-    expect(report.avgScoreConflictEnds).toBeNull()
-    expect(report.avgScoreSuccessfulEnds).toBeNull()
-    expect(report.predictionAccuracy.accuracy).toBeNull()
+    expect(result.totalEndedPlacements).toBe(0)
+    expect(result.totalWithScores).toBe(0)
+    expect(result.avgScoreConflictEnds).toBeNull()
+    expect(result.avgScoreSuccessfulEnds).toBeNull()
+    expect(result.predictionAccuracy.accuracy).toBeNull()
     // All tiers should have 0 placements
-    expect(report.tieredAccuracy.every((t) => t.totalPlacements === 0)).toBe(true)
+    expect(result.tieredAccuracy.every((t) => t.totalPlacements === 0)).toBe(true)
   })
 
   test('returns 5 tiers always', async () => {
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.tieredAccuracy).toHaveLength(5)
-    expect(report.tieredAccuracy.map((t) => t.tier)).toEqual([
+    expect(result.tieredAccuracy).toHaveLength(5)
+    expect(result.tieredAccuracy.map((t) => t.tier)).toEqual([
       'critical',
       'low',
       'medium',
@@ -99,8 +115,8 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p5', compatibilityScore: 90 }), // excellent (80+)
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const byTier = Object.fromEntries(report.tieredAccuracy.map((t) => [t.tier, t]))
+    const result = await report()
+    const byTier = Object.fromEntries(result.tieredAccuracy.map((t) => [t.tier, t]))
 
     expect(byTier.critical.totalPlacements).toBe(1)
     expect(byTier.low.totalPlacements).toBe(1)
@@ -115,10 +131,10 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p2', compatibilityScore: 75 }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.totalEndedPlacements).toBe(2)
-    expect(report.totalWithScores).toBe(1)
+    expect(result.totalEndedPlacements).toBe(2)
+    expect(result.totalWithScores).toBe(1)
   })
 
   // ── Conflict rate ─────────────────────────────────────────────────────────
@@ -131,8 +147,8 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p4', compatibilityScore: 88, endReason: 'NATURAL' }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.tieredAccuracy.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.tieredAccuracy.find((t) => t.tier === 'excellent')!
 
     expect(excellent.totalPlacements).toBe(4)
     expect(excellent.conflictEnds).toBe(1)
@@ -144,8 +160,8 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p1', compatibilityScore: 85, endReason: 'NATURAL' }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.tieredAccuracy.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.tieredAccuracy.find((t) => t.tier === 'excellent')!
 
     expect(excellent.conflictRate).toBe(0)
   })
@@ -164,8 +180,8 @@ describe('calculateAlgorithmAccuracy', () => {
       }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.tieredAccuracy.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.tieredAccuracy.find((t) => t.tier === 'excellent')!
 
     expect(excellent.avgSatisfaction).toBe(4) // (5+3)/2 = 4.0
   })
@@ -175,8 +191,8 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p1', compatibilityScore: 85, checkIns: [] }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.tieredAccuracy.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.tieredAccuracy.find((t) => t.tier === 'excellent')!
 
     expect(excellent.avgSatisfaction).toBeNull()
   })
@@ -191,8 +207,8 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p1', compatibilityScore: 85, startDate: start, endDate: end }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.tieredAccuracy.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.tieredAccuracy.find((t) => t.tier === 'excellent')!
 
     expect(excellent.avgDurationDays).toBe(10)
   })
@@ -206,10 +222,10 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p3', compatibilityScore: 80, endReason: 'NATURAL' }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.avgScoreConflictEnds).toBe(30)
-    expect(report.avgScoreSuccessfulEnds).toBe(85) // (90+80)/2
+    expect(result.avgScoreConflictEnds).toBe(30)
+    expect(result.avgScoreSuccessfulEnds).toBe(85) // (90+80)/2
   })
 
   test('avgScoreConflictEnds is null when no conflict ends exist', async () => {
@@ -217,10 +233,10 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p1', compatibilityScore: 80, endReason: 'NATURAL' }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.avgScoreConflictEnds).toBeNull()
-    expect(report.avgScoreSuccessfulEnds).toBe(80)
+    expect(result.avgScoreConflictEnds).toBeNull()
+    expect(result.avgScoreSuccessfulEnds).toBe(80)
   })
 
   // ── Prediction accuracy ───────────────────────────────────────────────────
@@ -233,11 +249,11 @@ describe('calculateAlgorithmAccuracy', () => {
       { predictable: null },
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.predictionAccuracy.predictableConflicts).toBe(2)
-    expect(report.predictionAccuracy.unpredictableConflicts).toBe(1)
-    expect(report.predictionAccuracy.unmarked).toBe(1)
+    expect(result.predictionAccuracy.predictableConflicts).toBe(2)
+    expect(result.predictionAccuracy.unpredictableConflicts).toBe(1)
+    expect(result.predictionAccuracy.unmarked).toBe(1)
   })
 
   test('calculates prediction accuracy as % of conflict-end placements that were flagged', async () => {
@@ -262,10 +278,10 @@ describe('calculateAlgorithmAccuracy', () => {
       }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
     // 1 of 3 conflict ends was predicted → 33%
-    expect(report.predictionAccuracy.accuracy).toBe(33)
+    expect(result.predictionAccuracy.accuracy).toBe(33)
   })
 
   test('prediction accuracy is null when no conflict-end placements with scores', async () => {
@@ -273,17 +289,17 @@ describe('calculateAlgorithmAccuracy', () => {
       makePlacement({ id: 'p1', compatibilityScore: 80, endReason: 'NATURAL' }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
 
-    expect(report.predictionAccuracy.accuracy).toBeNull()
+    expect(result.predictionAccuracy.accuracy).toBeNull()
   })
 
   // ── Satisfaction correlation ──────────────────────────────────────────────
 
   test('satisfaction correlation has 5 tiers with correct scoreRange', async () => {
-    const report = await calculateAlgorithmAccuracy(null)
+    const result = await report()
     const ranges = Object.fromEntries(
-      report.satisfactionCorrelation.map((t) => [t.tier, t.scoreRange]),
+      result.satisfactionCorrelation.map((t) => [t.tier, t.scoreRange]),
     )
 
     expect(ranges.critical).toBe('0-19')
@@ -305,8 +321,8 @@ describe('calculateAlgorithmAccuracy', () => {
       }),
     ])
 
-    const report = await calculateAlgorithmAccuracy(null)
-    const excellent = report.satisfactionCorrelation.find((t) => t.tier === 'excellent')!
+    const result = await report()
+    const excellent = result.satisfactionCorrelation.find((t) => t.tier === 'excellent')!
 
     expect(excellent.avgRoommateRelations).toBe(5) // only the non-null value
     expect(excellent.avgSatisfaction).toBe(3.5) // (4+3)/2

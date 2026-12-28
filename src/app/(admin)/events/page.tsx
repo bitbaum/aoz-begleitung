@@ -15,7 +15,9 @@ import { AnswerForm } from '@/components/ui/AnswerForm'
 import { ConfirmEventAction } from '@/components/events/ConfirmEventAction'
 import { UI_LABELS } from '@/lib/constants'
 import { formatZurichDateTime } from '@/lib/utils/local-time'
-import { getCurrentUser, hasPermission, requirePermission } from '@/lib/auth'
+import { hasPermission, requirePermission } from '@/lib/auth'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import { loadChoices } from '@/lib/choices/load'
 import { FoldSection } from '@/components/ui/FoldSection'
 import { TextBox } from '@/components/ui/TextBox'
 
@@ -50,11 +52,11 @@ export default async function EventsAdminPage({
   searchParams: Promise<{ ok?: string }>
 }) {
   const { ok } = await searchParams
-  await requirePermission('events:read')
-  const staff = await getCurrentUser()
-  const canWriteEvents = !!staff && hasPermission(staff, 'events:write')
-  const [events, unitRows] = await Promise.all([listStaffEvents(), listEventUnitOptions()])
-  const units = eventUnitOptions(unitRows)
+  const staff = await requirePermission('events:read')
+  const canWriteEvents = hasPermission(staff, 'events:write')
+  const [events, homes] = await Promise.all([listStaffEvents(), loadChoices(staff, 'homes:all')])
+  // A list short enough to read says who lives where; a long one is searched.
+  const units = homes.searched ? null : eventUnitOptions(await listEventUnitOptions())
 
   // What is coming, soonest first; what is over is a tap away, latest first.
   const now = new Date()
@@ -179,29 +181,45 @@ export default async function EventsAdminPage({
                 {EVENTS_ADMIN_LABELS.formUnit}
               </label>
               {/* Blank first: a pre-selected first code is a choice nobody made. */}
-              <select id="ev-unit" name="housingUnitId" required defaultValue="" className="input">
-                <option value="" disabled>
-                  {EVENTS_ADMIN_LABELS.unitChoose}
-                </option>
-                {units.occupied.length > 0 ? (
-                  <optgroup label={EVENTS_ADMIN_LABELS.unitGroupOccupied}>
-                    {units.occupied.map((unit) => (
-                      <option key={unit.id} value={unit.id}>
-                        {unit.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : null}
-                {units.empty.length > 0 ? (
-                  <optgroup label={EVENTS_ADMIN_LABELS.unitGroupEmpty}>
-                    {units.empty.map((unit) => (
-                      <option key={unit.id} value={unit.id}>
-                        {unit.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : null}
-              </select>
+              {units ? (
+                <select
+                  id="ev-unit"
+                  name="housingUnitId"
+                  required
+                  defaultValue=""
+                  className="input"
+                >
+                  <option value="" disabled>
+                    {EVENTS_ADMIN_LABELS.unitChoose}
+                  </option>
+                  {units.occupied.length > 0 ? (
+                    <optgroup label={EVENTS_ADMIN_LABELS.unitGroupOccupied}>
+                      {units.occupied.map((unit) => (
+                        <option key={unit.id} value={unit.id}>
+                          {unit.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                  {units.empty.length > 0 ? (
+                    <optgroup label={EVENTS_ADMIN_LABELS.unitGroupEmpty}>
+                      {units.empty.map((unit) => (
+                        <option key={unit.id} value={unit.id}>
+                          {unit.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                </select>
+              ) : (
+                <ChoiceField
+                  id="ev-unit"
+                  name="housingUnitId"
+                  required
+                  choices={homes}
+                  placeholder={EVENTS_ADMIN_LABELS.unitChoose}
+                />
+              )}
             </div>
             <div>
               <label htmlFor="ev-category" className="label">

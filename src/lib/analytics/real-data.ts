@@ -36,7 +36,8 @@
  * because a code has to survive the takeover and cannot be re-prefixed.
  */
 
-import { db } from '@/lib/db'
+import { eq, ne, or } from 'drizzle-orm'
+import { db, housingUnit, resident } from '@/lib/db'
 
 /** The placeholder (and out-of-world) residents and units to leave out, by id. */
 export interface PlaceholderScope {
@@ -67,24 +68,6 @@ export function excludesPlaceholders<T extends MaybePlaceholderRow>(
   scope: PlaceholderScope,
 ): T[] {
   return rows.filter((row) => isRealRow(row, scope))
-}
-
-/**
- * The same rule for WORK QUEUES, for rows that carry the person one level
- * down (a placement's `resident.id`, a care assignment's resident).
- *
- * A queue is a list of people somebody should go and see. A placeholder has
- * nobody behind it, so a task about one sends a Betreuerin to knock on a door
- * nobody has moved in behind — live 2026-10-02, «Check-ins diese Woche» named
- * three placeholders and «Kein Deutsch-Test erfasst» four. Every staff queue
- * builds from the rows this returns.
- */
-export function servedRows<T>(
-  rows: readonly T[],
-  residentIdOf: (row: T) => string | null | undefined,
-  scope: PlaceholderScope,
-): T[] {
-  return rows.filter((row) => isRealRow({ residentId: residentIdOf(row) }, scope))
 }
 
 /**
@@ -120,11 +103,17 @@ export function scopeFromFlags(
 export async function loadPlaceholderScope(
   viewer?: { isSimulated?: boolean } | null,
 ): Promise<PlaceholderScope> {
+  const world = viewer?.isSimulated === true
   const [residents, units] = await Promise.all([
+    // Only who is left OUT is read: a handful, however many people there are.
     db.query.resident.findMany({
+      where: or(eq(resident.isPlaceholder, true), ne(resident.isSimulated, world)),
       columns: { id: true, isPlaceholder: true, isSimulated: true },
     }),
-    db.query.housingUnit.findMany({ columns: { id: true, isSimulated: true } }),
+    db.query.housingUnit.findMany({
+      where: ne(housingUnit.isSimulated, world),
+      columns: { id: true, isSimulated: true },
+    }),
   ])
   return scopeFromFlags(residents, units, viewer)
 }

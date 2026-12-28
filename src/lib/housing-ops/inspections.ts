@@ -278,6 +278,8 @@ export function periodicDueList(input: {
     completedAt: Date | null
   }[]
   now: Date
+  /** Only these; every periodic kind otherwise. */
+  kinds?: readonly PeriodicInspectionKind[]
   intervals?: Record<PeriodicInspectionKind, number>
   dueSoonDays?: number
 }): PeriodicDue[] {
@@ -298,7 +300,7 @@ export function periodicDueList(input: {
 
   const due: PeriodicDue[] = []
   for (const housingUnitId of input.unitIds) {
-    for (const kind of PERIODIC_INSPECTION_KINDS) {
+    for (const kind of input.kinds ?? PERIODIC_INSPECTION_KINDS) {
       const k = key(housingUnitId, kind)
       if (open.has(k)) continue
       const last = lastDone.get(k) ?? null

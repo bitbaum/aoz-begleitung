@@ -128,7 +128,7 @@ function urgency(waited: number, patience: number, personWaits: boolean) {
   return { tier: (lateness >= 1 ? 1 : personWaits ? 2 : 3) as 1 | 2 | 3, lateness }
 }
 
-const REPAIR_PATIENCE: Record<string, number> = { URGENT: 1, HIGH: 3, MEDIUM: 14, LOW: 30 }
+export const REPAIR_PATIENCE = { URGENT: 1, HIGH: 3, NORMAL: 14, LOW: 30 } as const
 
 /** The wording of every team task. `label` is a person or a thing. */
 const TEAM_STEPS: Record<
@@ -421,7 +421,11 @@ export function stepsFrom(work: DeskWork): Step[] {
       done: 'sie erledigt ist',
       then: 'Wer sie gemeldet hat, sieht den neuen Stand.',
       href: `/maintenance/${row.id}`,
-      ...urgency(row.daysOpen, REPAIR_PATIENCE[row.priority] ?? 14, true),
+      ...urgency(
+        row.daysOpen,
+        REPAIR_PATIENCE[row.priority as keyof typeof REPAIR_PATIENCE] ?? REPAIR_PATIENCE.NORMAL,
+        true,
+      ),
     })),
     ...when('teamTasks', work.teamTasks).map((task): Step => {
       const copy = TEAM_STEPS[task.kind]

@@ -23,8 +23,8 @@ import { StatCard, StatStrip } from '@/components/ui/Card'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { IncidentCategory } from '@/lib/db'
-import { QUERY_LIMITS } from '@/lib/config/thresholds'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
@@ -43,6 +43,7 @@ const LIST_SPEC = urlSpec([
 
 export default async function IncidentsListPage({ searchParams }: Props) {
   const params = await searchParams
+  const shown = shownRows(params)
   const listQuery = parseListQuery(params, LIST_SPEC)
   const categoryFilter = chosen(listQuery, 'category') ?? 'all'
   // Defaults to OPEN, and that is a correctness fix rather than a preference.
@@ -50,8 +51,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
   // The board defaulted to 'all' while its sibling `/maintenance` defaulted to
   // 'active', so Betreuung read a list dominated by closed items and clicked
   // "Offen" on every visit. The click is the small half. The large half: this
-  // query is `orderBy date desc` with `limit: QUERY_LIMITS.pageList` (100), so
-  // once a hundred incidents exist, an old OPEN one is pushed off the default
+  // list is read newest first and a page at a time, so once enough exist, an old OPEN one is pushed off the default
   // view entirely — including the overdue-follow-up flag this page computes for
   // it a few lines below. The conflict ladder is the thing a broken agreement
   // is supposed to escalate through; it cannot escalate off the bottom of a
@@ -122,7 +122,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
       // at the BOTTOM — precisely inverting the fix, and silently, because the
       // page would still look sorted.
       orderBy: [sql`${incidentTable.resolvedAt} IS NOT NULL`, desc(incidentTable.date)],
-      limit: QUERY_LIMITS.pageList,
+      limit: shown,
     }),
     // Total counts per category (single query instead of fetching all rows)
     db
@@ -190,6 +190,19 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           ? (openCategoryCounts[category] ?? 0)
           : (categoryCounts[category] ?? 0),
     }))
+
+  const counted =
+    statusFilter === 'open'
+      ? [openCategoryCounts]
+      : statusFilter === 'resolved'
+        ? [categoryCounts, openCategoryCounts]
+        : [categoryCounts]
+  const [all, minus] = counted.map((counts) =>
+    categoryFilter === 'all'
+      ? Object.values(counts).reduce((sum, n) => sum + n, 0)
+      : (counts[categoryFilter] ?? 0),
+  )
+  const total = all - (minus ?? 0)
 
   const filterView = listkitFilterBar({
     path: '/incidents',
@@ -323,11 +336,14 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           )}
         </div>
       ) : (
-        <div className="sheet">
-          {incidents.map((incident) => (
-            <IncidentRow key={incident.id} incident={incident} />
-          ))}
-        </div>
+        <>
+          <div className="sheet">
+            {incidents.map((incident) => (
+              <IncidentRow key={incident.id} incident={incident} />
+            ))}
+          </div>
+          <ShowMore path="/incidents" params={params} shown={incidents.length} total={total} />
+        </>
       )}
     </div>
   )

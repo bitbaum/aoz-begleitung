@@ -12,7 +12,7 @@ import type { getCurrentUser } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { staffCareerAccess } from '@/lib/career/access'
 import { loadCareerProfile } from '@/lib/career/data'
-import { expiringFacts } from '@/lib/client-facts/renewals'
+import { expiringQueue } from '@/lib/client-facts/renewals'
 import { canWriteCareDomain } from '@/lib/config/care'
 import { careerProfileHasContent } from '@/lib/config/career'
 import { GOALS } from '@/lib/config/goals'
@@ -21,6 +21,8 @@ import { isWorkKind } from '@/lib/config/opportunities'
 import { getApplication, openPlacesFor } from '@/lib/data/opportunities'
 import {
   clientGoal,
+  clientInsurance,
+  clientPermit,
   db,
   maintenanceRequest,
   message,
@@ -40,7 +42,7 @@ import { residentName } from '@/lib/utils/resident-name'
 import { applicationMail, followUpMail, repairMail } from './mails'
 import { clientMessage, type ClientMessageId, type MessageValues } from './messages'
 import { suggestPlaces, type OpenPlace } from './places'
-import { preparedStep, sameWork, type Prepared } from './types'
+import { preparedStep, sameWork, type Prepared, type PreparedStep } from './types'
 
 export type PreparingStaff = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>
 
@@ -72,14 +74,53 @@ export async function prepareStep(
   }
   if (kind === 'repair') return prepareRepair(staff, subject, stepId)
   // Everything else exists only while it is on this colleague's own list.
-  const mine = await loadMySteps()
-  if (!mine || ![...mine.due, ...mine.later].some((row) => row.id === stepId)) return null
+  if (!(await onOwnList(kind, subject, stepId))) return null
 
   if (kind === 'caseload') return preparePlaces(staff, subject, stepId)
   if (kind === 'goals') return prepareGoal(staff, subject, stepId)
   if (kind === 'checkIn') return prepareCheckIn(staff, subject, stepId)
   if (kind === 'renewal') return prepareRenewal(staff, subject, stepId)
   return prepareAnswer(staff, subject, stepId)
+}
+
+/**
+ * Whether a step is on the signed-in colleague's list. The list holds the
+ * longest waits, so a step further back is looked up through its person.
+ */
+async function onOwnList(kind: PreparedStep, subject: string, stepId: string): Promise<boolean> {
+  const holds = (mine: Awaited<ReturnType<typeof loadMySteps>>) =>
+    mine !== null && [...mine.due, ...mine.later].some((row) => row.id === stepId)
+  if (holds(await loadMySteps(null))) return true
+  const about = await personOfStep(kind, subject)
+  return about !== null && holds(await loadMySteps(about))
+}
+
+/** Whom a step is about. */
+async function personOfStep(kind: PreparedStep, subject: string): Promise<string | null> {
+  const columns = { residentId: true } as const
+  const row =
+    kind === 'caseload'
+      ? { residentId: subject }
+      : kind === 'goals'
+        ? await db.query.clientGoal.findFirst({ where: eq(clientGoal.id, subject), columns })
+        : kind === 'checkIn'
+          ? await db.query.placement.findFirst({ where: eq(placement.id, subject), columns })
+          : kind === 'message'
+            ? await db.query.messageThread.findFirst({
+                where: eq(messageThread.id, subject),
+                columns,
+              })
+            : kind === 'renewal'
+              ? ((await db.query.clientPermit.findFirst({
+                  where: eq(clientPermit.id, subject),
+                  columns,
+                })) ??
+                (await db.query.clientInsurance.findFirst({
+                  where: eq(clientInsurance.id, subject),
+                  columns,
+                })))
+              : undefined
+  return row?.residentId ?? null
 }
 
 /**
@@ -251,7 +292,7 @@ async function prepareCheckIn(staff: PreparingStaff, placementId: string, stepId
 }
 
 async function prepareRenewal(staff: PreparingStaff, factId: string, stepId: string) {
-  const fact = (await expiringFacts(new Date(), staff)).find((row) => row.id === factId)
+  const [fact] = (await expiringQueue(new Date(), staff, { id: factId })).rows
   // After the day itself «gültig bis» would be the wrong thing to write.
   if (!fact || fact.daysLeft < 0) return null
   return prepareMessage(staff, fact.resident.id, {

@@ -1,40 +1,32 @@
+import { unitName } from '@/lib/utils/unit-name'
 import type { Metadata } from 'next'
-import { residentSearchFields, searchText } from '@/lib/search/text-search'
-import { db, resident, placement, housingUnit } from '@/lib/db'
-import { eq, and, inArray, notInArray, desc, asc } from 'drizzle-orm'
-import { logger } from '@/lib/logger'
-
-export const metadata: Metadata = { title: 'Zimmer finden' }
 import Link from 'next/link'
-import { PageHeader, PageShell } from '@/components/ui/Page'
-import { SheetLink } from '@/components/ui/Sheet'
-import { EMPTY_STATE_LABELS, LANGUAGE_LABELS, MATCHING_LABELS, getLabel } from '@/lib/constants'
-import { BRAND } from '@/lib/config/brand'
-import { calculateCompatibility, getUnitFitConcerns } from '@/lib/compatibility'
-import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'
-import { toResidentProfile } from '@/lib/compatibility/convert'
-import { bestRoomFit } from '@/lib/compatibility/room-fit'
-import { validateScoreForDiscrimination } from '@/lib/compatibility/safeguards'
-import type { SafeguardWarning } from '@/lib/compatibility/safeguards'
-import { calculateUnitMetrics, getSimilarPlacementSuccessRate } from '@/lib/analytics/unit-metrics'
-import type { Resident } from '@/lib/db'
-import type { ApartmentConflict } from '@/lib/compatibility/types'
-import type {
-  MatchResult,
-  MatchUnit,
-  CompatibilityDetail,
-  ResidentWithPlacement,
-  UnitMatch,
-} from '@/lib/matching/types'
-import { rankingFactors, rankingScore, type RankingInput } from '@/lib/matching/ranking'
+import { and, eq } from 'drizzle-orm'
+import { MatchResultsPanel } from '@/components/matching/MatchResultsPanel'
 import { ResidentSelectorPanel } from '@/components/matching/ResidentSelectorPanel'
 import { UnitModePanel } from '@/components/matching/UnitModePanel'
-import { MatchResultsPanel } from '@/components/matching/MatchResultsPanel'
-import { residentName } from '@/lib/utils/resident-name'
+import { PageHeader, PageShell } from '@/components/ui/Page'
+import { SheetLink } from '@/components/ui/Sheet'
+import { LIST_PAGE, ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { requirePermission } from '@/lib/auth'
-import { residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
-import { linkedHomesOf, togetherUnits } from '@/lib/housing-ops/resident-links'
+import { BRAND } from '@/lib/config/brand'
+import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
+import { EMPTY_STATE_LABELS, MATCHING_LABELS } from '@/lib/constants'
+import { db, housingUnit, placement, resident } from '@/lib/db'
+import {
+  listFreeHomes,
+  loadHomes,
+  openHomes,
+  withoutRoom,
+  withRoom,
+} from '@/lib/matching/candidates'
+import { findHomesFor } from '@/lib/matching/find-homes'
+import { findPeopleFor } from '@/lib/matching/find-people'
+import { listPeopleToPlace, withHomes } from '@/lib/matching/people-list'
+import { residentWorldFilter } from '@/lib/simulation/world'
+import { residentName } from '@/lib/utils/resident-name'
 
+export const metadata: Metadata = { title: 'Zimmer finden' }
 export const dynamic = 'force-dynamic'
 
 interface Props {
@@ -44,301 +36,65 @@ interface Props {
     new?: string
     q?: string
     mode?: string
+    show?: string
   }>
 }
 
 export default async function MatchingPage({ searchParams }: Props) {
   const viewer = await requirePermission('placements:write')
   const params = await searchParams
-  // Matching pairs people and flats of ONE world: the viewer's.
-  const residentInWorld = residentWorldFilter(viewer)
-  const residentQuery = (params.q || '').trim().toLowerCase()
+  const query = (params.q || '').trim()
+  const shown = shownRows(params)
 
-  // All four queries are independent — fetch in parallel
-  const [unplacedResidents, placedResidents, totalResidentCount, availableUnits]: [
-    Resident[],
-    ResidentWithPlacement[],
-    number,
-    MatchUnit[],
-  ] = await Promise.all([
-    db.query.resident.findMany({
-      // `placements: { none: { status: ACTIVE } }` — residents without an
-      // active placement, expressed as a NOT IN subquery.
-      where: and(
-        eq(resident.status, 'ACTIVE'),
-        residentInWorld,
-        notInArray(
-          resident.id,
-          db
-            .select({ residentId: placement.residentId })
-            .from(placement)
-            .where(eq(placement.status, 'ACTIVE')),
-        ),
-      ),
-      orderBy: [desc(resident.createdAt)],
-    }),
-    db.query.resident.findMany({
-      // `placements: { some: { status: ACTIVE } }` — as an IN subquery.
-      where: and(
-        eq(resident.status, 'PLACED'),
-        residentInWorld,
-        inArray(
-          resident.id,
-          db
-            .select({ residentId: placement.residentId })
-            .from(placement)
-            .where(eq(placement.status, 'ACTIVE')),
-        ),
-      ),
-      with: {
-        placements: {
-          where: eq(placement.status, 'ACTIVE'),
-          with: { housingUnit: { columns: { id: true, code: true } } },
-          limit: 1,
-        },
-      },
-      orderBy: [asc(resident.code)],
-    }),
-    db.$count(resident, residentInWorld),
-    db.query.housingUnit.findMany({
-      where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(viewer)),
-      with: {
-        placements: {
-          where: eq(placement.status, 'ACTIVE'),
-          with: { resident: true },
-        },
-        spots: {
-          with: {
-            placements: {
-              where: eq(placement.status, 'ACTIVE'),
-              with: { resident: true },
-            },
-          },
-        },
-      },
-      orderBy: [asc(housingUnit.code)],
-    }),
-  ])
-
-  // If resident is selected, calculate matches
-  let selectedResident: ResidentWithPlacement | null = null
-  let matches: MatchResult[] = []
-
-  // UNIT-SPECIFIC MODE: When unit is selected, show "who fits here"
-  let selectedUnit: MatchUnit | null = null
-  let unitMatches: UnitMatch[] = []
-
-  if (params.unit && !params.resident) {
-    selectedUnit = availableUnits.find((u) => u.id === params.unit) || null
-
-    if (selectedUnit) {
-      const currentResidents = selectedUnit.placements.map((p) => p.resident)
-      const apartmentProfile = calculateApartmentProfile(
-        currentResidents.map((r) => toResidentProfile(r)),
-      )
-      apartmentProfile.unitId = selectedUnit.id
-
-      // Calculate fit for each unplaced resident
-      unitMatches = unplacedResidents
-        .map((resident) => {
-          const residentProfile = toResidentProfile(resident)
-          const apartmentFit = calculateApartmentFit(residentProfile, apartmentProfile)
-
-          const { concerns } = getUnitFitConcerns(resident, selectedUnit!)
-
-          return {
-            resident,
-            fitScore: apartmentFit.fitScore,
-            apartmentFit,
-            concerns,
-          }
-        })
-        .filter(
-          (m) =>
-            !m.apartmentFit.conflicts.some((c: ApartmentConflict) => c.severity === 'BLOCKING'),
-        )
-        .sort((a, b) => b.fitScore - a.fitScore)
-    }
-  }
-
-  if (params.resident) {
-    const foundResident = await db.query.resident.findFirst({
-      where: and(eq(resident.id, params.resident), residentInWorld),
-      with: {
-        placements: {
-          where: eq(placement.status, 'ACTIVE'),
-          with: { housingUnit: { columns: { id: true, code: true } } },
-          limit: 1,
-        },
-      },
-    })
-    selectedResident = foundResident ?? null
-
-    if (foundResident) {
-      // «Zieht zusammen mit»: the flat a linked person lives in (or is about
-      // to move to) ranks first — and is listed even when it is full, with the
-      // reason on it, rather than silently missing. @see lib/matching/ranking
-      const together = togetherUnits(await linkedHomesOf(viewer, foundResident.id))
-      const filteredUnits = availableUnits.filter(
-        (unit) => unit.placements.length < unit.totalBeds || together.has(unit.id),
-      )
-
-      // Calculate matches with unit metrics (async)
-      matches = await Promise.all(
-        filteredUnits.map(async (unit) => {
-          const currentResidents = unit.placements.map((p) => p.resident)
-
-          // Calculate apartment aggregate profile
-          const apartmentProfile = calculateApartmentProfile(
-            currentResidents.map((r) => toResidentProfile(r)),
-          )
-          apartmentProfile.unitId = unit.id
-
-          // Calculate apartment fit for new resident
-          const apartmentFit = calculateApartmentFit(
-            toResidentProfile(foundResident),
-            apartmentProfile,
-          )
-
-          // Get unit historical metrics
-          let unitMetrics = null
-          try {
-            unitMetrics = await calculateUnitMetrics(unit.id, viewer)
-          } catch (error) {
-            logger.warn(`Failed to calculate metrics for unit ${unit.id}`, { unitId: unit.id })
-          }
-
-          // Get REAL success rate data from database
-          let realSuccessData = null
-          try {
-            realSuccessData = await getSimilarPlacementSuccessRate(
-              apartmentFit.fitScore,
-              10,
-              viewer,
-            )
-          } catch (error) {
-            logger.warn('Failed to get success rate data')
-          }
-
-          // Calculate compatibility details with current residents
-          const compatibilityDetails: CompatibilityDetail[] = []
-
-          if (currentResidents.length > 0) {
-            currentResidents.forEach((resident) => {
-              const score = calculateCompatibility(
-                toResidentProfile(foundResident),
-                toResidentProfile(resident),
-              )
-              compatibilityDetails.push({
-                resident,
-                score,
-              })
+  // People and homes of ONE world, the viewer's. @see lib/matching/candidates.ts
+  const [unplaced, totalUnplaced, placed, anybody, selectedResident, selectedUnit] =
+    await Promise.all([
+      listPeopleToPlace(withoutRoom(viewer), query, shown),
+      db.$count(resident, withoutRoom(viewer)),
+      listPeopleToPlace(withRoom(viewer), query, LIST_PAGE).then(async (page) => ({
+        ...page,
+        people: await withHomes(page.people),
+      })),
+      db.query.resident.findFirst({ where: residentWorldFilter(viewer), columns: { id: true } }),
+      params.resident
+        ? db.query.resident
+            .findFirst({
+              where: and(eq(resident.id, params.resident), residentWorldFilter(viewer)),
+              with: {
+                placements: {
+                  where: eq(placement.status, 'ACTIVE'),
+                  with: { housingUnit: { columns: { id: true, code: true } } },
+                  limit: 1,
+                },
+              },
             })
-          }
-
-          // Check unit fit - collect real concerns
-          const { concerns: unitConcerns, hasBlockingIssue } = getUnitFitConcerns(
-            foundResident,
-            unit,
-            { includeSharedFacilities: true },
+            .then((found) => found ?? null)
+        : null,
+      // One home chosen and nobody yet: «wer passt hierher».
+      params.unit && !params.resident
+        ? loadHomes(and(eq(housingUnit.id, params.unit), openHomes(viewer))).then(
+            ([unit]) => unit ?? null,
           )
+        : null,
+    ])
 
-          // Count shared languages with current residents
-          const roommateLanguages = currentResidents.flatMap((r: Resident) => r.languages || [])
-          const sharedLanguageCount = (foundResident.languages || []).filter((l: string) =>
-            roommateLanguages.includes(l),
-          ).length
-
-          // Count total concerns from roommate compatibility
-          const totalRoommateConcerns = compatibilityDetails.reduce(
-            (sum, d) => sum + (d.score.concerns?.length || 0),
-            0,
-          )
-
-          // Run discrimination safeguard checks on pairwise scores
-          const safeguardWarnings: SafeguardWarning[] = []
-          const residentProfile = toResidentProfile(foundResident)
-          for (const detail of compatibilityDetails) {
-            const result = validateScoreForDiscrimination(
-              detail.score,
-              residentProfile,
-              toResidentProfile(detail.resident),
-            )
-            safeguardWarnings.push(...result.warnings)
-          }
-
-          const roomFit = bestRoomFit(
-            foundResident,
-            unit.spots.map((s) => ({
-              id: s.id,
-              type: s.type,
-              parentSpotId: s.parentSpotId,
-              code: s.code,
-              status: s.status,
-              placements: s.placements.map((p) => ({ resident: p.resident })),
-            })),
-          )
-          // The ranking's stand-in for "fit" is the ROOM score wherever a room
-          // can be scored — not the apartment score the card headlines. That
-          // divergence is why the order needs explaining. @see lib/matching/ranking
-          const roomScore = roomFit?.score ?? apartmentFit.fitScore
-
-          const ranking: RankingInput = {
-            movesTogetherWith: together.get(unit.id) ?? [],
-            movesTogetherUnitFull: unit.placements.length >= unit.totalBeds,
-            hasBlockingIssue,
-            blockingConflicts: apartmentFit.conflicts.filter((c) => c.severity === 'BLOCKING')
-              .length,
-            roomBlocking: !!roomFit?.blocking,
-            highConflicts: apartmentFit.conflicts.filter((c) => c.severity === 'HIGH').length,
-            riskLevel: unitMetrics?.riskLevel ?? null,
-            unitConcerns: unitConcerns.length,
-            roommateConcerns: totalRoommateConcerns,
-            unscorableRoom: !!roomFit && roomFit.score === null,
-            fitScore: roomScore,
-            fitIsRoom: roomFit?.score != null,
-            sharedLanguages: sharedLanguageCount,
-            isEmptyUnit: currentResidents.length === 0,
-          }
-
-          return {
-            unit,
-            apartmentProfile,
-            apartmentFit,
-            unitMetrics,
-            realSuccessData,
-            compatibilityDetails,
-            unitConcerns,
-            hasBlockingIssue,
-            sharedLanguageCount,
-            totalRoommateConcerns,
-            safeguardWarnings,
-            bestRoomFit: roomFit,
-            rankingFactors: rankingFactors(ranking),
-            sortScore: rankingScore(ranking),
-          }
-        }),
-      )
-
-      // Sort matches by score
-      matches = matches.sort((a, b) => a.sortScore - b.sortScore)
-    }
-  }
+  const [matches, unitMatches, freeHomes] = await Promise.all([
+    selectedResident ? findHomesFor(viewer, selectedResident, DISPLAY_LIMITS.unitMatches) : [],
+    selectedUnit
+      ? findPeopleFor(
+          viewer,
+          selectedUnit,
+          (match) => !match.apartmentFit.conflicts.some((c) => c.severity === 'BLOCKING'),
+          DISPLAY_LIMITS.unitMatches,
+        )
+      : [],
+    selectedResident || selectedUnit ? null : listFreeHomes(viewer, shown),
+  ])
 
   const isNewResident = params.new === '1' && !!selectedResident
   const isUnitMode = !!selectedUnit && !selectedResident
   const fastMode =
     params.mode === 'fast' || (params.mode !== 'standard' && BRAND.features.matchingFastDefault)
-
-  const filteredUnplacedResidents = [
-    ...searchText(unplacedResidents, residentQuery, [
-      ...residentSearchFields((r: (typeof unplacedResidents)[number]) => r),
-      {
-        name: 'languages',
-        get: (r) => (r.languages ?? []).map((code) => getLabel(LANGUAGE_LABELS, code)),
-      },
-    ]),
-  ]
 
   return (
     <PageShell>
@@ -380,11 +136,10 @@ export default async function MatchingPage({ searchParams }: Props) {
         <div className={selectedResident || isUnitMode ? 'order-last lg:order-none' : undefined}>
           <div data-guide="matching">
             <ResidentSelectorPanel
-              filteredUnplacedResidents={filteredUnplacedResidents}
-              totalUnplaced={unplacedResidents.length}
-              placedResidents={placedResidents}
-              totalResidentCount={totalResidentCount}
-              residentQuery={residentQuery}
+              unplaced={unplaced}
+              totalUnplaced={totalUnplaced}
+              placed={placed}
+              nobodyYet={!anybody}
               params={params}
             />
           </div>
@@ -404,37 +159,39 @@ export default async function MatchingPage({ searchParams }: Props) {
               fastMode={fastMode}
               searchQuery={params.q}
             />
-          ) : (
+          ) : freeHomes ? (
             <>
               <h2 className="text-lg font-semibold text-ui-text mb-2">
-                {MATCHING_LABELS.availableUnitsTitle(
-                  availableUnits.filter((u) => u.placements.length < u.totalBeds).length,
-                )}
+                {MATCHING_LABELS.availableUnitsTitle(freeHomes.total)}
               </h2>
               <p className="text-sm text-ui-muted mb-4">{MATCHING_LABELS.orSelectUnit}</p>
-              <div className="-mx-5 -mb-5 divide-y divide-ui-border border-t border-ui-border">
-                {availableUnits
-                  .filter((u) => u.placements.length < u.totalBeds)
-                  .map((u) => (
-                    <SheetLink
-                      key={u.id}
-                      href={`/matching?unit=${u.id}`}
-                      title={u.code}
-                      detail={
-                        u.wheelchairAccess
-                          ? `${u.address} · ${MATCHING_LABELS.wheelchair}`
-                          : u.address
-                      }
-                      trailing={
-                        <span className="chip chip-success">
-                          {MATCHING_LABELS.freeBeds(u.totalBeds - u.placements.length, u.totalBeds)}
-                        </span>
-                      }
-                    />
-                  ))}
+              <div className="-mx-5 divide-y divide-ui-border border-y border-ui-border">
+                {freeHomes.homes.map((home) => (
+                  <SheetLink
+                    key={home.id}
+                    href={`/matching?unit=${home.id}`}
+                    title={unitName(home)}
+                    detail={
+                      home.wheelchairAccess
+                        ? `${home.address} · ${MATCHING_LABELS.wheelchair}`
+                        : home.address
+                    }
+                    trailing={
+                      <span className="chip chip-success">
+                        {MATCHING_LABELS.freeBeds(home.totalBeds - home.taken, home.totalBeds)}
+                      </span>
+                    }
+                  />
+                ))}
               </div>
+              <ShowMore
+                path="/matching"
+                params={params}
+                shown={freeHomes.homes.length}
+                total={freeHomes.total}
+              />
             </>
-          )}
+          ) : null}
         </div>
       </div>
     </PageShell>

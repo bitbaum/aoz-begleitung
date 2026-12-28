@@ -1,6 +1,29 @@
+import type { TeamTaskKind } from '@/lib/config/team-tasks'
+
 // =============================================================================
 // Shared types for dashboard components
 // =============================================================================
+
+/** How many wait in all, for queues whose rows are only the longest waits. */
+export type DeskTotals = Partial<
+  Record<
+    | 'criticalIncidents'
+    | 'overdueFollowUps'
+    | 'overdueCheckIns'
+    | 'dueSoonCheckIns'
+    | 'proposalsAwaitingStaff'
+    | 'waitingThreads'
+    | 'waitingApplications'
+    | 'pendingApprovals'
+    | 'expiringFacts'
+    | 'unplacedResidents'
+    | 'pendingTransfers'
+    | 'unfinishedMoves'
+    | 'openMaintenance'
+    | 'teamTasks',
+    number
+  >
+> & { teamTaskKinds?: Partial<Record<TeamTaskKind, number>> }
 
 export interface OverdueCheckIn {
   id: string

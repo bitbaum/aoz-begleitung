@@ -7,16 +7,26 @@
  * The flag is independent of publication status and of the creating account.
  */
 
-import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { searchText } from '@/lib/search/text-search'
-import { and, asc, desc, eq, inArray, isNull, notInArray, or, type SQL } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lte,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import { db, directoryEntry, opportunity, opportunityApplication, resident } from '@/lib/db'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import {
   opportunityWorldFilter,
   opportunityIdInWorld,
   residentIdInWorld,
-  residentWorldFilter,
   type WorldViewer,
 } from '@/lib/simulation/world'
 import type {
@@ -31,6 +41,7 @@ import {
   occupiesSeat,
   openSeats,
 } from '@/lib/opportunities/pipeline'
+import { AWAITING_GROUP_ID } from '@/lib/opportunities/review'
 import {
   readableListing,
   type ListingTranslations,
@@ -125,9 +136,33 @@ function listWhere(filters: OpportunityListFilters): SQL | undefined {
  * Listings with the stages of everyone attached, so a caller can compute open
  * seats without a second query per row.
  */
-export async function listOpportunities(filters: OpportunityListFilters, viewer: WorldViewer) {
+export async function listOpportunities(
+  filters: OpportunityListFilters,
+  viewer: WorldViewer,
+  limit: number,
+) {
+  const matching = and(listWhere(filters), opportunityWorldFilter(viewer))
+  const order = [asc(opportunity.status), asc(opportunity.startsAt), desc(opportunity.updatedAt)]
+  // Typed text narrows the filtered listings, typos and all: over their names
+  // alone, and only the ones found are loaded.
+  const found = filters.query?.trim()
+    ? searchText(
+        await db.query.opportunity.findMany({
+          where: matching,
+          columns: { id: true, title: true, organisation: true, location: true },
+          orderBy: order,
+        }),
+        filters.query,
+        [
+          { name: 'title', get: (o) => o.title },
+          { name: 'organisation', get: (o) => o.organisation },
+          { name: 'location', get: (o) => o.location },
+        ],
+      ).map((o) => o.id)
+    : null
+  const ids = found?.slice(0, limit)
   const listings = await db.query.opportunity.findMany({
-    where: and(listWhere(filters), opportunityWorldFilter(viewer)),
+    where: ids ? inArray(opportunity.id, ids) : matching,
     with: {
       // `createdBy` and `supportedByUserId` ride along so the board can mark
       // the listings somebody is waiting on without a query per row.
@@ -145,14 +180,14 @@ export async function listOpportunities(filters: OpportunityListFilters, viewer:
         },
       },
     },
-    orderBy: [asc(opportunity.status), asc(opportunity.startsAt), desc(opportunity.updatedAt)],
+    orderBy: order,
+    limit,
   })
-  // Typed text narrows the filtered listings, typos and all.
-  return searchText(listings, filters.query, [
-    { name: 'title', get: (o) => o.title },
-    { name: 'organisation', get: (o) => o.organisation },
-    { name: 'location', get: (o) => o.location },
-  ])
+  return {
+    // Best match first, as the search ranked them.
+    rows: ids ? listings.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) : listings,
+    total: found ? found.length : await db.$count(opportunity, matching),
+  }
 }
 
 export async function getOpportunityDetail(id: string, viewer: WorldViewer) {
@@ -251,33 +286,6 @@ export async function opportunityStats(viewer: WorldViewer, kinds?: readonly Opp
  * offering them again would produce a constraint error at the one moment a
  * coach is trying to record something real.
  */
-export async function residentsAvailableFor(opportunityId: string, viewer: WorldViewer) {
-  const attached = await db.query.opportunityApplication.findMany({
-    where: eq(opportunityApplication.opportunityId, opportunityId),
-    columns: { residentId: true },
-  })
-
-  const attachedIds = attached.map((row) => row.residentId)
-
-  return db.query.resident.findMany({
-    where: and(
-      // Everyone still in AOZ's care, housed or not. This was `ACTIVE` alone,
-      // and a placement sets a resident to `PLACED` — so the moment someone had
-      // a roof over their head they vanished from this list, and a coach could
-      // not put forward exactly the people most ready for a job. Housing is one
-      // part of a person's situation, not a gate on the others.
-      inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
-      residentWorldFilter(viewer),
-      // `notInArray` with an empty list is invalid SQL; with nobody attached
-      // there is nothing to exclude.
-      ...(attachedIds.length ? [notInArray(resident.id, attachedIds)] : []),
-    ),
-    // `isPlaceholder` so the picker can mark a profile nobody has claimed.
-    columns: { ...RESIDENT_NAME_SELECT, isPlaceholder: true },
-    orderBy: [asc(resident.displayName), asc(resident.code)],
-  })
-}
-
 /**
  * Every application on one board's listings — the review page's rows.
  *
@@ -290,27 +298,50 @@ export async function listApplicationsForReview(filters: {
   kinds: readonly OpportunityKindId[]
   opportunityId?: string
   viewer: WorldViewer
+  /** How many rows of each group; the totals say how many there are. */
+  perGroup: number
 }) {
   // An empty kinds list would compile to invalid SQL, and means "nothing".
-  if (filters.kinds.length === 0) return []
-  return db.query.opportunityApplication.findMany({
-    where: and(
-      inArray(
-        opportunityApplication.opportunityId,
-        db
-          .select({ id: opportunity.id })
-          .from(opportunity)
-          .where(
-            and(
-              inArray(opportunity.kind, [...filters.kinds]),
-              opportunityWorldFilter(filters.viewer),
+  if (filters.kinds.length === 0) return { rows: [], totals: new Map<string, number>() }
+  // The group a row is reviewed in: `groupApplicationsForReview` as SQL.
+  const group = sql<string>`case when ${awaitingAnswerFilter()} then ${AWAITING_GROUP_ID} else ${opportunityApplication.stage}::text end`
+  const ranked = db
+    .select({
+      id: opportunityApplication.id,
+      group: group.as('review_group'),
+      place:
+        sql<number>`row_number() over (partition by ${group} order by case when ${awaitingAnswerFilter()} then ${opportunityApplication.createdAt} end asc nulls last, ${opportunityApplication.stageChangedAt} desc)`
+          .mapWith(Number)
+          .as('place'),
+      total: sql<number>`count(*) over (partition by ${group})`.mapWith(Number).as('total'),
+    })
+    .from(opportunityApplication)
+    .where(
+      and(
+        inArray(
+          opportunityApplication.opportunityId,
+          db
+            .select({ id: opportunity.id })
+            .from(opportunity)
+            .where(
+              and(
+                inArray(opportunity.kind, [...filters.kinds]),
+                opportunityWorldFilter(filters.viewer),
+              ),
             ),
-          ),
+        ),
+        filters.opportunityId
+          ? eq(opportunityApplication.opportunityId, filters.opportunityId)
+          : undefined,
+        residentIdInWorld(filters.viewer, opportunityApplication.residentId),
       ),
-      filters.opportunityId
-        ? eq(opportunityApplication.opportunityId, filters.opportunityId)
-        : undefined,
-      residentIdInWorld(filters.viewer, opportunityApplication.residentId),
+    )
+    .as('ranked')
+  const shown = await db.select().from(ranked).where(lte(ranked.place, filters.perGroup))
+  const rows = await db.query.opportunityApplication.findMany({
+    where: inArray(
+      opportunityApplication.id,
+      shown.map((row) => row.id),
     ),
     with: {
       ...APPLICATION_INCLUDE,
@@ -318,6 +349,7 @@ export async function listApplicationsForReview(filters: {
     },
     orderBy: [desc(opportunityApplication.stageChangedAt)],
   })
+  return { rows, totals: new Map(shown.map((row) => [row.group, row.total])) }
 }
 
 /**
@@ -355,17 +387,28 @@ export async function openPlacesFor(
   })
 }
 
+/** More than this nobody scrolls through; a listing's own page shows its people. */
+const LISTING_OPTIONS = 300
+
 /** The listings a review can be narrowed to — id and title, nothing else. */
-export async function listingsForReview(kinds: readonly OpportunityKindId[], viewer: WorldViewer) {
+export async function listingsForReview(
+  kinds: readonly OpportunityKindId[],
+  viewer: WorldViewer,
+  chosen: string,
+) {
   if (kinds.length === 0) return []
   return db.query.opportunity.findMany({
     where: and(inArray(opportunity.kind, [...kinds]), opportunityWorldFilter(viewer)),
     columns: { id: true, title: true, status: true },
-    orderBy: [asc(opportunity.title)],
+    // The one already chosen first, so it is among them however many there are.
+    orderBy: [sql`${opportunity.id} = ${chosen} desc`, asc(opportunity.title)],
+    limit: LISTING_OPTIONS,
   })
 }
 
-export type ReviewApplicationRow = Awaited<ReturnType<typeof listApplicationsForReview>>[number]
+export type ReviewApplicationRow = Awaited<
+  ReturnType<typeof listApplicationsForReview>
+>['rows'][number]
 
 export async function getApplication(id: string, viewer: WorldViewer = {}) {
   const row = await db.query.opportunityApplication.findFirst({
@@ -544,7 +587,7 @@ export type ResidentOpportunityBoard = Awaited<ReturnType<typeof residentOpportu
 export type ResidentApplicationRow = ResidentOpportunityBoard['mine'][number]
 export type ResidentOpenRow = ResidentOpportunityBoard['open'][number]
 
-export type OpportunityListRow = Awaited<ReturnType<typeof listOpportunities>>[number]
+export type OpportunityListRow = Awaited<ReturnType<typeof listOpportunities>>['rows'][number]
 export type OpportunityDetail = NonNullable<Awaited<ReturnType<typeof getOpportunityDetail>>>
 export type ApplicationRow = OpportunityDetail['applications'][number]
 

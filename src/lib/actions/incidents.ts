@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { tellClient } from '@/lib/notices/client'
 import { db, incident, incidentFollowUp, incidentInvolvement } from '@/lib/db'
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or } from 'drizzle-orm'
+import { and, desc, eq, inArray, or } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   validateFormData,
@@ -26,7 +26,6 @@ import {
   residentInWorld,
   unitIdInWorld,
   WorldMismatchError,
-  type WorldViewer,
 } from '@/lib/simulation/world'
 
 // Two worlds: an incident belongs to its flat's world. Every write checks the
@@ -306,79 +305,6 @@ export async function getIncidentWithFollowUps(incidentId: string) {
       },
     })) ?? null
   )
-}
-
-/**
- * The follow-up triage, for the signed-in user's world. `_viewer` is accepted
- * so callers can say whose queue they mean, but the world is always taken from
- * the session: this is a Server Action, and its arguments come from the client.
- */
-export async function getIncidentsNeedingFollowUp(_viewer?: WorldViewer | null) {
-  const user = await requirePermission('incidents:read')
-  const inWorld = unitIdInWorld(user, incident.housingUnitId)
-  const now = new Date()
-  const tomorrow = new Date(now)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  const threeDays = new Date(now)
-  threeDays.setDate(threeDays.getDate() + 3)
-
-  // Get overdue incidents (follow-up date passed but not resolved)
-  const overdue = await db.query.incident.findMany({
-    where: and(inWorld, isNull(incident.resolvedAt), lt(incident.nextFollowUpDate, now)),
-    with: {
-      housingUnit: true,
-      subject: true,
-      followUps: { columns: { id: true } },
-    },
-    orderBy: [asc(incident.nextFollowUpDate)],
-  })
-
-  // Get incidents due today/tomorrow
-  const dueSoon = await db.query.incident.findMany({
-    where: and(
-      inWorld,
-      isNull(incident.resolvedAt),
-      gte(incident.nextFollowUpDate, now),
-      lte(incident.nextFollowUpDate, tomorrow),
-    ),
-    with: {
-      housingUnit: true,
-      subject: true,
-      followUps: { columns: { id: true } },
-    },
-    orderBy: [asc(incident.nextFollowUpDate)],
-  })
-
-  // Get incidents with urgent priority regardless of date
-  const urgent = await db.query.incident.findMany({
-    where: and(
-      inWorld,
-      isNull(incident.resolvedAt),
-      inArray(incident.followUpPriority, ['URGENT', 'HIGH']),
-      gte(incident.nextFollowUpDate, tomorrow), // Not already in dueSoon
-    ),
-    with: {
-      housingUnit: true,
-      subject: true,
-      followUps: { columns: { id: true } },
-    },
-    orderBy: [asc(incident.followUpPriority)],
-  })
-
-  // Add `_count: { followUps }` — the query API has no
-  // count-include, so we fetched the follow-up ids and count them in memory.
-  const withFollowUpCount = ({
-    followUps,
-    ...rest
-  }: (typeof overdue)[number]): Omit<(typeof overdue)[number], 'followUps'> & {
-    _count: { followUps: number }
-  } => ({ ...rest, _count: { followUps: followUps.length } })
-
-  return {
-    overdue: overdue.map(withFollowUpCount),
-    dueSoon: dueSoon.map(withFollowUpCount),
-    urgent: urgent.map(withFollowUpCount),
-  }
 }
 
 export async function clearFollowUpReminder(formData: FormData): Promise<void> {

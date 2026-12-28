@@ -5,15 +5,16 @@
  */
 import { NextResponse } from 'next/server'
 import { loadMySteps } from '@/lib/next/load'
-import { answerFor } from '@/lib/next/place'
+import { answerFor, personOf } from '@/lib/next/place'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const mine = await loadMySteps()
-  if (!mine) return new NextResponse(null, { status: 401 })
   const params = new URL(request.url).searchParams
-  return NextResponse.json(answerFor(mine, params.get('path') ?? '/', params.get('was')), {
+  const path = params.get('path') ?? '/'
+  const mine = await loadMySteps(personOf(path))
+  if (!mine) return new NextResponse(null, { status: 401 })
+  return NextResponse.json(answerFor(mine, path, params.get('was')), {
     headers: { 'Cache-Control': 'private, no-store' },
   })
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import type { Resident } from '@/lib/db'
-import type { ResidentWithPlacement } from '@/lib/matching/types'
+import { ShowMore } from '@/components/ui/ShowMore'
+import type { PeoplePage } from '@/lib/matching/people-list'
 import {
   AGE_RANGE_LABELS,
   LANGUAGE_LABELS,
@@ -12,26 +12,28 @@ import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'
 
 interface Props {
-  filteredUnplacedResidents: Resident[]
+  /** People without a room; with a search, those it found. */
+  unplaced: PeoplePage
   totalUnplaced: number
-  placedResidents: ResidentWithPlacement[]
-  totalResidentCount: number
-  residentQuery: string
+  /** People who live somewhere: to see whether another room would suit them better. */
+  placed: PeoplePage
+  /** Nobody is recorded at all yet. */
+  nobodyYet: boolean
   params: { resident?: string; unit?: string; new?: string; q?: string }
 }
 
 export function ResidentSelectorPanel({
-  filteredUnplacedResidents,
+  unplaced,
   totalUnplaced,
-  placedResidents,
-  totalResidentCount,
-  residentQuery,
+  placed,
+  nobodyYet,
   params,
 }: Props) {
   return (
     <div className="card">
       <h2 className="text-lg font-semibold text-ui-text mb-4">
-        {MATCHING_LABELS.unplacedResidents} ({filteredUnplacedResidents.length}/{totalUnplaced})
+        {MATCHING_LABELS.unplacedResidents} (
+        {unplaced.found === totalUnplaced ? totalUnplaced : `${unplaced.found}/${totalUnplaced}`})
       </h2>
 
       <form className="mb-3">
@@ -52,16 +54,16 @@ export function ResidentSelectorPanel({
         {params.new && <input type="hidden" name="new" value={params.new} />}
       </form>
 
-      {filteredUnplacedResidents.length === 0 ? (
+      {unplaced.people.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-ui-muted">
-            {totalResidentCount === 0
+            {nobodyYet
               ? EMPTY_STATE_LABELS.noResidentsAtAll
-              : residentQuery
+              : params.q
                 ? MATCHING_LABELS.noResidentsFound
                 : EMPTY_STATE_LABELS.allResidentsPlaced}
           </p>
-          {totalResidentCount === 0 && (
+          {nobodyYet && (
             <Link href="/residents/new" className="btn-outline mt-4 inline-block">
               {EMPTY_STATE_LABELS.createResident}
             </Link>
@@ -72,7 +74,7 @@ export function ResidentSelectorPanel({
            they mean different things — a screen-reader user (and a test) needs
            to be able to tell which list a resident is in. */
         <section aria-label={MATCHING_LABELS.unplacedResidents} className="-mx-2">
-          {filteredUnplacedResidents.map((resident) => (
+          {unplaced.people.map((resident) => (
             <PersonChoice
               key={resident.id}
               person={resident}
@@ -90,23 +92,37 @@ export function ResidentSelectorPanel({
           ))}
         </section>
       )}
+      <ShowMore
+        path="/matching"
+        params={params}
+        shown={unplaced.people.length}
+        total={unplaced.found}
+      />
 
       {/* Placed residents section */}
-      {placedResidents.length > 0 && (
-        <details className="mt-4 border-t border-ui-border pt-2">
+      {placed.people.length > 0 && (
+        // A search that only finds somebody with a room opens their list.
+        <details
+          open={!!params.q && unplaced.people.length === 0}
+          className="mt-4 border-t border-ui-border pt-2"
+        >
           <summary className="flex min-h-[44px] cursor-pointer list-none flex-col justify-center [&::-webkit-details-marker]:hidden">
             <span className="font-medium text-action">
-              {MATCHING_LABELS.placedResidents} ({placedResidents.length})
+              {MATCHING_LABELS.placedResidents} ({placed.found})
             </span>
-            <span className="text-xs text-ui-muted">{MATCHING_LABELS.selectForAnalysis}</span>
+            <span className="text-xs text-ui-muted">
+              {placed.found > placed.people.length
+                ? MATCHING_LABELS.selectForAnalysisSearch(placed.people.length)
+                : MATCHING_LABELS.selectForAnalysis}
+            </span>
           </summary>
           <section aria-label={MATCHING_LABELS.placedResidents} className="-mx-2">
-            {placedResidents.map((resident) => (
+            {placed.people.map((resident) => (
               <PersonChoice
                 key={resident.id}
                 person={resident}
                 selected={params.resident === resident.id}
-                detail={resident.placements[0]?.housingUnit?.code || MATCHING_LABELS.placed}
+                detail={resident.homeCode ?? MATCHING_LABELS.placed}
               />
             ))}
           </section>

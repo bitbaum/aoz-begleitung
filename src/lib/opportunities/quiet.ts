@@ -34,3 +34,15 @@ export function goneQuiet(
     question: rule.question,
   }
 }
+
+/** The same rule for a query: which stage changes count as quiet at `now`. */
+export function quietSpans(now: Date): { stage: ApplicationStageId; from?: Date; to: Date }[] {
+  const daysBefore = (days: number) => new Date(now.getTime() - days * DAY)
+  return (Object.entries(QUIET) as [ApplicationStageId, { after: number; until?: number }][]).map(
+    ([stage, { after, until }]) => ({
+      stage,
+      from: until === undefined ? undefined : daysBefore(until),
+      to: daysBefore(after),
+    }),
+  )
+}

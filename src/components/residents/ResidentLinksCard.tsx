@@ -7,6 +7,8 @@ import {
   removeResidentLink,
   type ResidentLinkState,
 } from '@/lib/actions/resident-links'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import type { Choices } from '@/lib/choices/types'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { RESIDENT_LINK_KINDS } from '@/lib/config/resident-links'
 import { RESIDENT_LINK_LABELS as L } from '@/lib/constants/labels/housing-ops'
@@ -26,13 +28,14 @@ export interface ResidentLinkItem {
 export function ResidentLinksCard({
   residentId,
   links,
-  options,
+  people,
   canWrite,
 }: {
   residentId: string
   links: ResidentLinkItem[]
   /** People of the same world who could be linked (not self, not linked yet). */
-  options: { id: string; name: string }[]
+  /** Whom this person could be linked to. Null: this viewer may not link. */
+  people: Choices | null
   canWrite: boolean
 }) {
   const [addState, addAction] = useActionState<ResidentLinkState, FormData>(addResidentLink, {})
@@ -82,7 +85,7 @@ export function ResidentLinksCard({
         </ul>
       )}
 
-      {canWrite && options.length > 0 && (
+      {canWrite && people && (people.searched || people.options.length > 0) && (
         <details>
           <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-sm font-medium text-action [&::-webkit-details-marker]:hidden">
             {L.add}
@@ -93,22 +96,14 @@ export function ResidentLinksCard({
               <label htmlFor="link-person" className="label">
                 {L.person}
               </label>
-              <select
+              <ChoiceField
                 id="link-person"
                 name="linkedResidentId"
-                className="input"
                 required
-                defaultValue=""
-              >
-                <option value="" disabled>
-                  {L.pick}
-                </option>
-                {options.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </select>
+                choices={people}
+                without={[residentId, ...links.map((link) => link.otherId)]}
+                placeholder={L.pick}
+              />
             </div>
             <div>
               <label htmlFor="link-kind" className="label">
