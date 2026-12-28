@@ -37,6 +37,7 @@ const DELEGATES: Record<string, string> = {
   'opportunities.ts:publishOpportunityFromEdit': 'publishOpportunity → setStatus',
   'opportunities.ts:publishOpportunityFromDetail': 'publishOpportunity → setStatus',
   'opportunities.ts:withdrawInterest': 'actingResidentId',
+  'newcomer.ts:openOnThisDevice': 'openWithLink → the unused personal link is the proof',
   'transfers.ts:approveTransferRequest': 'reviewTransferRequest → requireStaffAuth',
   'transfers.ts:denyTransferRequest': 'reviewTransferRequest → requireStaffAuth',
   'learning.ts:updateLearningRecord': 'staffWriter',

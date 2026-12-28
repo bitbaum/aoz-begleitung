@@ -82,7 +82,13 @@ describe('everybody reads the menu of their own work', () => {
       'Heute',
       'Nachrichten',
       ['Menschen', `Alle ${BRAND.clientTermPlural}`, 'Angaben prüfen'],
-      ['Arbeit & Lernen', 'Bewerbungen', 'Stellen & Einsätze', 'Kurse & Nachweise'],
+      [
+        'Arbeit & Lernen',
+        'Bewerbungen',
+        'Passende Stellen',
+        'Stellen & Einsätze',
+        'Kurse & Nachweise',
+      ],
       ['Nachschlagen', 'Vorfälle', 'Adressen', 'Statistiken'],
     ])
   })

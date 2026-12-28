@@ -478,7 +478,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               comes from: a thread reaching STARTED mints the LearningRecord
               below it. @see lib/opportunities/pipeline.ts */}
               {canReadOpportunities && (
-                <div data-guide="places">
+                <div>
                   <ResidentThreadsCard
                     threads={opportunityThreads}
                     propose={

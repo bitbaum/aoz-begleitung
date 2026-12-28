@@ -304,100 +304,102 @@ export default async function PortalOpportunitiesPage(props: Props) {
         </section>
       ) : null}
 
-      {suited.length > 0 ? (
-        <section id="passend" className="mb-8 scroll-mt-20">
-          <h2 className="text-lg font-semibold text-ui-text">{t('board.fitsTitle')}</h2>
-          <p className="mb-3 text-sm text-ui-muted">{t('board.fitsHint')}</p>
-          <ul className="space-y-3">{suited.map(card)}</ul>
-        </section>
-      ) : null}
-      {!saysWhat && open.length > 0 ? (
-        <section id="passend" className="card mb-8 scroll-mt-20">
-          <p className="text-sm text-ui-text">{t('board.fitsAsk')}</p>
-          <Link href="/portal/profile/career" className="btn-primary mt-3">
-            {t('board.fitsAskAction')}
-          </Link>
-        </section>
-      ) : null}
-
-      <section data-guide="board" className="mb-8">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-ui-text">{t('opportunities.open')}</h2>
-          <Link
-            href="/portal/opportunities/new"
-            className="btn-outline inline-flex min-h-[44px] items-center"
-          >
-            {t('board.foundCta')}
-          </Link>
-        </div>
-
-        {open.length > 0 ? <PermitLine letter={letter} t={t} /> : null}
-
-        {open.length > 0 ? (
-          <FilterBar
-            className="mb-4"
-            labels={filterLabels}
-            view={filterView}
-            result={`${filterLabels.results}: ${shown.length}`}
-          />
+      <div data-guide="board">
+        {suited.length > 0 ? (
+          <section id="passend" className="mb-8 scroll-mt-20">
+            <h2 className="text-lg font-semibold text-ui-text">{t('board.fitsTitle')}</h2>
+            <p className="mb-3 text-sm text-ui-muted">{t('board.fitsHint')}</p>
+            <ul className="space-y-3">{suited.map(card)}</ul>
+          </section>
         ) : null}
-        {hidden.length > 0 ? (
-          <p className="mb-4 text-sm text-ui-muted">
-            {hidden.length} {t('board.hiddenCount')}{' '}
-            <Link
-              href={showHref(true)}
-              className="inline-flex min-h-[44px] items-center text-action hover:underline"
-            >
-              {t('board.showHidden')}
+        {!saysWhat && open.length > 0 ? (
+          <section id="passend" className="card mb-8 scroll-mt-20">
+            <p className="text-sm text-ui-text">{t('board.fitsAsk')}</p>
+            <Link href="/portal/profile/career" className="btn-primary mt-3">
+              {t('board.fitsAskAction')}
             </Link>
-          </p>
-        ) : letter && showHidden ? (
-          <p className="mb-4 text-sm">
-            <Link
-              href={showHref(false)}
-              className="inline-flex min-h-[44px] items-center text-action hover:underline"
-            >
-              {t('board.hideAgain')}
-            </Link>
-          </p>
+          </section>
         ) : null}
 
-        {open.length > 0 && searched.length === 0 ? (
-          <div className="card">
-            <p className="text-sm text-ui-text">
-              {query ? t('opportunities.searchNoResults') : t('board.filterNoResults')}
-            </p>
+        <section className="mb-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-ui-text">{t('opportunities.open')}</h2>
             <Link
-              href={filterView.clearHref ?? '/portal/opportunities'}
-              className="mt-2 inline-flex min-h-[44px] items-center text-action hover:underline"
+              href="/portal/opportunities/new"
+              className="btn-outline inline-flex min-h-[44px] items-center"
             >
-              {t('board.filterClear')}
+              {t('board.foundCta')}
             </Link>
           </div>
-        ) : null}
-        {open.length === 0 ? (
-          <EmptyState
-            title={t(
-              openBoardEmptyKey(
-                openBoardEmptyState(open.length, publishedTotal) ?? 'NONE_PUBLISHED',
-              ),
-            )}
-          />
-        ) : (
-          <ul className="space-y-3">{others.map(card)}</ul>
-        )}
-        {/* Activities are the other half of "places I could go" — the same
+
+          {open.length > 0 ? <PermitLine letter={letter} t={t} /> : null}
+
+          {open.length > 0 ? (
+            <FilterBar
+              className="mb-4"
+              labels={filterLabels}
+              view={filterView}
+              result={`${filterLabels.results}: ${shown.length}`}
+            />
+          ) : null}
+          {hidden.length > 0 ? (
+            <p className="mb-4 text-sm text-ui-muted">
+              {hidden.length} {t('board.hiddenCount')}{' '}
+              <Link
+                href={showHref(true)}
+                className="inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.showHidden')}
+              </Link>
+            </p>
+          ) : letter && showHidden ? (
+            <p className="mb-4 text-sm">
+              <Link
+                href={showHref(false)}
+                className="inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.hideAgain')}
+              </Link>
+            </p>
+          ) : null}
+
+          {open.length > 0 && searched.length === 0 ? (
+            <div className="card">
+              <p className="text-sm text-ui-text">
+                {query ? t('opportunities.searchNoResults') : t('board.filterNoResults')}
+              </p>
+              <Link
+                href={filterView.clearHref ?? '/portal/opportunities'}
+                className="mt-2 inline-flex min-h-[44px] items-center text-action hover:underline"
+              >
+                {t('board.filterClear')}
+              </Link>
+            </div>
+          ) : null}
+          {open.length === 0 ? (
+            <EmptyState
+              title={t(
+                openBoardEmptyKey(
+                  openBoardEmptyState(open.length, publishedTotal) ?? 'NONE_PUBLISHED',
+                ),
+              )}
+            />
+          ) : (
+            <ul className="space-y-3">{others.map(card)}</ul>
+          )}
+          {/* Activities are the other half of "places I could go" — the same
             catalogue on the staff side. One link, so a resident does not have
             to know the two are stored apart. Not a filter: another page. */}
-        <p className="mt-4 text-sm">
-          <Link
-            href="/portal/agenda?where=city"
-            className="inline-flex min-h-[44px] items-center text-action hover:underline"
-          >
-            {t('nav.activities')}
-          </Link>
-        </p>
-      </section>
+          <p className="mt-4 text-sm">
+            <Link
+              href="/portal/agenda?where=city"
+              className="inline-flex min-h-[44px] items-center text-action hover:underline"
+            >
+              {t('nav.activities')}
+            </Link>
+          </p>
+        </section>
+      </div>
 
       <AppliedElsewhere external={external} t={t} intlTag={intlTag} />
 

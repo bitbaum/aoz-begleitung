@@ -92,10 +92,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         spot: 'readiness',
         task: 'Auf die Bewerbung vorbereiten',
         lost: 'Ob der Lebenslauf stimmt und ob das Gespräch geübt ist.',
-        text: 'Hier steht, was Selam schon hat und was noch hilft. Selam übt die Fragen aus dem Vorstellungsgespräch auf dem Handy, und Sie lesen die Antworten. Ihre Rückmeldung zum Lebenslauf ist schon geschrieben.',
+        text: 'Hier steht, was Selam schon hat und was noch hilft. Selam übt die Fragen aus dem Vorstellungsgespräch auf dem Handy. Ihre Rückmeldung zum Lebenslauf ist schon geschrieben.',
         points: [
           'Das Portal nennt, was im Lebenslauf fehlt',
-          'Auch die Regeln bei der Arbeit sind einfach erklärt',
+          'Selams geübte Antworten lesen Sie hier nach',
           'Es gibt keine Note: Bewerben geht jederzeit',
         ],
         try: 'Senden Sie Selam eine Rückmeldung zum Lebenslauf.',

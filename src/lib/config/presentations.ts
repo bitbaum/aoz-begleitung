@@ -299,7 +299,10 @@ export const PRESENTATIONS: readonly Presentation[] = [
         points: [
           { title: 'Anpassen', text: 'Name, Farben, Module und Ihre Wörter.' },
           { title: 'Ausprobieren', text: 'Mit erfundenen Personen, bevor echte Angaben kommen.' },
-          { title: 'Übernehmen', text: 'Bestehende Listen als CSV-Datei importieren.' },
+          {
+            title: 'Übernehmen',
+            text: 'Ihre bestehende Liste laden, dann allen den Zugang geben.',
+          },
           { title: 'Eigene Datenbank', text: 'Jede Organisation hat ihre eigene Installation.' },
         ],
       },
@@ -330,7 +333,7 @@ export const PRESENTATIONS: readonly Presentation[] = [
         points: [
           {
             title: 'Beide Seiten',
-            text: 'Eine Stelle, die der Jobcoach ausschreibt, steht sofort im Portal. Das Interesse kommt direkt zurück.',
+            text: 'Der Jobcoach sagt Ja zu einer neuen Stelle. Wer so etwas sucht, bekommt Bescheid, und das Interesse kommt direkt zurück.',
           },
           {
             title: 'Erklärt sich selbst',

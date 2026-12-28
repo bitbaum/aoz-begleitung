@@ -73,7 +73,7 @@ function Lead({ lead, usualRoute }: { lead: LeadRow; usualRoute: PermitRequireme
         <form action={take} className="flex flex-1 flex-wrap items-end gap-2">
           <input type="hidden" name="id" value={lead.id} />
           {isWorkKind(lead.kind) ? (
-            <div className="min-w-0 flex-1 sm:flex-none">
+            <div className="w-full sm:w-auto">
               <label htmlFor={route} className="label">
                 Bewilligung
               </label>

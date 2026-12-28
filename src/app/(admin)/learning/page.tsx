@@ -172,7 +172,7 @@ export default async function LearningQueuePage({ searchParams }: Props) {
 
       <FilterBar labels={STAFF_FILTER_LABELS} view={filterView} />
 
-      <div data-guide="evidence">
+      <div>
         <StatStrip>
           <StatCard label="Total" value={stats.total} />
           <StatCard label={LEARNING_LABELS.planned} value={stats.planned} />

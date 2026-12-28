@@ -205,6 +205,7 @@ test('an invited address is attached unverified, and the link knows whom it gree
 
   await insertClaimLink(pg, 'staff', 'staff-new', 'new-colleague-link')
   expect(await app.peekClaimInvite('new-colleague-link')).toEqual({
+    side: 'staff',
     name: 'Synthetic new',
     email: 'new@example.test',
   })

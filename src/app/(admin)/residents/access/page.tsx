@@ -65,7 +65,7 @@ export default async function AccessPage({ searchParams }: Props) {
       ) : (
         <>
           <AccessHandout
-            isDemo={viewer.isSimulated}
+            isDemo={Boolean(viewer.isSimulated)}
             people={people.map((person) => ({
               id: person.id,
               name: residentName(person),
