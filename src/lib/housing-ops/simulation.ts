@@ -50,7 +50,12 @@ const INVENTED_FINDINGS: readonly { description: string; location: string; repai
 ]
 
 /** A plausible, valid answer set for a checklist: mostly fine, sometimes not. */
-export function inventAnswers(questions: readonly SurveyQuestion[], rand: () => number) {
+/** `usual` is how often the first answer («in Ordnung») is given: most homes are fine, opinions differ. */
+export function inventAnswers(
+  questions: readonly SurveyQuestion[],
+  rand: () => number,
+  usual = 0.75,
+) {
   const answers: SurveyAnswers = {}
   for (const question of questions) {
     if (question.type === 'text') {
@@ -58,7 +63,7 @@ export function inventAnswers(questions: readonly SurveyQuestion[], rand: () => 
       continue
     }
     const choices = choicesOf(question)
-    const choice = rand() < 0.75 ? choices[0] : pick(rand, choices)
+    const choice = rand() < usual ? choices[0] : pick(rand, choices)
     answers[question.id] = question.type === 'multi' ? { selected: [choice.id] } : choice.id
   }
   return answers

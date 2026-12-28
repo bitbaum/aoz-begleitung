@@ -444,7 +444,7 @@ async function writeSurvey(
       Array.from({ length: SURVEY_ANSWERS }, (_, index) => ({
         id: `${round.id}-answer-${index}`,
         surveyId: round.id,
-        answers: inventAnswers(template.questions, rand),
+        answers: inventAnswers(template.questions, rand, 0),
         submittedOn: isoDay(new Date(openedAt.getTime() + (index % 7) * DAY_MS)),
       })),
     )
