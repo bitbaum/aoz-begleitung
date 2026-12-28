@@ -10,6 +10,7 @@
  * honest stand-in until it is.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { ActivityRecord } from '@/lib/config/activities'
 
 export const FREIZEIT_COST_FILTERS = ['FREE', 'UNDER_10', 'DISCOUNT_CARD'] as const
@@ -90,5 +91,5 @@ export function freizeitTowns(activities: readonly Pick<ActivityRecord, 'town'>[
     const trimmed = town?.trim()
     if (trimmed && !byKey.has(trimmed.toLowerCase())) byKey.set(trimmed.toLowerCase(), trimmed)
   }
-  return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, 'de'))
+  return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, STAFF_LANGUAGE))
 }

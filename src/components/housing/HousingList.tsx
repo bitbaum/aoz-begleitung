@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { SheetLink } from '@/components/ui/Sheet'
 import { Home } from 'lucide-react'
 import { HOUSING_STATUS_LABELS } from '@/lib/constants/labels/housing'
@@ -40,7 +41,7 @@ function groupHousingUnits(
   }
 
   const groups = Array.from(buckets.entries())
-    .sort(([a], [b]) => a.localeCompare(b, 'de-CH'))
+    .sort(([a], [b]) => a.localeCompare(b, STAFF_INTL))
     .map(([code, grouped]) => ({
       heading: HOUSING_LIST_LABELS.buildingGroup(code),
       units: grouped,

@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { takeStepBack } from '@/lib/actions/next-steps'
@@ -99,7 +100,7 @@ export function StepsAfter({
                 <span className="block">{step.what}</span>
                 <span className="block text-sm text-ui-muted">
                   Kommt wieder am{' '}
-                  {step.until.toLocaleDateString('de-CH', {
+                  {step.until.toLocaleDateString(STAFF_INTL, {
                     timeZone: 'Europe/Zurich',
                     weekday: 'long',
                     day: 'numeric',

@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { OpportunityFormFields } from '@/components/opportunities/OpportunityFormFields'
 import { PageHeader, SectionHeader } from '@/components/ui/Page'
@@ -22,7 +23,7 @@ type Props = {
 }
 
 function formatDay(value: Date): string {
-  return new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(value)
+  return new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(value)
 }
 
 const MATCH = {

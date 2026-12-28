@@ -186,9 +186,13 @@ export interface Operator {
   orgName: string
   /** Which pitch the landing page gives: placing people, or sharing a flat. */
   landing: 'placement' | 'household'
+  /** What the staff read and write. Clients choose their own language. */
+  staffLanguage: 'de' | 'fr' | 'en'
   /**
-   * What the team that accompanies people is called, as a feminine singular
-   * («die Betreuung», «die Hausleitung»): the sentences decline it that way.
+   * What the team that accompanies people is called, in the staff language.
+   * German: a feminine singular («die Betreuung», «die Hausleitung»), the
+   * sentences decline it that way. French: what follows «l’équipe». English:
+   * what follows "the".
    */
   careTeam: string
   /** The public pages' words in the languages a visitor may choose. */

@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: B.partnersTitle }
 export const dynamic = 'force-dynamic'
 
 function formatDay(value: Date | null): string {
-  return value ? new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(value) : '—'
+  return value ? new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(value) : '—'
 }
 
 /**

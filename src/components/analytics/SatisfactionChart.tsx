@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import Link from 'next/link'
 import { BarChart } from '@bitbaum/chartkit/react'
 import {
@@ -74,7 +75,7 @@ export function SatisfactionChart({
             }))}
             max={totalCheckIns}
             order="input"
-            locale="de-CH"
+            locale={STAFF_INTL}
             labels={SATISFACTION_CHART_LABELS.table}
             caption={SATISFACTION_CHART_LABELS.caption}
           />

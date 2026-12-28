@@ -22,6 +22,7 @@ export const wg: Operator = {
   portalTitleKey: 'portal.titleHousehold',
   clientTerm: 'Mitbewohner*in',
   clientTermPlural: 'Mitbewohner*innen',
+  staffLanguage: 'de',
   careTeam: 'Betreuung',
   abroad: {
     en: { clients: 'flatmates', tagline: 'Living together' },

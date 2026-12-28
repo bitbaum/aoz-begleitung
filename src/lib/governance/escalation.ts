@@ -9,6 +9,7 @@
  * formal procedure?" deserves a better answer than "the system said so".
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { BRAND } from '@/lib/config/brand'
 import type {
   AgreementStatus,
@@ -197,7 +198,7 @@ export function recommendNextStep(
       recommendedStage: incident.resolutionStage,
       shouldEscalate: false,
       reason:
-        `Seit ${daysOverdue} Tag${daysOverdue === 1 ? '' : 'en'} überfällig: Auf dieser Stufe wurde noch keine ` +
+        `Seit ${daysOverdue} ${daysOverdue === 1 ? 'Tag' : 'Tagen'} überfällig: Auf dieser Stufe wurde noch keine ` +
         `Abmachung festgehalten. Nachfragen, bevor eskaliert wird.`,
     }
   }
@@ -237,5 +238,5 @@ function daysBetween(from: Date, to: Date): number {
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return date.toLocaleDateString(STAFF_INTL, { day: '2-digit', month: '2-digit', year: 'numeric' })
 }

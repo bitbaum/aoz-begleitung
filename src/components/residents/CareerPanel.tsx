@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { Download, FileText } from 'lucide-react'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'
 import {
@@ -44,7 +45,7 @@ export async function CareerPanel({
       )
     : []
   const period = (from: string | null, to: string | null, current = false) =>
-    [formatYearMonth(from, 'de'), current ? T.today : formatYearMonth(to, 'de')]
+    [formatYearMonth(from, STAFF_LANGUAGE), current ? T.today : formatYearMonth(to, STAFF_LANGUAGE)]
       .filter(Boolean)
       .join(' – ')
 
@@ -89,7 +90,7 @@ export async function CareerPanel({
               {profile.languages
                 .map(
                   (lang) =>
-                    `${languageName(lang.code, 'de')} ${lang.level === 'NATIVE' ? `(${T.native})` : lang.level}`,
+                    `${languageName(lang.code, STAFF_LANGUAGE)} ${lang.level === 'NATIVE' ? `(${T.native})` : lang.level}`,
                 )
                 .join(' · ')}
             </Row>

@@ -3,6 +3,7 @@
  * this viewer, oldest first within its kind. The home lists them, the badge
  * counts them; one loader, so the two cannot disagree.
  */
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import {
   and,
   asc,
@@ -218,7 +219,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       )
       .orderBy(...firstAbout(page, clientGoal.residentId), asc(clientGoal.createdAt))
       .limit(page.limit)
-    const t = createTranslator('de')
+    const t = createTranslator(STAFF_LANGUAGE)
     return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),

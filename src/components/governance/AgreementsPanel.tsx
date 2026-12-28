@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { DateInput } from '@/components/ui/DateInput'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
@@ -233,7 +234,7 @@ export function AgreementsPanel({
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('de-CH', {
+  return new Date(iso).toLocaleDateString(STAFF_INTL, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

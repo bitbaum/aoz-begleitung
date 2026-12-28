@@ -12,6 +12,7 @@
  * fails to compile until it has a word.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { EventRsvpStatus, HouseEventCategory } from '@/lib/db'
 import type { MessageKey } from '@/lib/i18n'
 
@@ -87,7 +88,7 @@ export function eventUnitOptions(units: readonly EventUnitOption[]): {
 } {
   const label = (unit: EventUnitOption) =>
     [unit.code, unit.nickname, unit.address].filter((part) => part && part.trim()).join(' · ')
-  const sorted = [...units].sort((a, b) => a.code.localeCompare(b.code, 'de-CH', { numeric: true }))
+  const sorted = [...units].sort((a, b) => a.code.localeCompare(b.code, STAFF_INTL, { numeric: true }))
   const option = (unit: EventUnitOption) => ({ id: unit.id, label: label(unit) })
   return {
     occupied: sorted.filter((unit) => unit.activePlacements > 0).map(option),

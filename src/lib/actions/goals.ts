@@ -1,5 +1,6 @@
 'use server'
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
@@ -65,6 +66,6 @@ export async function takeGoal(formData: FormData): Promise<Answer> {
   revalidatePath('/')
   return {
     success: true,
-    message: `${createTranslator('de')(GOALS[goal.goal].labelKey)}: übernommen.`,
+    message: `${createTranslator(STAFF_LANGUAGE)(GOALS[goal.goal].labelKey)}: übernommen.`,
   }
 }

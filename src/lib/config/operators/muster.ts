@@ -22,6 +22,7 @@ export const muster: Operator = {
   portalTitleKey: 'portal.title',
   clientTerm: 'Bewohner*in',
   clientTermPlural: 'Bewohner*innen',
+  staffLanguage: 'de',
   careTeam: 'Hausleitung',
   abroad: {
     en: { clients: 'residents', tagline: 'Student housing' },

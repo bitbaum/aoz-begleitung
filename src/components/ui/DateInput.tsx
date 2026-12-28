@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { DateInput as SharedDateInput, type DateInputProps } from '@bitbaum/whenkit/react'
 
 /** Whenkit's own words cover de, en, fr, it and es; these are the portal's other languages. */
@@ -15,7 +16,7 @@ const EMPTY: Record<string, readonly [date: string, dateAndTime: string]> = {
 }
 
 /** Keep the server render German as well as hydration; portal callers pass the reader's locale. */
-export function DateInput({ locale = 'de-CH', type = 'date', ...props }: DateInputProps) {
+export function DateInput({ locale = STAFF_INTL, type = 'date', ...props }: DateInputProps) {
   const words = EMPTY[locale.split('-')[0]]
   return (
     <SharedDateInput

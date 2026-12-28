@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { CEFR_LEVELS } from '@/lib/config/learning'
 import {
   readTaskShare,
@@ -76,7 +77,7 @@ export function suggestPlaces(places: readonly OpenPlace[], wishes: Wishes): Pla
       const { id, title, organisation } = place
       return [{ score, suggestion: { id, title, organisation, reasons, gap } }]
     })
-    .sort((a, b) => b.score - a.score || a.suggestion.title.localeCompare(b.suggestion.title, 'de'))
+    .sort((a, b) => b.score - a.score || a.suggestion.title.localeCompare(b.suggestion.title, STAFF_LANGUAGE))
     .slice(0, SUGGESTED_PLACES)
     .map(({ suggestion }) => suggestion)
 }

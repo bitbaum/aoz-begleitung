@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { and, asc, eq, isNotNull } from 'drizzle-orm'
 import { EmptyState, PageHeader } from '@/components/ui/Page'
@@ -63,8 +64,8 @@ export default async function VolunteerConfirmationPage() {
           {tandems.map((row) => (
             <li key={row.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-ui-text">
               <span>
-                {formatDate(row.startsOn!, 'de-CH')} bis{' '}
-                {row.endedAt ? formatDate(row.endedAt, 'de-CH') : 'heute'}
+                {formatDate(row.startsOn!, STAFF_INTL)} bis{' '}
+                {row.endedAt ? formatDate(row.endedAt, STAFF_INTL) : 'heute'}
               </span>
               <span className="numeric">
                 {row.meetings.length === 1 ? '1 Treffen' : `${row.meetings.length} Treffen`}

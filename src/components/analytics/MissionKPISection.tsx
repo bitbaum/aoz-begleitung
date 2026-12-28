@@ -5,6 +5,7 @@
  * When a pilot baseline is configured, shows progress bars vs. baseline targets.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { MissionKPIs } from '@/lib/analytics/mission-kpis'
 import type { SystemConfigData } from '@/lib/actions/config'
 import { MISSION_KPI_LABELS, PILOT_BASELINE_LABELS } from '@/lib/constants/labels'
@@ -45,7 +46,7 @@ export function MissionKPISection({ kpis, baseline }: Props) {
             {hasBaseline && baseline?.pilotStartDate && (
               <span className="ml-2 text-status-success-text font-medium">
                 · Pilot seit{' '}
-                {new Date(baseline.pilotStartDate).toLocaleDateString('de-CH', {
+                {new Date(baseline.pilotStartDate).toLocaleDateString(STAFF_INTL, {
                   month: 'short',
                   year: 'numeric',
                 })}

@@ -3,6 +3,7 @@
  * Each function returns { subject, html } for use with sendEmail/notifyStaff.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { escapeHtml } from './escape'
 import {
   INCIDENT_SEVERITY_LABELS,
@@ -122,7 +123,7 @@ function supportLevelColor(level: string): string {
 }
 
 function formatDate(date: Date): string {
-  return new Date(date).toLocaleDateString('de-CH', {
+  return new Date(date).toLocaleDateString(STAFF_INTL, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

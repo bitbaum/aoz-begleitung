@@ -106,13 +106,13 @@ const ARCHETYPES: Archetype[] = [
   }),
   // Care work, informal; asks for a coach.
   () => ({
-    headline: `Erfahrung in der ${BRAND.careTeam} älterer Menschen`,
+    headline: 'Erfahrung in der Betreuung älterer Menschen',
     goalTasks: ['COMPANIONSHIP', 'PERSONAL_CARE'],
     goalRoles: ['Pflegehelferin'],
     skills: ['Geduld im Umgang mit älteren Menschen', 'Kochen'],
     experience: [
       {
-        role: `${BRAND.careTeam} der Grossmutter (in der Familie)`,
+        role: 'Betreuung der Grossmutter (in der Familie)',
         organisation: null,
         place: 'Kabul',
         from: '2015',

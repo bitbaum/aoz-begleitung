@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { useId, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Check, FlaskConical, LayoutDashboard, User } from 'lucide-react'
@@ -29,7 +30,7 @@ export interface ViewSwitcherLabels {
   current: string
 }
 
-const staffT = createTranslator('de')
+const staffT = createTranslator(STAFF_LANGUAGE)
 
 /** The staff chrome is German by decision; the portal passes its own translations. */
 export const STAFF_VIEW_LABELS: ViewSwitcherLabels = {

@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import * as Sentry from '@sentry/nextjs'
 import { useEffect } from 'react'
 
@@ -15,7 +16,7 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <html lang="de">
+    <html lang={STAFF_LANGUAGE}>
       <body>
         <div className="min-h-screen flex items-center justify-center bg-ui-subtle">
           <div className="max-w-md p-8 bg-ui-surface tile text-center">
