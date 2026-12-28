@@ -25,11 +25,12 @@
  * an environment variable, say so where someone will trip over it.
  */
 
-import { and, inArray, isNotNull, lte, ne } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
-import { clientInsurance, clientPermit, db, resident } from '@/lib/db'
+import { careAssignment, clientInsurance, clientPermit, db, resident } from '@/lib/db'
+import { firstAbout, type Queue, type QueuePage } from '@/lib/inbox/queue'
 import { residentIdInWorld, type WorldViewer } from '@/lib/simulation/world'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 
@@ -65,6 +66,28 @@ export async function expiringFacts(
   now: Date,
   viewer?: WorldViewer | null,
 ): Promise<ExpiringFact[]> {
+  return (await expiringQueue(now, viewer, {})).rows
+}
+
+/**
+ * The same, narrowed to what one colleague may read: only these kinds, only
+ * the clients of `clientsOf`, only this one entry, only a page of them.
+ */
+export async function expiringQueue(
+  now: Date,
+  viewer: WorldViewer | null | undefined,
+  {
+    kinds = ['INSURANCE', 'PERMIT'],
+    clientsOf,
+    id,
+    page,
+  }: {
+    kinds?: readonly ClientFactKind[]
+    clientsOf?: string
+    id?: string
+    page?: QueuePage
+  },
+): Promise<Queue<ExpiringFact>> {
   const horizon = new Date(now.getTime() + RENEWAL_NOTICE_DAYS * 24 * 60 * 60 * 1000)
 
   const concerns = (residentId: PgColumn) =>
@@ -77,29 +100,51 @@ export async function expiringFacts(
           .from(resident)
           .where(inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES])),
       ),
+      clientsOf === undefined
+        ? undefined
+        : inArray(
+            residentId,
+            db
+              .select({ id: careAssignment.residentId })
+              .from(careAssignment)
+              .where(eq(careAssignment.staffId, clientsOf)),
+          ),
     )
+  const insuranceWhere = and(
+    kinds.includes('INSURANCE') ? undefined : sql`false`,
+    id === undefined ? undefined : eq(clientInsurance.id, id),
+    isNotNull(clientInsurance.validUntil),
+    lte(clientInsurance.validUntil, horizon),
+    ne(clientInsurance.status, 'REJECTED'),
+    concerns(clientInsurance.residentId),
+  )
+  const permitWhere = and(
+    kinds.includes('PERMIT') ? undefined : sql`false`,
+    id === undefined ? undefined : eq(clientPermit.id, id),
+    isNotNull(clientPermit.validUntil),
+    lte(clientPermit.validUntil, horizon),
+    ne(clientPermit.status, 'REJECTED'),
+    concerns(clientPermit.residentId),
+  )
+  const about = (column: PgColumn) => (page ? firstAbout(page, column) : [])
 
-  const [insurances, permits] = await Promise.all([
+  const [insurances, permits, insuranceTotal, permitTotal] = await Promise.all([
     db.query.clientInsurance.findMany({
-      where: and(
-        isNotNull(clientInsurance.validUntil),
-        lte(clientInsurance.validUntil, horizon),
-        ne(clientInsurance.status, 'REJECTED'),
-        concerns(clientInsurance.residentId),
-      ),
+      where: insuranceWhere,
       columns: { id: true, insurerName: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
+      orderBy: [...about(clientInsurance.residentId), asc(clientInsurance.validUntil)],
+      limit: page?.limit,
     }),
     db.query.clientPermit.findMany({
-      where: and(
-        isNotNull(clientPermit.validUntil),
-        lte(clientPermit.validUntil, horizon),
-        ne(clientPermit.status, 'REJECTED'),
-        concerns(clientPermit.residentId),
-      ),
+      where: permitWhere,
       columns: { id: true, type: true, validUntil: true, status: true },
       with: { resident: { columns: RESIDENT_NAME_SELECT } },
+      orderBy: [...about(clientPermit.residentId), asc(clientPermit.validUntil)],
+      limit: page?.limit,
     }),
+    page ? db.$count(clientInsurance, insuranceWhere) : 0,
+    page ? db.$count(clientPermit, permitWhere) : 0,
   ])
 
   const facts: ExpiringFact[] = [
@@ -125,9 +170,10 @@ export async function expiringFacts(
 
   // Most urgent first, so an already-lapsed insurance outranks one with a
   // month to go. Ties broken by name for a stable order between renders.
-  return facts.sort(
-    (a, b) => a.daysLeft - b.daysLeft || a.resident.code.localeCompare(b.resident.code),
-  )
+  facts.sort((a, b) => a.daysLeft - b.daysLeft || a.resident.code.localeCompare(b.resident.code))
+  return page
+    ? { rows: facts.slice(0, page.limit), total: insuranceTotal + permitTotal }
+    : { rows: facts, total: facts.length }
 }
 
 /**

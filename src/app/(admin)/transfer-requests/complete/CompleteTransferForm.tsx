@@ -2,17 +2,13 @@
 
 import { useActionState, useState } from 'react'
 import { completeTransfer, type CompleteTransferState } from '@/lib/actions/transfers'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import { useSpots } from '@/components/forms/useSpots'
+import type { Choices } from '@/lib/choices/types'
 import { TextBox } from '@/components/ui/TextBox'
 import { COMPLETE_TRANSFER_LABELS as L } from '@/lib/constants/labels/housing-ops'
 import { END_REASON_LABELS } from '@/lib/constants'
 import { MAX_INLINE_ROOMS, type OfferedMover } from '@/lib/housing-ops/transfer'
-
-export interface TransferUnitOption {
-  id: string
-  code: string
-  address: string
-  freeSpots: { id: string; label: string }[]
-}
 
 /** Who is offered — built by `offeredMovers` (lib/housing-ops/transfer). */
 export type TransferMover = OfferedMover
@@ -21,14 +17,18 @@ export function CompleteTransferForm({
   requestId,
   unfinishedMove = false,
   movers,
-  units,
+  homes,
+  currentHomeId,
   defaultUnitId,
 }: {
   requestId: string | null
   /** Finishing a move left half-done: there is no current placement to end. */
   unfinishedMove?: boolean
   movers: TransferMover[]
-  units: TransferUnitOption[]
+  /** Homes with a free bed. */
+  homes: Choices
+  /** Where they live now: not offered as the new home. */
+  currentHomeId: string | null
   defaultUnitId: string | null
 }) {
   const [state, formAction, pending] = useActionState<CompleteTransferState, FormData>(
@@ -38,9 +38,10 @@ export function CompleteTransferForm({
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(movers.filter((m) => m.fixed || m.preselected).map((m) => m.key)),
   )
-  const [mode, setMode] = useState<'existing' | 'new'>(units.length > 0 ? 'existing' : 'new')
+  const anyFree = homes.searched || homes.options.some((home) => home.id !== currentHomeId)
+  const [mode, setMode] = useState<'existing' | 'new'>(anyFree ? 'existing' : 'new')
   const [unitId, setUnitId] = useState<string>(defaultUnitId ?? '')
-  const unit = units.find((u) => u.id === unitId)
+  const freeSpots = useSpots(unitId, 'free')
 
   const toggle = (key: string, on: boolean) =>
     setSelected((prev) => {
@@ -74,17 +75,17 @@ export function CompleteTransferForm({
                   {mover.note && <span className="text-sm text-ui-muted"> · {mover.note}</span>}
                 </span>
               </label>
-              {on && mode === 'existing' && unit && (
+              {on && mode === 'existing' && unitId && (
                 <select name={mover.key} className="input" defaultValue="" aria-label={mover.name}>
                   <option value="">{L.spotAuto}</option>
-                  {unit.freeSpots.map((spot) => (
+                  {freeSpots.map((spot) => (
                     <option key={spot.id} value={spot.id}>
                       {spot.label}
                     </option>
                   ))}
                 </select>
               )}
-              {on && !(mode === 'existing' && unit) && (
+              {on && !(mode === 'existing' && unitId) && (
                 <input type="hidden" name={mover.key} value="" />
               )}
             </div>
@@ -101,7 +102,7 @@ export function CompleteTransferForm({
               name="targetMode"
               checked={mode === 'existing'}
               onChange={() => setMode('existing')}
-              disabled={units.length === 0}
+              disabled={!anyFree}
             />
             {L.targetExisting}
           </label>
@@ -117,23 +118,21 @@ export function CompleteTransferForm({
         </div>
 
         {mode === 'existing' ? (
-          <select
-            name="targetUnitId"
-            className="input"
-            value={unitId}
-            onChange={(e) => setUnitId(e.target.value)}
-            required
-            aria-label={L.targetExisting}
-          >
-            <option value="" disabled>
-              {L.targetPick}
-            </option>
-            {units.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.code} · {u.address} ({u.freeSpots.length} {L.freeSpots})
-              </option>
-            ))}
-          </select>
+          <div>
+            <label htmlFor="target-home" className="label">
+              {L.targetExisting}
+            </label>
+            <ChoiceField
+              id="target-home"
+              name="targetUnitId"
+              required
+              choices={homes}
+              without={currentHomeId ? [currentHomeId] : undefined}
+              defaultValue={defaultUnitId ?? undefined}
+              placeholder={L.targetPick}
+              onChoose={setUnitId}
+            />
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>

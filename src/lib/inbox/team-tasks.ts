@@ -8,9 +8,11 @@ import {
   asc,
   eq,
   exists,
+  gte,
   inArray,
   isNotNull,
   isNull,
+  lte,
   ne,
   not,
   notExists,
@@ -24,8 +26,7 @@ import { GOALS, goalsOfSeat } from '@/lib/config/goals'
 import { INSPECTION_KIND_LABELS } from '@/lib/config/inspections'
 import { boardOpportunityKinds } from '@/lib/config/opportunities'
 import { defaultIntegrationBoardForViewer } from '@/lib/config/integration-boards'
-import { APPLICATION_PIPELINE, isActiveStage } from '@/lib/opportunities/pipeline'
-import { goneQuiet } from '@/lib/opportunities/quiet'
+import { goneQuiet, quietSpans } from '@/lib/opportunities/quiet'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
 import { teamTaskKindsFor, type TeamTask, type TeamTaskKind } from '@/lib/config/team-tasks'
 import { INCIDENT_TYPE_LABELS_SHORT, getLabel } from '@/lib/constants/labels'
@@ -65,10 +66,21 @@ import { formatZurichDateTime } from '@/lib/utils/local-time'
 import { createTranslator } from '@/lib/i18n'
 import { residentName } from '@/lib/utils/resident-name'
 
+import {
+  cutTo,
+  DESK_QUEUE,
+  firstAbout,
+  NO_QUEUE,
+  queueOf,
+  totalRows,
+  type Queue,
+  type QueuePage,
+} from './queue'
+
 export type TeamTaskViewer = StaffCapabilities & SiteCapabilities & WorldViewer & { id: string }
 
 type Row = Omit<TeamTask, 'kind'>
-type Loader = (viewer: TeamTaskViewer, now: Date) => Promise<Row[]>
+type Loader = (viewer: TeamTaskViewer, now: Date, page: QueuePage) => Promise<Queue<Row>>
 
 const NAME = { code: resident.code, displayName: resident.displayName }
 
@@ -77,14 +89,13 @@ const boardKinds = (viewer: TeamTaskViewer) => [
   ...boardOpportunityKinds(defaultIntegrationBoardForViewer(viewer)),
 ]
 
-const ACTIVE_STAGES = APPLICATION_PIPELINE.filter(isActiveStage)
-
 const LOADERS: Record<TeamTaskKind, Loader> = {
   // A report nobody has planned a next step for. Critical ones have their own
   // banner; the rest used to be found only by opening the list.
-  reports: async (viewer) => {
+  reports: async (viewer, _now, page) => {
     const rows = await db
       .select({
+        total: totalRows,
         id: incident.id,
         type: incident.type,
         since: incident.createdAt,
@@ -107,7 +118,8 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         ),
       )
       .orderBy(asc(incident.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: getLabel(INCIDENT_TYPE_LABELS_SHORT, row.type),
       detail: row.unit,
@@ -117,7 +129,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
   },
 
   // Mine by name; or for my domain with nobody (or somebody who has left) named.
-  appointments: async (viewer) => {
+  appointments: async (viewer, _now, page) => {
     const domains = seatsOfRole(viewer.role)
     const mine = hasAllDomainReach(viewer)
       ? undefined
@@ -132,6 +144,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         )
     const rows = await db
       .select({
+        total: totalRows,
         id: appointment.id,
         residentId: resident.id,
         ...NAME,
@@ -149,8 +162,9 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
           mine,
         ),
       )
-      .orderBy(asc(appointment.createdAt))
-    return rows.map((row) => ({
+      .orderBy(...firstAbout(page, appointment.residentId), asc(appointment.createdAt))
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),
       detail: formatZurichDateTime(row.startsAt),
@@ -161,10 +175,10 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
 
   // Chosen by the client, taken on by nobody: for whoever holds the seat, or
   // for the whole desk while the seat is empty.
-  goals: async (viewer) => {
+  goals: async (viewer, _now, page) => {
     const seats = writableCareDomains(viewer)
     const goals = seats.flatMap(goalsOfSeat)
-    if (goals.length === 0) return []
+    if (goals.length === 0) return NO_QUEUE
     const heldBy = (condition: SQL) =>
       exists(
         db
@@ -181,6 +195,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       )
     const rows = await db
       .select({
+        total: totalRows,
         id: clientGoal.id,
         goal: clientGoal.goal,
         residentId: resident.id,
@@ -201,9 +216,10 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
             : or(heldBy(eq(user.id, viewer.id)), not(heldBy(eq(user.active, true)))),
         ),
       )
-      .orderBy(asc(clientGoal.createdAt))
+      .orderBy(...firstAbout(page, clientGoal.residentId), asc(clientGoal.createdAt))
+      .limit(page.limit)
     const t = createTranslator('de')
-    return rows.map((row) => ({
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),
       detail: t(GOALS[row.goal].labelKey),
@@ -214,7 +230,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
 
   // The client has done their part and the next move is the coach's: said yes
   // to a proposal, applied on their own, or does not want to go on.
-  clientMoves: async (viewer) => {
+  clientMoves: async (viewer, _now, page) => {
     const stopped = exists(
       db
         .select({ id: trialCheckIn.id })
@@ -228,6 +244,7 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     )
     const rows = await db
       .select({
+        total: totalRows,
         id: opportunityApplication.id,
         opportunityId: opportunity.id,
         title: opportunity.title,
@@ -257,9 +274,13 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
           ),
         ),
       )
-      .orderBy(asc(opportunityApplication.updatedAt))
+      .orderBy(
+        ...firstAbout(page, opportunityApplication.residentId),
+        asc(opportunityApplication.updatedAt),
+      )
+      .limit(page.limit)
     const said = { INTERESTED: 'hat Ja gesagt', APPLIED: 'hat sich selbst beworben' } as const
-    return rows.map((row) => ({
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),
       detail: `${said[row.stage as keyof typeof said] ?? 'möchte nicht weitermachen'} · ${row.title}`,
@@ -269,9 +290,10 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
   },
 
   // Taken on by this colleague (or by one who has left) and quiet since.
-  quiet: async (viewer, now) => {
+  quiet: async (viewer, now, page) => {
     const rows = await db
       .select({
+        total: totalRows,
         id: opportunityApplication.id,
         opportunityId: opportunity.id,
         title: opportunity.title,
@@ -279,7 +301,6 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         stage: opportunityApplication.stage,
         stageChangedAt: opportunityApplication.stageChangedAt,
         createdBy: opportunityApplication.createdBy,
-        answer: opportunityApplication.residentAnswer,
       })
       .from(opportunityApplication)
       .innerJoin(opportunity, eq(opportunity.id, opportunityApplication.opportunityId))
@@ -288,42 +309,55 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
       .where(
         and(
           inArray(opportunity.kind, boardKinds(viewer)),
-          inArray(opportunityApplication.stage, [...ACTIVE_STAGES]),
           inArray(resident.status, [...IN_CARE_RESIDENT_STATUSES]),
           residentWorldFilter(viewer),
           hasAllDomainReach(viewer)
             ? undefined
             : or(eq(user.id, viewer.id), eq(user.active, false)),
+          or(
+            ...quietSpans(now).map(({ stage, from, to }) =>
+              and(
+                eq(opportunityApplication.stage, stage),
+                lte(opportunityApplication.stageChangedAt, to),
+                from ? gte(opportunityApplication.stageChangedAt, from) : undefined,
+              ),
+            ),
+          ),
+          // A client's yes to a proposal is already listed under `clientMoves`.
+          or(
+            ne(opportunityApplication.createdBy, 'STAFF'),
+            ne(opportunityApplication.stage, 'INTERESTED'),
+            isNull(opportunityApplication.residentAnswer),
+            ne(opportunityApplication.residentAnswer, 'ACCEPTED'),
+          ),
         ),
       )
-    return rows
-      .flatMap((row) => {
-        // A client's yes to a proposal is already listed under `clientMoves`.
-        if (row.createdBy === 'STAFF' && row.stage === 'INTERESTED' && row.answer === 'ACCEPTED')
-          return []
-        const quiet = goneQuiet(row, now)
-        if (!quiet) return []
-        const unanswered = row.createdBy === 'STAFF' && row.stage === 'INTERESTED'
-        return [
-          {
-            id: row.id,
-            label: residentName(row),
-            detail: `${unanswered ? 'Vorschlag noch ohne Antwort' : quiet.question} · ${row.title}`,
-            href: `/opportunities/${row.opportunityId}`,
-            since: quiet.since,
-          },
-        ]
-      })
-      .sort((a, b) => a.since.getTime() - b.since.getTime())
+      .orderBy(
+        ...firstAbout(page, opportunityApplication.residentId),
+        asc(opportunityApplication.stageChangedAt),
+      )
+      .limit(page.limit)
+    return queueOf(rows, (row) => {
+      const quiet = goneQuiet(row, now)
+      const unanswered = row.createdBy === 'STAFF' && row.stage === 'INTERESTED'
+      return {
+        id: row.id,
+        label: residentName(row),
+        detail: `${unanswered ? 'Vorschlag noch ohne Antwort' : (quiet?.question ?? '')} · ${row.title}`,
+        href: `/opportunities/${row.opportunityId}`,
+        since: quiet?.since ?? row.stageChangedAt,
+      }
+    })
   },
 
   // Brought by a client or a partner. A colleague's own unfinished draft is not
   // somebody waiting.
-  drafts: async (viewer) => {
+  drafts: async (viewer, _now, page) => {
     const from = (table: typeof clientFoundListing | typeof partnerListing) =>
       exists(db.select({ id: table.id }).from(table).where(eq(table.opportunityId, opportunity.id)))
     const rows = await db
       .select({
+        total: totalRows,
         id: opportunity.id,
         title: opportunity.title,
         organisation: opportunity.organisation,
@@ -339,7 +373,8 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         ),
       )
       .orderBy(asc(opportunity.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: row.title,
       detail: row.organisation,
@@ -348,22 +383,26 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
-  tandems: async (viewer, now) =>
-    attentionOf(await loadCoordination(viewer), now).map((item) => ({
-      id: item.id,
-      label: item.name,
-      detail: ATTENTION_LABELS[item.kind],
-      href: `/tandems?open=${item.id}#${item.id}`,
-      since: item.since,
-    })),
+  tandems: async (viewer, now, page) =>
+    cutTo(
+      page,
+      attentionOf(await loadCoordination(viewer), now).map((item) => ({
+        id: item.id,
+        label: item.name,
+        detail: ATTENTION_LABELS[item.kind],
+        href: `/tandems?open=${item.id}#${item.id}`,
+        since: item.since,
+      })),
+    ),
 
-  complaints: async (viewer) => {
+  complaints: async (viewer, _now, page) => {
     const rows = await db
-      .select({ id: complaint.id, since: complaint.createdAt })
+      .select({ total: totalRows, id: complaint.id, since: complaint.createdAt })
       .from(complaint)
       .where(and(eq(complaint.status, 'OPEN'), eq(complaint.isSimulated, viewerWorld(viewer))))
       .orderBy(asc(complaint.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: 'Beschwerde',
       detail: formatZurichDateTime(row.since),
@@ -372,14 +411,20 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
-  moves: async (viewer) => {
+  moves: async (viewer, _now, page) => {
     const rows = await db
-      .select({ id: transferRequest.id, ...NAME, since: transferRequest.updatedAt })
+      .select({
+        total: totalRows,
+        id: transferRequest.id,
+        ...NAME,
+        since: transferRequest.updatedAt,
+      })
       .from(transferRequest)
       .innerJoin(resident, eq(resident.id, transferRequest.residentId))
       .where(and(eq(transferRequest.status, 'APPROVED'), residentWorldFilter(viewer)))
-      .orderBy(asc(transferRequest.updatedAt))
-    return rows.map((row) => ({
+      .orderBy(...firstAbout(page, transferRequest.residentId), asc(transferRequest.updatedAt))
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),
       href: `/transfer-requests/complete?request=${row.id}`,
@@ -387,9 +432,10 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
-  inspections: async (viewer) => {
+  inspections: async (viewer, _now, page) => {
     const rows = await db
       .select({
+        total: totalRows,
         id: inspection.id,
         kind: inspection.kind,
         unit: housingUnit.code,
@@ -401,7 +447,8 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         and(eq(inspection.status, 'TO_SCHEDULE'), unitIdInWorld(viewer, inspection.housingUnitId)),
       )
       .orderBy(asc(inspection.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: row.unit,
       detail: INSPECTION_KIND_LABELS[row.kind],
@@ -411,9 +458,9 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
   },
 
   // Nobody who still works here holds a seat for them.
-  withoutTeam: async (viewer) => {
+  withoutTeam: async (viewer, _now, page) => {
     const rows = await db
-      .select({ id: resident.id, ...NAME, since: resident.createdAt })
+      .select({ total: totalRows, id: resident.id, ...NAME, since: resident.createdAt })
       .from(resident)
       .where(
         and(
@@ -430,8 +477,9 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
           ),
         ),
       )
-      .orderBy(asc(resident.createdAt))
-    return rows.map((row) => ({
+      .orderBy(...firstAbout(page, resident.id), asc(resident.createdAt))
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: residentName(row),
       href: `/residents/${row.id}?tab=overview`,
@@ -439,9 +487,14 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
-  suggestions: async (viewer) => {
+  suggestions: async (viewer, _now, page) => {
     const rows = await db
-      .select({ id: activity.id, title: activity.title, since: activity.createdAt })
+      .select({
+        total: totalRows,
+        id: activity.id,
+        title: activity.title,
+        since: activity.createdAt,
+      })
       .from(activity)
       .where(
         and(
@@ -451,7 +504,8 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         ),
       )
       .orderBy(asc(activity.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: row.title,
       href: `/activities/${row.id}/edit`,
@@ -459,9 +513,10 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
     }))
   },
 
-  reportedPosts: async (viewer) => {
+  reportedPosts: async (viewer, _now, page) => {
     const rows = await db
       .select({
+        total: totalRows,
         id: marketplaceReport.id,
         title: marketplacePost.title,
         since: marketplaceReport.createdAt,
@@ -475,7 +530,8 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
         ),
       )
       .orderBy(asc(marketplaceReport.createdAt))
-    return rows.map((row) => ({
+      .limit(page.limit)
+    return queueOf(rows, (row) => ({
       id: row.id,
       label: row.title,
       href: '/marketplace',
@@ -484,14 +540,21 @@ const LOADERS: Record<TeamTaskKind, Loader> = {
   },
 }
 
+/** Every kind of theirs, the longest wait first within each, and how many of each. */
 export async function loadTeamTasks(
   viewer: TeamTaskViewer,
   now: Date = new Date(),
-): Promise<TeamTask[]> {
+  page: QueuePage = { limit: DESK_QUEUE },
+): Promise<Queue<TeamTask> & { totals: Partial<Record<TeamTaskKind, number>> }> {
   const lists = await Promise.all(
-    teamTaskKindsFor(viewer).map(async (kind) =>
-      (await LOADERS[kind](viewer, now)).map((row) => ({ ...row, kind })),
-    ),
+    teamTaskKindsFor(viewer).map(async (kind) => ({
+      kind,
+      ...(await LOADERS[kind](viewer, now, page)),
+    })),
   )
-  return lists.flat()
+  return {
+    rows: lists.flatMap(({ kind, rows }) => rows.map((row) => ({ ...row, kind }))),
+    total: lists.reduce((sum, { total }) => sum + total, 0),
+    totals: Object.fromEntries(lists.map(({ kind, total }) => [kind, total])),
+  }
 }

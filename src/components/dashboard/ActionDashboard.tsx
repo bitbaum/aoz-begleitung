@@ -41,6 +41,7 @@ import type { WaitingApplication } from '@/lib/inbox/waiting'
 import { AWAITING_ANSWER_SIGNAL } from '@/lib/care/queue'
 import { UnassignedWorkspaceState } from './UnassignedWorkspaceState'
 import type {
+  DeskTotals,
   OverdueCheckIn,
   DueSoonCheckIn,
   UnplacedResident,
@@ -82,6 +83,9 @@ interface ActionDashboardProps {
    * @see lib/config/roles.ts, lib/config/dashboard.ts
    */
   viewer: StaffCapabilities
+
+  /** How many wait in all, where a list holds only the longest waits. */
+  totals?: DeskTotals
 
   // Core stats
   occupiedBeds: number
@@ -250,10 +254,30 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const openMaintenance = when('maintenance', props.openMaintenance)
   const teamTasks = when('teamTasks', props.teamTasks ?? [])
 
+  /** How many there are: the rows are only the longest waits. */
+  const all = (key: Exclude<keyof DeskTotals, 'teamTaskKinds'>, rows: readonly unknown[]) =>
+    rows.length === 0 ? 0 : Math.max(rows.length, props.totals?.[key] ?? 0)
+  const total = {
+    criticalIncidents: all('criticalIncidents', criticalIncidents),
+    overdueFollowUps: all('overdueFollowUps', overdueFollowUps),
+    overdueCheckIns: all('overdueCheckIns', overdueCheckIns),
+    dueSoonCheckIns: all('dueSoonCheckIns', dueSoonCheckIns),
+    proposalsAwaitingStaff: all('proposalsAwaitingStaff', proposalsAwaitingStaff),
+    waitingThreads: all('waitingThreads', waitingThreads),
+    waitingApplications: all('waitingApplications', waitingApplications),
+    pendingApprovals: all('pendingApprovals', pendingApprovals),
+    expiringFacts: all('expiringFacts', expiringFacts),
+    unplacedResidents: all('unplacedResidents', unplacedResidents),
+    pendingTransfers: all('pendingTransfers', pendingTransfers),
+    unfinishedMoves: all('unfinishedMoves', unfinishedMoves),
+    openMaintenance: all('openMaintenance', openMaintenance),
+    teamTasks: all('teamTasks', teamTasks),
+  }
+
   const canOffer = hasPermission(viewer, 'opportunities:write')
 
   const freeBeds = totalBeds - occupiedBeds
-  const onTimeCheckIns = totalPlacements - overdueCheckIns.length
+  const onTimeCheckIns = totalPlacements - total.overdueCheckIns
 
   // A request nobody has answered is listed ONCE, in the applications section
   // with its own "Übernehmen" button. The caseload tiles carry the same signal
@@ -294,19 +318,19 @@ export function ActionDashboard(props: ActionDashboardProps) {
   // longer be structurally zero, and Liegenschaften's no longer counts the
   // check-ins Betreuung runs.
   const taskCounts: Partial<Record<DashboardSection, number>> = {
-    criticalIncidents: criticalIncidents.length,
-    checkIns: overdueCheckIns.length,
-    incidents: overdueFollowUps.length,
-    proposals: proposalsAwaitingStaff.length,
-    messages: waitingThreads.length,
-    approvals: pendingApprovals.length,
-    renewals: expiringFacts.length,
-    applications: waitingApplications.length,
+    criticalIncidents: total.criticalIncidents,
+    checkIns: total.overdueCheckIns,
+    incidents: total.overdueFollowUps,
+    proposals: total.proposalsAwaitingStaff,
+    messages: total.waitingThreads,
+    approvals: total.pendingApprovals,
+    renewals: total.expiringFacts,
+    applications: total.waitingApplications,
     caseload: careTiles.reduce((sum, tile) => sum + tile.rows.length, 0),
-    matching: unplacedResidents.length,
-    transferRequests: pendingTransfers.length + unfinishedMoves.length,
-    maintenance: openMaintenance.length,
-    teamTasks: teamTasks.length,
+    matching: total.unplacedResidents,
+    transferRequests: total.pendingTransfers + total.unfinishedMoves,
+    maintenance: total.openMaintenance,
+    teamTasks: total.teamTasks,
   }
   const totalIssues = Object.values(taskCounts).reduce((sum, n) => sum + (n ?? 0), 0)
 
@@ -314,11 +338,11 @@ export function ActionDashboard(props: ActionDashboardProps) {
   // asked and have no answer yet. Work this desk schedules itself is listed
   // below and counted there. @see lib/inbox/waiting.ts
   const waitingCount =
-    waitingApplications.length +
-    pendingApprovals.length +
-    waitingThreads.length +
-    pendingTransfers.length +
-    teamTasks.length
+    total.waitingApplications +
+    total.pendingApprovals +
+    total.waitingThreads +
+    total.pendingTransfers +
+    total.teamTasks
 
   // "Nothing to do" and "nothing entered yet" are different facts and get
   // different screens. @see lib/config/dashboard.ts
@@ -346,12 +370,12 @@ export function ActionDashboard(props: ActionDashboardProps) {
       <QuickStat
         key="checkIns"
         label={DASHBOARD_LABELS.statCheckIns}
-        value={overdueCheckIns.length}
+        value={total.overdueCheckIns}
         suffix={` ${DASHBOARD_LABELS.statOverdueSuffix}`}
         href="/placements?status=active&overdue=1"
-        urgency={urgencyForOpenCount(overdueCheckIns.length)}
+        urgency={urgencyForOpenCount(total.overdueCheckIns)}
         icon={
-          overdueCheckIns.length === 0 ? (
+          total.overdueCheckIns === 0 ? (
             <Check className="w-5 h-5" />
           ) : (
             <Clock className="w-5 h-5" />
@@ -444,10 +468,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       overdueCheckIns.length > 0 && {
         id: 'checkIns',
         title: DASHBOARD_LABELS.tileCheckIns,
-        count: overdueCheckIns.length,
+        count: total.overdueCheckIns,
         description: `${residentName({ code: overdueCheckIns[0].residentCode, displayName: overdueCheckIns[0].residentDisplayName })} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
         href: `/residents/${overdueCheckIns[0].residentId}`,
-        urgency: urgencyForOpenCount(overdueCheckIns.length),
+        urgency: urgencyForOpenCount(total.overdueCheckIns),
         items: overdueCheckIns.slice(0, DISPLAY_LIMITS.dashboardItems).map((c) => ({
           label: residentName({ code: c.residentCode, displayName: c.residentDisplayName }),
           sublabel: `${c.daysSinceLastCheckIn} ${daysWord(c.daysSinceLastCheckIn)} · ${c.unitCode}`,
@@ -462,10 +486,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       overdueFollowUps.length > 0 && {
         id: 'followUps',
         title: DASHBOARD_LABELS.tileFollowUpsOverdue,
-        count: overdueFollowUps.length,
+        count: total.overdueFollowUps,
         description: DASHBOARD_LABELS.tileFollowUpsAction,
         href: `/incidents/${overdueFollowUps[0].id}`,
-        urgency: urgencyForOpenCount(overdueFollowUps.length),
+        urgency: urgencyForOpenCount(total.overdueFollowUps),
         items: overdueFollowUps.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.subject ?? row.unitCode ?? DASHBOARD_LABELS.tileFollowUpsOverdue,
           sublabel: DASHBOARD_LABELS.tileOverdueByDays(row.daysOverdue),
@@ -494,10 +518,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       expiringFacts.length > 0 && {
         id: 'renewals',
         title: DASHBOARD_LABELS.tileRenewalsDue,
-        count: expiringFacts.length,
+        count: total.expiringFacts,
         description: DASHBOARD_LABELS.tileRenewalsAction,
         href: '/approvals',
-        urgency: urgencyForOpenCount(expiringFacts.length),
+        urgency: urgencyForOpenCount(total.expiringFacts),
         items: expiringFacts.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.name,
           sublabel:
@@ -513,10 +537,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       pendingApprovals.length > 0 && {
         id: 'approvals',
         title: DASHBOARD_LABELS.tileApprovals,
-        count: pendingApprovals.length,
+        count: total.pendingApprovals,
         description: DASHBOARD_LABELS.tileApprovalsAction,
         href: '/approvals',
-        urgency: urgencyForOpenCount(pendingApprovals.length),
+        urgency: urgencyForOpenCount(total.pendingApprovals),
         items: pendingApprovals.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.name,
           sublabel: row.summary,
@@ -531,7 +555,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
       return {
         id: `team:${kind}`,
         title: TEAM_TASKS[kind].title,
-        count: rows.length,
+        count: props.totals?.teamTaskKinds?.[kind] ?? rows.length,
         description: TEAM_TASKS[kind].action,
         href: rows[0].href,
         urgency: urgencyForOpenCount(rows.length),
@@ -548,10 +572,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       waitingThreads.length > 0 && {
         id: 'messages',
         title: DASHBOARD_LABELS.tileMessagesWaiting,
-        count: waitingThreads.length,
+        count: total.waitingThreads,
         description: `${waitingThreads[0].name} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
         href: waitingThreads[0].href,
-        urgency: urgencyForOpenCount(waitingThreads.length),
+        urgency: urgencyForOpenCount(total.waitingThreads),
         items: waitingThreads.slice(0, DISPLAY_LIMITS.dashboardItems).map((thread) => ({
           label: thread.name,
           sublabel: DASHBOARD_LABELS.tileWaitingSinceDays(calendarDaysSince(thread.waitingSince)),
@@ -585,7 +609,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
       unplacedResidents.length > 0 && {
         id: 'matching',
         title: DASHBOARD_LABELS.tilePlaceResidents,
-        count: unplacedResidents.length,
+        count: total.unplacedResidents,
         description: `${residentName(unplacedResidents[0])} ${DASHBOARD_LABELS.tileWaitingLongestSuffix}`,
         href: '/matching',
         urgency: 'neutral',
@@ -601,10 +625,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       unfinishedMoves.length > 0 && {
         id: 'unfinishedMoves',
         title: UNFINISHED_MOVE_LABELS.title,
-        count: unfinishedMoves.length,
+        count: total.unfinishedMoves,
         description: UNFINISHED_MOVE_LABELS.tileDesc,
         href: `/transfer-requests/complete?resident=${unfinishedMoves[0].residentId}`,
-        urgency: urgencyForOpenCount(unfinishedMoves.length),
+        urgency: urgencyForOpenCount(total.unfinishedMoves),
         items: unfinishedMoves.slice(0, DISPLAY_LIMITS.dashboardItems).map((m) => ({
           label: m.name,
           sublabel: [
@@ -622,10 +646,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       pendingTransfers.length > 0 && {
         id: 'transferRequests',
         title: DASHBOARD_LABELS.tileTransferRequests,
-        count: pendingTransfers.length,
+        count: total.pendingTransfers,
         description: DASHBOARD_LABELS.tileTransferRequestsDesc,
         href: '/transfer-requests',
-        urgency: urgencyForOpenCount(pendingTransfers.length),
+        urgency: urgencyForOpenCount(total.pendingTransfers),
         items: pendingTransfers.slice(0, DISPLAY_LIMITS.dashboardItems).map((t) => ({
           label: residentName({ code: t.residentCode, displayName: t.residentDisplayName }),
           sublabel: `${t.unitCode ? `${t.unitCode} · ` : ''}${DASHBOARD_LABELS.tileSincePrefix} ${t.daysSinceCreated} ${daysWord(t.daysSinceCreated)}`,
@@ -639,10 +663,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       openMaintenance.length > 0 && {
         id: 'maintenance',
         title: DASHBOARD_LABELS.tileMaintenanceOpen,
-        count: openMaintenance.length,
+        count: total.openMaintenance,
         description: DASHBOARD_LABELS.tileMaintenanceAction,
         href: `/maintenance/${openMaintenance[0].id}`,
-        urgency: urgencyForOpenCount(openMaintenance.length),
+        urgency: urgencyForOpenCount(total.openMaintenance),
         items: openMaintenance.slice(0, DISPLAY_LIMITS.dashboardItems).map((row) => ({
           label: row.title,
           sublabel: `${row.unitCode} · ${MAINTENANCE_PRIORITY_LABELS[row.priority] ?? row.priority} · ${DASHBOARD_LABELS.tileSincePrefix} ${row.daysOpen} ${daysWord(row.daysOpen)}`,
@@ -655,10 +679,10 @@ export function ActionDashboard(props: ActionDashboardProps) {
       proposalsAwaitingStaff.length > 0 && {
         id: 'proposals',
         title: DASHBOARD_LABELS.tileProposals,
-        count: proposalsAwaitingStaff.length,
+        count: total.proposalsAwaitingStaff,
         description: DASHBOARD_LABELS.tileProposalsDesc,
         href: '/rules',
-        urgency: urgencyForOpenCount(proposalsAwaitingStaff.length),
+        urgency: urgencyForOpenCount(total.proposalsAwaitingStaff),
         items: proposalsAwaitingStaff.slice(0, DISPLAY_LIMITS.dashboardItems).map((p) => ({
           label: p.title,
           sublabel: `${p.unitCode} · ${DASHBOARD_LABELS.tileSincePrefix} ${p.daysWaiting} ${daysWord(p.daysWaiting)}`,
@@ -676,7 +700,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const folds = tileRow.length >= FOLDED_FROM
 
   const waitingSection = waitingApplications.length > 0 && (
-    <WaitingApplications applications={waitingApplications} />
+    <WaitingApplications applications={waitingApplications} total={total.waitingApplications} />
   )
   const hasWork = tileRow.length > 0 || Boolean(waitingSection)
 
@@ -765,7 +789,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
               <ActionTile
                 folded={folds}
                 title={DASHBOARD_LABELS.tileCheckInsThisWeek}
-                count={dueSoonCheckIns.length}
+                count={total.dueSoonCheckIns}
                 description={DASHBOARD_LABELS.tilePlanProactively}
                 href={`/residents/${dueSoonCheckIns[0].residentId}`}
                 urgency="neutral"

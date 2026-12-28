@@ -3,14 +3,18 @@
  * I/O only — the options themselves are declared in `config/client-filters.ts`.
  */
 
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { careAssignment, db, housingUnit, placement, user } from '@/lib/db'
 import { unitScopeFilter, type SiteCapabilities } from '@/lib/auth/site-access'
 import type { ClientFilterOptionSources } from '@/lib/config/client-filters'
 
+/** More than this nobody scrolls through; the list itself finds a home by name. */
+const UNIT_OPTIONS = 300
+
 export async function loadClientFilterOptionSources(
   viewer: SiteCapabilities | null,
   viewerHasCaseload: boolean,
+  chosenUnit?: string,
 ): Promise<ClientFilterOptionSources> {
   const [units, staff] = await Promise.all([
     db
@@ -28,7 +32,12 @@ export async function loadClientFilterOptionSources(
           ),
         ),
       )
-      .orderBy(asc(housingUnit.code)),
+      // The one already chosen first, so it is among them however many there are.
+      .orderBy(
+        ...(chosenUnit ? [sql`${housingUnit.id} = ${chosenUnit} desc`] : []),
+        asc(housingUnit.code),
+      )
+      .limit(UNIT_OPTIONS),
     db
       .select({ id: user.id, name: user.name })
       .from(user)

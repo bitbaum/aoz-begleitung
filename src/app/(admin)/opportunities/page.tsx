@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { SheetLink } from '@/components/ui/Sheet'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { catalogueTabs } from '@/lib/config/catalogue'
@@ -61,10 +62,10 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
   const board = resolveIntegrationBoard(firstParam(params.board), staff.role)
   const boardKinds = boardOpportunityKinds(board)
 
-  const [stats, opportunities, corrections] = await Promise.all([
+  const [stats, { rows: opportunities, total }, corrections] = await Promise.all([
     // Applicant counts, stats and corrections only count the viewer's world.
     opportunityStats(staff, boardKinds),
-    listOpportunities({ status, kind, kinds: boardKinds, query }, staff),
+    listOpportunities({ status, kind, kinds: boardKinds, query }, staff, shownRows(params)),
     pendingCorrectionCount(staff),
   ])
   const correctionAt = corrections > 0 ? await oldestPendingCorrection(staff) : null
@@ -253,6 +254,7 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
           })}
         </div>
       )}
+      <ShowMore path="/opportunities" params={params} shown={opportunities.length} total={total} />
     </PageShell>
   )
 }

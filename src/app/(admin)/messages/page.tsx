@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader, EmptyState, ListShell } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { requirePermission } from '@/lib/auth'
 import { deskHref, isDirectDesk, readableDesks } from '@/lib/config/message-desks'
 import { CARE_ROLE_LABELS } from '@/lib/config/care'
@@ -20,24 +21,26 @@ export const dynamic = 'force-dynamic'
  * a question from four days ago matters more than one from an hour ago, and
  * "newest first" buries precisely the person nobody has got back to.
  */
-export default async function StaffMessagesPage() {
+interface Props {
+  searchParams: Promise<{ show?: string }>
+}
+
+export default async function StaffMessagesPage({ searchParams }: Props) {
   // The permission opens the page; which conversations are in it is decided by
   // `readableThreadWhere`: the household one for Betreuung and Sozialarbeit,
   // their own clients' for a specialist.
   const staff = await requirePermission('messages:desk')
 
-  const threads = await staffInbox(staff)
+  const params = await searchParams
+  const { threads, total, waiting } = await staffInbox(staff, { limit: shownRows(params) })
   const severalDesks = readableDesks(staff).length > 1
-  const waiting = threads.filter((thread) => thread.waitingCount > 0)
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={MESSAGES_LABELS.inboxTitle}
         description={
-          waiting.length > 0
-            ? `${waiting.length} ${MESSAGES_LABELS.waitingSuffix}`
-            : MESSAGES_LABELS.allAnswered
+          waiting > 0 ? `${waiting} ${MESSAGES_LABELS.waitingSuffix}` : MESSAGES_LABELS.allAnswered
         }
       />
 
@@ -75,6 +78,7 @@ export default async function StaffMessagesPage() {
               </Link>
             ))}
           </div>
+          <ShowMore path="/messages" params={params} shown={threads.length} total={total} />
         </ListShell>
       )}
     </div>

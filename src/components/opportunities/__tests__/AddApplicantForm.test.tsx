@@ -12,16 +12,23 @@ describe('«Person zuordnen»', () => {
     render(
       <AddApplicantForm
         opportunityId="opp-1"
-        people={[
-          { id: 'alex', name: 'Max' },
-          { id: 'bea', name: 'Bea' },
-        ]}
+        people={{
+          set: 'people:in-care',
+          searched: false,
+          options: [
+            { id: 'alex', label: 'Max' },
+            { id: 'bea', label: 'Bea' },
+            { id: 'cem', label: 'Cem' },
+          ],
+        }}
+        without={['cem']}
       />,
     )
     const select = screen.getByRole('combobox') as HTMLSelectElement
     expect(select.value).toBe('')
     expect(select).toBeRequired()
-    expect(select.options[0].value).toBe('')
+    // Cem is on the listing already and is not offered again.
+    expect([...select.options].map((option) => option.value)).toEqual(['', 'alex', 'bea'])
   })
 
   it('marks a placeholder profile in the option text', () => {

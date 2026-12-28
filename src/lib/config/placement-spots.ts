@@ -50,6 +50,11 @@ export const SPOT_TYPE_CONFIG = {
 
 export type SpotTypeKey = keyof typeof SPOT_TYPE_CONFIG
 
+/** What a person can be given: everything but the room that only holds beds. */
+export const ASSIGNABLE_SPOT_TYPES = (Object.keys(SPOT_TYPE_CONFIG) as SpotTypeKey[]).filter(
+  (type) => !SPOT_TYPE_CONFIG[type].isContainer,
+)
+
 // Labels for dropdowns and displays
 export const SPOT_TYPE_LABELS: Record<SpotTypeKey, string> = {
   BED: SPOT_TYPE_CONFIG.BED.label,

@@ -118,7 +118,7 @@ describe('getTransferRequests', () => {
     ]
     mockTransferFindMany.mockResolvedValue(mockRequests)
 
-    const result = await getTransferRequests()
+    const result = await getTransferRequests(undefined, 50)
 
     expect(result).toEqual(mockRequests)
     const query = mockTransferFindMany.mock.calls[0][0]
@@ -138,13 +138,14 @@ describe('getTransferRequests', () => {
         targetUnit: { columns: { id: true, code: true, address: true } },
       },
       orderBy: [desc(transferRequest.createdAt)],
+      limit: 50,
     })
   })
 
   it('filters by status when provided', async () => {
     mockTransferFindMany.mockResolvedValue([])
 
-    await getTransferRequests('PENDING')
+    await getTransferRequests('PENDING', 50)
 
     expect(render(mockTransferFindMany.mock.calls[0][0].where)).toEqual(
       render(and(realWorld, eq(transferRequest.status, 'PENDING'))),
@@ -154,7 +155,7 @@ describe('getTransferRequests', () => {
   it('returns empty array when no requests exist', async () => {
     mockTransferFindMany.mockResolvedValue([])
 
-    const result = await getTransferRequests()
+    const result = await getTransferRequests(undefined, 50)
 
     expect(result).toEqual([])
   })

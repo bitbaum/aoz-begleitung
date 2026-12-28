@@ -35,6 +35,9 @@ export const ALLOWED: Record<string, Partial<Record<Signature, string>>> = {
     'search-box':
       'a picker inside the matching wizard: it narrows whom to place, it is not a list page',
   },
+  'src/components/forms/ChoiceField.tsx': {
+    'search-box': 'finds one person or home inside a form field; nothing is listed or filtered',
+  },
   'src/components/surveys/SurveyForms.tsx': {
     'search-box': 'picks a survey audience inside a form; nothing is listed or filtered',
   },

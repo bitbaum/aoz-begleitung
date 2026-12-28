@@ -1,6 +1,6 @@
-import { and, gte, inArray, isNotNull } from 'drizzle-orm'
+import { and, gte, inArray, isNotNull, sql } from 'drizzle-orm'
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core'
-import { dayOf, usageReport, type Use, type UsageReport } from '@bitbaum/adminkit/numbers'
+import { usageReport, type Use, type UsageReport } from '@bitbaum/adminkit/numbers'
 import type { AuthUser } from '@/lib/auth'
 import { hasModule } from '@/lib/config/brand'
 import { IN_CARE_RESIDENT_STATUSES } from '@/lib/config/resident-status'
@@ -111,13 +111,15 @@ export async function loadUsage(viewer: AuthUser): Promise<UsageReport> {
       columns: { id: true, createdAt: true, isPlaceholder: true },
     }),
     ...sources().map(async ({ what, table, who, at }): Promise<Use[]> => {
+      // The Zurich day, worked out where the rows are: there are many of them.
+      const day = sql<string>`to_char(${at} at time zone 'UTC' at time zone 'Europe/Zurich', 'YYYY-MM-DD')`
       const rows = await db
-        .select({ who, at })
+        .select({ who, day })
         .from(table)
         .where(and(isNotNull(who), gte(at, since), residentIdInWorld(viewer, who)))
       return rows.map((row) => ({
         actor: row.who as string,
-        day: dayOf(row.at as Date),
+        day: row.day,
         what,
       }))
     }),

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
  * the incident one opened on a list dominated by closed items.
  *
  * The click was the small half. The large half: the incident query is
- * `orderBy date desc` with `limit: QUERY_LIMITS.pageList` (100), so past a
+ * newest first, a page at a time, so past a
  * hundred rows an old OPEN incident is pushed off the default view entirely —
  * along with the overdue-follow-up flag the page computes for it. The conflict
  * ladder is what a broken agreement is supposed to escalate through, and it

@@ -4,18 +4,15 @@ import type { Metadata } from 'next'
 import { BoardSwitcher } from '@/components/ui/BoardSwitcher'
 import { DOSSIER_TABS, DOSSIER_TAB_LABELS, resolveDossierTab } from '@/lib/config/dossier'
 import { deskFor } from '@/lib/config/roles'
-import type { HousingUnit, Resident } from '@/lib/db'
 import {
   db,
   resident as residentTable,
   placement,
-  placementSpot,
   incident,
   learningRecord,
   compatibilityAssessment,
-  housingUnit,
 } from '@/lib/db'
-import { eq, ne, and, inArray, notInArray, desc, asc } from 'drizzle-orm'
+import { eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getEligibleSpotTypes } from '@/lib/config/placement-spots'
@@ -32,10 +29,6 @@ import {
   CareWorkspace,
   ResidentDocumentsCard,
 } from '@/components/residents'
-import type { UnitCompatibilityData } from '@/components/residents/TransferRecommendations'
-import { calculateCompatibility } from '@/lib/compatibility/scoring'
-import { toResidentProfile } from '@/lib/compatibility/convert'
-import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'
 import {
   AGE_RANGE_LABELS,
   GENDER_LABELS,
@@ -52,7 +45,9 @@ import { RecommendActivityCard } from '@/components/residents/RecommendActivityC
 import { CareerPanel } from '@/components/residents/CareerPanel'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { ClaimLinkButton } from '@/components/admin/ClaimLinkButton'
-import { inViewerWorld, residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
+import { inViewerWorld } from '@/lib/simulation/world'
+import { loadChoices } from '@/lib/choices/load'
+import { suggestionsWithoutRoom, transferTargetsFor } from '@/lib/matching/for-dossier'
 import { linksOf } from '@/lib/housing-ops/resident-links'
 import { isUnfinishedMove } from '@/lib/housing-ops/unfinished-moves'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
@@ -62,7 +57,7 @@ import { ResidentGoals } from '@/components/residents/ResidentGoals'
 import { ResidentLinksCard } from '@/components/residents/ResidentLinksCard'
 import { getStatusBadgeClass, getScoreLabel, getScoreColorClass, formatDate } from '@/lib/utils'
 import { QUERY_LIMITS } from '@/lib/config/thresholds'
-import { RESIDENT_NAME_SELECT, residentInitials, residentName } from '@/lib/utils/resident-name'
+import { residentInitials, residentName } from '@/lib/utils/resident-name'
 import { getCurrentUser, hasPermission } from '@/lib/auth'
 import {
   getCareTeam,
@@ -118,10 +113,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   // «Platz vorschlagen» — the same verb as «Person zuordnen» on a listing.
   const canWriteOpportunities = staff ? hasPermission(staff, 'opportunities:write') : false
 
-  // resident and availableUnits are independent — fetch in parallel
   const [
     resident,
-    availableUnits,
     careSeats,
     assignableStaff,
     careAttributes,
@@ -172,26 +165,6 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         },
       },
     }),
-    // Available units for placement/transfer actions
-    canWritePlacements
-      ? db.query.housingUnit.findMany({
-          where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(staff)),
-          with: {
-            spots: {
-              where: and(
-                eq(placementSpot.status, 'AVAILABLE'),
-                ne(placementSpot.type, 'ROOM'), // Only assignable spots
-              ),
-              orderBy: [asc(placementSpot.code)],
-            },
-            placements: {
-              where: eq(placement.status, 'ACTIVE'),
-              with: { resident: true },
-            },
-          },
-          orderBy: [asc(housingUnit.code)],
-        })
-      : Promise.resolve([]),
     getCareTeam(id),
     listAssignableStaff(),
     listCareAttributes(id),
@@ -237,153 +210,28 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
   // «Lebt / zieht zusammen mit» — both pages show the link; same world only.
   const [residentLinks, linkOptions, accessOf] = await Promise.all([
     staff ? linksOf(staff, resident.id) : Promise.resolve([]),
-    staff && canWriteResidents
-      ? db.query.resident.findMany({
-          where: and(
-            ne(residentTable.id, resident.id),
-            ne(residentTable.status, 'EXITED'),
-            residentWorldFilter(staff),
-          ),
-          columns: RESIDENT_NAME_SELECT,
-          orderBy: [asc(residentTable.displayName), asc(residentTable.code)],
-        })
-      : Promise.resolve([]),
+    staff && canWriteResidents ? loadChoices(staff, 'people:not-left') : null,
     accessStates('resident', [resident.id]),
   ])
   const hasAccess = accessOf(resident.id).claimed
-  const linkedIds = new Set(residentLinks.map((link) => link.other.id))
 
   // The check-in prefetch that used to live here fed only the always-on
   // satisfaction widget. With capture moved into closing an appointment, it
   // was a database round-trip on every client page whose result nothing read.
   // SatisfactionHistory below loads its own.
 
-  // For unplaced residents: calculate compatible matches
-  let compatibleUnits: { unit: HousingUnit; fitScore: number; residents: number }[] = []
-  let compatibleResidents: { resident: Resident; score: number }[] = []
-
-  // For placed residents: full compatibility data for transfer recommendations
-  let unitCompatibility: Record<string, UnitCompatibilityData> = {}
-
-  // Create resident profile for matching calculations
-  const residentProfile = toResidentProfile(resident)
-
-  if (currentPlacement) {
-    // Calculate full compatibility data for all available units (for transfer recommendations)
-    // This includes: apartment fit score, pairwise compatibility with each resident
-    for (const unit of availableUnits) {
-      if (unit.id === currentPlacement.housingUnitId) continue // Skip current unit
-      if (unit.spots.length === 0) continue // No available spots
-
-      const currentResidentProfiles = unit.placements.map((p) => ({
-        profile: toResidentProfile(p.resident),
-        resident: p.resident,
-      }))
-
-      // Calculate apartment-level fit
-      const apartmentProfile = calculateApartmentProfile(
-        currentResidentProfiles.map((r) => r.profile),
-      )
-      const fit = calculateApartmentFit(residentProfile, apartmentProfile)
-
-      // Calculate pairwise compatibility with each resident in the unit
-      const residentsWithCompatibility = currentResidentProfiles.map(
-        ({ profile, resident: otherResident }) => {
-          const pairwise = calculateCompatibility(residentProfile, profile)
-          // Extract key factors from the pairwise assessment
-          const keyFactors: string[] = []
-          // An unknown dimension (null) says nothing either way.
-          const { lifestyle, social, practical } = pairwise
-          if (lifestyle !== null && lifestyle >= 70)
-            keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleSimilar)
-          else if (lifestyle !== null && lifestyle < 40)
-            keyFactors.push(RESIDENT_DETAIL_LABELS.lifestyleDifferent)
-          if (social !== null && social >= 70) keyFactors.push(RESIDENT_DETAIL_LABELS.socialGood)
-          else if (social !== null && social < 40)
-            keyFactors.push(RESIDENT_DETAIL_LABELS.socialDifferent)
-          if (practical !== null && practical >= 70)
-            keyFactors.push(RESIDENT_DETAIL_LABELS.practicalCompat)
-          if (pairwise.known < pairwise.total)
-            keyFactors.push(`${pairwise.known} von ${pairwise.total} Faktoren bekannt`)
-          // Add strengths if any
-          if (pairwise.strengths.length > 0) {
-            keyFactors.push(...pairwise.strengths.slice(0, 2))
-          }
-
-          return {
-            id: otherResident.id,
-            code: otherResident.code,
-            displayName: otherResident.displayName,
-            compatibilityScore: pairwise.overall === null ? null : Math.round(pairwise.overall),
-            keyFactors: keyFactors.slice(0, 3), // Limit to 3 factors
-          }
-        },
-      )
-
-      unitCompatibility[unit.id] = {
-        fitScore: fit.fitScore,
-        strengths: fit.strengths,
-        concerns: fit.warnings,
-        residents: residentsWithCompatibility,
-      }
-    }
-  }
-
-  if (!currentPlacement && canWritePlacements) {
-    // Both queries depend only on resident.id — fetch in parallel
-    const [unitsWithResidents, otherUnplaced] = await Promise.all([
-      db.query.housingUnit.findMany({
-        where: and(inArray(housingUnit.status, ['AVAILABLE', 'FULL']), unitWorldFilter(staff)),
-        with: {
-          placements: {
-            where: eq(placement.status, 'ACTIVE'),
-            with: { resident: true },
-          },
-          spots: { where: eq(placementSpot.status, 'AVAILABLE') },
-        },
-      }),
-      db.query.resident.findMany({
-        // `placements: { none: { status: ACTIVE } }` — no active placement,
-        // expressed as a NOT IN subquery.
-        where: and(
-          ne(residentTable.id, resident.id),
-          eq(residentTable.status, 'ACTIVE'),
-          residentWorldFilter(staff),
-          notInArray(
-            residentTable.id,
-            db
-              .select({ residentId: placement.residentId })
-              .from(placement)
-              .where(eq(placement.status, 'ACTIVE')),
-          ),
-        ),
-      }),
-    ])
-
-    // Calculate fit for each unit
-    compatibleUnits = unitsWithResidents
-      .filter((u) => u.spots.length > 0) // Has available spots
-      .map((unit) => {
-        const currentResidents = unit.placements.map((p) => toResidentProfile(p.resident))
-        const apartmentProfile = calculateApartmentProfile(currentResidents)
-        const fit = calculateApartmentFit(residentProfile, apartmentProfile)
-        return { unit, fitScore: fit.fitScore, residents: currentResidents.length }
-      })
-      .sort((a, b) => b.fitScore - a.fitScore)
-      .slice(0, 3)
-
-    // Calculate pairwise compatibility
-    compatibleResidents = otherUnplaced
-      .map((other) => {
-        const otherProfile = toResidentProfile(other)
-        const compat = calculateCompatibility(residentProfile, otherProfile)
-        return { resident: other, score: compat.overall }
-      })
-      // Nobody is ranked on facts nobody knows: unscored pairs are left out.
-      .filter((c): c is typeof c & { score: number } => c.score !== null)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3)
-  }
+  const eligibleSpotTypes = getEligibleSpotTypes(
+    resident.hasMedicalDocumentation,
+    resident.medicalDocType,
+  )
+  // With a room: where they could move. Without one: which homes and which
+  // other people without a room suit them. @see lib/matching/for-dossier.ts
+  const [transferTargets, suggestions] = await Promise.all([
+    currentPlacement && canWritePlacements
+      ? transferTargetsFor(staff, resident, currentPlacement.housingUnitId, eligibleSpotTypes)
+      : null,
+    !currentPlacement && canWritePlacements ? suggestionsWithoutRoom(staff, resident) : null,
+  ])
 
   // Sections with nothing this viewer may see are not offered at all.
   const visibleDossierTabs = DOSSIER_TABS.filter(
@@ -574,9 +422,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                   otherName: link.other.name,
                   unitCode: link.unitCode,
                 }))}
-                options={linkOptions
-                  .filter((option) => !linkedIds.has(option.id))
-                  .map((option) => ({ id: option.id, name: residentName(option) }))}
+                people={linkOptions}
                 canWrite={canWriteResidents}
               />
 
@@ -752,22 +598,9 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
                       residentId={resident.id}
                       currentUnitId={currentPlacement.housingUnitId}
                       hasMedicalDocumentation={resident.hasMedicalDocumentation}
-                      availableUnits={availableUnits.map((u) => ({
-                        id: u.id,
-                        code: u.code,
-                        address: u.address,
-                        spots: u.spots.map((s) => ({
-                          id: s.id,
-                          code: s.code,
-                          type: s.type,
-                          label: s.label,
-                        })),
-                      }))}
-                      eligibleSpotTypes={getEligibleSpotTypes(
-                        resident.hasMedicalDocumentation,
-                        resident.medicalDocType,
-                      )}
-                      unitCompatibility={unitCompatibility}
+                      availableUnits={transferTargets?.units ?? []}
+                      eligibleSpotTypes={eligibleSpotTypes}
+                      unitCompatibility={transferTargets?.compatibility}
                       recentIncidents={resident.incidentsAsSubject.map((i) => ({
                         id: i.id,
                         date: i.date,
@@ -804,8 +637,8 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
               {!currentPlacement && canWritePlacements && (
                 <CompatibleMatchesCard
                   residentId={resident.id}
-                  compatibleUnits={compatibleUnits}
-                  compatibleResidents={compatibleResidents}
+                  compatibleUnits={suggestions?.homes ?? []}
+                  compatibleResidents={suggestions?.people ?? []}
                 />
               )}
 

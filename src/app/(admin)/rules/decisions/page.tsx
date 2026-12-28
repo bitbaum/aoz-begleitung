@@ -1,7 +1,8 @@
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { Card } from '@/components/ui'
 import { requireStaffAuth } from '@/lib/auth'
-import { getProposalsAwaitingStaff } from '@/lib/governance/queries'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
+import { countProposalsAwaitingStaff, getProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { tallyVotes } from '@/lib/governance/voting'
 import { ConfirmProposalForm } from './ConfirmProposalForm'
 import {
@@ -14,10 +15,18 @@ import { BRAND } from '@/lib/config/brand'
 
 export const dynamic = 'force-dynamic'
 
-export default async function DecisionsPage() {
+export default async function DecisionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>
+}) {
   const user = await requireStaffAuth()
 
-  const proposals = await getProposalsAwaitingStaff(user)
+  const params = await searchParams
+  const [proposals, total] = await Promise.all([
+    getProposalsAwaitingStaff(user, { limit: shownRows(params) }),
+    countProposalsAwaitingStaff(user),
+  ])
 
   return (
     <PageShell>
@@ -104,6 +113,12 @@ export default async function DecisionsPage() {
               </Card>
             )
           })}
+          <ShowMore
+            path="/rules/decisions"
+            params={params}
+            shown={proposals.length}
+            total={total}
+          />
         </div>
       )}
     </PageShell>

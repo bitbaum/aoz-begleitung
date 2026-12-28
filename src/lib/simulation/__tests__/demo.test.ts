@@ -126,7 +126,8 @@ describe('two worlds', () => {
     ['src/app/(admin)/housing/page.tsx', 'unitWorldFilter(viewer)'],
     ['src/app/(admin)/residents/[id]/page.tsx', 'inViewerWorld(staff, resident)'],
     ['src/app/(admin)/housing/[id]/page.tsx', 'inViewerWorld(viewer, unit)'],
-    ['src/lib/next/load.ts', 'loadPlaceholderScope(user)'],
+    ['src/lib/next/load.ts', 'inViewerWorld(user, resident)'],
+    ['src/lib/next/queues.ts', 'residentWorldFilter(viewer)'],
   ])('%s keeps its viewer inside their world', (file, call) => {
     expect(readFileSync(file, 'utf8').replace(/\s+/g, '')).toContain(call.replace(/\s+/g, ''))
   })

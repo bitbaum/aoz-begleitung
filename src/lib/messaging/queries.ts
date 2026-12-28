@@ -9,10 +9,11 @@ import {
   resident as residentTable,
   user,
 } from '@/lib/db'
-import { and, asc, desc, eq, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import { RESIDENT_NAME_SELECT, residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { residentWorldFilter, type WorldViewer } from '@/lib/simulation/world'
+import { DESK_QUEUE, firstAbout, totalRows, type QueuePage } from '@/lib/inbox/queue'
 import { conversationForClient, conversationForTeam, type Conversation } from './conversation'
 import {
   messageAuthor,
@@ -297,52 +298,95 @@ export async function settleThread(residentId: string, desk: MessageDesk): Promi
     .where(and(eq(messageThread.residentId, residentId), eq(messageThread.desk, desk)))
 }
 
-export async function staffInbox(viewer: InboxViewer) {
-  const siteFilter = residentScopeFilter(viewer)
-  const threads = await db.query.messageThread.findMany({
-    where: and(
-      readableThreadWhere(viewer),
-      inArray(
-        messageThread.residentId,
-        db
-          .select({ id: residentTable.id })
-          .from(residentTable)
-          .where(and(residentWorldFilter(viewer), siteFilter ?? undefined)),
+/** When staff last answered or said that nothing is left to answer. */
+const answeredAt = sql`greatest(
+  coalesce(${messageThread.settledAt}, 'epoch'),
+  coalesce((
+    select max(answer."createdAt") from ${messageTable} answer
+    where answer."threadId" = ${messageThread.id} and answer."authorResidentId" is null
+  ), 'epoch')
+)`
+
+/**
+ * This colleague's conversations: who has waited longest first, then the most
+ * recently active. `unansweredMessages` as SQL, because an organisation has
+ * more messages than one page can read.
+ */
+export async function staffInbox(
+  viewer: InboxViewer,
+  { waitingOnly = false, ...page }: QueuePage & { waitingOnly?: boolean } = { limit: DESK_QUEUE },
+) {
+  const unanswered = db
+    .select({
+      count: sql<number>`count(*)`.mapWith(Number).as('waiting_count'),
+      since: sql<Date | null>`min(${messageTable.createdAt})`
+        .mapWith(messageTable.createdAt)
+        .as('waiting_since'),
+    })
+    .from(messageTable)
+    .where(
+      and(
+        eq(messageTable.threadId, messageThread.id),
+        isNotNull(messageTable.authorResidentId),
+        sql`${messageTable.createdAt} > ${answeredAt}`,
       ),
-    ),
-    orderBy: [desc(messageThread.updatedAt)],
-    columns: { id: true, desk: true, updatedAt: true, settledAt: true },
-    with: {
-      resident: { columns: RESIDENT_NAME_SELECT },
-      messages: { orderBy: [asc(messageTable.createdAt)], columns: MESSAGE_SELECT },
-    },
-  })
+    )
+    .as('unanswered')
+  const last = db
+    .select({ body: messageTable.body, at: messageTable.createdAt })
+    .from(messageTable)
+    .where(eq(messageTable.threadId, messageThread.id))
+    .orderBy(desc(messageTable.createdAt))
+    .limit(1)
+    .as('last_message')
 
-  return threads
-    .filter((thread) => thread.messages.length > 0) // opened, never written in
-    .map((thread) => {
-      const waiting = unansweredMessages(thread.messages, thread.settledAt)
-      const lastMessage = thread.messages[thread.messages.length - 1]
+  const rows = await db
+    .select({
+      total: totalRows,
+      waiting: sql<number>`count(*) filter (where ${unanswered.count} > 0) over()`.mapWith(Number),
+      id: messageThread.id,
+      desk: messageThread.desk,
+      residentId: residentTable.id,
+      code: residentTable.code,
+      displayName: residentTable.displayName,
+      waitingCount: unanswered.count,
+      // The moment the person started waiting, not the moment anything last
+      // happened in the thread.
+      waitingSince: unanswered.since,
+      lastMessageAt: last.at,
+      lastMessagePreview: last.body,
+    })
+    .from(messageThread)
+    .innerJoin(residentTable, eq(residentTable.id, messageThread.residentId))
+    // An inner join: a conversation that was opened and never written in is none.
+    .innerJoinLateral(last, sql`true`)
+    .innerJoinLateral(unanswered, sql`true`)
+    .where(
+      and(
+        readableThreadWhere(viewer),
+        residentWorldFilter(viewer),
+        residentScopeFilter(viewer) ?? undefined,
+        waitingOnly ? sql`${unanswered.count} > 0` : undefined,
+      ),
+    )
+    .orderBy(
+      ...firstAbout(page, messageThread.residentId),
+      sql`${unanswered.since} asc nulls last`,
+      desc(last.at),
+    )
+    .limit(page.limit)
 
-      return {
-        id: thread.id,
-        desk: thread.desk,
-        resident: thread.resident,
-        waitingCount: waiting.length,
-        // The moment the person started waiting, not the moment anything last
-        // happened in the thread.
-        waitingSince: waiting[0]?.createdAt ?? null,
-        lastMessageAt: lastMessage?.createdAt ?? thread.updatedAt,
-        lastMessagePreview: lastMessage?.body ?? '',
-      }
-    })
-    .sort((a, b) => {
-      if (a.waitingSince && b.waitingSince) {
-        return a.waitingSince.getTime() - b.waitingSince.getTime()
-      }
-      // Threads with somebody waiting always come before threads without.
-      if (a.waitingSince) return -1
-      if (b.waitingSince) return 1
-      return b.lastMessageAt.getTime() - a.lastMessageAt.getTime()
-    })
+  return {
+    threads: rows.map((row) => ({
+      id: row.id,
+      desk: row.desk,
+      resident: { id: row.residentId, code: row.code, displayName: row.displayName },
+      waitingCount: row.waitingCount,
+      waitingSince: row.waitingSince,
+      lastMessageAt: row.lastMessageAt,
+      lastMessagePreview: row.lastMessagePreview,
+    })),
+    total: rows[0]?.total ?? 0,
+    waiting: rows[0]?.waiting ?? 0,
+  }
 }

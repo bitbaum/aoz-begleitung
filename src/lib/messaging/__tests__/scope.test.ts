@@ -1,22 +1,27 @@
-import { PgDialect } from 'drizzle-orm/pg-core'
 import { findMessageResident, staffInbox } from '../queries'
 
-const queries = vi.hoisted(() => ({ resident: vi.fn(), threads: vi.fn() }))
+/** Every statement as it would reach the database, which answers nothing. */
+const sent = vi.hoisted(() => [] as { sql: string; params: unknown[] }[])
 vi.mock('@/lib/db', async () => {
+  const { drizzle } = await import('drizzle-orm/pg-proxy')
   const schema = await import('@/lib/db/schema')
-  const { QueryBuilder } = await import('drizzle-orm/pg-core')
-  const builder = new QueryBuilder()
+  const relations = await import('@/lib/db/relations')
   return {
     ...schema,
-    db: {
-      select: builder.select.bind(builder),
-      query: {
-        resident: { findFirst: queries.resident },
-        messageThread: { findMany: queries.threads },
+    db: drizzle(
+      async (sql, params) => {
+        sent.push({ sql, params })
+        return { rows: [] }
       },
-    },
+      { schema: { ...schema, ...relations } },
+    ),
   }
 })
+/** The last one, without its row limits. */
+const last = () => {
+  const { sql, params } = sent.at(-1)!
+  return { sql, params: params.filter((value) => typeof value !== 'number') }
+}
 const colleague = {
   id: 'staff-1',
   role: 'BETREUUNG' as const,
@@ -29,14 +34,12 @@ const restricted = {
   assignedUnitIds: ['house-1'],
 }
 beforeEach(() => {
-  vi.clearAllMocks()
-  queries.resident.mockResolvedValue(undefined)
-  queries.threads.mockResolvedValue([])
+  sent.length = 0
 })
 
 it('scopes a direct conversation to active placements in the staff units', async () => {
   await findMessageResident('resident-1', 'TEAM', restricted)
-  const query = new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where)
+  const query = last()
   expect(query.params).toContain('resident-1')
   expect(query.params).toContain('ACTIVE')
   expect(query.params).toContain('house-1')
@@ -44,7 +47,7 @@ it('scopes a direct conversation to active placements in the staff units', async
 })
 it('applies the same scope before reading the staff inbox', async () => {
   await staffInbox(restricted)
-  const query = new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where)
+  const query = last()
   expect(query.params).toContain('ACTIVE')
   expect(query.params).toContain('house-1')
   expect(query.sql).toContain('Resident')
@@ -53,12 +56,9 @@ it('retains explicit all-unit access without adding a unit restriction', async (
   const viewer = { ...colleague, siteAccess: 'ALL_UNITS' as const, assignedUnitIds: [] }
   await findMessageResident('resident-1', 'TEAM', viewer)
   // No unit restriction — only the world (real, for a real viewer).
-  expect(new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where).params).toEqual([
-    'resident-1',
-    false,
-  ])
+  expect(last().params).toEqual(['resident-1', false])
   await staffInbox(viewer)
-  const inbox = new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where)
+  const inbox = last()
   expect(inbox.sql).not.toContain('Placement')
   expect(inbox.params).toEqual(['TEAM', false])
 })
@@ -70,14 +70,11 @@ it('keeps a /demo persona to simulated clients, in the thread and the inbox', as
     isSimulated: true,
   }
   await findMessageResident('resident-1', 'TEAM', persona)
-  const direct = new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where)
+  const direct = last()
   expect(direct.sql).toContain('"isSimulated"')
   expect(direct.params).toEqual(['resident-1', true])
   await staffInbox(persona)
-  expect(new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where).params).toEqual([
-    'TEAM',
-    true,
-  ])
+  expect(last().params).toEqual(['TEAM', true])
 })
 it('gives a job coach only their own conversation, with their own clients', async () => {
   const coach = {
@@ -87,15 +84,15 @@ it('gives a job coach only their own conversation, with their own clients', asyn
     assignedUnitIds: [],
   }
   await findMessageResident('resident-1', 'TEAM', coach)
-  expect(queries.resident).not.toHaveBeenCalled()
+  expect(sent).toEqual([])
 
   await findMessageResident('resident-1', 'JOB', coach)
-  const direct = new PgDialect().sqlToQuery(queries.resident.mock.calls[0][0].where)
+  const direct = last()
   expect(direct.sql).toContain('CareAssignment')
   expect(direct.params).toContain('staff-1')
 
   await staffInbox(coach)
-  const inbox = new PgDialect().sqlToQuery(queries.threads.mock.calls[0][0].where)
+  const inbox = last()
   expect(inbox.params).toContain('JOB')
   expect(inbox.params).not.toContain('TEAM')
 })

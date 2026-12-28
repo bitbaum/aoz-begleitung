@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 
 import { PageHeader } from '@/components/ui/Page'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { ReviewFactForm } from '@/components/admin/ReviewFactForm'
 import { ownSeats } from '@/lib/client-facts/access'
-import { mayReadFact } from '@/lib/client-facts/policy'
+import { CLIENT_FACT_KINDS, mayReadFact } from '@/lib/client-facts/policy'
 import { pendingFactQueue } from '@/lib/client-facts/queue'
-import { expiringFacts } from '@/lib/client-facts/renewals'
-import { eq } from 'drizzle-orm'
+import { expiringQueue } from '@/lib/client-facts/renewals'
 import { requirePermission } from '@/lib/auth'
 import { hasAllDomainReach } from '@/lib/auth/role-policy'
-import { careAssignment, db } from '@/lib/db'
 import { CLIENT_FACT_LABELS as L } from '@/lib/constants/labels'
 import { formatDate } from '@/lib/utils'
 // Both queries keep the viewer in their own world (`world` / second argument).
@@ -27,35 +26,35 @@ export const dynamic = 'force-dynamic'
  * clients they accompany, and only the kinds they may read: a Jobcoach finds
  * permits here, never an insurance, never a client who is not theirs.
  */
-export default async function ApprovalsPage() {
+export default async function ApprovalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>
+}) {
   const viewer = await requirePermission('clientFacts:read')
 
   const seats = ownSeats(viewer.role)
 
-  const [items, expiring, mine] = await Promise.all([
-    pendingFactQueue({
-      userId: viewer.id,
-      scope: viewer.scope,
-      ownDomains: seats,
-      world: viewer satisfies WorldViewer,
-    }),
-    // Same visibility rule as the queue, applied to the two dated kinds: a
-    // Jobcoach sees permits running out and no insurances.
-    expiringFacts(new Date(), viewer).then((facts) =>
-      facts.filter((fact) =>
-        mayReadFact(fact.kind, { scope: viewer.scope, seatsForClient: seats }),
-      ),
+  const params = await searchParams
+  const limit = shownRows(params)
+  const [items, renewals] = await Promise.all([
+    pendingFactQueue(
+      { userId: viewer.id, scope: viewer.scope, ownDomains: seats },
+      viewer satisfies WorldViewer,
+      { limit },
     ),
-    db.query.careAssignment.findMany({
-      where: eq(careAssignment.staffId, viewer.id),
-      columns: { residentId: true },
+    // The same rules as on the home, so the two never disagree: only kinds
+    // they may read (a Jobcoach sees permits, never an insurance), and only
+    // their own clients unless they reach everybody.
+    expiringQueue(new Date(), viewer, {
+      kinds: CLIENT_FACT_KINDS.filter((kind) =>
+        mayReadFact(kind, { scope: viewer.scope, seatsForClient: seats }),
+      ),
+      clientsOf: hasAllDomainReach(viewer) ? undefined : viewer.id,
+      page: { limit },
     }),
   ])
-  // The same own-clients rule as the home, so the two never disagree.
-  const myClients = new Set(mine.map((row) => row.residentId))
-  const renewals = hasAllDomainReach(viewer)
-    ? expiring
-    : expiring.filter((fact) => myClients.has(fact.resident.id))
+  const shown = Math.max(items.rows.length, renewals.rows.length)
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -67,12 +66,14 @@ export default async function ApprovalsPage() {
         surface that carries it, because STAFF_EMAIL_RECIPIENTS is unset on the
         live box and staff hold no accounts — a mailed reminder reaches nobody.
       */}
-      {renewals.length > 0 && (
+      {renewals.total > 0 && (
         <section className="card border-status-warning/30">
-          <h2 className="font-semibold text-ui-text">{L.renewalsTitle}</h2>
+          <h2 className="font-semibold text-ui-text">
+            {L.renewalsTitle} <span className="numeric text-ui-muted">{renewals.total}</span>
+          </h2>
           <p className="mt-1 text-xs text-ui-muted">{L.renewalsHint}</p>
           <ul className="mt-3 space-y-2">
-            {renewals.map((fact) => (
+            {renewals.rows.map((fact) => (
               <li
                 key={`${fact.kind}-${fact.id}`}
                 className="flex flex-wrap items-baseline justify-between gap-2 border-t border-ui-border pt-2"
@@ -103,7 +104,7 @@ export default async function ApprovalsPage() {
 
       <p className="text-xs text-ui-muted">{L.confirmMeaning}</p>
 
-      {items.length === 0 ? (
+      {items.total === 0 ? (
         <div className="card">
           <p data-guide="approvals" className="text-ui-text">
             {L.queueEmpty}
@@ -112,7 +113,7 @@ export default async function ApprovalsPage() {
         </div>
       ) : (
         <ul data-guide="approvals" className="space-y-3">
-          {items.map((item) => (
+          {items.rows.map((item) => (
             <li key={`${item.kind}-${item.id}`} className="card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
@@ -134,6 +135,12 @@ export default async function ApprovalsPage() {
           ))}
         </ul>
       )}
+      <ShowMore
+        path="/approvals"
+        params={params}
+        shown={shown}
+        total={Math.max(items.total, renewals.total)}
+      />
     </div>
   )
 }

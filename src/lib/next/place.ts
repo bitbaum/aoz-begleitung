@@ -15,7 +15,8 @@ export interface NextAnswer {
 const pathOf = (href: string) => href.split(/[?#]/)[0]
 
 /** The person whose page this is, wherever it hangs. */
-const personOf = (path: string) => /^\/(?:residents|messages)\/([^/]+)/.exec(path)?.[1] ?? null
+export const personOf = (path: string) =>
+  /^\/(?:residents|messages)\/([^/]+)/.exec(path)?.[1] ?? null
 
 /**
  * Which step belongs to the page: one that is done there, otherwise one about

@@ -22,7 +22,9 @@ vi.mock('@/lib/client-facts/queue', () => ({
 }))
 
 // Its own queries have their own test; here only the four classic queues count.
-vi.mock('../team-tasks', () => ({ loadTeamTasks: async () => [] }))
+vi.mock('../team-tasks', () => ({
+  loadTeamTasks: async () => ({ rows: [], total: 0, totals: {} }),
+}))
 
 const mockSelect = vi.fn()
 
@@ -69,7 +71,7 @@ describe('answerableOpportunityKinds', () => {
 describe('waitingApplications', () => {
   it('returns nothing, without a query, to someone who may not answer', async () => {
     // Betreuung reads the board and may not act on it.
-    await expect(waitingApplications(own('BETREUUNG'))).resolves.toEqual([])
+    await expect(waitingApplications(own('BETREUUNG'))).resolves.toEqual({ rows: [], total: 0 })
   })
 })
 
@@ -92,7 +94,8 @@ describe('the list and the badge share one WHERE', () => {
         captured = where
         return chain
       },
-      orderBy: () => Promise.resolve([]),
+      orderBy: () => chain,
+      limit: () => Promise.resolve([]),
     }
     mockSelect.mockReturnValue(chain)
 
@@ -124,10 +127,7 @@ describe('the list and the badge share one WHERE', () => {
       },
     }
     mockSelect.mockReturnValue(countChain)
-    mockFactQueue.mockResolvedValue([
-      { id: 'f1', resident: { code: 'KL-AAAA01' } },
-      { id: 'f2', resident: { code: 'KL-REAL01' } },
-    ])
+    mockFactQueue.mockResolvedValue({ rows: [], total: 2 })
 
     const counts = await waitingCounts(viewer)
 
@@ -154,7 +154,7 @@ describe('the list and the badge share one WHERE', () => {
       },
     }
     mockSelect.mockReturnValue(chain)
-    mockFactQueue.mockResolvedValue([])
+    mockFactQueue.mockResolvedValue({ rows: [], total: 0 })
     await waitingCounts(viewer)
     const queries = wheres.map((where) => dialect.sqlToQuery(where as never))
     expect(

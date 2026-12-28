@@ -2,7 +2,7 @@ import { SheetLink } from '@/components/ui/Sheet'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
-import { eq, and, inArray, notInArray, asc, desc, count, type SQL } from 'drizzle-orm'
+import { eq, and, inArray, notInArray, desc, count, type SQL } from 'drizzle-orm'
 import Link from 'next/link'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
@@ -25,7 +25,7 @@ import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import type { MaintenanceStatus } from '@/lib/db'
-import { QUERY_LIMITS } from '@/lib/config/thresholds'
+import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { RESIDENT_NAME_SELECT, type NamedResident } from '@/lib/utils/resident-name'
 
 export const dynamic = 'force-dynamic'
@@ -60,6 +60,7 @@ const LIST_SPEC = urlSpec([{ key: 'status', options: STATUS_VIEWS }])
 export default async function MaintenancePage({ searchParams }: Props) {
   const viewer = await requirePermission('maintenance:read')
   const params = await searchParams
+  const shown = shownRows(params)
   const listQuery = parseListQuery(params, LIST_SPEC)
   // Validated against the views above: an unknown value used to reach the SQL enum.
   const statusFilter = chosen(listQuery, 'status') ?? 'active'
@@ -109,8 +110,8 @@ export default async function MaintenancePage({ searchParams }: Props) {
           columns: RESIDENT_NAME_SELECT,
         },
       },
-      orderBy: [asc(maintenanceRequest.priority), desc(maintenanceRequest.createdAt)],
-      limit: QUERY_LIMITS.pageList,
+      orderBy: [desc(maintenanceRequest.priority), desc(maintenanceRequest.createdAt)],
+      limit: shown,
     }),
     // Aggregate tab counts by status (single query instead of fetching all rows)
     db
@@ -237,11 +238,25 @@ export default async function MaintenancePage({ searchParams }: Props) {
           </Link>
         </div>
       ) : (
-        <div data-guide="repairs" className="sheet">
-          {requests.map((request) => (
-            <RequestRow key={request.id} request={request} />
-          ))}
-        </div>
+        <>
+          <div data-guide="repairs" className="sheet">
+            {requests.map((request) => (
+              <RequestRow key={request.id} request={request} />
+            ))}
+          </div>
+          <ShowMore
+            path="/maintenance"
+            params={params}
+            shown={requests.length}
+            total={
+              statusFilter === 'active'
+                ? stats.active
+                : statusFilter === 'all'
+                  ? stats.total
+                  : (statusCounts[statusFilter] ?? 0)
+            }
+          />
+        </>
       )}
     </div>
   )

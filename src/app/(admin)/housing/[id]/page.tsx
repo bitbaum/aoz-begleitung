@@ -1,7 +1,7 @@
 import { HousingCardActions } from '@/components/housing/HousingCardActions'
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
-import { inViewerWorld, residentWorldFilter } from '@/lib/simulation/world'
+import { inViewerWorld } from '@/lib/simulation/world'
 import {
   db,
   housingUnit,
@@ -9,9 +9,8 @@ import {
   placementSpot,
   incident,
   compatibilityAssessment,
-  resident as residentTable,
 } from '@/lib/db'
-import { eq, and, inArray, notInArray, asc, desc } from 'drizzle-orm'
+import { eq, and, inArray, asc, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -47,14 +46,11 @@ import { UnitRulesSection } from '@/components/governance/UnitRulesSection'
 import { getRuleBook, getUnitAcknowledgementCoverage } from '@/lib/governance/queries'
 import { UnitIncidentSection } from '@/components/housing/UnitIncidentSection'
 import { WhoFitsHereCard } from '@/components/housing/WhoFitsHereCard'
-import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'
-import { toResidentProfile } from '@/lib/compatibility/convert'
-import { getUnitFitConcerns } from '@/lib/compatibility'
+import { findPeopleFor } from '@/lib/matching/find-people'
 import { hasPermission, requirePermission } from '@/lib/auth'
 import { getEntityAuditLog } from '@/lib/audit'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import type { CompatibilityAssessment } from '@/lib/db'
-import type { ApartmentConflict } from '@/lib/compatibility/types'
 import type { HousingSpot } from '@/components/housing/types'
 import { hasResidentName, unitName, UNIT_NAME_SELECT } from '@/lib/utils/unit-name'
 import {
@@ -188,62 +184,26 @@ export default async function HousingDetailPage({ params }: Props) {
   const hasAvailableSpace = unit.placements.length < unit.totalBeds
 
   if (hasAvailableSpace) {
-    // Get unplaced residents (no active placement — a `none` relation
-    // filter, expressed as a NOT IN subquery)
-    const unplacedResidents = await db.query.resident.findMany({
-      where: and(
-        eq(residentTable.status, 'ACTIVE'),
-        residentWorldFilter(viewer),
-        notInArray(
-          residentTable.id,
-          db
-            .select({ id: placement.residentId })
-            .from(placement)
-            .where(eq(placement.status, 'ACTIVE')),
-        ),
-      ),
-    })
-
-    if (unplacedResidents.length > 0) {
-      // Calculate apartment profile from current residents
-      const currentResidents = unit.placements.map((p) => p.resident)
-      const apartmentProfile = calculateApartmentProfile(
-        currentResidents.map((r) => toResidentProfile(r)),
-      )
-      apartmentProfile.unitId = unit.id
-
-      // Calculate fit for each unplaced resident
-      compatibleResidents = unplacedResidents
-        .map((resident) => {
-          const residentProfile = toResidentProfile(resident)
-          const fit = calculateApartmentFit(residentProfile, apartmentProfile)
-
-          // Check for blocking concerns based on unit requirements
-          const { concerns } = getUnitFitConcerns(resident, unit)
-
-          // Add apartment-level blocking conflicts to concerns
-          fit.conflicts
-            .filter((c: ApartmentConflict) => c.severity === 'BLOCKING')
-            .forEach((c: ApartmentConflict) => concerns.push(c.message))
-
-          return {
-            resident: toResidentUiSummary(resident),
-            fitScore: fit.fitScore,
-            strengths: fit.strengths.slice(0, 2),
-            concerns,
-          }
-        })
-        .filter(
-          (m) =>
-            !m.concerns.some(
-              (c) =>
-                c === PLACEMENT_CONCERN_LABELS.wheelchairRequired ||
-                c === PLACEMENT_CONCERN_LABELS.groundFloorRequired,
-            ),
-        )
-        .sort((a, b) => b.fitScore - a.fitScore)
-        .slice(0, DISPLAY_LIMITS.topResidents)
-    }
+    const suits = await findPeopleFor(
+      viewer,
+      unit,
+      ({ concerns }) =>
+        !concerns.includes(PLACEMENT_CONCERN_LABELS.wheelchairRequired) &&
+        !concerns.includes(PLACEMENT_CONCERN_LABELS.groundFloorRequired),
+      DISPLAY_LIMITS.topResidents,
+    )
+    compatibleResidents = suits.map(({ resident, fitScore, apartmentFit, concerns }) => ({
+      resident: toResidentUiSummary(resident),
+      fitScore,
+      strengths: apartmentFit.strengths.slice(0, 2),
+      // A blocking conflict with somebody living there is a concern as well.
+      concerns: [
+        ...concerns,
+        ...apartmentFit.conflicts
+          .filter((conflict) => conflict.severity === 'BLOCKING')
+          .map((conflict) => conflict.message),
+      ],
+    }))
   }
 
   const [ruleBook, ruleCoverage, unitHistory] = await Promise.all([

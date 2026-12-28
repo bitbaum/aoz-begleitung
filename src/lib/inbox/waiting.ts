@@ -42,6 +42,15 @@ import {
 } from '@/lib/db'
 import { logger } from '@/lib/logger'
 import { readableThreadWhere } from '@/lib/messaging/queries'
+import {
+  DESK_QUEUE,
+  firstAbout,
+  NO_QUEUE,
+  queueOf,
+  totalRows,
+  type Queue,
+  type QueuePage,
+} from './queue'
 import { loadTeamTasks } from './team-tasks'
 import { residentName } from '@/lib/utils/resident-name'
 
@@ -86,18 +95,19 @@ export function waitingApplicationsWhere(
   )
 }
 
-/**
- * Requests nobody has picked up yet, oldest first. Empty without the verb. */
+/** Requests nobody has picked up yet, oldest first. Empty without the verb. */
 export async function waitingApplications(
   viewer: StaffCapabilities,
-): Promise<WaitingApplication[]> {
+  page: QueuePage = { limit: DESK_QUEUE },
+): Promise<Queue<WaitingApplication>> {
   const kinds = hasPermission(viewer, 'opportunities:write')
     ? answerableOpportunityKinds(viewer)
     : []
-  if (kinds.length === 0) return []
+  if (kinds.length === 0) return NO_QUEUE
 
   const rows = await db
     .select({
+      total: totalRows,
       applicationId: opportunityApplication.id,
       opportunityId: opportunity.id,
       opportunityTitle: opportunity.title,
@@ -110,9 +120,10 @@ export async function waitingApplications(
     .innerJoin(opportunity, eq(opportunity.id, opportunityApplication.opportunityId))
     .innerJoin(resident, eq(resident.id, opportunityApplication.residentId))
     .where(waitingApplicationsWhere(kinds, viewer))
-    .orderBy(asc(opportunityApplication.createdAt))
+    .orderBy(...firstAbout(page, resident.id), asc(opportunityApplication.createdAt))
+    .limit(page.limit)
 
-  return rows.map(({ code, displayName, ...row }) => ({
+  return queueOf(rows, ({ code, displayName, ...row }) => ({
     ...row,
     name: residentName({ code, displayName }),
   }))
@@ -183,15 +194,16 @@ async function pendingTransferCount(viewer: StaffCapabilities): Promise<number> 
 
 async function pendingFactCount(viewer: WaitingViewer): Promise<number> {
   if (!sectionVisible(viewer, 'approvals')) return 0
-  const items = await pendingFactQueue(
+  const { total } = await pendingFactQueue(
     {
       userId: viewer.id,
       scope: viewer.scope,
       ownDomains: ownSeats(viewer.role),
     },
     viewer,
+    { limit: 0 },
   )
-  return items.length
+  return total
 }
 
 export interface WaitingCounts {
@@ -211,7 +223,9 @@ export async function waitingCounts(viewer: WaitingViewer): Promise<WaitingCount
     pendingFactCount(viewer),
     waitingThreadCount(viewer),
     pendingTransferCount(viewer),
-    sectionVisible(viewer, 'teamTasks') ? loadTeamTasks(viewer).then((rows) => rows.length) : 0,
+    sectionVisible(viewer, 'teamTasks')
+      ? loadTeamTasks(viewer, new Date(), { limit: 1 }).then(({ total }) => total)
+      : 0,
   ])
   return {
     applications,

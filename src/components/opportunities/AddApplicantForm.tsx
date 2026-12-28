@@ -12,39 +12,42 @@
 import { useActionState } from 'react'
 import { addApplicant, type ApplicationActionState } from '@/lib/actions/opportunities'
 import { OPPORTUNITIES_ADMIN_LABELS as L } from '@/lib/constants/labels/opportunities'
+import { ChoiceField } from '@/components/forms/ChoiceField'
+import type { Choices } from '@/lib/choices/types'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
   opportunityId: string
-  /** Already resolved through `residentOptionLabel()` on the server. */
-  people: readonly { id: string; name: string }[]
+  people: Choices
+  /** Already on this listing: not offered again. */
+  without: readonly string[]
 }
 
 const INITIAL: ApplicationActionState = {}
 
-export function AddApplicantForm({ opportunityId, people }: Props) {
+export function AddApplicantForm({ opportunityId, people, without }: Props) {
   const [state, formAction, pending] = useActionState(addApplicant, INITIAL)
 
   return (
     <form action={formAction} className="mt-3 space-y-2">
       <div className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="opportunityId" value={opportunityId} />
-        <label className="block w-full space-y-1.5 sm:w-auto">
-          <span className="block text-xs font-medium text-ui-text">{L.addApplicant}</span>
+        <div className="w-full space-y-1.5 sm:w-auto">
+          <label htmlFor="applicant" className="block text-xs font-medium text-ui-text">
+            {L.addApplicant}
+          </label>
           {/* Starts EMPTY: with no empty option the browser pre-selects the
               first name, and one press of «Speichern» attached Max by
               accident (live 2026-10-02). The action refuses a blank too. */}
-          <select name="residentId" required defaultValue="" className="input">
-            <option value="" disabled>
-              {L.choosePersonOption}
-            </option>
-            {people.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <ChoiceField
+            id="applicant"
+            name="residentId"
+            required
+            choices={people}
+            without={without}
+            placeholder={L.choosePersonOption}
+          />
+        </div>
         <TextBox
           className="w-full sm:w-auto sm:min-w-[12rem] sm:flex-1"
           label={L.applicantNote}
