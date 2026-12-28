@@ -17,11 +17,11 @@ describe('AI on drafts', () => {
     completeText.mockReset()
   })
 
-  it('is off for real people until the operator switches it on', () => {
-    expect(mayUseAiOnDrafts({ ...coach, isSimulated: false })).toBe(false)
-    expect(mayUseAiOnDrafts({ ...coach, isSimulated: true })).toBe(true)
+  it('is off for real people until the operator switches it on', async () => {
+    expect(await mayUseAiOnDrafts({ ...coach, isSimulated: false })).toBe(false)
+    expect(await mayUseAiOnDrafts({ ...coach, isSimulated: true })).toBe(true)
     env.AI_CLIENT_TEXTS = 'on'
-    expect(mayUseAiOnDrafts({ ...coach, isSimulated: false })).toBe(true)
+    expect(await mayUseAiOnDrafts({ ...coach, isSimulated: false })).toBe(true)
   })
 
   it('takes names out and puts back exactly what was there', () => {

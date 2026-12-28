@@ -13,15 +13,14 @@ import { z } from 'zod'
 import { completeText, hasAIProvider } from '@/lib/ai/provider'
 import { hasPermission, type StaffCapabilities } from '@/lib/auth/role-policy'
 import { redactContactDetails } from '@/lib/career/assist'
-import { env } from '@/lib/env'
 import type { DraftWish } from '@/lib/prepared/wishes'
 
-export function mayUseAiOnDrafts(staff: StaffCapabilities): boolean {
-  return (
-    hasAIProvider() &&
-    hasPermission(staff, 'ai:assist') &&
-    (staff.isSimulated === true || env.AI_CLIENT_TEXTS === 'on')
-  )
+export async function mayUseAiOnDrafts(staff: StaffCapabilities): Promise<boolean> {
+  if (!hasAIProvider() || !hasPermission(staff, 'ai:assist')) return false
+  if (staff.isSimulated === true) return true
+  // Read when asked: the build loads this file without the server's settings.
+  const { env } = await import('@/lib/env')
+  return env.AI_CLIENT_TEXTS === 'on'
 }
 
 const WISHES: Record<DraftWish, string> = {

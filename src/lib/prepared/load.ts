@@ -140,7 +140,7 @@ export async function prepareApplication(
     toName: listing.contactName ?? listing.organisation,
     about: name,
     to: listing.contactEmail,
-    ai: mayUseAiOnDrafts(staff),
+    ai: await mayUseAiOnDrafts(staff),
   }
   if (stage === 'APPLIED') {
     return {
@@ -343,7 +343,7 @@ async function prepareAnswer(
       to: residentName(person),
       asked: asked.map((row) => row.body).reverse(),
       also: null,
-      ai: mayUseAiOnDrafts(staff),
+      ai: await mayUseAiOnDrafts(staff),
       text: '',
       translation: null,
     },
@@ -385,7 +385,7 @@ async function prepareMessage(
       to: name,
       asked: [],
       also,
-      ai: mayUseAiOnDrafts(staff),
+      ai: await mayUseAiOnDrafts(staff),
       ...clientMessage(id, { name, languages: row?.languages }, staff.name, values),
     },
     effect,
