@@ -26,7 +26,7 @@ const LEFT_IN_GERMAN = [
   /\/lib\/simulation\/|\/components\/simulation\/|\/lib\/seed\/|\/lib\/data\//,
   /\/lib\/constants\/labels\/marketing\.|\/components\/marketing\/|\/app\/\(public\)\//,
   /\/lib\/tandem\/public-copy|\/lib\/config\/survey-templates/,
-  /\/lib\/config\/(operators|regions\/zuerich|presentations|growth|walkthrough)/,
+  /\/lib\/config\/(operators|regions\/zuerich|presentations|growth|call-guide|walkthrough)/,
   /\/lib\/office\/growth|\/components\/(office\/Growth|presentation\/)/,
   /\/app\/portal\/|\/components\/portal\//,
 ]

@@ -1,4 +1,4 @@
-import { sendLetter } from '../growth'
+import { logCall, sendLetter } from '../growth'
 
 const { send, log, insert, seller } = vi.hoisted(() => ({
   send: vi.fn(),
@@ -91,4 +91,34 @@ it.each([
 it('is not there for an administrator who does not sell', async () => {
   seller.mockResolvedValue(false)
   await expect(sendLetter(null, letterForm())).rejects.toThrow('404')
+})
+
+describe('a call from the phone guide', () => {
+  const callForm = (fields: Record<string, string>) => {
+    const form = new FormData()
+    for (const [name, value] of Object.entries({ id: 'operator', ...fields })) form.set(name, value)
+    return form
+  }
+
+  it('is noted with its result, and moves the organisation', async () => {
+    await expect(
+      logCall(callForm({ outcome: 'meeting', note: ' Dienstag um zehn ' })),
+    ).rejects.toThrow('to /manage/growth?notice=called&open=operator#p-operator')
+    expect(insert.mock.calls.map(([row]) => [row.kind, row.data])).toEqual([
+      ['called', { outcome: 'meeting', note: 'Dienstag um zehn' }],
+      ['meeting', { via: 'call' }],
+    ])
+  })
+
+  it('moves nothing when nobody answered', async () => {
+    await expect(logCall(callForm({ outcome: 'unreached' }))).rejects.toThrow('notice=called')
+    expect(insert).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a result it does not know, and anybody who does not sell', async () => {
+    await logCall(callForm({ outcome: 'sold' }))
+    seller.mockResolvedValue(false)
+    await expect(logCall(callForm({ outcome: 'no' }))).rejects.toThrow('404')
+    expect(insert).not.toHaveBeenCalled()
+  })
 })

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { growthToday, type GrowthEvent, type Prospect } from '@bitbaum/adminkit/growth'
 import type { AuthUser } from '@/lib/auth'
 import { publicSiteUrl } from '@/lib/config/app-url'
+import { promisedLetter } from '@/lib/config/call-guide'
 import { FIRST_PROSPECT, letter } from '@/lib/config/growth'
 import { db, growthEvent, growthProspect, presentationLink } from '@/lib/db'
 import { DEMO_SUBJECT } from '@/lib/simulation/demo-answers'
@@ -63,20 +64,40 @@ export async function loadGrowth(viewer: AuthUser) {
     }),
   ])
   const door = demoDoor()
-  return growthToday({
+  const values = (prospect: Prospect, learned?: string) => {
+    const link = links.find((row) => row.recipient === prospect.organisation)
+    return {
+      ...door,
+      name: learned ?? prospect.contact.name ?? '',
+      sender: viewer.name,
+      presentation: link ? `${door.site}/praesentation/${link.id}` : null,
+    }
+  }
+  const today = growthToday({
     prospects: list,
     events: log,
     now: new Date(),
-    draft: (prospect, step, learned) => {
-      const link = links.find((row) => row.recipient === prospect.organisation)
-      return letter(step, {
-        ...door,
-        name: learned ?? prospect.contact.name ?? '',
-        sender: viewer.name,
-        presentation: link ? `${door.site}/praesentation/${link.id}` : null,
-      })
-    },
+    draft: (prospect, step, learned) => letter(step, values(prospect, learned)),
   })
+  return {
+    ...today,
+    /** Owed since the last call, by prospect. */
+    promised: new Map(
+      today.views.flatMap(({ prospect, state }) => {
+        const mail = promisedLetter(state, values(prospect, state.name))
+        return mail ? [[prospect.id, mail] as const] : []
+      }),
+    ),
+    /** The notes of the calls, oldest first, as the state's own `calls`. */
+    said: new Map(
+      [...log].map(([subject, list]) => [
+        subject.replace('prospect:', ''),
+        list
+          .filter((event) => event.kind === 'called')
+          .map((event) => String(event.data?.note ?? '')),
+      ]),
+    ),
+  }
 }
 
 /** What visitors of the demo answered at the end of a walkthrough, newest first. */
