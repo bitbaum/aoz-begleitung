@@ -111,13 +111,24 @@ function translate(source, fileName, catalogue) {
       .filter(({ key }) => Object.hasOwn(catalogue, key) && catalogue[key] !== key)
       .map(({ key, node }) => [node, catalogue[key]]),
   )
-  if (words.size === 0) return source
+
+  /**
+   * German writes «Klient*in» with a capital anywhere, other languages only at
+   * the start: of a text, or where the word is a label by itself.
+   */
+  const isTerm = (node) =>
+    /^BRAND\.(clientTerm|clientTermPlural|careTeam)$/.test(node.getText(file))
+  const capital = (term) => `(${term}.charAt(0).toUpperCase() + ${term}.slice(1))`
+  const isLabel = (node) =>
+    isTerm(node) &&
+    ((ts.isPropertyAssignment(node.parent) && node.parent.initializer === node) ||
+      (ts.isJsxExpression(node.parent) && ts.isJsxAttribute(node.parent.parent)))
 
   const edge = (text) => [/^\s*/.exec(text)[0], /\s*$/.exec(text)[0]]
   const inTemplate = (text) => text.replace(/[\\`]|\$\{/g, '\\$&')
   const write = (node) => {
     const text = words.get(node)
-    if (text === undefined) return copy(node)
+    if (text === undefined) return isLabel(node) ? capital(node.getText(file)) : copy(node)
     if (ts.isJsxText(node)) {
       const [before, after] = edge(node.text)
       return before + text.replace(/[{}<>]/g, (sign) => `{'${sign}'}`) + after
@@ -128,7 +139,13 @@ function translate(source, fileName, catalogue) {
       const [, after] = edge(spans[spans.length - 1].literal.text)
       const body = text.split(/(\{\d+\})/).map((part) => {
         const span = /^\{\d+\}$/.test(part) && spans[Number(part.slice(1, -1))]
-        return span ? `\${${write(span.expression)}}` : inTemplate(part)
+        if (!span) return inTemplate(part)
+        const starts = !/\p{L}|\d/u.test(text.slice(0, text.indexOf(part)))
+        const value =
+          starts && isTerm(span.expression)
+            ? capital(span.expression.getText(file))
+            : write(span.expression)
+        return `\${${value}}`
       })
       return '`' + inTemplate(before) + body.join('') + inTemplate(after) + '`'
     }
@@ -163,6 +180,7 @@ const SINGLE_WORDS = new Set(
 /** Words for a reader, or a name for the machine? JSX text is always words. */
 function isWords({ key, node }) {
   if (/=>/.test(key)) return false
+  if (key.startsWith('z.B. ')) return true
   if (!/\p{L}{2}/u.test(key.replace(/\{\d+\}|&\w+;/g, ''))) return false
   if (ts.isNewExpression(node.parent) && !/[äöüß]|\b(nicht|Bitte)\b/.test(key)) return false
   if (ts.isJsxText(node) || /[äöüÄÖÜß«»…]/.test(key)) return true

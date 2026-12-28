@@ -11,14 +11,17 @@
  * German dictionary directly is honest here rather than an untranslated string.
  */
 
-import { de } from '@/lib/i18n/dictionaries/de'
+import { createTranslator } from '@/lib/i18n'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { HOUSE_EVENT_CATEGORIES, HOUSE_EVENT_CATEGORY_LABEL_KEYS } from '@/lib/config/events'
 import type { HouseEventCategory } from '@/lib/db'
+
+const t = createTranslator(STAFF_LANGUAGE)
 
 const categoryLabels = Object.fromEntries(
   HOUSE_EVENT_CATEGORIES.map((category) => [
     category,
-    de[HOUSE_EVENT_CATEGORY_LABEL_KEYS[category]],
+    t(HOUSE_EVENT_CATEGORY_LABEL_KEYS[category]),
   ]),
 ) as Record<HouseEventCategory, string>
 

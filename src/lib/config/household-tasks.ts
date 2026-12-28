@@ -237,7 +237,6 @@ export const CHORE_LABELS = {
   actions: {
     complete: 'Erledigt!',
     completing: 'Wird gespeichert...',
-    request: 'Anfragen',
     attention: 'Aufmerksamkeit',
     complaint: 'Problem melden',
     create: 'Neue Aufgabe',

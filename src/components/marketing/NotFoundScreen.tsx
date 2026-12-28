@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { LegalLinks } from '@/components/marketing/LegalLinks'
 import { PUBLIC_CHROME } from '@/lib/constants/labels/public-chrome'
 import { PUBLIC_DEFAULT_LOCALE, landingPath, publicLocaleOfPath } from '@/lib/config/public-locales'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { LOCALES } from '@/lib/i18n/locales'
 
 /**
@@ -20,9 +21,12 @@ import { LOCALES } from '@/lib/i18n/locales'
  * path is all it needs, and it renders on the server first regardless.
  */
 export function NotFoundScreen() {
-  const locale = publicLocaleOfPath(usePathname())
+  const ofPath = publicLocaleOfPath(usePathname())
+  const isDefault = ofPath === PUBLIC_DEFAULT_LOCALE
+  // Staff land here too, on paths that name no language.
+  const locale = isDefault ? STAFF_LANGUAGE : ofPath
   const copy = PUBLIC_CHROME[locale].notFound
-  const home = locale === PUBLIC_DEFAULT_LOCALE ? '/' : landingPath(locale)
+  const home = isDefault ? '/' : landingPath(ofPath)
 
   return (
     <div

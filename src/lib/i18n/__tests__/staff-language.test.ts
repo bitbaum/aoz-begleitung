@@ -69,6 +69,19 @@ describe('swapping a text', () => {
     )
   })
 
+  it('starts a text with a capital when it starts with what clients are called', () => {
+    const capital = (name: string) =>
+      `(BRAND.${name}.charAt(0).toUpperCase() + BRAND.${name}.slice(1))`
+    expect(
+      swap(
+        'const a = { b: BRAND.clientTerm, c: `Neue ${BRAND.clientTerm}`, d: `Freie ${BRAND.clientTerm}` }',
+        { 'Neue {0}': 'Nouveau {0}', 'Freie {0}': '{0} libres' },
+      ),
+    ).toBe(
+      `const a = { b: ${capital('clientTerm')}, c: \`Nouveau \${BRAND.clientTerm}\`, d: \`\${${capital('clientTerm')}} libres\` }`,
+    )
+  })
+
   it('keeps the line breaks of a letter', () => {
     expect(
       swap("const a = 'Guten Tag\\n\\nBis bald'", {

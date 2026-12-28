@@ -49,8 +49,8 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
-import type { MessageKey } from '@/lib/i18n'
-import { de } from '@/lib/i18n/dictionaries/de'
+import { createTranslator, type MessageKey } from '@/lib/i18n'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { activeControlCount, type FilterBarView, type FilterFacetView } from './filter-model'
 
 export interface FilterBarLabels {
@@ -84,10 +84,12 @@ export function filterBarLabels(t: (key: MessageKey) => string): FilterBarLabels
 }
 
 /**
- * Staff pages work in German. Read from the German dictionary rather than
+ * The staff side's words. Read from the clients' dictionary rather than
  * restated, so the staff and portal bars cannot word the same button twice.
  */
-export const STAFF_FILTER_LABELS: FilterBarLabels = filterBarLabels((key) => de[key])
+export const STAFF_FILTER_LABELS: FilterBarLabels = filterBarLabels(
+  createTranslator(STAFF_LANGUAGE),
+)
 
 export interface FilterBarProps {
   view: FilterBarView
