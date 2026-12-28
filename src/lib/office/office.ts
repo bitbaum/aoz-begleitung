@@ -11,34 +11,41 @@ import { STAFF_ROLE_COUNT } from './facts'
  */
 export const OFFICE_BASE = '/manage'
 
+/** adminkit asks for each of its languages; the build has already swapped the text. */
+const inStaffLanguage = (text: string) => ({ de: text, en: text })
+
 const defined = defineBackOffice({
   product: BRAND.productName,
   screens: [
-    { id: 'numbers', title: { de: 'Nutzung' }, lead: { de: 'Wer das Portal benutzt und wofür.' } },
+    {
+      id: 'numbers',
+      title: inStaffLanguage('Nutzung'),
+      lead: inStaffLanguage('Wer das Portal benutzt und wofür.'),
+    },
     {
       id: 'impact',
-      title: { de: 'Wirkung' },
-      lead: { de: 'Ob sich etwas verbessert, gemessen an den Werten vor dem Start.' },
+      title: inStaffLanguage('Wirkung'),
+      lead: inStaffLanguage('Ob sich etwas verbessert, gemessen an den Werten vor dem Start.'),
     },
     {
       id: 'growth',
-      title: { de: 'Kundschaft' },
-      lead: { de: 'Wen Sie heute anschreiben, und was daraus geworden ist.' },
+      title: inStaffLanguage('Kundschaft'),
+      lead: inStaffLanguage('Wen Sie heute anschreiben, und was daraus geworden ist.'),
     },
     {
       id: 'presentations',
-      title: { de: 'Präsentationen' },
-      lead: { de: 'Für jede Zielgruppe eine. Sie verschicken einen persönlichen Link.' },
+      title: inStaffLanguage('Präsentationen'),
+      lead: inStaffLanguage('Für jede Zielgruppe eine. Sie verschicken einen persönlichen Link.'),
     },
     {
       id: 'product',
-      title: { de: 'Produkt' },
-      lead: { de: 'Name, Farben und Module dieser Installation.' },
+      title: inStaffLanguage('Produkt'),
+      lead: inStaffLanguage('Name, Farben und Module dieser Installation.'),
     },
     {
       id: 'records',
-      title: { de: 'Protokoll & Daten' },
-      lead: { de: 'Wer was geändert hat, und wie Daten herauskommen.' },
+      title: inStaffLanguage('Protokoll & Daten'),
+      lead: inStaffLanguage('Wer was geändert hat, und wie Daten herauskommen.'),
     },
   ],
 })
@@ -75,7 +82,7 @@ export function officeFor(seller: boolean) {
 
 export const OFFICE_LABELS: LabelOverrides = {
   eyebrow: 'Verwaltung',
-  screens: { people: 'Team', health: 'Technik' },
+  screens: { overview: 'Übersicht', inbox: 'Anfragen', people: 'Team', health: 'Technik' },
   leads: {
     overview: 'Was auf Sie wartet, und wie es läuft.',
     inbox: 'Fragen und Beschwerden, die an die Leitung gehen.',

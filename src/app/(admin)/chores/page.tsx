@@ -1,3 +1,4 @@
+import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { SheetLink } from '@/components/ui/Sheet'
 import { FoldSection } from '@/components/ui/FoldSection'
@@ -26,7 +27,7 @@ import { roundWhenText } from '@/lib/i18n/chore-turn-labels'
 import { zurichDay } from '@/lib/chores/adapt'
 import { residentName } from '@/lib/utils/resident-name'
 
-const de = createTranslator('de')
+const de = createTranslator(STAFF_LANGUAGE)
 
 const C = CHORE_LABELS.admin
 
@@ -165,7 +166,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
           <h2 className="mb-3 text-lg font-semibold text-ui-text">{de('chores.turnsTitle')}</h2>
           <div className="sheet">
             {openRounds.map((round) => {
-              const when = roundWhenText(de, round, today, 'de-CH')
+              const when = roundWhenText(de, round, today, STAFF_INTL)
               const who =
                 round.residentId && round.residentCode
                   ? residentName({

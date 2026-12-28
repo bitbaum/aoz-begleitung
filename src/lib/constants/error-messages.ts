@@ -110,7 +110,7 @@ export const ERROR_MESSAGES = {
   REPORT_SAVE_ERROR: 'Meldung konnte nicht gespeichert werden',
   EMAIL_ALREADY_REGISTERED: `Diese E-Mail ist bereits als ${BRAND.shortName}-Profil registriert`,
   CODE_GENERATION_ERROR: 'Code-Generierung fehlgeschlagen. Bitte erneut versuchen.',
-  RATE_LIMITED: 'Zu viele Versuche. Bitte warte eine Minute.',
+  RATE_LIMITED: 'Zu viele Versuche. Bitte warten Sie eine Minute.',
   REGISTRATION_FIELDS_REQUIRED: 'Bitte alle Pflichtfelder ausfüllen.',
   REGISTRATION_FIELDS_REQUIRED_CORRECT: 'Bitte alle Pflichtfelder korrekt ausfüllen.',
 

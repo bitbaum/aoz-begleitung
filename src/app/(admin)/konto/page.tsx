@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { AccountSecurity } from '@/components/auth/AccountSecurity'
 import { PageHeader, PageShell } from '@/components/ui/Page'
@@ -63,7 +64,7 @@ export default async function StaffAccountPage() {
         </section>
       )}
       <AccountSecurity
-        locale="de"
+        locale={STAFF_LANGUAGE}
         accountPath="/konto"
         homePath="/"
         words={{

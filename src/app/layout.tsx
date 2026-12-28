@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata, Viewport } from 'next'
 import { APP_LABELS } from '@/lib/constants/labels'
 import { ToastContainer } from '@/components/ui/Toast'
@@ -63,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html
-      lang="de"
+      lang={STAFF_LANGUAGE}
       className={`${sans.variable} ${mono.variable}`}
       data-brand={BRAND.id}
       // The theme script below sets data-theme before React wakes up.

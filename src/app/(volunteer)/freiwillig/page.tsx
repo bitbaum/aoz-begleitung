@@ -1,3 +1,4 @@
+import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { and, desc, eq, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm'
@@ -72,7 +73,7 @@ export default async function VolunteerHomePage() {
   const active = tandems.filter((row) => row.status === 'ACTIVE')
   const proposed = tandems.filter((row) => row.status === 'PROPOSED')
   const ended = active.length > 0 ? [] : tandems.filter((row) => row.status === 'ENDED')
-  const t = createTranslator('de')
+  const t = createTranslator(STAFF_LANGUAGE)
 
   const unread = await memberUnreadByTandem({
     kind: 'VOLUNTEER',
@@ -97,7 +98,7 @@ export default async function VolunteerHomePage() {
         <PairPanel
           key={row.id}
           t={t}
-          intl="de-CH"
+          intl={STAFF_INTL}
           side="VOLUNTEER"
           partnerName={volunteerViewOfRequest(row, row.request).shownName ?? ''}
           shared={commonGround(row.request, volunteer).offers}

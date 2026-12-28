@@ -208,7 +208,7 @@ export function MatchCard({ match, resident, rank }: Props) {
                 </span>
                 {match.unitMetrics.incidentFreeMonths > 0 && (
                   <span className="text-xs text-status-success-text">
-                    ({match.unitMetrics.incidentFreeMonths}M konfliktfrei)
+                    {`(${match.unitMetrics.incidentFreeMonths} Mt. konfliktfrei)`}
                   </span>
                 )}
               </div>

@@ -7,6 +7,7 @@
  * a DRAFT listing went straight to «Beendet · Nachweis erstellt».
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import Link from 'next/link'
 import {
   STAFF_STAGE_BADGES,
@@ -45,7 +46,7 @@ export function ClientProposalBadge({ application }: { application: ClientThread
 }
 
 function formatDate(value: Date): string {
-  return new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(value)
+  return new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(value)
 }
 
 export function ApplicantPipeline({

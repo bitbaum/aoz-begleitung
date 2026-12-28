@@ -5,6 +5,7 @@
  * Thresholds are defined in lib/config/thresholds.ts (SSOT)
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { COMPATIBILITY_SCORE_LABELS } from '@/lib/constants/labels'
 import {
   getScoreLevel as getScoreLevelFromConfig,
@@ -29,7 +30,7 @@ import { APP_TIME_ZONE } from '@/lib/utils/local-time'
  * "27. Mai" inside an Arabic page is the same leak as a German label.
  * `portal-german-leak.test.ts` fails on a portal call that leaves it out.
  */
-const DATE_LOCALE = 'de-CH'
+const DATE_LOCALE = STAFF_INTL
 
 /**
  * Every date on screen is a day in Zurich, in the calendar on the wall there.

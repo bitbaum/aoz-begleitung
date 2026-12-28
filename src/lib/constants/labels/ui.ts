@@ -116,7 +116,7 @@ export const FOLLOW_UP_FORM_LABELS = {
   outcomePlaceholder: 'Was kam dabei heraus?',
   staffLabel: 'Mitarbeiter',
   staffNamePlaceholder: 'Name',
-  nextFollowUpLabel: 'Nächste Follow-up',
+  nextFollowUpLabel: 'Nächstes Follow-up',
   priorityLabel: 'Priorität',
   priorityNone: 'Keine',
   submit: 'Follow-up hinzufügen',
@@ -146,16 +146,16 @@ export const INCIDENT_SIDEBAR_LABELS = {
 } as const
 
 export const DANGER_ZONE_LABELS = {
-  title: 'Danger Zone — Hard-Delete',
+  title: 'Endgültig löschen',
   description: `Nur für Test-/Demo-${BRAND.clientTermPlural}. Diese Aktion ist endgültig und entfernt den Datensatz.`,
-  notTestResident: `Dieser ${BRAND.clientTermPlural}-Code ist nicht als Test/Demo markiert. Hard-Delete ist gesperrt.`,
-  blockerReport: 'Blocker-Report:',
+  notTestResident: `Der Code gehört zu echten ${BRAND.clientTermPlural} und ist nicht als Test/Demo markiert. Endgültiges Löschen ist gesperrt.`,
+  blockerReport: 'Was dagegen spricht:',
   noDetails: 'Keine Details',
   copiedToClipboard: 'Blocker-Report in Zwischenablage kopiert',
   copyReport: 'Report kopieren',
   confirmLabel: 'Bestätigung: DELETE',
   reasonLabel: 'Grund (mind. 10 Zeichen)',
-  deleteFailed: 'Hard-Delete fehlgeschlagen',
+  deleteFailed: 'Endgültiges Löschen fehlgeschlagen',
   deleteSuccess: `${BRAND.clientTerm} wurde endgültig gelöscht`,
   deleteButton: 'Endgültig löschen',
   blockers: {
@@ -622,12 +622,12 @@ export const INCIDENT_DETAIL_LABELS = {
   priorityPrefix: 'Priorität: ',
   clearReminder: 'Erinnerung löschen',
   scheduledAria: 'Geplant',
-  scheduledTitle: (date: string) => `Nächste Follow-up: ${date}`,
+  scheduledTitle: (date: string) => `Nächstes Follow-up: ${date}`,
   descriptionTitle: 'Beschreibung',
   resolutionTitle: 'Lösung',
   resolvedAt: (date: string) => `Gelöst am ${date}`,
   markedResolved: 'Vorfall als gelöst markiert',
-  nextScheduledPrefix: 'Nächste:',
+  nextScheduledPrefix: 'Nächstes:',
 } as const
 
 export const RESIDENT_NEW_LABELS = {

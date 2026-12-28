@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -39,7 +40,7 @@ function answerText(question: SurveyQuestion, answer: unknown): string | null {
   if (question.type === 'text') return typeof answer === 'string' ? answer : null
   const label = (id: string) => {
     const choice = choicesOf(question).find((c) => c.id === id)
-    return choice ? localize(choice.label, 'de') : id
+    return choice ? localize(choice.label, STAFF_LANGUAGE) : id
   }
   if (typeof answer === 'string') return label(answer)
   if (typeof answer === 'object' && Array.isArray((answer as { selected?: unknown }).selected)) {
@@ -136,14 +137,14 @@ export default async function InspectionPage({ params }: Props) {
               id: question.id,
               name: fieldName(question.id),
               type: question.type,
-              prompt: localize(question.prompt, 'de'),
+              prompt: localize(question.prompt, STAFF_LANGUAGE),
               choices: choicesOf(question).map((choice) => ({
                 id: choice.id,
-                label: localize(choice.label, 'de'),
+                label: localize(choice.label, STAFF_LANGUAGE),
               })),
               otherLabel:
                 question.type === 'multi' && question.other
-                  ? localize(question.other.label, 'de')
+                  ? localize(question.other.label, STAFF_LANGUAGE)
                   : null,
             }))}
           />
@@ -161,7 +162,7 @@ export default async function InspectionPage({ params }: Props) {
               if (!text) return null
               return (
                 <div key={question.id}>
-                  <dt className="text-ui-muted">{localize(question.prompt, 'de')}</dt>
+                  <dt className="text-ui-muted">{localize(question.prompt, STAFF_LANGUAGE)}</dt>
                   <dd className="text-ui-text">{text}</dd>
                 </div>
               )

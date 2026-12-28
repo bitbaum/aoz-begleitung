@@ -35,6 +35,8 @@ export default defineConfig([
     // close-menu-on-pathname-change) plus one false positive (document.cookie
     // in an event handler). Surfacing them as warnings keeps the signal
     // without letting a lint-preset change block a framework lift.
+    // The plugin is loaded for these files only, not for .cjs scripts.
+    files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     rules: {
       'react-hooks/set-state-in-effect': 'warn',
       'react-hooks/immutability': 'warn',

@@ -71,6 +71,9 @@ function buildPlacementRationale(
   return parts.join('\n')
 }
 
+/** A placement that cannot be made, with the reason for the person who tried. */
+class PlacementRefused extends Error {}
+
 export async function placeResident(formData: FormData) {
   const user = await requireStaffAuth()
   // A session is not a right. This took `requireStaffAuth()` alone, so any
@@ -112,15 +115,15 @@ export async function placeResident(formData: FormData) {
 
         // A spot of another unit (possibly of another world) is not this unit's spot.
         if (!spot || spot.housingUnitId !== housingUnitId) {
-          throw new Error(ERROR_MESSAGES.SPOT_NOT_FOUND_P)
+          throw new PlacementRefused(ERROR_MESSAGES.SPOT_NOT_FOUND_P)
         }
 
         if (spot.status !== 'AVAILABLE') {
-          throw new Error(ERROR_MESSAGES.SPOT_NOT_AVAILABLE_ANYMORE)
+          throw new PlacementRefused(ERROR_MESSAGES.SPOT_NOT_AVAILABLE_ANYMORE)
         }
 
         if (spot.placements.length > 0) {
-          throw new Error(ERROR_MESSAGES.SPOT_ALREADY_OCCUPIED)
+          throw new PlacementRefused(ERROR_MESSAGES.SPOT_ALREADY_OCCUPIED)
         }
       }
 
@@ -131,11 +134,11 @@ export async function placeResident(formData: FormData) {
       })
 
       if (!resident) {
-        throw new Error(ERROR_MESSAGES.RESIDENT_NOT_FOUND_P)
+        throw new PlacementRefused(ERROR_MESSAGES.RESIDENT_NOT_FOUND_P)
       }
 
       if (resident.placements.length > 0) {
-        throw new Error(ERROR_MESSAGES.RESIDENT_ALREADY_PLACED)
+        throw new PlacementRefused(ERROR_MESSAGES.RESIDENT_ALREADY_PLACED)
       }
 
       // 3. Fetch existing active placements in the unit for score calculation
@@ -164,9 +167,8 @@ export async function placeResident(formData: FormData) {
           .filter((c) => c.severity === 'BLOCKING')
           .map((c) => c.message)
           .join('; ')
-        throw new Error(
-          `Placement blockiert: ${blockingDetails}. ` +
-            'Bitte wählen Sie eine besser passende Unterkunft.',
+        throw new PlacementRefused(
+          `Platzierung blockiert: ${blockingDetails}. Bitte wählen Sie eine besser passende Unterkunft.`,
         )
       }
 
@@ -284,16 +286,8 @@ export async function placeResident(formData: FormData) {
       reason: notes || undefined,
     })
   } catch (error) {
-    // Re-throw known validation errors (from inside transaction)
-    if (
-      error instanceof Error &&
-      (error.message.includes('nicht gefunden') ||
-        error.message.includes('nicht mehr verfügbar') ||
-        error.message.includes('bereits') ||
-        error.message.includes('blockiert'))
-    ) {
-      throw error
-    }
+    // Said to the person who tried, as it is.
+    if (error instanceof PlacementRefused) throw error
     logger.errorWithCause('Failed to place resident', error, { residentId, housingUnitId, spotId })
     throw new Error(ERROR_MESSAGES.PLACEMENT_ERROR)
   }

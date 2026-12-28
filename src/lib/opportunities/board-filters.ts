@@ -14,6 +14,7 @@
  * much", the same rule as unstated seats.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import {
   applyQuery,
   facetCounts,
@@ -97,7 +98,7 @@ export function boardFilterSpec(towns: readonly string[]): ListSpec<FilterableLi
 
 export function townsOn(listings: readonly FilterableListing[]): string[] {
   return [...new Set(listings.map((row) => townOf(row.location)).filter(Boolean) as string[])].sort(
-    (a, b) => a.localeCompare(b, 'de'),
+    (a, b) => a.localeCompare(b, STAFF_LANGUAGE),
   )
 }
 

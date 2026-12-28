@@ -22,6 +22,7 @@ export const aoz: Operator = {
   portalTitleKey: 'portal.title',
   clientTerm: 'Klient*in',
   clientTermPlural: 'Klient*innen',
+  staffLanguage: 'de',
   careTeam: 'Betreuung',
   abroad: {
     en: { clients: 'clients', tagline: 'Integration platform' },

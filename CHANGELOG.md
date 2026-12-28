@@ -9,7 +9,18 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — The team's side in French and English
+
+- An organisation chooses the language its team works in: German, French or
+  English. One line in its settings changes every page, message, mail and letter,
+  and dates and numbers with it. Clients keep choosing their own language.
+- The invented second organisation now works in French, and every change walks
+  through its first day in French.
+- No text can be forgotten: a check lists each one that lacks a translation.
+- The translations were written by a model and have not been read by a native
+  speaker yet.
 
 ## 2026-12-28 — Ready for 100,000 people
 

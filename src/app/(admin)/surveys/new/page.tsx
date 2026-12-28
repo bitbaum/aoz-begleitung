@@ -1,5 +1,7 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { requirePermission } from '@/lib/auth'
+import { localize } from '@/lib/surveys/questions'
 import { SURVEY_MIN_RESPONSES, SURVEY_TEMPLATES } from '@/lib/config/survey-templates'
 import { SURVEY_LABELS as L } from '@/lib/constants/labels/surveys'
 import { PageHeader, PageShell } from '@/components/ui/Page'
@@ -22,8 +24,8 @@ export default async function NewSurveyPage() {
         <NewSurveyForm
           templates={SURVEY_TEMPLATES.map((template) => ({
             id: template.id,
-            title: template.title.de,
-            intro: template.intro.de,
+            title: localize(template.title, STAFF_LANGUAGE),
+            intro: localize(template.intro, STAFF_LANGUAGE),
             questionCount: template.questions.length,
           }))}
           minResponses={SURVEY_MIN_RESPONSES}

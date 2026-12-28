@@ -6,6 +6,7 @@
  * somebody has to act NOW. Most urgent first; the page sorts.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { RESIDENT_LIST_LABELS } from '@/lib/constants'
 import { SUPPORT_LEVEL_LABELS, CLIENT_BOARD_LABELS } from '@/lib/constants/labels/residents'
 import { SheetLink } from '@/components/ui/Sheet'
@@ -108,7 +109,7 @@ function CheckInState({ days, interval }: { days: number | null; interval: numbe
 
 function ClientRow({ client, viewerRole }: { client: ClientBoardItem; viewerRole: StaffRole }) {
   const L = CLIENT_BOARD_LABELS
-  const t = createTranslator('de')
+  const t = createTranslator(STAFF_LANGUAGE)
   const placement = client.placements[0]
   const team = client.careSeats.flatMap((seat) =>
     seat.staff ? [seat.staff.name.split(' ')[0]] : [],

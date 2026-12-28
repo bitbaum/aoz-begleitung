@@ -43,8 +43,8 @@ export const AI_FORM_ERRORS = {
 export const AI_FORM_MESSAGES = {
   tooShort: (intent: 'fill' | 'refine', min: number) =>
     intent === 'refine'
-      ? `Beschreibe die Änderung etwas genauer (mindestens ${min} Zeichen).`
-      : `Beschreibe es etwas ausführlicher (mindestens ${min} Zeichen).`,
+      ? `Beschreiben Sie die Änderung etwas genauer (mindestens ${min} Zeichen).`
+      : `Beschreiben Sie es etwas ausführlicher (mindestens ${min} Zeichen).`,
   noFields: 'Dieses Formular hat keine Felder, die die KI ausfüllen darf.',
   unavailable: 'Der KI-Assistent ist gerade nicht erreichbar.',
   unreadable: 'Die Antwort der KI war nicht lesbar. Bitte anders formulieren.',
@@ -58,6 +58,6 @@ export const AI_FORM_MESSAGES = {
       : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]} aktualisiert.`,
   badBody: 'Ungültige Anfrage.',
   unknownForm: (key: string) => `Unbekanntes Formular «${key}».`,
-  nothingToReview: 'Fülle zuerst etwas aus — noch gibt es nichts zu verbessern.',
+  nothingToReview: 'Füllen Sie zuerst etwas aus — noch gibt es nichts zu verbessern.',
   noSuggestions: 'Keine Vorschläge — das sieht gut aus.',
 }

@@ -95,8 +95,8 @@ describe('an organisation that divides the work differently', () => {
   it('invites to, shows and names only the jobs that exist', async () => {
     const { policy, care, labels, personas } = await there()
     expect(policy.ASSIGNABLE_STAFF_ROLES).toEqual(['BETREUUNG', 'SOZIALARBEIT', 'LIEGENSCHAFTEN'])
-    expect(labels.ROLE_LABELS.JOBCOACH).toBe('Fallführung')
-    expect(care.CARE_ROLE_LABELS.JOB).toBe('Arbeitsintegration')
+    expect(labels.ROLE_LABELS.JOBCOACH).toBe('Suivi social')
+    expect(care.CARE_ROLE_LABELS.JOB).toBe('Insertion professionnelle')
     expect(personas.DEMO_PERSONAS.map(({ key }) => key)).not.toContain('jobcoach')
   })
 

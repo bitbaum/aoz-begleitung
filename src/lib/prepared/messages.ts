@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { languageName } from '@/lib/career/cv-model'
 import { createTranslator, LOCALES, type LocaleId, type Translator } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/i18n'
@@ -55,13 +56,13 @@ export function clientMessage(
   }
   const locale = reminderLocale(person.languages)
   return {
-    text: write('de'),
+    text: write(STAFF_LANGUAGE),
     translation:
-      locale === 'de'
+      locale === STAFF_LANGUAGE
         ? null
         : {
             locale,
-            name: languageName(locale, 'de'),
+            name: languageName(locale, STAFF_LANGUAGE),
             dir: LOCALES[locale].dir,
             text: write(locale),
           },

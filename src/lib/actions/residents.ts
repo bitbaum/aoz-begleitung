@@ -336,7 +336,7 @@ export async function hardDeleteResidentProtected(
     if (!isTestOrDemoCode(resident.code)) {
       return {
         success: false,
-        error: `Hard-Delete nur für Test-/Demo-${BRAND.clientTermPlural} erlaubt`,
+        error: `Endgültiges Löschen nur für Test-/Demo-${BRAND.clientTermPlural} erlaubt`,
       }
     }
 
@@ -373,7 +373,7 @@ export async function hardDeleteResidentProtected(
     ) {
       return {
         success: false,
-        error: `Hard-Delete blockiert: ${BRAND.clientTerm} hat verknüpfte Historie`,
+        error: `Endgültiges Löschen blockiert: ${BRAND.clientTerm} hat verknüpfte Historie`,
         blockerReport: {
           placements,
           incidentsReported,
@@ -400,6 +400,6 @@ export async function hardDeleteResidentProtected(
     return { success: true }
   } catch (error) {
     logger.errorWithCause('Failed to hard-delete resident', error, { residentId })
-    return { success: false, error: 'Hard-Delete fehlgeschlagen' }
+    return { success: false, error: 'Endgültiges Löschen fehlgeschlagen' }
   }
 }

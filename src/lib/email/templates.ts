@@ -3,6 +3,7 @@
  * Each function returns { subject, html } for use with sendEmail/notifyStaff.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { escapeHtml } from './escape'
 import {
   INCIDENT_SEVERITY_LABELS,
@@ -122,7 +123,7 @@ function supportLevelColor(level: string): string {
 }
 
 function formatDate(date: Date): string {
-  return new Date(date).toLocaleDateString('de-CH', {
+  return new Date(date).toLocaleDateString(STAFF_INTL, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -161,7 +162,7 @@ export function incidentFollowUpReminder(incidents: OverdueIncident[]): {
 
   const html = `
     <h2 style="${STYLES.header}">Überfällige Nachverfolgungen</h2>
-    <p style="${STYLES.paragraph}">${incidents.length} Vorfall/Vorfälle benötigen dringend eine Nachverfolgung:</p>
+    <p style="${STYLES.paragraph}">${incidents.length} × dringend nachverfolgen:</p>
     <table style="${STYLES.table}">
       <thead>
         <tr>
@@ -203,7 +204,7 @@ export function checkInReminder(overdueResidents: OverdueResident[]): {
 
   const html = `
     <h2 style="${STYLES.header}">Überfällige Check-ins</h2>
-    <p style="${STYLES.paragraph}">${overdueResidents.length} ${BRAND.clientTermPlural} benötigen einen Check-in:</p>
+    <p style="${STYLES.paragraph}">${overdueResidents.length} × ein Check-in ist fällig:</p>
     <table style="${STYLES.table}">
       <thead>
         <tr>
@@ -467,8 +468,8 @@ export function renewalReminder(
   subject: string
   html: string
 } {
-  const noun = count === 1 ? 'Dokument läuft' : 'Dokumente laufen'
-  const subject = `[${BRAND.productName}] ${count} ${noun} ab`
+  const what = count === 1 ? '1 Dokument läuft ab' : `${count} Dokumente laufen ab`
+  const subject = `[${BRAND.productName}] ${what}`
 
   const urgency =
     soonestDaysLeft < 0
@@ -484,7 +485,7 @@ export function renewalReminder(
   const html = `
     <h2 style="${STYLES.header}">Krankenversicherungen und Ausweise</h2>
     <p style="${STYLES.paragraph}">
-      ${count} ${noun} demnächst ab. ${urgency}
+      ${what}. ${urgency}
     </p>
     <p style="${STYLES.paragraph}">
       Wer betroffen ist, steht in ${BRAND.productName} — dort sieht jede

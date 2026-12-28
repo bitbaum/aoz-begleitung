@@ -150,7 +150,7 @@ export default async function ActivitiesAdminPage({ searchParams }: Props) {
                   .join(' · ')}
                 trailing={
                   suggested ? (
-                    <span className="badge badge-pending">Vorschlag einer {BRAND.clientTerm}</span>
+                    <span className="badge badge-pending">{`Vorschlag einer ${BRAND.clientTerm}`}</span>
                   ) : activity.status !== 'PUBLISHED' ? (
                     <span className={`badge ${ACTIVITY_STATUS_BADGES[activity.status]}`}>
                       {ACTIVITY_STATUS_LABELS[activity.status]}

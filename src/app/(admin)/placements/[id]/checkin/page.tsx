@@ -119,8 +119,8 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
           <input type="hidden" name="placementId" value={placement.id} />
           {prefilledRating !== null && (
             <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 px-4 py-3 text-sm text-status-warning-text">
-              Vorbewertung übernommen: {prefilledRating}/5. Ergänze jetzt die Details, damit die
-              Rückmeldung vollständig dokumentiert ist.
+              Vorbewertung übernommen: {prefilledRating}/5. Ergänzen Sie jetzt die Details, damit
+              die Rückmeldung vollständig dokumentiert ist.
             </div>
           )}
 

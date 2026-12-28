@@ -491,7 +491,7 @@ export const MaintenanceStatusUpdateSchema = z.object({
 
 export const AssignMaintenanceSchema = z.object({
   requestId: idSchema,
-  assignedTo: z.string().min(1, 'Zuweisungsname ist erforderlich'),
+  assignedTo: z.string().min(1, 'Bitte sagen, wer sich darum kümmert'),
 })
 
 // =============================================================================

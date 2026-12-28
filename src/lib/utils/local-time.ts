@@ -17,6 +17,8 @@
  */
 
 /** Where this product lives. Not the server's zone, and not the browser's. */
+import { STAFF_INTL } from '@/lib/config/staff-language'
+
 export const APP_TIME_ZONE = 'Europe/Zurich'
 
 export type DayPart = 'morning' | 'day' | 'evening'
@@ -43,7 +45,7 @@ export function dayPartAt(now: Date, timeZone: string = APP_TIME_ZONE): DayPart 
 /** "Sonntag, 16. August" in Zurich, regardless of where this runs. */
 export function formatWeekdayDate(
   now: Date,
-  locale = 'de-CH',
+  locale = STAFF_INTL,
   timeZone: string = APP_TIME_ZONE,
 ): string {
   return new Intl.DateTimeFormat(locale, {
@@ -55,7 +57,7 @@ export function formatWeekdayDate(
 }
 
 /** Date and time a resident or caseworker actually means — Zurich, not UTC. */
-export function formatZurichDateTime(date: Date, locale = 'de-CH'): string {
+export function formatZurichDateTime(date: Date, locale = STAFF_INTL): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,
     dateStyle: 'medium',
@@ -64,7 +66,7 @@ export function formatZurichDateTime(date: Date, locale = 'de-CH'): string {
 }
 
 /** "Di., 29. Dezember, 17:30" in Zurich: a time two people agreed to meet. */
-export function formatMeetingTime(date: Date, locale = 'de-CH'): string {
+export function formatMeetingTime(date: Date, locale = STAFF_INTL): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,
     weekday: 'short',

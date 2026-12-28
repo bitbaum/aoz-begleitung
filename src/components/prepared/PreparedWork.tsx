@@ -79,7 +79,7 @@ function PreparedMessage({ prepared }: { prepared: Extract<Prepared, { kind: 'me
         (translation ? (
           <details>
             <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-action">
-              Geht auch auf {language.name} mit
+              {`Geht auch auf ${language.name} mit`}
             </summary>
             <p
               lang={language.locale}
@@ -91,7 +91,7 @@ function PreparedMessage({ prepared }: { prepared: Extract<Prepared, { kind: 'me
           </details>
         ) : (
           <p className="text-sm text-ui-muted">
-            Sie haben den Text geändert. Er geht nur auf Deutsch.{' '}
+            Sie haben den Text geändert. Die Übersetzung geht deshalb nicht mit.{' '}
             <button
               type="button"
               className="btn-ghost px-2"

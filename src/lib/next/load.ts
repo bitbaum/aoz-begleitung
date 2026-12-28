@@ -5,6 +5,7 @@
  * steps, and /api/next asks for that list on every other page. A queue the desk
  * does not hold is never queried (config/dashboard.ts decides).
  */
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { cache } from 'react'
 import { and, eq, gte } from 'drizzle-orm'
 import type { DeskTotals } from '@/components/dashboard/types'
@@ -203,7 +204,7 @@ async function loadDesk(user: StaffUser, now: Date, about: string | null) {
       .map((application) => ({ ...application, taskMix: application.opportunity.taskMix })),
   }))
   // Shown beside the name only; it neither sorts nor selects anybody.
-  const t = createTranslator('de')
+  const t = createTranslator(STAFF_LANGUAGE)
   const wantsOf = new Map(
     served.map(({ resident }) => [
       resident.id,

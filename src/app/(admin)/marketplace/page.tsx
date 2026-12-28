@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { ChevronDown } from 'lucide-react'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
@@ -40,7 +41,7 @@ async function submitDismiss(formData: FormData): Promise<void> {
 
 function priceText(post: MarketplacePostSummary): string | null {
   if (MARKETPLACE_KINDS[post.kind].priced) {
-    return post.priceChf === null ? L.priceOnRequest : formatPriceChf(post.priceChf, 'de-CH')
+    return post.priceChf === null ? L.priceOnRequest : formatPriceChf(post.priceChf, STAFF_INTL)
   }
   return null
 }

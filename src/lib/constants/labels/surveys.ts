@@ -35,7 +35,7 @@ export const SURVEY_LABELS = {
   // New
   newTitle: 'Neue Umfrage',
   newDescription:
-    'Die Fragen kommen aus der Vorlage und sind in alle Portalsprachen übersetzt. Titel und Einleitung können Sie anpassen — angepasster Text erscheint im Portal auf Deutsch.',
+    'Die Fragen kommen aus der Vorlage und sind in alle Portalsprachen übersetzt. Titel und Einleitung können Sie anpassen — angepasster Text erscheint im Portal unübersetzt.',
   template: 'Vorlage',
   templateQuestions: (n: number) => `${n} Fragen`,
   title: 'Titel',

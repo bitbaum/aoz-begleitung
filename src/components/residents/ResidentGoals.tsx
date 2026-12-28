@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { AnswerForm } from '@/components/ui/AnswerForm'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'
 import { takeGoal } from '@/lib/actions/goals'
@@ -17,7 +18,7 @@ export async function ResidentGoals({
 }) {
   const goals = await goalsOfClient(residentId)
   if (goals.length === 0) return null
-  const t = createTranslator('de')
+  const t = createTranslator(STAFF_LANGUAGE)
   return (
     <section aria-labelledby="resident-goals">
       <h2 id="resident-goals" className="mb-2 font-semibold text-ui-text">

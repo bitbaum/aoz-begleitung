@@ -118,7 +118,7 @@ export function tallyVotes(input: TallyInput): TallyResult {
   const numbers =
     `${yes} dafür, ${no} dagegen` +
     (blocks > 0 ? `, ${blocks} Veto` : '') +
-    (abstain > 0 ? `, ${abstain} Enthaltung${abstain === 1 ? '' : 'en'}` : '') +
+    (abstain > 0 ? `, ${abstain} ${abstain === 1 ? 'Enthaltung' : 'Enthaltungen'}` : '') +
     ` (${castVotes} von ${eligibleVoterCount} haben abgestimmt).`
 
   const rule = `Nötig: ${THRESHOLD_LABELS[threshold]} — ${approvalPercent}% der zählenden Stimmen. Erreicht: ${approvalAchievedPercent}%.`

@@ -5,6 +5,7 @@
  * Server components; the buttons are plain forms bound to server actions.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import Link from 'next/link'
 import { SectionHeader } from '@/components/ui/Page'
 import { decideCorrection, setListingTaken } from '@/lib/actions/board'
@@ -14,7 +15,7 @@ import { reviewDeskFor } from '@/lib/opportunities/found'
 import type { TrialContinueAnswer, TrialMatchAnswer } from '@/lib/opportunities/trial'
 
 function formatDay(value: Date): string {
-  return new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(value)
+  return new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(value)
 }
 
 /** Where a draft came from — the finder is named here, to staff only. */

@@ -114,8 +114,7 @@ export const DASHBOARD_LABELS = {
   dueInPrefix: 'In',
   dueInSuffix: 'Tagen',
 
-  showAllPrefix: 'Alle',
-  showAllSuffix: 'anzeigen',
+  showAll: (n: number) => `Alle ${n} anzeigen`,
 
   allClearTitle: 'Alles unter Kontrolle!',
   allClearConflictFreeSuffix: 'Tage ohne Konflikte.',
@@ -250,7 +249,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   checkInsLabel: 'Check-ins',
   predictionTitle: 'Vorhersage-Genauigkeit',
   predictableConflicts: 'Vorhersagbare Konflikte',
-  unpredictable: 'Unvorhersagbare',
+  unpredictable: 'Unvorhersehbar',
   notRated: 'Noch nicht bewertet',
   // DashboardMetrics
   statFreeBeds: 'Freie Plätze',

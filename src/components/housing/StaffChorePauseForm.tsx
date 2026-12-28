@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { DateInput } from '@/components/ui/DateInput'
@@ -8,7 +9,7 @@ import { createTranslator } from '@/lib/i18n'
 import { pauseReasonText } from '@/lib/i18n/chore-turn-labels'
 import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 
-const de = createTranslator('de')
+const de = createTranslator(STAFF_LANGUAGE)
 const REASONS = ['AWAY', 'ILLNESS', 'EXEMPT'] as const
 
 /**

@@ -1,3 +1,4 @@
+import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -30,7 +31,7 @@ export const metadata: Metadata = { title: CHORE_LABELS.pages.detail }
 export const dynamic = 'force-dynamic'
 
 /** Staff read German; the same sentences the flat reads, from the `de` dictionary. */
-const de = createTranslator('de')
+const de = createTranslator(STAFF_LANGUAGE)
 
 /**
  * One household task, for staff: whose turn it is and why, past rounds (done
@@ -63,7 +64,7 @@ export default async function StaffChorePage({ params }: { params: Promise<{ id:
   const frequency = parseFrequency(task.frequency)
   const open = board.rounds.find((r) => r.status === 'OPEN') ?? null
   const past = board.rounds.filter((r) => r.status !== 'OPEN')
-  const tag = 'de-CH'
+  const tag = STAFF_INTL
 
   const personLink = (p: { id: string; code: string; displayName: string | null }) => (
     <Link href={`/residents/${p.id}`} className="text-action hover:underline">

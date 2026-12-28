@@ -125,7 +125,7 @@ what you remember of Next.
 
 | Where | What |
 |---|---|
-| `src/app/(admin)` | the team's side, German only |
+| `src/app/(admin)` | the team's side, one language per installation |
 | `src/app/portal` | the clients' side, every offered language |
 | `src/app/(volunteer)`, `(partner)` | tandem partners; organisations that offer places |
 | `src/app/(auth)` | sign-in, registration, the demo door |
@@ -166,7 +166,11 @@ pnpm run test:launch           # a new installation from an empty database
 
 ## Words
 
-- The team's side is German; code and docs are English.
+- The team's side is written in German, in place; code and docs are English. An
+  organisation working in French or English sets `staffLanguage` in its preset and
+  its build swaps the texts (`scripts/staff-language`). A new or changed staff text
+  gets its entry in `src/lib/i18n/staff/fr.json` and `en.json` in the same change;
+  `staff-language.test.ts` lists what is missing. Never match on a text's wording.
 - Swiss spelling: real umlauts, `ss` instead of `ß`.
 - Clients are addressed formally in every language (Sie, vous, Вы).
 - A new client text goes into every offered language in the same change. Russian

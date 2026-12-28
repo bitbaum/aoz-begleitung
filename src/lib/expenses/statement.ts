@@ -11,6 +11,7 @@
  * "what did this month cost us?" here, "who owes whom right now?" there.
  */
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { ExpenseForBalance } from './balances'
 
 export interface ExpenseForStatement extends ExpenseForBalance {
@@ -53,7 +54,7 @@ function monthLabelOf(monthKey: string): string {
   const [year, month] = monthKey.split('-').map(Number)
   // Mid-month noon UTC is the same calendar month in every relevant timezone.
   const anchor = new Date(Date.UTC(year, month - 1, 15, 12))
-  return anchor.toLocaleDateString('de-CH', { timeZone: ZURICH, month: 'long', year: 'numeric' })
+  return anchor.toLocaleDateString(STAFF_INTL, { timeZone: ZURICH, month: 'long', year: 'numeric' })
 }
 
 /**

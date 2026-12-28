@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { ClientProposalBadge } from '@/components/opportunities/ApplicantPipeline'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -290,7 +291,7 @@ export default async function ApplicationsReviewPage({ searchParams }: Props) {
                   {entry.employer}
                   {entry.position ? ` · ${entry.position}` : ''}
                   {' · '}
-                  {new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(
+                  {new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(
                     new Date(`${entry.appliedOn}T12:00:00Z`),
                   )}
                 </span>

@@ -6,7 +6,7 @@ import type { AppointmentStatusId, CareRoleId } from '@/lib/config/care'
  * Translated names for the care enums.
  *
  * The staff side reads the German labels straight out of `lib/config/care.ts`
- * and that is right — staff UI is German by decision. The portal is not, and
+ * and that is right — the staff side has one language, by decision. The portal is not, and
  * the translated domain names already existed as `care.housing`,
  * `care.social`, `care.job` and `care.volunteering`. `PortalAppointmentsCard`
  * imported `CARE_ROLE_LABELS` anyway, so a resident reading the portal in

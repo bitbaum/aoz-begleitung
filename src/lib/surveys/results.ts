@@ -14,6 +14,7 @@
  * neither the order of submission nor the date can be read off the list.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { choicesOf, localize, type SurveyAnswer, type SurveyQuestion } from './questions'
 import { SURVEY_MIN_RESPONSES } from '@/lib/config/survey-templates'
 
@@ -55,7 +56,7 @@ export function effectiveMinResponses(stored: number): number {
 
 /** Alphabetical, locale-aware — an order that says nothing about who or when. */
 export function orderFreeText(texts: readonly string[]): string[] {
-  return [...texts].sort((a, b) => a.localeCompare(b, 'de', { sensitivity: 'base' }))
+  return [...texts].sort((a, b) => a.localeCompare(b, STAFF_LANGUAGE, { sensitivity: 'base' }))
 }
 
 function asRecord(answers: unknown): Record<string, SurveyAnswer> {
@@ -82,7 +83,7 @@ export function summarizeSurvey(
 
   const results = questions.map((question): QuestionResult => {
     const values = records.map((record) => record[question.id]).filter((v) => v !== undefined)
-    const prompt = localize(question.prompt, 'de')
+    const prompt = localize(question.prompt, STAFF_LANGUAGE)
 
     if (question.type === 'text') {
       const texts = values.filter((v): v is string => typeof v === 'string')
@@ -113,7 +114,7 @@ export function summarizeSurvey(
     }
     const choices = choicesOf(question).map((choice) => ({
       id: choice.id,
-      label: localize(choice.label, 'de'),
+      label: localize(choice.label, STAFF_LANGUAGE),
       count: counts.get(choice.id) ?? 0,
     }))
 

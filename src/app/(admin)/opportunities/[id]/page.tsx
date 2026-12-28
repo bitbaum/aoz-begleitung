@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function formatDate(value: Date | null): string | null {
-  return value ? new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium' }).format(value) : null
+  return value ? new Intl.DateTimeFormat(STAFF_INTL, { dateStyle: 'medium' }).format(value) : null
 }
 
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {

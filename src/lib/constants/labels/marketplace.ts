@@ -13,7 +13,8 @@
  */
 
 import { BRAND } from '@/lib/config/brand'
-import { de } from '@/lib/i18n/dictionaries/de'
+import { createTranslator } from '@/lib/i18n'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import {
   MARKETPLACE_KINDS,
   MARKETPLACE_KIND_VALUES,
@@ -29,32 +30,34 @@ import {
 } from '@/lib/config/marketplace'
 import type { MarketplacePostKind, MarketplaceReach } from '@/lib/db'
 
+const t = createTranslator(STAFF_LANGUAGE)
+
 const kindLabels = Object.fromEntries(
-  MARKETPLACE_KIND_VALUES.map((kind) => [kind, de[MARKETPLACE_KINDS[kind].labelKey]]),
+  MARKETPLACE_KIND_VALUES.map((kind) => [kind, t(MARKETPLACE_KINDS[kind].labelKey)]),
 ) as Record<MarketplacePostKind, string>
 
 const categoryLabels = Object.fromEntries(
   MARKETPLACE_CATEGORY_VALUES.map((category) => [
     category,
-    de[MARKETPLACE_CATEGORY_LABEL_KEYS[category]],
+    t(MARKETPLACE_CATEGORY_LABEL_KEYS[category]),
   ]),
 ) as Record<string, string>
 
 const natureLabels = Object.fromEntries(
   (Object.keys(MARKETPLACE_NATURE_LABEL_KEYS) as MarketplaceNature[]).map((nature) => [
     nature,
-    de[MARKETPLACE_NATURE_LABEL_KEYS[nature]],
+    t(MARKETPLACE_NATURE_LABEL_KEYS[nature]),
   ]),
 ) as Record<MarketplaceNature, string>
 
 const reachLabels = Object.fromEntries(
-  MARKETPLACE_REACH_VALUES.map((reach) => [reach, de[MARKETPLACE_REACH_LABEL_KEYS[reach]]]),
+  MARKETPLACE_REACH_VALUES.map((reach) => [reach, t(MARKETPLACE_REACH_LABEL_KEYS[reach])]),
 ) as Record<MarketplaceReach, string>
 
 const reportReasonLabels = Object.fromEntries(
   MARKETPLACE_REPORT_REASONS.map((reason) => [
     reason,
-    de[MARKETPLACE_REPORT_REASON_LABEL_KEYS[reason]],
+    t(MARKETPLACE_REPORT_REASON_LABEL_KEYS[reason]),
   ]),
 ) as Record<string, string>
 

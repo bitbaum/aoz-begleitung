@@ -75,7 +75,7 @@ export default async function DecisionsPage({
 
                 {proposal.parentOrgRule && (
                   <p className="mt-3 text-sm text-ui-muted">
-                    Gehört zur {BRAND.orgName}-Regel:{' '}
+                    {`Gehört zur ${BRAND.orgName}-Regel:`}{' '}
                     <span className="font-medium text-ui-text">{proposal.parentOrgRule.title}</span>
                   </p>
                 )}

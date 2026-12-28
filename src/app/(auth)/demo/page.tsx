@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { LANDING_ROUTE, joinRoute } from '@/lib/auth/route-boundaries'
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
@@ -59,7 +60,7 @@ async function seededPersonas(): Promise<DemoPersona[]> {
 export default async function DemoPage({ searchParams }: Props) {
   await connection()
   if (!demoEnabled()) notFound()
-  const t = createTranslator('de')
+  const t = createTranslator(STAFF_LANGUAGE)
   const { error, next: asked, rolle } = await searchParams
   // A link to one role (`/demo?rolle=jobcoach`): that role comes first.
   const wanted = rolle ? personaByKey(rolle)?.key : undefined

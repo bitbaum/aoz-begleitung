@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { useState } from 'react'
 import { CopyLink } from '@/components/ui/CopyLink'
 import { CLAIM_INVITE_LABELS } from '@/lib/constants/labels'
@@ -61,7 +62,7 @@ export function ClaimLinkButton({ userId, residentId, name }: ClaimLinkButtonPro
           </button>
         </div>
         <p className="text-right text-xs text-ui-muted">
-          {CLAIM_INVITE_LABELS.validUntil(new Date(link.expiresAt).toLocaleDateString('de-CH'))}
+          {CLAIM_INVITE_LABELS.validUntil(new Date(link.expiresAt).toLocaleDateString(STAFF_INTL))}
         </p>
       </div>
     )

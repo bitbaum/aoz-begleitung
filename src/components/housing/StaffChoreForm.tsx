@@ -1,5 +1,6 @@
 'use client'
 
+import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -18,7 +19,7 @@ import { FLAT_ZONE } from '@/lib/chores/adapt'
 import { createTranslator } from '@/lib/i18n'
 import { frequencyPickerLabels } from '@/lib/i18n/chore-turn-labels'
 
-const de = createTranslator('de')
+const de = createTranslator(STAFF_LANGUAGE)
 
 /**
  * Staff creating a chore for a unit.
@@ -118,7 +119,7 @@ export function StaffChoreForm({ homes }: { homes: Choices }) {
 
       {/* A rhythm makes it a standing task with fair automatic turns. */}
       <FrequencyPicker
-        labels={frequencyPickerLabels(de, 'de-CH')}
+        labels={frequencyPickerLabels(de, STAFF_INTL)}
         value={frequency}
         onChange={setFrequency}
         name="frequency"

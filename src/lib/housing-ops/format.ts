@@ -1,3 +1,4 @@
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { APP_TIME_ZONE } from '@/lib/utils/local-time'
 
 /**
@@ -11,7 +12,7 @@ import { APP_TIME_ZONE } from '@/lib/utils/local-time'
  * (2026-12-08). Always the Gregorian calendar: the visit is in Zurich, and
  * `fa` would otherwise print the Solar Hijri date.
  */
-export function formatWindow(from: Date, until: Date, locale = 'de-CH'): string {
+export function formatWindow(from: Date, until: Date, locale = STAFF_INTL): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,
     calendar: 'gregory',

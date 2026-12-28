@@ -145,7 +145,7 @@ export function ResolutionLadder({
                 disabled={isPending}
                 className="btn-primary min-h-[44px]"
               >
-                Weiter zu «{RESOLUTION_STAGE_BY_KEY[recommendation.recommendedStage].label}»
+                {`Weiter zu «${RESOLUTION_STAGE_BY_KEY[recommendation.recommendedStage].label}»`}
               </button>
             )}
           </div>

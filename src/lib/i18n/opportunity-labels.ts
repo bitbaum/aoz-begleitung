@@ -2,7 +2,8 @@
  * Translated names for the opportunity enums.
  *
  * The staff side reads the German labels straight out of
- * `lib/config/opportunities.ts` and that is right — staff UI is German by
+ * `lib/config/opportunities.ts` and that is right — the staff side has
+ * one language per installation, by
  * decision. The portal is not: the three things a resident needs from this
  * page are what kind of work it is, whether a permit stands between them and
  * it, and where their own application stands. Leaving those in German would

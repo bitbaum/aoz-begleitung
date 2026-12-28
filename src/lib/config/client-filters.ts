@@ -26,6 +26,7 @@
  * saved by one person would mean something different when another opened it.
  */
 
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { z } from 'zod'
 import { and, arrayOverlaps, eq, gte, inArray, notInArray, type SQL } from 'drizzle-orm'
 import { QueryBuilder } from 'drizzle-orm/pg-core'
@@ -305,7 +306,7 @@ const goal = defineFilter({
   presentation: 'bar',
   schema: z.array(z.enum(GOAL_IDS)).min(1),
   options: () => {
-    const t = createTranslator('de')
+    const t = createTranslator(STAFF_LANGUAGE)
     return GOAL_IDS.map((id) => ({ value: id, label: t(GOALS[id].labelKey) }))
   },
   // Said by the client so that somebody helps: "who wants to work?"

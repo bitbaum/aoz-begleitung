@@ -22,6 +22,7 @@
 
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { CLIENT_FACT_LABELS } from '@/lib/constants/labels/client-facts'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { MessageKey } from './dictionaries/de'
 import type { Translator } from './index'
 import type { LocaleId } from './locales'
@@ -87,7 +88,7 @@ export function residentErrorText(
   if (!serverMessage) return fallback
   const key = KEY_BY_MESSAGE.get(serverMessage)
   if (key) return t(key)
-  return locale === 'de' ? serverMessage : fallback
+  return locale === STAFF_LANGUAGE ? serverMessage : fallback
 }
 
 /** Field-level messages (zod, German) — same rule, one line per field. */
@@ -97,5 +98,5 @@ export function residentFieldErrors(
   messages: string[] | undefined,
 ): string[] | undefined {
   if (!messages || messages.length === 0) return messages
-  return locale === 'de' ? messages : [t('error.checkField')]
+  return locale === STAFF_LANGUAGE ? messages : [t('error.checkField')]
 }

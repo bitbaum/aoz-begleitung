@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { eq } from 'drizzle-orm'
 import { AccountSecurity } from '@/components/auth/AccountSecurity'
@@ -48,7 +49,7 @@ export default async function VolunteerAccountPage() {
         </section>
       ) : null}
       <AccountSecurity
-        locale="de"
+        locale={STAFF_LANGUAGE}
         accountPath="/freiwillig/konto"
         homePath="/freiwillig"
         words={{

@@ -161,7 +161,7 @@ describe('validateScoreForDiscrimination', () => {
 
     const warning = result.warnings.find((w) => w.type === 'LANGUAGE_ONLY')
     expect(warning?.message).toMatch(/Sprache/i)
-    expect(warning?.detail).toContain('language')
+    expect(warning?.detail).toContain('(35)')
   })
 
   // ── AGE_ONLY detection ────────────────────────────────────────────────────

@@ -91,7 +91,7 @@ describe('incidentFollowUpReminder', () => {
   test('handles empty array', () => {
     const result = incidentFollowUpReminder([])
     expect(result.subject).toBe(`[${BRAND.productName}] 0 überfällige Nachverfolgungen`)
-    expect(result.html).toContain('0 Vorfall')
+    expect(result.html).toContain('0 × dringend nachverfolgen')
   })
 
   test('handles incident without housing unit code', () => {
@@ -176,7 +176,7 @@ describe('checkInReminder', () => {
   test('handles empty array', () => {
     const result = checkInReminder([])
     expect(result.subject).toBe(`[${BRAND.productName}] 0 Check-ins überfällig`)
-    expect(result.html).toContain('0 Klient*innen')
+    expect(result.html).toContain('0 × ein Check-in ist fällig')
   })
 })
 

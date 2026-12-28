@@ -7,18 +7,21 @@
  * from an inferred object literal renders `undefined` rather than failing to
  * compile. Derived from the config, which declares the map exhaustively.
  *
- * The staff side is German-only by design (@see CLAUDE.md), so reading the
+ * The staff side has one language per installation (@see lib/config/staff-language), so reading the
  * German dictionary directly is honest here rather than an untranslated string.
  */
 
-import { de } from '@/lib/i18n/dictionaries/de'
+import { createTranslator } from '@/lib/i18n'
+import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { HOUSE_EVENT_CATEGORIES, HOUSE_EVENT_CATEGORY_LABEL_KEYS } from '@/lib/config/events'
 import type { HouseEventCategory } from '@/lib/db'
+
+const t = createTranslator(STAFF_LANGUAGE)
 
 const categoryLabels = Object.fromEntries(
   HOUSE_EVENT_CATEGORIES.map((category) => [
     category,
-    de[HOUSE_EVENT_CATEGORY_LABEL_KEYS[category]],
+    t(HOUSE_EVENT_CATEGORY_LABEL_KEYS[category]),
   ]),
 ) as Record<HouseEventCategory, string>
 
@@ -42,7 +45,9 @@ export const EVENTS_ADMIN_LABELS = {
   cancelConfirmTitle: 'Veranstaltung absagen?',
   cancelConfirm: (going: number) =>
     going > 0
-      ? `${going === 1 ? 'Eine Person hat' : `${going} Personen haben`} zugesagt und ${going === 1 ? 'bekommt' : 'bekommen'} eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.`
+      ? going === 1
+        ? 'Eine Person hat zugesagt und bekommt eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.'
+        : `${going} Personen haben zugesagt und bekommen eine Nachricht im Portal. Die Veranstaltung bleibt für sie als «Abgesagt» sichtbar.`
       : 'Noch niemand hat zugesagt. Die Veranstaltung verschwindet aus dem Portal.',
   keep: 'Nicht absagen',
   delete: 'Löschen',

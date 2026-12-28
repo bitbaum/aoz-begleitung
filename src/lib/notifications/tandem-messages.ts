@@ -9,6 +9,7 @@
  * screen. A client gets it in their language (`reminderLocale`), a volunteer
  * in German like the rest of their area.
  */
+import { STAFF_INTL } from '@/lib/config/staff-language'
 import { getAppUrl } from '@/lib/config/app-url'
 import { createTranslator, LOCALES } from '@/lib/i18n'
 import {
@@ -95,7 +96,7 @@ export async function notifyTandemMessage(
     periodKey,
     subject: words.subject,
     content: {
-      lang: 'de-CH',
+      lang: STAFF_INTL,
       preheader: words.preheader,
       heading: words.heading,
       blocks: [

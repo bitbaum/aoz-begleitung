@@ -673,7 +673,7 @@ function generateInsights(
   }
 
   if (r1.supportLevel === 'INTENSIVE' || r2.supportLevel === 'INTENSIVE') {
-    recommendations.push(`Intensive ${BRAND.careTeam} einplanen`)
+    recommendations.push('Intensive Begleitung einplanen')
   }
 
   // Chores insights
