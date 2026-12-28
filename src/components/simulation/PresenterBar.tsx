@@ -1,13 +1,13 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { openGuide } from '@bitbaum/sitekit/guide/react'
 import { Play, X } from 'lucide-react'
 import { PRESENTER_ROLES } from '@/lib/simulation/presenter'
 import type { PersonaSide } from '@/lib/simulation/personas'
 import { BRAND } from '@/lib/config/brand'
 import { IMPERSONATION_LABELS } from '@/lib/auth/impersonation'
 import { DemoGuide } from './DemoGuide'
-import { setGuide } from './guide-state'
 
 /**
  * The strip above every /demo session: one tap between the two sides.
@@ -55,7 +55,7 @@ export function PresenterBar({
         </p>
         <button
           type="button"
-          onClick={() => setGuide({ run: { role: viewing, step: -1 } })}
+          onClick={() => openGuide(viewing)}
           aria-label="Rundgang starten"
           className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full text-xs font-semibold hover:bg-ui-inverse/15 sm:min-h-[36px] sm:px-3 sm:text-sm"
         >

@@ -7,7 +7,6 @@
  * `role === '…'` on its own:
  *
  *   dashboard sections and their order  → config/dashboard.ts, ActionDashboard
- *   which queue claims the hero first    → PrimaryActionHero
  *   the dossier tab a person opens on    → config/dossier.ts
  *   the integration board a role works   → config/integration-boards.ts
  *   which caseload queue is fetched      → (admin)/page.tsx
@@ -26,7 +25,7 @@
  */
 
 import type { StaffPermission, StaffRole } from '@/lib/auth/role-policy'
-import type { DashboardCtaLabelKey, DashboardSection, HeroSource } from './dashboard'
+import type { DashboardCtaLabelKey, DashboardSection } from './dashboard'
 import type { DossierTab } from './dossier'
 import type { IntegrationBoardId } from './integration-boards'
 
@@ -35,8 +34,6 @@ export interface StaffDesk {
   description: string
   /** Dashboard sections, most important first. Order is rendering order. */
   sections: readonly DashboardSection[]
-  /** Which queue claims the "Als Nächstes" hero, in priority order. */
-  hero: readonly HeroSource[]
   /** The dossier section a person's page opens on for this role. */
   dossierTab: DossierTab
   /**
@@ -63,18 +60,6 @@ const BETREUUNG: StaffDesk = {
     'approvals',
     'learning',
   ],
-  hero: [
-    'criticalIncidents',
-    'checkInsVeryOverdue',
-    'proposals',
-    'conflictUnits',
-    'checkIns',
-    'followUps',
-    'messages',
-    'teamTasks',
-    'approvals',
-    'conflictUnitsMonitor',
-  ],
   dossierTab: 'overview',
   integrationBoard: 'overview',
   quietDay: {
@@ -93,17 +78,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   SOZIALARBEIT: {
     description: 'Fallführung: Unterlagen, Fristen (Versicherung, Bewilligung), Ämter, Dokumente.',
     sections: ['renewals', 'approvals', 'messages', 'teamTasks', 'criticalIncidents', 'incidents'],
-    // A critical incident still comes first: this role works the ladder.
-    hero: [
-      'criticalIncidents',
-      'renewals',
-      'approvals',
-      'messages',
-      'teamTasks',
-      'followUps',
-      'conflictUnits',
-      'conflictUnitsMonitor',
-    ],
     dossierTab: 'documents',
     integrationBoard: 'overview',
     quietDay: {
@@ -120,8 +94,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
     // asked, and the clock is theirs. `applications` holds EVERY request on
     // this desk's listings; the caseload queue only the clients on this seat,
     // so a request from someone nobody holds would otherwise sit behind
-    // "Noch kein Arbeitsmarktkontakt" for a client who asked for nothing.
-    hero: ['applications', 'messages', 'jobQueue', 'teamTasks', 'approvals'],
     dossierTab: 'integration',
     integrationBoard: 'job',
     // "Lernen & Beruf" names the Jobcoach's domain — learning AND work.
@@ -131,8 +103,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   FREIWILLIGENARBEIT: {
     description: 'Freiwilligenarbeit & Gemeinschaft: Einsätze, Anfragen, Anlässe.',
     sections: ['caseload', 'applications', 'messages', 'teamTasks', 'events', 'learning'],
-    // Same rule as the Jobcoach: a waiting request leads. @see JOBCOACH.hero
-    hero: ['applications', 'messages', 'volunteeringQueue', 'teamTasks'],
     dossierTab: 'integration',
     integrationBoard: 'volunteering',
     quietDay: {
@@ -154,8 +124,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
       'criticalIncidents',
     ],
     // A critical incident is READ-only here (the banner still shows it); the
-    // hero names what this role can act on first.
-    hero: ['matching', 'transferRequests', 'teamTasks', 'maintenance', 'criticalIncidents'],
     dossierTab: 'housing',
     integrationBoard: 'overview',
     quietDay: { permission: 'housing:read', href: '/housing', labelKey: 'actionOpenHousing' },
@@ -166,7 +134,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   INSPEKTION: {
     description: 'Inspektionen, die Ihnen zugewiesen sind.',
     sections: [],
-    hero: [],
     dossierTab: 'overview',
     integrationBoard: 'overview',
     quietDay: {
@@ -181,7 +148,6 @@ export const STAFF_DESKS: Record<StaffRole, StaffDesk> = {
   TANDEM: {
     description: 'Tandem-Freiwillige*r: eigene Tandems, sonst nichts.',
     sections: [],
-    hero: [],
     dossierTab: 'overview',
     integrationBoard: 'overview',
     quietDay: { permission: 'tandem:own', href: '/freiwillig', labelKey: 'actionOpenVolunteering' },

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { NextBar } from '@/components/next/NextBar'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { AdminUrlFeedback } from '@/components/admin/AdminUrlFeedback'
 import { UserMenu } from '@/components/layout/UserMenu'
@@ -14,6 +15,7 @@ import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
 import { ACCESS_LEVELS } from '@/lib/config/access-levels'
+import { CONTRACTOR_ROLE } from '@/lib/auth/role-policy'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
 import { waitingBadgeCount } from '@/lib/inbox/waiting'
@@ -111,6 +113,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           id="admin-main"
           className="min-w-0 flex-1 px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10"
         >
+          {/* An inspector has only their visits; the page itself is the list. */}
+          {user.role !== CONTRACTOR_ROLE && <NextBar stamp={new Date().toISOString()} />}
           {children}
           {/* The borrowed-view bar floats above the tabs on a phone. */}
           {user.impersonatorId && <div className="h-32 lg:hidden" aria-hidden="true" />}

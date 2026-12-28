@@ -9,7 +9,27 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-28
-last_modified_summary: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-28 — What do I do next?
+
+- The start page names ONE next step: what to do, why now, when it is done and
+  what happens then. Below it, what follows, in order. Safety comes first, then
+  whatever has waited longest for its kind. The old fixed order is gone.
+- The same thread runs through every page. On somebody's file it says what to
+  do for them; once it is done, it says so and names the next thing.
+- «Später» puts a step off until tomorrow, for three days or a week. It returns
+  by itself. A critical incident cannot be put off.
+- Nothing disappears after «Übernehmen» any more: an application without an
+  answer, an interview nobody asked about and the first weeks of a new job come
+  back to the person who took them on.
+- An agreement whose review day has passed is listed even without a follow-up
+  date, and an open critical incident no longer drops out after 30 days.
+- The website explains every job in the team step by step (`/arbeit/…`): what
+  the work is, what easily gets lost, and how the portal helps, with pictures.
+  The walkthrough in the demo says the same, from the same text.
+- The walkthrough itself is now a shared package (`@bitbaum/sitekit/guide`),
+  so other products can use it.
 
 ## 2026-12-28 — The demo stays of today
 

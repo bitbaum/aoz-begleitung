@@ -11,8 +11,9 @@ import { GUIDES } from '../../src/lib/simulation/guides'
  * After `start.spec.ts` and apart from it: this fills the database with the
  * invented world, and a demo password puts the demo in front of /register.
  * PHOTOS=<dir> also keeps a picture of every step, PHONE=0 shows a desktop.
+ * SHOTS=<dir> makes the website's pictures (scripts/media/README.md).
  */
-const { DEMO_ACCESS_CODE = '', PHOTOS, PHONE } = process.env
+const { DEMO_ACCESS_CODE = '', PHOTOS, SHOTS, PHONE } = process.env
 const phone = PHONE !== '0'
 
 test.use({
@@ -36,6 +37,22 @@ async function photo(page: Page, name: string) {
   await page.screenshot({ path: `${PHOTOS}/${name}-${phone ? 390 : 1440}.png` })
 }
 
+/** The product alone, as somebody at work sees it: a phone for the client, a desk for the team. */
+async function shot(page: Page, name: string, path: string) {
+  if (!SHOTS) return
+  const before = page.viewportSize()
+  const small = path.startsWith('/portal') || path.startsWith('/freiwillig')
+  await page.setViewportSize(small ? { width: 390, height: 700 } : { width: 1100, height: 720 })
+  const style = await page.addStyleTag({
+    content:
+      '[data-presenter] { display: none !important } :root { --shell-top: 0px !important } [data-guide] { outline-color: transparent !important }',
+  })
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: `${SHOTS}/${name}.png` })
+  await style.evaluate((element) => (element as Element).remove())
+  if (before) await page.setViewportSize(before)
+}
+
 for (const [role, guide] of Object.entries(GUIDES)) {
   test(`the walkthrough «${role}» reaches its end`, async ({ page }) => {
     const complaints: string[] = []
@@ -51,7 +68,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
       .getByRole('button')
       .click()
 
-    const card = page.getByTestId('demo-guide')
+    const card = page.getByTestId('guide')
     await expect(card).toContainText(guide.problem)
     await photo(page, `${role}-0`)
     const voice = page.waitForResponse((response) => response.url().includes('/demo-voice/'))
@@ -60,6 +77,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
 
     for (const [index, step] of guide.steps.entries()) {
       await page.waitForURL((url) => url.pathname === step.path)
+      await expect(card).toContainText(step.task)
       await expect(card).toContainText(step.text)
       const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
       await expect(spot, `${role} ${index + 1}: ${step.spot}`).toBeInViewport()
@@ -67,6 +85,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
       if (step.path === '/freiwillig') await expect(spot).toContainText('Bibliothek Altstetten')
       await expect(spot).toHaveCSS('outline-style', 'solid')
       await photo(page, `${role}-${index + 1}`)
+      if (guide.role) await shot(page, `${role}-${index + 1}`, step.path)
       const last = index + 1 === guide.steps.length
       await card.getByRole('button', { name: last ? 'Fertig' : 'Weiter' }).click()
     }

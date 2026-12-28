@@ -136,6 +136,8 @@ export const PUBLIC_ROUTES = [
   // login form. Not hypothetical — `public-routes-reachable.test.ts` failed on
   // exactly that when `/[lang]/willkommen` was added.
   ...LANDING_ROUTES,
+  // Each job in the team, step by step: part of the landing page, so public.
+  '/arbeit',
   // The sign-in page in the other public languages (`/en/login`, `/fr/login`).
   // Spread for the same reason as the landing pages above.
   ...LOCALISED_LOGIN_ROUTES,

@@ -6,7 +6,7 @@
  *  - DASHBOARD_SECTIONS maps each section onto the PERMISSION that makes it
  *    someone's business (role-policy.ts is the permission SSOT);
  *  - the viewer's desk (`config/roles.ts`) SELECTS and ORDERS sections and
- *    hero sources for their role.
+ *    their role.
  * Consumed by the page (to skip the queries a viewer cannot see), by
  * ActionDashboard (to render in order) and by the nav badge — one mapping,
  * three readers, so they can never disagree.
@@ -29,7 +29,7 @@ import { deskFor } from '@/lib/config/roles'
  */
 export const DASHBOARD_SECTIONS = {
   /**
-   * The critical-incident banner and hero. READ is enough: someone placing a
+   * Critical incidents. READ is enough: someone placing a
    * person into a flat must see that a conflict there is critical, even if
    * working it is Betreuung's.
    */
@@ -40,7 +40,7 @@ export const DASHBOARD_SECTIONS = {
    * client's household is in trouble is not handed the ladder's work queue.
    */
   incidents: 'incidents:write',
-  /** Check-in stat, overdue/due-soon tiles, check-in hero branches. */
+  /** Check-in stat, overdue and due-soon tiles. */
   checkIns: 'placements:read',
   /**
    * Proposals awaiting a staff answer — resolved on /rules. Gated on being
@@ -70,7 +70,7 @@ export const DASHBOARD_SECTIONS = {
   applications: 'opportunities:read',
   /** The specialist's own caseload signals (Jobcoach / Freiwilligenarbeit). */
   caseload: 'learning:write',
-  /** Unplaced-residents tile + hero branch — they link into /matching. */
+  /** People without a place; they link into /matching. */
   matching: 'placements:write',
   /** Free-beds stat. */
   occupancy: 'housing:read',
@@ -95,11 +95,8 @@ export type DashboardSection = keyof typeof DASHBOARD_SECTIONS
 const ALL_SECTIONS = Object.keys(DASHBOARD_SECTIONS) as DashboardSection[]
 
 /**
- * Sections that produce OPEN TASKS. Each must be able to claim the hero —
- * otherwise the header says "3 Aufgaben" while the hero says "Alles
- * erledigt!", a contradiction this dashboard has shipped three times (the
- * last one: Freiwilligenarbeit's volunteering queue was never handed to the
- * hero at all). Pinned by roles.test.ts.
+ * Sections that produce open tasks. Each must yield a step (lib/next/steps.ts),
+ * otherwise the page counts work and names none. Pinned by steps.test.ts.
  */
 export const WORK_SECTIONS: readonly DashboardSection[] = [
   'criticalIncidents',
@@ -117,39 +114,6 @@ export const WORK_SECTIONS: readonly DashboardSection[] = [
   'teamTasks',
 ]
 
-/**
- * What can claim the "Als Nächstes" hero, and the section whose data each
- * reads. Two sections have more than one source because urgency differs
- * within them (a check-in six weeks late is not one due this week).
- *
- * Key order is the tail appended after a desk's own hero list for a viewer
- * with reach over every domain: safety first, then the order the single
- * global list used to have.
- */
-export const HERO_SOURCES = {
-  criticalIncidents: 'criticalIncidents',
-  checkInsVeryOverdue: 'checkIns',
-  proposals: 'proposals',
-  matching: 'matching',
-  conflictUnits: 'incidents',
-  checkIns: 'checkIns',
-  conflictUnitsMonitor: 'incidents',
-  jobQueue: 'caseload',
-  volunteeringQueue: 'caseload',
-  applications: 'applications',
-  messages: 'messages',
-  followUps: 'incidents',
-  renewals: 'renewals',
-  approvals: 'approvals',
-  transferRequests: 'transferRequests',
-  maintenance: 'maintenance',
-  teamTasks: 'teamTasks',
-} as const satisfies Record<string, DashboardSection>
-
-export type HeroSource = keyof typeof HERO_SOURCES
-
-const ALL_HERO_SOURCES = Object.keys(HERO_SOURCES) as HeroSource[]
-
 /** Own desk first, then — for all-domain reach — everything else, once. */
 function withTail<T>(own: readonly T[], all: readonly T[], reachAll: boolean): T[] {
   return reachAll ? [...own, ...all.filter((item) => !own.includes(item))] : [...own]
@@ -164,14 +128,6 @@ export function dashboardSections(viewer: StaffCapabilities): DashboardSection[]
 
 export function sectionVisible(viewer: StaffCapabilities, section: DashboardSection): boolean {
   return dashboardSections(viewer).includes(section)
-}
-
-/** This viewer's hero priority list — only sources whose section shows. */
-export function heroOrder(viewer: StaffCapabilities): HeroSource[] {
-  const visible = dashboardSections(viewer)
-  return withTail(deskFor(viewer.role).hero, ALL_HERO_SOURCES, hasAllDomainReach(viewer)).filter(
-    (source) => visible.includes(HERO_SOURCES[source]),
-  )
 }
 
 /** Every label a quiet-day button may carry. Narrow on purpose: the call

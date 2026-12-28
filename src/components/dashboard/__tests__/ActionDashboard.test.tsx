@@ -1,24 +1,11 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
-import { ActionDashboard } from '../ActionDashboard'
+import type { ComponentProps } from 'react'
+import { ActionDashboard as Dashboard } from '../ActionDashboard'
+import { stepsFrom } from '@/lib/next/steps'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
 
 // --- Mocks ---
-
-vi.mock('../PrimaryActionHero', async () => ({
-  HeroAction: ({ action }: { action: { type: string } }) => (
-    <div data-testid="hero-action" data-type={action?.type ?? 'none'} />
-  ),
-  CriticalAlertBanner: ({ incidents }: { incidents: Array<{ id: string }> }) => (
-    <div data-testid="critical-banner" data-count={incidents.length} />
-  ),
-  determinePrimaryAction: vi.fn(() => ({
-    type: 'ALL_GOOD',
-    label: 'OK',
-    href: '/',
-    color: 'green',
-  })),
-}))
 
 vi.mock('../QuickStatsRow', async () => ({
   QuickStat: ({ label, value }: { label: string; value: number }) => (
@@ -43,6 +30,8 @@ vi.mock('../AllClearState', async () => ({
   ),
 }))
 
+vi.mock('@/lib/actions/next-steps', () => ({ putStepOff: vi.fn(), takeStepBack: vi.fn() }))
+
 // The claim is a server action; the component only needs something to call.
 const claimApplication = vi.fn()
 vi.mock('@/lib/actions/opportunities', async () => ({
@@ -61,6 +50,11 @@ vi.mock('@/lib/config/thresholds', async () => ({
 // `undefined` while the suite stayed green.
 
 // --- Helpers ---
+
+/** The page as it is built: the steps come from the same rows as the topics. */
+function ActionDashboard(props: Omit<ComponentProps<typeof Dashboard>, 'steps'>) {
+  return <Dashboard {...props} steps={stepsFrom({ ...props, now: new Date() })} />
+}
 
 const BASE_PROPS = {
   viewer: { role: 'ADMIN' as const, scope: 'ALL_DOMAINS' as const, isSystemAdmin: true },
@@ -210,30 +204,30 @@ describe('ActionDashboard', () => {
     expect(screen.getByText('Klient*innen platzieren (2)')).toBeInTheDocument()
   })
 
-  // ── Critical alert banner ─────────────────────────────────────────────────
-
-  it('shows CriticalAlertBanner when criticalIncidents > 0', () => {
-    render(<ActionDashboard {...BASE_PROPS} criticalIncidents={[makeIncident('i1')]} />)
-    expect(screen.getByTestId('critical-banner')).toBeInTheDocument()
+  it('puts a critical incident before everything, and it cannot be put off', () => {
+    render(
+      <ActionDashboard
+        {...BASE_PROPS}
+        criticalIncidents={[makeIncident('i1')]}
+        overdueCheckIns={[makeCheckIn('c1')]}
+      />,
+    )
+    expect(screen.getByTestId('next-step')).toHaveTextContent('Kritischen Vorfall in B02 ansehen')
+    expect(screen.queryByText('Später')).not.toBeInTheDocument()
   })
 
-  it('hides CriticalAlertBanner when no criticalIncidents', () => {
-    render(<ActionDashboard {...BASE_PROPS} />)
-    expect(screen.queryByTestId('critical-banner')).not.toBeInTheDocument()
-  })
+  // ── The next step ────────────────────────────────────────────────────────────
 
-  // ── HeroAction ────────────────────────────────────────────────────────────
-
-  it('renders HeroAction when there is an action to name', () => {
+  it('names the next step, why, and when it is done', () => {
     render(<ActionDashboard {...BASE_PROPS} overdueCheckIns={[makeCheckIn('c1')]} />)
-    expect(screen.getByTestId('hero-action')).toBeInTheDocument()
+    expect(screen.getByTestId('next-step')).toBeInTheDocument()
   })
 
-  it('does not render HeroAction on a quiet day — the all-clear block says it once', () => {
+  it('names no step on a quiet day — the all-clear block says it once', () => {
     // The hero, the all-clear block and the greeting line all used to render
     // together, three sentences and two identical buttons for one fact.
     render(<ActionDashboard {...BASE_PROPS} />)
-    expect(screen.queryByTestId('hero-action')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('next-step')).not.toBeInTheDocument()
     expect(screen.getByTestId('all-clear-state')).toBeInTheDocument()
   })
 
@@ -746,7 +740,7 @@ describe('what comes first', () => {
   const parts = () => ({
     appointments: screen.getByRole('heading', { name: 'Ihre nächsten Termine' }),
     tasks: screen.getByRole('heading', { name: 'Offene Aufgaben' }),
-    next: screen.getByTestId('hero-action'),
+    next: screen.getByTestId('next-step'),
   })
 
   it('an appointment on another day waits behind the next step', () => {

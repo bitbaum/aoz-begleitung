@@ -674,3 +674,32 @@ export const clientGoal = pgTable(
       .onDelete('set null'),
   ],
 )
+
+/**
+ * «Später»: a step a colleague put aside until a day they chose. It returns by
+ * itself on that day, so putting something aside never loses it. `stepId` is
+ * the kind and the row it is about. @see lib/next/steps.ts
+ */
+export const staffStepLater = pgTable(
+  'StaffStepLater',
+  {
+    id: text().primaryKey().$defaultFn(createId).notNull(),
+    userId: text().notNull(),
+    stepId: text().notNull(),
+    until: timestamp({ precision: 3, mode: 'date' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('StaffStepLater_userId_stepId_key').using(
+      'btree',
+      table.userId.asc().nullsLast(),
+      table.stepId.asc().nullsLast(),
+    ),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [user.id],
+      name: 'StaffStepLater_userId_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+)

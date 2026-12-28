@@ -6,6 +6,7 @@ import { AI_DISCLOSURE_HREF } from '@/lib/config/ai-disclosure'
 import { IMPRESSUM_HREF, PRIVACY_HREF } from '@/lib/config/legal'
 import { landingPath, type PublicLocaleId } from '@/lib/config/public-locales'
 import { publicLocales } from '@/lib/constants/labels/marketing'
+import { hasWorkPages, workPath, workRoles } from '@/lib/simulation/work-pages'
 import { LOCALES } from '@/lib/i18n/locales'
 
 /**
@@ -40,6 +41,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     IMPRESSUM_HREF,
   ].map((path) => ({ url: url(path), changeFrequency: 'monthly', priority: 0.5 }))
 
+  const work: MetadataRoute.Sitemap = hasWorkPages()
+    ? workRoles().map(({ key }) => ({
+        url: url(workPath(key)),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      }))
+    : []
+
   const posts: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
     url: url(`/blog/${post.slug}`),
     lastModified: post.date,
@@ -47,5 +56,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.4,
   }))
 
-  return [...landings, ...pages, ...posts]
+  return [...landings, ...work, ...pages, ...posts]
 }

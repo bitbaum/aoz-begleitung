@@ -26,7 +26,8 @@ import { residentName } from '@/lib/utils/resident-name'
 import { OPPORTUNITIES_ADMIN_LABELS } from '@/lib/constants'
 import { UNFINISHED_MOVE_LABELS } from '@/lib/constants/labels/housing-ops'
 import { ButtonLink } from '@/components/ui/Button'
-import { HeroAction, CriticalAlertBanner, determinePrimaryAction } from './PrimaryActionHero'
+import { NextStep, StepsAfter } from '@/components/next/NextUp'
+import type { Step } from '@/lib/next/steps'
 import { QuickStat } from './QuickStatsRow'
 import { ActionTile, type ActionTileProps } from './ActionTilesGrid'
 import { GOAL_LABELS } from '@/lib/constants/labels/goals'
@@ -65,10 +66,14 @@ export interface OpenMaintenanceItem {
 /** One kind of work: what the tile shows, and which it is. */
 type DashboardTile = Omit<ActionTileProps, 'folded'> & { id: string }
 
-/** How many kinds of work are listed open before the rest folds. */
-const UNFOLDED_TILES = 2
+/** From this many kinds of work on, each is one line: the steps lead the page. */
+const FOLDED_FROM = 3
 
 interface ActionDashboardProps {
+  /** What to do, the first thing first. @see lib/next/steps.ts */
+  steps: readonly Step[]
+  /** Put aside until a day of the viewer's choosing. */
+  laterSteps?: readonly (Step & { until: Date })[]
   /**
    * Decides which sections render and in what order — the viewer's desk.
    * @see lib/config/roles.ts, lib/config/dashboard.ts
@@ -246,27 +251,6 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
   const freeBeds = totalBeds - occupiedBeds
   const onTimeCheckIns = totalPlacements - overdueCheckIns.length
-
-  const primaryAction = determinePrimaryAction({
-    jobQueue,
-    volunteeringQueue,
-    criticalIncidents,
-    overdueCheckIns,
-    unplacedResidents,
-    freeBeds,
-    problemUnits,
-    proposalsAwaitingStaff,
-    waitingApplications,
-    waitingThreads,
-    overdueFollowUps,
-    expiringFacts,
-    pendingApprovals,
-    pendingTransfers,
-    unfinishedMoves,
-    openMaintenance,
-    teamTasks,
-    viewer,
-  })
 
   // A request nobody has answered is listed ONCE, in the applications section
   // with its own "Übernehmen" button. The caseload tiles carry the same signal
@@ -686,9 +670,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
   const tileRow = sections
     .flatMap((section) => tiles[section] ?? [])
     .filter((tile): tile is DashboardTile => Boolean(tile))
-  // Many kinds of work: the first ones are open, the rest one line each. Every
-  // list open made an administrator scroll through thirteen of them.
-  const folds = tileRow.length > UNFOLDED_TILES + 1
+  const folds = tileRow.length >= FOLDED_FROM
 
   const waitingSection = waitingApplications.length > 0 && (
     <WaitingApplications applications={waitingApplications} />
@@ -710,6 +692,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
 
   // Somebody is expected today: that comes first. An appointment on Tuesday
   // waits behind the one thing to do now.
+  const [first, ...after] = props.steps
   const entries = props.myDay ?? []
   const meetsToday = entries.some((entry) => entry.isToday)
   const myDay = <MyDay entries={entries} />
@@ -730,9 +713,7 @@ export function ActionDashboard(props: ActionDashboardProps) {
         )}
       </header>
 
-      {criticalIncidents.length > 0 && <CriticalAlertBanner incidents={criticalIncidents} />}
-
-      {meetsToday && myDay}
+      {meetsToday && first?.tier !== 0 && myDay}
 
       {/* Exactly ONE summary panel. The hero names the next ACTION, so when
           there is none it yields to the block that carries the numbers. */}
@@ -748,9 +729,11 @@ export function ActionDashboard(props: ActionDashboardProps) {
           ctaLabel={DASHBOARD_LABELS[fallbackCta(viewer).labelKey]}
         />
       ) : (
-        <HeroAction action={primaryAction} />
+        first && <NextStep step={first} />
       )}
 
+      {meetsToday && first?.tier === 0 && myDay}
+      <StepsAfter steps={after} later={props.laterSteps ?? []} />
       {!meetsToday && myDay}
 
       {/* The work, then what is coming and the figures beside it. On a phone
@@ -763,8 +746,8 @@ export function ActionDashboard(props: ActionDashboardProps) {
             </h2>
             {waitingSection}
             <div className="grid items-start gap-3 md:grid-cols-2 md:gap-4 md:[&>*:only-child]:col-span-2">
-              {tileRow.map(({ id, ...tile }, index) => (
-                <ActionTile key={id} {...tile} folded={folds && index >= UNFOLDED_TILES} />
+              {tileRow.map(({ id, ...tile }) => (
+                <ActionTile key={id} {...tile} folded={folds} />
               ))}
             </div>
           </section>
