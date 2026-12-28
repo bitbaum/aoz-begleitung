@@ -52,7 +52,6 @@ export const muster: Operator = {
   },
   region: 'schweiz',
   programmes: ['OTHER'],
-  programmePage: null,
   features: {
     householdMoney: true,
     householdVotes: true,

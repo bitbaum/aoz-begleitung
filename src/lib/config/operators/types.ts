@@ -210,6 +210,6 @@ export interface Operator {
   /** The programmes a listing can belong to here, in the order of the form. */
   programmes: readonly ProgrammeId[]
   /** The organisation's own page about occupation programmes, if it has one. */
-  programmePage: string | null
+  programmePage?: string
   contact: OperatorContact
 }

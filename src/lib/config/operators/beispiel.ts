@@ -45,7 +45,6 @@ export const beispiel: Operator = {
   },
   region: 'schweiz',
   programmes: ['POTENZIALABKLAERUNG', 'GASTROKURS', 'PFLEGEKURS_SRK', 'REINIGUNGSKURS', 'OTHER'],
-  programmePage: null,
   features: {
     householdMoney: false,
     householdVotes: false,
