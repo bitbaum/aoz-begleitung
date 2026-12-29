@@ -9,7 +9,20 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-29
-last_modified_summary: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-29 — People to talk to, in the back office
+
+- Whoever sells the product adds the people they know: a name, what they work
+  on, du or Sie. The portal writes the invitation and one reminder, keeps the
+  date and brings the questions for that person's work, IT and finance
+  included. During the conversation it opens the demo in their role and takes
+  notes by question; afterwards the thanks are ready.
+- «Was die Leute sagen» puts everybody's answers side by side, by question.
+- Organisations are made of people: each organisation lists the people in it.
+- Notes about a person can be deleted with the person. Only the seller sees
+  any of this, never an administrator at the customer.
+- adminkit 0.12.0 carries it for every product.
 
 ## 2026-12-29 — On a phone the walkthrough leaves the page visible
 

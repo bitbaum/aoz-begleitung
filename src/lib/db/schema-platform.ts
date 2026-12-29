@@ -197,7 +197,7 @@ export const presentationQuestion = pgTable(
   ],
 )
 
-/** An organisation the seller works on, added in the back office. */
+/** A person the seller talks to, and their organisation, added in the back office. */
 export const growthProspect = pgTable('GrowthProspect', {
   id: text().primaryKey().$defaultFn(createId).notNull(),
   createdAt: timestamp({ precision: 3, mode: 'date' })
@@ -210,6 +210,10 @@ export const growthProspect = pgTable('GrowthProspect', {
   email: text(),
   /** Why them, for the seller's own eyes. */
   why: text(),
+  /** Somebody the seller knows: what they work on (`config/conversations.ts`), which picks the questions. */
+  desk: text(),
+  /** «du» or «sie», as the two of them speak. */
+  address: text(),
 })
 
 /**

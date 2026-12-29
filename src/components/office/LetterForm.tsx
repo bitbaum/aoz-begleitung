@@ -82,6 +82,12 @@ export function LetterForm({
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton>Senden</SubmitButton>
         <CopyLink url={draft.body} label={`Text kopieren: ${organisation}`} text="Text kopieren" />
+        <a
+          href={`mailto:${encodeURIComponent(draft.to)}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`}
+          className="btn-ghost"
+        >
+          Im eigenen Mailprogramm öffnen
+        </a>
       </div>
     </form>
   )
