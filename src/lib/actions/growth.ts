@@ -225,6 +225,8 @@ export async function markProspect(formData: FormData): Promise<void> {
         : undefined
   await note(viewer, id, kind as GrowthEvent['kind'], data)
   revalidatePath(OFFICE_BASE, 'layout')
+  // Whoever one is working on stays open.
+  redirect(`${GROWTH}?open=${encodeURIComponent(id)}#p-${id}`)
 }
 
 /** The end of a conversation: what they said, a note per question. */

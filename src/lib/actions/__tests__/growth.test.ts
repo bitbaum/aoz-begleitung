@@ -158,7 +158,9 @@ describe('somebody the seller knows', () => {
   })
 
   it('has a time to meet, kept as an instant', async () => {
-    await markProspect(formOf({ id: 'erika', kind: 'meeting', on: '2027-01-12T10:00' }))
+    await expect(
+      markProspect(formOf({ id: 'erika', kind: 'meeting', on: '2027-01-12T10:00' })),
+    ).rejects.toThrow('to /manage/growth?open=erika#p-erika')
     expect(insert.mock.calls[0][0]).toMatchObject({
       kind: 'meeting',
       data: { on: '2027-01-12T09:00:00.000Z' },

@@ -79,8 +79,11 @@ export function GrowthPersonForm({ organisation }: { organisation: string }) {
         <SubmitButton>Hinzufügen</SubmitButton>
       </div>
       {result ? (
-        <p role="status" className={`sm:col-span-2 ${result.ok ? 'alert-success' : 'alert-error'}`}>
-          {result.ok ? 'Hinzugefügt. Die Einladung liegt oben bereit.' : result.error}
+        <p
+          role="status"
+          className={`p-3 sm:col-span-2 ${result.ok ? 'alert-success' : 'alert-error'}`}
+        >
+          {result.ok ? 'Hinzugefügt. Die Einladung liegt bereit.' : result.error}
         </p>
       ) : null}
     </form>
