@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { GUIDES } from '../../src/lib/simulation/guides'
 import { isPhoneStep } from '../../src/lib/simulation/work-pages'
 
@@ -43,6 +43,14 @@ async function photo(page: Page, name: string) {
   if (!PHOTOS) return
   await page.waitForTimeout(700)
   await picture(page, `${PHOTOS}/${name}-${phone ? 390 : 1440}.png`)
+}
+
+/** The demo is for looking at the product: on a phone the card stays small. */
+async function leavesThePage(page: Page, card: Locator, what: string) {
+  if (!phone) return
+  const high = (await card.boundingBox())?.height ?? Infinity
+  const share = high / (page.viewportSize()?.height ?? 1)
+  expect(share, `${what}: the card's share of the screen`).toBeLessThan(0.3)
 }
 
 async function enter(page: Page, role: string) {
@@ -91,6 +99,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
 
     const card = page.getByTestId('guide')
     await expect(card).toContainText(guide.problem)
+    await leavesThePage(page, card, `${role} 0`)
     await photo(page, `${role}-0`)
     const voice = page.waitForResponse((response) => response.url().includes('/demo-voice/'))
     await card.getByRole('button', { name: 'Mit Ton' }).click()
@@ -108,6 +117,7 @@ for (const [role, guide] of Object.entries(GUIDES)) {
       if (role === 'tandem' && index === 0)
         await expect(spot).toContainText('Bibliothek Altstetten')
       await expect(spot).toHaveCSS('outline-style', 'solid')
+      await leavesThePage(page, card, `${role} ${index + 1}`)
       await photo(page, `${role}-${index + 1}`)
       if (guide.role) await shot(page, `${role}-${index + 1}`, step)
       const last = index + 1 === guide.steps.length
@@ -128,7 +138,7 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   page,
 }) => {
   await enter(page, 'jobcoach')
-  await page.getByTestId('guide').getByRole('button', { name: 'Lieber selbst umsehen' }).click()
+  await page.getByTestId('guide').getByRole('button', { name: 'Rundgang schliessen' }).click()
   const first = page.getByTestId('next-step')
   const what = await first.getByRole('heading', { level: 2 }).innerText()
   await first.getByRole('link', { name: /Jetzt erledigen|Alles dazu ansehen/ }).click()
