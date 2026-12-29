@@ -203,6 +203,7 @@ export const GUIDE_WORDS: Partial<GrowthWords> = {
   theySay: 'Was sagt die Person?',
   objections: 'Wenn die Person etwas anderes sagt',
   who: { you: 'Sie', them: 'Kundschaft', auto: 'Automatisch' },
+  listen: 'Achten Sie auf',
   agreed: 'Was haben Sie abgemacht?',
 }
 

@@ -74,7 +74,7 @@ export function GrowthConversation({
           {state.meetingOn ? 'Termin ändern' : 'Termin festhalten'}
         </button>
       </form>
-      <details open={today} className="group/talk">
+      <details key={interviews.length} open={today} className="group/talk">
         <summary className="btn-outline w-fit cursor-pointer list-none">Gespräch führen</summary>
         <div className="pt-4">
           <InterviewGuide
