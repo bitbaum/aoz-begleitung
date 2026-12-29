@@ -1,4 +1,4 @@
-import { logCall, sendLetter } from '../growth'
+import { addPerson, logCall, logInterview, markProspect, sendLetter } from '../growth'
 
 const { send, log, insert, seller } = vi.hoisted(() => ({
   send: vi.fn(),
@@ -19,7 +19,12 @@ vi.mock('@/lib/auth', () => ({
   requirePermission: async () => ({ id: 'u1', name: 'Kim "K" Muster\n' }),
 }))
 vi.mock('@/lib/office/seller', () => ({ isSeller: seller }))
-vi.mock('@/lib/office/growth', () => ({ prospects: async () => [{ id: 'operator' }] }))
+vi.mock('@/lib/office/growth', () => ({
+  prospects: async () => [
+    { id: 'operator' },
+    { id: 'erika', known: { desk: 'sozialarbeit', address: 'du' } },
+  ],
+}))
 vi.mock('@/lib/notifications/recipients', () => ({
   accountEmailFor: async () => 'kim@example.test',
 }))
@@ -120,5 +125,57 @@ describe('a call from the phone guide', () => {
     seller.mockResolvedValue(false)
     await expect(logCall(callForm({ outcome: 'no' }))).rejects.toThrow('404')
     expect(insert).not.toHaveBeenCalled()
+  })
+})
+
+describe('somebody the seller knows', () => {
+  const formOf = (fields: Record<string, string>) => {
+    const form = new FormData()
+    for (const [name, value] of Object.entries(fields)) form.set(name, value)
+    return form
+  }
+  const person = {
+    contactName: 'Erika',
+    organisation: 'Muster',
+    desk: 'sozialarbeit',
+    address: 'du',
+    email: '',
+  }
+
+  it('is added with what they work on, and not with something else', async () => {
+    expect(await addPerson(null, formOf(person))).toEqual({ ok: true })
+    expect(insert.mock.calls[0][0]).toMatchObject({ desk: 'sozialarbeit', email: null })
+    expect(await addPerson(null, formOf({ ...person, desk: 'sonstwas' }))).toMatchObject({
+      ok: false,
+    })
+    expect(insert).toHaveBeenCalledTimes(1)
+  })
+
+  it('may get an invitation without a link, a stranger may not', async () => {
+    const fields = { body: 'Hättest du zwanzig Minuten?' }
+    await expect(sendLetter(null, letterForm({ ...fields, id: 'erika' }))).rejects.toThrow('sent')
+    expect(await sendLetter(null, letterForm(fields))).toMatchObject({ ok: false })
+  })
+
+  it('has a time to meet, kept as an instant', async () => {
+    await expect(
+      markProspect(formOf({ id: 'erika', kind: 'meeting', on: '2027-01-12T10:00' })),
+    ).rejects.toThrow('to /manage/growth?open=erika#p-erika')
+    expect(insert.mock.calls[0][0]).toMatchObject({
+      kind: 'meeting',
+      data: { on: '2027-01-12T09:00:00.000Z' },
+    })
+  })
+
+  it('what they said is kept by question; an empty form and a stranger are not', async () => {
+    const said = { 'note.day': 'Drei Listen', 'note.unknown': 'x', helps: 'yes' }
+    await expect(logInterview(formOf({ id: 'erika', ...said }))).rejects.toThrow('notice=talked')
+    expect(insert.mock.calls[0][0]).toMatchObject({
+      kind: 'interviewed',
+      data: { 'note.day': 'Drei Listen', helps: 'yes' },
+    })
+    await logInterview(formOf({ id: 'erika' }))
+    await logInterview(formOf({ id: 'operator', ...said }))
+    expect(insert).toHaveBeenCalledTimes(1)
   })
 })

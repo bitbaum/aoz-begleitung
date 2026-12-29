@@ -5,21 +5,27 @@ import {
   results,
   type CallOutcome,
   type GrowthToday,
+  type Interview,
   type MailDraft,
   type Stage,
 } from '@bitbaum/adminkit/growth'
-import { CallGuide, CustomerPath } from '@bitbaum/adminkit/growth/react'
+import { CallGuide, CustomerPath, WhatTheySaid } from '@bitbaum/adminkit/growth/react'
 import { CopyLink } from '@/components/ui/CopyLink'
 import { SectionHeader } from '@/components/ui/Page'
 import { logCall, markProspect } from '@/lib/actions/growth'
 import { createPresentationLink } from '@/lib/actions/office'
 import type { AuthUser } from '@/lib/auth'
 import { callGuide, customerPath, GUIDE_WORDS } from '@/lib/config/call-guide'
-import { demoAnswers, demoDoor, loadGrowth } from '@/lib/office/growth'
+import { BRAND } from '@/lib/config/brand'
+import { demoAnswers, demoDoor, loadGrowth, type Known } from '@/lib/office/growth'
 import { isSeller } from '@/lib/office/seller'
 import { DEMO_ANSWER_LABELS } from '@/lib/simulation/demo-answers'
 import { personaByKey } from '@/lib/simulation/personas'
 import { formatDate } from '@/lib/utils'
+import { formatMeetingTime } from '@/lib/utils/local-time'
+import { GrowthConversation } from './GrowthConversation'
+import { GrowthPersonForm } from './GrowthPersonForm'
+import { GrowthRemove } from './GrowthRemove'
 import { LetterForm } from './LetterForm'
 import { ProspectForm } from './ProspectForm'
 
@@ -59,7 +65,8 @@ const NEXT_MARKS: Record<Stage, readonly { kind: string; label: string }[]> = {
   closed: [{ kind: 'reopened', label: 'Wieder aufnehmen' }],
 }
 
-function whatIsNext({ next }: View): string | null {
+function whatIsNext({ next, state }: View): string | null {
+  if (state.meetingOn) return `Termin ${formatMeetingTime(new Date(state.meetingOn))}`
   if (next.kind === 'write') return 'Nachricht liegt bereit'
   if (next.kind === 'wait') return `Nächste Nachricht am ${formatDate(new Date(next.due))}`
   if (next.why === 'snoozed') return 'Ruht für einen Monat'
@@ -96,6 +103,9 @@ function Row({
   caller,
   promised,
   said,
+  known,
+  interviews,
+  site,
 }: {
   view: View
   open: boolean
@@ -103,13 +113,23 @@ function Row({
   /** The mail promised on the last call and not sent yet. */
   promised?: MailDraft
   said: readonly string[]
+  /** Somebody the seller knows: a conversation instead of a phone guide. */
+  known?: Known
+  interviews: readonly Interview[]
+  site: string
 }) {
   const { prospect, state, next } = view
   const draft = promised ?? view.draft
   const step = promised ? state.touches.length : next.kind === 'write' ? next.step : null
+  const person = state.name ?? prospect.contact.name
   const line = [
-    STAGE_LABELS[state.stage],
-    promised ? 'Versprochene E-Mail liegt bereit' : whatIsNext(view),
+    person ? prospect.contact.role : null,
+    interviews.length > 0 ? 'Gespräch geführt' : STAGE_LABELS[state.stage],
+    promised
+      ? known
+        ? 'Dank liegt bereit'
+        : 'Versprochene E-Mail liegt bereit'
+      : whatIsNext(view),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -118,7 +138,9 @@ function Row({
       <details open={open} className="group">
         <summary className="sheet-row cursor-pointer list-none">
           <span className="min-w-0 flex-1">
-            <span className="block font-medium text-ui-text">{prospect.organisation}</span>
+            <span className="block font-medium text-ui-text">
+              {person ?? prospect.contact.role}
+            </span>
             <span className="block text-sm text-ui-muted">{line}</span>
           </span>
           <ChevronDown
@@ -127,13 +149,8 @@ function Row({
           />
         </summary>
         <div className="space-y-5 px-4 pb-5">
-          <p className="text-sm text-ui-muted">
-            {[prospect.contact.role, state.name ?? prospect.contact.name]
-              .filter(Boolean)
-              .join(': ')}
-            {prospect.why ? `. ${prospect.why}` : ''}
-          </p>
-          {promised ? (
+          {prospect.why ? <p className="text-sm text-ui-muted">{prospect.why}</p> : null}
+          {promised && !known ? (
             <p className="font-medium text-ui-text">Am Telefon versprochen: diese E-Mail</p>
           ) : null}
           {step !== null && draft ? (
@@ -141,7 +158,7 @@ function Row({
               key={`${step}-${draft.subject}`}
               id={prospect.id}
               step={step}
-              organisation={prospect.organisation}
+              organisation={person ?? prospect.organisation}
               to={state.email ?? prospect.contact.email ?? ''}
               subject={draft.subject}
               body={draft.body}
@@ -171,7 +188,16 @@ function Row({
               ))}
             </ul>
           ) : null}
-          {state.stage === 'closed' || state.stage === 'customer' ? null : (
+          {known && state.stage !== 'closed' ? (
+            <GrowthConversation
+              id={prospect.id}
+              known={known}
+              state={state}
+              interviews={interviews}
+              site={site}
+            />
+          ) : null}
+          {known || state.stage === 'closed' || state.stage === 'customer' ? null : (
             <details className="group/call border-t border-ui-border pt-3">
               <summary className="btn-outline w-fit cursor-pointer list-none">Anrufen</summary>
               <div className="pt-4">
@@ -193,7 +219,10 @@ function Row({
             {NEXT_MARKS[state.stage].map((mark) => (
               <Mark key={mark.kind} id={prospect.id} {...mark} />
             ))}
-            {state.stage === 'closed' ? null : (
+            {known ? (
+              <GrowthRemove id={prospect.id} name={person ?? prospect.contact.role} />
+            ) : null}
+            {known || state.stage === 'closed' ? null : (
               <form action={createPresentationLink}>
                 <input type="hidden" name="recipient" value={prospect.organisation} />
                 <input type="hidden" name="presentation" value="leitung" />
@@ -221,26 +250,41 @@ export async function GrowthScreen({
   open?: string | string[]
 }) {
   if (!(await isSeller(viewer))) notFound()
-  const [{ views, due: letters, promised, said }, answers] = await Promise.all([
-    loadGrowth(viewer),
-    demoAnswers(),
-  ])
+  const [{ views, organisations, promised, said, known, interviews, talks }, answers] =
+    await Promise.all([loadGrowth(viewer), demoAnswers()])
   const door = demoDoor()
-  // A promise made on the phone comes before every other letter.
-  const owed = views.filter((view) => promised.has(view.prospect.id))
-  const due = [...owed, ...letters.filter((view) => !owed.includes(view))]
-  const row = (view: View, first: boolean) => (
+  // What was promised comes first, then a meeting, then a letter that is due.
+  const urgency = (view: View) =>
+    promised.has(view.prospect.id)
+      ? 0
+      : view.state.meetingOn
+        ? 1
+        : view.next.kind === 'write'
+          ? 2
+          : view.state.stage === 'closed'
+            ? 4
+            : 3
+  const groups = organisations
+    .map((group) => ({
+      ...group,
+      people: [...group.people].sort((a, b) => urgency(a) - urgency(b)),
+    }))
+    .sort((a, b) => urgency(a.people[0]) - urgency(b.people[0]))
+  const first = groups[0]?.people.find((view) => urgency(view) < 3)
+  const row = (view: View) => (
     <Row
       key={view.prospect.id}
       view={view}
-      open={view.prospect.id === open || (first && !open)}
+      open={view.prospect.id === (open ?? first?.prospect.id)}
       caller={viewer.name}
       promised={promised.get(view.prospect.id)}
       said={said.get(view.prospect.id) ?? []}
+      known={known.get(view.prospect.id)}
+      interviews={interviews.get(view.prospect.id) ?? []}
+      site={door.site}
     />
   )
   const invitation = `${door.site}\nPasswort: ${door.password ?? ''}`
-  const rest = views.filter((view) => !due.includes(view))
   const counts = results(views.map((view) => view.state))
   const funnel = [
     { label: 'Angeschrieben', value: counts.contacted },
@@ -262,6 +306,48 @@ export async function GrowthScreen({
         <p role="status" className="alert-success p-3">
           Anruf festgehalten.
         </p>
+      ) : null}
+
+      {notice === 'talked' ? (
+        <p role="status" className="alert-success p-3">
+          Festgehalten. Der Dank liegt bereit.
+        </p>
+      ) : null}
+
+      <section className="space-y-6">
+        <SectionHeader
+          title="Menschen und Organisationen"
+          description="Mit wem Sie sprechen, was als Nächstes kommt und was dabei herauskam. Geschrieben wird immer nur an eine Person."
+        />
+        <details className="sheet group">
+          <summary className="sheet-row cursor-pointer list-none font-medium text-ui-text">
+            <span className="flex-1">Person hinzufügen, die Sie kennen</span>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-ui-muted transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <GrowthPersonForm organisation={BRAND.orgName} />
+        </details>
+        {groups.map((group) => (
+          <section key={group.organisation} className="space-y-2">
+            <h3 className="font-semibold text-ui-text">
+              {group.organisation}
+              <span className="font-normal text-ui-muted"> · {STAGE_LABELS[group.stage]}</span>
+            </h3>
+            <ul className="sheet">{group.people.map(row)}</ul>
+          </section>
+        ))}
+      </section>
+
+      {talks.length > 0 ? (
+        <section className="space-y-3">
+          <SectionHeader
+            title="Was die Leute sagen"
+            description="Alle Gespräche nach Frage. Sagen mehrere dasselbe, ist es das Nächste, was gebaut wird."
+          />
+          <WhatTheySaid said={talks} lang="de" />
+        </section>
       ) : null}
 
       {door.password ? (
@@ -296,25 +382,6 @@ export async function GrowthScreen({
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
-
-      <section className="space-y-3">
-        <SectionHeader
-          title="Heute schreiben"
-          description="Lesen, anpassen, senden. Immer nur an eine Person."
-        />
-        {due.length === 0 ? (
-          <p className="text-ui-muted">Heute ist nichts zu schreiben.</p>
-        ) : (
-          <ul className="sheet">{due.map((view, index) => row(view, index === 0))}</ul>
-        )}
-      </section>
-
-      {rest.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-ui-text">Im Gespräch</h2>
-          <ul className="sheet">{rest.map((view) => row(view, false))}</ul>
         </section>
       ) : null}
 

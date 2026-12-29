@@ -436,9 +436,38 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
       const letter = admin.getByRole('form', { name: /^Nachricht an/ })
       await expect(letter.getByLabel('Text', { exact: true })).toHaveValue(/ohne Konto/)
       await admin.getByRole('button', { name: 'Habe ich selbst verschickt' }).click()
-      await admin.getByText(/Angeschrieben · Nächste Nachricht am/).click()
+      await expect(admin.getByText(/Angeschrieben · Nächste Nachricht am/)).toBeVisible()
       await admin.getByRole('button', { name: 'Persönliche Präsentation erstellen' }).click()
       await expect(admin.getByRole('heading', { name: /^Bereit für/ })).toBeVisible()
+    })
+
+    await test.step('somebody they know is invited, talks with them, and is taken out again', async () => {
+      await admin.goto('/manage/growth')
+      await admin.getByText('Person hinzufügen, die Sie kennen').click()
+      await admin.getByLabel('Name, wie Sie die Person ansprechen').fill('Erika')
+      await admin.getByLabel('Woran arbeitet sie?').selectOption('sozialarbeit')
+      await admin.getByRole('button', { name: 'Hinzufügen', exact: true }).first().click()
+      await expect(admin.getByText('Hinzugefügt. Die Einladung liegt bereit.')).toBeVisible()
+
+      const erika = admin.locator('li[id^="p-"]', { hasText: 'Erika' })
+      await expect(erika.getByLabel('Text', { exact: true })).toHaveValue(/^Hallo Erika\n\n/)
+      await erika.getByRole('button', { name: 'Habe ich selbst verschickt' }).click()
+      await erika.getByLabel('Termin').fill('2030-01-15T10:00')
+      await erika.getByRole('button', { name: 'Termin festhalten' }).click()
+      await expect(erika.locator('summary').first()).toContainText('15. Januar')
+
+      await erika.getByText('Gespräch führen').click()
+      await erika.locator('[name="note.day"]').fill('Drei Listen und ein Zettel.')
+      await erika.getByRole('button', { name: 'Wer noch' }).click()
+      await erika.getByRole('button', { name: 'Festhalten', exact: true }).click()
+      await expect(admin.getByText('Festgehalten. Der Dank liegt bereit.')).toBeVisible()
+      await expect(admin.locator('[data-adk="what-they-said"]')).toContainText('Drei Listen')
+      await expect(erika.getByLabel('Text', { exact: true })).toHaveValue(/Danke, dass du dir Zeit/)
+
+      await erika.getByRole('button', { name: 'Entfernen' }).click()
+      await admin.getByRole('dialog').getByRole('button', { name: 'Entfernen' }).click()
+      await expect(erika).toHaveCount(0)
+      await expect(admin.locator('[data-adk="what-they-said"]')).toHaveCount(0)
     })
   }
 

@@ -29,6 +29,7 @@ import { growthProvider } from '@bitbaum/adminkit/growth'
 import { loadGrowth } from './growth'
 import { isSeller } from './seller'
 import { getDateDaysAgo } from '@/lib/utils'
+import { formatMeetingTime } from '@/lib/utils/local-time'
 
 /** A client who wrote and has had no answer for this long is the owner's business too. */
 export const UNANSWERED_DAYS = 3
@@ -72,12 +73,19 @@ function providers(viewer: AuthUser): Provider[] {
     async () => {
       if (!(await isSeller(viewer))) return []
       return growthProvider(() => loadGrowth(viewer), {
-        write: (organisation) => `Eine Nachricht an ${organisation} liegt bereit.`,
+        write: (organisation, _step, { contact }) =>
+          `Eine Nachricht an ${contact.name ?? organisation} liegt bereit.`,
         writeDetail: 'Lesen, anpassen, senden.',
         writeDo: 'Ansehen',
         post: '',
         postDetail: '',
         postDo: '',
+        meet: {
+          title: ({ organisation, contact }, on) =>
+            `Gespräch mit ${contact.name ?? organisation}: ${formatMeetingTime(on)}`,
+          detail: 'Die Fragen liegen bereit. Danach schreiben Sie auf, was die Person gesagt hat.',
+          do: 'Gespräch öffnen',
+        },
       })()
     },
     async () => (installationIsNotTheirs ? [] : loadStartSteps(viewer)),
