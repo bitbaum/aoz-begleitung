@@ -1,4 +1,5 @@
 import { BRAND } from '@/lib/config/brand'
+import { VENDOR } from '@/lib/config/vendor'
 import { AI_DISCLOSURE_HREF, AI_PROVIDERS_TODAY } from '@/lib/config/ai-disclosure'
 
 /**
@@ -21,13 +22,9 @@ export const IMPRESSUM_HREF = '/impressum'
 export const PRIVACY_HREF = '/datenschutz'
 
 /** The operator, as publicly named. */
-export const OPERATOR = {
-  name: 'Cato',
-  site: 'orangecat.ch',
-  email: 'cato@orangecat.ch',
-} as const
+export const OPERATOR = { name: VENDOR.name, site: VENDOR.site, email: VENDOR.email } as const
 
-export const SOURCE_REPO_URL = 'https://github.com/bitbaum/aoz-begleitung'
+export const SOURCE_REPO_URL = VENDOR.sourceRepo
 
 /** Who else handles data for this site. AI providers come from ai-disclosure. */
 export const PROCESSORS = [
@@ -112,14 +109,18 @@ export const PRIVACY_COPY = {
         'Ihre Wahl zwischen heller und dunkler Darstellung wird nur in Ihrem Browser gespeichert.',
       ],
     },
-    {
-      id: 'rueckmeldung',
-      title: 'Rückmeldungen',
-      paragraphs: [
-        'Auf den öffentlichen Seiten wird ein Rückmelde-Fenster von loki.orangecat.ch geladen, einem Dienst desselben Betreibers. Dabei erhält auch dieser Dienst Ihre IP-Adresse. Was Sie dort eingeben und absenden, geht an den Betreiber und dient dazu, Fehler zu beheben. Im angemeldeten Bereich wird dieses Fenster nicht geladen.',
-        'Das Fenster kann eine Sprachnachricht aufnehmen, aber erst wenn Sie das Mikrofon antippen und Ihr Browser die Freigabe erhält. Die Aufnahme wird von einem externen KI-Dienst in Text umgeschrieben. Das Fenster bietet ausserdem einen Chat, dessen Antworten eine KI schreibt; was Sie dort schreiben, und ein Auszug der angezeigten Seite gehen dafür an diesen Dienst.',
-      ],
-    },
+    ...(VENDOR.feedback
+      ? [
+          {
+            id: 'rueckmeldung',
+            title: 'Rückmeldungen',
+            paragraphs: [
+              `Auf den öffentlichen Seiten wird ein Rückmelde-Fenster von ${VENDOR.feedback.host} geladen, einem Dienst desselben Betreibers. Dabei erhält auch dieser Dienst Ihre IP-Adresse. Was Sie dort eingeben und absenden, geht an den Betreiber und dient dazu, Fehler zu beheben. Im angemeldeten Bereich wird dieses Fenster nicht geladen.`,
+              'Das Fenster kann eine Sprachnachricht aufnehmen, aber erst wenn Sie das Mikrofon antippen und Ihr Browser die Freigabe erhält. Die Aufnahme wird von einem externen KI-Dienst in Text umgeschrieben. Das Fenster bietet ausserdem einen Chat, dessen Antworten eine KI schreibt; was Sie dort schreiben, und ein Auszug der angezeigten Seite gehen dafür an diesen Dienst.',
+            ],
+          },
+        ]
+      : []),
     {
       id: 'konto',
       title: 'Angemeldeter Bereich',

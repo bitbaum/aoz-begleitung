@@ -94,6 +94,7 @@ const JOBS: readonly JobSource[] = [
 ]
 
 export const zuerich: Region = {
+  emergency: { police: '117', ambulance: '144' },
   freeTime: FREE_TIME,
   jobSources: JOBS,
   usualWorkRoute: SWISS_WORK_ROUTE,

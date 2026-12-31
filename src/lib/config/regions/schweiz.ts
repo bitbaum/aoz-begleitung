@@ -17,6 +17,7 @@ export const SWISS_WORK_ROUTE = 'EMPLOYER_NOTIFIES'
  * start with, and never wrong: what depends on the canton is left to the team.
  */
 export const schweiz: Region = {
+  emergency: { police: '117', ambulance: '144' },
   freeTime: [],
   jobSources: [],
   usualWorkRoute: SWISS_WORK_ROUTE,

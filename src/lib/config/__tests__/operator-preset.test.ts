@@ -10,11 +10,23 @@ import { MODULES, isPathOn, isPermissionOn, moduleOfPath } from '../modules'
  *
  * That promise breaks one string at a time, so this reads every string and
  * every piece of JSX text in `src` and refuses the words an operator chooses:
- * the organisation, and what it calls the people it serves. Say
- * `BRAND.orgName`, `BRAND.clientTerm`, `BRAND.careTeam`.
+ * the organisation, what it calls the people it serves, where it can be
+ * reached, and the address of one installation. Say `BRAND.orgName`,
+ * `BRAND.clientTerm`, `BRAND.careTeam`, `BRAND.contact`, `publicSiteHost()`.
  */
 const SRC = path.resolve(__dirname, '../../..')
-const OPERATOR_WORDS = /\bAOZ\b|aoz\.ch|Klient\*in|\b(in|aus|à|from|around) Z[üu]rich\b/
+/** What only one organisation can be reached at: its numbers and its mail. */
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const ITS_CONTACTS = [
+  BRANDS.aoz.contact.emergencyPhone,
+  BRANDS.aoz.contact.maintenancePhone,
+  BRANDS.aoz.contact.maintenanceEmail,
+]
+  .map(escaped)
+  .join('|')
+const OPERATOR_WORDS = new RegExp(
+  `\\bAOZ\\b|aoz\\.ch|Klient\\*in|\\b(in|aus|à|from|around) Z[üu]rich\\b|orangecat\\.ch|Züri-S|${ITS_CONTACTS}`,
+)
 
 /** Files that may name AOZ because AOZ is what they are about. */
 const ALLOWED = [
@@ -23,6 +35,8 @@ const ALLOWED = [
   /^lib\/config\/regions\//,
   // A process.env key an installed server already sets.
   /^lib\/ai\/provider\.ts$/,
+  // Who runs this installation: one file, beside the presets.
+  /^lib\/config\/vendor\.ts$/,
 ]
 
 function sources(dir: string): string[] {

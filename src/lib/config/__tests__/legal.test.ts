@@ -1,3 +1,4 @@
+import { VENDOR } from '../vendor'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { PUBLIC_ROUTES } from '@/lib/auth/route-boundaries'
@@ -55,14 +56,16 @@ describe('legal pages', () => {
 
   it('the feedback widget loads only where the privacy statement says it does', () => {
     const publicLayout = readFileSync(join(process.cwd(), 'src/app/(public)/layout.tsx'), 'utf8')
-    expect(publicLayout).toContain('loki.orangecat.ch/widget.js')
+    expect(publicLayout).toContain('VENDOR.feedback.script')
     for (const gated of [
       'src/app/(admin)/layout.tsx',
       'src/app/portal/layout.tsx',
       'src/app/layout.tsx',
     ]) {
-      expect(readFileSync(join(process.cwd(), gated), 'utf8')).not.toContain('widget.js')
+      expect(readFileSync(join(process.cwd(), gated), 'utf8')).not.toContain('VENDOR.feedback')
     }
+    // Loaded and described together: the statement names the very host.
+    expect(text(PRIVACY_COPY)).toContain(VENDOR.feedback?.host)
   })
 
   it('says what the signed-in area really holds and how an account really starts', () => {

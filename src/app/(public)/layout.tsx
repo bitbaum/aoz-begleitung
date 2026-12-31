@@ -1,4 +1,5 @@
 import Script from 'next/script'
+import { VENDOR } from '@/lib/config/vendor'
 import { PublicFooter, PublicMasthead, PublicShell } from '@/components/marketing/PublicChrome'
 
 /**
@@ -26,13 +27,14 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
       <PublicFooter />
       {/* The feedback widget lives HERE and nowhere else: public pages carry
-          no personal data, so a third-party script sees nothing it should not.
-          Token is a literal so next build cannot tree-shake the Script away. */}
-      <Script
-        src="https://loki.orangecat.ch/widget.js"
-        strategy="afterInteractive"
-        data-fc-project="fcw_757c716fede237047d988f8d715a144d"
-      />
+          no personal data, so a third-party script sees nothing it should not. */}
+      {VENDOR.feedback ? (
+        <Script
+          src={VENDOR.feedback.script}
+          strategy="afterInteractive"
+          data-fc-project={VENDOR.feedback.project}
+        />
+      ) : null}
     </PublicShell>
   )
 }

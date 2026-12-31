@@ -21,7 +21,7 @@ export type Desk =
 export type DeskAssignment = { work: string } & ({ title: string } | { coveredBy: Desk })
 
 export interface OperatorContact {
-  /** The organisation's own emergency line, beside 117 and 144. */
+  /** The organisation's own emergency line, beside the region's police and ambulance. */
   emergencyPhone: string
   /** Repairs and damage. */
   maintenancePhone: string
@@ -216,4 +216,9 @@ export interface Operator {
   /** The organisation's own page about occupation programmes, if it has one. */
   programmePage?: string
   contact: OperatorContact
+  /**
+   * House rules this organisation signed with its residents in its own words,
+   * by the key of the rule they replace. @see config/house-rules.ts
+   */
+  houseRules?: Readonly<Record<string, { title?: string; body: string }>>
 }

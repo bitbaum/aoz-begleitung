@@ -37,6 +37,16 @@ export const aoz: Operator = {
     maintenanceEmail: 'bewirtschaftung@aoz.ch',
     officeHourWindows: ['09:00–11:00', '14:00–16:00'],
   },
+  // The signed «Hausordnung», Stand Januar 2026: its own wording where it names
+  // this city's waste system and when a place is given to somebody else.
+  houseRules: {
+    reachability: {
+      body: 'Bewohnende sind für die AOZ grundsätzlich erreichbar. Eine längere Abwesenheit wird der Sozialberatung vorher gemeldet. Wer während zwei Monaten weder telefonisch noch schriftlich erreichbar ist, verliert den Platz — die Unterkunft wird für andere Bewohnende freigegeben. Wichtige Dokumente, persönliche Effekten mit emotionalem Wert und Wertsachen werden in diesem Fall 12 Monate aufbewahrt; alles andere wird kostenpflichtig entsorgt.',
+    },
+    waste_recycling: {
+      body: 'Hausabfall gehört in die dafür bestimmten Abfallsäcke (blaue «Züri-Säcke») und danach in die vorgesehenen Container. Plastik, Glas, Metall, Öl, Elektrogeräte und Sperrgut werden selbstständig an den offiziellen Sammelstellen von ERZ (Entsorgung + Recycling Zürich) entsorgt.',
+    },
+  },
   modules: ALL_MODULES,
   desks: {
     SOZIALARBEIT: { work: 'Sozialarbeit', title: 'Sozialarbeit' },
