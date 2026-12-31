@@ -2,8 +2,9 @@ import { SheetLink } from '@/components/ui/Sheet'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
-import { db, placement, satisfactionCheckIn } from '@/lib/db'
-import { and, eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
+import { db, housingUnit, placement, satisfactionCheckIn } from '@/lib/db'
+import { searchResidents } from '@/lib/residents/list'
+import { and, asc, eq, ilike, inArray, ne, isNotNull, desc, count, avg, or, sql } from 'drizzle-orm'
 import Link from '@/components/ui/Link'
 import {
   PLACEMENT_STATUS_LABELS,
@@ -24,7 +25,7 @@ import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'
-import { residentIdInWorld } from '@/lib/simulation/world'
+import { residentIdInWorld, residentWorldFilter, unitWorldFilter } from '@/lib/simulation/world'
 import {
   RESIDENT_NAME_SELECT,
   residentInitials,
@@ -44,6 +45,9 @@ const LIST_SPEC = urlSpec([
   { key: 'conflicts', kind: 'flag' },
 ])
 
+/** How many of the best-matching people a typed text follows into the list. */
+const SEARCH_REACH = 500
+
 export default async function PlacementsListPage({ searchParams }: Props) {
   const params = await searchParams
   const viewer = await requirePermission('placements:read')
@@ -56,10 +60,39 @@ export default async function PlacementsListPage({ searchParams }: Props) {
   const overdueOnly = chosen(listQuery, 'overdue') === '1'
   const conflictsOnly = chosen(listQuery, 'conflicts') === '1'
 
+  // Typed text is looked up among ALL people and flats first: narrowing only
+  // the newest rows would hide exactly the long-running placements.
+  const found = query
+    ? await Promise.all([
+        searchResidents(residentWorldFilter(viewer), query),
+        db
+          .select({ id: housingUnit.id })
+          .from(housingUnit)
+          .where(
+            and(
+              unitWorldFilter(viewer),
+              or(ilike(housingUnit.code, `%${query}%`), ilike(housingUnit.address, `%${query}%`)),
+            ),
+          ),
+      ])
+    : null
+  const among = (column: typeof placement.residentId, ids: string[]) =>
+    ids.length > 0 ? inArray(column, ids) : sql`false`
+  const matchesTyped = found
+    ? or(
+        among(placement.residentId, found[0].slice(0, SEARCH_REACH)),
+        among(
+          placement.housingUnitId,
+          found[1].map((unit) => unit.id),
+        ),
+      )
+    : undefined
+
   const [placements, statusGroups, avgSatisfactionAgg, conflictEndsCount] = await Promise.all([
     db.query.placement.findMany({
       where: and(
         inWorld,
+        matchesTyped,
         statusFilter === 'active'
           ? eq(placement.status, 'ACTIVE')
           : statusFilter === 'ended'
@@ -93,7 +126,8 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           },
         },
       },
-      orderBy: [desc(placement.startDate)],
+      // Overdue is about the placements nobody looked at for longest: oldest first.
+      orderBy: [overdueOnly ? asc(placement.startDate) : desc(placement.startDate)],
       limit: 200,
     }),
     // Aggregate tab counts by status (single query instead of fetching all rows)

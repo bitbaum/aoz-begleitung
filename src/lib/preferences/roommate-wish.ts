@@ -3,7 +3,10 @@
  * their own words, kept as one text. The form shows both again, so answering
  * one never wipes the other.
  */
-const AGE = 'Altersgruppe: '
+/** How the age group is written into the stored text. */
+const withAge = (ageRange: string) => `Altersgruppe: ${ageRange}`
+/** What that begins with, read from the same sentence so the two cannot differ. */
+const AGE = withAge('')
 
 export interface RoommateWish {
   ageRange: string
@@ -12,8 +15,7 @@ export interface RoommateWish {
 
 export function composeRoommateWish({ ageRange, words }: Partial<RoommateWish>): string | null {
   return (
-    [ageRange ? `${AGE}${ageRange}` : null, words?.trim() || null].filter(Boolean).join('. ') ||
-    null
+    [ageRange ? withAge(ageRange) : null, words?.trim() || null].filter(Boolean).join('. ') || null
   )
 }
 

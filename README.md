@@ -112,10 +112,21 @@ One file and one variable; nothing else is edited.
    *Operators* block in `src/app/globals.css`, light and dark.
 3. Build with `NEXT_PUBLIC_BRAND=<id>`, a database and secrets of its own.
 
-`operator-preset.test.ts` fails if any text in `src` names an organisation or
-its words outside those files. Two things stay with a person: the legal pages
-(`src/lib/config/legal.ts` states facts about one deployment) and the house
-rules, which are the organisation's own. See it: `NEXT_PUBLIC_BRAND=beispiel pnpm dev`. CI walks
+`operator-preset.test.ts` fails if any text in `src` names an organisation, its
+words, its phone numbers or one installation's address outside those files.
+Three things stay with a person:
+
+- The house rules. The floor every house needs is worded in
+  `src/lib/config/house-rules.ts`; what the organisation signed in its own words
+  goes into its preset (`houseRules`, by the key of the rule it replaces).
+- Who runs the installation: `src/lib/config/vendor.ts` (name, contact, the
+  feedback window on the public pages). The legal pages read it; their other
+  sentences (`legal.ts`) state facts about one deployment and are read once.
+- `NEXT_PUBLIC_APP_URL`, the site's own address. Nothing falls back to another
+  organisation's.
+
+Not yet a setting: the country. Permit types, the franc and the time zone are
+Swiss throughout, and the walkthrough's texts and voice are German. See it: `NEXT_PUBLIC_BRAND=beispiel pnpm dev`. CI walks
 the first day of a new installation for both: AOZ in German, `beispiel` in
 French.
 

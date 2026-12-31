@@ -187,7 +187,12 @@ preset per organisation: `src/lib/config/operators/`, chosen by
 code names an organisation; it reads `BRAND`. A job is named with `titleOf`,
 its work with `workOf`, and «does this role do that work?» is `worksAs`
 (`src/lib/config/desks.ts`), never a role compared by name. What is true of a
-place belongs to `src/lib/config/regions/`. `orgName` issues the house rules
+place belongs to `src/lib/config/regions/` (police and ambulance too); who runs
+the installation, to `src/lib/config/vendor.ts`. A staff API route starts with
+`staffGate('<permission>')` (`src/lib/auth/api-gate.ts`), never with "is
+somebody signed in". An action behind a form somebody typed into answers with
+`readForm` and `refusal` (`src/lib/validation`) and is shown by `AnswerForm`:
+a thrown error takes the text with it. `orgName` issues the house rules
 and may differ from the product's name. `NEXT_PUBLIC_BRAND=muster` shows the
 renaming. Record codes keep the prefix they were issued with
 (`ALL_CODE_PREFIXES`, `ALL_RESIDENT_CODE_PREFIXES`), and addresses (domain,

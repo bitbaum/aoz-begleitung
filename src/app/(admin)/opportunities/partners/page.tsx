@@ -5,6 +5,7 @@ import { hasPermission } from '@/lib/auth/role-policy'
 import { PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
 import { PartnerLinkIssuer } from '@/components/opportunities/PartnerLinkIssuer'
 import { partnerLinksOverview } from '@/lib/data/board'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { revokePartnerLink } from '@/lib/actions/board'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'
 import { viewerWorld } from '@/lib/simulation/world'
@@ -66,11 +67,17 @@ export default async function PartnerLinksPage() {
                     {B.partnerRevoked} {formatDay(link.revokedAt)}
                   </span>
                 ) : canWrite ? (
-                  <form action={revokePartnerLink.bind(null, link.id)}>
-                    <button type="submit" className="btn-ghost min-h-[44px]">
+                  <ConfirmDialog
+                    title={B.partnerRevokeAsk}
+                    message={B.partnerRevokeAskBody}
+                    confirmLabel={B.partnerRevoke}
+                    variant="danger"
+                    onConfirm={revokePartnerLink.bind(null, link.id)}
+                  >
+                    <button type="button" className="btn-ghost min-h-[44px]">
                       {B.partnerRevoke}
                     </button>
-                  </form>
+                  </ConfirmDialog>
                 ) : null}
               </li>
             ))}

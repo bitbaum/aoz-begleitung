@@ -9,7 +9,34 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-31
-last_modified_summary: The walkthrough is a film over the real pages. Before that: No link leads to a closed page. Before that: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: Nothing is lost on one tap, and nothing ties the code to one organisation. Before that: The walkthrough is a film over the real pages. Before that: No link leads to a closed page. Before that: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-31 — Nothing is lost on one tap, and nothing ties the code to one organisation
+
+Three readings of the whole code base (access, another customer, where people
+get stuck) and what they found.
+
+- **Access.** The routes for household tasks and absences let every signed-in
+  account through, the external inspector included. They ask for the housing
+  permission now (`staffGate`). A person's photo is served to staff only with the
+  permission to open the file, and only in their own world. The daily job's lock
+  is taken and given back on one connection, so two runs cannot both send mail.
+- **Another organisation.** The emergency line shown to clients, the discount
+  card and the site's address came from one organisation in nine languages and
+  three files; they come from the preset, the region and the environment. Two
+  house rules carried one city's waste system and one organisation's rule on
+  losing a place: that wording is in its preset, and a test pins the signed
+  text. Who runs the installation is `config/vendor.ts`. The guard test also
+  refuses an organisation's numbers and an installation's address in the code.
+- **Clients.** The flat search no longer shows the team's working notes about the
+  reader, and a demo persona no longer sees real flats. Removing an insurance, a
+  doctor or a legal contact asks once more; a saved form folds away and says so.
+  A stored roommate wish is shown again in the form. Without a flat, five pages
+  name the people to write to. Errors and dead links speak the reader's language.
+- **Staff.** A refused incident, repair or bed keeps what was typed and says why.
+  Searching placements looks through everybody, not the newest 200; «overdue»
+  starts with the oldest. The critical alarm leads to the critical incidents.
+  Revoking a partner's link asks first. Submit buttons show they were pressed.
 
 ## 2026-12-31 — The walkthrough is a film over the real pages
 
