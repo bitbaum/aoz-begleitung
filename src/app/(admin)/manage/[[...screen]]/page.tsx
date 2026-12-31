@@ -1,7 +1,7 @@
 import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import '@/components/office/office.css'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { backOfficeLang, mayOpen, screenOf } from '@bitbaum/adminkit'

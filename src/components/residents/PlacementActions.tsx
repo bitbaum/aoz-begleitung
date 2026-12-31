@@ -2,7 +2,7 @@
 
 import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { PLACEMENT_ACTIONS_LABELS } from '@/lib/constants'
 import { TransferForm } from './TransferForm'
 import { EndPlacementForm, type RecentIncident } from './EndPlacementForm'

@@ -1,6 +1,6 @@
 import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { notFound } from 'next/navigation'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'

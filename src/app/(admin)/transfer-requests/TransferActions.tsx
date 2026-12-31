@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRouter } from 'next/navigation'
 import { approveTransferRequest, denyTransferRequest } from '@/lib/actions/transfers'
 import { TRANSFER_ACTION_LABELS as L } from '@/lib/constants'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { Sprout } from 'lucide-react'
 import { setupCta } from '@/lib/config/dashboard'
 import type { StaffCapabilities } from '@/lib/auth/role-policy'

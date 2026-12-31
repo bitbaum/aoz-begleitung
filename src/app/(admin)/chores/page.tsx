@@ -13,7 +13,7 @@ import {
   resident,
 } from '@/lib/db'
 import { and, asc, count, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { StatCard, StatStrip } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/Page'
 import { requirePermission } from '@/lib/auth'

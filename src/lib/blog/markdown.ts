@@ -21,6 +21,12 @@ const REPO_FILE_BASE = 'https://github.com/bitbaum/aoz-begleitung/blob/master/'
 /** Any link target ending in `.md`, with an optional `#fragment`. */
 const MARKDOWN_LINK = /\]\(([^)\s]+\.md)(#[^)]*)?\)/g
 
+/** Docs that are pages of the product themselves. */
+const PAGES: Readonly<Record<string, string>> = {
+  'docs/NEUES.md': '/changelog',
+  'docs/ROADMAP.md': '/roadmap',
+}
+
 /** A sibling post: `2026-08-14-cohabitation-os.md` → `/blog/cohabitation-os`. */
 const POST_FILE = /^(?:\.\/)?\d{4}-\d{2}-\d{2}-([a-z0-9-]+)\.md$/
 
@@ -43,6 +49,7 @@ export function rewriteRepoLinks(markdown: string, baseDir: string): string {
     if (post) return `](/blog/${post[1]}${hash})`
 
     const repoPath = posix.normalize(posix.join(baseDir, target))
+    if (PAGES[repoPath]) return `](${PAGES[repoPath]}${hash})`
     // A path that climbs out of the repo cannot be resolved to anything. Left
     // as it is so the gate reports it, rather than pointed at a guess.
     if (repoPath.startsWith('..')) return match

@@ -116,9 +116,7 @@ describe('blog block rendering', () => {
   it('points a link to another repo doc at that file on GitHub', () => {
     // `../ROADMAP.md` is a real link in a real post. It reads correctly in the
     // repo and 404s on the web, so it resolves to where the file is published.
-    expect(hrefsOf('the [roadmap](../ROADMAP.md)')).toEqual([
-      'https://github.com/bitbaum/aoz-begleitung/blob/master/docs/ROADMAP.md',
-    ])
+    expect(hrefsOf('the [roadmap](../ROADMAP.md)')).toEqual(['/roadmap'])
   })
 
   it('rewrites links inside table cells too', () => {

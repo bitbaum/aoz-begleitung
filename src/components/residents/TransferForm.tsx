@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { transferPlacement } from '@/lib/actions'
 import { COMPLETE_TRANSFER_LABELS } from '@/lib/constants/labels/housing-ops'
 import { SubmitButton } from '@/components/ui'
@@ -93,8 +93,16 @@ export function TransferForm({
       </div>
 
       <div>
-        <label className="label">{PLACEMENT_ACTIONS_LABELS.targetSpotLabel}</label>
-        <select name="targetSpotId" required className="input" disabled={!selectedUnitId}>
+        <label className="label" htmlFor="field-target-spot-id">
+          {PLACEMENT_ACTIONS_LABELS.targetSpotLabel}
+        </label>
+        <select
+          id="field-target-spot-id"
+          name="targetSpotId"
+          required
+          className="input"
+          disabled={!selectedUnitId}
+        >
           <option value="">
             {selectedUnitId
               ? PLACEMENT_ACTIONS_LABELS.selectSpot
@@ -115,8 +123,10 @@ export function TransferForm({
       </div>
 
       <div>
-        <label className="label">{PLACEMENT_ACTIONS_LABELS.transferReasonLabel}</label>
-        <select name="transferReason" required className="input">
+        <label className="label" htmlFor="field-transfer-reason">
+          {PLACEMENT_ACTIONS_LABELS.transferReasonLabel}
+        </label>
+        <select id="field-transfer-reason" name="transferReason" required className="input">
           <option value="">{UI_LABELS.selectPlaceholder}</option>
           {Object.entries(END_REASON_LABELS).map(([key, label]) => (
             <option key={key} value={key} title={END_REASON_DESCRIPTIONS[key]}>

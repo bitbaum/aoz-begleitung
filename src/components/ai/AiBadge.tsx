@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { AI_DISCLOSURE_COPY, AI_DISCLOSURE_HREF } from '@/lib/config/ai-disclosure'
 
 /**

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { desc, eq } from 'drizzle-orm'
 import { SubmitButton } from '@/components/ui'
 import { SectionHeader } from '@/components/ui/Page'

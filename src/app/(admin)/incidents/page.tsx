@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 // `incident` is aliased: the row-mapping callbacks below use the same name.
 import { db, incident as incidentTable } from '@/lib/db'
 import { eq, and, isNull, isNotNull, desc, count, sql } from 'drizzle-orm'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { AlertTriangle } from 'lucide-react'
 import {
   INCIDENT_TYPE_LABELS,

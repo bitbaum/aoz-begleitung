@@ -203,8 +203,11 @@ function MedicalDocumentationSection({ defaultValues }: { defaultValues: FormVal
             </div>
 
             <div>
-              <label className="label">Datum der Dokumentation</label>
+              <label className="label" htmlFor="field-medical-doc-date">
+                Datum der Dokumentation
+              </label>
               <DateInput
+                id="field-medical-doc-date"
                 type="date"
                 name="medicalDocDate"
                 defaultValue={

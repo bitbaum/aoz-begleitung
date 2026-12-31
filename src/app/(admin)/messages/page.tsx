@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { PageHeader, EmptyState, ListShell } from '@/components/ui/Page'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { requirePermission } from '@/lib/auth'

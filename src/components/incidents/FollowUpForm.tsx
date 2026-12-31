@@ -1,6 +1,6 @@
 import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { addFollowUp } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
@@ -116,8 +116,11 @@ export function FollowUpForm({
         />
 
         <div>
-          <label className="label">{FOLLOW_UP_FORM_LABELS.actionLabel}</label>
+          <label className="label" htmlFor="field-action">
+            {FOLLOW_UP_FORM_LABELS.actionLabel}
+          </label>
           <input
+            id="field-action"
             type="text"
             name="action"
             required
@@ -150,8 +153,11 @@ export function FollowUpForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="label">{FOLLOW_UP_FORM_LABELS.staffLabel}</label>
+            <label className="label" htmlFor="field-staff-name">
+              {FOLLOW_UP_FORM_LABELS.staffLabel}
+            </label>
             <input
+              id="field-staff-name"
               type="text"
               name="staffName"
               defaultValue={defaultStaffName}
@@ -160,12 +166,26 @@ export function FollowUpForm({
             />
           </div>
           <div>
-            <label className="label">{FOLLOW_UP_FORM_LABELS.nextFollowUpLabel}</label>
-            <DateInput type="date" name="scheduledNextDate" className="input" />
+            <label className="label" htmlFor="field-next-date">
+              {FOLLOW_UP_FORM_LABELS.nextFollowUpLabel}
+            </label>
+            <DateInput
+              id="field-next-date"
+              type="date"
+              name="scheduledNextDate"
+              className="input"
+            />
           </div>
           <div>
-            <label className="label">{FOLLOW_UP_FORM_LABELS.priorityLabel}</label>
-            <select name="followUpPriority" className="input" defaultValue={defaultPriority}>
+            <label className="label" htmlFor="field-follow-up-priority">
+              {FOLLOW_UP_FORM_LABELS.priorityLabel}
+            </label>
+            <select
+              id="field-follow-up-priority"
+              name="followUpPriority"
+              className="input"
+              defaultValue={defaultPriority}
+            >
               <option value="">{FOLLOW_UP_FORM_LABELS.priorityNone}</option>
               {Object.entries(FOLLOW_UP_PRIORITY_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>

@@ -33,7 +33,7 @@ import { DateInput } from '@/components/ui/DateInput'
  * never shown them and can never write them.
  */
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useActionState } from 'react'
 import { useAiForm } from '@fleet/ai-forms/react'
 import { AiFormBar } from '@/components/forms/AiFormBar'

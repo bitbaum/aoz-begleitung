@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { MessageSquare } from 'lucide-react'
 import { MeetingLogForm } from '@/components/tandem/TandemForms'
 import { ActionForm } from '@/components/ui/ActionForm'

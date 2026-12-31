@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ArrowRight, Check } from 'lucide-react'
 import type { NextAnswer } from '@/lib/next/place'
 import type { Step } from '@/lib/next/steps'

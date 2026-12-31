@@ -1,6 +1,6 @@
 import { BRAND } from '@/lib/config/brand'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronDown } from 'lucide-react'
 import { EmptyState, PageHeader, PageShell } from '@/components/ui/Page'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'

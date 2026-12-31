@@ -49,7 +49,6 @@ vi.mock('@/lib/constants/labels', async () => ({
   HOUSING_DANGER_ZONE_LABELS: {
     title: 'Housing Danger Zone',
     description: 'Housing delete description',
-    notEligible: 'Not eligible',
     blockerReportTitle: 'Blocker:',
     noDetails: 'No details',
     copyReport: 'Copy',

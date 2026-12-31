@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { HousingFormFields } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { createHousingUnit } from '@/lib/actions'

@@ -1,5 +1,5 @@
 import { Download, Upload } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { AuditTrail } from '@/components/admin/AuditTrail'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'

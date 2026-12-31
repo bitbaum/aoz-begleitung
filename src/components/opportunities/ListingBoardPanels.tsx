@@ -6,7 +6,7 @@
  */
 
 import { STAFF_INTL } from '@/lib/config/staff-language'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SectionHeader } from '@/components/ui/Page'
 import { decideCorrection, setListingTaken } from '@/lib/actions/board'
 import { BOARD_ADMIN_LABELS as B } from '@/lib/constants/labels/board'

@@ -1,5 +1,5 @@
 import { and, asc, countDistinct, eq, inArray } from 'drizzle-orm'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { AccessPanel } from '@/components/admin/AccessPanel'
 import { HandoverForm } from '@/components/admin/HandoverForm'
 import { ViewAsButton } from '@/components/admin/ViewAsButton'

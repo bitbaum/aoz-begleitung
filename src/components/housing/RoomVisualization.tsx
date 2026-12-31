@@ -1,7 +1,7 @@
 'use client'
 
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SPOT_TYPE_ICONS, SPOT_STATUS_LABELS } from '@/lib/config/placement-spots'
 import { HOUSING_SPOTS_LABELS, PLACEMENT_PANEL_LABELS } from '@/lib/constants/labels'
 import { BedGrid, BedGridSummary } from './BedGrid'

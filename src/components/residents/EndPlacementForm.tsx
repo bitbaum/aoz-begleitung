@@ -107,8 +107,10 @@ export function EndPlacementForm({
           </p>
 
           <div>
-            <label className="label">{PLACEMENT_ACTIONS_LABELS.conflictCauseLabel}</label>
-            <select name="conflictGap" required className="input">
+            <label className="label" htmlFor="field-conflict-gap">
+              {PLACEMENT_ACTIONS_LABELS.conflictCauseLabel}
+            </label>
+            <select id="field-conflict-gap" name="conflictGap" required className="input">
               <option value="">{UI_LABELS.selectPlaceholder}</option>
               {Object.entries(COMPATIBILITY_GAP_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -160,8 +162,10 @@ export function EndPlacementForm({
 
           {recentIncidents.length > 0 && (
             <div>
-              <label className="label">{PLACEMENT_ACTIONS_LABELS.linkedIncidentLabel}</label>
-              <select name="relatedIncidentId" className="input">
+              <label className="label" htmlFor="field-related-incident-id">
+                {PLACEMENT_ACTIONS_LABELS.linkedIncidentLabel}
+              </label>
+              <select id="field-related-incident-id" name="relatedIncidentId" className="input">
                 <option value="">{PLACEMENT_ACTIONS_LABELS.noLinkedIncident}</option>
                 {recentIncidents.map((incident) => (
                   <option key={incident.id} value={incident.id}>

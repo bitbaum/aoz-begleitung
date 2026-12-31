@@ -256,7 +256,9 @@ export function EditChoreForm({
         />
 
         <div>
-          <p className="text-sm font-medium text-ui-muted mb-1">{t('chores.checklist')}</p>
+          <label htmlFor="edit-checklist" className="block text-sm font-medium text-ui-muted mb-1">
+            {t('chores.checklist')}
+          </label>
           <p className="text-xs text-ui-muted mb-1">{t('chores.formChecklistHint')}</p>
           <TextBox id="edit-checklist" rows={4} value={checklist} onValueChange={setChecklist} />
         </div>

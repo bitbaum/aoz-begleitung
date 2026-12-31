@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { updateMaintenanceStatus } from '@/lib/actions'
 import { getCurrentUser, requirePermission } from '@/lib/auth'
 import { prepareForPage } from '@/lib/prepared/load'
@@ -155,8 +155,15 @@ export default async function MaintenanceDetailPage({ params }: Props) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="label">{MAINTENANCE_PAGE_LABELS.fieldNewStatus}</label>
-                    <select name="status" className="input" defaultValue={request.status}>
+                    <label className="label" htmlFor="field-status">
+                      {MAINTENANCE_PAGE_LABELS.fieldNewStatus}
+                    </label>
+                    <select
+                      id="field-status"
+                      name="status"
+                      className="input"
+                      defaultValue={request.status}
+                    >
                       {Object.entries(MAINTENANCE_STATUS_LABELS).map(([key, label]) => (
                         <option key={key} value={key}>
                           {label}
@@ -165,8 +172,11 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                     </select>
                   </div>
                   <div>
-                    <label className="label">{MAINTENANCE_PAGE_LABELS.fieldAssignedTo}</label>
+                    <label className="label" htmlFor="field-assigned-to">
+                      {MAINTENANCE_PAGE_LABELS.fieldAssignedTo}
+                    </label>
                     <input
+                      id="field-assigned-to"
                       type="text"
                       name="assignedTo"
                       defaultValue={request.assignedTo || ''}
@@ -188,8 +198,11 @@ export default async function MaintenanceDetailPage({ params }: Props) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="label">{MAINTENANCE_PAGE_LABELS.fieldCost}</label>
+                    <label className="label" htmlFor="field-cost">
+                      {MAINTENANCE_PAGE_LABELS.fieldCost}
+                    </label>
                     <input
+                      id="field-cost"
                       type="number"
                       inputMode="numeric"
                       name="cost"
@@ -200,8 +213,11 @@ export default async function MaintenanceDetailPage({ params }: Props) {
                     />
                   </div>
                   <div>
-                    <label className="label">{MAINTENANCE_PAGE_LABELS.fieldNotes}</label>
+                    <label className="label" htmlFor="field-notes">
+                      {MAINTENANCE_PAGE_LABELS.fieldNotes}
+                    </label>
                     <input
+                      id="field-notes"
                       type="text"
                       name="notes"
                       defaultValue={request.notes || ''}

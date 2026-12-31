@@ -6,7 +6,7 @@ import { SyncCatalogButton } from './SyncCatalogButton'
 import { getOrgRules, countProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { buildRuleBook } from '@/lib/governance/rules'
 import { requirePermission } from '@/lib/auth'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { DELEGATION_ALLOWS_UNIT_RULE, RULE_DELEGATION_LABELS } from '@/lib/config/house-rules'
 import { BRAND } from '@/lib/config/brand'
 

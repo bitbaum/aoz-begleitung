@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { db, placement as placementTable, satisfactionCheckIn } from '@/lib/db'
 import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { createCheckInFromForm } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
 import { residentIdInWorld } from '@/lib/simulation/world'
@@ -126,8 +126,16 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
 
           {/* Check-in Type */}
           <div>
-            <label className="label">{CHECKIN_FORM_LABELS.typeLabel}</label>
-            <select name="checkInType" required className="input" defaultValue={suggestedType}>
+            <label className="label" htmlFor="field-check-in-type">
+              {CHECKIN_FORM_LABELS.typeLabel}
+            </label>
+            <select
+              id="field-check-in-type"
+              name="checkInType"
+              required
+              className="input"
+              defaultValue={suggestedType}
+            >
               {Object.entries(CHECK_IN_TYPE_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}
@@ -166,8 +174,10 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
           {/* Detailed Scores */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.roommatesLabel}</label>
-              <select name="roommateRelations" className="input">
+              <label className="label" htmlFor="field-roommate-relations">
+                {CHECKIN_FORM_LABELS.roommatesLabel}
+              </label>
+              <select id="field-roommate-relations" name="roommateRelations" className="input">
                 <option value="">{CHECKIN_FORM_LABELS.notRated}</option>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <option key={score} value={score}>
@@ -177,8 +187,14 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
               </select>
             </div>
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.facilityLabel}</label>
-              <select name="facilitySatisfaction" className="input">
+              <label className="label" htmlFor="field-facility-satisfaction">
+                {CHECKIN_FORM_LABELS.facilityLabel}
+              </label>
+              <select
+                id="field-facility-satisfaction"
+                name="facilitySatisfaction"
+                className="input"
+              >
                 <option value="">{CHECKIN_FORM_LABELS.notRated}</option>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <option key={score} value={score}>
@@ -188,8 +204,10 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
               </select>
             </div>
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.safetyLabel}</label>
-              <select name="safetyFeeling" className="input">
+              <label className="label" htmlFor="field-safety-feeling">
+                {CHECKIN_FORM_LABELS.safetyLabel}
+              </label>
+              <select id="field-safety-feeling" name="safetyFeeling" className="input">
                 <option value="">{CHECKIN_FORM_LABELS.notRated}</option>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <option key={score} value={score}>
@@ -231,8 +249,11 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
           {/* Staff Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label">{CHECKIN_FORM_LABELS.collectedByLabel}</label>
+              <label className="label" htmlFor="field-collected-by">
+                {CHECKIN_FORM_LABELS.collectedByLabel}
+              </label>
               <input
+                id="field-collected-by"
                 type="text"
                 name="collectedBy"
                 placeholder={CHECKIN_FORM_LABELS.collectedByPlaceholder}

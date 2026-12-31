@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { residentSearchFields, searchText } from '@/lib/search/text-search'
 import { db, placement, satisfactionCheckIn } from '@/lib/db'
 import { and, eq, ne, isNotNull, desc, count, avg } from 'drizzle-orm'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   PLACEMENT_STATUS_LABELS,
   PLACEMENT_LIST_LABELS,

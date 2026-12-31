@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { resolveIncident, updateMediationTime } from '@/lib/actions'
 import { FormValidationUX } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'

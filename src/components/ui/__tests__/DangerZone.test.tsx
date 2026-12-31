@@ -15,7 +15,6 @@ vi.mock('next/navigation', async () => ({
 const LABELS: DangerZoneLabels = {
   title: 'Danger Zone',
   description: 'Endgültige Aktion.',
-  notEligible: 'Code nicht als Test/Demo markiert.',
   blockerReportTitle: 'Blocker-Report:',
   noDetails: 'Keine Details',
   copyReport: 'Report kopieren',
@@ -78,25 +77,9 @@ describe('DangerZone', () => {
 
   // ── Eligibility gate ─────────────────────────────────────────────────────
 
-  it('shows the not-eligible message when code does not contain test/demo', () => {
-    renderDZ({ entityCode: 'REAL-001' })
-    expect(screen.getByText('Code nicht als Test/Demo markiert.')).toBeInTheDocument()
-  })
-
-  it('does not show the not-eligible message for a test code', () => {
-    renderDZ({ entityCode: 'TEST-001' })
-    expect(screen.queryByText('Code nicht als Test/Demo markiert.')).not.toBeInTheDocument()
-  })
-
-  it('does not show the not-eligible message for a demo code', () => {
-    renderDZ({ entityCode: 'DEMO-99' })
-    expect(screen.queryByText('Code nicht als Test/Demo markiert.')).not.toBeInTheDocument()
-  })
-
-  it('disables inputs when entity code is not test/demo', () => {
-    renderDZ({ entityCode: 'REAL-001' })
-    expect(screen.getByPlaceholderText('Bestätigung: DELETE')).toBeDisabled()
-    expect(screen.getByPlaceholderText('Grund (mind. 10 Zeichen)')).toBeDisabled()
+  it('is not there for a real person or home: nobody could use it', () => {
+    const { container } = renderDZ({ entityCode: 'REAL-001' })
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('enables inputs when entity code is test/demo', () => {
@@ -106,11 +89,6 @@ describe('DangerZone', () => {
   })
 
   // ── Delete button disabled gate ──────────────────────────────────────────
-
-  it('delete button is disabled when code is not test/demo', () => {
-    renderDZ({ entityCode: 'REAL-001' })
-    expect(screen.getByRole('button', { name: 'Endgültig löschen' })).toBeDisabled()
-  })
 
   it('delete button is disabled when confirmation is wrong', () => {
     renderDZ()

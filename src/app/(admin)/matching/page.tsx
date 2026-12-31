@@ -1,6 +1,6 @@
 import { unitName } from '@/lib/utils/unit-name'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { and, eq } from 'drizzle-orm'
 import { MatchResultsPanel } from '@/components/matching/MatchResultsPanel'
 import { ResidentSelectorPanel } from '@/components/matching/ResidentSelectorPanel'

@@ -9,7 +9,7 @@
  */
 
 import clsx from 'clsx'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronLeft } from 'lucide-react'
 
 type PageShellProps = {

@@ -2,7 +2,7 @@
  * Card components
  */
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { getTrendColorClass, type TrendType } from '@/lib/utils'
 
 interface CardProps {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { getScoreBgClass } from '@/lib/utils'
 import { COMPATIBILITY_MATRIX_LABELS } from '@/lib/constants'
 import type { ResidentBasic } from '@/lib/types'

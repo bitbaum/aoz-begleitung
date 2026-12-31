@@ -10,7 +10,7 @@ import type { MissionKPIs } from '@/lib/analytics/mission-kpis'
 import type { SystemConfigData } from '@/lib/actions/config'
 import { MISSION_KPI_LABELS, PILOT_BASELINE_LABELS } from '@/lib/constants/labels'
 import { PILOT_TARGETS } from '@/lib/config/pilot-targets'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 
 interface Props {
   kpis: MissionKPIs

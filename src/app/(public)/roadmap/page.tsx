@@ -12,7 +12,7 @@ import { formatCalendarDateLong } from '@/lib/utils/formatting'
 export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
-  title: 'Roadmap',
+  title: 'Was kommt',
   description: 'Wohin sich das Produkt entwickelt.',
 }
 
@@ -23,7 +23,7 @@ export default function PublicRoadmapPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <header className="mb-10">
-        <p className="eyebrow">Produkt-Roadmap</p>
+        <p className="eyebrow">Ausblick</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{roadmap.title}</h1>
         <p className="mt-3 text-ui-muted max-w-2xl">
           Kurz und ehrlich: was funktioniert, was fehlt und was vor dem Start zu klären ist.
@@ -41,7 +41,7 @@ export default function PublicRoadmapPage() {
             Blog
           </Link>
           <Link href="/changelog" className="btn-outline">
-            Changelog
+            Was neu ist
           </Link>
         </div>
       </header>

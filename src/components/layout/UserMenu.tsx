@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronDown, LogOut } from 'lucide-react'
 import { ROLE_LABELS, UI_LABELS } from '@/lib/constants/labels'
 import { SYSTEM_LINKS, NAV_ICONS, type NavItem } from '@/lib/config/navigation'

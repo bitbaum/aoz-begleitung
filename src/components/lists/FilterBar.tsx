@@ -47,7 +47,7 @@
  */
 
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { createTranslator, type MessageKey } from '@/lib/i18n'
 import { STAFF_LANGUAGE } from '@/lib/config/staff-language'

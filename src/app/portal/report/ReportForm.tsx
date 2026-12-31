@@ -238,10 +238,16 @@ export function ReportForm({ roommates }: Props) {
             <input type="hidden" name="category" value={category} />
 
             <div>
-              <label className="label">
+              <label className="label" htmlFor="field-type">
                 {category === 'MAINTENANCE' ? R.typeLabel : R.conflictTypeLabel}
               </label>
-              <select name="type" className="input" required defaultValue={defaults.type || ''}>
+              <select
+                id="field-type"
+                name="type"
+                className="input"
+                required
+                defaultValue={defaults.type || ''}
+              >
                 <option value="">{R.selectPlaceholder}</option>
                 {(category === 'MAINTENANCE' ? R.maintenanceTypes : R.conflictTypes).map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -253,8 +259,11 @@ export function ReportForm({ roommates }: Props) {
 
             {category === 'MAINTENANCE' && (
               <div>
-                <label className="label">{R.locationLabel}</label>
+                <label className="label" htmlFor="field-location">
+                  {R.locationLabel}
+                </label>
                 <select
+                  id="field-location"
                   name="location"
                   className="input"
                   defaultValue={defaults.location || R.locations[0]?.value}
@@ -270,8 +279,10 @@ export function ReportForm({ roommates }: Props) {
 
             {category === 'INTERPERSONAL' && roommates.length > 0 && (
               <div>
-                <label className="label">{R.involvedLabel}</label>
-                <select name="involvedResident" className="input">
+                <label className="label" htmlFor="field-involved-resident">
+                  {R.involvedLabel}
+                </label>
+                <select id="field-involved-resident" name="involvedResident" className="input">
                   <option value="">{R.involvedPlaceholder}</option>
                   {roommates.map((rm) => (
                     <option key={rm.id} value={rm.id}>
@@ -302,8 +313,11 @@ export function ReportForm({ roommates }: Props) {
 
             {category === 'INTERPERSONAL' && (
               <div>
-                <label className="label">{R.dateLabel}</label>
+                <label className="label" htmlFor="field-date">
+                  {R.dateLabel}
+                </label>
                 <DateInput
+                  id="field-date"
                   locale={locale.intlTag}
                   type="date"
                   name="incidentDate"

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { notFound } from 'next/navigation'
 import { requirePermission } from '@/lib/auth'
 import { archiveOpportunity, updateOpportunity } from '@/lib/actions'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { UserPlus } from 'lucide-react'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'
 

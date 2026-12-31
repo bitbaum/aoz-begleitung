@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { Tabs, TabPanel } from '@/components/ui'
 import { StatCard, StatStrip } from '@/components/ui/Card'

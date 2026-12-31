@@ -8,7 +8,7 @@
  */
 
 import { STAFF_INTL } from '@/lib/config/staff-language'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   STAFF_STAGE_BADGES,
   STAFF_STAGE_LABELS,

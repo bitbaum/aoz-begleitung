@@ -19,3 +19,10 @@ describe.each([
     expect(doc.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })
+
+describe('what is new, as the people who use it read it', () => {
+  it('says nothing about building or selling the product', () => {
+    const { body } = getChangelogDoc()
+    expect(body).not.toMatch(/`|#\d|[A-Z]{3,}_[A-Z]|sitekit|adminkit|Kundschaft|verkauf|\bsell/i)
+  })
+})

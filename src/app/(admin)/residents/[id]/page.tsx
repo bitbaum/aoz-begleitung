@@ -14,7 +14,7 @@ import {
 } from '@/lib/db'
 import { eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { getEligibleSpotTypes } from '@/lib/config/placement-spots'
 import {
   PlacementActions,

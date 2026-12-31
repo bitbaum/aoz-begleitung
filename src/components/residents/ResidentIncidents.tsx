@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { Incident, HousingUnit } from '@/lib/db'
 import {
   INCIDENT_TYPE_LABELS,

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { createActivity } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
 import { ActivityFormFields } from '@/components/activities/ActivityFormFields'

@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ALGORITHM_ACCURACY_LABELS } from '@/lib/constants/labels/dashboard'
 
 interface DashboardMetricsProps {

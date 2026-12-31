@@ -1,7 +1,7 @@
 import { STAFF_INTL } from '@/lib/config/staff-language'
 import { ClientProposalBadge } from '@/components/opportunities/ApplicantPipeline'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { requirePermission } from '@/lib/auth'
 import { hasPermission } from '@/lib/auth/role-policy'
 import { ClaimRequest } from '@/components/opportunities/ClaimRequest'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, forwardRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { X } from 'lucide-react'
 import { AGE_RANGE_LABELS, LANGUAGE_LABELS, BED_GRID_LABELS, getLabel } from '@/lib/constants'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'

@@ -1,7 +1,7 @@
 'use client'
 
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'
 import { ALGORITHM_ACCURACY_LABELS } from '@/lib/constants/labels/dashboard'
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { X } from 'lucide-react'
 import { EXPLAINABLE_NUMBER_LABELS } from '@/lib/constants/labels'
 

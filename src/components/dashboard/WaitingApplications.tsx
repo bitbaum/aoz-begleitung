@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useTransition } from 'react'
 import { claimApplication } from '@/lib/actions/opportunities'
 import { DASHBOARD_LABELS as L } from '@/lib/constants/labels'

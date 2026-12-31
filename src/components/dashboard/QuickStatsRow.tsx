@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { ReactNode } from 'react'
 import { URGENCY_VALUE_CLASS, type Urgency } from '@/lib/config/urgency'
 

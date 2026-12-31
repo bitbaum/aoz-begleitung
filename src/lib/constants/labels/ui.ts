@@ -148,7 +148,6 @@ export const INCIDENT_SIDEBAR_LABELS = {
 export const DANGER_ZONE_LABELS = {
   title: 'Endgültig löschen',
   description: `Nur für Test-/Demo-${BRAND.clientTermPlural}. Diese Aktion ist endgültig und entfernt den Datensatz.`,
-  notTestResident: `Der Code gehört zu echten ${BRAND.clientTermPlural} und ist nicht als Test/Demo markiert. Endgültiges Löschen ist gesperrt.`,
   blockerReport: 'Was dagegen spricht:',
   noDetails: 'Keine Details',
   copiedToClipboard: 'Blocker-Report in Zwischenablage kopiert',

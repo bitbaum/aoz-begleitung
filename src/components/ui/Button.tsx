@@ -1,7 +1,7 @@
 'use client'
 
 import type { ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import clsx from 'clsx'
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'

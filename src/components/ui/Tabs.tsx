@@ -5,7 +5,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 
 /**
  * One tab item, for all three tab components. It was written out three times

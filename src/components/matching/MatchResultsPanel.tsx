@@ -1,5 +1,5 @@
 import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { MatchResult, ResidentWithPlacement } from '@/lib/matching/types'
 
 import { EMPTY_STATE_LABELS, MATCH_RESULTS_LABELS, PLACEMENT_PANEL_LABELS } from '@/lib/constants'

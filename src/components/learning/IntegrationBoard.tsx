@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { LearningRecord } from '@/lib/db'
 import {
   LEARNING_CATEGORY_LABELS,
