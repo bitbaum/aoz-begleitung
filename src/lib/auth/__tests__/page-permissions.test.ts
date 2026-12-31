@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { LINKED_PERMISSIONS, permissionForHref } from '../page-permissions'
-import { isKnownPermission } from '../role-policy'
+import { isKnownPermission } from '@/lib/config/permission-descriptions'
 
 /**
  * A link asks `permissionForHref` whether to be there; the page asks

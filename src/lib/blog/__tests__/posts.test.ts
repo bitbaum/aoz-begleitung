@@ -113,9 +113,9 @@ describe('blog block rendering', () => {
     expect(hrefsOf('[docs](https://example.com/a.md)')).toEqual(['https://example.com/a.md'])
   })
 
-  it('points a link to another repo doc at that file on GitHub', () => {
+  it('points a link to a doc that is a page of the product at that page', () => {
     // `../ROADMAP.md` is a real link in a real post. It reads correctly in the
-    // repo and 404s on the web, so it resolves to where the file is published.
+    // repo and 404s on the web, so it resolves to the page that shows it.
     expect(hrefsOf('the [roadmap](../ROADMAP.md)')).toEqual(['/roadmap'])
   })
 
@@ -172,7 +172,7 @@ describe('blog block rendering', () => {
 
 describe('changelog and roadmap rendering', () => {
   const docs = [
-    { name: 'changelog', blocks: parseRepoDocBlocks(getChangelogDoc().body, '.') },
+    { name: 'changelog', blocks: parseRepoDocBlocks(getChangelogDoc().body, 'docs') },
     { name: 'roadmap', blocks: parseRepoDocBlocks(getRoadmapDoc().body, 'docs') },
   ]
 
