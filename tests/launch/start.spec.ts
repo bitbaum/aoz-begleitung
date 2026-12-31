@@ -178,14 +178,22 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await admin.getByRole('button', { name: say('{0} Personen übernehmen', '2') }).click()
     await admin.getByRole('link', { name: say('Zugänge verteilen') }).click()
     await admin.locator('label', { hasText: 'Amina Liste' }).getByRole('checkbox').check()
-    const answer = admin.waitForResponse((r) => r.request().method() === 'POST' && r.ok())
+    // Read on its way: the browser may have dropped a streamed answer once it is asked for.
+    let answer = ''
+    await admin.route('**/*', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      const response = await route.fetch()
+      answer += await response.text()
+      return route.fulfill({ response })
+    })
     await admin
       .getByRole('button', { name: say('{0} E-Mails senden, {1} Blätter vorbereiten', '0', '1') })
       .click()
     // What the printed code says: the camera would open this address.
-    const link = (await (await answer).text()).match(/https?:[^"\s]+\/claim\?token=[^"\s\\]+/)?.[0]
-    if (!link) throw new Error('The sheet carries no link')
     await expect(admin.getByRole('img', { name: 'Amina Liste' })).toBeVisible()
+    await admin.unroute('**/*')
+    const link = answer.match(/https?:[^"\s]+\/claim\?token=[^"\s\\]+/)?.[0]
+    if (!link) throw new Error('The sheet carries no link')
 
     const amina = await person(browser)
     await amina.goto(link)
