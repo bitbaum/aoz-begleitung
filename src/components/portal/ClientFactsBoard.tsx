@@ -1,7 +1,7 @@
 'use client'
 
 import { DateInput } from '@/components/ui/DateInput'
-import { useActionState, useState } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 
 import {
   deleteClientFact,
@@ -145,6 +145,80 @@ interface Props {
 
 const EMPTY: ClientFactFormState = {}
 
+type Save = (state: ClientFactFormState, data: FormData) => Promise<ClientFactFormState>
+
+/** A save that folds its form away once it went through: an open form reads as "not saved". */
+function closing(save: Save, close: () => void): Save {
+  return async (state, data) => {
+    const next = await save(state, data)
+    if (next.ok) close()
+    return next
+  }
+}
+
+/** Said once after a save, where the form was. */
+function Saved({ show, label }: { show: boolean; label: string }) {
+  if (!show) return null
+  return (
+    <p role="status" className="mt-3 text-sm text-status-success-text">
+      {label}
+    </p>
+  )
+}
+
+/**
+ * Taking an entry away asks once more: the insurance number or the lawyer's
+ * phone was typed off a card, and one slip of the thumb must not cost it.
+ */
+function RemoveFact({
+  kind,
+  id,
+  labels,
+}: {
+  kind: Parameters<typeof deleteClientFact>[0]
+  id: string
+  labels: FactLabels
+}) {
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState<string>()
+  const [pending, start] = useTransition()
+
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        className="btn-ghost min-h-[44px] text-status-error-text"
+        onClick={() => setAsking(true)}
+      >
+        {labels.remove}
+      </button>
+    )
+  }
+  return (
+    <div className="flex flex-col items-end gap-1" role="group" aria-label={labels.remove}>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="btn-danger min-h-[44px]"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const result = await deleteClientFact(kind, id)
+              if (result.ok === false) setError(result.error)
+            })
+          }
+        >
+          {labels.remove}
+        </button>
+        <button type="button" className="btn-ghost min-h-[44px]" onClick={() => setAsking(false)}>
+          {labels.cancel}
+        </button>
+      </div>
+      <ActionError message={error} />
+    </div>
+  )
+}
+
 function StatusChip({ status, labels }: { status: string; labels: FactLabels }) {
   const text =
     status === 'CONFIRMED'
@@ -253,8 +327,17 @@ export function ClientFactsBoard({
   const [insurerPick, setInsurerPick] = useState('')
   const pickedContact = healthOptions.find((option) => option.id === contactPick)
   const pickedInsurer = insurerOptions.find((option) => option.id === insurerPick)
-  const [insuranceState, insuranceAction, insurancePending] = useActionState(saveInsurance, EMPTY)
-  const [contactState, contactAction, contactPending] = useActionState(saveHealthContact, EMPTY)
+  const [insuranceState, insuranceAction, insurancePending] = useActionState(
+    closing(saveInsurance, () => {
+      setAddingInsurance(false)
+      setEditingInsurance(null)
+    }),
+    EMPTY,
+  )
+  const [contactState, contactAction, contactPending] = useActionState(
+    closing(saveHealthContact, () => setAddingContact(false)),
+    EMPTY,
+  )
   const [permitState, permitAction, permitPending] = useActionState(savePermit, EMPTY)
 
   const [editingInsurance, setEditingInsurance] = useState<string | null>(null)
@@ -354,13 +437,7 @@ export function ClientFactsBoard({
                     >
                       {labels.edit}
                     </button>
-                    <button
-                      type="button"
-                      className="btn-ghost min-h-[44px] text-status-error-text"
-                      onClick={() => deleteClientFact('INSURANCE', row.id)}
-                    >
-                      {labels.remove}
-                    </button>
+                    <RemoveFact kind="INSURANCE" id={row.id} labels={labels} />
                   </div>
                 </div>
               )}
@@ -420,13 +497,16 @@ export function ClientFactsBoard({
             </div>
           </form>
         ) : (
-          <button
-            type="button"
-            className="btn-outline mt-3"
-            onClick={() => setAddingInsurance(true)}
-          >
-            {labels.add}
-          </button>
+          <>
+            <Saved show={insuranceState.ok === true} label={labels.saved} />
+            <button
+              type="button"
+              className="btn-outline mt-3"
+              onClick={() => setAddingInsurance(true)}
+            >
+              {labels.add}
+            </button>
+          </>
         )}
       </section>
 
@@ -459,13 +539,7 @@ export function ClientFactsBoard({
               </div>
               <div className="flex flex-col items-end gap-2">
                 <StatusChip status={row.status} labels={labels} />
-                <button
-                  type="button"
-                  className="btn-ghost min-h-[44px] text-status-error-text"
-                  onClick={() => deleteClientFact('HEALTH_CONTACT', row.id)}
-                >
-                  {labels.remove}
-                </button>
+                <RemoveFact kind="HEALTH_CONTACT" id={row.id} labels={labels} />
               </div>
             </li>
           ))}
@@ -541,9 +615,16 @@ export function ClientFactsBoard({
             </div>
           </form>
         ) : (
-          <button type="button" className="btn-outline mt-3" onClick={() => setAddingContact(true)}>
-            {labels.add}
-          </button>
+          <>
+            <Saved show={contactState.ok === true} label={labels.saved} />
+            <button
+              type="button"
+              className="btn-outline mt-3"
+              onClick={() => setAddingContact(true)}
+            >
+              {labels.add}
+            </button>
+          </>
         )}
       </section>
 
@@ -616,7 +697,10 @@ function LegalContactsSection({
   options: DirectoryOption[]
   labels: FactLabels
 }) {
-  const [state, action, pending] = useActionState(saveLegalContact, EMPTY)
+  const [state, action, pending] = useActionState(
+    closing(saveLegalContact, () => setAdding(false)),
+    EMPTY,
+  )
   const [adding, setAdding] = useState(false)
   const [pickId, setPickId] = useState('')
   const picked = options.find((option) => option.id === pickId)
@@ -653,13 +737,7 @@ function LegalContactsSection({
             </div>
             <div className="flex flex-col items-end gap-2">
               <StatusChip status={row.status} labels={labels} />
-              <button
-                type="button"
-                className="btn-ghost min-h-[44px] text-status-error-text"
-                onClick={() => deleteClientFact('LEGAL_CONTACT', row.id)}
-              >
-                {labels.remove}
-              </button>
+              <RemoveFact kind="LEGAL_CONTACT" id={row.id} labels={labels} />
             </div>
           </li>
         ))}
@@ -745,9 +823,12 @@ function LegalContactsSection({
           </div>
         </form>
       ) : (
-        <button type="button" className="btn-outline mt-3" onClick={() => setAdding(true)}>
-          {labels.add}
-        </button>
+        <>
+          <Saved show={state.ok === true} label={labels.saved} />
+          <button type="button" className="btn-outline mt-3" onClick={() => setAdding(true)}>
+            {labels.add}
+          </button>
+        </>
       )}
     </section>
   )

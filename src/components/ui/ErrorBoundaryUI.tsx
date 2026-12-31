@@ -4,14 +4,19 @@ import Link from '@/components/ui/Link'
 import { UI_LABELS } from '@/lib/constants'
 
 interface ErrorBoundaryUIProps {
-  description: string
+  /** The heading. Defaults to the staff side's words. */
+  title?: string
+  description?: string
+  retryLabel?: string
   onRetry: () => void
   backHref?: string
   backLabel?: string
 }
 
 export function ErrorBoundaryUI({
+  title = UI_LABELS.errorTitle,
   description,
+  retryLabel = UI_LABELS.errorRetry,
   onRetry,
   backHref = '/',
   backLabel = UI_LABELS.errorToDashboard,
@@ -22,11 +27,13 @@ export function ErrorBoundaryUI({
         <div className="w-12 h-12 bg-ui-subtle text-status-error-text rounded-md ring-1 ring-status-error/25 flex items-center justify-center mx-auto mb-4">
           <span className="text-status-error-text text-xl">!</span>
         </div>
-        <h2 className="text-lg font-semibold text-ui-text mb-2">{UI_LABELS.errorTitle}</h2>
-        <p className="text-ui-muted mb-6 text-sm">{description}</p>
+        <h2 className={`text-lg font-semibold text-ui-text ${description ? 'mb-2' : 'mb-6'}`}>
+          {title}
+        </h2>
+        {description ? <p className="text-ui-muted mb-6 text-sm">{description}</p> : null}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button onClick={onRetry} className="btn-primary">
-            {UI_LABELS.errorRetry}
+            {retryLabel}
           </button>
           <Link href={backHref} className="btn-ghost">
             {backLabel}

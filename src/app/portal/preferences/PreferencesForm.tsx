@@ -15,6 +15,7 @@ import {
   preferenceScaleEnds,
 } from '@/lib/i18n/resident-labels'
 import { TextBox } from '@/components/ui/TextBox'
+import { parseRoommateWish } from '@/lib/preferences/roommate-wish'
 
 /** null = «Noch nicht bekannt»: shown as such, and saved as such unless answered. */
 interface ResidentData {
@@ -119,6 +120,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
   const locale = useLocale()
   const errorText = useResidentError()
   const P = buildPreferencesLabels(t)
+  const wish = parseRoommateWish(resident.roommatePreferences)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -470,7 +472,12 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
               <label className="label" htmlFor="preferredAgeRange">
                 {P.fields.preferredAgeRange}
               </label>
-              <select id="preferredAgeRange" name="preferredAgeRange" className="input">
+              <select
+                id="preferredAgeRange"
+                name="preferredAgeRange"
+                className="input"
+                defaultValue={wish.ageRange}
+              >
                 <option value="">{P.fields.noPref}</option>
                 <option value="SIMILAR">{P.fields.similarAge}</option>
                 {(RESIDENT_FACTORS.ageRange as EnumFactorDef).options.map((opt) => (
@@ -487,6 +494,7 @@ export function PreferencesForm({ resident, languageOptions, dietOptions }: Prop
                 name="additionalPreferences"
                 rows={3}
                 placeholder={P.hints.additionalPrefsPlaceholder}
+                defaultValue={wish.words}
                 maxLength={1000}
               />
             </div>
