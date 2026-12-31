@@ -120,15 +120,12 @@ test.describe('Housing edit page', () => {
     expect(cancelHref).toMatch(/\/housing\/[a-z0-9]+$/)
   })
 
-  test('danger zone section is present', async ({ page }) => {
+  test('a real home offers no permanent delete', async ({ page }) => {
     const href = await getHousingHrefByCode(page, 'ZH-001')
     await page.goto(`${href}/edit`)
 
-    // Scroll to bottom to find danger zone
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    // Danger zone triggers a button or section with destructive label
-    const dangerSection = page.locator('text=/Löschen|Gefahrenzone|Danger/i').first()
-    await expect(dangerSection).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole('link', { name: /Abbrechen/i })).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('Endgültig löschen')).toHaveCount(0)
   })
 })
 

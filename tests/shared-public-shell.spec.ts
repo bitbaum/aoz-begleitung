@@ -56,7 +56,7 @@ test('public menu works without JavaScript', async ({ browser }) => {
   await page.locator('[data-sitekit-menu] summary').click()
   await page
     .locator('[data-sitekit-menu]')
-    .getByRole('link', { name: 'Roadmap', exact: true })
+    .getByRole('link', { name: 'Was kommt', exact: true })
     .click()
   await expect(page).toHaveURL(/\/roadmap$/)
   await context.close()
