@@ -8,6 +8,7 @@ import { getAllPosts } from '@/lib/blog/posts'
  * QA walk, 12 Nov 2026: robots.txt pointed to /sitemap.xml, which was 404.
  */
 describe('sitemap.xml', () => {
+  vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://portal.example.org')
   const entries = sitemap()
   const paths = entries.map((entry) => new URL(entry.url).pathname)
 
@@ -32,6 +33,12 @@ describe('sitemap.xml', () => {
   it('lists only pages a signed-out visitor can open', () => {
     // A sitemap entry that redirects to the login form is a broken promise.
     for (const path of paths) expect(isPublicRoute(path)).toBe(true)
+  })
+
+  it('announces nothing while the installation does not know its own address', () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', '')
+    expect(sitemap()).toEqual([])
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://portal.example.org')
   })
 
   it('uses absolute URLs, never localhost', () => {

@@ -6,6 +6,7 @@
  */
 
 import { freeChain, usableChain, chainFrom } from '@bitbaum/ai-kit'
+import { getAppUrl } from '@/lib/config/app-url'
 import { BRAND } from '@/lib/config/brand'
 import { DISCLOSED_AI_PROVIDER_IDS } from '@/lib/config/ai-disclosure'
 import { completeProviderRequest } from './transport'

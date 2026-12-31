@@ -16,6 +16,15 @@ export function publicSiteUrl(): string {
   return getAppUrl().replace(/\/$/, '')
 }
 
+/**
+ * Has this installation been told its address? Without it nothing may be
+ * announced to search engines: a list of this machine's own addresses is worse
+ * than no list.
+ */
+export function siteAddressIsSet(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_APP_URL)
+}
+
 /** The same without the scheme, as people say it: `portal.example.org`. */
 export function publicSiteHost(): string {
   return new URL(publicSiteUrl()).host

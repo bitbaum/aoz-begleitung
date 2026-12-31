@@ -17,7 +17,7 @@ const APP = join(__dirname, '..')
 const read = (relative: string) => readFileSync(join(APP, relative), 'utf8')
 
 /** Any <script>/<Script> whose src points off this origin. */
-const THIRD_PARTY_SCRIPT = /<Script[^>]*src=["']https?:\/\//i
+const THIRD_PARTY_SCRIPT = /<Script[^>]*src=(["']https?:\/\/|\{VENDOR)/i
 
 describe('third-party scripts', () => {
   it.each(['layout.tsx', 'portal/layout.tsx', '(admin)/layout.tsx', '(auth)/layout.tsx'])(
@@ -30,6 +30,6 @@ describe('third-party scripts', () => {
   it('the public marketing layout is where the feedback widget lives', () => {
     // The other half: if the widget is removed entirely, that is a decision
     // to make on purpose, not by losing it in a refactor.
-    expect(read('(public)/layout.tsx')).toMatch(/widget\.js/)
+    expect(read('(public)/layout.tsx')).toMatch(THIRD_PARTY_SCRIPT)
   })
 })

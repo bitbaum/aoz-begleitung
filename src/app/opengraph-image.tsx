@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { publicSiteHost } from '@/lib/config/app-url'
 import { BRAND } from '@/lib/config/brand'
 import { APP_LABELS } from '@/lib/constants/labels'
 

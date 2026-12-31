@@ -1,7 +1,7 @@
 import { BRAND } from '@/lib/config/brand'
 import type { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog/posts'
-import { publicSiteUrl } from '@/lib/config/app-url'
+import { publicSiteUrl, siteAddressIsSet } from '@/lib/config/app-url'
 import { AI_DISCLOSURE_HREF } from '@/lib/config/ai-disclosure'
 import { IMPRESSUM_HREF, PRIVACY_HREF } from '@/lib/config/legal'
 import { landingPath, type PublicLocaleId } from '@/lib/config/public-locales'
@@ -20,6 +20,7 @@ import { LOCALES } from '@/lib/i18n/locales'
  * purpose: they are a door, not content anyone searches for.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (!siteAddressIsSet()) return []
   const base = publicSiteUrl()
   const url = (path: string) => `${base}${path}`
 

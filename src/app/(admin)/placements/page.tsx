@@ -1,3 +1,4 @@
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import { SheetLink } from '@/components/ui/Sheet'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import type { Metadata } from 'next'
@@ -76,7 +77,7 @@ export default async function PlacementsListPage({ searchParams }: Props) {
           ),
       ])
     : null
-  const among = (column: typeof placement.residentId, ids: string[]) =>
+  const among = (column: AnyPgColumn, ids: string[]) =>
     ids.length > 0 ? inArray(column, ids) : sql`false`
   const matchesTyped = found
     ? or(
