@@ -196,7 +196,7 @@ test('the next step follows a jobcoach from page to page and nothing gets lost',
   page,
 }) => {
   await enter(page, 'jobcoach')
-  await page.getByTestId('guide').getByRole('button', { name: 'Rundgang schliessen' }).click()
+  await page.getByTestId('guide').getByRole('button', { name: 'Lieber selbst umsehen' }).click()
   const first = page.getByTestId('next-step')
   const what = await first.getByRole('heading', { level: 2 }).innerText()
   await first.getByRole('link', { name: /Jetzt erledigen|Alles dazu ansehen/ }).click()
