@@ -123,6 +123,7 @@ describe('steps', () => {
       kind: 'caseload',
       subject: 'res-1',
     })
+    expect(preparedStep('followUp:i-1')).toEqual({ kind: 'followUp', subject: 'i-1' })
     expect(preparedStep('approvals')).toBeNull()
   })
 

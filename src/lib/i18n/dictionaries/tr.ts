@@ -1291,6 +1291,8 @@ export const tr: Dictionary = {
   'prepared.settling': '«{title}» nasıl gidiyor? Ne iyi gidiyor, nerede yardımcı olabilirim?',
   'prepared.checkIn':
     'Bir süredir konuşmadık. Nasılsınız? Bu hafta konuşmak için size ne zaman uygun?',
+  'prepared.followUp':
+    'Planladığımız gibi size yeniden yazıyorum. Son görüşmemizden beri nasılsınız? Neler değişti, başka neye ihtiyaç var?',
   'prepared.permit':
     'Oturma izniniz {date} tarihine kadar geçerli. Uzatmak için başvurdunuz mu? Başvurmadıysanız birlikte yapalım. Size ne zaman uygun?',
   'prepared.insurance':

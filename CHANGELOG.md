@@ -20,6 +20,10 @@ last_modified_summary: The walkthrough is a film over the real pages. Before tha
   the page has it (`@bitbaum/sitekit` 0.20, `GuideFilm`).
 - Every sentence of every role has its own close-up (`shots` in
   `lib/simulation/guides.ts`); the test of the walkthrough checks the light line by line.
+- An agreed follow-up after a conflict comes with its message, in the client's
+  language, like the other steps. It asks how things have been and never says what
+  happened. Under «Wirkung» everybody who may open the page sees which values from
+  before the start it needs; entering them stays with the administrator.
 - Two steps show the answer instead of an empty choice: the jobs that fit Selam, and
   the homes that fit the person who still needs a room.
 

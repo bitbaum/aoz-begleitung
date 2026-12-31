@@ -18,6 +18,7 @@ export const CLIENT_MESSAGES = [
   'start',
   'settling',
   'checkIn',
+  'followUp',
   'permit',
   'insurance',
   'goal',

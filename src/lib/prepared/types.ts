@@ -47,6 +47,7 @@ const PREPARED_STEPS = [
   'caseload',
   'goals',
   'checkIn',
+  'followUp',
   'renewal',
   'repair',
   'message',

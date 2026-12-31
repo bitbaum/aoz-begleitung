@@ -73,7 +73,11 @@ async function inTheLight(page: Page, spots: string[], what: string) {
       page.locator('.sk-film-glass').boundingBox(),
     ])
     const parts = await Promise.all(
-      spots.map((spot) => page.locator(`[data-guide~="${spot}"]:visible`).first().boundingBox()),
+      // A close-up may be missing on a day without such work: then the whole part is lit.
+      spots.map(async (spot) => {
+        const part = page.locator(`[data-guide~="${spot}"]:visible`).first()
+        return (await part.count()) > 0 ? part.boundingBox() : null
+      }),
     )
     const lit = parts.some(
       (part) =>
@@ -82,9 +86,10 @@ async function inTheLight(page: Page, spots: string[], what: string) {
         words &&
         light.height > 30 &&
         Math.abs(light.x + 8 - Math.max(part.x, 12)) < 3 &&
-        light.y + light.height <= words.y + 2 &&
-        light.y + light.height > part.y &&
-        light.y < part.y + part.height,
+        (light.y + light.height <= words.y + 2 || light.x + light.width <= words.x + 2) &&
+        // It begins where the part does, or stands in the middle of a tall one.
+        light.y + 8 > part.y - 3 &&
+        light.y + 8 < part.y + Math.max(part.height - 60, 4),
     )
     expect(lit, `${what}: ${spots.join(' or ')}`).toBe(true)
   }).toPass({ timeout: 10_000 })

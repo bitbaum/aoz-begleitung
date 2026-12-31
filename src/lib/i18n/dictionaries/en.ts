@@ -1537,6 +1537,8 @@ export const en: Dictionary = {
   'prepared.settling': 'How is it going at “{title}”? What is going well, and where can I help?',
   'prepared.checkIn':
     'We have not talked for a while. How are you? And when would a conversation suit you this week?',
+  'prepared.followUp':
+    'I am getting back to you as planned. How have you been since we last talked? What has changed, and what is still needed?',
   'prepared.permit':
     'Your permit is valid until {date}. Have you already asked for the renewal? If not, we will do it together. When does it suit you?',
   'prepared.insurance':
