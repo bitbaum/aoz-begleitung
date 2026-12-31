@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { PageHeader, EmptyState, ListShell } from '@/components/ui/Page'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { requirePermission } from '@/lib/auth'
@@ -8,7 +8,7 @@ import { CARE_ROLE_LABELS } from '@/lib/config/care'
 import { staffInbox } from '@/lib/messaging/queries'
 import { residentName } from '@/lib/utils/resident-name'
 import { formatDateTime } from '@/lib/utils/formatting'
-import { MESSAGES_LABELS } from '@/lib/constants/labels'
+import { MESSAGES_LABELS, NAV_BADGE_LABELS } from '@/lib/constants/labels'
 
 export const metadata: Metadata = { title: MESSAGES_LABELS.inboxTitle }
 
@@ -39,9 +39,7 @@ export default async function StaffMessagesPage({ searchParams }: Props) {
     <div className="space-y-6">
       <PageHeader
         title={MESSAGES_LABELS.inboxTitle}
-        description={
-          waiting > 0 ? `${waiting} ${MESSAGES_LABELS.waitingSuffix}` : MESSAGES_LABELS.allAnswered
-        }
+        description={waiting > 0 ? NAV_BADGE_LABELS.waiting(waiting) : MESSAGES_LABELS.allAnswered}
       />
 
       {threads.length === 0 ? (

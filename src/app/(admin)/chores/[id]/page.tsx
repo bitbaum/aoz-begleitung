@@ -1,6 +1,6 @@
 import { STAFF_INTL, STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { notFound } from 'next/navigation'
 import { and, eq, isNull } from 'drizzle-orm'
 import { db, householdTask, placement, resident } from '@/lib/db'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ShowMore } from '@/components/ui/ShowMore'
 import type { PeoplePage } from '@/lib/matching/people-list'
 import {
@@ -43,6 +43,7 @@ export function ResidentSelectorPanel({
             name="q"
             defaultValue={params.q || ''}
             placeholder={MATCHING_LABELS.searchPlaceholder}
+            aria-label={MATCHING_LABELS.searchPlaceholder}
             className="input flex-1"
           />
           <button type="submit" className="btn-outline text-sm min-h-[44px]">

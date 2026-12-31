@@ -12,7 +12,7 @@ import { formatCalendarDateLong } from '@/lib/utils/formatting'
 export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
-  title: 'Changelog',
+  title: 'Was neu ist',
   description: 'Was sich im Produkt konkret verändert hat.',
 }
 
@@ -23,11 +23,10 @@ export default function PublicChangelogPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <header className="mb-10">
-        <p className="eyebrow">Produkt-Changelog</p>
+        <p className="eyebrow">Neuerungen</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-ui-text">{changelog.title}</h1>
         <p className="mt-3 text-ui-muted max-w-2xl">
-          Nachvollziehbare Änderungen, laufend dokumentiert. Roadmap sagt, wohin wir gehen.
-          Changelog sagt, was schon da ist.
+          Was dazugekommen ist, kurz und in Alltagssprache.
         </p>
         {changelog.lastModified ? (
           <p className="mt-3 text-sm text-ui-muted numeric">
@@ -39,7 +38,7 @@ export default function PublicChangelogPage() {
         ) : null}
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/roadmap" className="btn-outline">
-            Roadmap
+            Was kommt
           </Link>
           <Link href="/blog" className="btn-outline">
             Blog
@@ -47,7 +46,7 @@ export default function PublicChangelogPage() {
         </div>
       </header>
 
-      <BlogPostBody blocks={parseRepoDocBlocks(changelog.body, '.')} />
+      <BlogPostBody blocks={parseRepoDocBlocks(changelog.body, 'docs')} />
     </article>
   )
 }

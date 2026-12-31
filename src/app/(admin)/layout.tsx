@@ -15,7 +15,9 @@ import { getCurrentUser, getCurrentVolunteer } from '@/lib/auth'
 import { TANDEM_VOLUNTEER_HOME } from '@/lib/config/tandem'
 import { hasResidentSession } from '@/lib/portal-auth'
 import { ACCESS_LEVELS } from '@/lib/config/access-levels'
-import { CONTRACTOR_ROLE } from '@/lib/auth/role-policy'
+import { CONTRACTOR_ROLE, hasPermission } from '@/lib/auth/role-policy'
+import { LINKED_PERMISSIONS } from '@/lib/auth/page-permissions'
+import { LinkAccess } from '@/components/ui/Link'
 import { deskFor } from '@/lib/config/roles'
 import { visibleMegaMenuGroups, visibleSystemLinks, withInboxBadge } from '@/lib/config/navigation'
 import { waitingBadgeCount } from '@/lib/inbox/waiting'
@@ -69,7 +71,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   )
 
   return (
-    <>
+    <LinkAccess held={LINKED_PERMISSIONS.filter((one) => hasPermission(user, one))}>
       <AdminUrlFeedback />
       {/* First on the page, for a screen reader and for an eye: everything
           below it belongs to somebody else. */}
@@ -122,6 +124,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
 
       <MobileNav groups={megaMenuGroups} />
-    </>
+    </LinkAccess>
   )
 }

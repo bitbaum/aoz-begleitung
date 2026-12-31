@@ -1,6 +1,6 @@
 import { Glyph } from '@/components/ui/Glyph'
 import { knownFactorsLabel } from '@/lib/compatibility/aggregate'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { MatchUnit, UnitMatch } from '@/lib/matching/types'
 import { AGE_RANGE_LABELS, LANGUAGE_LABELS, MATCHING_LABELS, getLabel } from '@/lib/constants'
 import { getScoreColorClass } from '@/lib/utils'

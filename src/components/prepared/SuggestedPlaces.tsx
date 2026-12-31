@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useActionState } from 'react'
 import { addApplicant } from '@/lib/actions/opportunities'
 import type { PlaceSuggestion } from '@/lib/prepared/places'

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { LeadList } from '@/components/opportunities/LeadList'
 import { PasteLeads } from '@/components/opportunities/PasteLeads'
 import { EmptyState, PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'

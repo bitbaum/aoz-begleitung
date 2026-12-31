@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { getScoreBgClass } from '@/lib/utils'
 import { TOP_COMPATIBILITIES_LABELS } from '@/lib/constants'
 import { residentInitials, residentName } from '@/lib/utils/resident-name'

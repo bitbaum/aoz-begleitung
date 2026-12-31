@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import type { ReactNode } from 'react'
 import { Plus, RefreshCw, FileText, Wrench } from 'lucide-react'
 import { DASHBOARD_LABELS } from '@/lib/constants/labels'

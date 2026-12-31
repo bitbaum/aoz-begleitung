@@ -12,7 +12,7 @@ import {
 } from '@/lib/db'
 import { eq, and, inArray, asc, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   HOUSING_STATUS_LABELS,
   HARMONY_STATUS_LABELS,

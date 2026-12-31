@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 export interface DangerZoneLabels {
   title: string
   description: string
-  notEligible: string
   blockerReportTitle: string
   noDetails: string
   copyReport: string
@@ -60,6 +59,9 @@ export function DangerZone({
       .join(', ')
   }, [blockerReport, blockerLabels])
 
+  // Only test entries can be deleted this way; a box nobody can use is noise.
+  if (!isEligibleCode) return null
+
   return (
     <section
       className="mt-8 p-4 sm:p-5 border-2 border-status-error/30 rounded-lg bg-status-error/8"
@@ -69,10 +71,6 @@ export function DangerZone({
         {labels.title}
       </h2>
       <p className="text-sm text-status-error-text mt-1 leading-relaxed">{labels.description}</p>
-
-      {!isEligibleCode && (
-        <p className="mt-3 text-sm text-status-error-text">{labels.notEligible}</p>
-      )}
 
       {feedback && (
         <div
@@ -114,24 +112,24 @@ export function DangerZone({
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}
           placeholder={labels.confirmPlaceholder}
+          aria-label={labels.confirmPlaceholder}
           className="input min-h-[44px]"
-          disabled={!isEligibleCode || isPending}
+          disabled={isPending}
         />
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder={labels.reasonPlaceholder}
+          aria-label={labels.reasonPlaceholder}
           className="input min-h-[44px]"
-          disabled={!isEligibleCode || isPending}
+          disabled={isPending}
         />
       </div>
 
       <button
         type="button"
         className="mt-3 w-full sm:w-auto bg-status-error text-ui-on-accent px-4 py-3 rounded-lg text-sm min-h-[44px] hover:bg-status-error/90 disabled:opacity-50"
-        disabled={
-          !isEligibleCode || isPending || confirmation !== 'DELETE' || reason.trim().length < 10
-        }
+        disabled={isPending || confirmation !== 'DELETE' || reason.trim().length < 10}
         onClick={() => {
           setFeedback(null)
           setBlockerReport(null)

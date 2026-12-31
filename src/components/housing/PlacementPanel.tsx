@@ -2,7 +2,7 @@
 
 import { Glyph } from '@/components/ui/Glyph'
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   AGE_RANGE_LABELS,
   LANGUAGE_LABELS,

@@ -21,7 +21,6 @@ const RESIDENT_BLOCKER_LABELS: Record<string, string> = {
 const RESIDENT_DZ_LABELS = {
   title: DANGER_ZONE_LABELS.title,
   description: DANGER_ZONE_LABELS.description,
-  notEligible: DANGER_ZONE_LABELS.notTestResident,
   blockerReportTitle: DANGER_ZONE_LABELS.blockerReport,
   noDetails: DANGER_ZONE_LABELS.noDetails,
   copyReport: DANGER_ZONE_LABELS.copyReport,

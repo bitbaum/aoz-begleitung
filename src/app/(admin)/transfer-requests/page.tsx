@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { countTransferRequests, getTransferRequests } from '@/lib/actions/transfers'
 import { FilterBar, STAFF_FILTER_LABELS } from '@/components/lists/FilterBar'
 import { chosen, listkitFilterBar, parseListQuery, urlSpec } from '@/components/lists/filter-model'

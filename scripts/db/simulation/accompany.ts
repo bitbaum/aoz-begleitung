@@ -6,6 +6,7 @@
 import { and, inArray } from 'drizzle-orm'
 import { GOALS, type GoalId } from '@/lib/config/goals'
 import type { CareRoleId } from '@/lib/config/care'
+import type { DirectDesk } from '@/lib/config/message-desks'
 import { appointment, careAssignment, clientGoal, message, messageThread } from '@/lib/db'
 import { daysFrom, simId, type SimulationContext } from './context'
 
@@ -141,41 +142,94 @@ async function simulateAppointments(ctx: SimulationContext, caseload: Map<CareRo
   return written
 }
 
-async function simulateCoachMessages(ctx: SimulationContext) {
-  const residentId = ctx.clientPersonaResidentId
-  const coach = ctx.staffByPersona.get('jobcoach')
-  if (!residentId || !coach) return
-  const lines = [
-    { from: 'client', hoursAgo: 30, body: 'Guten Tag. Ich habe meinen Lebenslauf angefangen.' },
-    {
-      from: 'coach',
-      hoursAgo: 28,
-      body: 'Das ist super! Bringen Sie ihn zum Termin mit, dann machen wir ihn zusammen fertig.',
-    },
-  ] as const
+/** Who writes with which specialist. `client` is the nth person on that desk's own list. */
+const CONVERSATIONS: readonly {
+  key: string
+  desk: DirectDesk
+  client: 'persona' | number
+  lines: readonly { from: 'client' | 'staff'; hoursAgo: number; body: string }[]
+}[] = [
+  {
+    key: 'job',
+    desk: 'JOB',
+    client: 'persona',
+    lines: [
+      {
+        from: 'client',
+        hoursAgo: 30,
+        body: 'Guten Tag. Ich habe meinen Lebenslauf angefangen.',
+      },
+      {
+        from: 'staff',
+        hoursAgo: 28,
+        body: 'Das ist super! Bringen Sie ihn zum Termin mit, dann machen wir ihn zusammen fertig.',
+      },
+    ],
+  },
+  {
+    key: 'garden',
+    desk: 'VOLUNTEERING',
+    client: 0,
+    lines: [
+      {
+        from: 'client',
+        hoursAgo: 26,
+        body: 'Guten Tag. Ich möchte gerne im Garten mithelfen. Muss ich dafür schon gut Deutsch können?',
+      },
+    ],
+  },
+  {
+    key: 'first-meeting',
+    desk: 'VOLUNTEERING',
+    client: 1,
+    lines: [
+      {
+        from: 'client',
+        hoursAgo: 52,
+        body: 'Das erste Treffen war schön. Wir gehen nächste Woche zusammen in die Bibliothek.',
+      },
+      {
+        from: 'staff',
+        hoursAgo: 49,
+        body: 'Das freut mich sehr! Schreiben Sie mir, wenn Sie etwas brauchen.',
+      },
+    ],
+  },
+]
+
+async function simulateDeskMessages(ctx: SimulationContext, caseload: Map<CareRoleId, string[]>) {
+  const persona = ctx.clientPersonaResidentId
   const at = (hoursAgo: number) => daysFrom(ctx.now, -hoursAgo / 24)
-  const [thread] = await ctx.db
-    .insert(messageThread)
-    .values({ id: simId('thread', 'job'), residentId, desk: 'JOB', updatedAt: at(28) })
-    .onConflictDoUpdate({
-      target: [messageThread.residentId, messageThread.desk],
-      set: { updatedAt: at(28) },
-    })
-    .returning({ id: messageThread.id })
-  for (const [index, line] of lines.entries()) {
-    const values = {
-      id: simId('message', 'job', index),
-      threadId: thread.id,
-      authorResidentId: line.from === 'client' ? residentId : null,
-      authorUserId: line.from === 'coach' ? coach : null,
-      body: line.body,
-      createdAt: at(line.hoursAgo),
-      readAt: line.from === 'client' ? at(line.hoursAgo - 1) : null,
+  for (const { key, desk, client, lines } of CONVERSATIONS) {
+    const others = (caseload.get(desk) ?? []).filter((id) => id !== persona)
+    const residentId = client === 'persona' ? persona : others[client]
+    const staffId = ctx.staffByPersona.get(PERSONA_OF_SEAT[desk])
+    if (!residentId || !staffId) continue
+    const updatedAt = at(lines[lines.length - 1].hoursAgo)
+    const [thread] = await ctx.db
+      .insert(messageThread)
+      .values({ id: simId('thread', key), residentId, desk, updatedAt })
+      .onConflictDoUpdate({
+        target: [messageThread.residentId, messageThread.desk],
+        set: { updatedAt },
+      })
+      .returning({ id: messageThread.id })
+    const answered = lines[lines.length - 1].from === 'staff'
+    for (const [index, { from, hoursAgo, body }] of lines.entries()) {
+      const values = {
+        id: simId('message', key, index),
+        threadId: thread.id,
+        authorResidentId: from === 'client' ? residentId : null,
+        authorUserId: from === 'staff' ? staffId : null,
+        body,
+        createdAt: at(hoursAgo),
+        readAt: from === 'client' && answered ? at(hoursAgo - 1) : null,
+      }
+      await ctx.db
+        .insert(message)
+        .values(values)
+        .onConflictDoUpdate({ target: message.id, set: values })
     }
-    await ctx.db
-      .insert(message)
-      .values(values)
-      .onConflictDoUpdate({ target: message.id, set: values })
   }
 }
 
@@ -202,6 +256,6 @@ export async function simulateAccompany(ctx: SimulationContext) {
   }
   const goals = await simulateGoals(ctx, caseload)
   const appointments = await simulateAppointments(ctx, caseload)
-  await simulateCoachMessages(ctx)
+  await simulateDeskMessages(ctx, caseload)
   return { goals, appointments }
 }

@@ -1,7 +1,7 @@
 import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { createIncident } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
 import { loadChoices } from '@/lib/choices/load'
@@ -241,8 +241,16 @@ export default async function NewIncidentPage({ searchParams }: Props) {
             </div>
 
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldType}</label>
-              <select name="type" required className="input" defaultValue={selectedType}>
+              <label className="label" htmlFor="field-type">
+                {INCIDENT_PAGE_LABELS.fieldType}
+              </label>
+              <select
+                id="field-type"
+                name="type"
+                required
+                className="input"
+                defaultValue={selectedType}
+              >
                 <option value="">{UI_LABELS.selectPlaceholder}</option>
                 <optgroup label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL}>
                   {interpersonalTypes.map((type) => (
@@ -294,8 +302,11 @@ export default async function NewIncidentPage({ searchParams }: Props) {
           </h2>
           <div className="space-y-4">
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldDate}</label>
+              <label className="label" htmlFor="field-date">
+                {INCIDENT_PAGE_LABELS.fieldDate}
+              </label>
               <DateInput
+                id="field-date"
                 type="date"
                 name="date"
                 required
@@ -314,8 +325,11 @@ export default async function NewIncidentPage({ searchParams }: Props) {
               />
             </div>
             <div>
-              <label className="label">{INCIDENT_PAGE_LABELS.fieldMediationMinutes}</label>
+              <label className="label" htmlFor="field-mediation-minutes">
+                {INCIDENT_PAGE_LABELS.fieldMediationMinutes}
+              </label>
               <input
+                id="field-mediation-minutes"
                 type="number"
                 inputMode="numeric"
                 name="mediationMinutes"

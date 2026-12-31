@@ -2,7 +2,7 @@
 
 import { BRAND } from '@/lib/config/brand'
 import { useState, useMemo } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { getScoreLevel, DISPLAY_LIMITS, type ScoreLevel } from '@/lib/config/thresholds'
 import { getScoreColorClass, getScoreBgClass } from '@/lib/utils/formatting'
 import { SCORE_TOKENS } from '@/lib/config/ui-tokens'

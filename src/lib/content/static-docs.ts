@@ -45,6 +45,7 @@ export function getRoadmapDoc(): StaticDoc {
   return parseDoc(readDoc('docs/ROADMAP.md'))
 }
 
+/** What changed, for the people who use it. CHANGELOG.md is for whoever builds it. */
 export function getChangelogDoc(): StaticDoc {
-  return parseDoc(readDoc('CHANGELOG.md'))
+  return parseDoc(readDoc('docs/NEUES.md'))
 }

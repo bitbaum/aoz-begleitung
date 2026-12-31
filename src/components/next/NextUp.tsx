@@ -1,7 +1,7 @@
 'use client'
 
 import { STAFF_INTL } from '@/lib/config/staff-language'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { takeStepBack } from '@/lib/actions/next-steps'
 import type { Step } from '@/lib/next/steps'

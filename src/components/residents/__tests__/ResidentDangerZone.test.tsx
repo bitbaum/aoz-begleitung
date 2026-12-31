@@ -9,7 +9,6 @@ vi.mock('@/lib/constants', async () => ({
   DANGER_ZONE_LABELS: {
     title: 'Danger Zone',
     description: 'Nur für Test-Bewohner.',
-    notTestResident: 'Nicht als Test markiert.',
     blockerReport: 'Blocker:',
     noDetails: 'Keine Details',
     copiedToClipboard: 'Kopiert',
@@ -38,27 +37,12 @@ import { ResidentDangerZone } from '../ResidentDangerZone'
 
 describe('ResidentDangerZone', () => {
   it('renders section title', () => {
-    render(<ResidentDangerZone residentId="res-1" residentCode="RES-001" />)
+    render(<ResidentDangerZone residentId="res-1" residentCode="RES-TEST-01" />)
     expect(screen.getByText('Danger Zone')).toBeInTheDocument()
   })
 
-  it('shows notEligible message for a production code', () => {
-    render(<ResidentDangerZone residentId="res-1" residentCode="RES-001" />)
-    expect(screen.getByText('Nicht als Test markiert.')).toBeInTheDocument()
-  })
-
-  it('hides notEligible message for a test code', () => {
-    render(<ResidentDangerZone residentId="res-1" residentCode="RES-TEST-01" />)
-    expect(screen.queryByText('Nicht als Test markiert.')).not.toBeInTheDocument()
-  })
-
-  it('hides notEligible message for a demo code', () => {
-    render(<ResidentDangerZone residentId="res-1" residentCode="RES-DEMO-01" />)
-    expect(screen.queryByText('Nicht als Test markiert.')).not.toBeInTheDocument()
-  })
-
-  it('delete button is disabled for non-test code', () => {
-    render(<ResidentDangerZone residentId="res-1" residentCode="RES-001" />)
-    expect(screen.getByRole('button', { name: 'Endgültig löschen' })).toBeDisabled()
+  it('is not there for a real code', () => {
+    const { container } = render(<ResidentDangerZone residentId="res-1" residentCode="REAL-001" />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

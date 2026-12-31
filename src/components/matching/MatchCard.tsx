@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronDown } from 'lucide-react'
 import type { Resident } from '@/lib/db'
 import type { ApartmentConflict } from '@/lib/compatibility/types'

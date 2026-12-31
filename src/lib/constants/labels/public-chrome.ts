@@ -59,7 +59,7 @@ export const PUBLIC_CHROME: Record<PublicLocaleId, PublicChromeCopy> = {
     tagline: BRAND.tagline,
     footerLabel: 'Weitere Seiten',
     blogTitle: BLOG_LABELS.title,
-    nav: { blog: 'Blog', roadmap: 'Roadmap', changelog: 'Changelog' },
+    nav: { blog: 'Blog', roadmap: 'Was kommt', changelog: 'Was neu ist' },
     theme: {
       system: 'Systemdesign wechseln',
       light: 'Helles Design wechseln',

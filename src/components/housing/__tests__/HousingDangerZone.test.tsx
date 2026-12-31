@@ -9,7 +9,6 @@ vi.mock('@/lib/constants/labels', async () => ({
   HOUSING_DANGER_ZONE_LABELS: {
     title: 'Housing Danger Zone',
     description: 'Nur für Test-Unterkünfte.',
-    notEligible: 'Nicht als Test markiert.',
     blockerReportTitle: 'Blocker:',
     noDetails: 'Keine Details',
     copyReport: 'Report kopieren',
@@ -35,19 +34,9 @@ describe('HousingDangerZone', () => {
     expect(screen.getByText('Housing Danger Zone')).toBeInTheDocument()
   })
 
-  it('shows notEligible message for a production code', () => {
-    render(<HousingDangerZone housingUnitId="unit-1" code="HU-001" />)
-    expect(screen.getByText('Nicht als Test markiert.')).toBeInTheDocument()
-  })
-
-  it('hides notEligible message for a test code', () => {
-    render(<HousingDangerZone housingUnitId="unit-1" code="HU-TEST-01" />)
-    expect(screen.queryByText('Nicht als Test markiert.')).not.toBeInTheDocument()
-  })
-
-  it('delete button is disabled for non-test code', () => {
-    render(<HousingDangerZone housingUnitId="unit-1" code="HU-001" />)
-    expect(screen.getByRole('button', { name: 'Endgültig löschen' })).toBeDisabled()
+  it('is not there for a real code', () => {
+    const { container } = render(<HousingDangerZone housingUnitId="unit-1" code="REAL-001" />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('renders description', () => {

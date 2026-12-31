@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { monthStart, zurichDay } from '@/lib/chores/adapt'
 import { eq, and, inArray, notInArray, desc, count, gte, type SQL } from 'drizzle-orm'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
 

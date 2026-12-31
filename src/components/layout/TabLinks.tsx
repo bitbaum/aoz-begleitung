@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { TabIcon } from '@/components/layout/TabIcon'
 import { NAV_ICONS, type StaffTabItem } from '@/lib/config/navigation'
 

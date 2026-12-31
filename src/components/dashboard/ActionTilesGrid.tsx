@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronDown } from 'lucide-react'
 import { SheetLink } from '@/components/ui/Sheet'
 import { DISPLAY_LIMITS } from '@/lib/config/thresholds'

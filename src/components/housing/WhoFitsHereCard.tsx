@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { AGE_RANGE_LABELS, LANGUAGE_LABELS, WHO_FITS_HERE_LABELS, getLabel } from '@/lib/constants'
 import { getScoreColorClass } from '@/lib/utils'
 import { getScoreLevel, DISPLAY_LIMITS } from '@/lib/config/thresholds'

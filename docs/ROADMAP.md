@@ -23,7 +23,7 @@ last_modified_summary: Jobs with one yes, readiness for work and getting everybo
 - **Zusammenleben.** Konflikte Schritt für Schritt bearbeiten, mit einer
   Abmachung und einem Datum zum Nachfassen.
 
-Was wann dazukam, steht im [Changelog](../CHANGELOG.md).
+Was wann dazukam, steht unter [Was neu ist](NEUES.md).
 
 ## Das kommt als Nächstes
 

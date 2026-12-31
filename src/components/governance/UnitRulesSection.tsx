@@ -7,7 +7,7 @@
  * where some people are being held to rules nobody showed them.
  */
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { RuleBookView } from './RuleBookView'
 import { openTopics, type RuleBook } from '@/lib/governance/rules'
 import type { UnitAcknowledgementCoverage } from '@/lib/governance/acknowledgement'

@@ -1,5 +1,5 @@
 import { STAFF_INTL } from '@/lib/config/staff-language'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { BarChart } from '@bitbaum/chartkit/react'
 import {
   SATISFACTION_EMOJIS,

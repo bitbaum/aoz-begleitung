@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { db, housingUnit, placement, placementSpot } from '@/lib/db'
 import { and, eq, asc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 
 export const metadata: Metadata = { title: 'Plätze verwalten' }
 import { createSpot, createMultipleSpots } from '@/lib/actions'
@@ -158,8 +158,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               <input type="hidden" name="housingUnitId" value={id} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.roomCodeLabel}</label>
+                  <label className="label" htmlFor="field-room-code">
+                    {HOUSING_SPOTS_LABELS.roomCodeLabel}
+                  </label>
                   <input
+                    id="field-room-code"
                     type="text"
                     name="roomCode"
                     required
@@ -168,8 +171,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   />
                 </div>
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.bedCountLabel}</label>
+                  <label className="label" htmlFor="field-bed-count">
+                    {HOUSING_SPOTS_LABELS.bedCountLabel}
+                  </label>
                   <input
+                    id="field-bed-count"
                     type="number"
                     inputMode="numeric"
                     name="bedCount"
@@ -183,8 +189,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.squareMetersLabel}</label>
+                  <label className="label" htmlFor="field-square-meters">
+                    {HOUSING_SPOTS_LABELS.squareMetersLabel}
+                  </label>
                   <input
+                    id="field-square-meters"
                     type="number"
                     inputMode="numeric"
                     name="squareMeters"
@@ -194,8 +203,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   />
                 </div>
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.floorLabel}</label>
+                  <label className="label" htmlFor="field-floor">
+                    {HOUSING_SPOTS_LABELS.floorLabel}
+                  </label>
                   <input
+                    id="field-floor"
                     type="number"
                     inputMode="numeric"
                     name="floor"
@@ -207,8 +219,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                 </div>
               </div>
               <div>
-                <label className="label">{HOUSING_SPOTS_LABELS.labelField}</label>
+                <label className="label" htmlFor="field-room-label">
+                  {HOUSING_SPOTS_LABELS.labelField}
+                </label>
                 <input
+                  id="field-room-label"
                   type="text"
                   name="roomLabel"
                   placeholder={HOUSING_SPOTS_LABELS.roomLabelPlaceholder}
@@ -231,8 +246,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               <input type="hidden" name="housingUnitId" value={id} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.codeLabel}</label>
+                  <label className="label" htmlFor="field-code">
+                    {HOUSING_SPOTS_LABELS.codeLabel}
+                  </label>
                   <input
+                    id="field-code"
                     type="text"
                     name="code"
                     required
@@ -241,8 +259,10 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   />
                 </div>
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.typeLabel}</label>
-                  <select name="type" required className="input">
+                  <label className="label" htmlFor="field-type">
+                    {HOUSING_SPOTS_LABELS.typeLabel}
+                  </label>
+                  <select id="field-type" name="type" required className="input">
                     <option value="BED">{SPOT_TYPE_LABELS.BED}</option>
                     <option value="PRIVATE_ROOM">{SPOT_TYPE_LABELS.PRIVATE_ROOM}</option>
                     <option value="STUDIO">{SPOT_TYPE_LABELS.STUDIO}</option>
@@ -250,8 +270,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                 </div>
               </div>
               <div>
-                <label className="label">{HOUSING_SPOTS_LABELS.labelField}</label>
+                <label className="label" htmlFor="field-label">
+                  {HOUSING_SPOTS_LABELS.labelField}
+                </label>
                 <input
+                  id="field-label"
                   type="text"
                   name="label"
                   placeholder={HOUSING_SPOTS_LABELS.singleLabelPlaceholder}
@@ -260,8 +283,11 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.squareMetersLabel}</label>
+                  <label className="label" htmlFor="field-square-meters-2">
+                    {HOUSING_SPOTS_LABELS.squareMetersLabel}
+                  </label>
                   <input
+                    id="field-square-meters-2"
                     type="number"
                     inputMode="numeric"
                     name="squareMeters"
@@ -270,8 +296,16 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   />
                 </div>
                 <div>
-                  <label className="label">{HOUSING_SPOTS_LABELS.floorLabel}</label>
-                  <input type="number" inputMode="numeric" name="floor" className="input" />
+                  <label className="label" htmlFor="field-floor-2">
+                    {HOUSING_SPOTS_LABELS.floorLabel}
+                  </label>
+                  <input
+                    id="field-floor-2"
+                    type="number"
+                    inputMode="numeric"
+                    name="floor"
+                    className="input"
+                  />
                 </div>
               </div>
               <label className="flex items-center gap-2 cursor-pointer">

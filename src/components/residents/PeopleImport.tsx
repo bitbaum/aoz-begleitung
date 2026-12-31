@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRef, useState } from 'react'
 import { BRAND } from '@/lib/config/brand'
 import type { ImportAnswer } from '@/lib/people-import/answer'

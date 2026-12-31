@@ -20,7 +20,7 @@
  */
 
 import { calendarDaysSince } from '@/lib/utils'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { Card } from '@/components/ui/Card'
 import { SuggestedPlaces } from '@/components/prepared/SuggestedPlaces'
 import { ProposePlaceForm } from '@/components/opportunities/ProposePlaceForm'

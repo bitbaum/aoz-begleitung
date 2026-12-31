@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { createMaintenanceRequest } from '@/lib/actions'
 import { requirePermission } from '@/lib/auth'
 import { loadChoices } from '@/lib/choices/load'
@@ -73,8 +73,11 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
               />
             </div>
             <div>
-              <label className="label">{MAINTENANCE_PAGE_LABELS.fieldLocationDetails}</label>
+              <label className="label" htmlFor="field-location">
+                {MAINTENANCE_PAGE_LABELS.fieldLocationDetails}
+              </label>
               <input
+                id="field-location"
                 type="text"
                 name="location"
                 placeholder={MAINTENANCE_PAGE_LABELS.fieldLocationPlaceholder}
@@ -88,8 +91,10 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
             <h2 className="font-semibold text-ui-text">{MAINTENANCE_PAGE_LABELS.sectionRequest}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldCategory}</label>
-                <select name="category" required className="input">
+                <label className="label" htmlFor="field-category">
+                  {MAINTENANCE_PAGE_LABELS.fieldCategory}
+                </label>
+                <select id="field-category" name="category" required className="input">
                   <option value="">{UI_LABELS.selectPlaceholder}</option>
                   {Object.entries(MAINTENANCE_CATEGORY_LABELS).map(([key, label]) => (
                     <option key={key} value={key}>
@@ -99,8 +104,16 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
                 </select>
               </div>
               <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldPriority}</label>
-                <select name="priority" required className="input" defaultValue="NORMAL">
+                <label className="label" htmlFor="field-priority">
+                  {MAINTENANCE_PAGE_LABELS.fieldPriority}
+                </label>
+                <select
+                  id="field-priority"
+                  name="priority"
+                  required
+                  className="input"
+                  defaultValue="NORMAL"
+                >
                   {Object.entries(MAINTENANCE_PRIORITY_LABELS).map(([key, label]) => (
                     <option key={key} value={key}>
                       {label}
@@ -110,8 +123,11 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
               </div>
             </div>
             <div>
-              <label className="label">{MAINTENANCE_PAGE_LABELS.fieldTitle}</label>
+              <label className="label" htmlFor="field-title">
+                {MAINTENANCE_PAGE_LABELS.fieldTitle}
+              </label>
               <input
+                id="field-title"
                 type="text"
                 name="title"
                 required
@@ -148,8 +164,11 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
                 />
               </div>
               <div>
-                <label className="label">{MAINTENANCE_PAGE_LABELS.fieldReporterName}</label>
+                <label className="label" htmlFor="field-reporter-name">
+                  {MAINTENANCE_PAGE_LABELS.fieldReporterName}
+                </label>
                 <input
+                  id="field-reporter-name"
                   type="text"
                   name="reporterName"
                   placeholder={MAINTENANCE_PAGE_LABELS.fieldReporterNamePlaceholder}

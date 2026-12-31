@@ -58,8 +58,6 @@ export const HOUSING_DANGER_ZONE_LABELS = {
   title: 'Endgültig löschen',
   description:
     'Nur für Test-/Demo-Unterkünfte. Diese Aktion ist endgültig und entfernt den Datensatz.',
-  notEligible:
-    'Dieser Unterkunfts-Code ist nicht als Test/Demo markiert. Endgültiges Löschen ist gesperrt.',
   blockerReportTitle: 'Blocker-Report:',
   noDetails: 'Keine Details',
   copyReport: 'Report kopieren',

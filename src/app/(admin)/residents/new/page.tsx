@@ -1,7 +1,7 @@
 import { BRAND } from '@/lib/config/brand'
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ResidentFormFields } from '@/components/forms'
 import { SubmitButton } from '@/components/ui'
 import { AnswerForm } from '@/components/ui/AnswerForm'

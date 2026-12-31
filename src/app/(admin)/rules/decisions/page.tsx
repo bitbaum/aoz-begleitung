@@ -1,6 +1,6 @@
 import { PageHeader, PageShell } from '@/components/ui/Page'
 import { Card } from '@/components/ui'
-import { requireStaffAuth } from '@/lib/auth'
+import { hasPermission, requireStaffAuth } from '@/lib/auth'
 import { ShowMore, shownRows } from '@/components/ui/ShowMore'
 import { countProposalsAwaitingStaff, getProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { tallyVotes } from '@/lib/governance/voting'
@@ -21,6 +21,7 @@ export default async function DecisionsPage({
   searchParams: Promise<{ show?: string }>
 }) {
   const user = await requireStaffAuth()
+  const canConfirm = hasPermission(user, 'governance:confirm')
 
   const params = await searchParams
   const [proposals, total] = await Promise.all([
@@ -109,7 +110,7 @@ export default async function DecisionsPage({
                   </p>
                 )}
 
-                <ConfirmProposalForm proposalId={proposal.id} />
+                {canConfirm && <ConfirmProposalForm proposalId={proposal.id} />}
               </Card>
             )
           })}

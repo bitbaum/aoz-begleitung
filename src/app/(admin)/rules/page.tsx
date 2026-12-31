@@ -5,8 +5,8 @@ import { RuleBookView } from '@/components/governance/RuleBookView'
 import { SyncCatalogButton } from './SyncCatalogButton'
 import { getOrgRules, countProposalsAwaitingStaff } from '@/lib/governance/queries'
 import { buildRuleBook } from '@/lib/governance/rules'
-import { requirePermission } from '@/lib/auth'
-import Link from 'next/link'
+import { hasPermission, requirePermission } from '@/lib/auth'
+import Link from '@/components/ui/Link'
 import { DELEGATION_ALLOWS_UNIT_RULE, RULE_DELEGATION_LABELS } from '@/lib/config/house-rules'
 import { BRAND } from '@/lib/config/brand'
 
@@ -39,23 +39,21 @@ export default async function RulesPage() {
       <PageHeader
         title="Regeln"
         description={`${BRAND.orgName}-Regeln gelten überall. Wo sie es zulassen, beschliesst jedes Haus seine eigenen Hausregeln.`}
-        actions={<SyncCatalogButton />}
+        actions={hasPermission(user, 'governance:confirm') && <SyncCatalogButton />}
       />
 
-      <StatStrip>
-        <StatCard label={`${BRAND.orgName}-Regeln`} value={activeOrgRules.length} />
-        <StatCard
-          label="Davon vom Haus gestaltbar"
-          value={delegatedCount}
-          subtitle={`${activeOrgRules.length - delegatedCount} nicht verhandelbar`}
-        />
-        <StatCard
-          label="Warten auf Bestätigung"
-          value={awaitingStaff}
-          href="/rules/decisions"
-          trend={awaitingStaff > 0 ? 'warning' : 'neutral'}
-        />
-      </StatStrip>
+      {activeOrgRules.length + awaitingStaff > 0 && (
+        <StatStrip>
+          <StatCard label={`${BRAND.orgName}-Regeln`} value={activeOrgRules.length} />
+          <StatCard label="Davon vom Haus gestaltbar" value={delegatedCount} />
+          <StatCard
+            label="Warten auf Bestätigung"
+            value={awaitingStaff}
+            href="/rules/decisions"
+            trend={awaitingStaff > 0 ? 'warning' : 'neutral'}
+          />
+        </StatStrip>
+      )}
 
       <Card>
         <h2 className="mb-2 font-semibold text-ui-text">Wie die zwei Ebenen zusammenspielen</h2>

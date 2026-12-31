@@ -2,7 +2,7 @@
 
 import { STAFF_LANGUAGE } from '@/lib/config/staff-language'
 import { useId, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ArrowLeft, Check, FlaskConical, LayoutDashboard, User } from 'lucide-react'
 import { BRAND } from '@/lib/config/brand'
 import { createTranslator } from '@/lib/i18n'

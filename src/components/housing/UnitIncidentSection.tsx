@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   INCIDENT_TYPE_LABELS,
   INCIDENT_CATEGORY_ICONS,

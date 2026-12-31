@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useActionState } from 'react'
 import { addApplicant } from '@/lib/actions/opportunities'
 import { residentInitials, residentName, type NamedResident } from '@/lib/utils/resident-name'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { INSPECTION_KIND_LABELS, INSPECTION_STATUS_LABELS } from '@/lib/config/inspections'
 import { INSPECTION_LABELS as L } from '@/lib/constants/labels/housing-ops'
 import { formatWindow } from '@/lib/housing-ops/format'

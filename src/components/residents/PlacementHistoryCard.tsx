@@ -1,5 +1,5 @@
 import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SPOT_TYPE_ICONS } from '@/lib/config/placement-spots'
 import { END_REASON_LABELS, PLACEMENT_HISTORY_LABELS, getLabel } from '@/lib/constants'
 import { formatDate } from '@/lib/utils'

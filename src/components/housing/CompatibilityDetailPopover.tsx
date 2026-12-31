@@ -2,7 +2,7 @@
 
 import { Glyph } from '@/components/ui/Glyph'
 import { useEffect, forwardRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { X } from 'lucide-react'
 import { getScoreColorClass, getScoreLabel } from '@/lib/utils'
 import {

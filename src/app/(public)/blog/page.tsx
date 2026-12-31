@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 
 export default function BlogIndexPage() {
   if (!BRAND.features.productStory) notFound()
-  const posts = getAllPosts()
+  // The early posts are English notes for developers. Their addresses stay.
+  const posts = getAllPosts().filter((post) => post.lang === 'de')
 
   return (
     <div className="mx-auto max-w-3xl">

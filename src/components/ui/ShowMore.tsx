@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 
 /** Rows a long list opens with, and how many each «Mehr anzeigen» adds. */
 export const LIST_PAGE = 30

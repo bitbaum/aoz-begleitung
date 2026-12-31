@@ -8,8 +8,24 @@ project does not tag semver releases yet — entries are grouped by deploy date
 Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
-last_modified_date: 2026-12-29
-last_modified_summary: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_date: 2026-12-31
+last_modified_summary: No link leads to a closed page. Before that: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-31 — No link leads to a closed page
+
+- Every page was opened as each of the nine roles, on phone and computer. Some
+  links led people to «Diese Seite gehört zu einem anderen Aufgabenbereich».
+  The team's links now know who may open what: a button that is not for you is
+  not there, a name stays as text. A test compares every page with that list.
+- Forms that would refuse a role on «Speichern» are not shown to it: an
+  incident's follow-up, resolution and agreements, confirming a house decision,
+  loading the rule catalogue. A test looks for new ones.
+- «Was neu ist» is written for the people who use the product (docs/NEUES.md).
+  This file, with its notes for developers, is no longer shown in the product,
+  and the blog lists the German articles.
+- The volunteering coordinator's inbox in the demo has conversations.
+- Form fields are named for screen readers. The box for deleting test entries
+  no longer appears on real people and homes, where nobody could use it.
 
 ## 2026-12-29 — People to talk to, in the back office
 

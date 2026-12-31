@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SuggestedPeople } from '@/components/opportunities/SuggestedPeople'
 import { SuggestedPlaces } from '@/components/prepared/SuggestedPlaces'
 import { EmptyState, PageHeader, PageShell, SectionHeader } from '@/components/ui/Page'
