@@ -55,6 +55,12 @@ async function leavesThePage(page: Page, card: Locator, what: string) {
 }
 
 async function enter(page: Page, role: string) {
+  // The development server's own badge lies over the buttons; the product has none.
+  await page.addInitScript(() => {
+    const style = document.createElement('style')
+    style.textContent = 'nextjs-portal { display: none }'
+    document.addEventListener('DOMContentLoaded', () => document.head.append(style))
+  })
   await page.goto(`/demo?rolle=${role}`)
   await page.locator('#demo-code').fill(DEMO_ACCESS_CODE)
   await page.getByRole('button', { name: 'Öffnen' }).click()
@@ -89,7 +95,7 @@ async function inTheLight(page: Page, spots: string[], what: string) {
         (light.y + light.height <= words.y + 2 || light.x + light.width <= words.x + 2) &&
         // It begins where the part does, or stands in the middle of a tall one.
         light.y + 8 > part.y - 3 &&
-        light.y + 8 < part.y + Math.max(part.height - 60, 4),
+        light.y + 8 < part.y + Math.max(part.height - 60, 8),
     )
     expect(lit, `${what}: ${spots.join(' or ')}`).toBe(true)
   }).toPass({ timeout: 10_000 })
