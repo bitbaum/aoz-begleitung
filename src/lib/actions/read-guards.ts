@@ -13,22 +13,33 @@
  * Pinned by `__tests__/actions-are-guarded.test.ts`.
  */
 import { getCurrentUser, type AuthUser } from '@/lib/auth'
+import { isExternalRole } from '@/lib/auth/role-policy'
 import { getPortalResident } from '@/lib/portal-auth'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 
-/** A signed-in staff member, or a throw. */
-export async function requireStaffReader(): Promise<AuthUser> {
+/**
+ * A colleague: signed in, and not one of the outside accounts. The contractor
+ * who inspects flats and the volunteer hold their own few verbs and nothing
+ * else, so "somebody is signed in" must not open a person's care notes to them.
+ */
+async function colleague(): Promise<AuthUser | null> {
   const user = await getCurrentUser()
+  return user && !isExternalRole(user.role) ? user : null
+}
+
+/** A signed-in colleague, or a throw. */
+export async function requireStaffReader(): Promise<AuthUser> {
+  const user = await colleague()
   if (!user) throw new Error(ERROR_MESSAGES.AUTH_REQUIRED)
   return user
 }
 
 /**
- * A signed-in staff member, or the client the data is about — nobody else.
+ * A signed-in colleague, or the client the data is about — nobody else.
  * Used by reads both the dossier and the client's own portal call.
  */
 export async function requireStaffOrSelf(residentId: string): Promise<void> {
-  if (await getCurrentUser()) return
+  if (await colleague()) return
   const self = await getPortalResident()
   if (self?.id === residentId) return
   throw new Error(ERROR_MESSAGES.AUTH_REQUIRED)
