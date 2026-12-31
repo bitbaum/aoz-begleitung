@@ -17,7 +17,7 @@ last_modified_summary: The walkthrough is a film over the real pages. Before tha
   talked. Now the page moves to what each sentence is about, a light rests there
   while the rest dims, and the words appear on half-transparent glass as they are
   said. It plays by itself, can be paused and stepped through, and whoever touches
-  the page has it (`@bitbaum/sitekit` 0.20, `GuideFilm`).
+  the page has it (`@bitbaum/sitekit` 0.20.4, `GuideFilm`).
 - Every sentence of every role has its own close-up (`shots` in
   `lib/simulation/guides.ts`); the test of the walkthrough checks the light line by line.
 - An agreed follow-up after a conflict comes with its message, in the client's
