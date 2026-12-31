@@ -7,10 +7,12 @@
 
 const mockIncidentFindMany = vi.fn()
 const mockPlacementFindMany = vi.fn()
-// db.execute is used for pg_try_advisory_lock + pg_advisory_unlock.
-// Default mock: lock acquired so the route proceeds normally; tests can
-// override per case. db.execute resolves a pg result object ({ rows }).
-const mockExecute = vi.fn().mockResolvedValue({ rows: [{ ok: true }] })
+// The lock is free unless a test says another run holds it.
+const lockIsFree = vi.fn(() => true)
+vi.mock('@/lib/db/lock', async () => ({
+  withAdvisoryLock: (_key: number, work: () => Promise<unknown>) =>
+    lockIsFree() ? work() : Promise.resolve(null),
+}))
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual<object>('@/lib/db')),
   db: {
@@ -22,7 +24,6 @@ vi.mock('@/lib/db', async () => ({
         findMany: (...args: unknown[]) => mockPlacementFindMany(...args),
       },
     },
-    execute: (...args: unknown[]) => mockExecute(...args),
   },
 }))
 
@@ -130,6 +131,17 @@ describe('cron auth', () => {
 // =============================================================================
 // Incident follow-up notifications
 // =============================================================================
+
+describe('one run at a time', () => {
+  it('sends nothing while another run is under way', async () => {
+    lockIsFree.mockReturnValueOnce(false)
+
+    const res = await GET(createCronRequest(`Bearer ${CRON_SECRET}`))
+
+    expect(await res.json()).toEqual({ skipped: true, reason: 'lock-held' })
+    expect(mockNotifyStaff).not.toHaveBeenCalled()
+  })
+})
 
 describe('overdue incident follow-ups', () => {
   test('sends notification when overdue incidents exist', async () => {

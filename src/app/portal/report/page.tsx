@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 import { ReportForm } from './ReportForm'
 import { requireResidentCookie } from '@/lib/portal-auth'
+import { BRAND } from '@/lib/config/brand'
 import { PageHeader } from '@/components/ui/Page'
 import { RESIDENT_NAME_SELECT } from '@/lib/utils/resident-name'
 import { contactFallbackSentence } from '@/lib/contact/fallback'
@@ -88,7 +89,9 @@ export default async function ReportPage() {
       {/* Emergency Notice */}
       <div className="mt-8 p-4 bg-status-error/8 border border-status-error/25 rounded-lg">
         <h3 className="font-medium text-status-error-text mb-2">{t('report.emergencyTitle')}</h3>
-        <p className="text-sm text-status-error-text">{t('report.emergencyMessage')}</p>
+        <p className="text-sm text-status-error-text">
+          {t('report.emergencyMessage').replace('«0»', BRAND.contact.emergencyPhone)}
+        </p>
       </div>
     </div>
   )

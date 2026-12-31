@@ -693,7 +693,7 @@ export const uk: Dictionary = {
   'report.title': 'Повідомити про проблему',
   'report.subtitle': 'Поломка або конфлікт — команда це побачить.',
   'report.emergencyTitle': 'Безпосередня небезпека?',
-  'report.emergencyMessage': 'У надзвичайній ситуації: 112. Поза робочим часом: 044 415 63 30.',
+  'report.emergencyMessage': 'У надзвичайній ситуації: 112. Поза робочим часом: «0».',
   'report.noPlacement': 'У Вас ще немає житла. Зверніться до супроводу.',
 
   'rules.title': 'Правила будинку',

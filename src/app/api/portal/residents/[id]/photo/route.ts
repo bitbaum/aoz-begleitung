@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db, resident as residentTable, residentPhoto } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { getPortalResident } from '@/lib/portal-auth'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, hasPermission } from '@/lib/auth'
+import { inViewerWorld } from '@/lib/simulation/world'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
 import { canSeeProfile, type ProfileViewer } from '@/lib/privacy/profile-visibility'
@@ -35,7 +36,7 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ id: 
   try {
     const subject = await db.query.resident.findFirst({
       where: eq(residentTable.id, params.id),
-      columns: { id: true, profileVisibility: true },
+      columns: { id: true, profileVisibility: true, isSimulated: true },
     })
     if (!subject) {
       return NextResponse.json(
@@ -46,6 +47,13 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ id: 
 
     let viewer: ProfileViewer
     if (staff) {
+      // A colleague who may open the person's file, and only in their own world.
+      if (!hasPermission(staff, 'residents:read') || !inViewerWorld(staff, subject)) {
+        return NextResponse.json(
+          { success: false, error: ERROR_MESSAGES.RESIDENT_NOT_FOUND },
+          { status: 404 },
+        )
+      }
       viewer = { kind: 'staff' }
     } else {
       // Flat and building, from the one helper the profile pages use too.

@@ -3,20 +3,23 @@ import type { Translator } from '@/lib/i18n'
 import { DISCOUNT_CARD, FREIZEIT_SOURCES, freizeitSourceKey } from '@/lib/config/freizeit-sources'
 
 /**
- * «Mehr entdecken»: the KulturLegi first — it makes most of the rest
+ * «Mehr entdecken»: the region's discount card first — it makes most of the rest
  * affordable — then the places that list free time around here, each with one
  * line in the reader's language. Links open the source itself; nothing here is
  * imported (`config/freizeit-sources.ts`).
  */
 export function FreizeitDiscover({ t }: { t: Translator }) {
+  const card = (key: Parameters<Translator>[0]) => t(key).replaceAll('«0»', DISCOUNT_CARD.name)
   return (
     <section className="space-y-4" aria-label={t('freizeit.discoverTitle')}>
       <div className="card">
         <div className="flex items-start gap-3">
           <Ticket className="h-6 w-6 shrink-0 text-action" aria-hidden="true" />
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-ui-text">{t('freizeit.kulturlegiTitle')}</h2>
-            <p className="mt-1 text-sm text-ui-text">{t('freizeit.kulturlegiBody')}</p>
+            <h2 className="text-lg font-semibold text-ui-text">
+              {card('freizeit.kulturlegiTitle')}
+            </h2>
+            <p className="mt-1 text-sm text-ui-text">{card('freizeit.kulturlegiBody')}</p>
             <a
               href={DISCOUNT_CARD.url}
               target="_blank"
@@ -24,7 +27,7 @@ export function FreizeitDiscover({ t }: { t: Translator }) {
               className="btn-primary mt-3 min-h-[44px] inline-flex items-center gap-2"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              {t('freizeit.kulturlegiCta')}
+              {card('freizeit.kulturlegiCta')}
             </a>
           </div>
         </div>

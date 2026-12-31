@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { and, eq, isNull } from 'drizzle-orm'
 import { db, householdTask } from '@/lib/db'
-import { requireStaffAuth } from '@/lib/auth'
+import { staffGate } from '@/lib/auth/api-gate'
 import { unitIdInWorld } from '@/lib/simulation/world'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
@@ -15,7 +15,8 @@ import { taskEditSchema } from '@/lib/chores/validation'
  * A task of the other world answers 404: a persona never edits a real flat.
  */
 async function staffTask(id: string) {
-  const staff = await requireStaffAuth()
+  const { user: staff, refusal } = await staffGate('housing:read')
+  if (refusal) return { refusal }
   const task = await db.query.householdTask.findFirst({
     where: and(
       eq(householdTask.id, id),
@@ -28,15 +29,8 @@ async function staffTask(id: string) {
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  let found
-  try {
-    found = await staffTask(id)
-  } catch {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED },
-      { status: 401 },
-    )
-  }
+  const found = await staffTask(id)
+  if (found.refusal) return found.refusal
   if (!found.task) {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.TASK_NOT_FOUND },
@@ -76,15 +70,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params
-  let found
-  try {
-    found = await staffTask(id)
-  } catch {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED },
-      { status: 401 },
-    )
-  }
+  const found = await staffTask(id)
+  if (found.refusal) return found.refusal
   if (!found.task) {
     return NextResponse.json(
       { success: false, error: ERROR_MESSAGES.TASK_NOT_FOUND },

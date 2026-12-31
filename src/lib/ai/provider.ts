@@ -120,7 +120,7 @@ export async function getAIProviderConfigs(): Promise<AIProviderConfig[]> {
     }
     if (provider === 'openrouter') {
       // OpenRouter attributes free-tier usage by referer/title.
-      headers['HTTP-Referer'] = env.NEXT_PUBLIC_APP_URL ?? 'https://aoz.orangecat.ch'
+      headers['HTTP-Referer'] = env.NEXT_PUBLIC_APP_URL ?? getAppUrl()
       headers['X-Title'] = BRAND.productName
     }
 

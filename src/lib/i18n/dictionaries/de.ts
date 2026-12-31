@@ -728,8 +728,7 @@ export const de = {
   'report.title': 'Problem melden',
   'report.subtitle': 'Technisches Problem oder Konflikt — das Team sieht die Meldung.',
   'report.emergencyTitle': 'Akute Gefahr?',
-  'report.emergencyMessage':
-    'Bei Notfällen: 112. Notfall ausserhalb der Bürozeiten: 044 415 63 30.',
+  'report.emergencyMessage': 'Bei Notfällen: 112. Notfall ausserhalb der Bürozeiten: «0».',
   'report.noPlacement': `Sie haben noch keine Unterkunft. Melden Sie sich bei der ${TEAM}.`,
   'report.categoryMaintenance': 'Technisches Problem',
   'report.categoryMaintenanceDesc': 'Defekte Geräte, Wasserschäden, Heizung etc.',
@@ -2151,10 +2150,10 @@ export const de = {
     'Meine Mitbewohner*innen dürfen meinen Titel und meine Fähigkeiten sehen',
   'profile.career.shareHousematesHint':
     'Nur Titel und Fähigkeiten, nie Lebenslauf oder Ziele. Standard: aus.',
-  'freizeit.kulturlegiTitle': 'KulturLegi: günstiger zu Kultur, Sport und Kursen',
+  'freizeit.kulturlegiTitle': '«0»: günstiger zu Kultur, Sport und Kursen',
   'freizeit.kulturlegiBody':
-    'Mit wenig Einkommen erhalten Sie mit der KulturLegi 30 bis 70 Prozent Rabatt — Museen, Schwimmbad, Kurse und vieles mehr. Fragen Sie Ihr Team, wenn Sie Hilfe beim Antrag möchten.',
-  'freizeit.kulturlegiCta': 'Zur KulturLegi',
+    'Mit wenig Einkommen erhalten Sie mit der «0» 30 bis 70 Prozent Rabatt — Museen, Schwimmbad, Kurse und vieles mehr. Fragen Sie Ihr Team, wenn Sie Hilfe beim Antrag möchten.',
+  'freizeit.kulturlegiCta': 'Zur «0»',
   'freizeit.discoverTitle': 'Mehr entdecken',
   'freizeit.discoverIntro':
     'Hier finden Sie noch mehr Angebote in der Stadt. Die Seiten öffnen sich in einem neuen Fenster.',
@@ -2177,7 +2176,7 @@ export const de = {
   'match.reason.interest': 'es passt zu Ihren Interessen',
   'match.reason.language': 'es ist in einer Ihrer Sprachen',
   'match.reason.free': 'es ist gratis oder günstig',
-  'match.reason.discount': 'es gibt Rabatt mit KulturLegi',
+  'match.reason.discount': 'es gibt Rabatt mit «0»',
   'match.reason.soon': 'es ist diese Woche',
   'match.reason.house': 'es ist in Ihrem Haus',
   'freizeit.mail.subject': 'Ihre Freizeit-Tipps für diese Woche',

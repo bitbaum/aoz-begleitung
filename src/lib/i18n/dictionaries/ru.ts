@@ -702,7 +702,7 @@ export const ru: Dictionary = {
   'report.title': 'Сообщить о проблеме',
   'report.subtitle': 'Поломка или конфликт — команда это увидит.',
   'report.emergencyTitle': 'Непосредственная опасность?',
-  'report.emergencyMessage': 'В экстренном случае: 112. Вне рабочего времени: 044 415 63 30.',
+  'report.emergencyMessage': 'В экстренном случае: 112. Вне рабочего времени: «0».',
   'report.noPlacement': 'У Вас ещё нет жилья. Свяжитесь с сопровождением.',
 
   'rules.title': 'Правила дома',

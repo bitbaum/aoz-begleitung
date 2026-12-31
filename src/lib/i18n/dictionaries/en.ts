@@ -688,7 +688,7 @@ export const en: Dictionary = {
   'report.title': 'Report a problem',
   'report.subtitle': 'A broken thing or a conflict — staff will see it.',
   'report.emergencyTitle': 'Immediate danger?',
-  'report.emergencyMessage': 'In an emergency: 112. Out of hours: 044 415 63 30.',
+  'report.emergencyMessage': 'In an emergency: 112. Out of hours: «0».',
   'report.noPlacement': 'You have no housing yet. Contact staff.',
   'report.categoryMaintenance': 'Maintenance issue',
   'report.categoryMaintenanceDesc': 'Broken appliances, water damage, heating, etc.',
@@ -2074,10 +2074,10 @@ export const en: Dictionary = {
   'profile.career.shareHousematesLabel': 'My housemates may see my headline and my skills',
   'profile.career.shareHousematesHint':
     'Only the headline and skills, never the CV or goals. Off by default.',
-  'freizeit.kulturlegiTitle': 'KulturLegi: cheaper culture, sport and courses',
+  'freizeit.kulturlegiTitle': '«0»: cheaper culture, sport and courses',
   'freizeit.kulturlegiBody':
-    'On a low income, the KulturLegi gives you 30 to 70 percent off — museums, swimming pools, courses and much more. Ask your team if you would like help applying.',
-  'freizeit.kulturlegiCta': 'Go to KulturLegi',
+    'On a low income, the «0» gives you 30 to 70 percent off — museums, swimming pools, courses and much more. Ask your team if you would like help applying.',
+  'freizeit.kulturlegiCta': 'Go to «0»',
   'freizeit.discoverTitle': 'Discover more',
   'freizeit.discoverIntro':
     'Here you find even more offers in the city. The pages open in a new window.',
@@ -2100,7 +2100,7 @@ export const en: Dictionary = {
   'match.reason.interest': 'it matches your interests',
   'match.reason.language': 'it is in one of your languages',
   'match.reason.free': 'it is free or cheap',
-  'match.reason.discount': 'there is a KulturLegi discount',
+  'match.reason.discount': 'there is a «0» discount',
   'match.reason.soon': 'it is this week',
   'match.reason.house': 'it is in your house',
   'freizeit.mail.subject': 'Your free-time tips for this week',
