@@ -10,6 +10,7 @@
  */
 import { BRAND } from './brand'
 import type { GlyphName } from './glyphs'
+import { REGION } from './regions'
 
 export interface ContactChannel {
   /** Stable id — the portal translates label/sublabel by it (`lib/i18n/org-contact.ts`). */
@@ -27,8 +28,7 @@ export interface ContactChannel {
 export const ORG_CONTACT = {
   /** Life-and-limb emergencies — always first, never behind office hours. */
   emergency: {
-    police: '117',
-    ambulance: '144',
+    ...REGION.emergency,
     orgLabel: `${BRAND.orgName} Notfall-Nummer`,
     orgNumber: BRAND.contact.emergencyPhone,
     orgHours: 'Ausserhalb der Bürozeiten',

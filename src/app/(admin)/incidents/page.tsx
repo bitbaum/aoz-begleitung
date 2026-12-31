@@ -39,6 +39,7 @@ interface Props {
 const LIST_SPEC = urlSpec([
   { key: 'status', options: ['open', 'resolved', 'all'] },
   { key: 'category', options: Object.keys(INCIDENT_CATEGORY_LABELS) },
+  { key: 'critical', kind: 'flag' },
 ])
 
 export default async function IncidentsListPage({ searchParams }: Props) {
@@ -57,6 +58,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
   // is supposed to escalate through; it cannot escalate off the bottom of a
   // page nobody can reach.
   const statusFilter = chosen(listQuery, 'status') ?? 'open'
+  const criticalOnly = chosen(listQuery, 'critical') === '1'
 
   // `incidents:read` opens the board. It does NOT imply either affordance
   // rendered on it, and until JOBCOACH and FREIWILLIGENARBEIT were given
@@ -80,6 +82,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
       ? [eq(incidentTable.category, categoryFilter as IncidentCategory)]
       : []),
     ...(statusFilter === 'open' ? [isNull(incidentTable.resolvedAt)] : []),
+    ...(criticalOnly ? [eq(incidentTable.severity, 'CRITICAL')] : []),
     ...(statusFilter === 'resolved' ? [isNotNull(incidentTable.resolvedAt)] : []),
   ]
 
@@ -202,7 +205,10 @@ export default async function IncidentsListPage({ searchParams }: Props) {
       ? Object.values(counts).reduce((sum, n) => sum + n, 0)
       : (counts[categoryFilter] ?? 0),
   )
-  const total = all - (minus ?? 0)
+  // The category counts know nothing of «critical only»: that view counts its own rows.
+  const total = criticalOnly
+    ? await db.$count(incidentTable, and(...conditions))
+    : all - (minus ?? 0)
 
   const filterView = listkitFilterBar({
     path: '/incidents',
@@ -234,10 +240,18 @@ export default async function IncidentsListPage({ searchParams }: Props) {
           count: tab.count,
         })),
       },
+      {
+        key: 'critical',
+        label: INCIDENT_SEVERITY_LABELS.CRITICAL,
+        display: 'toggle',
+        options: [{ value: '1', label: INCIDENT_SEVERITY_LABELS.CRITICAL }],
+      },
     ],
   })
   const statusHref = (value: string) =>
     filterView.facets[0].options.find((o) => o.value === value)?.href ?? '/incidents'
+  /** The open critical ones: where the alarm and its tile lead. */
+  const criticalHref = '/incidents?critical=1'
 
   return (
     <div>
@@ -263,7 +277,10 @@ export default async function IncidentsListPage({ searchParams }: Props) {
 
       {/* Critical Incidents Alert */}
       {stats.critical > 0 && (
-        <div className="mb-6 p-4 bg-status-error/8 border border-status-error/25 rounded-lg">
+        <Link
+          href={criticalHref}
+          className="mb-6 block p-4 bg-status-error/8 border border-status-error/25 rounded-lg hover:border-status-error"
+        >
           <div className="flex items-center gap-3">
             <AlertTriangle
               className="w-6 h-6 text-status-error shrink-0"
@@ -278,7 +295,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
               </p>
             </div>
           </div>
-        </div>
+        </Link>
       )}
 
       {/* Stats */}
@@ -299,6 +316,7 @@ export default async function IncidentsListPage({ searchParams }: Props) {
             label={INCIDENT_SEVERITY_LABELS.CRITICAL}
             value={stats.critical}
             trend={stats.critical > 0 ? 'warning' : 'neutral'}
+            href={stats.critical > 0 ? criticalHref : undefined}
           />
           <StatCard label={INCIDENT_CATEGORY_LABELS.INTERPERSONAL} value={stats.interpersonal} />
           <StatCard label={INCIDENT_CATEGORY_LABELS.SAFETY} value={stats.safety} />

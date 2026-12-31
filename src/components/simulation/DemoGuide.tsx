@@ -5,11 +5,15 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { GuideStep } from '@bitbaum/sitekit/guide'
 import { GUIDE_WORDS, GuideFilm, setGuide } from '@bitbaum/sitekit/guide/react'
 import '@bitbaum/sitekit/guide.css'
+import { BRAND } from '@/lib/config/brand'
 import { GUIDES } from '@/lib/simulation/guides'
 import { personaByKey } from '@/lib/simulation/personas'
 import { GuideFeedback } from './GuideFeedback'
 
 const CLASSES = { card: 'guide-card', primary: 'btn-primary' }
+/** The recordings are German: a team that works in another language reads along instead. */
+const VOICE = BRAND.staffLanguage === 'de' ? '/demo-voice' : undefined
+const WORDS = BRAND.staffLanguage === 'de' ? GUIDE_WORDS.de : GUIDE_WORDS.en
 
 /** Become another persona and arrive on a step's page: a full page load, like the bar's. */
 function enterAs(step: GuideStep) {
@@ -55,10 +59,10 @@ export function DemoGuide({ role }: { role: string }) {
         go={(step) =>
           step.as === role ? startMoving(() => router.push(step.path)) : enterAs(step)
         }
-        voice="/demo-voice"
-        words={GUIDE_WORDS.de}
+        voice={VOICE}
+        words={WORDS}
         classes={CLASSES}
-        lang="de"
+        lang={BRAND.staffLanguage}
         end={(id, close) => (
           <div className="space-y-4">
             <GuideFeedback role={id} />

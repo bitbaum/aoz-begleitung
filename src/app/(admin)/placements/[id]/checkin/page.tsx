@@ -256,6 +256,7 @@ export default async function NewCheckInPage({ params, searchParams }: Props) {
                 id="field-collected-by"
                 type="text"
                 name="collectedBy"
+                defaultValue={viewer.name ?? ''}
                 placeholder={CHECKIN_FORM_LABELS.collectedByPlaceholder}
                 className="input"
               />

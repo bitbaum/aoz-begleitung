@@ -6,6 +6,16 @@ last_modified_summary: What changed, for the people who use the product. The tec
 
 ## Dezember 2026
 
+- **Nichts geht mit einem Tipp verloren.** Wer eine Versicherung, eine Ärztin oder
+  eine Rechtsvertretung entfernt, wird noch einmal gefragt. Nach dem Speichern
+  schliesst das Formular und sagt «Gespeichert».
+- **Ein Bericht bleibt stehen.** Lässt sich ein Vorfall oder eine Reparatur nicht
+  speichern, steht der Grund unter dem Formular, und der Text ist noch da.
+- **Die Suche findet alle.** In der Belegung sucht das Feld jetzt unter allen
+  Personen und Unterkünften. «Überfällig» beginnt bei den ältesten.
+- **Kritische Vorfälle auf einen Klick.** Der rote Hinweis führt direkt zu ihnen.
+- **Noch keine Unterkunft?** Die Seiten zur Wohnung zeigen, wem Sie schreiben
+  können.
 - **Nachfassen ist vorbereitet.** War nach einem Vorfall ein Tag abgemacht, liegt
   die Nachricht an die Person bereit. Was vorgefallen ist, steht nicht darin.
 - **Reparaturen in der richtigen Reihenfolge.** Was am längsten wartet, steht

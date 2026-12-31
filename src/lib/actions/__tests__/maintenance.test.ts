@@ -200,23 +200,23 @@ function makeAssignFormData(overrides: Record<string, string> = {}): FormData {
 // =============================================================================
 
 describe('createMaintenanceRequest', () => {
-  it('throws validation error when required fields are missing', async () => {
+  it('answers with the reason when required fields are missing, and saves nothing', async () => {
     const fd = new FormData()
     // Missing all required fields
 
-    await expect(createMaintenanceRequest(fd)).rejects.toThrow()
+    await expect(createMaintenanceRequest(fd)).resolves.toMatchObject({ success: false })
   })
 
-  it('throws validation error when title is missing', async () => {
+  it('answers with the reason when title is missing, and saves nothing', async () => {
     const fd = makeCreateFormData({ title: '' })
 
-    await expect(createMaintenanceRequest(fd)).rejects.toThrow()
+    await expect(createMaintenanceRequest(fd)).resolves.toMatchObject({ success: false })
   })
 
-  it('throws validation error when description is missing', async () => {
+  it('answers with the reason when description is missing, and saves nothing', async () => {
     const fd = makeCreateFormData({ description: '' })
 
-    await expect(createMaintenanceRequest(fd)).rejects.toThrow()
+    await expect(createMaintenanceRequest(fd)).resolves.toMatchObject({ success: false })
   })
 
   it('creates maintenance request and redirects on success', async () => {
@@ -282,12 +282,13 @@ describe('createMaintenanceRequest', () => {
     )
   })
 
-  it('throws user-facing error when the insert fails', async () => {
+  it('answers with a sentence when the insert fails, so what was typed stays', async () => {
     mockInsertReturning.mockRejectedValue(new Error('DB error'))
 
-    await expect(createMaintenanceRequest(makeCreateFormData())).rejects.toThrow(
-      ERROR_MESSAGES.MAINTENANCE_CREATE_ERROR,
-    )
+    await expect(createMaintenanceRequest(makeCreateFormData())).resolves.toEqual({
+      success: false,
+      error: ERROR_MESSAGES.MAINTENANCE_CREATE_ERROR,
+    })
   })
 })
 

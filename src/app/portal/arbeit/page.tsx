@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import { Check } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -105,9 +106,7 @@ export default async function PortalReadyForWorkPage() {
             </p>
           ) : profile.shareWithCoaches ? (
             <form action={askForCvLook}>
-              <button type="submit" className="btn-primary">
-                {t('ready.cvAsk')}
-              </button>
+              <PendingButton className="btn-primary">{t('ready.cvAsk')}</PendingButton>
             </form>
           ) : (
             <p className="text-sm text-ui-muted">{t('ready.cvHidden')}</p>
@@ -143,9 +142,7 @@ export default async function PortalReadyForWorkPage() {
                     defaultValue={mine?.note ?? ''}
                     className="input"
                   />
-                  <button type="submit" className="btn-primary">
-                    {t('ready.practised')}
-                  </button>
+                  <PendingButton className="btn-primary">{t('ready.practised')}</PendingButton>
                 </form>
               </Topic>
             )
@@ -179,9 +176,9 @@ export default async function PortalReadyForWorkPage() {
                 <form action={practise}>
                   <input type="hidden" name="topic" value={topic} />
                   {known ? <input type="hidden" name="undo" value="1" /> : null}
-                  <button type="submit" className={known ? 'btn-ghost' : 'btn-primary'}>
+                  <PendingButton className={known ? 'btn-ghost' : 'btn-primary'}>
                     {t(known ? 'ready.undo' : 'ready.understood')}
-                  </button>
+                  </PendingButton>
                 </form>
               </Topic>
             )

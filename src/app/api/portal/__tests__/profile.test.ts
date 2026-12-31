@@ -30,8 +30,10 @@ const mockRelation = vi.fn()
 vi.mock('@/lib/privacy/resident-relation', async () => ({
   residentRelation: (...args: unknown[]) => mockRelation(...args),
 }))
+const mockMay = vi.fn(() => true)
 vi.mock('@/lib/auth', async () => ({
   getCurrentUser: () => mockGetCurrentUser(),
+  hasPermission: () => mockMay(),
 }))
 
 const mockResidentUpdate = vi.fn()
@@ -137,6 +139,7 @@ beforeEach(() => {
   mockGetPortalResident.mockResolvedValue(RESIDENT)
   mockGetPortalAuth.mockResolvedValue(AUTH)
   mockGetCurrentUser.mockResolvedValue(null)
+  mockMay.mockReturnValue(true)
   // Default subject: the ROOMMATES setting, which is what the route enforced
   // before the setting existed — so these cases keep testing the old rule.
   // Echoes the id that was asked for, the way the real query does — a fixed id
@@ -264,7 +267,11 @@ describe('GET /api/portal/residents/[id]/photo', () => {
     // deliberate change from the route's original behaviour, which hid photos
     // from staff too.
     mockGetCurrentUser.mockResolvedValue({ id: 'staff-1', role: 'ADMIN' })
-    mockResidentFindFirst.mockResolvedValue({ id: 'hana', profileVisibility: 'PRIVATE' })
+    mockResidentFindFirst.mockResolvedValue({
+      id: 'hana',
+      profileVisibility: 'PRIVATE',
+      isSimulated: false,
+    })
     mockPhotoFindFirst.mockResolvedValue(PHOTO)
 
     const response = await get('hana')
@@ -272,6 +279,27 @@ describe('GET /api/portal/residents/[id]/photo', () => {
     expect(response.status).toBe(200)
     // Staff never need a shared-unit lookup — they are not a flatmate.
     expect(mockRelation).not.toHaveBeenCalled()
+  })
+
+  it('404s for an account that may not open people’s files', async () => {
+    mockGetCurrentUser.mockResolvedValue({ id: 'staff-2', role: 'INSPEKTION' })
+    mockMay.mockReturnValue(false)
+    mockResidentFindFirst.mockResolvedValue({ id: 'hana', profileVisibility: 'UNIT' })
+    mockPhotoFindFirst.mockResolvedValue(PHOTO)
+
+    expect((await get('hana')).status).toBe(404)
+  })
+
+  it('404s for a demo persona asking for a real person', async () => {
+    mockGetCurrentUser.mockResolvedValue({ id: 'persona', role: 'ADMIN', isSimulated: true })
+    mockResidentFindFirst.mockResolvedValue({
+      id: 'hana',
+      profileVisibility: 'UNIT',
+      isSimulated: false,
+    })
+    mockPhotoFindFirst.mockResolvedValue(PHOTO)
+
+    expect((await get('hana')).status).toBe(404)
   })
 
   it('404s for a roommate when the resident chose PRIVATE', async () => {

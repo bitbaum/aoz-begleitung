@@ -25,7 +25,7 @@ import { BRAND } from '@/lib/config/brand'
 
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { sql } from 'drizzle-orm'
+import { withAdvisoryLock } from '@/lib/db/lock'
 import {
   notifyStaff,
   incidentFollowUpReminder,
@@ -52,11 +52,9 @@ import { runChoreDay } from '@/lib/chores/reminders'
 export const maxDuration = 60
 
 /**
- * Stable integer derived from the cron name; pg_advisory_lock uses a bigint
- * key so two concurrent runs of this same cron name can't double-send.
- * Distinct cron jobs should use distinct names.
+ * The key of this job's lock. Another job takes another number.
  */
-const CRON_LOCK_KEY = 7283419021 // hash of 'cron/notifications', see comment
+const CRON_LOCK_KEY = 7283419021
 
 export async function GET(request: Request) {
   // Auth: verify Bearer token matches CRON_SECRET
@@ -66,18 +64,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Postgres advisory lock — non-blocking, session-scoped. If another
-  // invocation of this same cron is already running on the same DB, this
-  // call returns false and we bail. Prevents overlapping-run double-sends.
-  const { rows: lockRows } = await db.execute(sql`
-    SELECT pg_try_advisory_lock(${CRON_LOCK_KEY}) AS ok
-  `)
-  const lockResult = lockRows as unknown as Array<{ ok: boolean }>
-  if (!lockResult[0]?.ok) {
+  // One run at a time: an overlapping second run would send every mail twice.
+  const answer = await withAdvisoryLock(CRON_LOCK_KEY, runNotifications)
+  if (!answer) {
     logger.warn('cron/notifications skipped: another run already in progress')
     return NextResponse.json({ skipped: true, reason: 'lock-held' })
   }
+  return answer
+}
 
+async function runNotifications(): Promise<NextResponse> {
   const results = {
     incidents: 0,
     checkIns: 0,
@@ -222,14 +218,6 @@ export async function GET(request: Request) {
   } catch (error) {
     logger.errorWithCause('Cron notification error', error)
     results.errors.push(error instanceof Error ? error.message : 'Unknown error')
-  } finally {
-    // Release the advisory lock. Failure here is logged but never thrown,
-    // so it can't mask the original error.
-    try {
-      await db.execute(sql`SELECT pg_advisory_unlock(${CRON_LOCK_KEY})`)
-    } catch (unlockErr) {
-      logger.errorWithCause('Failed to release cron advisory lock', unlockErr)
-    }
   }
 
   return NextResponse.json({

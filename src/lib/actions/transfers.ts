@@ -48,8 +48,16 @@ import {
 // exactly like an unknown one), and a unit created on the way inherits the
 // mover's world.
 
+/** Who wants to move, and why: for those who may see placements, not for every account. */
+function assertMayReadTransfers(user: Parameters<typeof hasPermission>[0]) {
+  if (!hasPermission(user, 'placements:read')) {
+    throw new Error(ERROR_MESSAGES.INSUFFICIENT_PERMISSIONS)
+  }
+}
+
 export async function getTransferRequests(status: string | undefined, limit: number) {
   const user = await requireStaffAuth()
+  assertMayReadTransfers(user)
   const where = and(
     residentIdInWorld(user, transferRequest.residentId),
     status
@@ -80,6 +88,7 @@ export async function getTransferRequests(status: string | undefined, limit: num
 /** How many requests there are per status, in the signed-in colleague's world. */
 export async function countTransferRequests(): Promise<Record<string, number>> {
   const user = await requireStaffAuth()
+  assertMayReadTransfers(user)
   const rows = await db
     .select({ status: transferRequest.status, total: count() })
     .from(transferRequest)

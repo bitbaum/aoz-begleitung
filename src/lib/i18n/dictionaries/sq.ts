@@ -143,10 +143,10 @@ export const sq: Dictionary = {
     'Bashkëbanorët e mi mund të shohin titullin dhe aftësitë e mia',
   'profile.career.shareHousematesHint':
     'Vetëm titulli dhe aftësitë, kurrë CV-ja apo qëllimet. Fikur si parazgjedhje.',
-  'freizeit.kulturlegiTitle': 'KulturLegi: kulturë, sport dhe kurse më lirë',
+  'freizeit.kulturlegiTitle': '«0»: kulturë, sport dhe kurse më lirë',
   'freizeit.kulturlegiBody':
-    'Me të ardhura të ulëta, KulturLegi ju jep 30 deri 70 përqind zbritje — muze, pishina, kurse dhe shumë më tepër. Pyesni ekipin tuaj nëse doni ndihmë me kërkesën.',
-  'freizeit.kulturlegiCta': 'Te KulturLegi',
+    'Me të ardhura të ulëta, «0» ju jep 30 deri 70 përqind zbritje — muze, pishina, kurse dhe shumë më tepër. Pyesni ekipin tuaj nëse doni ndihmë me kërkesën.',
+  'freizeit.kulturlegiCta': 'Te «0»',
   'freizeit.discoverTitle': 'Zbuloni më shumë',
   'freizeit.discoverIntro':
     'Këtu gjeni edhe më shumë oferta në qytet. Faqet hapen në një dritare të re.',
@@ -169,7 +169,7 @@ export const sq: Dictionary = {
   'match.reason.interest': 'përputhet me interesat tuaja',
   'match.reason.language': 'është në një nga gjuhët tuaja',
   'match.reason.free': 'është falas ose i lirë',
-  'match.reason.discount': 'ka zbritje me KulturLegi',
+  'match.reason.discount': 'ka zbritje me «0»',
   'match.reason.soon': 'është këtë javë',
   'match.reason.house': 'është në shtëpinë tuaj',
   'freizeit.mail.subject': 'Idetë tuaja për kohën e lirë këtë javë',

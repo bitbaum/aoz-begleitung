@@ -907,3 +907,36 @@ export class ValidationError extends Error {
     this.name = 'ValidationError'
   }
 }
+
+/** What an action answers when it could not do it: the form shows `error` and keeps what was typed. */
+export interface FormRefusal {
+  success: false
+  error: string
+}
+
+export const refusal = (error: string): FormRefusal => ({ success: false, error })
+
+/**
+ * Read a form for an action that answers instead of throwing.
+ *
+ * A thrown error replaces the page with the error screen, and a report
+ * somebody just wrote is gone. This gives the action the data, or the sentence
+ * to hand back.
+ */
+export function readForm<T extends z.ZodTypeAny>(
+  schema: T,
+  formData: FormData,
+  otherwise: string,
+): { data: z.output<T>; refused?: undefined } | { data?: undefined; refused: FormRefusal } {
+  try {
+    return { data: validateFormData(schema, formData) }
+  } catch (error) {
+    return {
+      refused: refusal(
+        error instanceof ValidationError
+          ? Object.values(error.fieldErrors).flat().join(' ') || otherwise
+          : otherwise,
+      ),
+    }
+  }
+}

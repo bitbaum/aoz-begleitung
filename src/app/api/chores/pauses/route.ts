@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { and, eq } from 'drizzle-orm'
 import { db, placement } from '@/lib/db'
-import { requireStaffAuth } from '@/lib/auth'
+import { staffGate } from '@/lib/auth/api-gate'
 import { assertInWorld, WorldMismatchError } from '@/lib/simulation/world'
 import { logger } from '@/lib/logger'
 import { ERROR_MESSAGES } from '@/lib/constants/error-messages'
@@ -14,15 +14,8 @@ import { pauseSchema } from '@/lib/chores/validation'
  * The pause applies in the flat of their active placement.
  */
 export async function POST(request: NextRequest) {
-  let staff
-  try {
-    staff = await requireStaffAuth()
-  } catch {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED },
-      { status: 401 },
-    )
-  }
+  const { user: staff, refusal } = await staffGate('housing:read')
+  if (refusal) return refusal
   const parsed = pauseSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success || !parsed.data.residentId) {
     return NextResponse.json(
@@ -65,15 +58,8 @@ export async function POST(request: NextRequest) {
 
 /** End a pause early (`?id=…&unit=…`). */
 export async function DELETE(request: NextRequest) {
-  let staff
-  try {
-    staff = await requireStaffAuth()
-  } catch {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED },
-      { status: 401 },
-    )
-  }
+  const { user: staff, refusal } = await staffGate('housing:read')
+  if (refusal) return refusal
   const id = request.nextUrl.searchParams.get('id')
   const unit = request.nextUrl.searchParams.get('unit')
   if (!id || !unit) {

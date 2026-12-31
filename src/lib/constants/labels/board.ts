@@ -96,6 +96,9 @@ export const BOARD_ADMIN_LABELS = {
   partnerLastUsed: 'zuletzt genutzt',
   partnerListings: 'Einträge',
   partnerRevoke: 'Widerrufen',
+  partnerRevokeAsk: 'Link wirklich widerrufen?',
+  partnerRevokeAskBody:
+    'Der Link dieses Partners funktioniert danach nicht mehr. Ein neuer lässt sich jederzeit ausstellen.',
 
   // Partner page (the organisation reads this)
   partnerPageTitle: 'Plätze melden',

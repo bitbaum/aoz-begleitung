@@ -98,7 +98,7 @@ export const fa: Dictionary = {
   'report.title': 'گزارش مشکل',
   'report.subtitle': 'خرابی یا اختلاف — تیم می‌بیند.',
   'report.emergencyTitle': 'خطر فوری؟',
-  'report.emergencyMessage': 'در اضطرار: 112. خارج از ساعت اداری: 044 415 63 30.',
+  'report.emergencyMessage': 'در اضطرار: 112. خارج از ساعت اداری: «0».',
   'report.noPlacement': 'هنوز مسکن نداری. با مربی تماس بگیر.',
 
   'rules.title': 'قواعد خانه',
@@ -233,10 +233,10 @@ export const fa: Dictionary = {
   'profile.career.shareHousematesLabel': 'هم‌خانه‌هایم می‌توانند عنوان و مهارت‌هایم را ببینند',
   'profile.career.shareHousematesHint':
     'فقط عنوان و مهارت‌ها، هرگز رزومه یا اهداف. به‌طور پیش‌فرض خاموش.',
-  'freizeit.kulturlegiTitle': 'کارت KulturLegi: فرهنگ، ورزش و دوره‌ها ارزان‌تر',
+  'freizeit.kulturlegiTitle': 'کارت «0»: فرهنگ، ورزش و دوره‌ها ارزان‌تر',
   'freizeit.kulturlegiBody':
-    'با درآمد کم، کارت KulturLegi به شما ۳۰ تا ۷۰ درصد تخفیف می‌دهد — موزه، استخر، دوره‌ها و خیلی چیزهای دیگر. اگر برای درخواست کمک می‌خواهید از تیم‌تان بپرسید.',
-  'freizeit.kulturlegiCta': 'رفتن به KulturLegi',
+    'با درآمد کم، کارت «0» به شما ۳۰ تا ۷۰ درصد تخفیف می‌دهد — موزه، استخر، دوره‌ها و خیلی چیزهای دیگر. اگر برای درخواست کمک می‌خواهید از تیم‌تان بپرسید.',
+  'freizeit.kulturlegiCta': 'رفتن به «0»',
   'freizeit.discoverTitle': 'بیشتر کشف کنید',
   'freizeit.discoverIntro':
     'اینجا پیشنهادهای بیشتری در شهر پیدا می‌کنید. صفحه‌ها در پنجره تازه باز می‌شوند.',
@@ -259,7 +259,7 @@ export const fa: Dictionary = {
   'match.reason.interest': 'با علاقه‌های شما جور است',
   'match.reason.language': 'به یکی از زبان‌های شماست',
   'match.reason.free': 'رایگان یا ارزان است',
-  'match.reason.discount': 'با KulturLegi تخفیف دارد',
+  'match.reason.discount': 'با «0» تخفیف دارد',
   'match.reason.soon': 'این هفته است',
   'match.reason.house': 'در خانه شماست',
   'freizeit.mail.subject': 'پیشنهادهای اوقات فراغت این هفته',

@@ -720,7 +720,7 @@ export const tr: Dictionary = {
   'report.title': 'Sorun bildir',
   'report.subtitle': 'Teknik sorun veya anlaşmazlık — ekip bildirimi görür.',
   'report.emergencyTitle': 'Acil tehlike mi?',
-  'report.emergencyMessage': 'Acil durumda: 112. Mesai saatleri dışında acil durum: 044 415 63 30.',
+  'report.emergencyMessage': 'Acil durumda: 112. Mesai saatleri dışında acil durum: «0».',
   'report.noPlacement': 'Henüz bir konutunuz yok. Danışmanlık ekibine başvurun.',
   'report.categoryMaintenance': 'Teknik sorun',
   'report.categoryMaintenanceDesc': 'Bozuk cihazlar, su hasarı, ısıtma vb.',
@@ -2118,10 +2118,10 @@ export const tr: Dictionary = {
   'profile.career.shareHousematesLabel': 'Ev arkadaşlarım başlığımı ve becerilerimi görebilir',
   'profile.career.shareHousematesHint':
     'Sadece başlık ve beceriler, asla özgeçmiş veya hedefler değil. Varsayılan olarak kapalı.',
-  'freizeit.kulturlegiTitle': 'KulturLegi: kültür, spor ve kurslar daha ucuz',
+  'freizeit.kulturlegiTitle': '«0»: kültür, spor ve kurslar daha ucuz',
   'freizeit.kulturlegiBody':
-    'Geliriniz düşükse KulturLegi size yüzde 30 ile 70 arasında indirim sağlar — müzeler, yüzme havuzları, kurslar ve çok daha fazlası. Başvuruda yardım isterseniz ekibinize sorun.',
-  'freizeit.kulturlegiCta': "KulturLegi'ye git",
+    'Geliriniz düşükse «0» size yüzde 30 ile 70 arasında indirim sağlar — müzeler, yüzme havuzları, kurslar ve çok daha fazlası. Başvuruda yardım isterseniz ekibinize sorun.',
+  'freizeit.kulturlegiCta': "«0»'ye git",
   'freizeit.discoverTitle': 'Daha fazlasını keşfedin',
   'freizeit.discoverIntro':
     'Burada şehirde daha fazla teklif bulursunuz. Sayfalar yeni bir pencerede açılır.',
@@ -2144,7 +2144,7 @@ export const tr: Dictionary = {
   'match.reason.interest': 'ilgi alanlarınıza uyuyor',
   'match.reason.language': 'dillerinizden birinde',
   'match.reason.free': 'ücretsiz veya ucuz',
-  'match.reason.discount': 'KulturLegi indirimi var',
+  'match.reason.discount': '«0» indirimi var',
   'match.reason.soon': 'bu hafta',
   'match.reason.house': 'evinizde',
   'freizeit.mail.subject': 'Bu haftaki boş zaman önerileriniz',

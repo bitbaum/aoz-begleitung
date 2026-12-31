@@ -676,7 +676,7 @@ export const ar: Dictionary = {
   'report.title': 'الإبلاغ عن مشكلة',
   'report.subtitle': 'عطل أو خلاف — الفريق يراه.',
   'report.emergencyTitle': 'خطر مباشر؟',
-  'report.emergencyMessage': 'في الطوارئ: 112. خارج الدوام: 044 415 63 30.',
+  'report.emergencyMessage': 'في الطوارئ: 112. خارج الدوام: «0».',
   'report.noPlacement': 'ليس لديك سكن بعد. تواصل مع المشرف/ة.',
 
   'rules.title': 'نظام المنزل',
@@ -2019,10 +2019,10 @@ export const ar: Dictionary = {
   'profile.career.shareHousematesLabel': 'يمكن لشركائي في السكن رؤية عنواني ومهاراتي',
   'profile.career.shareHousematesHint':
     'العنوان والمهارات فقط، وليس السيرة الذاتية أو الأهداف أبدًا. مُطفأ افتراضيًا.',
-  'freizeit.kulturlegiTitle': 'بطاقة KulturLegi: ثقافة ورياضة ودورات بسعر أقل',
+  'freizeit.kulturlegiTitle': 'بطاقة «0»: ثقافة ورياضة ودورات بسعر أقل',
   'freizeit.kulturlegiBody':
-    'إذا كان دخلك منخفضًا تمنحك بطاقة KulturLegi خصمًا من 30 إلى 70 بالمئة — متاحف ومسابح ودورات وغير ذلك. اسأل فريقك إذا أردت مساعدة في الطلب.',
-  'freizeit.kulturlegiCta': 'إلى KulturLegi',
+    'إذا كان دخلك منخفضًا تمنحك بطاقة «0» خصمًا من 30 إلى 70 بالمئة — متاحف ومسابح ودورات وغير ذلك. اسأل فريقك إذا أردت مساعدة في الطلب.',
+  'freizeit.kulturlegiCta': 'إلى «0»',
   'freizeit.discoverTitle': 'اكتشف المزيد',
   'freizeit.discoverIntro': 'هنا تجد مزيدًا من العروض في المدينة. تُفتح الصفحات في نافذة جديدة.',
   'freizeit.source.maps': 'ثقافة وترفيه بأسعار منخفضة، بلغات كثيرة.',
@@ -2043,7 +2043,7 @@ export const ar: Dictionary = {
   'match.reason.interest': 'يناسب اهتماماتك',
   'match.reason.language': 'بإحدى لغاتك',
   'match.reason.free': 'مجاني أو رخيص',
-  'match.reason.discount': 'يوجد خصم بـ KulturLegi',
+  'match.reason.discount': 'يوجد خصم بـ «0»',
   'match.reason.soon': 'هذا الأسبوع',
   'match.reason.house': 'في بيتك',
   'freizeit.mail.subject': 'اقتراحات وقت الفراغ لهذا الأسبوع',

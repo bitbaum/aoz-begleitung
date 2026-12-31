@@ -1,6 +1,11 @@
 'use client'
 
-import { useState, useTransition, type ReactNode } from 'react'
+import { createContext, useContext, useState, useTransition, type ReactNode } from 'react'
+
+const FormPending = createContext(false)
+
+/** Is the form around this button on its way? Its buttons turn and wait. */
+export const useAnswerPending = () => useContext(FormPending)
 
 /** What the actions of this product answer with. */
 export type FormAnswer = {
@@ -22,6 +27,7 @@ export function AnswerForm({
   resetOnDone = false,
   onDone,
   className,
+  id,
   children,
 }: {
   action: (formData: FormData) => Promise<FormAnswer>
@@ -32,6 +38,8 @@ export function AnswerForm({
   resetOnDone?: boolean
   onDone?: () => void
   className?: string
+  /** For a control outside the form that fills its fields. */
+  id?: string
   children: ReactNode
 }) {
   const [answer, setAnswer] = useState<{ ok: boolean; text?: string } | null>(null)
@@ -39,6 +47,7 @@ export function AnswerForm({
 
   return (
     <form
+      id={id}
       className={className}
       aria-busy={pending}
       onSubmit={(event) => {
@@ -61,7 +70,7 @@ export function AnswerForm({
         })
       }}
     >
-      {children}
+      <FormPending.Provider value={pending}>{children}</FormPending.Provider>
       {answer?.text && (
         <p
           role={answer.ok ? 'status' : 'alert'}

@@ -11,9 +11,6 @@ interface HousingResult {
   availableSpots: number
   currentResidentCount: number
   fitScore: number
-  strengths: string[]
-  concerns: string[]
-  conflicts: { severity: string; message: string }[]
   isEmpty: boolean
   features: {
     sharedKitchen: boolean
@@ -36,8 +33,8 @@ export function PortalHousingBrowse({ results }: PortalHousingBrowseProps) {
 
   if (results.length === 0) {
     return (
-      <div className="card text-center py-12">
-        <p className="text-ui-muted">{L.noMatches}</p>
+      <div className="card py-8 text-center">
+        <p className="text-ui-text">{L.noMatches}</p>
       </div>
     )
   }
@@ -47,8 +44,7 @@ export function PortalHousingBrowse({ results }: PortalHousingBrowseProps) {
       {results.map((result) => (
         <HousingCard key={result.unitId} result={result} L={L} />
       ))}
-
-      <p className="text-sm text-ui-muted text-center pt-4">{L.contactHint}</p>
+      <p className="text-sm text-ui-muted">{L.contactHint}</p>
     </div>
   )
 }
@@ -79,7 +75,7 @@ function HousingCard({
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="flex flex-wrap gap-2">
         {result.features.sharedKitchen && <FeaturePill>{L.features.sharedKitchen}</FeaturePill>}
         {result.features.privateKitchen && <FeaturePill>{L.features.privateKitchen}</FeaturePill>}
         {result.features.smokingAllowed ? (
@@ -94,31 +90,6 @@ function HousingCard({
         {result.features.groundFloor && <FeaturePill>{L.features.groundFloor}</FeaturePill>}
         {result.features.elevator && <FeaturePill>{L.features.elevator}</FeaturePill>}
       </div>
-
-      {(result.strengths.length > 0 || result.concerns.length > 0) && (
-        <div className="grid sm:grid-cols-2 gap-4 text-sm">
-          {result.strengths.length > 0 && (
-            <div>
-              <p className="eyebrow text-status-success-text">{L.strengths}</p>
-              <ul className="mt-1 space-y-1 text-ui-muted">
-                {result.strengths.map((s) => (
-                  <li key={s}>• {s}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {result.concerns.length > 0 && (
-            <div>
-              <p className="eyebrow text-status-warning-text">{L.concerns}</p>
-              <ul className="mt-1 space-y-1 text-ui-muted">
-                {result.concerns.map((c) => (
-                  <li key={c}>• {c}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { PortalNoHome } from '@/components/portal/PortalNoHome'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { db, resident as residentTable, placement as placementTable } from '@/lib/db'
@@ -32,11 +33,7 @@ export default async function PortalDecisionsPage() {
 
   const placement = resident.placements[0]
   if (!placement) {
-    return (
-      <PageShell>
-        <PageHeader title={t('decisions.title')} description={t('decisions.noPlacement')} />
-      </PageShell>
-    )
+    return <PortalNoHome title={t('decisions.title')} message={t('decisions.noPlacement')} t={t} />
   }
 
   const unitId = placement.housingUnitId

@@ -1,3 +1,4 @@
+import { PortalNoHome } from '@/components/portal/PortalNoHome'
 import { PageHeader } from '@/components/ui/Page'
 import type { Metadata } from 'next'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -48,12 +49,7 @@ export default async function ChoresPage() {
 
   const placement = resident.placements[0]
   if (!placement) {
-    return (
-      <div>
-        <h1 className="page-title">{t('chores.title')}</h1>
-        <p className="text-ui-muted">{t('chores.noPlacement')}</p>
-      </div>
-    )
+    return <PortalNoHome title={t('chores.title')} message={t('chores.noPlacement')} t={t} />
   }
 
   // tasks and balances both only need placement.housingUnitId — fetch in parallel

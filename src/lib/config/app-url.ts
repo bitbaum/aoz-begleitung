@@ -8,10 +8,24 @@ export function getAppUrl(): string {
 
 /**
  * Where the PUBLIC site serves, for metadata that search engines and link
- * scrapers fetch: `metadataBase`, the sitemap and robots.txt. Falls back to the
- * live host, never localhost — a sitemap full of `localhost` URLs is worse than
- * none, and the og:image had exactly that bug before `metadataBase` existed.
+ * scrapers fetch: `metadataBase`, the sitemap and robots.txt. Every deployment
+ * sets `NEXT_PUBLIC_APP_URL`; without it the address is this machine's, never
+ * another organisation's site.
  */
 export function publicSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'https://aoz.orangecat.ch').replace(/\/$/, '')
+  return getAppUrl().replace(/\/$/, '')
+}
+
+/**
+ * Has this installation been told its address? Without it nothing may be
+ * announced to search engines: a list of this machine's own addresses is worse
+ * than no list.
+ */
+export function siteAddressIsSet(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_APP_URL)
+}
+
+/** The same without the scheme, as people say it: `portal.example.org`. */
+export function publicSiteHost(): string {
+  return new URL(publicSiteUrl()).host
 }

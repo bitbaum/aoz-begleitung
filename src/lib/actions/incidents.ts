@@ -14,6 +14,9 @@ import {
   ResolveIncidentSchema,
   FollowUpInputSchema,
   UpdateMediationTimeSchema,
+  readForm,
+  refusal,
+  type FormRefusal,
 } from '@/lib/validation'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
@@ -39,9 +42,15 @@ const ClearFollowUpSchema = z.object({
   incidentId: idSchema,
 })
 
-export async function createIncident(formData: FormData): Promise<void> {
+/** Redirects when it worked; otherwise says why, so the report stays on the screen. */
+export async function createIncident(formData: FormData): Promise<FormRefusal> {
   const user = await requirePermission('incidents:write')
-  const data = validateFormData(IncidentInputSchema, formData)
+  const { data, refused } = readForm(
+    IncidentInputSchema,
+    formData,
+    ERROR_MESSAGES.INCIDENT_CREATE_ERROR,
+  )
+  if (refused) return refused
   await assertInWorld(user, {
     housingUnitIds: [data.housingUnitId],
     residentIds: [data.reportedById, data.subjectId],
@@ -88,7 +97,7 @@ export async function createIncident(formData: FormData): Promise<void> {
     incidentId = created.id
   } catch (error) {
     logger.errorWithCause('Failed to create incident', error, { housingUnitId: data.housingUnitId })
-    throw new Error(ERROR_MESSAGES.INCIDENT_CREATE_ERROR)
+    return refusal(ERROR_MESSAGES.INCIDENT_CREATE_ERROR)
   }
 
   redirect(`/incidents/${incidentId}?created=true`)

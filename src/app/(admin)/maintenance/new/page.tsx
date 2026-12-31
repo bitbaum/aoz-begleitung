@@ -1,3 +1,4 @@
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import type { Metadata } from 'next'
 import Link from '@/components/ui/Link'
 import { createMaintenanceRequest } from '@/lib/actions'
@@ -45,7 +46,11 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
       </div>
 
       <div className="card">
-        <form id="maintenance-new-form" action={createMaintenanceRequest} className="space-y-6">
+        <AnswerForm
+          id="maintenance-new-form"
+          action={createMaintenanceRequest}
+          className="space-y-6"
+        >
           <div
             id="maintenance-new-validation-summary"
             className="hidden alert-error"
@@ -185,7 +190,7 @@ export default async function NewMaintenanceRequestPage({ searchParams }: Props)
             </Link>
             <SubmitButton className="btn-primary">{MAINTENANCE_PAGE_LABELS.submit}</SubmitButton>
           </div>
-        </form>
+        </AnswerForm>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { getPortalAuth } from '@/lib/portal-auth'
+import { getPortalAuth, getPortalResident } from '@/lib/portal-auth'
+import { PortalNoHome } from '@/components/portal/PortalNoHome'
 import { getUnitExpenseData } from '@/lib/expenses/data'
 import { ResidentAvatar } from '@/components/portal/ResidentAvatar'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -24,9 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PortalExpensesPage() {
   const auth = await getPortalAuth()
-  if (!auth) redirect('/login')
-
   const { t, locale } = await getRequestTranslator()
+  if (!auth) {
+    // Signed in without a flat is not signed out: the menu offered this page.
+    if (!(await getPortalResident())) redirect('/login')
+    return <PortalNoHome title={t('expenses.title')} message={t('error.noPlacement')} t={t} />
+  }
   const L = buildExpenseLabels(t)
 
   const data = await getUnitExpenseData(auth.placement.housingUnitId)

@@ -1,3 +1,4 @@
+import { composeRoommateWish } from '@/lib/preferences/roommate-wish'
 import { db, resident as residentTable } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
@@ -114,18 +115,13 @@ function preferencesPatch(stored: StoredPreferences, data: PreferencesData) {
     if (!sameValue(stored[field], next)) patch[field] = next
   }
 
-  // Roommate wishes are written from two fields the form does not pre-fill,
-  // so both blank means "no new wish" — keep what is stored. (Stored in its
-  // own column, NOT notes.)
-  const roommatePrefsText =
-    [
-      data.preferredAgeRange ? `Altersgruppe: ${data.preferredAgeRange}` : null,
-      data.additionalPreferences || null,
-    ]
-      .filter(Boolean)
-      .join('. ') || null
-  if (roommatePrefsText && roommatePrefsText !== stored.roommatePreferences) {
-    patch.roommatePreferences = roommatePrefsText
-  }
+  // The form shows the stored wish in both fields, so what arrives is the
+  // whole wish. Both blank changes nothing: an older page that did not show
+  // the wish must not wipe it. (Its own column, NOT notes.)
+  const wish = composeRoommateWish({
+    ageRange: data.preferredAgeRange ?? '',
+    words: data.additionalPreferences ?? '',
+  })
+  if (wish && wish !== stored.roommatePreferences) patch.roommatePreferences = wish
   return patch as Partial<typeof residentTable.$inferInsert>
 }

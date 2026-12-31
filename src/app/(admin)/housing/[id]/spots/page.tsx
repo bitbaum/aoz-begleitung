@@ -1,3 +1,5 @@
+import { AnswerForm } from '@/components/ui/AnswerForm'
+import { PendingButton } from '@/components/ui/PendingButton'
 import { PageHeader } from '@/components/ui/Page'
 import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
@@ -230,9 +232,9 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   className="input"
                 />
               </div>
-              <button type="submit" className="btn-primary w-full min-h-[44px]">
+              <PendingButton className="btn-primary w-full min-h-[44px]">
                 {HOUSING_SPOTS_LABELS.createRoomBtn}
-              </button>
+              </PendingButton>
             </form>
           </div>
 
@@ -242,7 +244,7 @@ export default async function SpotManagementPage({ params, searchParams }: Props
               <h3 className="font-semibold text-ui-text">{HOUSING_SPOTS_LABELS.singleTitle}</h3>
             </div>
             <p className="text-xs text-ui-muted mb-4">{HOUSING_SPOTS_LABELS.singleDesc}</p>
-            <form action={createSpot} className="space-y-3">
+            <AnswerForm action={createSpot} className="space-y-3" resetOnDone>
               <input type="hidden" name="housingUnitId" value={id} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -319,10 +321,10 @@ export default async function SpotManagementPage({ params, searchParams }: Props
                   {HOUSING_SPOTS_LABELS.requiresMedDocs}
                 </span>
               </label>
-              <button type="submit" className="btn-primary w-full min-h-[44px]">
+              <PendingButton className="btn-primary w-full min-h-[44px]">
                 {HOUSING_SPOTS_LABELS.createSpotBtn}
-              </button>
-            </form>
+              </PendingButton>
+            </AnswerForm>
           </div>
         </div>
       </div>

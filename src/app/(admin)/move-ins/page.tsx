@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import type { Metadata } from 'next'
 import Link from '@/components/ui/Link'
 import { hasPermission, requirePermission } from '@/lib/auth'
@@ -72,8 +73,7 @@ export default async function MoveInsPage({
                         <input type="hidden" name="placementId" value={moveIn.placementId} />
                         <input type="hidden" name="item" value={entry.id} />
                         <input type="hidden" name="done" value={entry.doneAt ? 'false' : 'true'} />
-                        <button
-                          type="submit"
+                        <PendingButton
                           className={
                             entry.doneAt
                               ? 'min-h-[44px] px-2 text-sm text-ui-muted hover:underline'
@@ -81,7 +81,7 @@ export default async function MoveInsPage({
                           }
                         >
                           {entry.doneAt ? L.untick : L.tick}
-                        </button>
+                        </PendingButton>
                       </form>
                     )}
                   </li>

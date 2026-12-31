@@ -6,6 +6,7 @@
  */
 
 import { freeChain, usableChain, chainFrom } from '@bitbaum/ai-kit'
+import { getAppUrl } from '@/lib/config/app-url'
 import { BRAND } from '@/lib/config/brand'
 import { DISCLOSED_AI_PROVIDER_IDS } from '@/lib/config/ai-disclosure'
 import { completeProviderRequest } from './transport'
@@ -120,7 +121,7 @@ export async function getAIProviderConfigs(): Promise<AIProviderConfig[]> {
     }
     if (provider === 'openrouter') {
       // OpenRouter attributes free-tier usage by referer/title.
-      headers['HTTP-Referer'] = env.NEXT_PUBLIC_APP_URL ?? 'https://aoz.orangecat.ch'
+      headers['HTTP-Referer'] = env.NEXT_PUBLIC_APP_URL ?? getAppUrl()
       headers['X-Title'] = BRAND.productName
     }
 

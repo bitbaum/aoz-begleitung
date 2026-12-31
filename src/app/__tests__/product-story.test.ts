@@ -8,6 +8,7 @@ afterEach(() => {
 
 async function paths(brand: string): Promise<string[]> {
   vi.stubEnv('NEXT_PUBLIC_BRAND', brand)
+  vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://portal.example.org')
   vi.resetModules()
   const { default: sitemap } = await import('../sitemap')
   return sitemap().map((entry) => new URL(entry.url).pathname)

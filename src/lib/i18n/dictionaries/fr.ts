@@ -704,7 +704,7 @@ export const fr: Dictionary = {
   'report.title': 'Signaler un problème',
   'report.subtitle': 'Un dégât ou un conflit — l’équipe le voit.',
   'report.emergencyTitle': 'Danger immédiat ?',
-  'report.emergencyMessage': 'En cas d’urgence : 112. Hors bureau : 044 415 63 30.',
+  'report.emergencyMessage': 'En cas d’urgence : 112. Hors bureau : «0».',
   'report.noPlacement': 'Vous n’avez pas encore de logement. Contactez le suivi.',
 
   'rules.title': 'Règlement intérieur',
@@ -2111,10 +2111,10 @@ export const fr: Dictionary = {
     'Mes colocataires peuvent voir mon titre et mes compétences',
   'profile.career.shareHousematesHint':
     'Seulement le titre et les compétences, jamais le CV ni les objectifs. Désactivé par défaut.',
-  'freizeit.kulturlegiTitle': 'KulturLegi : culture, sport et cours moins chers',
+  'freizeit.kulturlegiTitle': '«0» : culture, sport et cours moins chers',
   'freizeit.kulturlegiBody':
-    'Avec un petit revenu, la KulturLegi vous donne 30 à 70 % de réduction — musées, piscines, cours et bien plus. Demandez à votre équipe si vous voulez de l’aide pour la demande.',
-  'freizeit.kulturlegiCta': 'Vers la KulturLegi',
+    'Avec un petit revenu, la «0» vous donne 30 à 70 % de réduction — musées, piscines, cours et bien plus. Demandez à votre équipe si vous voulez de l’aide pour la demande.',
+  'freizeit.kulturlegiCta': 'Vers la «0»',
   'freizeit.discoverTitle': 'Découvrir plus',
   'freizeit.discoverIntro':
     'Vous trouvez ici encore plus d’offres en ville. Les pages s’ouvrent dans une nouvelle fenêtre.',
@@ -2138,7 +2138,7 @@ export const fr: Dictionary = {
   'match.reason.interest': 'cela correspond à vos intérêts',
   'match.reason.language': 'c’est dans une de vos langues',
   'match.reason.free': 'c’est gratuit ou bon marché',
-  'match.reason.discount': 'il y a une réduction KulturLegi',
+  'match.reason.discount': 'il y a une réduction «0»',
   'match.reason.soon': 'c’est cette semaine',
   'match.reason.house': 'c’est dans votre maison',
   'freizeit.mail.subject': 'Vos idées de loisirs pour cette semaine',

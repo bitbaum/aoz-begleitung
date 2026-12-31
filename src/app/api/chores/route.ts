@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db, housingUnit, householdTask } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
-import { requireStaffAuth } from '@/lib/auth'
+import { staffGate } from '@/lib/auth/api-gate'
 import { unitWorldFilter } from '@/lib/simulation/world'
 import { portalCreateTaskSchema, ValidationError, validateFormData } from '@/lib/validation/schemas'
 import { logAudit } from '@/lib/audit'
@@ -34,15 +34,8 @@ import { recordCreated } from '@/lib/chores/edit'
 const staffCreateTaskSchema = z.object({ housingUnitId: z.string().min(1) })
 
 export async function POST(request: NextRequest) {
-  let staff
-  try {
-    staff = await requireStaffAuth()
-  } catch {
-    return NextResponse.json(
-      { success: false, error: ERROR_MESSAGES.NOT_AUTHENTICATED },
-      { status: 401 },
-    )
-  }
+  const { user: staff, refusal } = await staffGate('housing:read')
+  if (refusal) return refusal
 
   let unitId: string
   let data: ReturnType<typeof validateFormData<typeof portalCreateTaskSchema>>

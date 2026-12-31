@@ -146,10 +146,10 @@ export const so: Dictionary = {
     'Dadka aan la deggan ahay waxay arki karaan cinwaankayga iyo xirfadahayga',
   'profile.career.shareHousematesHint':
     'Kaliya cinwaanka iyo xirfadaha, weligood CV-ga ama yoolalka. Asal ahaan waa dansan yahay.',
-  'freizeit.kulturlegiTitle': 'KulturLegi: dhaqan, isboorti iyo koorsooyin ka jaban',
+  'freizeit.kulturlegiTitle': '«0»: dhaqan, isboorti iyo koorsooyin ka jaban',
   'freizeit.kulturlegiBody':
-    'Haddii dakhligaagu yar yahay, KulturLegi waxay ku siinaysaa 30 ilaa 70 boqolkiiba qiimo dhimis — matxafyo, barkado dabaal, koorsooyin iyo wax badan. Weydii kooxdaada haddii aad rabto caawimo codsiga.',
-  'freizeit.kulturlegiCta': 'U gudub KulturLegi',
+    'Haddii dakhligaagu yar yahay, «0» waxay ku siinaysaa 30 ilaa 70 boqolkiiba qiimo dhimis — matxafyo, barkado dabaal, koorsooyin iyo wax badan. Weydii kooxdaada haddii aad rabto caawimo codsiga.',
+  'freizeit.kulturlegiCta': 'U gudub «0»',
   'freizeit.discoverTitle': 'Wax badan ogow',
   'freizeit.discoverIntro':
     'Halkan waxaad ka helaysaa dalabyo kale oo magaalada ah. Boggaggu waxay ka furmayaan daaqad cusub.',
@@ -173,7 +173,7 @@ export const so: Dictionary = {
   'match.reason.interest': 'waxay ku habboon tahay xiisahaaga',
   'match.reason.language': 'waxay ku jirtaa mid ka mid ah luqadahaaga',
   'match.reason.free': 'waa bilaash ama jaban',
-  'match.reason.discount': 'waxaa jira qiimo dhimis KulturLegi',
+  'match.reason.discount': 'waxaa jira qiimo dhimis «0»',
   'match.reason.soon': 'waa toddobaadkan',
   'match.reason.house': 'waxay ka dhacaysaa gurigaaga',
   'freizeit.mail.subject': 'Talooyinka waqtiga firaaqada ee toddobaadkan',

@@ -39,6 +39,8 @@ export interface JobSource {
 }
 
 export interface Region {
+  /** The numbers everybody here dials in danger. */
+  emergency: { police: string; ambulance: string }
   /** Public lists of open jobs, read once a day. @see lib/leads/sources.ts */
   jobSources: readonly JobSource[]
   /** How paid work with the usual permits is allowed here; the coach confirms it per job. */

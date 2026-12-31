@@ -20,7 +20,8 @@ export default function PortalError({
 
   return (
     <ErrorBoundaryUI
-      description={t('error.portalMessage')}
+      title={t('error.portalMessage')}
+      retryLabel={t('chat.retry')}
       onRetry={reset}
       backHref="/portal"
       backLabel={t('error.portalHome')}

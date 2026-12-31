@@ -5,6 +5,8 @@ import { eq, and, ne, asc } from 'drizzle-orm'
 import { toResidentProfile } from '@/lib/compatibility/convert'
 import { calculateApartmentProfile, calculateApartmentFit } from '@/lib/compatibility/aggregate'
 import { PortalHousingBrowse } from '@/components/portal/PortalHousingBrowse'
+import { PortalWhoHelps } from '@/components/portal/PortalWhoHelps'
+import { unitWorldFilter } from '@/lib/simulation/world'
 import { requireResidentCookie } from '@/lib/portal-auth'
 import Link from 'next/link'
 import { getRequestTranslator } from '@/lib/i18n/request'
@@ -42,7 +44,8 @@ export default async function PortalHousingPage() {
 
   // Fetch available housing units with current residents and available spots
   const units = await db.query.housingUnit.findMany({
-    where: eq(housingUnit.status, 'AVAILABLE'),
+    // A demo persona sees demo flats, everybody else the real ones.
+    where: and(eq(housingUnit.status, 'AVAILABLE'), unitWorldFilter(resident)),
     with: {
       placements: {
         where: eq(placement.status, 'ACTIVE'),
@@ -69,9 +72,9 @@ export default async function PortalHousingPage() {
         availableSpots: unit.spots.length,
         currentResidentCount: currentResidents.length,
         fitScore: fit.fitScore,
-        strengths: fit.strengths,
-        concerns: fit.warnings,
-        conflicts: fit.conflicts.map((c) => ({ severity: c.severity, message: c.message })),
+        // The notes behind the score are the team's working words about this
+        // person, in the team's language: they stay with the team.
+        blocked: fit.conflicts.some((c) => c.severity === 'BLOCKING'),
         isEmpty: currentResidents.length === 0,
         features: {
           sharedKitchen: unit.sharedKitchen,
@@ -84,7 +87,8 @@ export default async function PortalHousingPage() {
         },
       }
     })
-    .filter((r) => !r.conflicts.some((c) => c.severity === 'BLOCKING'))
+    .filter((r) => !r.blocked)
+    .map(({ blocked: _blocked, ...shown }) => shown)
     .sort((a, b) => b.fitScore - a.fitScore)
 
   return (
@@ -101,6 +105,10 @@ export default async function PortalHousingPage() {
       </div>
 
       <PortalHousingBrowse results={results} />
+
+      <div className="mt-8">
+        <PortalWhoHelps area="living" t={t} />
+      </div>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import type { Metadata } from 'next'
 import { requirePermission } from '@/lib/auth'
 import { loadChoices } from '@/lib/choices/load'
@@ -159,9 +160,9 @@ function DueList({ rows }: { rows: Awaited<ReturnType<typeof listPeriodicDue>>['
           <form action={createInspection}>
             <input type="hidden" name="housingUnitId" value={row.housingUnitId} />
             <input type="hidden" name="kind" value={row.kind} />
-            <button type="submit" className="btn-outline min-h-[44px] w-full sm:w-auto">
+            <PendingButton className="btn-outline min-h-[44px] w-full sm:w-auto">
               {L.createForDue}
-            </button>
+            </PendingButton>
           </form>
         </li>
       ))}

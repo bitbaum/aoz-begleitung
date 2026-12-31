@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -154,9 +155,7 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
     return (
       <form action={action}>
         <input type="hidden" name="id" value={id} />
-        <button type="submit" className={`${variant} min-h-[44px] px-4`}>
-          {label}
-        </button>
+        <PendingButton className={`${variant} min-h-[44px] px-4`}>{label}</PendingButton>
       </form>
     )
   }
@@ -318,9 +317,9 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
                   placeholder={t(claimContactKey)}
                   className="input min-h-[44px] flex-1"
                 />
-                <button type="submit" className="btn-primary min-h-[44px] px-4">
+                <PendingButton className="btn-primary min-h-[44px] px-4">
                   {t('messages.send')}
-                </button>
+                </PendingButton>
               </form>
             </details>
           ) : null}
@@ -387,9 +386,9 @@ export default async function PortalMarketplacePage({ searchParams }: Props) {
                 className="input"
               />
               <div>
-                <button type="submit" className="btn-outline min-h-[44px] px-4">
+                <PendingButton className="btn-outline min-h-[44px] px-4">
                   {t('marketplace.reportSubmit')}
-                </button>
+                </PendingButton>
               </div>
             </form>
           </details>

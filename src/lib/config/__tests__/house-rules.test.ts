@@ -1,4 +1,12 @@
-import { DELEGATION_ALLOWS_UNIT_RULE, ORG_RULE_CATALOG, ORG_RULE_KEYS } from '../house-rules'
+import { createHash } from 'node:crypto'
+import { BRANDS } from '../brand'
+import {
+  DELEGATION_ALLOWS_UNIT_RULE,
+  ORG_RULE_CATALOG,
+  ORG_RULE_KEYS,
+  orgRuleCatalog,
+} from '../house-rules'
+import { REGIONS } from '../regions'
 
 describe('ORG_RULE_CATALOG', () => {
   it('has unique keys — keys are the stable identity the sync is keyed on', () => {
@@ -56,4 +64,23 @@ describe('ORG_RULE_CATALOG', () => {
     // would show residents a rule the organization does not actually grant.
     expect(guests.body).toContain('nicht übernachten')
   })
+
+  it('keeps the signed wording: one changed word asks every resident to confirm again', () => {
+    // Wording is what people confirmed. A change here is a new version for
+    // everybody, so it is made on purpose and this line is updated with it.
+    const wording = orgRuleCatalog(BRANDS.aoz, REGIONS.zuerich).map((r) => [r.key, r.title, r.body])
+    const print = createHash('sha256').update(JSON.stringify(wording)).digest('hex').slice(0, 16)
+    expect(print).toMatchInlineSnapshot(`"e5de939dc3c74bf7"`)
+  })
+
+  it.each(['muster', 'beispiel'] as const)(
+    'gives %s the same topics without another organisation’s city or name',
+    (id) => {
+      const rules = orgRuleCatalog(BRANDS[id], REGIONS[BRANDS[id].region])
+      expect(rules.map((r) => r.key)).toEqual(ORG_RULE_KEYS)
+      const text = rules.map((r) => `${r.title} ${r.body}`).join(' ')
+      expect(text).not.toMatch(/Züri|ERZ|zwei Monaten/)
+      expect(text).not.toContain(BRANDS.aoz.orgName)
+    },
+  )
 })

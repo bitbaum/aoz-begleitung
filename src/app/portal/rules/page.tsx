@@ -1,3 +1,4 @@
+import { PortalNoHome } from '@/components/portal/PortalNoHome'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -30,12 +31,7 @@ export default async function PortalRulesPage() {
 
   const placement = resident.placements[0]
   if (!placement) {
-    return (
-      <div>
-        <h1 className="page-title">{t('rules.title')}</h1>
-        <p className="text-ui-muted">{t('rules.noPlacement')}</p>
-      </div>
-    )
+    return <PortalNoHome title={t('rules.title')} message={t('rules.noPlacement')} t={t} />
   }
 
   const enforcement = enforcementText(t)

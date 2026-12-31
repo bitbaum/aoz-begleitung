@@ -10,6 +10,9 @@ import {
   MaintenanceRequestInputSchema,
   MaintenanceStatusUpdateSchema,
   AssignMaintenanceSchema,
+  readForm,
+  refusal,
+  type FormRefusal,
 } from '@/lib/validation'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
@@ -30,9 +33,15 @@ import { assertInWorld, assertSpotsOfUnit, unitIdInWorld } from '@/lib/simulatio
  * flat and reporter are of the acting user's world; updates match only that
  * world's tickets (an other-world id behaves like an unknown one).
  */
-export async function createMaintenanceRequest(formData: FormData): Promise<void> {
+/** Redirects when it worked; otherwise says why, so the report stays on the screen. */
+export async function createMaintenanceRequest(formData: FormData): Promise<FormRefusal> {
   const user = await requirePermission('maintenance:write')
-  const data = validateFormData(MaintenanceRequestInputSchema, formData)
+  const { data, refused } = readForm(
+    MaintenanceRequestInputSchema,
+    formData,
+    ERROR_MESSAGES.MAINTENANCE_CREATE_ERROR,
+  )
+  if (refused) return refused
   await assertInWorld(user, {
     housingUnitIds: [data.housingUnitId],
     residentIds: [data.reportedById],
@@ -71,7 +80,7 @@ export async function createMaintenanceRequest(formData: FormData): Promise<void
     logger.errorWithCause('Failed to create maintenance request', error, {
       housingUnitId: data.housingUnitId,
     })
-    throw new Error(ERROR_MESSAGES.MAINTENANCE_CREATE_ERROR)
+    return refusal(ERROR_MESSAGES.MAINTENANCE_CREATE_ERROR)
   }
 
   revalidatePath('/maintenance')
