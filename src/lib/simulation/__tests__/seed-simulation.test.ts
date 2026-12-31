@@ -5,6 +5,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import * as schemaTables from '@/lib/db/schema'
 import * as schemaRelations from '@/lib/db/relations'
+import { NEEDS_ROOM } from '@/lib/simulation/guides'
 import { DEMO_PERSONAS, personaCode } from '@/lib/simulation/personas'
 import {
   createRng,
@@ -61,6 +62,11 @@ describe('the world plan', () => {
     expect(new Set(plan.residents.map((r) => r.code)).size).toBe(120)
     expect(new Set(plan.residents.map((r) => r.id)).size).toBe(120)
     expect(new Set(plan.units.map((u) => u.code)).size).toBe(30)
+  })
+
+  it('leaves the person without a room whom the walkthrough finds one for', () => {
+    expect(plan.residents.some(({ id }) => id === NEEDS_ROOM)).toBe(true)
+    expect(plan.placements.some(({ residentId }) => residentId === NEEDS_ROOM)).toBe(false)
   })
 
   it('keeps its ids recognisable as invented, and names flats the way people do', () => {

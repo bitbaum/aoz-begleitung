@@ -14,6 +14,7 @@ export function SheetLink({
   leading,
   trailing,
   className,
+  guide,
 }: {
   href: string
   title: React.ReactNode
@@ -23,9 +24,11 @@ export function SheetLink({
   /** A state chip or a figure. */
   trailing?: React.ReactNode
   className?: string
+  /** Its name in the walkthrough (`lib/simulation/guides.ts`). */
+  guide?: string
 }) {
   return (
-    <Link href={href} className={clsx('sheet-row', className)}>
+    <Link href={href} data-guide={guide} className={clsx('sheet-row', className)}>
       {leading}
       {/* A state chip sits under the text on a phone, so the name keeps the
           full width, and at the end of the row from `sm` up. */}

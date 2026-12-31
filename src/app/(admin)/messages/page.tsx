@@ -51,6 +51,7 @@ export default async function StaffMessagesPage({ searchParams }: Props) {
               <Link
                 key={thread.id}
                 href={deskHref(thread.resident.id, thread.desk)}
+                data-guide={thread.waitingCount > 0 ? 'message-waiting' : undefined}
                 className="flex items-start justify-between gap-4 p-4 hover:bg-ui-subtle transition-colors min-h-[44px]"
               >
                 <div className="min-w-0">

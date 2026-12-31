@@ -32,7 +32,7 @@ export async function RecordsScreen({ viewer, params }: { viewer: AuthUser; para
 
   return (
     <div className="space-y-10">
-      <section className="space-y-3">
+      <section data-guide="export" className="space-y-3">
         <SectionHeader
           title="Daten herunterladen"
           description="Als CSV-Datei für Excel. Angaben, die Personen selbst erfasst haben, sind nie dabei."

@@ -18,7 +18,7 @@ export function SurveyResultsView({ results }: { results: SurveyResults }) {
       <p className="numeric text-sm text-ui-muted">{L.responsesCount(results.responses)}</p>
       <ol className="space-y-4">
         {results.questions.map((question, index) => (
-          <li key={question.id} className="card space-y-3">
+          <li key={question.id} data-guide="survey-answer" className="card space-y-3">
             <div>
               <p className="font-medium text-ui-text">
                 <span className="numeric text-ui-muted me-2">{index + 1}.</span>

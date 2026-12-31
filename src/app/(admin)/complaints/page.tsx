@@ -62,7 +62,7 @@ export default async function ComplaintsPage() {
       ) : (
         <ul data-guide="complaints" className="space-y-4">
           {complaints.map((complaint) => (
-            <li key={complaint.id} className="card">
+            <li key={complaint.id} data-guide="complaint" className="card">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow">{COMPLAINT_SUBJECT_LABELS[complaint.subject]}</p>

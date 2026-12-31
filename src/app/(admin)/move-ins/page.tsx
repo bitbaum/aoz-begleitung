@@ -58,7 +58,7 @@ export default async function MoveInsPage({
                     : `${moveIn.progress.done}/${moveIn.progress.total} ${L.done}`}
                 </span>
               </div>
-              <ul className="divide-y divide-ui-border">
+              <ul data-guide="movein-list" className="divide-y divide-ui-border">
                 {moveIn.entries.map((entry) => (
                   <li
                     key={entry.id}

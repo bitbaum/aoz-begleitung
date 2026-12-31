@@ -293,6 +293,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
   return (
     <SheetLink
       href={`/maintenance/${request.id}`}
+      guide="repair"
       leading={
         <Glyph
           name={MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'}

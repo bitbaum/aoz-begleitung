@@ -46,7 +46,7 @@ export function OpenListingCard({
     .join(' · ')
 
   return (
-    <li className="card">
+    <li data-guide="offer" className="card">
       <p className="eyebrow">
         {opportunityKindLabel(t, opportunity.kind as OpportunityKindId)}
         {programme ? ` · ${programmeLabel(t, programme)}` : ''}
@@ -159,7 +159,7 @@ export function OpenListingCard({
       ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <form action={expressInterest}>
+        <form action={expressInterest} data-guide="offer-answer">
           <input type="hidden" name="opportunityId" value={opportunity.id} />
           <button type="submit" className="btn-primary">
             {t('opportunities.express')}

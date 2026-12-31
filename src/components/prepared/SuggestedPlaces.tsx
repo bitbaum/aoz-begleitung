@@ -20,6 +20,7 @@ export function SuggestedPlaces({
         {places.map((place) => (
           <li
             key={place.id}
+            data-guide="place"
             className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
           >
             <div className="min-w-0 flex-1">

@@ -6,6 +6,9 @@ import { GUIDES, WORK_ROLES, guidePath } from '../guides'
 import { DEMO_PERSONAS } from '../personas'
 import { isPhoneStep, workPicture, workRoles } from '../work-pages'
 
+/** `data-guide="name"`, or a name on a condition: `guide={late ? 'name' : undefined}`. */
+const NAMED = 'guide=("[a-z-]+"|\\{[^}]*\\?\\s*.[a-z-]+. : undefined\\})'
+
 const inPublic = (path: string) => join(process.cwd(), 'public', path)
 
 describe('the walkthroughs of the demo', () => {
@@ -14,14 +17,14 @@ describe('the walkthroughs of the demo', () => {
   })
 
   it('points at what is there and says aloud what it shows', () => {
-    const source = execFileSync('git', ['grep', '-hoE', 'data-guide="[a-z]+"', '--', 'src'], {
+    const source = execFileSync('git', ['grep', '-hoE', NAMED, '--', 'src/app', 'src/components'], {
       encoding: 'utf8',
     })
     expect(
       guideProblems(GUIDES, {
         // The job coach follows one case from the first wish to the first weeks.
         maxSteps: 9,
-        marked: [...source.matchAll(/data-guide="([a-z]+)"/g)].map((match) => match[1]),
+        marked: [...source.matchAll(/["']([a-z-]+)["']/g)].map((match) => match[1]),
         sides: DEMO_PERSONAS.map((p) => p.key),
         spoken: JSON.parse(readFileSync(inPublic('demo-voice/index.json'), 'utf8')),
       }),

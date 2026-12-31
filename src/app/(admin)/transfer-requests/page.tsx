@@ -198,7 +198,7 @@ interface TransferRequestData {
 
 function TransferRequestCard({ request }: { request: TransferRequestData }) {
   return (
-    <div className="card p-4">
+    <div data-guide="transfer" className="card p-4">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -234,7 +234,11 @@ function TransferRequestCard({ request }: { request: TransferRequestData }) {
         </div>
       )}
 
-      {request.status === 'PENDING' && <TransferActions requestId={request.id} />}
+      {request.status === 'PENDING' && (
+        <div data-guide="transfer-answer">
+          <TransferActions requestId={request.id} />
+        </div>
+      )}
 
       {/* An approved request whose resident never moved is unfinished work,
           not history — keep the handoff into matching visible on the card. */}

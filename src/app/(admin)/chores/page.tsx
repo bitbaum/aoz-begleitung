@@ -184,6 +184,7 @@ export default async function AdminChoresPage({ searchParams }: Props) {
               return (
                 <SheetLink
                   key={round.id}
+                  guide={when.overdue ? 'chore-late' : undefined}
                   href={`/chores/${round.taskId}`}
                   title={`${who} · ${round.title}`}
                   detail={[round.unitCode, when.overdue ? null : when.text]

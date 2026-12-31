@@ -155,7 +155,7 @@ export function PairPanel({
         ) : null}
       </Link>
 
-      <div className="tile space-y-3 p-4">
+      <div data-guide="meeting" className="tile space-y-3 p-4">
         <h3 className="font-semibold text-ui-text">
           {view.kind === 'HELD' ? t('tandem.planHeld') : t('tandem.planTitle')}
         </h3>
@@ -247,7 +247,7 @@ export function PairPanel({
       </div>
 
       {ideas.length > 0 ? (
-        <div>
+        <div data-guide="ideas">
           <h3 className="font-semibold text-ui-text">{t('tandem.ideasTitle')}</h3>
           <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-ui-text">
             {ideas.map((idea) => (

@@ -48,7 +48,7 @@ export async function ReadinessPanel({
           ist.
         </p>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul data-guide="readiness-list" className="grid gap-2 sm:grid-cols-2">
         {steps.map(({ step, done: isDone }) => (
           <li key={step} className="flex items-start gap-2 text-sm">
             <span
@@ -67,7 +67,7 @@ export async function ReadinessPanel({
       </ul>
 
       {exists && mayHelp ? (
-        <details open={waits} className="border-t border-ui-border pt-3">
+        <details open={waits} data-guide="readiness-cv" className="border-t border-ui-border pt-3">
           <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
             {waits ? 'Bittet um einen Blick auf den Lebenslauf' : 'Rückmeldung zum Lebenslauf'}
           </summary>
@@ -80,7 +80,7 @@ export async function ReadinessPanel({
         </details>
       ) : null}
 
-      <details className="border-t border-ui-border pt-3">
+      <details data-guide="readiness-practice" className="border-t border-ui-border pt-3">
         <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-action">
           Vorstellungsgespräch üben
         </summary>

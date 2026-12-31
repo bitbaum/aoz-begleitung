@@ -3,18 +3,13 @@
 import { useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { GuideStep } from '@bitbaum/sitekit/guide'
-import { GUIDE_WORDS, GuideCard, setGuide } from '@bitbaum/sitekit/guide/react'
+import { GUIDE_WORDS, GuideFilm, setGuide } from '@bitbaum/sitekit/guide/react'
 import '@bitbaum/sitekit/guide.css'
 import { GUIDES } from '@/lib/simulation/guides'
 import { personaByKey } from '@/lib/simulation/personas'
 import { GuideFeedback } from './GuideFeedback'
 
-const CLASSES = {
-  card: 'guide-card',
-  primary: 'btn-primary',
-  secondary: 'btn-outline',
-  quiet: 'btn-ghost px-3',
-}
+const CLASSES = { card: 'guide-card', primary: 'btn-primary' }
 
 /** Become another persona and arrive on a step's page: a full page load, like the bar's. */
 function enterAs(step: GuideStep) {
@@ -36,7 +31,7 @@ function enterAs(step: GuideStep) {
 }
 
 /**
- * The walkthrough of the role somebody chose, on the shared card
+ * The walkthrough of the role somebody chose, as a film over the real pages
  * (`@bitbaum/sitekit/guide`). Ours are the texts (`lib/simulation/guides.ts`),
  * changing sides, and the question at the end. German like the bar: it speaks
  * to whoever is looking at the demo.
@@ -48,7 +43,7 @@ export function DemoGuide({ role }: { role: string }) {
   const [, startMoving] = useTransition()
   return (
     <div data-presenter dir="ltr">
-      <GuideCard
+      <GuideFilm
         guides={GUIDES}
         offer={role}
         label={(id) => personaByKey(id)?.label ?? ''}

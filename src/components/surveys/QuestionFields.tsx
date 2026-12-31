@@ -46,7 +46,7 @@ export function QuestionFields({
         const isChecked = (id: string) =>
           Array.isArray(preset) ? preset.includes(id) : preset === id
         return (
-          <li key={question.id}>
+          <li key={question.id} data-guide="question">
             <fieldset className="card space-y-3">
               <legend className="sr-only">{question.prompt}</legend>
               <p className="font-medium text-ui-text" aria-hidden>
