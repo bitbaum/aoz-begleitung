@@ -251,29 +251,7 @@ export const ALGORITHM_ACCURACY_LABELS = {
   predictableConflicts: 'Vorhersagbare Konflikte',
   unpredictable: 'Unvorhersehbar',
   notRated: 'Noch nicht bewertet',
-  // DashboardMetrics
   statFreeBeds: 'Freie Plätze',
-  statCheckInsOverdue: 'Check-ins überfällig',
-  statResidents: BRAND.clientTermPlural,
-  statWaitingForPlacement: (count: number) => `${count} warten auf Platzierung`,
-  statAllPlaced: 'Alle platziert',
-  statOfTotal: (total: number) => `von ${total} total`,
-  statActivePlacements: (count: number) => `von ${count} aktiven Platzierungen`,
-  statOpenIncidents: 'Offene Vorfälle',
-  statConflictsMaintenance: (conflicts: number, maintenance: number) =>
-    `${conflicts} Konflikte, ${maintenance} Reparaturen`,
-  // ConflictCard
-  conflictCardTitle: 'Konflikte',
-  conflictCardActiveSuffix: 'aktiv (30 Tage)',
-  conflictCardOldest: (days: number) => `Ältester: ${days} Tage ungelöst`,
-  conflictCardHotspots: 'Brennpunkte',
-  conflictCardOccupied: 'belegt',
-  conflictCardConflictCount: (count: number) => `${count} Konflikte`,
-  conflictCardLast7Days: 'Letzte 7 Tage',
-  conflictCardNoneNew: 'Keine neuen',
-  conflictCardNewCount: (count: number) => `${count} neue`,
-  conflictCardAllClear: 'Keine aktiven Konflikte',
-  conflictCardViewAll: 'Alle Vorfälle',
   // RecentPlacementsTable
   checkInOverdueBadge: 'Check-in überfällig',
   // ConflictAnalysisSection

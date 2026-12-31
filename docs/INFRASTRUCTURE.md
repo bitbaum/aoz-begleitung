@@ -24,10 +24,10 @@ Do not infer the production database from a laptop environment file.
 
 ## Delivery and verification
 
-The previous GitHub Actions deployment description is superseded: fleet uses
-Forge's `forge/verify` merge check and Gitea deployment path while GitHub Actions
-is unavailable. Open a non-draft PR and follow the fleet procedure; do not merge
-manually or dispatch the retired GitHub path as a recovery plan.
+GitHub checks the pull request (`.github/workflows/ci.yml`). A merge to `master`
+starts the deployment (`.github/workflows/deploy.yml`, which calls Loki's shared
+self-hosting workflow). A pull request stays a draft until its checks are green;
+marking it ready lets it merge itself. Do not merge by hand.
 
 Loki's existing `deploy.sh` runs `apply-schema.sh` before building. Its guarded
 schema step applies pending additive migrations and aborts on destructive changes

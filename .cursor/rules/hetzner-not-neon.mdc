@@ -1,5 +1,5 @@
 ---
-description: AOZ Wohnen production is Postgres aoz_wohnen on Hetzner bitbaum. Neon is gone. i18n is portal-only.
+description: AOZ Wohnen production is Postgres aoz_wohnen on Hetzner bitbaum. Neon is gone. Portal in many languages, staff side in German, French or English.
 alwaysApply: true
 ---
 
@@ -9,8 +9,8 @@ alwaysApply: true
 
 Live instance: https://aoz.orangecat.ch on Hetzner `bitbaum`. App `/opt/aoz-wohnen/`. Database **`aoz_wohnen`** on that box's Postgres (`127.0.0.1:5432`). Env SSOT: `/opt/aoz-wohnen/shared/.env`.
 
-Neon is not the database. A laptop `.env` naming `neon.tech` is stale. Read `docs/INFRASTRUCTURE.md` before Prisma. Deploy is push to `master` (`.github/workflows/deploy.yml`); that job runs `prisma migrate deploy`. Uncommitted work is not live.
+Neon is not the database. A laptop `.env` naming `neon.tech` is stale. Read `docs/INFRASTRUCTURE.md` before touching the schema (Drizzle; the deployment applies pending additive migrations itself). Deploy is a merge to `master` (`.github/workflows/deploy.yml`). Uncommitted work is not live.
 
 ## Languages
 
-`src/lib/i18n/` is the **resident portal**. Staff UI stays German (caseworkers speak state languages + English). Do not put Tigrinya, Arabic, Farsi, etc. on `(admin)`. `LanguageSwitcher` / `LocaleProvider` stay under `src/app/portal/`.
+`src/lib/i18n/dictionaries/` is the **resident portal**, in every language clients read. The staff side is written in German and swapped at build time for French or English (`src/lib/i18n/staff/{fr,en}.json`): every new or changed staff text gets its entry in both. Do not put Tigrinya, Arabic, Farsi, etc. on `(admin)`. `LanguageSwitcher` / `LocaleProvider` stay under `src/app/portal/`.
