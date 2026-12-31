@@ -1,3 +1,4 @@
+import { AnswerForm } from '@/components/ui/AnswerForm'
 import { Glyph } from '@/components/ui/Glyph'
 import { DateInput } from '@/components/ui/DateInput'
 import type { Metadata } from 'next'
@@ -146,7 +147,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <form action={createIncident} className="space-y-6">
+      <AnswerForm action={createIncident} className="space-y-6">
         {/* Location & Attribution */}
         <div className="card">
           <h2 className="text-lg font-semibold text-ui-text mb-4">
@@ -352,7 +353,7 @@ export default async function NewIncidentPage({ searchParams }: Props) {
             {UI_LABELS.cancel}
           </Link>
         </div>
-      </form>
+      </AnswerForm>
     </div>
   )
 }

@@ -16,9 +16,9 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
   validateFormData,
-  ValidationError,
   ResidentInputSchema,
   ResidentUpdateSchema,
+  readForm,
 } from '@/lib/validation'
 import { generateResidentCode } from '@/lib/auth/code-generation'
 import { logAudit } from '@/lib/audit'
@@ -46,18 +46,12 @@ export async function createResident(
   formData: FormData,
 ): Promise<{ success: false; error: string }> {
   const user = await requirePermission('residents:write')
-  let data
-  try {
-    data = validateFormData(ResidentInputSchema, formData)
-  } catch (error) {
-    return {
-      success: false,
-      error:
-        error instanceof ValidationError
-          ? Object.values(error.fieldErrors).flat().join(' ')
-          : ERROR_MESSAGES.RESIDENT_CREATE_ERROR,
-    }
-  }
+  const { data, refused } = readForm(
+    ResidentInputSchema,
+    formData,
+    ERROR_MESSAGES.RESIDENT_CREATE_ERROR,
+  )
+  if (refused) return refused
 
   // Blank means "mint one". Trimmed and upper-cased first, so a stray space or
   // a lower-case paste of a real paper code does not become a second identity

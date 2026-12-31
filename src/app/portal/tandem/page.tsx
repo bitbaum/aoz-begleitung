@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import type { Metadata } from 'next'
 import { and, desc, eq, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
@@ -136,17 +137,15 @@ export default async function PortalTandemPage() {
                 <input type="hidden" name="side" value="CLIENT" />
                 <input type="hidden" name="tandemId" value={row.id} />
                 <input type="hidden" name="answer" value="yes" />
-                <button type="submit" className="btn-primary min-h-[44px]">
+                <PendingButton className="btn-primary min-h-[44px]">
                   {t('tandem.yes')}
-                </button>
+                </PendingButton>
               </form>
               <form action={answerTandemForm}>
                 <input type="hidden" name="side" value="CLIENT" />
                 <input type="hidden" name="tandemId" value={row.id} />
                 <input type="hidden" name="answer" value="no" />
-                <button type="submit" className="btn-outline min-h-[44px]">
-                  {t('tandem.no')}
-                </button>
+                <PendingButton className="btn-outline min-h-[44px]">{t('tandem.no')}</PendingButton>
               </form>
             </div>
           )}
@@ -166,9 +165,7 @@ export default async function PortalTandemPage() {
           ) : null}
           <form action={withdrawTandemRequestForm}>
             <input type="hidden" name="requestId" value={openRequest.id} />
-            <button type="submit" className="btn-ghost min-h-[44px]">
-              {t('tandem.withdraw')}
-            </button>
+            <PendingButton className="btn-ghost min-h-[44px]">{t('tandem.withdraw')}</PendingButton>
           </form>
         </section>
       ) : active.length === 0 ? (

@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import Link from '@/components/ui/Link'
@@ -103,9 +104,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: Pr
                   work-permit gate; a refusal returns here as `?error=`. */}
               {opportunity.status === 'DRAFT' ? (
                 <form action={publishOpportunityFromDetail.bind(null, id)}>
-                  <button type="submit" className="btn-primary">
-                    {L.publish}
-                  </button>
+                  <PendingButton className="btn-primary">{L.publish}</PendingButton>
                 </form>
               ) : null}
             </>

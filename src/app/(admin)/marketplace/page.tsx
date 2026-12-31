@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import { STAFF_INTL } from '@/lib/config/staff-language'
 import type { Metadata } from 'next'
 import { ChevronDown } from 'lucide-react'
@@ -178,9 +179,9 @@ export default async function MarketplaceAdminPage({
                         {post.hiddenByStaff ? (
                           <form action={submitUnhide}>
                             <input type="hidden" name="id" value={post.id} />
-                            <button type="submit" className="btn-outline min-h-[44px] w-full px-4">
+                            <PendingButton className="btn-outline min-h-[44px] w-full px-4">
                               {L.unhide}
-                            </button>
+                            </PendingButton>
                           </form>
                         ) : (
                           <form action={submitHide} className="flex flex-col gap-2">
@@ -195,17 +196,17 @@ export default async function MarketplaceAdminPage({
                               placeholder={L.hiddenReasonPlaceholder}
                               className="input min-h-[44px]"
                             />
-                            <button type="submit" className="btn-outline min-h-[44px] px-4">
+                            <PendingButton className="btn-outline min-h-[44px] px-4">
                               {L.hide}
-                            </button>
+                            </PendingButton>
                           </form>
                         )}
                         {post.openReportCount > 0 ? (
                           <form action={submitDismiss}>
                             <input type="hidden" name="id" value={post.id} />
-                            <button type="submit" className="btn-ghost min-h-[44px] w-full px-4">
+                            <PendingButton className="btn-ghost min-h-[44px] w-full px-4">
                               {L.dismissReports}
-                            </button>
+                            </PendingButton>
                           </form>
                         ) : null}
                       </div>

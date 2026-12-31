@@ -209,18 +209,18 @@ function makeMultipleSpotsFormData(overrides: Record<string, string> = {}): Form
 // =============================================================================
 
 describe('createSpot', () => {
-  it('throws validation error when code is missing', async () => {
+  it('answers with the reason when code is missing, and saves nothing', async () => {
     const fd = makeCreateSpotFormData({ code: '' })
 
-    await expect(createSpot(fd)).rejects.toThrow()
+    await expect(createSpot(fd)).resolves.toMatchObject({ success: false })
   })
 
-  it('throws validation error when housingUnitId is missing', async () => {
+  it('answers with the reason when housingUnitId is missing, and saves nothing', async () => {
     const fd = new FormData()
     fd.set('code', 'R101-B1')
     fd.set('type', 'BED')
 
-    await expect(createSpot(fd)).rejects.toThrow()
+    await expect(createSpot(fd)).resolves.toMatchObject({ success: false })
   })
 
   it('creates a spot with required fields', async () => {
@@ -261,12 +261,13 @@ describe('createSpot', () => {
     )
   })
 
-  it('throws user-facing error when the insert fails', async () => {
+  it('answers with a sentence when the insert fails, so what was typed stays', async () => {
     mockInsertValues.mockRejectedValue(new Error('DB error'))
 
-    await expect(createSpot(makeCreateSpotFormData())).rejects.toThrow(
-      ERROR_MESSAGES.SPOT_CREATE_ERROR,
-    )
+    await expect(createSpot(makeCreateSpotFormData())).resolves.toEqual({
+      success: false,
+      error: ERROR_MESSAGES.SPOT_CREATE_ERROR,
+    })
   })
 })
 

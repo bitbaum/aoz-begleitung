@@ -1,3 +1,4 @@
+import { PendingButton } from '@/components/ui/PendingButton'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -87,9 +88,7 @@ export default async function FoundListingPage(props: {
             {t('board.foundAiMore')}
           </Link>
         </p>
-        <button type="submit" className="btn-primary">
-          {t('board.foundSubmit')}
-        </button>
+        <PendingButton className="btn-primary">{t('board.foundSubmit')}</PendingButton>
       </form>
     </div>
   )

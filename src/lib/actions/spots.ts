@@ -11,6 +11,9 @@ import {
   SpotInputSchema,
   SpotUpdateSchema,
   MultipleSpotInputSchema,
+  readForm,
+  refusal,
+  type FormRefusal,
 } from '@/lib/validation'
 import { logger } from '@/lib/logger'
 import { DEFAULT_STATUSES } from '@/lib/config/thresholds'
@@ -28,9 +31,11 @@ const DeleteSpotSchema = z.object({
   housingUnitId: idSchema,
 })
 
-export async function createSpot(formData: FormData): Promise<void> {
+/** Says why when it could not: a code that exists already is an ordinary slip, not a crash. */
+export async function createSpot(formData: FormData): Promise<FormRefusal | void> {
   const user = await requirePermission('housing:write')
-  const data = validateFormData(SpotInputSchema, formData)
+  const { data, refused } = readForm(SpotInputSchema, formData, ERROR_MESSAGES.SPOT_CREATE_ERROR)
+  if (refused) return refused
   await assertInWorld(user, { housingUnitIds: [data.housingUnitId] })
   await assertSpotsOfUnit(data.housingUnitId, [data.parentSpotId])
 
@@ -48,11 +53,9 @@ export async function createSpot(formData: FormData): Promise<void> {
       notes: data.notes,
     })
   } catch (error) {
-    if (isUniqueViolation(error)) {
-      throw new Error(ERROR_MESSAGES.SPOT_CODE_EXISTS)
-    }
+    if (isUniqueViolation(error)) return refusal(ERROR_MESSAGES.SPOT_CODE_EXISTS)
     logger.errorWithCause('Failed to create spot', error, { housingUnitId: data.housingUnitId })
-    throw new Error(ERROR_MESSAGES.SPOT_CREATE_ERROR)
+    return refusal(ERROR_MESSAGES.SPOT_CREATE_ERROR)
   }
 
   revalidatePath(`/housing/${data.housingUnitId}`)
