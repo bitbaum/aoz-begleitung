@@ -275,7 +275,7 @@ export default async function TandemsPage({
       />
 
       {attention.length > 0 ? (
-        <section className="space-y-3">
+        <section data-guide="tandem-help" className="space-y-3">
           <h2 className="text-lg font-semibold text-ui-text">Das braucht Sie</h2>
           <div className="sheet">
             {attention.map((item) => (
@@ -342,6 +342,7 @@ export default async function TandemsPage({
                         {suggestions.map((s) => (
                           <li
                             key={s.volunteerId}
+                            data-guide="tandem-match"
                             className="tile flex flex-wrap items-center justify-between gap-3 p-4"
                           >
                             <div className="min-w-0 flex-1 basis-56 text-sm">

@@ -114,7 +114,7 @@ export default async function ApprovalsPage({
       ) : (
         <ul data-guide="approvals" className="space-y-3">
           {items.rows.map((item) => (
-            <li key={`${item.kind}-${item.id}`} className="card">
+            <li key={`${item.kind}-${item.id}`} data-guide="approval" className="card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <p className="eyebrow">{L.kinds[item.kind]}</p>

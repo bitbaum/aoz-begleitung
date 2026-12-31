@@ -38,15 +38,18 @@ export async function ImpactScreen({ viewer }: { viewer: AuthUser }) {
     calculateMissionKPIs(MONTHS, viewer),
     getSystemConfig(),
   ])
+  const mayEdit = hasPermission(viewer, 'system:configure')
   const missing = baseline.pilotBaselineIncidentsPerMonth === null
 
   return (
     <div className="space-y-6">
-      <MissionKPISection kpis={kpis} baseline={baseline} />
-      {hasPermission(viewer, 'system:configure') && (
+      <div data-guide="impact-now">
+        <MissionKPISection kpis={kpis} baseline={baseline} />
+      </div>
+      <div data-guide="impact-before">
         <FoldSection title={L.sectionTitle} hint={L.sectionDesc} defaultOpen={missing}>
           <form action={saveSystemConfig} className="space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <fieldset disabled={!mayEdit} className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="pilotStartDate">
                   {L.startDateLabel}
@@ -80,11 +83,15 @@ export async function ImpactScreen({ viewer }: { viewer: AuthUser }) {
                   <p className="mt-1 text-sm text-ui-muted">{field.hint}</p>
                 </div>
               ))}
-            </div>
-            <SubmitButton>{L.saveButton}</SubmitButton>
+            </fieldset>
+            {mayEdit ? (
+              <SubmitButton>{L.saveButton}</SubmitButton>
+            ) : (
+              <p className="text-sm text-ui-muted">{L.whoEnters}</p>
+            )}
           </form>
         </FoldSection>
-      )}
+      </div>
     </div>
   )
 }

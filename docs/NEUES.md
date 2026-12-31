@@ -6,6 +6,10 @@ last_modified_summary: What changed, for the people who use the product. The tec
 
 ## Dezember 2026
 
+- **Nachfassen ist vorbereitet.** War nach einem Vorfall ein Tag abgemacht, liegt
+  die Nachricht an die Person bereit. Was vorgefallen ist, steht nicht darin.
+- **Reparaturen in der richtigen Reihenfolge.** Was am längsten wartet, steht
+  zuoberst. Die Liste sagt auch, wo der Auftrag schon geschrieben ist.
 - **Links führen nie mehr ins Leere.** Was nicht zu Ihrem Aufgabenbereich
   gehört, wird Ihnen nicht mehr als Knopf angeboten.
 - **Neue Stellen kommen von selbst.** Sie stehen auf einer Liste. Ein Ja genügt,

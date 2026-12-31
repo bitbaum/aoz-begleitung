@@ -71,7 +71,7 @@ function ReviewRow({
   const since = daysSince(awaiting ? row.createdAt : row.stageChangedAt)
 
   return (
-    <li className="py-4 first:pt-0 last:pb-0">
+    <li data-guide="application" className="py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-2">
         <Link
           href={`/residents/${row.resident.id}`}

@@ -1567,6 +1567,8 @@ export const fr: Dictionary = {
     'Comment ça se passe chez « {title} » ? Qu’est-ce qui va bien, et où puis-je vous aider ?',
   'prepared.checkIn':
     'Nous ne nous sommes pas parlé depuis un moment. Comment allez-vous ? Et quand un entretien vous conviendrait-il cette semaine ?',
+  'prepared.followUp':
+    'Je reviens vers vous comme prévu. Comment allez-vous depuis notre dernier entretien ? Qu’est-ce qui a changé, et que faut-il encore ?',
   'prepared.permit':
     'Votre permis est valable jusqu’au {date}. Avez-vous déjà demandé le renouvellement ? Sinon, nous le ferons ensemble. Quand cela vous convient-il ?',
   'prepared.insurance':

@@ -671,17 +671,24 @@
     --sk-guide-text: rgb(var(--color-ui-text));
     --sk-guide-muted: rgb(var(--color-ui-muted));
     --sk-guide-radius: var(--radius-lg);
-    --sk-guide-ring: 3px solid rgb(var(--color-action));
     --sk-guide-layer: 46;
     --sk-guide-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
+  /* The film dims the shell as well; its light rests below the sticky top bar. */
+  .sk-film {
+    --sk-guide-layer: 60;
+    --sk-guide-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    --sk-guide-ring-radius: var(--radius-md);
+    --sk-film-top: calc(var(--shell-top) + 4.25rem);
+  }
+  @screen lg {
+    .sk-film {
+      --sk-guide-bottom: 1.5rem;
+      --sk-film-top: calc(var(--shell-top) + 1rem);
+    }
+  }
   .guide-card {
     animation: slide-up var(--speed-calm) var(--ease-calm);
-  }
-  [data-guide] {
-    --sk-guide-ring: 3px solid rgb(var(--color-action));
-    --sk-guide-ring-radius: var(--radius-md);
-    scroll-margin-top: calc(var(--shell-top) + 5rem);
   }
 
   /* The sheet that slides up from the bottom on a phone. */

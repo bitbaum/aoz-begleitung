@@ -3,8 +3,9 @@ import { Glyph } from '@/components/ui/Glyph'
 import type { Metadata } from 'next'
 import { db, maintenanceRequest } from '@/lib/db'
 import { monthStart, zurichDay } from '@/lib/chores/adapt'
-import { eq, and, inArray, notInArray, desc, count, gte, type SQL } from 'drizzle-orm'
+import { eq, and, inArray, notInArray, asc, desc, count, gte, type SQL } from 'drizzle-orm'
 import Link from '@/components/ui/Link'
+import { hasPermission } from '@/lib/auth/role-policy'
 import { requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
 
@@ -37,6 +38,9 @@ interface Props {
 
 /** `?status=`: the active ones by default, one status, or `all`. Old links keep working. */
 const STATUS_VIEWS = ['active', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'all'] as const
+/** The views where nothing waits any more. */
+const OVER: readonly string[] = ['COMPLETED', 'all']
+
 const LIST_SPEC = urlSpec([{ key: 'status', options: STATUS_VIEWS }])
 
 /**
@@ -60,6 +64,7 @@ const LIST_SPEC = urlSpec([{ key: 'status', options: STATUS_VIEWS }])
  */
 export default async function MaintenancePage({ searchParams }: Props) {
   const viewer = await requirePermission('maintenance:read')
+  const mayOrder = hasPermission(viewer, 'maintenance:write')
   const params = await searchParams
   const shown = shownRows(params)
   const listQuery = parseListQuery(params, LIST_SPEC)
@@ -111,7 +116,11 @@ export default async function MaintenancePage({ searchParams }: Props) {
           columns: RESIDENT_NAME_SELECT,
         },
       },
-      orderBy: [desc(maintenanceRequest.priority), desc(maintenanceRequest.createdAt)],
+      // What waits longest comes first; what is done, the other way round.
+      orderBy: [
+        desc(maintenanceRequest.priority),
+        (OVER.includes(statusFilter) ? desc : asc)(maintenanceRequest.createdAt),
+      ],
       limit: shown,
     }),
     // Aggregate tab counts by status (single query instead of fetching all rows)
@@ -250,7 +259,7 @@ export default async function MaintenancePage({ searchParams }: Props) {
         <>
           <div data-guide="repairs" className="sheet">
             {requests.map((request) => (
-              <RequestRow key={request.id} request={request} />
+              <RequestRow key={request.id} request={request} mayOrder={mayOrder} />
             ))}
           </div>
           <ShowMore
@@ -288,11 +297,12 @@ interface RequestRowData {
   reportedBy: (NamedResident & { id: string }) | null
 }
 
-function RequestRow({ request }: { request: RequestRowData }) {
+function RequestRow({ request, mayOrder }: { request: RequestRowData; mayOrder: boolean }) {
   const place = request.spot?.label || request.spot?.code || request.location
   return (
     <SheetLink
       href={`/maintenance/${request.id}`}
+      guide="repair"
       leading={
         <Glyph
           name={MAINTENANCE_CATEGORY_ICONS[request.category] || 'wrench'}
@@ -305,6 +315,7 @@ function RequestRow({ request }: { request: RequestRowData }) {
         place,
         request.assignedTo ??
           (request.status === 'OPEN' ? MAINTENANCE_PAGE_LABELS.nobodyYet : null),
+        request.status === 'OPEN' && mayOrder ? MAINTENANCE_PAGE_LABELS.orderReady : null,
         formatRelativeDate(request.createdAt),
       ]
         .filter(Boolean)

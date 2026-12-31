@@ -49,7 +49,7 @@ export async function PortalAppointmentsCard({
       ) : (
         <ul className="space-y-3 mt-3">
           {appointments.map((item) => (
-            <li key={item.id} className="flex flex-col gap-1">
+            <li key={item.id} data-guide="date" className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-ui-text">{item.title}</span>
                 <span className="chip chip-neutral">{appointmentStatusLabel(t, item.status)}</span>
@@ -75,7 +75,7 @@ export async function PortalAppointmentsCard({
       )}
 
       {canRequest && (
-        <details className="mt-4">
+        <details data-guide="date-ask" className="mt-4">
           <summary className="btn-primary inline-flex min-h-[44px] cursor-pointer items-center text-sm list-none [&::-webkit-details-marker]:hidden">
             {t('care.requestAsk')}
           </summary>

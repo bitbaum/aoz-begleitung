@@ -98,7 +98,7 @@ export function MyApplicationCard({
 
       {proposed ? (
         <div className="mt-3 flex flex-wrap items-start gap-2">
-          <form action={answerProposal}>
+          <form action={answerProposal} data-guide="offer-answer">
             <input type="hidden" name="applicationId" value={application.id} />
             <button type="submit" name="answer" value="ACCEPTED" className="btn-primary">
               {t('opportunities.proposalAccept')}

@@ -132,7 +132,7 @@ export function ReportForm({ roommates }: Props) {
 
   return (
     <div>
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      <div data-guide="report-kind" className="mb-6 grid grid-cols-2 gap-3">
         <button
           type="button"
           aria-pressed={category === 'MAINTENANCE'}

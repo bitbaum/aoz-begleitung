@@ -118,7 +118,7 @@ export default async function MaintenanceDetailPage({ params }: Props) {
         {/* Left column: Details */}
         <div className="lg:col-span-2 space-y-6">
           {/* Description */}
-          <div className="card">
+          <div data-guide="repair-details" className="card">
             <h2 className="text-lg font-semibold text-ui-text mb-4">
               {MAINTENANCE_PAGE_LABELS.descriptionTitle}
             </h2>

@@ -30,7 +30,7 @@ export function HouseEventCard({
   const going = event.rsvps.filter((rsvp) => rsvp.status === 'GOING')
 
   return (
-    <article key={event.id} className={`card ${isPast ? 'opacity-70' : ''}`}>
+    <article key={event.id} data-guide="event" className={`card ${isPast ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold text-ui-text">{event.title}</span>
         <span className="chip chip-neutral">
@@ -70,7 +70,7 @@ export function HouseEventCard({
       </p>
 
       {!isPast && event.status !== 'CANCELLED' ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div data-guide="event-answer" className="mt-3 flex flex-wrap items-center gap-2">
           <EventRsvp eventId={event.id} mine={myRsvp?.status} />
           {isCreator ? (
             <ConfirmEventAction

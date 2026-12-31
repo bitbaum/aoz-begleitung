@@ -24,6 +24,7 @@ import {
   clientInsurance,
   clientPermit,
   db,
+  incident,
   maintenanceRequest,
   message,
   messageThread,
@@ -80,6 +81,7 @@ export async function prepareStep(
   if (kind === 'caseload') return preparePlaces(staff, subject, stepId)
   if (kind === 'goals') return prepareGoal(staff, subject, stepId)
   if (kind === 'checkIn') return prepareCheckIn(staff, subject, stepId)
+  if (kind === 'followUp') return prepareFollowUp(staff, subject, stepId)
   if (kind === 'renewal') return prepareRenewal(staff, subject, stepId)
   return prepareAnswer(staff, subject, stepId)
 }
@@ -111,17 +113,27 @@ async function personOfStep(kind: PreparedStep, subject: string): Promise<string
                 where: eq(messageThread.id, subject),
                 columns,
               })
-            : kind === 'renewal'
-              ? ((await db.query.clientPermit.findFirst({
-                  where: eq(clientPermit.id, subject),
-                  columns,
-                })) ??
-                (await db.query.clientInsurance.findFirst({
-                  where: eq(clientInsurance.id, subject),
-                  columns,
-                })))
-              : undefined
+            : kind === 'followUp'
+              ? await personOfIncident(subject)
+              : kind === 'renewal'
+                ? ((await db.query.clientPermit.findFirst({
+                    where: eq(clientPermit.id, subject),
+                    columns,
+                  })) ??
+                  (await db.query.clientInsurance.findFirst({
+                    where: eq(clientInsurance.id, subject),
+                    columns,
+                  })))
+                : undefined
   return row?.residentId ?? null
+}
+
+async function personOfIncident(incidentId: string) {
+  const row = await db.query.incident.findFirst({
+    where: eq(incident.id, incidentId),
+    columns: { subjectId: true },
+  })
+  return row?.subjectId ? { residentId: row.subjectId } : undefined
 }
 
 /**
@@ -285,6 +297,17 @@ async function prepareCheckIn(staff: PreparingStaff, placementId: string, stepId
   return prepareMessage(staff, row.residentId, {
     stepId,
     id: 'checkIn',
+    effect: { kind: 'asked' },
+  })
+}
+
+/** Asks how it has been since. What happened is not in it: a phone is easily read over a shoulder. */
+async function prepareFollowUp(staff: PreparingStaff, incidentId: string, stepId: string) {
+  const person = await personOfIncident(incidentId)
+  if (!person) return null
+  return prepareMessage(staff, person.residentId, {
+    stepId,
+    id: 'followUp',
     effect: { kind: 'asked' },
   })
 }

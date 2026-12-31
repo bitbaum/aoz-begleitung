@@ -22,16 +22,18 @@ export function NextStep({ step, prepared }: { step: Step; prepared?: Prepared |
       aria-labelledby="next-step"
       className={`rounded-lg p-5 sm:p-6 ${urgent ? 'bg-status-error/10' : 'bg-action-soft'}`}
     >
-      <p className={`text-sm font-medium ${urgent ? 'text-status-error-text' : 'text-action'}`}>
-        Als Nächstes
-      </p>
-      <h2
-        id="next-step"
-        className="mt-1 text-xl font-semibold leading-snug text-ui-text text-balance sm:text-2xl"
-      >
-        {step.what}
-      </h2>
-      <p className="mt-1 text-ui-text">{step.why}</p>
+      <div data-guide="next-why">
+        <p className={`text-sm font-medium ${urgent ? 'text-status-error-text' : 'text-action'}`}>
+          Als Nächstes
+        </p>
+        <h2
+          id="next-step"
+          className="mt-1 text-xl font-semibold leading-snug text-ui-text text-balance sm:text-2xl"
+        >
+          {step.what}
+        </h2>
+        <p className="mt-1 text-ui-text">{step.why}</p>
+      </div>
       {prepared && (
         <div className="mt-4">
           <PreparedWork prepared={prepared} />

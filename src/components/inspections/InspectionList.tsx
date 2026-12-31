@@ -29,7 +29,7 @@ export function InspectionList({
   return (
     <ul className="space-y-3">
       {rows.map((row) => (
-        <li key={row.id}>
+        <li key={row.id} data-guide="inspection">
           <Link
             href={`/inspections/${row.id}`}
             className="card block p-4 transition-colors hover:border-ui-border-strong"

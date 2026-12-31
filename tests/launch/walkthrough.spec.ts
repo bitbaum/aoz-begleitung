@@ -1,12 +1,13 @@
 import { execSync } from 'node:child_process'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { beatsOf } from '@bitbaum/sitekit/guide'
 import { GUIDES } from '../../src/lib/simulation/guides'
 import { isPhoneStep } from '../../src/lib/simulation/work-pages'
 
 /**
  * Every walkthrough of /demo, from the role's door to the last card, on a
- * phone: each step opens its page, points at something that is there, and the
- * answer at the end arrives. A moved page or a renamed part fails here instead
+ * phone: each step opens its page, the light rests on something that is there
+ * for every sentence, and the answer at the end arrives. A moved page or a renamed part fails here instead
  * of in front of a customer.
  *
  * After `start.spec.ts` and apart from it: this fills the database with the
@@ -45,15 +46,21 @@ async function photo(page: Page, name: string) {
   await picture(page, `${PHOTOS}/${name}-${phone ? 390 : 1440}.png`)
 }
 
-/** The demo is for looking at the product: on a phone the card stays small. */
+/** The demo is for looking at the product: on a phone the words stay small. */
 async function leavesThePage(page: Page, card: Locator, what: string) {
   if (!phone) return
-  const high = (await card.boundingBox())?.height ?? Infinity
+  const high = (await card.locator('.sk-film-glass').boundingBox())?.height ?? Infinity
   const share = high / (page.viewportSize()?.height ?? 1)
   expect(share, `${what}: the card's share of the screen`).toBeLessThan(0.3)
 }
 
 async function enter(page: Page, role: string) {
+  // The development server's own badge lies over the buttons; the product has none.
+  await page.addInitScript(() => {
+    const style = document.createElement('style')
+    style.textContent = 'nextjs-portal { display: none }'
+    document.addEventListener('DOMContentLoaded', () => document.head.append(style))
+  })
   await page.goto(`/demo?rolle=${role}`)
   await page.locator('#demo-code').fill(DEMO_ACCESS_CODE)
   await page.getByRole('button', { name: 'Öffnen' }).click()
@@ -62,6 +69,36 @@ async function enter(page: Page, role: string) {
     .locator('form', { has: page.locator(`input[value="${role}"]`) })
     .getByRole('button')
     .click()
+}
+
+/** The light rests on this part, or on its step's whole part, and above the words. */
+async function inTheLight(page: Page, spots: string[], what: string) {
+  await expect(async () => {
+    const [light, words] = await Promise.all([
+      page.locator('.sk-film-light').boundingBox(),
+      page.locator('.sk-film-glass').boundingBox(),
+    ])
+    const parts = await Promise.all(
+      // A close-up may be missing on a day without such work: then the whole part is lit.
+      spots.map(async (spot) => {
+        const part = page.locator(`[data-guide~="${spot}"]:visible`).first()
+        return (await part.count()) > 0 ? part.boundingBox() : null
+      }),
+    )
+    const lit = parts.some(
+      (part) =>
+        part &&
+        light &&
+        words &&
+        light.height > 30 &&
+        Math.abs(light.x + 8 - Math.max(part.x, 12)) < 3 &&
+        (light.y + light.height <= words.y + 2 || light.x + light.width <= words.x + 2) &&
+        // It begins where the part does, or stands in the middle of a tall one.
+        light.y + 8 > part.y - 3 &&
+        light.y + 8 < part.y + Math.max(part.height - 60, 8),
+    )
+    expect(lit, `${what}: ${spots.join(' or ')}`).toBe(true)
+  }).toPass({ timeout: 10_000 })
 }
 
 /** The product alone, as somebody at work sees it: a phone for the client, a desk for the team. */
@@ -75,14 +112,17 @@ async function shot(page: Page, name: string, step: { path: string; spot: string
   )
   const style = await page.addStyleTag({
     content:
-      'nextjs-portal, [data-presenter] { display: none !important } :root { --shell-top: 0px !important } [data-guide] { outline-color: transparent !important }',
+      'nextjs-portal, [data-presenter] { display: none !important } :root { --shell-top: 0px !important } ',
   })
   await page.waitForTimeout(700)
   // From the top where that shows the part too; otherwise the part leads.
-  await page.locator(`[data-guide="${step.spot}"]:visible`).evaluate((part) => {
-    const from = part.getBoundingClientRect().top + window.scrollY
-    if (from < window.innerHeight * 0.55) window.scrollTo(0, 0)
-  })
+  await page
+    .locator(`[data-guide~="${step.spot}"]:visible`)
+    .first()
+    .evaluate((part) => {
+      const from = part.getBoundingClientRect().top + window.scrollY
+      if (from < window.innerHeight * 0.55) window.scrollTo(0, 0)
+    })
   await page.waitForTimeout(300)
   await picture(page, `${SHOTS}/${name}${phone ? '-phone' : ''}.png`)
   await style.evaluate((element) => (element as Element).remove())
@@ -104,24 +144,28 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     const voice = page.waitForResponse((response) => response.url().includes('/demo-voice/'))
     await card.getByRole('button', { name: 'Mit Ton' }).click()
     expect((await voice).ok()).toBe(true)
+    // Paused, it goes line by line, and as far as somebody presses.
+    await card.getByRole('button', { name: 'Anhalten' }).click()
 
     for (const [index, step] of guide.steps.entries()) {
       await page.waitForURL(
         (url) => url.pathname + (step.path.includes('?') ? url.search : '') === step.path,
       )
-      await expect(card).toContainText(step.task)
-      await expect(card).toContainText(step.text)
-      const spot = page.locator(`[data-guide="${step.spot}"]:visible`)
-      await expect(spot, `${role} ${index + 1}: ${step.spot}`).toBeInViewport()
-      // The next meeting is the point of this step, and it is in the future.
-      if (role === 'tandem' && index === 0)
-        await expect(spot).toContainText('Bibliothek Altstetten')
-      await expect(spot).toHaveCSS('outline-style', 'solid')
-      await leavesThePage(page, card, `${role} ${index + 1}`)
-      await photo(page, `${role}-${index + 1}`)
-      if (guide.role) await shot(page, `${role}-${index + 1}`, step)
-      const last = index + 1 === guide.steps.length
-      await card.getByRole('button', { name: last ? 'Fertig' : 'Weiter' }).click()
+      const beats = beatsOf(step)
+      for (const [line, beat] of beats.entries()) {
+        const what = `${role} ${index + 1}.${line}`
+        await expect(card, what).toHaveAttribute('data-line', String(line))
+        await expect(card).toContainText(beat.say)
+        await inTheLight(page, [beat.spot, step.spot], what)
+        await leavesThePage(page, card, what)
+        await photo(page, `${role}-${index + 1}-${line}`)
+        // The next meeting is the point of this step, and it is in the future.
+        if (role === 'tandem' && index === 0 && line === 0)
+          await expect(page.locator('[data-guide="pair"]')).toContainText('Bibliothek Altstetten')
+        if (line === 0 && guide.role) await shot(page, `${role}-${index + 1}`, step)
+        const last = index + 1 === guide.steps.length && line + 1 === beats.length
+        await card.getByRole('button', { name: last ? 'Fertig' : 'Weiter', exact: true }).click()
+      }
     }
 
     await card.getByRole('button', { name: 'Zum Teil' }).click()
@@ -129,16 +173,30 @@ for (const [role, guide] of Object.entries(GUIDES)) {
     await card.getByRole('button', { name: 'Antwort senden' }).click()
     await expect(card.getByRole('status')).toContainText('angekommen')
     await card.getByRole('button', { name: 'Selbst umsehen' }).click()
-    await expect(card).toBeHidden()
+    await expect(card).toHaveCount(0)
     expect(complaints).toEqual([])
   })
 }
+
+test('left alone, the film plays to the next page by itself and gives way to a touch', async ({
+  page,
+}) => {
+  await enter(page, 'jobcoach')
+  const film = page.getByTestId('guide')
+  await film.getByRole('button', { name: 'Ohne Ton' }).click()
+  await page.waitForURL('**/opportunities/suggestions', { timeout: 45_000 })
+  await expect(film).toHaveAttribute('data-line', '1')
+  await page.mouse.move(200, 200)
+  await page.mouse.wheel(0, 300)
+  await film.getByRole('button', { name: 'Zurück zum Rundgang' }).click()
+  await expect(film).toHaveAttribute('data-mode', 'play')
+})
 
 test('the next step follows a jobcoach from page to page and nothing gets lost', async ({
   page,
 }) => {
   await enter(page, 'jobcoach')
-  await page.getByTestId('guide').getByRole('button', { name: 'Rundgang schliessen' }).click()
+  await page.getByTestId('guide').getByRole('button', { name: 'Lieber selbst umsehen' }).click()
   const first = page.getByTestId('next-step')
   const what = await first.getByRole('heading', { level: 2 }).innerText()
   await first.getByRole('link', { name: /Jetzt erledigen|Alles dazu ansehen/ }).click()

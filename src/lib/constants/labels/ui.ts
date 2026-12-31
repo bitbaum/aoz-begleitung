@@ -336,6 +336,7 @@ export const COMPATIBILITY_MATRIX_LABELS = {
 } as const
 
 export const PILOT_BASELINE_LABELS = {
+  whoEnters: 'Eintragen kann das, wer das Portal verwaltet.',
   sectionTitle: 'Werte vor dem Start',
   sectionDesc: 'Ohne sie lässt sich später nicht zeigen, was sich verändert hat.',
   startDateLabel: 'Start des Pilots',

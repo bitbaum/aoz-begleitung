@@ -12,5 +12,8 @@ MODEL=de_DE-thorsten-high.onnx pnpm exec sitekit-guide-voice \
 SHOTS=public/arbeit PHONE=0 pnpm exec playwright test -c playwright.launch.config.ts walkthrough
 ```
 
+Every recording has its sentences' beginnings in `cues.json`, so the film shows each
+as it is said. The same command without `MODEL` only brings that file up to date.
+
 `say.json` says how the voice should read a word. `guides.test.ts` fails while
 voice or pictures are missing, or the voice says something else.

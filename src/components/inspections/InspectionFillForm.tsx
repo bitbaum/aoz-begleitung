@@ -73,7 +73,7 @@ export function InspectionFillForm({
         labels={{ textHint: L.fillTextHint, otherPlaceholder: '' }}
       />
 
-      <section className="card space-y-4" aria-labelledby="findings-heading">
+      <section data-guide="finding" className="card space-y-4" aria-labelledby="findings-heading">
         <h2 id="findings-heading" className="font-semibold text-ui-text">
           {L.findingsTitle}
         </h2>

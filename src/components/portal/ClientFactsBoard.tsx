@@ -554,7 +554,7 @@ export function ClientFactsBoard({
         <h2 className="font-semibold text-ui-text">{labels.permit}</h2>
         <p className="mt-1 text-xs text-ui-muted">{labels.permitHint}</p>
 
-        <form action={permitAction} className="mt-3 space-y-2">
+        <form action={permitAction} data-guide="permit-form" className="mt-3 space-y-2">
           <label className="block text-xs text-ui-muted" htmlFor="permit-type">
             {labels.permitType}
           </label>

@@ -32,7 +32,7 @@ export function ResidentReportItem({
   )
 
   return (
-    <div className="p-3 bg-ui-subtle rounded-lg">
+    <div data-guide="report-state" className="p-3 bg-ui-subtle rounded-lg">
       <p className="font-medium text-ui-text text-sm">{report.title}</p>
       {/* The dashboard clamps to two lines with CSS, not by slicing characters:
           a character cut left a half-word and a third line on a phone, and

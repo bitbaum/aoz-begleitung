@@ -129,7 +129,7 @@ export default async function JobMatchingPage({ searchParams }: Props) {
           />
         </section>
 
-        <section className="card">
+        <section data-guide="jobmatch-places" className="card">
           {place && forPlace ? (
             <>
               <SectionHeader

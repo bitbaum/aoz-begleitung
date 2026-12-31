@@ -344,7 +344,7 @@ function AppointmentRow({ item, canWrite }: { item: CareAppointment; canWrite: b
   const isRequest = item.status === 'REQUESTED'
 
   return (
-    <li className="tile p-3">
+    <li data-guide="appointment" className="tile p-3">
       <p className="font-medium text-ui-text">{item.title}</p>
       <p className="text-sm text-ui-muted">
         {formatZurichDateTime(item.startsAt)}

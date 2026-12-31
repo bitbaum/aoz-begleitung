@@ -1313,6 +1313,8 @@ export const de = {
   'prepared.settling': 'Wie läuft es bei «{title}»? Was geht gut, und wo kann ich helfen?',
   'prepared.checkIn':
     'Wir haben länger nicht miteinander gesprochen. Wie geht es Ihnen? Und wann passt Ihnen diese Woche ein Gespräch?',
+  'prepared.followUp':
+    'Ich melde mich wie geplant wieder bei Ihnen. Wie geht es Ihnen seit unserem letzten Gespräch? Was hat sich verändert, und was braucht es noch?',
   'prepared.permit':
     'Ihr Ausweis ist bis {date} gültig. Haben Sie die Verlängerung schon angefragt? Wenn nicht, machen wir es zusammen. Wann passt es Ihnen?',
   'prepared.insurance':

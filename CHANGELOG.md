@@ -9,7 +9,25 @@ Related documents: [Roadmap](docs/ROADMAP.md) · [Blog](docs/blog/README.md)
 
 created_date: 2026-01-15
 last_modified_date: 2026-12-31
-last_modified_summary: No link leads to a closed page. Before that: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+last_modified_summary: The walkthrough is a film over the real pages. Before that: No link leads to a closed page. Before that: People to talk to, in the back office. Before that: On a phone the walkthrough leaves the page visible. Before that: Every role walks through its whole job. Before that: Jobs find people, and real people get in with one scan. Before that: Help for the first phone call. Before that: The team's side in French and English. Before that: Ready for 100,000 people. Before that: Another organisation is a matter of settings: jobs, region, programmes. Before that: The work is prepared, and the menu follows the job. Before that: One next step on every page, nothing forgotten, and every job explained on the website. Before that: The demo stays of today. Before that: Walkthroughs in the demo, spoken if you like. Before that: House cleaning: one sign-in system, a demo that shows a well-run organisation. Before that: Views and demo return to your own account; shorter start pages. Before that: Everyone reaches their goals in fewer steps. Before that: Messages are a real messenger. Before that: One address and one password open the demo; customers in the back office; roadmap and homepage rewritten. Before that: Every path works from both ends, tandem first. Before that: ready to start: positions, one entry per fact, tandem area, first sign-in. Before that: the whole product redesigned, a back office, presentations. Before that: demo and real people kept apart in every suggestion. Before that: household tasks with fair turns, «not known yet» for every intake fact, people who move together, tandem messages.
+
+## 2026-12-31 — The walkthrough is a film over the real pages
+
+- The walkthrough's card covered part of the page and stood still while it
+  talked. Now the page moves to what each sentence is about, a light rests there
+  while the rest dims, and the words appear on half-transparent glass as they are
+  said. It plays by itself, can be paused and stepped through, and whoever touches
+  the page has it (`@bitbaum/sitekit` 0.20.4, `GuideFilm`).
+- Every sentence of every role has its own close-up (`shots` in
+  `lib/simulation/guides.ts`); the test of the walkthrough checks the light line by line.
+- An agreed follow-up after a conflict comes with its message, in the client's
+  language, like the other steps. It asks how things have been and never says what
+  happened. Under «Wirkung» everybody who may open the page sees which values from
+  before the start it needs; entering them stays with the administrator.
+- Repairs: what has waited longest stands first, and the list says where the order
+  to the company is already written.
+- Two steps show the answer instead of an empty choice: the jobs that fit Selam, and
+  the homes that fit the person who still needs a room.
 
 ## 2026-12-31 — No link leads to a closed page
 

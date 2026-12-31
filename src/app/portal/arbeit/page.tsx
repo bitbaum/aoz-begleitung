@@ -115,7 +115,7 @@ export default async function PortalReadyForWorkPage() {
         </div>
       </section>
 
-      <section id="interview" className="card scroll-mt-20">
+      <section id="interview" data-guide="readiness-practice" className="card scroll-mt-20">
         <h2 className="text-lg font-semibold text-ui-text">{t('ready.interviewTitle')}</h2>
         <p className="mt-1 text-sm text-ui-muted">{t('ready.interviewHint')}</p>
         <div className="mt-3 divide-y divide-ui-border">

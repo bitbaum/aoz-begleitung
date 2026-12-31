@@ -37,7 +37,7 @@ function Lead({ lead, usualRoute }: { lead: LeadRow; usualRoute: PermitRequireme
   const route = `route-${lead.id}`
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 xl:flex-row xl:items-end">
-      <div className="min-w-0 flex-1">
+      <div data-guide="lead" className="min-w-0 flex-1">
         <p className="font-medium text-ui-text">{lead.title}</p>
         <p className="text-sm text-ui-muted">
           {[OPPORTUNITY_KIND_LABELS[lead.kind], lead.organisation, lead.location]
@@ -95,12 +95,12 @@ function Lead({ lead, usualRoute }: { lead: LeadRow; usualRoute: PermitRequireme
           ) : (
             <input type="hidden" name="permit" value="NONE" />
           )}
-          <button type="submit" disabled={pending} className="btn-primary">
+          <button type="submit" data-guide="lead-yes" disabled={pending} className="btn-primary">
             {pending ? 'Moment …' : 'Ja, aufnehmen'}
           </button>
         </form>
         <form action={skipLead.bind(null, lead.id)}>
-          <button type="submit" className="btn-ghost">
+          <button type="submit" data-guide="lead-no" className="btn-ghost">
             Passt nicht
           </button>
         </form>

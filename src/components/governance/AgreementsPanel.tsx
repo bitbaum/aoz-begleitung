@@ -93,7 +93,7 @@ export function AgreementsPanel({
   }
 
   return (
-    <section className="card" aria-labelledby="agreements-heading">
+    <section data-guide="agreements" className="card" aria-labelledby="agreements-heading">
       <h2 id="agreements-heading" className="mb-1 text-lg font-semibold text-ui-text">
         Abmachungen
       </h2>

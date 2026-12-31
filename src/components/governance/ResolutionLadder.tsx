@@ -86,6 +86,7 @@ export function ResolutionLadder({
           return (
             <li
               key={def.stage}
+              data-guide={isCurrent ? 'ladder-now' : undefined}
               className={`rounded-md px-3 py-2 ${isCurrent ? 'bg-action-soft' : ''}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">

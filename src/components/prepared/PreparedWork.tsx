@@ -24,7 +24,7 @@ const FAILED = 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.'
  */
 export function PreparedWork({ prepared }: { prepared: Prepared }) {
   return (
-    <div className="space-y-3 rounded-lg bg-ui-surface p-4 sm:p-5">
+    <div data-guide="prepared" className="space-y-3 rounded-lg bg-ui-surface p-4 sm:p-5">
       {prepared.kind === 'places' ? (
         <>
           <Heading>Diese Plätze passen zu {prepared.to}</Heading>
@@ -115,7 +115,7 @@ function PreparedMessage({ prepared }: { prepared: Extract<Prepared, { kind: 'me
           }}
         />
       )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div data-guide="prepared-send" className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"
           className="btn-primary"
@@ -159,7 +159,7 @@ function PreparedMail({ prepared }: { prepared: Extract<Prepared, { kind: 'mail'
       {prepared.ai && (
         <AiWishes stepId={prepared.stepId} text={text} answers={false} onText={setText} />
       )}
-      <ol className="space-y-2">
+      <ol data-guide="prepared-send" className="space-y-2">
         {prepared.cvHref && (
           <li>
             <a href={prepared.cvHref} target="_blank" className="btn-outline w-full sm:w-auto">

@@ -147,6 +147,7 @@ export default async function MatchingPage({ searchParams }: Props) {
 
         {/* Right panel: Matches, Unit mode, or available units — floats to top on mobile when active */}
         <div
+          data-guide="matching-homes"
           className={`card${selectedResident || isUnitMode ? ' order-first lg:order-none' : ''}`}
         >
           {isUnitMode && selectedUnit ? (

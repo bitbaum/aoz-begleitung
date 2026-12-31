@@ -20,6 +20,7 @@ export function SuggestedPlaces({
         {places.map((place) => (
           <li
             key={place.id}
+            data-guide="place"
             className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
           >
             <div className="min-w-0 flex-1">
@@ -34,7 +35,11 @@ export function SuggestedPlaces({
                 {place.reasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}
-                {place.gap && <li className="text-status-warning-text">{place.gap}</li>}
+                {place.gap && (
+                  <li data-guide="place-gap" className="text-status-warning-text">
+                    {place.gap}
+                  </li>
+                )}
               </ul>
             </div>
             <form action={propose}>
