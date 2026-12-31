@@ -12,7 +12,7 @@ import {
 import { and, eq, desc } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import { clearFollowUpReminder } from '@/lib/actions'
-import { getCurrentUser, requirePermission } from '@/lib/auth'
+import { getCurrentUser, hasPermission, requirePermission } from '@/lib/auth'
 import { unitIdInWorld } from '@/lib/simulation/world'
 import {
   INCIDENT_TYPE_LABELS,
@@ -70,6 +70,9 @@ interface Props {
 
 export default async function IncidentDetailPage({ params, searchParams }: Props) {
   const viewer = await requirePermission('incidents:read')
+  // Several jobs read an incident; working on it is for those who may save.
+  const canWrite = hasPermission(viewer, 'incidents:write')
+  const canMediate = hasPermission(viewer, 'governance:confirm')
   const { id } = await params
   const sp = await searchParams
 
@@ -206,12 +209,14 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
                 )}
               </div>
             </div>
-            <form action={clearFollowUpReminder}>
-              <input type="hidden" name="incidentId" value={incident.id} />
-              <button type="submit" className="btn-outline text-sm">
-                {INCIDENT_DETAIL_LABELS.clearReminder}
-              </button>
-            </form>
+            {canWrite && (
+              <form action={clearFollowUpReminder}>
+                <input type="hidden" name="incidentId" value={incident.id} />
+                <button type="submit" className="btn-outline text-sm">
+                  {INCIDENT_DETAIL_LABELS.clearReminder}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
@@ -265,6 +270,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
           {incident.category !== 'MAINTENANCE' && (
             <div data-guide="ladder">
               <ResolutionLadder
+                readOnly={!canMediate}
                 incidentId={incident.id}
                 currentStage={incident.resolutionStage}
                 recommendation={nextStep}
@@ -274,6 +280,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
 
           {incident.category !== 'MAINTENANCE' && (
             <AgreementsPanel
+              readOnly={!canMediate}
               incidentId={incident.id}
               agreements={incident.agreements.map((agreement) => ({
                 id: agreement.id,
@@ -298,7 +305,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
             <FollowUpTimeline followUps={incident.followUps} />
 
             {/* Add Follow-up Form (only for unresolved incidents) */}
-            {!incident.resolvedAt && (
+            {!incident.resolvedAt && canWrite && (
               <FollowUpForm
                 incidentId={incident.id}
                 activeTemplate={sp.tpl}
@@ -314,6 +321,7 @@ export default async function IncidentDetailPage({ params, searchParams }: Props
 
         {/* Right column: Info and Actions */}
         <IncidentSidebar
+          canWrite={canWrite}
           incident={{
             ...incident,
             followUpCount: incident.followUps.length,

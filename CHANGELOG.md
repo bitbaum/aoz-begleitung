@@ -17,6 +17,9 @@ last_modified_summary: No link leads to a closed page. Before that: People to ta
   links led people to «Diese Seite gehört zu einem anderen Aufgabenbereich».
   The team's links now know who may open what: a button that is not for you is
   not there, a name stays as text. A test compares every page with that list.
+- Forms that would refuse a role on «Speichern» are not shown to it: an
+  incident's follow-up, resolution and agreements, confirming a house decision,
+  loading the rule catalogue. A test looks for new ones.
 - «Was neu ist» is written for the people who use the product (docs/NEUES.md).
   This file, with its notes for developers, is no longer shown in the product,
   and the blog lists the German articles.

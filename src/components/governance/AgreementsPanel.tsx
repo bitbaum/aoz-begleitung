@@ -23,12 +23,17 @@ export interface AgreementView {
   parties: { residentId: string; residentName: string; acceptedAt: string | null }[]
 }
 
+/** Not yet looked at again: whether it held is still to be said. */
+const REVIEWABLE: readonly AgreementStatus[] = ['PROPOSED', 'ACCEPTED', 'EXPIRED']
+
 interface AgreementsPanelProps {
   incidentId: string
   agreements: AgreementView[]
   /** Residents who can be party to an agreement on this incident. */
   candidates: { id: string; name: string }[]
   defaultReviewDate: string
+  /** For whoever may read what was agreed but not record it. */
+  readOnly?: boolean
 }
 
 /**
@@ -44,6 +49,7 @@ export function AgreementsPanel({
   agreements,
   candidates,
   defaultReviewDate,
+  readOnly = false,
 }: AgreementsPanelProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -120,9 +126,7 @@ export function AgreementsPanel({
                 <p className="mt-2 text-sm text-ui-muted">{agreement.outcomeNotes}</p>
               )}
 
-              {(agreement.status === 'PROPOSED' ||
-                agreement.status === 'ACCEPTED' ||
-                agreement.status === 'EXPIRED') && (
+              {!readOnly && REVIEWABLE.includes(agreement.status) && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -136,7 +140,7 @@ export function AgreementsPanel({
                     type="button"
                     onClick={() => review(agreement.id, 'BROKEN')}
                     disabled={isPending}
-                    className="btn-primary min-h-[44px]"
+                    className="btn-outline min-h-[44px]"
                   >
                     Nicht eingehalten
                   </button>
@@ -153,7 +157,7 @@ export function AgreementsPanel({
         </p>
       )}
 
-      {!isOpen ? (
+      {readOnly ? null : !isOpen ? (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -222,7 +226,7 @@ export function AgreementsPanel({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="btn-primary min-h-[44px]"
+              className="btn-outline min-h-[44px]"
             >
               Abbrechen
             </button>

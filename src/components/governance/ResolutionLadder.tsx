@@ -16,6 +16,8 @@ import { TextBox } from '@/components/ui/TextBox'
 interface ResolutionLadderProps {
   incidentId: string
   currentStage: ResolutionStage
+  /** For whoever may see where it stands but not move it on. */
+  readOnly?: boolean
   recommendation: {
     recommendedStage: ResolutionStage
     shouldEscalate: boolean
@@ -35,6 +37,7 @@ interface ResolutionLadderProps {
 export function ResolutionLadder({
   incidentId,
   currentStage,
+  readOnly = false,
   recommendation,
 }: ResolutionLadderProps) {
   const router = useRouter()
@@ -120,7 +123,7 @@ export function ResolutionLadder({
         <p className="mt-1 leading-6">{recommendation.reason}</p>
       </div>
 
-      {currentStage !== 'CLOSED' && (
+      {!readOnly && currentStage !== 'CLOSED' && (
         <div className="mt-4 border-t border-ui-border pt-4">
           <TextBox
             label="Notiz zum Schrittwechsel"

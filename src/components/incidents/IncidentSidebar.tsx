@@ -9,6 +9,7 @@ import { residentName, type NamedResident } from '@/lib/utils/resident-name'
 import { TextBox } from '@/components/ui/TextBox'
 
 interface Props {
+  canWrite: boolean
   incident: {
     id: string
     category: string
@@ -32,7 +33,7 @@ interface Props {
   }
 }
 
-export function IncidentSidebar({ incident }: Props) {
+export function IncidentSidebar({ incident, canWrite }: Props) {
   return (
     <div className="space-y-6">
       {/* Location */}
@@ -115,7 +116,7 @@ export function IncidentSidebar({ incident }: Props) {
           the stage and an agreement that can be checked later; a free-text
           "gelöst" note beside the ladder was a second, cheaper door out of
           the same conflict, and notes can't be followed up on. */}
-      {!incident.resolvedAt && incident.category === 'MAINTENANCE' && (
+      {canWrite && !incident.resolvedAt && incident.category === 'MAINTENANCE' && (
         <div className="card">
           <h2 className="text-lg font-semibold text-ui-text mb-4">
             {INCIDENT_SIDEBAR_LABELS.actions}
@@ -147,32 +148,34 @@ export function IncidentSidebar({ incident }: Props) {
       )}
 
       {/* Mediation Time */}
-      <div className="card">
-        <h2 className="text-lg font-semibold text-ui-text mb-3">
-          {INCIDENT_SIDEBAR_LABELS.mediationTimeEdit}
-        </h2>
-        <form action={updateMediationTime} className="flex items-center gap-2">
-          <input type="hidden" name="incidentId" value={incident.id} />
-          <input
-            type="number"
-            inputMode="numeric"
-            name="mediationMinutes"
-            min="0"
-            max="9999"
-            step="5"
-            defaultValue={incident.mediationMinutes ?? 0}
-            placeholder={INCIDENT_SIDEBAR_LABELS.mediationTimePlaceholder}
-            className="input flex-1"
-            aria-label={INCIDENT_SIDEBAR_LABELS.mediationTimeEdit}
-          />
-          <span className="text-sm text-ui-muted whitespace-nowrap">
-            {INCIDENT_SIDEBAR_LABELS.mediationTimeUnit}
-          </span>
-          <SubmitButton className="btn-outline min-h-[44px] px-3 text-sm whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
-            {INCIDENT_SIDEBAR_LABELS.mediationTimeSave}
-          </SubmitButton>
-        </form>
-      </div>
+      {canWrite && (
+        <div className="card">
+          <h2 className="text-lg font-semibold text-ui-text mb-3">
+            {INCIDENT_SIDEBAR_LABELS.mediationTimeEdit}
+          </h2>
+          <form action={updateMediationTime} className="flex items-center gap-2">
+            <input type="hidden" name="incidentId" value={incident.id} />
+            <input
+              type="number"
+              inputMode="numeric"
+              name="mediationMinutes"
+              min="0"
+              max="9999"
+              step="5"
+              defaultValue={incident.mediationMinutes ?? 0}
+              placeholder={INCIDENT_SIDEBAR_LABELS.mediationTimePlaceholder}
+              className="input flex-1"
+              aria-label={INCIDENT_SIDEBAR_LABELS.mediationTimeEdit}
+            />
+            <span className="text-sm text-ui-muted whitespace-nowrap">
+              {INCIDENT_SIDEBAR_LABELS.mediationTimeUnit}
+            </span>
+            <SubmitButton className="btn-outline min-h-[44px] px-3 text-sm whitespace-nowrap disabled:opacity-60 disabled:cursor-wait">
+              {INCIDENT_SIDEBAR_LABELS.mediationTimeSave}
+            </SubmitButton>
+          </form>
+        </div>
+      )}
 
       {/* Meta Info */}
       <div className="card">
