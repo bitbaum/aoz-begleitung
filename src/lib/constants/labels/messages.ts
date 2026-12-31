@@ -9,7 +9,6 @@ import { titleOf, titlesOf } from '@/lib/config/desks'
  */
 export const MESSAGES_LABELS = {
   inboxTitle: 'Nachrichten',
-  waitingSuffix: 'warten auf eine Antwort',
   allAnswered: 'Alles beantwortet.',
   empty: 'Noch keine Gespräche.',
   threadEmpty: 'Noch keine Nachrichten. Schreiben Sie die erste.',
