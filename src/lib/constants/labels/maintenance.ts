@@ -68,6 +68,7 @@ export const MAINTENANCE_STAT_LABELS = {
 
 export const MAINTENANCE_PAGE_LABELS = {
   nobodyYet: 'noch niemand zugewiesen',
+  orderReady: 'Auftrag ist geschrieben',
   title: 'Reparaturen',
   newRequest: 'Neue Anfrage',
   urgentAlertSuffix: 'dringende Anfragen erfordern sofortige Aufmerksamkeit',

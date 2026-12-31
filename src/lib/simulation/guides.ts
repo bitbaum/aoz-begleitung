@@ -70,8 +70,8 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
         as: 'jobcoach',
         // Selam is already chosen: what fits stands beside the list, with its reasons.
         path: '/opportunities/matching?person=sim-res-klient',
-        spot: 'jobmatch',
-        shots: ['jobmatch', 'jobmatch-places', 'place'],
+        spot: 'jobmatch-places',
+        shots: ['jobmatch', 'place', 'place-gap'],
         task: 'Menschen und Stellen zusammenbringen',
         lost: 'Die gute Stelle, bei der niemand an die richtige Person gedacht hat.',
         text: 'Das Portal vergleicht, was die Leute arbeiten möchten, mit allen offenen Stellen. Sie sehen, wer wohin passt und warum. Fehlt noch etwas, zum Beispiel beim Deutsch, steht das auch dabei.',
@@ -676,9 +676,10 @@ export const GUIDES: Readonly<Record<string, RoleGuide>> = {
       },
       {
         as: 'liegenschaften',
-        path: '/maintenance',
-        spot: 'repairs',
-        shots: ['repairs', 'repair'],
+        // Opened by the inspection of this flat.
+        path: '/maintenance/sim-repair-sim-insp-sim-unit-SIM-ZH-A03-1-1',
+        spot: 'repair-details',
+        shots: ['repair-details', 'prepared'],
         task: 'Der Mangel wird behoben',
         lost: 'Der Mangel, der bei der nächsten Kontrolle immer noch da ist.',
         text: 'Aus Ihrem Eintrag ist eine Reparatur geworden. Sie liegt bei den Liegenschaften, und der Auftrag an die Firma ist schon geschrieben.',

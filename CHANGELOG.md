@@ -24,6 +24,8 @@ last_modified_summary: The walkthrough is a film over the real pages. Before tha
   language, like the other steps. It asks how things have been and never says what
   happened. Under «Wirkung» everybody who may open the page sees which values from
   before the start it needs; entering them stays with the administrator.
+- Repairs: what has waited longest stands first, and the list says where the order
+  to the company is already written.
 - Two steps show the answer instead of an empty choice: the jobs that fit Selam, and
   the homes that fit the person who still needs a room.
 

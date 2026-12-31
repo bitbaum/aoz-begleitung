@@ -416,7 +416,7 @@ test('an empty installation is in use within minutes', async ({ browser }) => {
     await client.getByRole('button', { name: 'Mit der Koordination sprechen' }).click()
     await expect(client.getByText(/Die Koordination meldet sich/)).toBeVisible()
     await admin.goto('/')
-    await expectOnStartPage(admin.getByText(say('möchte mit Ihnen sprechen')).first())
+    await expectOnStartPage(admin.getByText(say('Möchte mit Ihnen sprechen')).first())
   })
 
   await test.step('the client ends it, and the volunteer reads that it is over', async () => {

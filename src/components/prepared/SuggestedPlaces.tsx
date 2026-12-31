@@ -35,7 +35,11 @@ export function SuggestedPlaces({
                 {place.reasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}
-                {place.gap && <li className="text-status-warning-text">{place.gap}</li>}
+                {place.gap && (
+                  <li data-guide="place-gap" className="text-status-warning-text">
+                    {place.gap}
+                  </li>
+                )}
               </ul>
             </div>
             <form action={propose}>
